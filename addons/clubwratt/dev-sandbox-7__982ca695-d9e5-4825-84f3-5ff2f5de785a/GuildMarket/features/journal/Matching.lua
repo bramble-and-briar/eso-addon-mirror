@@ -53,7 +53,8 @@
 --   Matching.Add(M, sort, guildId, item, kind, units, price, time, fair, live, taken) -> slot
 --                                   one record (sort BOUGHT 1, SOLD 2, LISTED 3; price for the whole; fair the Fair
 --                                   Price for one kept with it, 0 none; live: a listing caught as he posted it, its
---                                   time his own minute; taken: when a listing was seen taken down, 0 or nil none)
+--                                   time his own minute, or a sale booked from its mail that the history's has not
+--                                   yet taken (M.mailed); taken: when a listing was seen taken down, 0 or nil none)
 --   Matching.Standing(M, guildId, item, kind, units, price, ends) -> slot
 --                                   one of his listings on his list now (facts/Own): the LISTED record it is (the
 --                                   nearest put up within matchS of ends - runS), else a slot of its own
@@ -109,7 +110,7 @@ Matching.LOT = { HELD = LOT_HELD, DRAWN = LOT_DRAWN, THING = LOT_THING }
 
 local FIELDS = { "sort", "guild", "item", "kind", "units", "price", "time", "fair", "slack", "taken", "after", "standing",
   "head", "state", "listing", "sold", "up", "paid", "covered", "cost", "profit", "net", "last", "lastGuild", "shown",
-  "ends", "linkFirst", "linkLast", "spent", "made", "recFirst", "recLast", "lot", "parts", "drawn", "again" }
+  "ends", "linkFirst", "linkLast", "spent", "made", "recFirst", "recLast", "lot", "parts", "drawn", "again", "mailed" }
 
 local min, sort = math.min, table.sort
 local Round = Text.Round
@@ -138,6 +139,7 @@ function Matching.Add(M, sort, guildId, item, kind, units, price, time, fair, li
   M.units[slot], M.price[slot], M.time[slot], M.fair[slot] = units, price, time, fair or 0
   M.slack[slot] = sort == LISTED and not live and M.matchS or 0
   M.taken[slot] = taken or 0
+  M.mailed[slot] = sort == SOLD and live == true
   M.standing[slot] = false
   local first = M.first[item]
   if first == nil then

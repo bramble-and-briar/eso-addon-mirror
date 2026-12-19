@@ -10,6 +10,42 @@
         </Category>
     </Layer>
 
+    <!-- Mouse and keyboard keys for the add-on's windows, in place of the
+         controller shortcuts ESO puts on the number pad. This layer is only active in
+         menus. Default keys: SBR.RegisterDefaultKeys (Util.lua). -->
+    <Layer name="SI_KEYBINDINGS_LAYER_USER_INTERFACE_SHORTCUTS">
+        <Category name="Scoreboard Remastered">
+            <Action name="SBR_KEY_PREVIOUS_TAB">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
+            </Action>
+            <Action name="SBR_KEY_NEXT_TAB">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
+            </Action>
+            <Action name="SBR_KEY_PAGE_UP">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
+            </Action>
+            <Action name="SBR_KEY_PAGE_DOWN">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
+            </Action>
+            <Action name="SBR_KEY_GROUP">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
+            </Action>
+            <Action name="SBR_KEY_RECORDS">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
+            </Action>
+            <Action name="SBR_KEY_REPORT">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
+            </Action>
+        </Category>
+    </Layer>
+
     <!-- "Open Remastered" on the native battleground scoreboard (gamepad mode).
          The scoreboard pushes this layer itself, so the add-on never pushes a key
          layer (which would route the scoreboard's D-pad and A presses through add-on
@@ -35,6 +71,26 @@
                 <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
             </Action>
             <Action name="SBR_SCOREBOARD_OPEN_QUATERNARY" inheritsBindFrom="UI_SHORTCUT_QUATERNARY" hideAction="true">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
+            </Action>
+            <!-- Y / Triangle: leave, on the end-of-match scoreboard only (no button claims it during a match) -->
+            <Action name="SBR_SCOREBOARD_LEAVE" inheritsBindFrom="UI_SHORTCUT_TERTIARY" hideAction="true">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
+            </Action>
+            <!-- the same on a keyboard: Y, set in UI/Replace.lua -->
+            <Action name="SBR_SCOREBOARD_LEAVE_KEY" hideAction="true">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
+            </Action>
+            <!-- full screen on a keyboard, in place of the stick click -->
+            <Action name="SBR_SCOREBOARD_FULL_KEY" hideAction="true">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
+            </Action>
+            <!-- A / Cross: details, when the player options key is on Y -->
+            <Action name="SBR_SCOREBOARD_DETAILS" inheritsBindFrom="UI_SHORTCUT_PRIMARY" hideAction="true">
                 <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
                 <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
             </Action>

@@ -1,0 +1,9 @@
+## Title: Elder Almanac
+## Author: KarmaPharmacy
+## Description: Elder Almanac — tracks ESO account-wide characters, builds, inventories, set collections (stickerbook), lorebooks, antiquities codex, accomplishments, traits, motifs, recipes, collectibles, and TTC market valuation.
+## Version: 2.2.2
+## AddOnVersion: 222
+## APIVersion: 101050 101051
+## SavedVariables: AccountCatalogerVars
+
+AccountCataloger.lua

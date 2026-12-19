@@ -1,0 +1,38 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/imPDA/ControlTreeViewer__5255",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "imPDA",
+  "canonical_id": "esoui:5255",
+  "category_id": "159",
+  "compatibility": [
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5255",
+  "deleted": false,
+  "directories": [
+    "ControlTreeViewer"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5255/",
+  "fingerprint": "a28372c03f33f7a71a2f8d515fc7444873cba135e4c3fce6a8c3415dfca5ae3d",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19498.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5255",
+  "source_url": "https://www.esoui.com/downloads/info5255-ControlTreeViewer.html",
+  "stats": {
+    "downloads": 7,
+    "favorites": 1,
+    "monthly_downloads": 4
+  },
+  "title": "ControlTreeViewer",
+  "updated_at": 1797648348000,
+  "version": "2"
+}

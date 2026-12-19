@@ -92,6 +92,10 @@ function GP:Init()
     if EVENT_GAMEPAD_PREFERRED_MODE_CHANGED then
         EVENT_MANAGER:RegisterForEvent(SBR.name .. "_GamepadMode", EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, function()
             if GP:IsShowing() then GP:Close() end
+            if SBR.Replace:IsEndShowing() then
+                SBR.Replace:OnInputModeChanged()
+                return
+            end
             SBR.Window:Hide(true)
             GP:RemoveOpenKeybind()
         end)
@@ -165,12 +169,12 @@ end
 function GP:OnShowing()
     self.coveredByChild = false
     SBR.Window:OnGamepadShown()
-    KEYBIND_STRIP:AddKeybindButtonGroup(self.keybinds)
+    SBR.Keys:Add(self.keybinds)
 end
 
 function GP:OnHiding()
     StopRepeat()
-    KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keybinds)
+    SBR.Keys:Remove(self.keybinds)
     SBR.Window:OnGamepadHidden(self.coveredByChild)
 end
 
@@ -202,25 +206,25 @@ function GP:BuildKeybinds()
         },
         {
             name = "Older",
-            keybind = "UI_SHORTCUT_LEFT_SHOULDER",
+            keybind = "SBR_KEY_PREVIOUS_TAB", controller = "UI_SHORTCUT_LEFT_SHOULDER",
             callback = function() W:Step(-1); GP:UpdateKeybinds() end,
             visible = function() return #SBR.MatchLog:GetHistory() > 0 end,
         },
         {
             name = "Newer",
-            keybind = "UI_SHORTCUT_RIGHT_SHOULDER",
+            keybind = "SBR_KEY_NEXT_TAB", controller = "UI_SHORTCUT_RIGHT_SHOULDER",
             callback = function() W:Step(1); GP:UpdateKeybinds() end,
             visible = function() return W.viewIndex ~= nil end,
         },
         {
-            keybind = "UI_SHORTCUT_LEFT_TRIGGER",
+            keybind = "SBR_KEY_PAGE_UP", controller = "UI_SHORTCUT_LEFT_TRIGGER",
             ethereal = true,
             callback = function()
                 if W.detailsOpen and W:CanScrollDetails() then W:ScrollDetails(-5) else W:MoveSelection(-(W.maxVisibleRows or 10)) end
             end,
         },
         {
-            keybind = "UI_SHORTCUT_RIGHT_TRIGGER",
+            keybind = "SBR_KEY_PAGE_DOWN", controller = "UI_SHORTCUT_RIGHT_TRIGGER",
             ethereal = true,
             callback = function()
                 if W.detailsOpen and W:CanScrollDetails() then W:ScrollDetails(5) else W:MoveSelection(W.maxVisibleRows or 10) end
@@ -228,12 +232,12 @@ function GP:BuildKeybinds()
         },
         {
             name = function() return SBR.sv.groupByTeam and "Ungroup" or "Group by team" end,
-            keybind = "UI_SHORTCUT_LEFT_STICK",
+            keybind = "SBR_KEY_GROUP", controller = "UI_SHORTCUT_LEFT_STICK",
             callback = function() W:ToggleGroupByTeam(); GP:UpdateKeybinds() end,
         },
         {
             name = "Report",
-            keybind = "UI_SHORTCUT_QUATERNARY",
+            keybind = "SBR_KEY_REPORT", controller = "UI_SHORTCUT_QUATERNARY",
             visible = function() return W:CanOpenReport() end,
             callback = function()
                 GP.coveredByChild = true
@@ -242,7 +246,7 @@ function GP:BuildKeybinds()
         },
         {
             name = "Records",
-            keybind = "UI_SHORTCUT_RIGHT_STICK",
+            keybind = "SBR_KEY_RECORDS", controller = "UI_SHORTCUT_RIGHT_STICK",
             callback = function()
                 GP.coveredByChild = true
                 SBR.MatchBrowser:Open()
@@ -263,7 +267,7 @@ function GP:UpdateKeybinds()
         return
     end
     if self.keybinds and self.scene and self.scene:IsShowing() then
-        KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybinds)
+        SBR.Keys:Update(self.keybinds)
         return
     end
     local s = ShownListScreen()
@@ -278,17 +282,17 @@ function GP:AddOpenKeybind()
         alignment = KEYBIND_STRIP_ALIGN_RIGHT,
         {
             name = "Open Remastered",
-            keybind = key.scoreboardKeybind,
+            keybind = "SBR_SCOREBOARD_FULL_KEY", controller = key.scoreboardKeybind,
             callback = function() GP:Open() end,
         },
     }
-    KEYBIND_STRIP:AddKeybindButtonGroup(self.openKeybind)
+    SBR.Keys:Add(self.openKeybind)
     self.openKeybindAdded = true
 end
 
 function GP:RemoveOpenKeybind()
     if self.openKeybindAdded and KEYBIND_STRIP then
-        KEYBIND_STRIP:RemoveKeybindButtonGroup(self.openKeybind)
+        SBR.Keys:Remove(self.openKeybind)
     end
     self.openKeybindAdded = false
 end

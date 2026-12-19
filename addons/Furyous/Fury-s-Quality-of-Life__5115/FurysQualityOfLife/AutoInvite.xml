@@ -2,7 +2,7 @@
     <Controls>
         <!-- 2026.12.13.10: the Auto invite window. Its contents are LibFury's Auto invite panel. -->
         <TopLevelControl name="FurysQualityOfLifeAutoInvite" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
-            <Dimensions x="600" y="720" />
+            <Dimensions x="600" y="750" />
             <Anchor point="CENTER" />
             <OnMoveStop>FurysQualityOfLife.AutoInviteMoved()</OnMoveStop>
             <Controls>

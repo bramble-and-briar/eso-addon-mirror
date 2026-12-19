@@ -27,9 +27,8 @@
     插件标识（ADDON_NAME）仍然是全名。
 --]]
 
--- 幂等：重复加载（例如 /reloadui 前的手动 require）不会清空已有数据
-if type(AethlunaAA) ~= "table" then
-    AethlunaAA = {}
-end
+-- 本文件是第一个加载的 Lua 文件，在这里初始化全局命名空间。
+-- 后续文件统一用 AethlunaAA = AethlunaAA or {} 兜底。
+AethlunaAA = {}
 
 return AethlunaAA

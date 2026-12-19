@@ -1,0 +1,32 @@
+## Title: Furnishing Catalog
+## Author: clubwratt
+## Version: 2.0.1-test
+## AddOnVersion: 20001
+## APIVersion: 101051 101052
+## Description: Browse the game's furnishings by category and see each one in 3D as you scroll, the way a trader previews it. /furn opens the catalog; search by name from the box above the list; keep shopping lists (in the Shopping List add-on) and show one list alone on the housing editor's Place tab; see which furnishings have a plan and read the plan's tooltip; browse the furnishings datamined from the game's files, a patch's new ones included, in a Datamined category; link a furnishing or its plan in chat; look a furnishing up online. Gamepad UI.
+## SavedVariables: FurnishingCatalogSavedVars
+## ConsoleDependsOn: LibHarvensAddonSettings
+## OptionalDependsOn: JumpToSearch ShoppingList LibConsoleLogger
+## DevId: 16c44428-c94c-41f4-ad67-366592a90051
+## ProdId: 8124da21-73b8-4387-a07f-9e01e44fc052
+
+## This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
+
+FurnishingCatalog.xml
+FurnishingCatalog.lua
+FurnishingCatalogSeed.lua
+FurnishingCatalogTypes.lua
+FurnishingCatalogScanUtils.lua
+FurnishingCatalogScanActions.lua
+FurnishingCatalogBrowseUtils.lua
+FurnishingCatalogShoppingUtils.lua
+FurnishingCatalogEditorUtils.lua
+FurnishingCatalogPlanUtils.lua
+FurnishingCatalogSearchActions.lua
+FurnishingCatalogShoppingActions.lua
+FurnishingCatalogPlanActions.lua
+FurnishingCatalogItemActions.lua
+FurnishingCatalogEditorActions.lua
+FurnishingCatalogBrowseActions.lua
+FurnishingCatalogSettingsActions.lua
+FurnishingCatalogMain.lua

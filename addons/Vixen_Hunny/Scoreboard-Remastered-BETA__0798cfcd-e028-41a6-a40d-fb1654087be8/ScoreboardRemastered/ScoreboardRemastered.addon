@@ -1,7 +1,7 @@
-## Title: |c4FC3F7Scoreboard|r Remastered
+## Title: |cFF9CCBScoreboard|r Remastered
 ## Author: Scoreboard Remastered contributors
-## Version: 1.9.2
-## AddOnVersion: 192
+## Version: 1.13.1
+## AddOnVersion: 1131
 ## APIVersion: 101051
 ## Description: Remastered battleground scoreboard. Logs every stat the native scoreboard shows (all score types, medals, classes, teams, kill feed) plus fight data from LibFights, and attaches itself to the native battleground scoreboard.
 ## SavedVariables: ScoreboardRemasteredSV
@@ -15,6 +15,8 @@ Data/LibFights.lua
 Data/MatchDB.lua
 Data/MatchLog.lua
 Data/Report.lua
+Data/Website.lua
+UI/Theme.lua
 UI/Window.lua
 UI/Export.lua
 UI/ScoreboardHook.lua

@@ -20,27 +20,27 @@ function EX:Create()
     tlw:SetDrawTier(DT_HIGH)
     tlw:SetDrawLevel(10)
 
-    local bg = WM:CreateControlFromVirtual("$(parent)BG", tlw, "ZO_DefaultBackdrop")
-    bg:SetAnchorFill(tlw)
+    local T = SBR.Theme
+    T.CreatePanel(tlw):Paint(520)
+    T.CreateSparkles(tlw, { { 640, 26, 12, "sparkle", "butter" }, { 664, 42, 10, "star", "lavender" }, { 690, 24, 16, "heart" } })
 
     local title = WM:CreateControl("$(parent)Title", tlw, CT_LABEL)
     title:SetFont("ZoFontWinH3")
-    title:SetAnchor(TOPLEFT, tlw, TOPLEFT, 14, 10)
+    T.Paint(title, T.Colors().title)
+    title:SetAnchor(TOPLEFT, tlw, TOPLEFT, 20, 12)
     self.title = title
 
     local hint = WM:CreateControl("$(parent)Hint", tlw, CT_LABEL)
     hint:SetFont("ZoFontGameSmall")
-    hint:SetColor(0.7, 0.7, 0.7, 1)
-    hint:SetText("Text is pre-selected: press Ctrl+C to copy.")
+    T.Paint(hint, T.Colors().dim)
+    hint:SetText("All selected for you! Press Ctrl+C to copy.")
     hint:SetAnchor(TOPLEFT, title, BOTTOMLEFT, 0, 2)
 
-    local close = WM:CreateControlFromVirtual("$(parent)Close", tlw, "ZO_CloseButton")
-    close:SetAnchor(TOPRIGHT, tlw, TOPRIGHT, -6, 6)
-    close:SetHandler("OnClicked", function() tlw:SetHidden(true) end)
+    T.CreateCloseButton(tlw, function() tlw:SetHidden(true) end)
 
     local editBg = WM:CreateControlFromVirtual("$(parent)EditBG", tlw, "ZO_EditBackdrop")
-    editBg:SetAnchor(TOPLEFT, tlw, TOPLEFT, 14, 60)
-    editBg:SetAnchor(BOTTOMRIGHT, tlw, BOTTOMRIGHT, -14, -14)
+    editBg:SetAnchor(TOPLEFT, tlw, TOPLEFT, 18, 64)
+    editBg:SetAnchor(BOTTOMRIGHT, tlw, BOTTOMRIGHT, -18, -20)
 
     local edit = WM:CreateControlFromVirtual("$(parent)Edit", editBg, "ZO_DefaultEditMultiLineForBackdrop")
     edit:SetMaxInputChars(MAX_CHARS)

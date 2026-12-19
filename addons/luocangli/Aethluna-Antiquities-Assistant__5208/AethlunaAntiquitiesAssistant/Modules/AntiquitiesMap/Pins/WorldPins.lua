@@ -107,7 +107,7 @@ function WorldPins.ReleaseAll()
     if not WorldPins.pool then return end
     for record, entry in pairs(WorldPins.activePins) do
         if entry.key then
-            pcall(function() WorldPins.pool:ReleaseObject(entry.key) end)
+            WorldPins.pool:ReleaseObject(entry.key)
         end
     end
     WorldPins.activePins = {}
@@ -128,9 +128,7 @@ function WorldPins.ApplySize()
         if control then
             local icon = control:GetNamedChild("Icon")
             if icon then
-                pcall(function()
-                    icon:Set3DLocalDimensions(size, size)
-                end)
+icon:Set3DLocalDimensions(size, size)
             end
         end
     end
@@ -155,9 +153,13 @@ function WorldPins.Update()
     local useDepth = false   -- 固定不启用深度测试：光柱始终穿墙可见
 
     -- 相机朝向：光柱和图标都靠它来"正面朝向相机"
-    local cameraHeading = GetPlayerCameraHeading and GetPlayerCameraHeading() or 0
+    local cameraHeading = GetPlayerCameraHeading() or 0
 
     local seen = {}
+
+    -- 图标世界尺寸只跟 pinSize 有关，整帧不变，提到循环外算一次。
+    -- （原来是每帧 × 每个 pin 调用一次 IconWorldSize）
+    local iconSize = IconWorldSize(layout.size)
 
     M.index.ForRecordsInRange(mapName, px, py, range, function(record)
         local entry = WorldPins.activePins[record]
@@ -196,34 +198,30 @@ function WorldPins.Update()
         -- 这些 Setter 内部会触发 UI 重算，每帧无脑调用是卡顿的主因之一。
         if beam then
             if control.__beamTex ~= "beam" then
-                pcall(function() beam:SetTexture("AethlunaAntiquitiesAssistant/Textures/beam.dds") end)
+                beam:SetTexture("AethlunaAntiquitiesAssistant/Textures/beam.dds")
                 control.__beamTex = "beam"
             end
-            pcall(function()
-                beam:SetColor(r, g, b, a * 0.85)
-                beam:Set3DLocalDimensions(BEAM_WIDTH, BEAM_HEIGHT)
-                beam:Set3DRenderSpaceOrigin(0, BEAM_HEIGHT * 0.5, 0)
-            end)
+            beam:SetColor(r, g, b, a * 0.85)
+            beam:Set3DLocalDimensions(BEAM_WIDTH, BEAM_HEIGHT)
+            beam:Set3DRenderSpaceOrigin(0, BEAM_HEIGHT * 0.5, 0)
             if control.__depthBeam ~= useDepth then
-                pcall(function() beam:Set3DRenderSpaceUsesDepthBuffer(useDepth) end)
+                beam:Set3DRenderSpaceUsesDepthBuffer(useDepth)
                 control.__depthBeam = useDepth
             end
         end
 
         if icon then
             if control.__iconTex ~= texture then
-                pcall(function() icon:SetTexture(texture) end)
+                icon:SetTexture(texture)
                 control.__iconTex = texture
             end
-            pcall(function()
-                icon:SetColor(r, g, b, a)
-                -- 尺寸跟随"标记大小"设置，不再是固定值
-                local size = IconWorldSize(layout.size)
-                icon:Set3DLocalDimensions(size, size)
-                icon:Set3DRenderSpaceOrigin(0, BEAM_HEIGHT + ICON_LIFT, 0)
-            end)
+            icon:SetColor(r, g, b, a)
+            -- 尺寸跟随"标记大小"设置，不再是固定值
+            local size = iconSize
+            icon:Set3DLocalDimensions(size, size)
+            icon:Set3DRenderSpaceOrigin(0, BEAM_HEIGHT + ICON_LIFT, 0)
             if control.__depthIcon ~= useDepth then
-                pcall(function() icon:Set3DRenderSpaceUsesDepthBuffer(useDepth) end)
+                icon:Set3DRenderSpaceUsesDepthBuffer(useDepth)
                 control.__depthIcon = useDepth
             end
         end
@@ -237,26 +235,26 @@ function WorldPins.Update()
         -- 如果让它"面向玩家"，站在图标正下方时，
         -- 图标正面朝向脚底、侧对相机，就会退化成一条线。
         -- 朝相机才是唯一在各种站位下都完整可见的做法。
-        pcall(function()
-            control:Set3DRenderSpaceOrigin(record.x, record.z or 0, record.y)
+        control:Set3DRenderSpaceOrigin(record.x, record.z or 0, record.y)
 
-            -- 父级（光柱）跟随相机
-            control:Set3DRenderSpaceOrientation(0, cameraHeading, 0)
+        -- 父级（光柱）跟随相机
+        control:Set3DRenderSpaceOrientation(0, cameraHeading, 0)
 
-            -- 图标在父级坐标系里不需要额外旋转：
-            -- 父级已经正对相机，子级保持 0 即为正对相机。
-            if icon then
-                icon:Set3DRenderSpaceOrientation(0, 0, 0)
-            end
-        end)
+        -- 图标在父级坐标系里不需要额外旋转：
+        -- 父级已经正对相机，子级保持 0 即为正对相机。
+        if icon then
+            icon:Set3DRenderSpaceOrientation(0, 0, 0)
+        end
 
         if control.__depth ~= useDepth then
-            pcall(function() control:Set3DRenderSpaceUsesDepthBuffer(useDepth) end)
+            control:Set3DRenderSpaceUsesDepthBuffer(useDepth)
             control.__depth = useDepth
         end
 
         -- 距离淡出
-        local dist = Addon.Core.utils.Distance2D(record.x, record.y, px, py)
+        -- 内联 Distance2D：避免每帧每 pin 一次跨模块调用
+        local ddx, ddy = record.x - px, record.y - py
+        local dist = math.sqrt(ddx * ddx + ddy * ddy)
         local fade = 1.0 - (dist / range) * 0.55
         control:SetAlpha(math.max(0.45, fade))
 
@@ -266,10 +264,10 @@ function WorldPins.Update()
     for record, entry in pairs(WorldPins.activePins) do
         if not seen[record] then
             if entry.control then
-                pcall(function() entry.control:SetAlpha(0) end)
+                entry.control:SetAlpha(0)
             end
             if entry.key then
-                pcall(function() WorldPins.pool:ReleaseObject(entry.key) end)
+                WorldPins.pool:ReleaseObject(entry.key)
             end
             WorldPins.activePins[record] = nil
         end

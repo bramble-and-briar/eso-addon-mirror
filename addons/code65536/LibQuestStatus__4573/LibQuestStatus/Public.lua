@@ -70,11 +70,14 @@ function Public.GetActiveQuestsForCharacter( server, charId )
 	if (server == Internal.server and charId == Internal.charId) then
 		-- Return the result directly from the API
 		local results = { }
-		for i = 1, GetNumJournalQuests() do
-			results[GetJournalQuestId(i)] = {
-				conditionType = select(8, GetJournalQuestConditionInfo(i, 1, 1)),
-				completed = GetJournalQuestIsComplete(i),
-			}
+		for i = 1, MAX_JOURNAL_QUESTS do
+			local questId = GetJournalQuestId(i)
+			if (questId > 0) then
+				results[questId] = {
+					conditionType = select(8, GetJournalQuestConditionInfo(i, 1, 1)),
+					completed = GetJournalQuestIsComplete(i),
+				}
+			end
 		end
 		return results
 	else

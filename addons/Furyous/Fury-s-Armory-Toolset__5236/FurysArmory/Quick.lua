@@ -1,0 +1,111 @@
+-- Fury's Armory Toolset: the quickslot wheel with each variation (2026.12.15.59, Albert: "quick slots
+-- too, tanks have much different quick slots than DPS but they might use the same base").
+--   Save new and Update keep what sits in each quickslot (potions, food, mementos, anything the
+--   wheel holds). Loading the variation puts the same things back in the same slots: an item is
+--   taken from your bag (the same kind of item; the exact one first), anything else by its id.
+--   A slot saved empty is emptied. Changing a quickslot is a protected call: it runs out of a
+--   fight only, one slot at a time. Off until you turn it on.
+local A = FurysArmory
+
+local CAT = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
+local GAP_MS = 150
+
+function A.QuickOn() return A.IsOn() and A.SV().quick == true end
+
+local function Clean(text) return zo_strformat("<<1>>", text or "") end
+
+-- { [slot] = { t = action type, id, link (items), n = name } }; an empty slot: { t = ACTION_TYPE_NOTHING }
+function A.QuickCapture()
+    local out = {}
+    for i = 1, ACTION_BAR_UTILITY_BAR_SIZE do
+        local t = GetSlotType(i, CAT)
+        if t == ACTION_TYPE_ITEM then
+            local link = GetSlotItemLink(i, CAT)
+            out[i] = { t = t, id = GetItemLinkItemId(link), link = link, n = Clean(GetSlotName(i, CAT)) }
+        elseif t ~= ACTION_TYPE_NOTHING then
+            out[i] = { t = t, id = GetSlotBoundId(i, CAT), n = Clean(GetSlotName(i, CAT)) }
+        else
+            out[i] = { t = ACTION_TYPE_NOTHING }
+        end
+    end
+    return out
+end
+
+local function SlotMatches(i, q)
+    local t = GetSlotType(i, CAT)
+    if t ~= q.t then return false end
+    if t == ACTION_TYPE_NOTHING then return true end
+    if t == ACTION_TYPE_ITEM then return GetItemLinkItemId(GetSlotItemLink(i, CAT)) == q.id end
+    return GetSlotBoundId(i, CAT) == q.id
+end
+
+function A.QuickKey(quick)
+    if not quick then return "" end
+    local parts = {}
+    for i = 1, ACTION_BAR_UTILITY_BAR_SIZE do
+        local q = quick[i]
+        parts[i] = q and (tostring(q.t) .. ":" .. tostring(q.id or 0)) or "-"
+    end
+    return table.concat(parts, ",")
+end
+
+function A.QuickText(quick)
+    if not quick then return "Quickslots: not saved (Fury's Armory Toolset settings > Quickslots, then Update)." end
+    local names = {}
+    for i = 1, ACTION_BAR_UTILITY_BAR_SIZE do
+        local q = quick[i]
+        if q and q.t ~= ACTION_TYPE_NOTHING then names[#names + 1] = q.n or "?" end
+    end
+    return "Quickslots: " .. (#names > 0 and table.concat(names, ", ") or "all empty")
+end
+
+-- The bag slot of an item to put in a quickslot: the exact saved one (same link) first, then any
+-- of the same kind.
+local function FindItem(q)
+    local same
+    for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
+        if GetItemId(BAG_BACKPACK, slot) == q.id then
+            if q.link and GetItemLink(BAG_BACKPACK, slot) == q.link then return slot end
+            same = same or slot
+        end
+    end
+    return same
+end
+
+local running = false
+-- Puts saved quickslots back (after a variation loaded). name = the variation, for the chat line.
+function A.QuickPut(quick, name)
+    if not quick or not A.QuickOn() or running then return end
+    local todo = {}
+    for i = 1, ACTION_BAR_UTILITY_BAR_SIZE do
+        local q = quick[i]
+        if q and not SlotMatches(i, q) then todo[#todo + 1] = i end
+    end
+    if #todo == 0 then return end
+    running = true
+    local done, missing = 0, {}
+    A.Theme.Paced(todo, function(i)
+        local q = quick[i]
+        if IsUnitInCombat("player") or SlotMatches(i, q) then return end
+        if q.t == ACTION_TYPE_NOTHING then
+            CallSecureProtected("ClearSlot", i, CAT)
+            done = done + 1
+        elseif q.t == ACTION_TYPE_ITEM then
+            local slot = FindItem(q)
+            if slot then
+                CallSecureProtected("SelectSlotItem", BAG_BACKPACK, slot, i, CAT)
+                done = done + 1
+            else
+                missing[#missing + 1] = q.n or "?"
+            end
+        else
+            CallSecureProtected("SelectSlotSimpleAction", q.t, q.id, i, CAT)
+            done = done + 1
+        end
+    end, GAP_MS, function()
+        running = false
+        local text = zo_strformat("Quickslots for <<1>>: <<2>> set.", name or "this variation", done == 1 and "1 slot" or (done .. " slots"))
+        if #missing > 0 then text = text .. " Not in your bag: " .. table.concat(missing, ", ") .. "." end
+        A.Msg(text)
+    end)
+end

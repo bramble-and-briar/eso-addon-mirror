@@ -583,7 +583,7 @@ local function ShowHelp()
     Say("/fcrier list  show all messages, categories and rotation share")
     Say("/fcrier reset  restart the rotation")
     Say("/fcrier settings  open the settings")
-    Say("Keys: Controls > Keybindings > Fury's Guild Toolset")
+    Say("Keys: Controls > Fury's Addons > Fury's Guild Toolset")
 end
 
 local function Slash(args)
@@ -832,7 +832,7 @@ function module:BuildSettings(options)
     options[#options + 1] = { type = "submenu", name = "Guild Crier", controls = {
         { type = "description", text = function()
             if not GC.active then return PAUSED_TEXT end
-            return "The crier's messages, rotation and reminder have their own settings page: \"Fury's Guild Toolset - Crier\" in the Add-Ons list. Open the message menu with /fcrier, /fgt crier, the Communications tab in /fgt, or a keybind (Controls > Keybindings > Fury's Guild Toolset)."
+            return "The crier's messages, rotation and reminder have their own settings page: \"Fury's Guild Toolset - Crier\" in the Add-Ons list. Open the message menu with /fcrier, /fgt crier, the Communications tab in /fgt, or a keybind (Controls > Fury's Addons > Fury's Guild Toolset)."
         end },
         { type = "button", name = "Open Crier settings", width = "half",
           tooltip = "Opens the Crier's own settings page for messages, rotation and reminder.",

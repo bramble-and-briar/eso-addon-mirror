@@ -1,8 +1,8 @@
 ## Title: The Bad Batch
-## Description: Cyrodiil PvP tools for console: Bars (clean flat health, magicka, stamina and group bars with the number inside), Build (your skills, champion stars, gear and PvP stats on one screen), Auto Accept (accepts the Campaign Ready pop-up for Cyrodiil and Imperial City), Alerts (break free, dodge roll, enemy Negate and Corrosive, potion and food reminders), Crown Beam (a beam or large crown on your group leader), K:D Counter (your group's kills, deaths and ratio), Sensitivity (lets the game's camera speed sliders go up to 10x) and Ult Tracker (each group member's ultimate beside their group frame), with its own menu under Campaigns.
+## Description: Cyrodiil PvP tools for console: Bars (clean flat health, magicka, stamina and group bars with the number inside), Build (your skills, champion stars, gear and PvP stats on one screen), Auto Accept (accepts the Campaign Ready pop-up for Cyrodiil and Imperial City), Alerts (break free, dodge roll, enemy Negate and Corrosive, potion and food reminders), Crown Beam (a beam or large crown on your group leader), War Analytics (keeps, outposts, towns and resources under attack with siege per alliance, campaign score, and your team's K:D), Sensitivity (lets the game's camera speed sliders go up to 10x) and Ult Tracker (each group member's ultimate beside their group frame), with its own menu under Campaigns.
 ## Author: RustedHulk
-## Version: 1.2.0
-## AddOnVersion: 1200
+## Version: 1.4.2
+## AddOnVersion: 1420
 ## APIVersion: 101051 101052
 ## OptionalDependsOn: LibHarvensAddonSettings LibVotans
 ## SavedVariables: BadBatch_SV PvPAlerts_SV CrownBeam_SV KDCounter_SV Sensitivity_SV UltTracker_SV AutoAccept_SV Build_SV Bars_SV

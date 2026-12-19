@@ -6,16 +6,6 @@
 -- ============================================================================
 
 local ADDON_NAME = "AeternalGroupTools"
-local MAIN_LOOP_NAME = "AeternalGroupToolsMainLoop"
-local PULSE_LOOP_NAME = "AeternalGroupToolsPulseLoop"
-local LOOP_3D_NAME = "AeternalGroupTools3DLoop"
-local CAMP_LOOP_NAME = "AeternalGroupToolsCampPreviewLoop"
-local ROSTER_DEBOUNCE_NAME = "AeternalGroupToolsRosterDebounce"
-
--- Identifiant du micro-protocole LibGroupBroadcast (barre active + synchro)
--- Plage < 255 hors LibGroupResources (10-11), LGCS (20-25) et Artaeum (90-92)
-local PROTOCOL_ID_ACTIVE_BAR = 249
-
 local MAX_GROUP_SLOTS = 12
 local SLOTS_PER_COLUMN = 6
 local MAX_CUSTOM_TRACKERS = 6
@@ -48,7 +38,7 @@ local STR = {
 
 local AeternalGroupTools = {
     name = ADDON_NAME,
-    version = "1.9.1",
+    version = "1.9.2",
     mainInterval = 250,         -- Suivi rez / zone : 4 Hz (zone vérifiée à 0.5 Hz)
     pulseInterval = 50,         -- Pulsation fluide des alertes critiques : 20 Hz (uniquement si active)
     loop3DInterval = 16,        -- Mise à jour fluide des éléments 3D (~60 Hz)
@@ -90,6 +80,12 @@ local AeternalGroupTools = {
     marker3D = nil,
     ground3D = nil,
 }
+
+-- Espaces de noms locaux pour rester largement sous la limite des 200 locales Lua 5.1
+-- (les callbacks enregistrés sont passés par référence directe : zéro surcoût en combat)
+local UI = {}
+local Camp = {}
+local Events = {}
 
 -- Raccourcis locaux pour limiter les recherches globales dans les boucles
 local math_floor = math.floor
@@ -180,8 +176,18 @@ local function MakeMappedChoices(entries)
     return { choices = choices, toLabel = toLabel, toValue = toValue }
 end
 
--- Table regroupée des constantes statiques, textures et choix LAM2 traduits
+-- Table regroupée des constantes statiques, identifiants de boucles, textures et choix LAM2 traduits
 local CFG = {
+    MAIN_LOOP_NAME       = "AeternalGroupToolsMainLoop",
+    PULSE_LOOP_NAME      = "AeternalGroupToolsPulseLoop",
+    LOOP_3D_NAME         = "AeternalGroupTools3DLoop",
+    CAMP_LOOP_NAME       = "AeternalGroupToolsCampPreviewLoop",
+    ROSTER_DEBOUNCE_NAME = "AeternalGroupToolsRosterDebounce",
+
+    -- Identifiant du micro-protocole LibGroupBroadcast (barre active + synchro)
+    -- Plage < 255 hors LibGroupResources (10-11), LGCS (20-25) et Artaeum (90-92)
+    PROTOCOL_ID_ACTIVE_BAR = 249,
+
     TEX_BLANK  = "/esoui/art/icons/heraldrycrests_misc_blank_01.dds",
     TEX_LEADER = "esoui/art/unitframes/gamepad/gp_group_leader.dds",
     TEX_BEAM   = "AeternalGroupTools/indicator/beam.dds",
@@ -530,7 +536,7 @@ local defaults = {
     },
 }
 
--- Déclarations anticipées
+-- Déclarations anticipées des fonctions chaudes (accès local direct en combat)
 local RefreshVisibilityAndLoops
 local RefreshAllSlotVisuals
 local RefreshSummaryAndCustomTrackers
@@ -540,7 +546,6 @@ local RefreshScreenAlerts
 local RefreshCombatIndicator
 local RefreshGroupRoster
 local UpdateSlotPositions
-local RefreshCampPreviewState
 
 -- ============================================================================
 -- UTILITAIRES SANS ALLOCATION
@@ -616,7 +621,7 @@ local function NormalizeUltId(rawId)
 end
 
 -- Détecte une seule fois au chargement les ultimes de classe à invocation gratuite (ex: Ours du Gardien = 0 / 75)
-local function BuildZeroCostUltFallbackMap()
+function UI.BuildZeroCostUltFallbackMap()
     if not GetNumSkillLines or not GetNumSkillAbilities or not IsSkillAbilityUltimate or not GetSpecificSkillAbilityInfo then
         return
     end
@@ -770,7 +775,7 @@ end
 -- Zéro recréation de pin en mouvement (déplacement par SetLocation + diffing)
 -- ============================================================================
 
-local function CanShowCampPreview()
+function Camp.CanShow()
     if not LibMapPins or not AeternalGroupTools.campPinRegistered then return false end
     local sv = AeternalGroupTools.savedVars
     if not sv or not sv.general.campPreviewEnabled then return false end
@@ -778,7 +783,7 @@ local function CanShowCampPreview()
     return AeternalGroupTools.forwardCampSlotted
 end
 
-local function RemoveCampPreviewPin()
+function Camp.RemovePin()
     if AeternalGroupTools.campPinPlaced and LibMapPins then
         LibMapPins:RemoveCustomPin(CFG.CAMP_PIN_TYPE, CFG.CAMP_PIN_TYPE)
     end
@@ -787,20 +792,20 @@ local function RemoveCampPreviewPin()
     AeternalGroupTools.lastCampY = -1
 end
 
-local function UpdateCampPreviewTick()
-    if not CanShowCampPreview() then
+function Camp.UpdateTick()
+    if not Camp.CanShow() then
         if AeternalGroupTools.campLoopActive then
             AeternalGroupTools.campLoopActive = false
-            EVENT_MANAGER:UnregisterForUpdate(CAMP_LOOP_NAME)
+            EVENT_MANAGER:UnregisterForUpdate(CFG.CAMP_LOOP_NAME)
         end
-        RemoveCampPreviewPin()
+        Camp.RemovePin()
         return
     end
 
     -- Affiche le cercle uniquement lorsque la carte active est la carte de zone Cyrodiil
     if GetMapType() ~= MAPTYPE_ZONE or GetMapFilterType() ~= MAP_FILTER_TYPE_AVA_CYRODIIL then
         if AeternalGroupTools.campPinPlaced then
-            RemoveCampPreviewPin()
+            Camp.RemovePin()
         end
         return
     end
@@ -832,8 +837,8 @@ local function UpdateCampPreviewTick()
     end
 end
 
-local function OnCampPinAddCallback()
-    if CanShowCampPreview() and GetMapType() == MAPTYPE_ZONE and GetMapFilterType() == MAP_FILTER_TYPE_AVA_CYRODIIL then
+function Camp.OnPinAddCallback()
+    if Camp.CanShow() and GetMapType() == MAPTYPE_ZONE and GetMapFilterType() == MAP_FILTER_TYPE_AVA_CYRODIIL then
         local nx, ny = GetMapPlayerPosition("player")
         if nx and ny and not (nx == 0 and ny == 0) then
             AeternalGroupTools.lastCampX = nx
@@ -844,9 +849,9 @@ local function OnCampPinAddCallback()
     end
 end
 
-local function NoopCampResize() end
+function Camp.NoopResize() end
 
-RefreshCampPreviewState = function(slotId)
+function Camp.RefreshState(slotId)
     if not LibMapPins or not AeternalGroupTools.campPinRegistered then return end
 
     local activeSlot = slotId or GetCurrentQuickslot()
@@ -860,45 +865,45 @@ RefreshCampPreviewState = function(slotId)
     local currentTex = activeSlot and GetSlotTexture(activeSlot, HOTBAR_CATEGORY_QUICKSLOT_WHEEL) or nil
     AeternalGroupTools.forwardCampSlotted = (expectedTex ~= nil and currentTex == expectedTex)
 
-    if CanShowCampPreview() then
+    if Camp.CanShow() then
         if not AeternalGroupTools.campLoopActive then
             AeternalGroupTools.campLoopActive = true
-            EVENT_MANAGER:RegisterForUpdate(CAMP_LOOP_NAME, AeternalGroupTools.campInterval, UpdateCampPreviewTick)
+            EVENT_MANAGER:RegisterForUpdate(CFG.CAMP_LOOP_NAME, AeternalGroupTools.campInterval, Camp.UpdateTick)
         end
-        UpdateCampPreviewTick()
+        Camp.UpdateTick()
     else
         if AeternalGroupTools.campLoopActive then
             AeternalGroupTools.campLoopActive = false
-            EVENT_MANAGER:UnregisterForUpdate(CAMP_LOOP_NAME)
+            EVENT_MANAGER:UnregisterForUpdate(CFG.CAMP_LOOP_NAME)
         end
-        RemoveCampPreviewPin()
+        Camp.RemovePin()
     end
 end
 
-local function OnActiveQuickslotChanged(_, slotId)
-    RefreshCampPreviewState(slotId)
+function Camp.OnActiveQuickslotChanged(_, slotId)
+    Camp.RefreshState(slotId)
 end
 
-local function OnHotbarsUpdatedForCamp()
-    RefreshCampPreviewState(nil)
+function Camp.OnHotbarsUpdated()
+    Camp.RefreshState(nil)
 end
 
-local function OnCampWorldMapChanged()
+function Camp.OnWorldMapChanged()
     if AeternalGroupTools.campLoopActive or AeternalGroupTools.campPinPlaced then
-        UpdateCampPreviewTick()
+        Camp.UpdateTick()
     end
 end
 
-local function SetupForwardCampPreview()
+function Camp.Setup()
     if not LibMapPins or not LibMapPins.AddPinType then return end
     if AeternalGroupTools.campPinRegistered then return end
 
     local ok = pcall(function()
-        LibMapPins:AddPinType(CFG.CAMP_PIN_TYPE, OnCampPinAddCallback, NoopCampResize, CFG.CAMP_PIN_DATA, nil)
+        LibMapPins:AddPinType(CFG.CAMP_PIN_TYPE, Camp.OnPinAddCallback, Camp.NoopResize, CFG.CAMP_PIN_DATA, nil)
     end)
     if ok then
         AeternalGroupTools.campPinRegistered = true
-        CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", OnCampWorldMapChanged)
+        CALLBACK_MANAGER:RegisterCallback("OnWorldMapChanged", Camp.OnWorldMapChanged)
     end
 end
 
@@ -906,7 +911,7 @@ end
 -- NEUTRALISATION SANDBOX-SAFE DU HUD DE GROUPE NATIF (ZO_UnitFramesGroups)
 -- ============================================================================
 
-local function OnNativeGroupFramesShow(self)
+function UI.OnNativeGroupFramesShow(self)
     local sv = AeternalGroupTools.savedVars
     if sv and sv.general.hideBaseUnitFrames and sv.groupFrame.enabled
         and IsAllowedByPvPSetting(sv.general.pvpOnly) then
@@ -917,7 +922,7 @@ local function OnNativeGroupFramesShow(self)
     return false
 end
 
-local function ApplyBaseUnitFramesSuppression()
+function UI.ApplyBaseUnitFramesSuppression()
     local ctrl = ZO_UnitFramesGroups
     if not ctrl then return end
 
@@ -928,7 +933,7 @@ local function ApplyBaseUnitFramesSuppression()
         and IsAllowedByPvPSetting(sv.general.pvpOnly)
 
     if not CACHE.suppressedControls[ctrl] then
-        ZO_PreHookHandler(ctrl, "OnShow", OnNativeGroupFramesShow)
+        ZO_PreHookHandler(ctrl, "OnShow", UI.OnNativeGroupFramesShow)
         CACHE.suppressedControls[ctrl] = true
     end
 
@@ -947,7 +952,7 @@ end
 -- PRÉ-ALLOCATION DES DONNÉES DES 12 SLOTS (Zéro allocation en combat)
 -- ============================================================================
 
-local function InitSlotDataPool()
+function UI.InitSlotDataPool()
     for i = 1, MAX_GROUP_SLOTS do
         AeternalGroupTools.slotData[i] = {
             slotIndex = i,
@@ -989,7 +994,7 @@ local function InitSlotDataPool()
     end
 end
 
-local function ResetSlotData(d)
+function UI.ResetSlotData(d)
     d.active = false
     d.charName = ""
     d.displayName = ""
@@ -1029,7 +1034,7 @@ end
 -- CRÉATION DES CONTRÔLES UI ET 3D (Pré-alloués au chargement uniquement)
 -- ============================================================================
 
-local function CreateOuterBlackFrame(wm, prefix, parent)
+function UI.CreateOuterBlackFrame(wm, prefix, parent)
     local holder = wm:CreateControl(prefix .. "OuterHolder", parent, CT_CONTROL)
     holder:SetAnchorFill()
     holder:SetDrawTier(DT_LOW)
@@ -1061,7 +1066,7 @@ local function CreateOuterBlackFrame(wm, prefix, parent)
     return holder
 end
 
-local function CreateHighlightBorder(wm, prefix, parent, thickness, drawTier, drawLayer, drawLevel)
+function UI.CreateHighlightBorder(wm, prefix, parent, thickness, drawTier, drawLayer, drawLevel)
     local holder = wm:CreateControl(prefix .. "Holder", parent, CT_CONTROL)
     holder:SetAnchorFill()
     holder:SetDrawTier(drawTier)
@@ -1100,21 +1105,21 @@ local function CreateHighlightBorder(wm, prefix, parent, thickness, drawTier, dr
     return { holder = holder, t = t, b = b, l = l, r = r }
 end
 
-local function SetHighlightBorderColor(borderObj, r, g, b, a)
+function UI.SetHighlightBorderColor(borderObj, r, g, b, a)
     borderObj.t:SetColor(r, g, b, a)
     borderObj.b:SetColor(r, g, b, a)
     borderObj.l:SetColor(r, g, b, a)
     borderObj.r:SetColor(r, g, b, a)
 end
 
-local function CreateGroupSlotControl(index)
+function UI.CreateGroupSlotControl(index)
     local wm = WINDOW_MANAGER
     local prefix = ADDON_NAME .. "_Slot" .. index
 
     local container = wm:CreateControl(prefix .. "Container", AeternalGroupTools.groupFrameRoot, CT_CONTROL)
     container:SetHidden(true)
 
-    CreateOuterBlackFrame(wm, prefix, container)
+    UI.CreateOuterBlackFrame(wm, prefix, container)
 
     local bg = wm:CreateControl(prefix .. "BG", container, CT_TEXTURE)
     bg:SetAnchorFill()
@@ -1122,8 +1127,8 @@ local function CreateGroupSlotControl(index)
     bg:SetDrawLayer(DL_BACKGROUND)
     bg:SetDrawLevel(0)
 
-    local leaderBorder = CreateHighlightBorder(wm, prefix .. "LeadBdr", container, 2, DT_HIGH, DL_OVERLAY, 12)
-    local alertBorder = CreateHighlightBorder(wm, prefix .. "AlertBdr", container, 4, DT_HIGH, DL_OVERLAY, 15)
+    local leaderBorder = UI.CreateHighlightBorder(wm, prefix .. "LeadBdr", container, 2, DT_HIGH, DL_OVERLAY, 12)
+    local alertBorder = UI.CreateHighlightBorder(wm, prefix .. "AlertBdr", container, 4, DT_HIGH, DL_OVERLAY, 15)
 
     local barsArea = wm:CreateControl(prefix .. "BarsArea", container, CT_CONTROL)
     barsArea:SetDrawTier(DT_MEDIUM)
@@ -1333,14 +1338,14 @@ local function CreateGroupSlotControl(index)
     }
 end
 
-local function CreateUltSummaryControl()
+function UI.CreateUltSummaryControl()
     local wm = WINDOW_MANAGER
     local prefix = ADDON_NAME .. "_UltSummary"
 
     local container = wm:CreateControl(prefix .. "Container", AeternalGroupTools.root, CT_CONTROL)
     container:SetHidden(true)
 
-    CreateOuterBlackFrame(wm, prefix, container)
+    UI.CreateOuterBlackFrame(wm, prefix, container)
 
     local bg = wm:CreateControl(prefix .. "BG", container, CT_TEXTURE)
     bg:SetAnchorFill()
@@ -1381,7 +1386,7 @@ local function CreateUltSummaryControl()
     }
 end
 
-local function CreateCustomTrackersControl()
+function UI.CreateCustomTrackersControl()
     local wm = WINDOW_MANAGER
     local rootPrefix = ADDON_NAME .. "_CustomTrackers"
 
@@ -1393,7 +1398,7 @@ local function CreateCustomTrackersControl()
         local box = wm:CreateControl(prefix .. "Box", container, CT_CONTROL)
         box:SetHidden(true)
 
-        CreateOuterBlackFrame(wm, prefix, box)
+        UI.CreateOuterBlackFrame(wm, prefix, box)
 
         local bg = wm:CreateControl(prefix .. "BG", box, CT_TEXTURE)
         bg:SetAnchorFill()
@@ -1436,7 +1441,7 @@ local function CreateCustomTrackersControl()
     return { container = container }
 end
 
-local function CreateScreenAlertsControls()
+function UI.CreateScreenAlertsControls()
     local wm = WINDOW_MANAGER
     local rootPrefix = ADDON_NAME .. "_ScreenAlert"
 
@@ -1450,7 +1455,7 @@ local function CreateScreenAlertsControls()
         local box = wm:CreateControl(prefix .. "Box", container, CT_CONTROL)
         box:SetHidden(true)
 
-        local outerHolder = CreateOuterBlackFrame(wm, prefix, box)
+        local outerHolder = UI.CreateOuterBlackFrame(wm, prefix, box)
 
         local bg = wm:CreateControl(prefix .. "BG", box, CT_TEXTURE)
         bg:SetAnchorFill()
@@ -1485,14 +1490,14 @@ local function CreateScreenAlertsControls()
     end
 end
 
-local function CreateCombatIndicatorControl()
+function UI.CreateCombatIndicatorControl()
     local wm = WINDOW_MANAGER
     local prefix = ADDON_NAME .. "_CombatInd"
 
     local container = wm:CreateControl(prefix .. "Container", AeternalGroupTools.combatRoot, CT_CONTROL)
     container:SetHidden(true)
 
-    local outerHolder = CreateOuterBlackFrame(wm, prefix, container)
+    local outerHolder = UI.CreateOuterBlackFrame(wm, prefix, container)
 
     local bg = wm:CreateControl(prefix .. "BG", container, CT_TEXTURE)
     bg:SetAnchorFill()
@@ -1525,7 +1530,7 @@ local function CreateCombatIndicatorControl()
     }
 end
 
-local function CreateSingleBeam3D(wm, name, top)
+function UI.CreateSingleBeam3D(wm, name, top)
     local tex = wm:CreateControl(name, top, CT_TEXTURE)
     tex:Create3DRenderSpace()
     tex:SetDrawLevel(1)
@@ -1538,7 +1543,7 @@ local function CreateSingleBeam3D(wm, name, top)
     }
 end
 
-local function CreateAll3DControls()
+function UI.CreateAll3DControls()
     local wm = WINDOW_MANAGER
     local top = wm:CreateTopLevelWindow(ADDON_NAME .. "3DRoot")
     top:SetDrawLayer(0)
@@ -1608,16 +1613,16 @@ local function CreateAll3DControls()
 
     -- 3. Pré-allocation des 12 rayons lumineux (1 par slot groupe) + 1 rayon dédié au test solo
     for i = 1, MAX_GROUP_SLOTS do
-        AeternalGroupTools.beams3D[i] = CreateSingleBeam3D(wm, ADDON_NAME .. "Beam3D_" .. i, top)
+        AeternalGroupTools.beams3D[i] = UI.CreateSingleBeam3D(wm, ADDON_NAME .. "Beam3D_" .. i, top)
     end
-    AeternalGroupTools.testBeam3D = CreateSingleBeam3D(wm, ADDON_NAME .. "TestBeam3D", top)
+    AeternalGroupTools.testBeam3D = UI.CreateSingleBeam3D(wm, ADDON_NAME .. "TestBeam3D", top)
 end
 
 -- ============================================================================
 -- STYLISATION DES FENÊTRES ET DES RAYONS 3D
 -- ============================================================================
 
-local function ApplySideBorders(container, barA, barB, borderPos, r, g, b, a)
+function UI.ApplySideBorders(container, barA, barB, borderPos, r, g, b, a)
     barA:SetColor(r, g, b, a)
     barB:SetColor(r, g, b, a)
     barA:ClearAnchors()
@@ -1683,7 +1688,7 @@ local function ApplySideBorders(container, barA, barB, borderPos, r, g, b, a)
     return padL, padR, padT, padB
 end
 
-local function RebuildCustomTrackersMetadata()
+function UI.RebuildCustomTrackersMetadata()
     local cfg = AeternalGroupTools.savedVars.customTrackers
     if not cfg then return end
 
@@ -1771,7 +1776,7 @@ UpdateSlotPositions = function(force)
     end
 end
 
-local function ApplyGroupFrameVisuals()
+function UI.ApplyGroupFrameVisuals()
     local cfg = AeternalGroupTools.savedVars.groupFrame
     local col = AeternalGroupTools.savedVars.colors
     local alertCfg = AeternalGroupTools.savedVars.alert
@@ -1834,8 +1839,8 @@ local function ApplyGroupFrameVisuals()
         ui.bg:SetColor(0.04, 0.04, 0.05, bgOpacity)
         SetHiddenIfChanged(ui.bg, bgOpacity <= 0)
 
-        SetHighlightBorderColor(ui.leaderBorder, lr, lg, lb, la)
-        SetHighlightBorderColor(ui.alertBorder, ar, ag, ab, aa)
+        UI.SetHighlightBorderColor(ui.leaderBorder, lr, lg, lb, la)
+        UI.SetHighlightBorderColor(ui.alertBorder, ar, ag, ab, aa)
         ui.alertFlash:SetColor(ar, ag, ab, 0.40)
 
         ui.barsArea:ClearAnchors()
@@ -1950,7 +1955,7 @@ local function ApplyGroupFrameVisuals()
     UpdateSlotPositions(true)
 end
 
-local function ApplySummaryVisuals()
+function UI.ApplySummaryVisuals()
     local ui = AeternalGroupTools.summaryUI
     local cfg = AeternalGroupTools.savedVars.ultSummary
     if not ui or not cfg then return end
@@ -1960,7 +1965,7 @@ local function ApplySummaryVisuals()
     SetHiddenIfChanged(ui.bg, bgOpacity <= 0)
 
     local br, bg, bb, ba = GetRGBA(cfg.borderColor, 0.95, 0.80, 0.15, 1)
-    local padL, padR = ApplySideBorders(ui.container, ui.borderBarA, ui.borderBarB, cfg.borderPosition or "Left", br, bg, bb, ba)
+    local padL, padR = UI.ApplySideBorders(ui.container, ui.borderBarA, ui.borderBarB, cfg.borderPosition or "Left", br, bg, bb, ba)
     ui.padL = padL
     ui.padR = padR
 
@@ -1977,12 +1982,12 @@ local function ApplySummaryVisuals()
     ui.lastWidth = -1
 end
 
-local function ApplyCustomTrackersVisuals()
+function UI.ApplyCustomTrackersVisuals()
     local rootUI = AeternalGroupTools.customRootUI
     local cfg = AeternalGroupTools.savedVars.customTrackers
     if not rootUI or not cfg then return end
 
-    RebuildCustomTrackersMetadata()
+    UI.RebuildCustomTrackersMetadata()
 
     local bgOpacity = (cfg.bgOpacity ~= nil) and cfg.bgOpacity or 0.9
     local br, bg, bb, ba = GetRGBA(cfg.borderColor, 0.25, 0.80, 0.70, 1)
@@ -2004,7 +2009,7 @@ local function ApplyCustomTrackersVisuals()
             ui.bg:SetColor(0.04, 0.04, 0.05, bgOpacity)
             SetHiddenIfChanged(ui.bg, bgOpacity <= 0)
 
-            local padL, padR = ApplySideBorders(ui.box, ui.borderBarA, ui.borderBarB, cfg.borderPosition or "Left", br, bg, bb, ba)
+            local padL, padR = UI.ApplySideBorders(ui.box, ui.borderBarA, ui.borderBarB, cfg.borderPosition or "Left", br, bg, bb, ba)
 
             ui.box:ClearAnchors()
             if isVertical then
@@ -2043,7 +2048,7 @@ local function ApplyCustomTrackersVisuals()
     end
 end
 
-local function ApplyScreenAlertsVisuals()
+function UI.ApplyScreenAlertsVisuals()
     local cfg = AeternalGroupTools.savedVars.alert
     local root = AeternalGroupTools.screenAlertsRoot
     if not cfg or not root then return end
@@ -2066,7 +2071,7 @@ local function ApplyScreenAlertsVisuals()
         if showFrame then
             ui.bg:SetColor(0.04, 0.04, 0.05, bgOpacity)
             SetHiddenIfChanged(ui.bg, bgOpacity <= 0)
-            local padL, padR = ApplySideBorders(ui.box, ui.borderBarA, ui.borderBarB, cfg.screenBorderPosition or "Left & Right", br, bg, bb, ba)
+            local padL, padR = UI.ApplySideBorders(ui.box, ui.borderBarA, ui.borderBarB, cfg.screenBorderPosition or "Left & Right", br, bg, bb, ba)
             ui.padL = padL
             ui.padR = padR
         else
@@ -2087,7 +2092,7 @@ local function ApplyScreenAlertsVisuals()
     end
 end
 
-local function ApplyCombatIndicatorVisuals()
+function UI.ApplyCombatIndicatorVisuals()
     local ui = AeternalGroupTools.combatUI
     local cfg = AeternalGroupTools.savedVars.combatIndicator
     if not ui or not cfg then return end
@@ -2104,7 +2109,7 @@ local function ApplyCombatIndicatorVisuals()
         local bgOpacity = (cfg.bgOpacity ~= nil) and cfg.bgOpacity or 0.8
         ui.bg:SetColor(0.04, 0.04, 0.05, bgOpacity)
         SetHiddenIfChanged(ui.bg, bgOpacity <= 0)
-        local padL, padR = ApplySideBorders(ui.container, ui.borderBarA, ui.borderBarB, cfg.borderPosition or "Left", 1, 1, 1, 1)
+        local padL, padR = UI.ApplySideBorders(ui.container, ui.borderBarA, ui.borderBarB, cfg.borderPosition or "Left", 1, 1, 1, 1)
         ui.padL = padL
         ui.padR = padR
     else
@@ -2123,7 +2128,7 @@ local function ApplyCombatIndicatorVisuals()
     ui.lastWidth = -1
 end
 
-local function ApplyLeaderMarkerVisuals()
+function UI.ApplyLeaderMarkerVisuals()
     local cfg = AeternalGroupTools.savedVars.leaderMarker
     if not cfg then return end
 
@@ -2156,7 +2161,7 @@ local function ApplyLeaderMarkerVisuals()
     end
 end
 
-local function ApplyBeams3DVisuals()
+function UI.ApplyBeams3DVisuals()
     local cfg = AeternalGroupTools.savedVars.alert
     if not cfg then return end
 
@@ -3030,14 +3035,14 @@ RefreshGroupRoster = function()
     if not IsUnitGrouped("player") then
         ZO_ClearTable(CACHE.memberBarStateByName)
         for i = 1, MAX_GROUP_SLOTS do
-            ResetSlotData(AeternalGroupTools.slotData[i])
+            UI.ResetSlotData(AeternalGroupTools.slotData[i])
         end
         AeternalGroupTools.groupActiveCount = 0
         RefreshAllSlotVisuals()
         return
     end
 
-    local _, activePair = GetActiveWeaponPairInfo()
+    local activePair = GetActiveWeaponPairInfo()
     local playerIsBackbar = (activePair == WEAPON_PAIR_BACKUP)
     local activeCount = 0
 
@@ -3049,7 +3054,7 @@ RefreshGroupRoster = function()
             activeCount = activeCount + 1
             local newCharName = GetUnitName(tag) or ""
             if not d.active or d.charName ~= newCharName then
-                ResetSlotData(d)
+                UI.ResetSlotData(d)
                 d.charName = newCharName
             end
 
@@ -3126,7 +3131,7 @@ RefreshGroupRoster = function()
             end
         else
             if d.active then
-                ResetSlotData(d)
+                UI.ResetSlotData(d)
             end
         end
     end
@@ -3139,25 +3144,31 @@ end
 -- PROTOCOLE LIBGROUPBROADCAST : SYNCHRO DE LA BARRE ACTIVE (Zéro allocation)
 -- ============================================================================
 
-local function SendActiveBarState(requestSync)
+local function SendActiveBarState(requestSync, explicitIsBackbar)
     local proto = AeternalGroupTools.activeBarProtocol
     if not proto or not IsUnitGrouped("player") then return end
 
-    local _, activePair = GetActiveWeaponPairInfo()
-    CACHE.reusableBarPayload.isBackbar = (activePair == WEAPON_PAIR_BACKUP)
+    local isBack = explicitIsBackbar
+    if isBack == nil then
+        local activePair = GetActiveWeaponPairInfo()
+        isBack = (activePair == WEAPON_PAIR_BACKUP)
+    end
+    CACHE.reusableBarPayload.isBackbar = (isBack == true)
     CACHE.reusableBarPayload.requestSync = (requestSync == true)
     proto:Send(CACHE.reusableBarPayload)
 end
 
 local function FlushBarSyncReply()
     AeternalGroupTools.barSyncPending = false
-    SendActiveBarState(false)
+    SendActiveBarState(false, nil)
 end
 
-local function OnActiveBarReceived(unitTag, data)
+function Events.OnActiveBarReceived(unitTag, data)
     if not data then return end
+    -- Le joueur local gère déjà sa propre barre instantanément
+    if AreUnitsEqual(unitTag, "player") then return end
 
-    if data.requestSync and not AreUnitsEqual(unitTag, "player") then
+    if data.requestSync then
         if not AeternalGroupTools.barSyncPending then
             AeternalGroupTools.barSyncPending = true
             zo_callLater(FlushBarSyncReply, 400)
@@ -3183,7 +3194,7 @@ local function OnActiveBarReceived(unitTag, data)
     end
 end
 
-local function SetupActiveBarProtocol()
+function Events.SetupActiveBarProtocol()
     if not LibGroupBroadcast then return end
     local ok, handler = pcall(function()
         return LibGroupBroadcast:RegisterHandler(ADDON_NAME)
@@ -3197,10 +3208,10 @@ local function SetupActiveBarProtocol()
     ))
 
     local okProto, proto = pcall(function()
-        local p = handler:DeclareProtocol(PROTOCOL_ID_ACTIVE_BAR, "AeternalActiveBar")
+        local p = handler:DeclareProtocol(CFG.PROTOCOL_ID_ACTIVE_BAR, "AeternalActiveBar")
         p:AddField(LibGroupBroadcast.CreateFlagField("isBackbar", { defaultValue = false }))
         p:AddField(LibGroupBroadcast.CreateFlagField("requestSync", { defaultValue = false }))
-        p:OnData(OnActiveBarReceived)
+        p:OnData(Events.OnActiveBarReceived)
         p:Finalize({ isRelevantInCombat = true })
         return p
     end)
@@ -3439,17 +3450,17 @@ Update3DLoopState = function()
     local needTestBeam = (TestBeamRoleToKey(AeternalGroupTools.testBeamRole) > 0)
 
     if needLeader or needGroupBeams or needTestBeam then
-        ApplyLeaderMarkerVisuals()
-        ApplyBeams3DVisuals()
+        UI.ApplyLeaderMarkerVisuals()
+        UI.ApplyBeams3DVisuals()
         if not AeternalGroupTools.loop3DActive then
             AeternalGroupTools.loop3DActive = true
-            EVENT_MANAGER:RegisterForUpdate(LOOP_3D_NAME, AeternalGroupTools.loop3DInterval, On3DUpdateTick)
+            EVENT_MANAGER:RegisterForUpdate(CFG.LOOP_3D_NAME, AeternalGroupTools.loop3DInterval, On3DUpdateTick)
         end
         On3DUpdateTick()
     else
         if AeternalGroupTools.loop3DActive then
             AeternalGroupTools.loop3DActive = false
-            EVENT_MANAGER:UnregisterForUpdate(LOOP_3D_NAME)
+            EVENT_MANAGER:UnregisterForUpdate(CFG.LOOP_3D_NAME)
         end
         if AeternalGroupTools.marker3D then SetHiddenIfChanged(AeternalGroupTools.marker3D.tex, true) end
         if AeternalGroupTools.ground3D then SetHiddenIfChanged(AeternalGroupTools.ground3D.root, true) end
@@ -3532,12 +3543,12 @@ RefreshAlertPulseLoopState = function()
     if shouldRun then
         if not AeternalGroupTools.pulseLoopActive then
             AeternalGroupTools.pulseLoopActive = true
-            EVENT_MANAGER:RegisterForUpdate(PULSE_LOOP_NAME, AeternalGroupTools.pulseInterval, OnAlertPulseTick)
+            EVENT_MANAGER:RegisterForUpdate(CFG.PULSE_LOOP_NAME, AeternalGroupTools.pulseInterval, OnAlertPulseTick)
         end
     else
         if AeternalGroupTools.pulseLoopActive then
             AeternalGroupTools.pulseLoopActive = false
-            EVENT_MANAGER:UnregisterForUpdate(PULSE_LOOP_NAME)
+            EVENT_MANAGER:UnregisterForUpdate(CFG.PULSE_LOOP_NAME)
         end
         for i = 1, MAX_GROUP_SLOTS do
             local ui = AeternalGroupTools.slotsUI[i]
@@ -3619,17 +3630,17 @@ RefreshVisibilityAndLoops = function()
     if hideGroup then
         if AeternalGroupTools.mainLoopActive then
             AeternalGroupTools.mainLoopActive = false
-            EVENT_MANAGER:UnregisterForUpdate(MAIN_LOOP_NAME)
+            EVENT_MANAGER:UnregisterForUpdate(CFG.MAIN_LOOP_NAME)
         end
     else
         if not AeternalGroupTools.mainLoopActive then
             AeternalGroupTools.mainLoopActive = true
             AeternalGroupTools.zoneCheckCounter = 0
-            EVENT_MANAGER:RegisterForUpdate(MAIN_LOOP_NAME, AeternalGroupTools.mainInterval, OnMainMaintenanceTick)
+            EVENT_MANAGER:RegisterForUpdate(CFG.MAIN_LOOP_NAME, AeternalGroupTools.mainInterval, OnMainMaintenanceTick)
         end
     end
 
-    ApplyBaseUnitFramesSuppression()
+    UI.ApplyBaseUnitFramesSuppression()
     RefreshCombatIndicator()
     RefreshScreenAlerts()
     RefreshAlertPulseLoopState()
@@ -3640,7 +3651,7 @@ end
 -- CALLBACKS ÉVÉNEMENTS (Natif, LibGroupCombatStats, LibGroupResources)
 -- ============================================================================
 
-local function OnHealthPowerUpdate(_, unitTag, _, powerType, powerValue, powerMax, powerEffectiveMax)
+function Events.OnHealthPowerUpdate(_, unitTag, _, powerType, powerValue, powerMax, powerEffectiveMax)
     if AeternalGroupTools.previewMode or powerType ~= MECHANIC_HEALTH then return end
     local idx = CACHE.tagToSlotIndex[unitTag]
     if not idx then return end
@@ -3658,7 +3669,7 @@ local function OnHealthPowerUpdate(_, unitTag, _, powerType, powerValue, powerMa
     RenderSingleSlot(idx)
 end
 
-local function OnPlayerResourcePowerUpdate(_, _, _, powerType, powerValue, powerMax, powerEffectiveMax)
+function Events.OnPlayerResourcePowerUpdate(_, _, _, powerType, powerValue, powerMax, powerEffectiveMax)
     if AeternalGroupTools.previewMode then return end
     local pTag = AeternalGroupTools.playerGroupTag
     if not pTag then return end
@@ -3678,7 +3689,7 @@ local function OnPlayerResourcePowerUpdate(_, _, _, powerType, powerValue, power
     RenderSingleSlot(idx)
 end
 
-local function OnPlayerUltimatePowerUpdate(_, _, _, powerType, powerValue)
+function Events.OnPlayerUltimatePowerUpdate(_, _, _, powerType, powerValue)
     if AeternalGroupTools.previewMode or powerType ~= MECHANIC_ULTIMATE then return end
     local pTag = AeternalGroupTools.playerGroupTag
     if not pTag then return end
@@ -3695,7 +3706,7 @@ local function OnPlayerUltimatePowerUpdate(_, _, _, powerType, powerValue)
     end
 end
 
-local function OnAttributeVisualAdded(_, unitTag, unitAttributeVisual, _, attributeType, _, value)
+function Events.OnAttributeVisualAdded(_, unitTag, unitAttributeVisual, _, attributeType, _, value)
     if AeternalGroupTools.previewMode or attributeType ~= ATTRIBUTE_HEALTH then return end
     if unitAttributeVisual ~= ATTRIBUTE_VISUAL_POWER_SHIELDING and unitAttributeVisual ~= ATTRIBUTE_VISUAL_TRAUMA then return end
     local idx = CACHE.tagToSlotIndex[unitTag]
@@ -3711,7 +3722,7 @@ local function OnAttributeVisualAdded(_, unitTag, unitAttributeVisual, _, attrib
     RenderSingleSlot(idx)
 end
 
-local function OnAttributeVisualUpdated(_, unitTag, unitAttributeVisual, _, attributeType, _, _, newValue)
+function Events.OnAttributeVisualUpdated(_, unitTag, unitAttributeVisual, _, attributeType, _, _, newValue)
     if AeternalGroupTools.previewMode or attributeType ~= ATTRIBUTE_HEALTH then return end
     if unitAttributeVisual ~= ATTRIBUTE_VISUAL_POWER_SHIELDING and unitAttributeVisual ~= ATTRIBUTE_VISUAL_TRAUMA then return end
     local idx = CACHE.tagToSlotIndex[unitTag]
@@ -3727,7 +3738,7 @@ local function OnAttributeVisualUpdated(_, unitTag, unitAttributeVisual, _, attr
     RenderSingleSlot(idx)
 end
 
-local function OnAttributeVisualRemoved(_, unitTag, unitAttributeVisual, _, attributeType)
+function Events.OnAttributeVisualRemoved(_, unitTag, unitAttributeVisual, _, attributeType)
     if AeternalGroupTools.previewMode or attributeType ~= ATTRIBUTE_HEALTH then return end
     if unitAttributeVisual ~= ATTRIBUTE_VISUAL_POWER_SHIELDING and unitAttributeVisual ~= ATTRIBUTE_VISUAL_TRAUMA then return end
     local idx = CACHE.tagToSlotIndex[unitTag]
@@ -3743,7 +3754,7 @@ local function OnAttributeVisualRemoved(_, unitTag, unitAttributeVisual, _, attr
     RenderSingleSlot(idx)
 end
 
-local function OnLGCSGroupUltUpdate(unitTag, data)
+function Events.OnLGCSGroupUltUpdate(unitTag, data)
     if AeternalGroupTools.previewMode then return end
     local idx = CACHE.tagToSlotIndex[unitTag]
     if not idx then return end
@@ -3755,16 +3766,16 @@ local function OnLGCSGroupUltUpdate(unitTag, data)
     RefreshSummaryAndCustomTrackers()
 end
 
-local function OnLGCSPlayerUltUpdate(_, data)
+function Events.OnLGCSPlayerUltUpdate(_, data)
     if AeternalGroupTools.previewMode or not IsUnitGrouped("player") then return end
     local groupIdx = GetGroupIndexByUnitTag("player")
     if not groupIdx then return end
     local playerTag = GetGroupUnitTagByIndex(groupIdx)
     if not playerTag then return end
-    OnLGCSGroupUltUpdate(playerTag, data)
+    Events.OnLGCSGroupUltUpdate(playerTag, data)
 end
 
-local function OnGroupMagickaUpdate(unitTag, _, _, _, percent)
+function Events.OnGroupMagickaUpdate(unitTag, _, _, _, percent)
     if AeternalGroupTools.previewMode then return end
     local idx = CACHE.tagToSlotIndex[unitTag]
     if not idx then return end
@@ -3776,7 +3787,7 @@ local function OnGroupMagickaUpdate(unitTag, _, _, _, percent)
     RenderSingleSlot(idx)
 end
 
-local function OnGroupStaminaUpdate(unitTag, _, _, _, percent)
+function Events.OnGroupStaminaUpdate(unitTag, _, _, _, percent)
     if AeternalGroupTools.previewMode then return end
     local idx = CACHE.tagToSlotIndex[unitTag]
     if not idx then return end
@@ -3788,9 +3799,9 @@ local function OnGroupStaminaUpdate(unitTag, _, _, _, percent)
     RenderSingleSlot(idx)
 end
 
-local function OnActiveWeaponPairChanged(_, activeWeaponPair)
+function Events.OnActiveWeaponPairChanged(_, activeWeaponPair)
     local isBack = (activeWeaponPair == WEAPON_PAIR_BACKUP)
-    SendActiveBarState(false)
+    SendActiveBarState(false, isBack)
 
     if not AeternalGroupTools.previewMode and AeternalGroupTools.playerGroupTag then
         local idx = CACHE.tagToSlotIndex[AeternalGroupTools.playerGroupTag]
@@ -3806,12 +3817,12 @@ local function OnActiveWeaponPairChanged(_, activeWeaponPair)
     end
 end
 
-local function OnCombatStateChanged(_, inCombat)
+function Events.OnCombatStateChanged(_, inCombat)
     AeternalGroupTools.inCombat = (inCombat == true)
     RefreshCombatIndicator()
 end
 
-local function OnUnitDeathStateChanged(_, unitTag, isDead)
+function Events.OnUnitDeathStateChanged(_, unitTag, isDead)
     if AeternalGroupTools.previewMode then return end
     local idx = CACHE.tagToSlotIndex[unitTag]
     if not idx then return end
@@ -3837,7 +3848,7 @@ local function OnUnitDeathStateChanged(_, unitTag, isDead)
     RefreshScreenAlerts()
 end
 
-local function OnGroupConnectedStatus(_, unitTag, isOnline)
+function Events.OnGroupConnectedStatus(_, unitTag, isOnline)
     if AeternalGroupTools.previewMode then return end
     local idx = CACHE.tagToSlotIndex[unitTag]
     if not idx then return end
@@ -3859,7 +3870,7 @@ local function OnGroupConnectedStatus(_, unitTag, isOnline)
     Update3DLoopState()
 end
 
-local function OnGroupSupportRangeUpdate(_, unitTag, inRange)
+function Events.OnGroupSupportRangeUpdate(_, unitTag, inRange)
     if AeternalGroupTools.previewMode then return end
     local idx = CACHE.tagToSlotIndex[unitTag]
     if not idx then return end
@@ -3870,7 +3881,7 @@ local function OnGroupSupportRangeUpdate(_, unitTag, inRange)
     RenderSingleSlot(idx)
 end
 
-local function OnGroupRoleChanged(_, unitTag, newRole)
+function Events.OnGroupRoleChanged(_, unitTag, newRole)
     if AeternalGroupTools.previewMode then return end
     local idx = CACHE.tagToSlotIndex[unitTag]
     if not idx then return end
@@ -3884,7 +3895,7 @@ local function OnGroupRoleChanged(_, unitTag, newRole)
     RefreshScreenAlerts()
 end
 
-local function OnLeaderUpdate(_, leaderTag)
+function Events.OnLeaderUpdate(_, leaderTag)
     AeternalGroupTools.leaderUnitTag = leaderTag or GetGroupLeaderUnitTag()
     if AeternalGroupTools.previewMode then return end
     for i = 1, MAX_GROUP_SLOTS do
@@ -3903,9 +3914,9 @@ local function OnLeaderUpdate(_, leaderTag)
     Update3DLoopState()
 end
 
-local function ExecuteDeferredRosterRefresh()
+function Events.ExecuteDeferredRosterRefresh()
     AeternalGroupTools.rosterDebounceActive = false
-    EVENT_MANAGER:UnregisterForUpdate(ROSTER_DEBOUNCE_NAME)
+    EVENT_MANAGER:UnregisterForUpdate(CFG.ROSTER_DEBOUNCE_NAME)
     RefreshGroupRoster()
     RefreshVisibilityAndLoops()
     if IsUnitGrouped("player") then
@@ -3913,52 +3924,52 @@ local function ExecuteDeferredRosterRefresh()
     end
 end
 
-local function ScheduleRosterRefresh()
+function Events.ScheduleRosterRefresh()
     if not AeternalGroupTools.rosterDebounceActive then
         AeternalGroupTools.rosterDebounceActive = true
-        EVENT_MANAGER:RegisterForUpdate(ROSTER_DEBOUNCE_NAME, 50, ExecuteDeferredRosterRefresh)
+        EVENT_MANAGER:RegisterForUpdate(CFG.ROSTER_DEBOUNCE_NAME, 50, Events.ExecuteDeferredRosterRefresh)
     end
 end
 
-local function OnGroupMemberLeft(_, characterName, _, isLocalPlayer)
+function Events.OnGroupMemberLeft(_, characterName, _, isLocalPlayer)
     if isLocalPlayer then
         ZO_ClearTable(CACHE.memberBarStateByName)
     elseif characterName and characterName ~= "" then
         CACHE.memberBarStateByName[characterName] = nil
     end
-    ScheduleRosterRefresh()
+    Events.ScheduleRosterRefresh()
 end
 
-local function OnSceneStateChange(_, newState)
+function Events.OnSceneStateChange(_, newState)
     if newState == SCENE_SHOWING or newState == SCENE_SHOWN
         or newState == SCENE_HIDING or newState == SCENE_HIDDEN then
         RefreshVisibilityAndLoops()
     end
 end
 
-local function HookHudScenes()
+function Events.HookHudScenes()
     if not SCENE_MANAGER then return end
     for i = 1, #CFG.HUD_SCENE_NAMES do
         local sceneName = CFG.HUD_SCENE_NAMES[i]
         if not AeternalGroupTools.hookedScenes[sceneName] then
             local scene = SCENE_MANAGER:GetScene(sceneName)
             if scene then
-                scene:RegisterCallback("StateChange", OnSceneStateChange)
+                scene:RegisterCallback("StateChange", Events.OnSceneStateChange)
                 AeternalGroupTools.hookedScenes[sceneName] = true
             end
         end
     end
 end
 
-local function OnPlayerActivated()
+function Events.OnPlayerActivated()
     AeternalGroupTools.inCombat = IsUnitInCombat("player")
     AeternalGroupTools.playerAlliance = GetUnitAlliance("player")
-    HookHudScenes()
-    ApplyBaseUnitFramesSuppression()
+    Events.HookHudScenes()
+    UI.ApplyBaseUnitFramesSuppression()
     RefreshGroupRoster()
     RefreshVisibilityAndLoops()
-    SetupForwardCampPreview()
-    RefreshCampPreviewState(nil)
+    Camp.Setup()
+    Camp.RefreshState(nil)
     if IsUnitGrouped("player") then
         SendActiveBarState(true)
     end
@@ -3968,7 +3979,7 @@ end
 -- MENU DE CONFIGURATION LIBADDONMENU-2.0 (Bilingue auto EN / FR)
 -- ============================================================================
 
-local function BuildSettingsMenu()
+function UI.BuildSettingsMenu()
     local LAM = LibAddonMenu2
     if not LAM then return end
 
@@ -3990,82 +4001,82 @@ local function BuildSettingsMenu()
             getFunc = function() return sv.customTrackers.enabled end,
             setFunc = function(v)
                 sv.customTrackers.enabled = v
-                ApplyCustomTrackersVisuals()
+                UI.ApplyCustomTrackersVisuals()
                 RefreshSummaryAndCustomTrackers()
             end,
         },
         {
             type = "slider", name = T("Position X", "Position X"), min = -1500, max = 1500, step = 5,
             getFunc = function() return sv.customTrackers.x end,
-            setFunc = function(v) sv.customTrackers.x = v; ApplyCustomTrackersVisuals() end,
+            setFunc = function(v) sv.customTrackers.x = v; UI.ApplyCustomTrackersVisuals() end,
         },
         {
             type = "slider", name = T("Position Y", "Position Y"), min = -1000, max = 1000, step = 5,
             getFunc = function() return sv.customTrackers.y end,
-            setFunc = function(v) sv.customTrackers.y = v; ApplyCustomTrackersVisuals() end,
+            setFunc = function(v) sv.customTrackers.y = v; UI.ApplyCustomTrackersVisuals() end,
         },
         {
             type = "dropdown", name = T("Layout", "Disposition"), choices = CFG.trackerLayoutMap.choices,
             getFunc = function() return CFG.trackerLayoutMap.toLabel[sv.customTrackers.layout] or CFG.trackerLayoutMap.choices[1] end,
-            setFunc = function(lbl) sv.customTrackers.layout = CFG.trackerLayoutMap.toValue[lbl] or "Horizontal"; ApplyCustomTrackersVisuals() end,
+            setFunc = function(lbl) sv.customTrackers.layout = CFG.trackerLayoutMap.toValue[lbl] or "Horizontal"; UI.ApplyCustomTrackersVisuals() end,
         },
         {
             type = "slider", name = T("Slot Width", "Largeur d'emplacement"), min = 80, max = 240, step = 2,
             getFunc = function() return sv.customTrackers.slotWidth end,
-            setFunc = function(v) sv.customTrackers.slotWidth = v; ApplyCustomTrackersVisuals() end,
+            setFunc = function(v) sv.customTrackers.slotWidth = v; UI.ApplyCustomTrackersVisuals() end,
         },
         {
             type = "slider", name = T("Slot Height", "Hauteur d'emplacement"), min = 24, max = 64, step = 2,
             getFunc = function() return sv.customTrackers.slotHeight end,
-            setFunc = function(v) sv.customTrackers.slotHeight = v; ApplyCustomTrackersVisuals() end,
+            setFunc = function(v) sv.customTrackers.slotHeight = v; UI.ApplyCustomTrackersVisuals() end,
         },
         {
             type = "slider", name = T("Slot Spacing", "Espacement entre emplacements"), min = 0, max = 24, step = 1,
             getFunc = function() return sv.customTrackers.spacing end,
-            setFunc = function(v) sv.customTrackers.spacing = v; ApplyCustomTrackersVisuals() end,
+            setFunc = function(v) sv.customTrackers.spacing = v; UI.ApplyCustomTrackersVisuals() end,
         },
         {
             type = "slider", name = T("Background Opacity", "Opacité du fond"), min = 0, max = 1, step = 0.1, decimals = 1,
             getFunc = function() return sv.customTrackers.bgOpacity end,
             setFunc = function(v)
                 sv.customTrackers.bgOpacity = math_floor(v * 10 + 0.5) / 10
-                ApplyCustomTrackersVisuals()
+                UI.ApplyCustomTrackersVisuals()
             end,
         },
         {
             type = "dropdown", name = T("Border Position", "Position de la bordure"), choices = CFG.borderPosMap.choices,
             getFunc = function() return CFG.borderPosMap.toLabel[sv.customTrackers.borderPosition] or CFG.borderPosMap.choices[1] end,
-            setFunc = function(lbl) sv.customTrackers.borderPosition = CFG.borderPosMap.toValue[lbl] or "Left"; ApplyCustomTrackersVisuals() end,
+            setFunc = function(lbl) sv.customTrackers.borderPosition = CFG.borderPosMap.toValue[lbl] or "Left"; UI.ApplyCustomTrackersVisuals() end,
         },
         {
             type = "colorpicker", name = T("Border Color", "Couleur de la bordure"),
             getFunc = function() return GetRGBA(sv.customTrackers.borderColor, 0.25, 0.80, 0.70, 1) end,
             setFunc = function(r, g, b, a)
                 SetColorInPlace(sv.customTrackers, "borderColor", r, g, b, a)
-                ApplyCustomTrackersVisuals()
+                UI.ApplyCustomTrackersVisuals()
             end,
         },
         {
             type = "dropdown", name = T("Font Family", "Police"), choices = CFG.fontMap.choices,
             getFunc = function() return CFG.fontMap.toLabel[sv.customTrackers.font] or CFG.fontMap.choices[2] end,
-            setFunc = function(lbl) sv.customTrackers.font = CFG.fontMap.toValue[lbl] or "Gamepad Bold"; ApplyCustomTrackersVisuals() end,
+            setFunc = function(lbl) sv.customTrackers.font = CFG.fontMap.toValue[lbl] or "Gamepad Bold"; UI.ApplyCustomTrackersVisuals() end,
         },
         {
             type = "dropdown", name = T("Font Style", "Style de police"), choices = CFG.styleMap.choices,
             getFunc = function() return CFG.styleMap.toLabel[sv.customTrackers.fontStyle] or CFG.styleMap.choices[1] end,
-            setFunc = function(lbl) sv.customTrackers.fontStyle = CFG.styleMap.toValue[lbl] or "Outline"; ApplyCustomTrackersVisuals() end,
+            setFunc = function(lbl) sv.customTrackers.fontStyle = CFG.styleMap.toValue[lbl] or "Outline"; UI.ApplyCustomTrackersVisuals() end,
         },
         {
             type = "slider", name = T("Font Size", "Taille de police"), min = 10, max = 32, step = 1,
             getFunc = function() return sv.customTrackers.fontSize end,
-            setFunc = function(v) sv.customTrackers.fontSize = v; ApplyCustomTrackersVisuals() end,
+            setFunc = function(v) sv.customTrackers.fontSize = v; UI.ApplyCustomTrackersVisuals() end,
         },
         {
             type = "colorpicker", name = T("Default Text Color", "Couleur du texte par défaut"),
             getFunc = function() return GetRGBA(sv.customTrackers.textColor, 1, 1, 1, 1) end,
             setFunc = function(r, g, b, a)
                 SetColorInPlace(sv.customTrackers, "textColor", r, g, b, a)
-                ApplyCustomTrackersVisuals()
+                UI.ApplyCustomTrackersVisuals()
                 RefreshSummaryAndCustomTrackers()
             end,
         },
@@ -4074,7 +4085,7 @@ local function BuildSettingsMenu()
             getFunc = function() return GetRGBA(sv.customTrackers.readyColor, 0.20, 0.95, 0.30, 1) end,
             setFunc = function(r, g, b, a)
                 SetColorInPlace(sv.customTrackers, "readyColor", r, g, b, a)
-                ApplyCustomTrackersVisuals()
+                UI.ApplyCustomTrackersVisuals()
                 RefreshSummaryAndCustomTrackers()
             end,
         },
@@ -4087,7 +4098,7 @@ local function BuildSettingsMenu()
             getFunc = function() return sv.customTrackers.entries[i].enabled end,
             setFunc = function(v)
                 sv.customTrackers.entries[i].enabled = v
-                ApplyCustomTrackersVisuals()
+                UI.ApplyCustomTrackersVisuals()
                 RefreshSummaryAndCustomTrackers()
             end,
         }
@@ -4102,7 +4113,7 @@ local function BuildSettingsMenu()
             getFunc = function() return tostring(sv.customTrackers.entries[i].abilityId or 0) end,
             setFunc = function(v)
                 sv.customTrackers.entries[i].abilityId = tonumber(v) or 0
-                RebuildCustomTrackersMetadata()
+                UI.RebuildCustomTrackersMetadata()
                 RefreshSummaryAndCustomTrackers()
             end,
         }
@@ -4117,7 +4128,7 @@ local function BuildSettingsMenu()
             getFunc = function() return sv.customTrackers.entries[i].name or "" end,
             setFunc = function(v)
                 sv.customTrackers.entries[i].name = TruncateName10(v)
-                RebuildCustomTrackersMetadata()
+                UI.RebuildCustomTrackersMetadata()
                 RefreshSummaryAndCustomTrackers()
             end,
         }
@@ -4154,7 +4165,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return sv.general.hideBaseUnitFrames end,
                     setFunc = function(v)
                         sv.general.hideBaseUnitFrames = v
-                        ApplyBaseUnitFramesSuppression()
+                        UI.ApplyBaseUnitFramesSuppression()
                     end,
                 },
                 {
@@ -4180,7 +4191,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return sv.general.campPreviewEnabled ~= false end,
                     setFunc = function(v)
                         sv.general.campPreviewEnabled = v
-                        RefreshCampPreviewState(nil)
+                        Camp.RefreshState(nil)
                     end,
                 },
                 {
@@ -4217,7 +4228,7 @@ local function BuildSettingsMenu()
                     ),
                     choices = CFG.groupLayoutMap.choices,
                     getFunc = function() return CFG.groupLayoutMap.toLabel[sv.groupFrame.layout or "2 Columns (2x6)"] or CFG.groupLayoutMap.choices[1] end,
-                    setFunc = function(lbl) sv.groupFrame.layout = CFG.groupLayoutMap.toValue[lbl] or "2 Columns (2x6)"; ApplyGroupFrameVisuals() end,
+                    setFunc = function(lbl) sv.groupFrame.layout = CFG.groupLayoutMap.toValue[lbl] or "2 Columns (2x6)"; UI.ApplyGroupFrameVisuals() end,
                 },
                 {
                     type = "checkbox", name = T("Auto-Sort Group (Leader -> Healer -> Shielder/Tank -> DD)", "Tri automatique (Chef -> Healer -> Shielder/Tank -> DD)"),
@@ -4231,17 +4242,17 @@ local function BuildSettingsMenu()
                 {
                     type = "slider", name = T("Position X", "Position X"), min = -1500, max = 1500, step = 5,
                     getFunc = function() return sv.groupFrame.x end,
-                    setFunc = function(v) sv.groupFrame.x = v; ApplyGroupFrameVisuals() end,
+                    setFunc = function(v) sv.groupFrame.x = v; UI.ApplyGroupFrameVisuals() end,
                 },
                 {
                     type = "slider", name = T("Position Y", "Position Y"), min = -1000, max = 1000, step = 5,
                     getFunc = function() return sv.groupFrame.y end,
-                    setFunc = function(v) sv.groupFrame.y = v; ApplyGroupFrameVisuals() end,
+                    setFunc = function(v) sv.groupFrame.y = v; UI.ApplyGroupFrameVisuals() end,
                 },
                 {
                     type = "slider", name = T("Card Width", "Largeur des cartes"), min = 150, max = 420, step = 2,
                     getFunc = function() return sv.groupFrame.cardWidth end,
-                    setFunc = function(v) sv.groupFrame.cardWidth = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(v) sv.groupFrame.cardWidth = v; UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "slider", name = T("Card Height", "Hauteur des cartes"), min = 32, max = 90, step = 2,
@@ -4250,12 +4261,12 @@ local function BuildSettingsMenu()
                         "Augmentez la hauteur des cartes pour agrandir le nom et la valeur en dessous sans chevauchement."
                     ),
                     getFunc = function() return sv.groupFrame.cardHeight end,
-                    setFunc = function(v) sv.groupFrame.cardHeight = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(v) sv.groupFrame.cardHeight = v; UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "slider", name = T("Magicka / Stamina Bar Height", "Hauteur des barres Magie / Vigueur"), min = 4, max = 14, step = 1,
                     getFunc = function() return sv.groupFrame.resourceHeight end,
-                    setFunc = function(v) sv.groupFrame.resourceHeight = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(v) sv.groupFrame.resourceHeight = v; UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "slider", name = T("Group / Column Spacing", "Espacement groupes / colonnes"),
@@ -4265,25 +4276,25 @@ local function BuildSettingsMenu()
                     ),
                     min = 0, max = 40, step = 1,
                     getFunc = function() return sv.groupFrame.colSpacing end,
-                    setFunc = function(v) sv.groupFrame.colSpacing = v; ApplyGroupFrameVisuals() end,
+                    setFunc = function(v) sv.groupFrame.colSpacing = v; UI.ApplyGroupFrameVisuals() end,
                 },
                 {
                     type = "slider", name = T("Row Spacing", "Espacement entre lignes"), min = 0, max = 30, step = 1,
                     getFunc = function() return sv.groupFrame.rowSpacing end,
-                    setFunc = function(v) sv.groupFrame.rowSpacing = v; ApplyGroupFrameVisuals() end,
+                    setFunc = function(v) sv.groupFrame.rowSpacing = v; UI.ApplyGroupFrameVisuals() end,
                 },
                 {
                     type = "slider", name = T("Frame Background Opacity", "Opacité du fond des cartes"), min = 0, max = 1, step = 0.1, decimals = 1,
                     getFunc = function() return sv.groupFrame.bgOpacity end,
                     setFunc = function(v)
                         sv.groupFrame.bgOpacity = math_floor(v * 10 + 0.5) / 10
-                        ApplyGroupFrameVisuals()
+                        UI.ApplyGroupFrameVisuals()
                     end,
                 },
                 {
                     type = "checkbox", name = T("Show Magicka & Stamina Bars", "Afficher les barres Magie & Vigueur"),
                     getFunc = function() return sv.groupFrame.showMagStam end,
-                    setFunc = function(v) sv.groupFrame.showMagStam = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(v) sv.groupFrame.showMagStam = v; UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "checkbox", name = T("Show Class Icons", "Afficher les icônes de classe"),
@@ -4292,7 +4303,7 @@ local function BuildSettingsMenu()
                         "Affiche une petite icône de classe dans le coin haut gauche de la barre de vie de chaque joueur."
                     ),
                     getFunc = function() return sv.groupFrame.showClassIcon ~= false end,
-                    setFunc = function(v) sv.groupFrame.showClassIcon = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(v) sv.groupFrame.showClassIcon = v; UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "checkbox", name = T("Show Role Icons", "Afficher les icônes de rôle"),
@@ -4301,12 +4312,12 @@ local function BuildSettingsMenu()
                         "Affiche une petite icône de rôle dans le coin bas gauche de la barre de vie de chaque joueur."
                     ),
                     getFunc = function() return sv.groupFrame.showRoleIcon end,
-                    setFunc = function(v) sv.groupFrame.showRoleIcon = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(v) sv.groupFrame.showRoleIcon = v; UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "checkbox", name = T("Highlight Leader Frame", "Mettre en valeur le chef de groupe"),
                     getFunc = function() return sv.groupFrame.highlightLeader end,
-                    setFunc = function(v) sv.groupFrame.highlightLeader = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(v) sv.groupFrame.highlightLeader = v; UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "dropdown", name = T("Under-Name Value", "Valeur sous le nom"),
@@ -4318,7 +4329,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return CFG.infoValueMap.toLabel[sv.groupFrame.infoUnderMode or "Health Percent"] or CFG.infoValueMap.choices[1] end,
                     setFunc = function(lbl)
                         sv.groupFrame.infoUnderMode = CFG.infoValueMap.toValue[lbl] or "Health Percent"
-                        ApplyGroupFrameVisuals()
+                        UI.ApplyGroupFrameVisuals()
                         RefreshAllSlotVisuals()
                     end,
                 },
@@ -4332,19 +4343,19 @@ local function BuildSettingsMenu()
                     getFunc = function() return CFG.infoValueMap.toLabel[sv.groupFrame.infoRightMode or "Ult Percent"] or CFG.infoValueMap.choices[3] end,
                     setFunc = function(lbl)
                         sv.groupFrame.infoRightMode = CFG.infoValueMap.toValue[lbl] or "Ult Percent"
-                        ApplyGroupFrameVisuals()
+                        UI.ApplyGroupFrameVisuals()
                         RefreshAllSlotVisuals()
                     end,
                 },
                 {
                     type = "dropdown", name = T("Font Family", "Police"), choices = CFG.fontMap.choices,
                     getFunc = function() return CFG.fontMap.toLabel[sv.groupFrame.font] or CFG.fontMap.choices[2] end,
-                    setFunc = function(lbl) sv.groupFrame.font = CFG.fontMap.toValue[lbl] or "Gamepad Bold"; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(lbl) sv.groupFrame.font = CFG.fontMap.toValue[lbl] or "Gamepad Bold"; UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "dropdown", name = T("Font Outline / Shadow Style", "Style de contour / ombre"), choices = CFG.styleMap.choices,
                     getFunc = function() return CFG.styleMap.toLabel[sv.groupFrame.fontStyle] or CFG.styleMap.choices[1] end,
-                    setFunc = function(lbl) sv.groupFrame.fontStyle = CFG.styleMap.toValue[lbl] or "Outline"; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(lbl) sv.groupFrame.fontStyle = CFG.styleMap.toValue[lbl] or "Outline"; UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "slider", name = T("Name Font Size", "Taille du nom"), min = 10, max = 28, step = 1,
@@ -4353,7 +4364,7 @@ local function BuildSettingsMenu()
                         "Limité automatiquement à la hauteur disponible pour ne jamais chevaucher la valeur sous le nom."
                     ),
                     getFunc = function() return sv.groupFrame.fontSize end,
-                    setFunc = function(v) sv.groupFrame.fontSize = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(v) sv.groupFrame.fontSize = v; UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "slider", name = T("Under-Name Value Font Size", "Taille de la valeur sous le nom"), min = 10, max = 26, step = 1,
@@ -4362,7 +4373,7 @@ local function BuildSettingsMenu()
                         "Limité automatiquement à la hauteur disponible pour ne jamais chevaucher le nom."
                     ),
                     getFunc = function() return sv.groupFrame.underFontSize or 14 end,
-                    setFunc = function(v) sv.groupFrame.underFontSize = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(v) sv.groupFrame.underFontSize = v; UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "slider", name = T("Right Value Font Size", "Taille de la valeur à droite"), min = 10, max = 32, step = 1,
@@ -4371,7 +4382,7 @@ local function BuildSettingsMenu()
                         "Taille de police de la valeur affichée à droite sur toute la hauteur de la barre de vie."
                     ),
                     getFunc = function() return sv.groupFrame.rightFontSize or 17 end,
-                    setFunc = function(v) sv.groupFrame.rightFontSize = v; ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(v) sv.groupFrame.rightFontSize = v; UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
             },
         },
@@ -4382,12 +4393,12 @@ local function BuildSettingsMenu()
                 {
                     type = "colorpicker", name = T("Health Color (Charging Ultimate)", "Couleur de vie (ultime en charge)"),
                     getFunc = function() return GetRGBA(sv.colors.health, 0.85, 0.15, 0.15, 1) end,
-                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "health", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "health", r, g, b, a); UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "colorpicker", name = T("Health Color (Active Ultimate Ready)", "Couleur de vie (ultime actif prêt)"),
                     getFunc = function() return GetRGBA(sv.colors.ultReady, 0.15, 0.80, 0.25, 1) end,
-                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "ultReady", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "ultReady", r, g, b, a); UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "colorpicker", name = T("Health Value Text Color", "Couleur du texte de vie"),
@@ -4396,7 +4407,7 @@ local function BuildSettingsMenu()
                         "Couleur utilisée lorsque le pourcentage de vie ou Vie (Actuelle / Max) est affiché."
                     ),
                     getFunc = function() return GetRGBA(sv.colors.healthText, 1.00, 0.28, 0.28, 1) end,
-                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "healthText", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "healthText", r, g, b, a); UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "colorpicker", name = T("Ultimate Value Text Color", "Couleur du texte d'ultime"),
@@ -4405,32 +4416,32 @@ local function BuildSettingsMenu()
                         "Couleur utilisée lorsque le pourcentage ou les points d'ultime sont affichés."
                     ),
                     getFunc = function() return GetRGBA(sv.colors.ultText, 1.00, 1.00, 1.00, 1) end,
-                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "ultText", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "ultText", r, g, b, a); UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "colorpicker", name = T("Damage Shield Color", "Couleur du bouclier"),
                     getFunc = function() return GetRGBA(sv.colors.shield, 0.75, 0.25, 0.95, 0.75) end,
-                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "shield", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "shield", r, g, b, a); UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "colorpicker", name = T("Trauma Color", "Couleur du trauma"),
                     getFunc = function() return GetRGBA(sv.colors.trauma, 0.65, 0.78, 0.88, 0.80) end,
-                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "trauma", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "trauma", r, g, b, a); UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "colorpicker", name = T("Magicka Bar Color", "Couleur de la barre de Magie"),
                     getFunc = function() return GetRGBA(sv.colors.magicka, 0.15, 0.45, 0.95, 1) end,
-                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "magicka", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "magicka", r, g, b, a); UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "colorpicker", name = T("Stamina Bar Color", "Couleur de la barre de Vigueur"),
                     getFunc = function() return GetRGBA(sv.colors.stamina, 0.15, 0.85, 0.25, 1) end,
-                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "stamina", r, g, b, a); ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
+                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "stamina", r, g, b, a); UI.ApplyGroupFrameVisuals(); RefreshAllSlotVisuals() end,
                 },
                 {
                     type = "colorpicker", name = T("Leader Highlight Color", "Couleur d'encadrement du chef"),
                     getFunc = function() return GetRGBA(sv.colors.leaderBorder, 1.0, 0.82, 0.15, 1) end,
-                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "leaderBorder", r, g, b, a); ApplyGroupFrameVisuals() end,
+                    setFunc = function(r, g, b, a) SetColorInPlace(sv.colors, "leaderBorder", r, g, b, a); UI.ApplyGroupFrameVisuals() end,
                 },
             },
         },
@@ -4512,14 +4523,14 @@ local function BuildSettingsMenu()
                     getFunc = function() return sv.alert.beamWidth end,
                     setFunc = function(v)
                         sv.alert.beamWidth = math_floor(v * 10 + 0.5) / 10
-                        ApplyBeams3DVisuals()
+                        UI.ApplyBeams3DVisuals()
                     end,
                 },
                 {
                     type = "slider", name = T("Beam Height", "Hauteur du rayon"), min = 10, max = 120, step = 5,
                     disabled = function() return not IsBeamAlertEnabled() end,
                     getFunc = function() return sv.alert.beamHeight end,
-                    setFunc = function(v) sv.alert.beamHeight = v; ApplyBeams3DVisuals() end,
+                    setFunc = function(v) sv.alert.beamHeight = v; UI.ApplyBeams3DVisuals() end,
                 },
                 {
                     type = "slider", name = T("Beam Opacity", "Opacité du rayon"), min = 0.1, max = 1.0, step = 0.05, decimals = 2,
@@ -4527,7 +4538,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return sv.alert.beamOpacity end,
                     setFunc = function(v)
                         sv.alert.beamOpacity = math_floor(v * 100 + 0.5) / 100
-                        ApplyBeams3DVisuals()
+                        UI.ApplyBeams3DVisuals()
                     end,
                 },
                 {
@@ -4538,7 +4549,7 @@ local function BuildSettingsMenu()
                     ),
                     disabled = function() return not IsBeamAlertEnabled() end,
                     getFunc = function() return sv.alert.beamThroughWalls end,
-                    setFunc = function(v) sv.alert.beamThroughWalls = v; ApplyBeams3DVisuals() end,
+                    setFunc = function(v) sv.alert.beamThroughWalls = v; UI.ApplyBeams3DVisuals() end,
                 },
                 {
                     type = "colorpicker", name = T("Leader Beam Color (Priority)", "Couleur du rayon Chef (Prioritaire)"),
@@ -4546,7 +4557,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return GetRGBA(sv.alert.beamColors.leader, 0.72, 0.20, 1.00, 1) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.alert.beamColors, "leader", r, g, b, a)
-                        ApplyBeams3DVisuals()
+                        UI.ApplyBeams3DVisuals()
                     end,
                 },
                 {
@@ -4555,7 +4566,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return GetRGBA(sv.alert.beamColors.healer, 1.00, 0.88, 0.15, 1) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.alert.beamColors, "healer", r, g, b, a)
-                        ApplyBeams3DVisuals()
+                        UI.ApplyBeams3DVisuals()
                     end,
                 },
                 {
@@ -4564,7 +4575,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return GetRGBA(sv.alert.beamColors.tank, 0.15, 0.50, 1.00, 1) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.alert.beamColors, "tank", r, g, b, a)
-                        ApplyBeams3DVisuals()
+                        UI.ApplyBeams3DVisuals()
                     end,
                 },
                 {
@@ -4573,7 +4584,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return GetRGBA(sv.alert.beamColors.dd, 1.00, 0.48, 0.08, 1) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.alert.beamColors, "dd", r, g, b, a)
-                        ApplyBeams3DVisuals()
+                        UI.ApplyBeams3DVisuals()
                     end,
                 },
                 {
@@ -4582,7 +4593,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return GetRGBA(sv.alert.beamColors.dead, 1.00, 0.12, 0.12, 1) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.alert.beamColors, "dead", r, g, b, a)
-                        ApplyBeams3DVisuals()
+                        UI.ApplyBeams3DVisuals()
                     end,
                 },
                 {
@@ -4622,8 +4633,8 @@ local function BuildSettingsMenu()
                     getFunc = function() return GetRGBA(sv.alert.color, 1, 0.2, 0.2, 1) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.alert, "color", r, g, b, a)
-                        ApplyGroupFrameVisuals()
-                        ApplyScreenAlertsVisuals()
+                        UI.ApplyGroupFrameVisuals()
+                        UI.ApplyScreenAlertsVisuals()
                     end,
                 },
                 {
@@ -4640,25 +4651,25 @@ local function BuildSettingsMenu()
                     type = "slider", name = T("Screen Alert Position X", "Position X des alertes écran"), min = -1500, max = 1500, step = 5,
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
                     getFunc = function() return sv.alert.screenX end,
-                    setFunc = function(v) sv.alert.screenX = v; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
+                    setFunc = function(v) sv.alert.screenX = v; UI.ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
                     type = "slider", name = T("Screen Alert Position Y", "Position Y des alertes écran"), min = -1000, max = 1000, step = 5,
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
                     getFunc = function() return sv.alert.screenY end,
-                    setFunc = function(v) sv.alert.screenY = v; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
+                    setFunc = function(v) sv.alert.screenY = v; UI.ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
                     type = "slider", name = T("Vertical Stack Spacing", "Espacement vertical"), min = 0, max = 30, step = 1,
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
                     getFunc = function() return sv.alert.screenSpacing end,
-                    setFunc = function(v) sv.alert.screenSpacing = v; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
+                    setFunc = function(v) sv.alert.screenSpacing = v; UI.ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
                     type = "checkbox", name = T("Show Background Frame & Border", "Afficher le cadre et la bordure"),
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
                     getFunc = function() return sv.alert.screenShowFrame end,
-                    setFunc = function(v) sv.alert.screenShowFrame = v; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
+                    setFunc = function(v) sv.alert.screenShowFrame = v; UI.ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
                     type = "slider", name = T("Frame Background Opacity", "Opacité du fond du cadre"), min = 0, max = 1, step = 0.1, decimals = 1,
@@ -4666,7 +4677,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return sv.alert.screenBgOpacity end,
                     setFunc = function(v)
                         sv.alert.screenBgOpacity = math_floor(v * 10 + 0.5) / 10
-                        ApplyScreenAlertsVisuals()
+                        UI.ApplyScreenAlertsVisuals()
                         RefreshScreenAlerts()
                     end,
                 },
@@ -4674,31 +4685,31 @@ local function BuildSettingsMenu()
                     type = "dropdown", name = T("Frame Border Position", "Position de la bordure"), choices = CFG.borderPosMap.choices,
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled or not sv.alert.screenShowFrame end,
                     getFunc = function() return CFG.borderPosMap.toLabel[sv.alert.screenBorderPosition] or CFG.borderPosMap.choices[3] end,
-                    setFunc = function(lbl) sv.alert.screenBorderPosition = CFG.borderPosMap.toValue[lbl] or "Left & Right"; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
+                    setFunc = function(lbl) sv.alert.screenBorderPosition = CFG.borderPosMap.toValue[lbl] or "Left & Right"; UI.ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
                     type = "dropdown", name = T("Font Family", "Police"), choices = CFG.fontMap.choices,
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
                     getFunc = function() return CFG.fontMap.toLabel[sv.alert.screenFont] or CFG.fontMap.choices[2] end,
-                    setFunc = function(lbl) sv.alert.screenFont = CFG.fontMap.toValue[lbl] or "Gamepad Bold"; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
+                    setFunc = function(lbl) sv.alert.screenFont = CFG.fontMap.toValue[lbl] or "Gamepad Bold"; UI.ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
                     type = "dropdown", name = T("Font Style", "Style de police"), choices = CFG.styleMap.choices,
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
                     getFunc = function() return CFG.styleMap.toLabel[sv.alert.screenFontStyle] or CFG.styleMap.choices[1] end,
-                    setFunc = function(lbl) sv.alert.screenFontStyle = CFG.styleMap.toValue[lbl] or "Outline"; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
+                    setFunc = function(lbl) sv.alert.screenFontStyle = CFG.styleMap.toValue[lbl] or "Outline"; UI.ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
                     type = "slider", name = T("Font Size", "Taille de police"), min = 14, max = 48, step = 1,
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
                     getFunc = function() return sv.alert.screenFontSize end,
-                    setFunc = function(v) sv.alert.screenFontSize = v; ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
+                    setFunc = function(v) sv.alert.screenFontSize = v; UI.ApplyScreenAlertsVisuals(); RefreshScreenAlerts() end,
                 },
                 {
                     type = "colorpicker", name = T("Screen Alert Text Color", "Couleur du texte d'alerte écran"),
                     disabled = function() return not IsTextAlertEnabled() or not sv.alert.screenAlertEnabled end,
                     getFunc = function() return GetRGBA(sv.alert.screenTextColor, 1, 0.22, 0.22, 1) end,
-                    setFunc = function(r, g, b, a) SetColorInPlace(sv.alert, "screenTextColor", r, g, b, a); ApplyScreenAlertsVisuals() end,
+                    setFunc = function(r, g, b, a) SetColorInPlace(sv.alert, "screenTextColor", r, g, b, a); UI.ApplyScreenAlertsVisuals() end,
                 },
             },
         },
@@ -4714,17 +4725,17 @@ local function BuildSettingsMenu()
                 {
                     type = "slider", name = T("Position X", "Position X"), min = -1500, max = 1500, step = 5,
                     getFunc = function() return sv.ultSummary.x end,
-                    setFunc = function(v) sv.ultSummary.x = v; ApplySummaryVisuals() end,
+                    setFunc = function(v) sv.ultSummary.x = v; UI.ApplySummaryVisuals() end,
                 },
                 {
                     type = "slider", name = T("Position Y", "Position Y"), min = -1000, max = 1000, step = 5,
                     getFunc = function() return sv.ultSummary.y end,
-                    setFunc = function(v) sv.ultSummary.y = v; ApplySummaryVisuals() end,
+                    setFunc = function(v) sv.ultSummary.y = v; UI.ApplySummaryVisuals() end,
                 },
                 {
                     type = "slider", name = T("Height", "Hauteur"), min = 22, max = 70, step = 2,
                     getFunc = function() return sv.ultSummary.height end,
-                    setFunc = function(v) sv.ultSummary.height = v; ApplySummaryVisuals() end,
+                    setFunc = function(v) sv.ultSummary.height = v; UI.ApplySummaryVisuals() end,
                 },
                 {
                     type = "checkbox", name = T("Show DD Counter", "Afficher le compteur DD"),
@@ -4762,7 +4773,7 @@ local function BuildSettingsMenu()
                         "Change la couleur du texte et de la bordure dès que suffisamment d'ultimes DD sont prêts."
                     ),
                     getFunc = function() return sv.ultSummary.pushReadyEnabled end,
-                    setFunc = function(v) sv.ultSummary.pushReadyEnabled = v; ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
+                    setFunc = function(v) sv.ultSummary.pushReadyEnabled = v; UI.ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
                 {
                     type = "slider", name = T("Ready DD Ultimates Threshold", "Seuil d'ultimes DD prêts"), min = 1, max = 12, step = 1,
@@ -4772,7 +4783,7 @@ local function BuildSettingsMenu()
                     ),
                     disabled = function() return not sv.ultSummary.pushReadyEnabled end,
                     getFunc = function() return sv.ultSummary.pushReadyThreshold end,
-                    setFunc = function(v) sv.ultSummary.pushReadyThreshold = v; ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
+                    setFunc = function(v) sv.ultSummary.pushReadyThreshold = v; UI.ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
                 {
                     type = "colorpicker", name = T("Push Ready Color", "Couleur Push prêt"),
@@ -4780,7 +4791,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return GetRGBA(sv.ultSummary.pushReadyColor, 0.20, 1.00, 0.30, 1) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.ultSummary, "pushReadyColor", r, g, b, a)
-                        ApplySummaryVisuals()
+                        UI.ApplySummaryVisuals()
                         RefreshSummaryAndCustomTrackers()
                     end,
                 },
@@ -4790,38 +4801,38 @@ local function BuildSettingsMenu()
                     getFunc = function() return sv.ultSummary.bgOpacity end,
                     setFunc = function(v)
                         sv.ultSummary.bgOpacity = math_floor(v * 10 + 0.5) / 10
-                        ApplySummaryVisuals()
+                        UI.ApplySummaryVisuals()
                     end,
                 },
                 {
                     type = "dropdown", name = T("Border Position", "Position de la bordure"), choices = CFG.borderPosMap.choices,
                     getFunc = function() return CFG.borderPosMap.toLabel[sv.ultSummary.borderPosition] or CFG.borderPosMap.choices[1] end,
-                    setFunc = function(lbl) sv.ultSummary.borderPosition = CFG.borderPosMap.toValue[lbl] or "Left"; ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
+                    setFunc = function(lbl) sv.ultSummary.borderPosition = CFG.borderPosMap.toValue[lbl] or "Left"; UI.ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
                 {
                     type = "colorpicker", name = T("Border Color", "Couleur de la bordure"),
                     getFunc = function() return GetRGBA(sv.ultSummary.borderColor, 0.95, 0.80, 0.15, 1) end,
-                    setFunc = function(r, g, b, a) SetColorInPlace(sv.ultSummary, "borderColor", r, g, b, a); ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
+                    setFunc = function(r, g, b, a) SetColorInPlace(sv.ultSummary, "borderColor", r, g, b, a); UI.ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
                 {
                     type = "dropdown", name = T("Font Family", "Police"), choices = CFG.fontMap.choices,
                     getFunc = function() return CFG.fontMap.toLabel[sv.ultSummary.font] or CFG.fontMap.choices[2] end,
-                    setFunc = function(lbl) sv.ultSummary.font = CFG.fontMap.toValue[lbl] or "Gamepad Bold"; ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
+                    setFunc = function(lbl) sv.ultSummary.font = CFG.fontMap.toValue[lbl] or "Gamepad Bold"; UI.ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
                 {
                     type = "dropdown", name = T("Font Style", "Style de police"), choices = CFG.styleMap.choices,
                     getFunc = function() return CFG.styleMap.toLabel[sv.ultSummary.fontStyle] or CFG.styleMap.choices[1] end,
-                    setFunc = function(lbl) sv.ultSummary.fontStyle = CFG.styleMap.toValue[lbl] or "Outline"; ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
+                    setFunc = function(lbl) sv.ultSummary.fontStyle = CFG.styleMap.toValue[lbl] or "Outline"; UI.ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
                 {
                     type = "slider", name = T("Font Size", "Taille de police"), min = 10, max = 32, step = 1,
                     getFunc = function() return sv.ultSummary.fontSize end,
-                    setFunc = function(v) sv.ultSummary.fontSize = v; ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
+                    setFunc = function(v) sv.ultSummary.fontSize = v; UI.ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
                 {
                     type = "colorpicker", name = T("Font Color", "Couleur de police"),
                     getFunc = function() return GetRGBA(sv.ultSummary.textColor, 1, 1, 1, 1) end,
-                    setFunc = function(r, g, b, a) SetColorInPlace(sv.ultSummary, "textColor", r, g, b, a); ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
+                    setFunc = function(r, g, b, a) SetColorInPlace(sv.ultSummary, "textColor", r, g, b, a); UI.ApplySummaryVisuals(); RefreshSummaryAndCustomTrackers() end,
                 },
             },
         },
@@ -4860,14 +4871,14 @@ local function BuildSettingsMenu()
                 {
                     type = "dropdown", name = T("Overhead Arrow Style", "Style de la flèche au-dessus"), choices = CFG.markerStyleMap.choices,
                     getFunc = function() return CFG.markerStyleMap.toLabel[sv.leaderMarker.style] or CFG.markerStyleMap.choices[2] end,
-                    setFunc = function(lbl) sv.leaderMarker.style = CFG.markerStyleMap.toValue[lbl] or "Glow Arrow"; ApplyLeaderMarkerVisuals() end,
+                    setFunc = function(lbl) sv.leaderMarker.style = CFG.markerStyleMap.toValue[lbl] or "Glow Arrow"; UI.ApplyLeaderMarkerVisuals() end,
                 },
                 {
                     type = "colorpicker", name = T("Arrows Color & Opacity", "Couleur et opacité des flèches"),
                     getFunc = function() return GetRGBA(sv.leaderMarker.color, 0, 1, 1, 0.85) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.leaderMarker, "color", r, g, b, a)
-                        ApplyLeaderMarkerVisuals()
+                        UI.ApplyLeaderMarkerVisuals()
                     end,
                 },
                 {
@@ -4875,7 +4886,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return sv.leaderMarker.scale end,
                     setFunc = function(v)
                         sv.leaderMarker.scale = math_floor(v * 10 + 0.5) / 10
-                        ApplyLeaderMarkerVisuals()
+                        UI.ApplyLeaderMarkerVisuals()
                     end,
                 },
                 {
@@ -4892,7 +4903,7 @@ local function BuildSettingsMenu()
                         "Garde la flèche du chef visible même derrière les murs, engins de siège ou joueurs."
                     ),
                     getFunc = function() return sv.leaderMarker.throughWalls end,
-                    setFunc = function(v) sv.leaderMarker.throughWalls = v; ApplyLeaderMarkerVisuals() end,
+                    setFunc = function(v) sv.leaderMarker.throughWalls = v; UI.ApplyLeaderMarkerVisuals() end,
                 },
                 { type = "header", name = T("Ground Direction Arrow & Distance (3D)", "Flèche directionnelle au sol et distance (3D)") },
                 {
@@ -4908,7 +4919,7 @@ local function BuildSettingsMenu()
                     type = "dropdown", name = T("Ground Arrow Style", "Style de la flèche au sol"), choices = CFG.markerStyleMap.choices,
                     disabled = function() return not sv.leaderMarker.groundArrowEnabled end,
                     getFunc = function() return CFG.markerStyleMap.toLabel[sv.leaderMarker.groundStyle] or CFG.markerStyleMap.choices[2] end,
-                    setFunc = function(lbl) sv.leaderMarker.groundStyle = CFG.markerStyleMap.toValue[lbl] or "Glow Arrow"; ApplyLeaderMarkerVisuals() end,
+                    setFunc = function(lbl) sv.leaderMarker.groundStyle = CFG.markerStyleMap.toValue[lbl] or "Glow Arrow"; UI.ApplyLeaderMarkerVisuals() end,
                 },
                 {
                     type = "slider", name = T("Ground Arrow Scale", "Taille de la flèche au sol"), min = 0.2, max = 2.5, step = 0.1, decimals = 1,
@@ -4916,7 +4927,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return sv.leaderMarker.groundScale end,
                     setFunc = function(v)
                         sv.leaderMarker.groundScale = math_floor(v * 10 + 0.5) / 10
-                        ApplyLeaderMarkerVisuals()
+                        UI.ApplyLeaderMarkerVisuals()
                     end,
                 },
                 {
@@ -4925,7 +4936,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return sv.leaderMarker.groundRadius end,
                     setFunc = function(v)
                         sv.leaderMarker.groundRadius = math_floor(v * 10 + 0.5) / 10
-                        ApplyLeaderMarkerVisuals()
+                        UI.ApplyLeaderMarkerVisuals()
                     end,
                 },
                 {
@@ -4961,7 +4972,7 @@ local function BuildSettingsMenu()
                     ),
                     disabled = function() return not sv.leaderMarker.showDistanceText end,
                     getFunc = function() return sv.leaderMarker.distanceDynamicColor end,
-                    setFunc = function(v) sv.leaderMarker.distanceDynamicColor = v; ApplyLeaderMarkerVisuals() end,
+                    setFunc = function(v) sv.leaderMarker.distanceDynamicColor = v; UI.ApplyLeaderMarkerVisuals() end,
                 },
             },
         },
@@ -4988,13 +4999,13 @@ local function BuildSettingsMenu()
                     type = "slider", name = T("Position X", "Position X"), min = -1500, max = 1500, step = 5,
                     disabled = function() return not sv.combatIndicator.enabled end,
                     getFunc = function() return sv.combatIndicator.x end,
-                    setFunc = function(v) sv.combatIndicator.x = v; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
+                    setFunc = function(v) sv.combatIndicator.x = v; UI.ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
                 },
                 {
                     type = "slider", name = T("Position Y", "Position Y"), min = -1000, max = 1000, step = 5,
                     disabled = function() return not sv.combatIndicator.enabled end,
                     getFunc = function() return sv.combatIndicator.y end,
-                    setFunc = function(v) sv.combatIndicator.y = v; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
+                    setFunc = function(v) sv.combatIndicator.y = v; UI.ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
                 },
                 {
                     type = "colorpicker", name = T("In Combat Color", "Couleur « En combat »"),
@@ -5002,7 +5013,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return GetRGBA(sv.combatIndicator.inCombatColor, 1, 0.2, 0.2, 1) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.combatIndicator, "inCombatColor", r, g, b, a)
-                        ApplyCombatIndicatorVisuals()
+                        UI.ApplyCombatIndicatorVisuals()
                         RefreshCombatIndicator()
                     end,
                 },
@@ -5012,7 +5023,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return GetRGBA(sv.combatIndicator.outOfCombatColor, 0.2, 0.95, 0.25, 1) end,
                     setFunc = function(r, g, b, a)
                         SetColorInPlace(sv.combatIndicator, "outOfCombatColor", r, g, b, a)
-                        ApplyCombatIndicatorVisuals()
+                        UI.ApplyCombatIndicatorVisuals()
                         RefreshCombatIndicator()
                     end,
                 },
@@ -5020,7 +5031,7 @@ local function BuildSettingsMenu()
                     type = "checkbox", name = T("Show Background Frame & Border", "Afficher le cadre et la bordure"),
                     disabled = function() return not sv.combatIndicator.enabled end,
                     getFunc = function() return sv.combatIndicator.showFrame end,
-                    setFunc = function(v) sv.combatIndicator.showFrame = v; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
+                    setFunc = function(v) sv.combatIndicator.showFrame = v; UI.ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
                 },
                 {
                     type = "slider", name = T("Background Opacity", "Opacité du fond"), min = 0, max = 1, step = 0.1, decimals = 1,
@@ -5028,7 +5039,7 @@ local function BuildSettingsMenu()
                     getFunc = function() return sv.combatIndicator.bgOpacity end,
                     setFunc = function(v)
                         sv.combatIndicator.bgOpacity = math_floor(v * 10 + 0.5) / 10
-                        ApplyCombatIndicatorVisuals()
+                        UI.ApplyCombatIndicatorVisuals()
                         RefreshCombatIndicator()
                     end,
                 },
@@ -5036,25 +5047,25 @@ local function BuildSettingsMenu()
                     type = "dropdown", name = T("Border Position", "Position de la bordure"), choices = CFG.borderPosMap.choices,
                     disabled = function() return not sv.combatIndicator.enabled or not sv.combatIndicator.showFrame end,
                     getFunc = function() return CFG.borderPosMap.toLabel[sv.combatIndicator.borderPosition] or CFG.borderPosMap.choices[1] end,
-                    setFunc = function(lbl) sv.combatIndicator.borderPosition = CFG.borderPosMap.toValue[lbl] or "Left"; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
+                    setFunc = function(lbl) sv.combatIndicator.borderPosition = CFG.borderPosMap.toValue[lbl] or "Left"; UI.ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
                 },
                 {
                     type = "dropdown", name = T("Font Family", "Police"), choices = CFG.fontMap.choices,
                     disabled = function() return not sv.combatIndicator.enabled end,
                     getFunc = function() return CFG.fontMap.toLabel[sv.combatIndicator.font] or CFG.fontMap.choices[2] end,
-                    setFunc = function(lbl) sv.combatIndicator.font = CFG.fontMap.toValue[lbl] or "Gamepad Bold"; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
+                    setFunc = function(lbl) sv.combatIndicator.font = CFG.fontMap.toValue[lbl] or "Gamepad Bold"; UI.ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
                 },
                 {
                     type = "dropdown", name = T("Font Style", "Style de police"), choices = CFG.styleMap.choices,
                     disabled = function() return not sv.combatIndicator.enabled end,
                     getFunc = function() return CFG.styleMap.toLabel[sv.combatIndicator.fontStyle] or CFG.styleMap.choices[1] end,
-                    setFunc = function(lbl) sv.combatIndicator.fontStyle = CFG.styleMap.toValue[lbl] or "Outline"; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
+                    setFunc = function(lbl) sv.combatIndicator.fontStyle = CFG.styleMap.toValue[lbl] or "Outline"; UI.ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
                 },
                 {
                     type = "slider", name = T("Font Size", "Taille de police"), min = 12, max = 42, step = 1,
                     disabled = function() return not sv.combatIndicator.enabled end,
                     getFunc = function() return sv.combatIndicator.fontSize end,
-                    setFunc = function(v) sv.combatIndicator.fontSize = v; ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
+                    setFunc = function(v) sv.combatIndicator.fontSize = v; UI.ApplyCombatIndicatorVisuals(); RefreshCombatIndicator() end,
                 },
             },
         },
@@ -5067,7 +5078,7 @@ end
 -- INITIALISATION ET ENREGISTREMENT DES ÉVÉNEMENTS
 -- ============================================================================
 
-local function OnAddOnLoaded(_, addonName)
+function Events.OnAddOnLoaded(_, addonName)
     if addonName ~= ADDON_NAME then return end
     EVENT_MANAGER:UnregisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED)
 
@@ -5076,8 +5087,8 @@ local function OnAddOnLoaded(_, addonName)
     AeternalGroupTools.inCombat = IsUnitInCombat("player")
     AeternalGroupTools.playerAlliance = GetUnitAlliance("player")
 
-    BuildZeroCostUltFallbackMap()
-    InitSlotDataPool()
+    UI.BuildZeroCostUltFallbackMap()
+    UI.InitSlotDataPool()
 
     local wm = WINDOW_MANAGER
     AeternalGroupTools.root = wm:CreateTopLevelWindow(ADDON_NAME .. "Root")
@@ -5094,28 +5105,28 @@ local function OnAddOnLoaded(_, addonName)
 
     AeternalGroupTools.groupFrameRoot = wm:CreateControl(ADDON_NAME .. "GroupFrameRoot", AeternalGroupTools.root, CT_CONTROL)
     for i = 1, MAX_GROUP_SLOTS do
-        AeternalGroupTools.slotsUI[i] = CreateGroupSlotControl(i)
+        AeternalGroupTools.slotsUI[i] = UI.CreateGroupSlotControl(i)
     end
 
-    AeternalGroupTools.summaryUI = CreateUltSummaryControl()
-    AeternalGroupTools.customRootUI = CreateCustomTrackersControl()
-    CreateScreenAlertsControls()
-    AeternalGroupTools.combatUI = CreateCombatIndicatorControl()
-    CreateAll3DControls()
+    AeternalGroupTools.summaryUI = UI.CreateUltSummaryControl()
+    AeternalGroupTools.customRootUI = UI.CreateCustomTrackersControl()
+    UI.CreateScreenAlertsControls()
+    AeternalGroupTools.combatUI = UI.CreateCombatIndicatorControl()
+    UI.CreateAll3DControls()
 
-    ApplyGroupFrameVisuals()
-    ApplySummaryVisuals()
-    ApplyCustomTrackersVisuals()
-    ApplyScreenAlertsVisuals()
-    ApplyCombatIndicatorVisuals()
-    ApplyLeaderMarkerVisuals()
-    ApplyBeams3DVisuals()
+    UI.ApplyGroupFrameVisuals()
+    UI.ApplySummaryVisuals()
+    UI.ApplyCustomTrackersVisuals()
+    UI.ApplyScreenAlertsVisuals()
+    UI.ApplyCombatIndicatorVisuals()
+    UI.ApplyLeaderMarkerVisuals()
+    UI.ApplyBeams3DVisuals()
 
     if LibGroupCombatStats and LibGroupCombatStats.RegisterAddon then
         AeternalGroupTools.lgcs = LibGroupCombatStats.RegisterAddon(ADDON_NAME, { "ULT" })
         if AeternalGroupTools.lgcs then
-            AeternalGroupTools.lgcs:RegisterForEvent(LibGroupCombatStats.EVENT_GROUP_ULT_UPDATE, OnLGCSGroupUltUpdate)
-            AeternalGroupTools.lgcs:RegisterForEvent(LibGroupCombatStats.EVENT_PLAYER_ULT_UPDATE, OnLGCSPlayerUltUpdate)
+            AeternalGroupTools.lgcs:RegisterForEvent(LibGroupCombatStats.EVENT_GROUP_ULT_UPDATE, Events.OnLGCSGroupUltUpdate)
+            AeternalGroupTools.lgcs:RegisterForEvent(LibGroupCombatStats.EVENT_PLAYER_ULT_UPDATE, Events.OnLGCSPlayerUltUpdate)
         end
     end
 
@@ -5123,65 +5134,65 @@ local function OnAddOnLoaded(_, addonName)
         local gr = LibGroupBroadcast:GetHandlerApi("GroupResources")
         if gr then
             AeternalGroupTools.groupResources = gr
-            gr:RegisterForMagickaChanges(OnGroupMagickaUpdate)
-            gr:RegisterForStaminaChanges(OnGroupStaminaUpdate)
+            gr:RegisterForMagickaChanges(Events.OnGroupMagickaUpdate)
+            gr:RegisterForStaminaChanges(Events.OnGroupStaminaUpdate)
         end
     end
 
-    SetupActiveBarProtocol()
-    SetupForwardCampPreview()
-    HookHudScenes()
-    ApplyBaseUnitFramesSuppression()
-    BuildSettingsMenu()
+    Events.SetupActiveBarProtocol()
+    Camp.Setup()
+    Events.HookHudScenes()
+    UI.ApplyBaseUnitFramesSuppression()
+    UI.BuildSettingsMenu()
 
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, OnActiveWeaponPairChanged)
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_COMBAT_STATE, OnCombatStateChanged)
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ACTIVE_QUICKSLOT_CHANGED, OnActiveQuickslotChanged)
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CampSlots", EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, OnHotbarsUpdatedForCamp)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_ACTIVATED, Events.OnPlayerActivated)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, Events.OnActiveWeaponPairChanged)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_COMBAT_STATE, Events.OnCombatStateChanged)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ACTIVE_QUICKSLOT_CHANGED, Camp.OnActiveQuickslotChanged)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_CampSlots", EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, Camp.OnHotbarsUpdated)
 
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_HP", EVENT_POWER_UPDATE, OnHealthPowerUpdate)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_HP", EVENT_POWER_UPDATE, Events.OnHealthPowerUpdate)
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_HP", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_HP", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, MECHANIC_HEALTH)
 
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_PlayerMag", EVENT_POWER_UPDATE, OnPlayerResourcePowerUpdate)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_PlayerMag", EVENT_POWER_UPDATE, Events.OnPlayerResourcePowerUpdate)
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_PlayerMag", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_PlayerMag", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, MECHANIC_MAGICKA)
 
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_PlayerStam", EVENT_POWER_UPDATE, OnPlayerResourcePowerUpdate)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_PlayerStam", EVENT_POWER_UPDATE, Events.OnPlayerResourcePowerUpdate)
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_PlayerStam", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_PlayerStam", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, MECHANIC_STAMINA)
 
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_PlayerUlt", EVENT_POWER_UPDATE, OnPlayerUltimatePowerUpdate)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_PlayerUlt", EVENT_POWER_UPDATE, Events.OnPlayerUltimatePowerUpdate)
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_PlayerUlt", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_PlayerUlt", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, MECHANIC_ULTIMATE)
 
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_VisAdd", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, OnAttributeVisualAdded)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_VisAdd", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, Events.OnAttributeVisualAdded)
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_VisAdd", EVENT_UNIT_ATTRIBUTE_VISUAL_ADDED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
 
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_VisUpd", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, OnAttributeVisualUpdated)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_VisUpd", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, Events.OnAttributeVisualUpdated)
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_VisUpd", EVENT_UNIT_ATTRIBUTE_VISUAL_UPDATED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
 
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_VisRem", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, OnAttributeVisualRemoved)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_VisRem", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, Events.OnAttributeVisualRemoved)
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_VisRem", EVENT_UNIT_ATTRIBUTE_VISUAL_REMOVED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
 
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_UCreate", EVENT_UNIT_CREATED, ScheduleRosterRefresh)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_UCreate", EVENT_UNIT_CREATED, Events.ScheduleRosterRefresh)
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_UCreate", EVENT_UNIT_CREATED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
 
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_UDestroy", EVENT_UNIT_DESTROYED, ScheduleRosterRefresh)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_UDestroy", EVENT_UNIT_DESTROYED, Events.ScheduleRosterRefresh)
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_UDestroy", EVENT_UNIT_DESTROYED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
 
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_GROUP_MEMBER_JOINED, ScheduleRosterRefresh)
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_GROUP_MEMBER_LEFT, OnGroupMemberLeft)
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_GROUP_UPDATE, ScheduleRosterRefresh)
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_LEADER_UPDATE, OnLeaderUpdate)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_GROUP_MEMBER_JOINED, Events.ScheduleRosterRefresh)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_GROUP_MEMBER_LEFT, Events.OnGroupMemberLeft)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_GROUP_UPDATE, Events.ScheduleRosterRefresh)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_LEADER_UPDATE, Events.OnLeaderUpdate)
 
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_Dead", EVENT_UNIT_DEATH_STATE_CHANGED, OnUnitDeathStateChanged)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_Dead", EVENT_UNIT_DEATH_STATE_CHANGED, Events.OnUnitDeathStateChanged)
     EVENT_MANAGER:AddFilterForEvent(ADDON_NAME .. "_Dead", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
 
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_GROUP_MEMBER_CONNECTED_STATUS, OnGroupConnectedStatus)
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_GROUP_SUPPORT_RANGE_UPDATE, OnGroupSupportRangeUpdate)
-    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_GROUP_MEMBER_ROLE_CHANGED, OnGroupRoleChanged)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_GROUP_MEMBER_CONNECTED_STATUS, Events.OnGroupConnectedStatus)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_GROUP_SUPPORT_RANGE_UPDATE, Events.OnGroupSupportRangeUpdate)
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_GROUP_MEMBER_ROLE_CHANGED, Events.OnGroupRoleChanged)
 
     if EVENT_RETICLE_HIDDEN_UPDATE then
         EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_RETICLE_HIDDEN_UPDATE, RefreshVisibilityAndLoops)
@@ -5189,7 +5200,7 @@ local function OnAddOnLoaded(_, addonName)
 
     RefreshGroupRoster()
     RefreshVisibilityAndLoops()
-    RefreshCampPreviewState(nil)
+    Camp.RefreshState(nil)
 end
 
-EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED, OnAddOnLoaded)
+EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED, Events.OnAddOnLoaded)

@@ -3,7 +3,7 @@
 FurnishingCatalog = {
     name = "FurnishingCatalog",
     displayName = "Furnishing Catalog",
-    version = "1.9.1",
+    version = "1.9.2",
     savedVarsName = "FurnishingCatalogSavedVars",
     savedVarsVersion = 2,
     state = {

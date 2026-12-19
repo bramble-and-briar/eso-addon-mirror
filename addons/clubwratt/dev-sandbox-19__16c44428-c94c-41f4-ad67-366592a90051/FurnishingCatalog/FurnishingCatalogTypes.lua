@@ -1,0 +1,129 @@
+-- FurnishingCatalogTypes.lua: central type definitions (annotations only; no runtime code).
+
+---The catalog as it is kept in saved variables. Only item ids are stored; names, icons, quality
+---and style are read from the game when a subcategory is opened, so the cache is the same for
+---every client language.
+---@class FurnishingCatalogCache
+---@field stamp string        API version and client version it was built on; a new patch rebuilds
+---@field source string       "seed" (the built-in list) or "full" (a full scan)
+---@field seedVersion string  version of the built-in list at build time
+---@field maxId integer       highest furnishing id in it
+---@field total integer       number of furnishings
+---@field tree table<integer, table<integer, integer[]>> categoryId -> subcategoryId -> item ids (0 = none)
+---@field plans integer[]|nil a full scan's (furnishing id, plan id) pairs, sorted by furnishing id
+---@field scanMs integer      time the pass was being stepped
+---@field scanFrames integer  frames the pass was spread over
+---@field format integer      ScanUtils.CATALOG_FORMAT when built; another is built again
+---@field datamined integer   furnishings filed under Datamined (ScanUtils.DATAMINED)
+
+---@class FurnishingCatalogTail
+---@field stamp string        client version it ran on
+---@field seedVersion string  built-in list it ran against
+---@field from integer        first id asked about (the one after the list's last)
+---@field to integer          last id asked about
+---@field lastValidId integer highest id that held any item (0 = none)
+---@field items integer       ids that held any item
+---@field found integer[]     the furnishings among them, ascending
+---@field stopped string|nil  why it stopped before the empty stretch: "item limit", "add-on memory"
+
+---A pass in progress. A full scan's table is the one in saved variables, so it survives the UI.
+---@class FurnishingCatalogScanProgress
+---@field kind string             "seed", "tail" or "full"
+---@field stamp string
+---@field nextIndex integer|nil   seed pass: next position in the built-in list
+---@field nextId integer|nil      full scan: next item id
+---@field lastValidId integer|nil full scan: highest id that held any item
+---@field valid integer|nil       full scan: ids that held any item
+---@field total integer
+---@field unnamed integer         furnishings without a name (placeholders), left out
+---@field missing integer         built-in ids that are no furnishing in this client
+---@field frames integer
+---@field elapsedMs integer
+---@field maxFurnishingId integer
+---@field resumes integer|nil
+---@field tree table
+---@field plans integer[]|nil     full scan: (furnishing id, plan id) pairs in the order met
+---@field startMemoryKb number|nil
+---@field peakMemoryKb number|nil
+---@field fullCollects integer|nil
+---@field sourcedCount integer|nil seed pass: how many of its ids are sourced; the rest are datamined
+---@field datamined integer|nil    furnishings filed under Datamined
+---@field needTail boolean|nil     seed pass: the tail check runs after the list
+---@field phase string|nil         seed pass: "tail" once the list is filed
+---@field tailFrom integer|nil     tail check: first id
+---@field tailItems integer|nil    tail check: ids that held any item
+---@field tailFound integer[]|nil  tail check: furnishings found
+---@field tailStopped string|nil   tail check: why it stopped early
+
+---One furnishing as the item list shows it. Built per opened long list, dropped with it.
+---@class FurnishingCatalogItem
+---@field id integer
+---@field link string
+---@field name string             display name
+---@field sortName string         lower-case name for ordering
+---@field icon string
+---@field quality integer         ItemDisplayQuality
+---@field theme integer           FurnitureThemeType
+---@field canPreview boolean
+---@field planId integer|false|nil set by Plans.Fill: item id of the plan that teaches it (false = it has none)
+---@field planLink string|nil     set by Plans.Fill
+---@field planState integer|nil   set by Plans.Fill: PlanUtils.STATE_*
+---@field sectionIndex integer     place of the section it was read from (its subcategory) in its long list
+---@field sectionName string      that section's name
+---@field sectionKey string       that section's key
+---@field groupName string|nil    set by BrowseUtils.Arrange: the Sort mode's group the item falls in
+---@field groupOrder number|nil   set by BrowseUtils.Arrange
+---@field header string|nil       set by BrowseUtils.Arrange: the header above the item, on the first item of a section
+
+---One shopping list as the catalog sees it, derived from the Shopping List add-on's
+---(ShoppingUtils.ListView).
+---@class FurnishingCatalogShoppingList
+---@field id integer      the Shopping List add-on's list id
+---@field name string
+---@field isActive boolean|nil the Shopping List add-on's active list: offered first
+---@field items integer[] item ids, unique, in the order added
+
+---The shopping lists as 1.8.1 and earlier kept them in saved variables (savedVars.shopping).
+---@class FurnishingCatalogShoppingStore
+---@field nextId integer
+---@field lastUsedId integer|nil the list an item was last put on: offered first
+---@field lists FurnishingCatalogShoppingList[]
+
+---A section of a long list: a subcategory's name and item ids.
+---@class FurnishingCatalogSection
+---@field key string            the subcategory's key: the row the cursor goes to when the list collapses
+---@field name string
+---@field ids integer[]
+
+---What the item list shows: the long list of a category or of a shopping list (its furnishings
+---under subcategory headers or, expanded, finer ones or none), or a category's subcategories
+---as folders.
+---@class FurnishingCatalogView
+---@field id string             key its cursor is remembered under (a category's is its row key in the root list)
+---@field name string           title
+---@field parentName string     label of the count in the header
+---@field count integer
+---@field category FurnishingCatalogCategory|nil
+---@field shoppingList FurnishingCatalogShoppingList|nil
+---@field sections FurnishingCatalogSection[]
+---@field detail integer        how far it is expanded: a BrowseUtils.DETAIL_* (plain headers, finer ones, flat)
+---@field hasFolders boolean|nil a category: its long list collapses back to its subcategories as folders
+---@field folders boolean|nil   those folders are what is showing, not the long list
+---@field datamined boolean|nil the Datamined category: the header says its furnishings may not be obtainable
+---@field items FurnishingCatalogItem[]|nil read when first shown, in the order shown
+
+---@class FurnishingCatalogSubcategory
+---@field id integer
+---@field name string
+---@field unnamed boolean|nil the game gave it no name: listed after the named ones
+---@field count integer
+---@field ids integer[] the catalog's own list (not a copy)
+
+---One top-level furniture category.
+---@class FurnishingCatalogCategory
+---@field id integer
+---@field name string
+---@field icon string|nil
+---@field count integer
+---@field sortLast boolean|nil  listed after every other category (Datamined)
+---@field subcategories FurnishingCatalogSubcategory[]

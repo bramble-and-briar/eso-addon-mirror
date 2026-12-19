@@ -1,5 +1,21 @@
 # LibFury changelog
 
+## 2026.12.18.03
+- **New names:** Fury's Armory and Fury's Tank Tools are now called Fury's Armory Toolset and Fury's Tank Toolset in the More from Fury lists and Command Center cards.
+
+## 2026.12.18.02
+- **More than one code ad in Auto invite.** Code ad is now a drop-down of your saved ads (up to 10). Under it: Add and Edit (both open a pop-up to type the ad in, with Default, Cancel and Save), Copy (puts the picked ad in the chat box; was Copy code ad at the bottom of the window) and Delete (asks first; hidden when only one is left). Your old code ad is Ad 1. Shows in Quality of Life's Auto invite window and Guild Toolset's Auto invite tab (one shared list). For addon authors: the Copy code ad button at the bottom of the panel (opts.buttons) is gone; Ad, AdText and SetAd still work on the picked ad.
+
+## 2026.12.18.01
+- **Jump to links in Fury main windows.** A main window whose list on the left has three or more groups gets a "Jump to" row under the search box: one link per group moves the list to it, and each group heading has a Back to top link. Quality of Life uses it. Nothing that was here changed (only added).
+
+## 2026.12.17.10
+- **Auto invite on the Group page looks like one piece.** The Auto invite button and its gear now sit together in one small box, so the gear clearly belongs to Auto invite.
+
+## 2026.12.17.09
+- **A "Fury's Addons" page in Controls.** Game menu > Controls now has a Fury's Addons entry under Keybindings. Click it to see the keys of every Fury addon you have, each under its own heading, and set them there. The headings and the keys under each go A to Z. Those keys leave the main Keybindings list. With libAddonKeybinds installed, its Addon Keybinds page shows your other addons' keys, and the Fury keys stay on this page. Keys you already set stay set. (Only added; nothing that was here changed.)
+- **Review fix (ESOUI addon check):** the saved settings line is written the way the checker expects. Nothing changes in what the library does.
+
 ## 2026.12.17.06
 - **Info pop-ups with one button.** A Fury pop-up that only tells you something now shows just its button (like "Got it"), with no Cancel next to it. Esc still closes it. Fury's Armory uses it. For addon authors: kind = "info" on T.Confirm (only added; nothing that was here changed).
 

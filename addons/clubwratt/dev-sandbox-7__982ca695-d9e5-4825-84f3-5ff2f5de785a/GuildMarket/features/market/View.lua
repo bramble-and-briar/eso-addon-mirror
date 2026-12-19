@@ -626,10 +626,16 @@ end
 local function Beside(row, place)
   if row < 0 then
     local L = List.Of(row, Clock.Seconds())
-    return L.held == 1 and Items.Link(L.item, L.kind) or nil
+    if L.held ~= 1 then
+      return nil
+    end
+    return Items.Link(L.item, L.kind), L.stack
   end
   local R, slot = At(row, place)
-  return R and Items.Link(row, R.kind[slot]) or nil
+  if not R then
+    return nil
+  end
+  return Items.Link(row, R.kind[slot]), R.stack[slot]
 end
 
 -- Under the tooltip beside a row: where its listing can be bought, by its guild (a Buy List row's own, kept with it).

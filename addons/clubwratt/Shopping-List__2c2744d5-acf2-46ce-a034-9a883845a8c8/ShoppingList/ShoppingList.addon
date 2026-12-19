@@ -1,7 +1,7 @@
 ## Title: Shopping List
 ## Author: clubwratt
-## Version: 1.1.1
-## AddOnVersion: 204
+## Version: 1.3.0
+## AddOnVersion: 206
 ## APIVersion: 101051 101052
 ## Description: Shopping lists for guild traders. L3 at a trader searches your list; other add-ons keep their lists here.
 ## SavedVariables: ShoppingListSavedVars

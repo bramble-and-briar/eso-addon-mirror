@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026121706  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026121803  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -1059,7 +1059,7 @@ function L:New(cfg)
     end
 
     -- 2026.12.11.05: in combat the screen tint is left off, so the fight stays clear; `tint` true keeps
-    -- it (the Tank Tools Qualification test, which is meant to show mid-fight).
+    -- it (the Tank Toolset Qualification test, which is meant to show mid-fight).
     function T.Alert(text, level, ms, sub, tint)
         if PRIVATE and L:IsStealth() then return end   -- LIB 33: quiet in Stealth mode
         text, sub = L:Scrub(text), L:Scrub(sub)
@@ -1620,7 +1620,7 @@ function L:New(cfg)
         { global = "FurysAccountSync", name = "Fury's Account Sync", short = "Account Sync",
           about = "make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.",
           url = "https://www.esoui.com/downloads/info5106.html" },
-        { global = "FurysArmory", name = "Fury's Armory", short = "Armory",
+        { global = "FurysArmory", name = "Fury's Armory Toolset", short = "Armory Toolset",
           about = "more builds than the armory has slots: unlimited variations of skills, bars, attributes, gear and champion points, loaded with a step-by-step checklist.",
           url = "https://www.esoui.com/downloads/info5236-FurysArmory.html" },
         { global = "FurysCharacterTracker", name = "Fury's Character Tracker", short = "Character Tracker",
@@ -1638,7 +1638,7 @@ function L:New(cfg)
         { global = "FurysQualityOfLife", name = "Fury's Quality of Life", short = "Quality of Life",
           about = "small comforts for everyday play: Select all when you deconstruct, a fishing bite alert with the right bait, a queue alert and a lock for everything you wear.",
           url = "https://www.esoui.com/downloads/info5115.html" },
-        { global = "FurysTankTools", name = "Fury's Tank Tools", short = "Tank Tools",
+        { global = "FurysTankTools", name = "Fury's Tank Toolset", short = "Tank Toolset",
           about = "for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter and a page with your mitigation against the caps.",
           url = "https://www.esoui.com/downloads/info5134-FurysTankTools.html" },
     }
@@ -1852,6 +1852,15 @@ function L:New(cfg)
             end
         else
             sw.entries = Entries(options, opts)
+            -- 2026.12.18.01: 3 or more group headings = Jump to links (see JumpTo below)
+            local groups = 0
+            for _, entry in ipairs(sw.entries) do
+                if entry.group then
+                    groups = groups + 1
+                    sw.firstGroup = sw.firstGroup or entry
+                end
+            end
+            sw.jump = groups >= 3
         end
         local name = ADDON_NAME .. (walk and "FuryWalk" or "FurySettings")
         local win, menu, menuChild, body, bodyChild, search
@@ -2332,6 +2341,40 @@ function L:New(cfg)
             if T.saved and not walk then T.saved.furySettingsPage = entry.title end
         end
 
+        -- 2026.12.18.01 (Albert: too many entries to scroll): a menu with 3 or more group headings
+        -- gets a "Jump to" row under the search box, one text link per group, the same look as the
+        -- Jump to row on the game's settings page. A click scrolls the menu so that group's
+        -- heading sits at the top. A search that hides the group is cleared first.
+        local function JumpLink(parent, text, font, color, tip, onClick)
+            local link = WINDOW_MANAGER:CreateControl(NewName(), parent, CT_BUTTON)
+            link:SetFont(font)
+            link:SetText(text)
+            link:SetNormalFontColor(color:UnpackRGBA())
+            link:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
+            link:SetClickSound("Click")
+            link:SetDimensions(link:GetLabelControl():GetTextDimensions())
+            link:SetHandler("OnClicked", onClick)
+            T.Tip(link, tip)
+            return link
+        end
+
+        local function JumpTo(entry)
+            local row
+            for _, made in ipairs(sw.rows) do
+                if made.entry == entry then row = made end
+            end
+            if not row then return end
+            if search and search:GetText() ~= "" then
+                -- the menu is laid out again first; scroll once that is done (next frame)
+                search:SetText("")
+                zo_callLater(function()
+                    if not row:IsHidden() then ZO_Scroll_ScrollControlToTop(menu, row) end
+                end, 0)
+            elseif not row:IsHidden() then
+                ZO_Scroll_ScrollControlToTop(menu, row)
+            end
+        end
+
         -- LIB 36: a group heading in the menu: a small blue label with a thin line, not clickable.
         local function GroupRow(entry, index)
             local row = WINDOW_MANAGER:CreateControl(name .. "Menu" .. index, menuChild, CT_CONTROL)
@@ -2343,6 +2386,14 @@ function L:New(cfg)
             line:SetAnchor(BOTTOMRIGHT, row, BOTTOMRIGHT, -6, 0)
             line:SetHeight(1)
             row:SetDimensions(SW_MENU - 12, 32)
+            -- 2026.12.18.01: with Jump to links on top, every group heading but the first also
+            -- has a small "Back to top" link on its right (like the settings page's headings).
+            if sw.jump and entry ~= sw.firstGroup then
+                label:SetWidth(SW_MENU - 24 - 84)
+                local top = JumpLink(row, "Back to top", T.FONT_SMALL, T.SUB,
+                    "Scrolls this list back to the top.", function() ZO_Scroll_ResetToTop(menu) end)
+                top:SetAnchor(BOTTOMRIGHT, row, BOTTOMRIGHT, -6, -4)
+            end
             function row.Refresh() end
             row.entry = entry
             return row
@@ -2583,8 +2634,34 @@ function L:New(cfg)
             end)
             T.Tip(searchBack, "Type a word to keep only the parts whose settings or tips hold it. Esc clears it.")
 
+            -- 2026.12.18.01: the Jump to row, between the search box and the menu.
+            local menuTop = searchBack
+            if sw.jump then
+                local jump = WINDOW_MANAGER:CreateControl(name .. "Jump", win, CT_CONTROL)
+                jump:SetAnchor(TOPLEFT, searchBack, BOTTOMLEFT, 0, 8)
+                local label = WINDOW_MANAGER:CreateControl(name .. "JumpLabel", jump, CT_LABEL)
+                label:SetFont(T.FONT_BODY)
+                Paint(label, T.SUB)
+                label:SetText("Jump to:")
+                label:SetAnchor(TOPLEFT, jump, TOPLEFT, 6, 0)
+                local x, y, gap, h = 6 + label:GetTextWidth() + 10, 0, 14, label:GetTextHeight()
+                for _, entry in ipairs(sw.entries) do
+                    if entry.group then
+                        local link = JumpLink(jump, entry.title, T.FONT_BODY, T.VIOLET,
+                            "Scrolls the list to the " .. entry.title .. " group.", function() JumpTo(entry) end)
+                        local w, lh = link:GetDimensions()
+                        h = zo_max(h, lh)
+                        if x + w > SW_MENU and x > 6 then x, y = 6, y + h + 2 end
+                        link:SetAnchor(TOPLEFT, jump, TOPLEFT, x, y)
+                        x = x + w + gap
+                    end
+                end
+                jump:SetDimensions(SW_MENU, y + h)
+                menuTop = jump
+            end
+
             menu = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Menu", win, "ZO_ScrollContainer")
-            menu:SetAnchor(TOPLEFT, searchBack, BOTTOMLEFT, 0, 10)
+            menu:SetAnchor(TOPLEFT, menuTop, BOTTOMLEFT, 0, 10)
             menu:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, SW_PAD, -SW_PAD)
             menu:SetWidth(SW_MENU)
             menuChild = menu:GetNamedChild("ScrollChild")
@@ -3796,6 +3873,119 @@ end
 
 ZO_CreateStringId("SI_BINDING_NAME_LIBFURY_STEALTH", "Turn Stealth mode on or off")
 
+------------------------------------------------------------------------------
+-- 2026.12.17.07 (Albert): a "Fury's Addons" page in the game menu's Controls, next to Keybindings
+-- (and Addon Keybinds, when libAddonKeybinds is installed). It shows every keybinding category whose
+-- name starts with "Fury's ", each under its own heading, and those categories leave the other
+-- pages. Built the way libAddonKeybinds builds its page: one more Controls panel that shows the
+-- game's own keybindings list, filtered.
+------------------------------------------------------------------------------
+local KEYS_PAGE = "Fury's Addons"
+local KEYS_CATEGORY = 2   -- the game's keybindings list: 1 layer heading, 2 category heading, 3 key
+local keysMine = false    -- true while the Fury's Addons page is the one showing
+
+local function IsFuryCategory(entry)
+    local name = entry.data and entry.data.categoryName
+    return type(name) == "string" and string.sub(name, 1, 7) == "Fury's "
+end
+
+-- Runs after the list's own filter (the game's, or libAddonKeybinds'): keeps only the Fury
+-- categories on our page, and takes them off every other page.
+local function ByName(a, b) return a.name < b.name end
+
+-- Our page: the Fury headings A-Z, and the keys under each heading A-Z (Albert 2026.12.17.08).
+local function FuryKeysSorted(list)
+    local groups, byCategory, layer, current = {}, {}, nil, nil
+    for _, entry in ipairs(list.masterList) do
+        if entry.typeId == 1 then
+            current = nil
+            if not layer then layer = entry end
+        elseif entry.typeId == KEYS_CATEGORY then
+            current = nil
+            if IsFuryCategory(entry) then
+                local name = entry.data.categoryName
+                current = byCategory[name]
+                if not current then
+                    current = { name = name, entry = entry, keys = {} }
+                    byCategory[name] = current
+                    groups[#groups + 1] = current
+                end
+            end
+        elseif current then
+            local key = entry.data and (entry.data.localizedActionName or entry.data.actionName) or ""
+            current.keys[#current.keys + 1] = { name = zo_strlower(tostring(key)), entry = entry }
+        end
+    end
+    table.sort(groups, ByName)
+    local keep = {}
+    if layer and #groups > 0 then keep[1] = layer end
+    for _, group in ipairs(groups) do
+        keep[#keep + 1] = group.entry
+        table.sort(group.keys, ByName)
+        for _, key in ipairs(group.keys) do keep[#keep + 1] = key.entry end
+    end
+    return keep
+end
+
+local function FilterFuryKeys(list)
+    local data = ZO_ScrollList_GetDataList(list.list)
+    local source = data
+    if keysMine then source = {} end
+    local keep, layer, category, inFury = {}, nil, nil, false
+    if keysMine then keep = FuryKeysSorted(list) end
+    for _, entry in ipairs(source) do
+        if entry.typeId == 1 then
+            layer, category, inFury = entry, nil, false
+        elseif entry.typeId == KEYS_CATEGORY then
+            category, inFury = entry, IsFuryCategory(entry)
+            if inFury == keysMine then
+                if layer then keep[#keep + 1] = layer; layer = nil end
+                keep[#keep + 1] = entry
+                category = nil
+            end
+        elseif inFury == keysMine then
+            if layer then keep[#keep + 1] = layer; layer = nil end
+            if category then keep[#keep + 1] = category; category = nil end
+            keep[#keep + 1] = entry
+        end
+    end
+    ZO_ScrollList_Clear(list.list)
+    data = ZO_ScrollList_GetDataList(list.list)
+    for i = 1, #keep do data[i] = keep[i] end
+end
+
+-- Added at the first login screen-load, after libAddonKeybinds (if installed) has set up its own
+-- page and filter, so ours comes after it in the menu and runs after its filter.
+local function AddKeysPage()
+    EVENT_MANAGER:UnregisterForEvent("LibFury_KeysPage", EVENT_PLAYER_ACTIVATED)
+    local manager = KEYBOARD_KEYBINDING_MANAGER or KEYBINDING_MANAGER
+    local list = manager.list
+    ZO_PostHook(list, "FilterScrollList", FilterFuryKeys)
+    local panelId = KEYBOARD_OPTIONS.currentPanelId
+    KEYBOARD_OPTIONS.currentPanelId = panelId + 1
+    KEYBOARD_OPTIONS.panelNames[panelId] = KEYS_PAGE
+    local function Shown()
+        GAME_MENU_SCENE:AddFragment(KEYBINDINGS_FRAGMENT)
+        keysMine = true
+        list:RefreshFilters()
+    end
+    local function Left()
+        GAME_MENU_SCENE:RemoveFragment(KEYBINDINGS_FRAGMENT)
+        if keysMine then
+            keysMine = false
+            list:RefreshFilters()
+        end
+    end
+    ZO_GameMenu_AddControlsPanel({ id = panelId, name = KEYS_PAGE, callback = Shown, unselectedCallback = Left })
+    -- the menu tree is rebuilt each time the game menu opens, without calling Left
+    ZO_PreHook(ZO_GameMenu_InGame.gameMenu.navigationTree, "Reset", function()
+        if keysMine then
+            keysMine = false
+            list:RefreshFilters()
+        end
+    end)
+end
+
 local function OnLoaded(_, name)
     if name ~= "LibFury" then return end
     EVENT_MANAGER:UnregisterForEvent("LibFury", EVENT_ADD_ON_LOADED)
@@ -3803,10 +3993,12 @@ local function OnLoaded(_, name)
     SLASH_COMMANDS["/furystealth"] = function() L:ToggleStealth() end
     -- 2026.12.13 (Albert, Z1/G3): f names for every slash command. The f name is only set when no other addon has it; the old name keeps working.
     if SLASH_COMMANDS["/fstealth"] == nil then SLASH_COMMANDS["/fstealth"] = SLASH_COMMANDS["/furystealth"] end
-    LibFury_Saved = LibFury_Saved or {}
+    -- nil only on a first install (no saved file yet); read here, after the add-on loaded
+    if LibFury_Saved == nil then LibFury_Saved = {} end
     L.sv = LibFury_Saved
     ParseHidden(L.sv.hidden)
     ShowBadge()
+    EVENT_MANAGER:RegisterForEvent("LibFury_KeysPage", EVENT_PLAYER_ACTIVATED, AddKeysPage)
 end
 EVENT_MANAGER:RegisterForEvent("LibFury", EVENT_ADD_ON_LOADED, OnLoaded)
 
@@ -3844,6 +4036,7 @@ local MAX_GROUP = 12
 local CODE_MAX_CHARS = 30
 local AD_DEFAULT = "Want in? Type {code} in chat or whisper it to me for a group invite."
 local AD_MAX_CHARS = 350   -- a chat line's limit
+local AD_MAX_COUNT = 10    -- 2026.12.18.02: saved code ads
 local FILL_SIZES = { ia = 2, group = 4, trial = 12 }
 local GUILD_CHANNELS = {
     [CHAT_CHANNEL_GUILD_1] = 1, [CHAT_CHANNEL_GUILD_2] = 2, [CHAT_CHANNEL_GUILD_3] = 3,
@@ -3946,18 +4139,75 @@ end
 function I:Code() return S().code or "X" end
 
 -- Code ad (2026.12.13.05): the line Copy code ad puts in the chat box. {code} is swapped for the code.
-function I:Ad() return S().ad or AD_DEFAULT end
+-- 2026.12.18.02 (Albert): more than one. Saved in .ads (a list, in the order made) and .adPick
+-- (the one Copy code ad uses). The one older .ad becomes Ad 1; .ad itself is left as it was.
+-- Ad(), AdText() and SetAd() work on the picked ad, as before (only added).
+local function Ads()
+    local s = S()
+    if type(s.ads) ~= "table" then s.ads = { s.ad or AD_DEFAULT } end
+    return s.ads
+end
+function I:AdCount()
+    local ads, n = Ads(), 0
+    while ads[n + 1] ~= nil do n = n + 1 end
+    return n
+end
+function I:AdPick()
+    local pick = S().adPick
+    if type(pick) ~= "number" or pick < 1 or pick > self:AdCount() then pick = 1 end
+    return pick
+end
+function I:Ad(index) return Ads()[index or self:AdPick()] or AD_DEFAULT end
 function I:AdText(template)
     if type(template) ~= "string" then template = self:Ad() end
     return (string.gsub(template, "{code}", function() return self:Code() end))
 end
-function I:SetAd(text)
+function I:SetAd(text, index)
     text = zo_strtrim(text or "")
-    if text == "" or text == AD_DEFAULT then text = nil end
-    if text == S().ad then self:Changed() return end
-    S().ad = text
+    if text == "" then text = AD_DEFAULT end
+    index = index or self:AdPick()
+    local ads = Ads()
+    if index < 1 or index > self:AdCount() or ads[index] == text then self:Changed() return end
+    ads[index] = text
     S().seeded = true
     self:Changed()
+end
+function I:PickAd(index)
+    if type(index) == "number" and index >= 1 and index <= self:AdCount() then S().adPick = index end
+    self:Changed()
+end
+-- A new ad (the default line), picked. False when there are already AD_MAX_COUNT.
+function I:AddAd()
+    local n = self:AdCount()
+    if n >= AD_MAX_COUNT then return false end
+    Ads()[n + 1] = AD_DEFAULT
+    S().adPick = n + 1
+    S().seeded = true
+    self:Changed()
+    return true
+end
+-- Removes one ad; the last one left can't be removed.
+function I:DeleteAd(index)
+    local n, ads = self:AdCount(), Ads()
+    if n <= 1 or type(index) ~= "number" or index < 1 or index > n then return end
+    for i = index, n - 1 do ads[i] = ads[i + 1] end
+    ads[n] = nil
+    S().adPick = zo_max(1, index - 1)
+    self:Changed()
+end
+-- "Ad 2: Vet dungeon run, need 2..." for the drop-down: the first words, cut at a space.
+function I:AdLabel(index)
+    local text = self:AdText(self:Ad(index))
+    if #text > 36 then
+        local cut = 36
+        local space = string.find(string.sub(text, 1, 36), " [^ ]*$")
+        if space and space > 12 then cut = space - 1 end
+        while cut > 1 and string.byte(text, cut + 1) and string.byte(text, cut + 1) >= 128 and string.byte(text, cut + 1) < 192 do
+            cut = cut - 1   -- never cut inside a letter (UTF-8)
+        end
+        text = string.sub(text, 1, cut) .. "..."
+    end
+    return string.format("Ad %d: %s", index, text)
 end
 function I:IsOn() return run.on == true end
 function I:IsPaused() return run.on == true and run.paused == true end
@@ -4375,13 +4625,19 @@ end
 
 local function BuildGroupBar()
     local bar = WINDOW_MANAGER:CreateTopLevelWindow("LibFury_InviteGroupBar")
-    bar:SetDimensions(240, 30)
+    bar:SetDimensions(250, 46)
     bar:SetDrawTier(DT_MEDIUM)
-    bar:SetAnchor(BOTTOMRIGHT, ZO_GroupList, TOPRIGHT, 0, -24)
+    bar:SetAnchor(BOTTOMRIGHT, ZO_GroupList, TOPRIGHT, 0, -18)
     bar:SetHidden(true)
+    -- 2026.12.17.10 (Albert): the button and the gear share one small box (the game's own
+    -- drop-down backdrop), so the gear reads as part of Auto invite.
+    local box = WINDOW_MANAGER:CreateControlFromVirtual("LibFury_InviteGroupBarBox", bar, "ZO_DefaultBackdrop")
+    box:ClearAnchors()
+    box:SetAnchorFill(bar)
+    box:SetDrawLayer(DL_BACKGROUND)
     local gear = WINDOW_MANAGER:CreateControl("LibFury_InviteGroupBarGear", bar, CT_BUTTON)
     gear:SetDimensions(28, 28)
-    gear:SetAnchor(RIGHT, bar, RIGHT, 0, 0)
+    gear:SetAnchor(RIGHT, bar, RIGHT, -8, 0)
     gear:SetNormalTexture(string.format(GEAR, "up"))
     gear:SetPressedTexture(string.format(GEAR, "down"))
     gear:SetMouseOverTexture(string.format(GEAR, "over"))
@@ -4470,9 +4726,114 @@ function I:Tile(cc, addonName)
 end
 
 ------------------------------------------------------------------------------
+-- Code ad pop-up (2026.12.18.02, Albert): Add and Edit open it. A bigger text box, the letter
+-- count, Default, Cancel and Save. Enter saves, Esc cancels. Made the first time it is needed,
+-- with the look of the addon whose panel opened it.
+------------------------------------------------------------------------------
+local ED_W, ED_PAD, ED_BOX_H = 520, 20, 96
+local editor
+
+local function AdEditor(T)
+    if editor then return editor end
+    local name = "LibFury_InviteAdEditor"
+    local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
+    win:SetDrawTier(T.POPUP_TIER)
+    win:SetDrawLevel(T.POPUP_LEVEL)
+    win:SetDrawLayer(DL_OVERLAY)
+    win:SetMouseEnabled(true)
+    win:SetClampedToScreen(true)
+    win:SetWidth(ED_W)
+    win:SetAnchor(CENTER, GuiRoot, CENTER, 0, -80)
+    win:SetHidden(true)
+    local edge = T.Rect(name .. "Edge", win, T.EDGE, DL_BACKGROUND, 0)
+    edge:SetAnchorFill(win)
+    local fill = T.Rect(name .. "Fill", win, T.PANEL, DL_BACKGROUND, 1)
+    fill:SetAnchor(TOPLEFT, win, TOPLEFT, 1, 1)
+    fill:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -1, -1)
+    local line = T.Rect(name .. "Line", win, T.VIOLET, DL_BACKGROUND, 2)
+    line:SetAnchor(TOPLEFT, win, TOPLEFT, 1, 1)
+    line:SetAnchor(TOPRIGHT, win, TOPRIGHT, -1, 1)
+    line:SetHeight(2)
+
+    local e = { win = win }
+    e.title = WINDOW_MANAGER:CreateControl(name .. "Title", win, CT_LABEL)
+    e.title:SetFont(T.FONT_SECTION)
+    e.title:SetWidth(ED_W - 2 * ED_PAD)
+    T.Paint(e.title, T.BLUE)
+    e.title:SetAnchor(TOPLEFT, win, TOPLEFT, ED_PAD, 16)
+
+    e.back = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Text", win, "ZO_MultiLineEditBackdrop_Keyboard")
+    e.back:SetDimensions(ED_W - 2 * ED_PAD, ED_BOX_H)
+    e.back:SetAnchor(TOPLEFT, e.title, BOTTOMLEFT, 0, 12)
+    e.box = WINDOW_MANAGER:CreateControlFromVirtual(name .. "TextBox", e.back, "ZO_DefaultEditMultiLineForBackdrop")
+    e.box:SetMaxInputChars(AD_MAX_CHARS)
+    T.SkinEdit(e.back, e.box)
+    T.Tip(e.back, "The line Copy puts in the chat box. {code} becomes your code, so changing the code never breaks it. Enter saves, Esc cancels.")
+
+    e.count = WINDOW_MANAGER:CreateControl(name .. "Count", win, CT_LABEL)
+    e.count:SetFont(T.FONT_SMALL)
+    T.Paint(e.count, T.MUTED)
+    e.count:SetAnchor(TOPLEFT, e.back, BOTTOMLEFT, 0, 10)
+    e.default = T.Button(name .. "Default", win, "Default", function()
+        e.box:SetText(AD_DEFAULT)
+    end, "Puts the first line in the box: " .. AD_DEFAULT)
+    e.default:SetWidth(110)
+    e.default:SetAnchor(TOPRIGHT, e.back, BOTTOMRIGHT, 0, 6)
+
+    local function Close()
+        e.index = nil
+        e.box:LoseFocus()
+        win:SetHidden(true)
+        T.HideTip()
+    end
+    local function Save()
+        if win:IsHidden() then return end
+        local text = string.gsub(e.box:GetText() or "", "[\r\n]+", " ")
+        local index = e.index
+        if index == "new" then
+            if not I:AddAd() then Close() return end
+            index = I:AdPick()
+        end
+        I:SetAd(text, index)
+        Close()
+    end
+    e.save = T.Button(name .. "Save", win, "Save", Save, "Saves this code ad (Enter).", "main")
+    e.save:SetDimensions(150, 30)
+    e.save:SetAnchor(TOPRIGHT, e.default, BOTTOMRIGHT, 0, 16)
+    e.cancel = T.Button(name .. "Cancel", win, GetString(SI_DIALOG_CANCEL), Close, "Closes this and changes nothing (Esc).")
+    e.cancel:SetDimensions(120, 30)
+    e.cancel:SetAnchor(RIGHT, e.save, LEFT, -10, 0)
+    win:SetHeight(16 + 30 + 12 + ED_BOX_H + 6 + 30 + 16 + 30 + 16)
+
+    e.box:SetHandler("OnTextChanged", function(control)
+        e.count:SetText(string.format("{code} is your code. %d of %d letters", #I:AdText(control:GetText()), AD_MAX_CHARS))
+    end)
+    e.box:SetHandler("OnEnter", Save)
+    e.box:SetHandler("OnEscape", Close)
+    win:SetHandler("OnMouseUp", function() e.box:TakeFocus() end)
+    T.FadeIn(win)
+
+    -- index: a saved ad's number, or "new" for Add.
+    function e:Open(index)
+        self.index = index
+        if index == "new" then
+            self.title:SetText("New code ad")
+            self.box:SetText(AD_DEFAULT)
+        else
+            self.title:SetText(string.format("Edit code ad %d", index))
+            self.box:SetText(I:Ad(index))
+        end
+        self.win:SetHidden(false)
+        self.box:TakeFocus()
+    end
+    editor = e
+    return e
+end
+
+------------------------------------------------------------------------------
 -- The panel, the same in every addon. T is that addon's look (LibFury:New); name the first part
 -- of its control names. opts.wide puts How it works beside the settings (else under them);
--- opts.buttons adds Turn on and Copy code ad at the bottom (a window without a footer of its own).
+-- opts.buttons adds Turn on at the bottom (2026.12.18.02: Copy code ad moved up into the Code ad row) (a window without a footer of its own).
 ------------------------------------------------------------------------------
 local LEFT_W, ROW_LABEL = 540, 150
 
@@ -4549,42 +4910,43 @@ function I:Panel(T, parent, name, opts)
     minutes:SetAnchor(LEFT, p.minutesBack, RIGHT, 8, 0)
 
     local adLabel = Row("AdLabel", "Code ad", kickLabel, 20)
-    p.adBack, p.adBox = Box("AdText", LEFT_W - ROW_LABEL, AD_MAX_CHARS, "The line Copy code ad puts in the chat box. {code} becomes your code, so changing the code never breaks it. Press Enter to save; Esc puts it back.")
-    p.adBack:SetAnchor(LEFT, adLabel, RIGHT, 0, 0)
-    p.adCount = Label("AdCount", "", T.FONT_SMALL, T.MUTED)
-    p.adCount:SetAnchor(TOPLEFT, p.adBack, BOTTOMLEFT, 0, 8)
-    p.adDefault = T.Button("$(parent)AdDefault", root, "Default", function()
-        I:SetAd(nil)
-        p.adBox:SetText(I:Ad())
-    end, "Puts back the first line: " .. AD_DEFAULT)
-    p.adDefault:SetWidth(110)
-    p.adDefault:SetAnchor(TOPRIGHT, p.adBack, BOTTOMRIGHT, 0, 4)
-    local function Count(text)
-        p.adCount:SetText(string.format("{code} is your code. %d of %d letters", #I:AdText(text), AD_MAX_CHARS))
-    end
-    p.adBox:SetHandler("OnTextChanged", function(control) Count(control:GetText()) end)
-    p.adBox:SetHandler("OnEscape", function(control)
-        control:SetText(I:Ad())
-        control:LoseFocus()
-    end)
-    p.adBox:SetHandler("OnFocusLost", function(control) I:SetAd(control:GetText()) end)
+    -- 2026.12.18.02 (Albert): a drop-down of saved ads, and under it Add, Edit, Copy, Delete.
+    -- Add and Edit open the Code ad pop-up. Copy moved here from the bottom of the window.
+    p.adPick = T.DropDown("$(parent)AdPick", root)
+    p.adPick:SetAnchor(LEFT, adLabel, RIGHT, 0, 0)
+    local AD_BUTTON_W = 90
+    p.adAdd = T.Button("$(parent)AdAdd", root, "Add", function() AdEditor(T):Open("new") end,
+        string.format("Adds a new code ad (up to %d): a pop-up to type it in.", AD_MAX_COUNT))
+    p.adAdd:SetWidth(AD_BUTTON_W)
+    p.adEdit = T.Button("$(parent)AdEdit", root, "Edit", function() AdEditor(T):Open(I:AdPick()) end,
+        "Changes the picked code ad in a pop-up.")
+    p.adEdit:SetWidth(AD_BUTTON_W)
+    p.adCopy = T.Button("$(parent)AdCopy", root, "Copy", function() I:CopyAd() end,
+        "Puts the picked code ad in the chat box, with your code filled in. You can change it there, then press Enter.")
+    p.adCopy:SetWidth(AD_BUTTON_W)
+    p.adDelete = T.Button("$(parent)AdDelete", root, "Delete", function()
+        local index = I:AdPick()
+        T.Confirm("Delete this code ad?", I:AdLabel(index), "Delete", function() I:DeleteAd(index) end, nil, "danger")
+    end, "Deletes the picked code ad (asks first). The last one left can't be deleted.")
+    p.adDelete:SetWidth(AD_BUTTON_W)
+    p.adBar = WINDOW_MANAGER:CreateControl("$(parent)AdBar", root, CT_CONTROL)
+    p.adBar:SetDimensions(LEFT_W - ROW_LABEL, 30)
+    p.adBar:SetAnchor(TOPLEFT, p.adPick, BOTTOMLEFT, 0, 8)
+    p.adNote = Label("AdNote", "Copy puts the picked ad in the chat box.", T.FONT_SMALL, T.MUTED)
+    p.adNote:SetAnchor(TOPLEFT, p.adBar, BOTTOMLEFT, 0, 6)
 
     p.how = Label("How", "", T.FONT_SMALL, T.MUTED)
     if opts.wide then
         p.how:SetAnchor(TOPLEFT, root, TOPLEFT, LEFT_W + 40, 4)
         p.how:SetAnchor(TOPRIGHT, root, TOPRIGHT, 0, 4)
     else
-        p.how:SetAnchor(TOPLEFT, adLabel, BOTTOMLEFT, 0, 62)
+        p.how:SetAnchor(TOPLEFT, adLabel, BOTTOMLEFT, 0, 90)
         p.how:SetWidth(LEFT_W)
     end
 
     if opts.buttons then
         p.turn = T.Button("$(parent)Turn", root, "Turn on", function() I:Toggle() end, "Turns Auto invite on (as Fill to says) or off.", "main")
         p.turn:SetAnchor(BOTTOMLEFT, root, BOTTOMLEFT, 0, 0)
-        p.ad = T.Button("$(parent)Ad", root, "Copy code ad", function() I:CopyAd() end,
-            "Puts your Code ad in the chat box, with your code filled in. You can change it there, then press Enter.")
-        p.ad:SetWidth(150)
-        p.ad:SetAnchor(LEFT, p.turn, RIGHT, 10, 0)
     end
 
     function p:Update()
@@ -4621,8 +4983,14 @@ function I:Panel(T, parent, name, opts)
             onPick = function(value) I:SetListen(value) end })
         self.kick:SetText(I:Kick() and "Kick offline: |c5EE6A0ON|r" or "Kick offline: |cFFA45COFF|r")
         if not self.minutesBox:HasFocus() then self.minutesBox:SetText(tostring(I:Minutes())) end
-        if not self.adBox:HasFocus() then self.adBox:SetText(I:Ad()) end
-        self.adCount:SetText(string.format("{code} is your code. %d of %d letters", #I:AdText(self.adBox:GetText()), AD_MAX_CHARS))
+        local ads = {}
+        for i = 1, I:AdCount() do ads[#ads + 1] = { id = i, label = I:AdLabel(i) } end
+        T.SetDrop(self.adPick, { value = I:AdPick(), choices = ads, allId = false, min = LEFT_W - ROW_LABEL,
+            tip = string.format("Your saved code ads (up to %d), in the order you made them. Copy uses the picked one.", AD_MAX_COUNT),
+            onPick = function(id) I:PickAd(id) end })
+        self.adAdd:SetHidden(#ads >= AD_MAX_COUNT)
+        self.adDelete:SetHidden(#ads <= 1)
+        T.LayoutBar(self.adBar, { self.adAdd, self.adEdit, self.adCopy, self.adDelete }, {}, 8)
         self.how:SetText("|cECEAF8How it works|r\n"
             .. "Anyone who types the code in a chat you listen in, or whispers it to you, gets a group invite while you lead the group or are solo. One answer per person a minute.\n\n"
             .. "|cECEAF8Dynamic group|r: invites until the group is full, pauses (FULL) and starts again by itself when a spot opens, until you turn it off.\n"

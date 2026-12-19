@@ -226,4 +226,7 @@ end
 
 function QOL.SetLogAnonymous(value)
     SetSetting(SETTING_TYPE_COMBAT, COMBAT_SETTING_ENCOUNTER_LOG_APPEAR_ANONYMOUS, value and "1" or "0")
+    -- The game only sends a changed setting to the server when its own Settings menu closes.
+    -- Without this the switch could quietly go back at the next login.
+    SendAllCachedSettingMessages()
 end

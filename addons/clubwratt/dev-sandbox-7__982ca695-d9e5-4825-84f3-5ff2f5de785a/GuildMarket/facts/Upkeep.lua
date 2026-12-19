@@ -6,22 +6,26 @@
 --                               returns. Finished: nothing is left to do now. In order:
 --                                 1. a merge under way goes on, a block a piece
 --                                 2. the store whose recent part holds the most adds and removals, once it
---                                    holds MERGE_AT, begins its merge
+--                                    holds MERGE_AT (Merges: `least`), begins its merge
 --                                 3. once a day: every third day a sweep of each store (every block written
 --                                    anew, shedding what retention names)
---   Upkeep.Merges(now, deadlineMs) -> finished
---                               the same, for pieces 1 and 2 alone: the merges, with none of the day's work
+--   Upkeep.Merges(now, deadlineMs [, least]) -> finished
+--                               the same, for pieces 1 and 2 alone: the merges, with none of the day's work; a
+--                               store begins its merge once it holds `least` (default MERGE_AT)
 --   Upkeep.Due(now)             whether a step has anything to do
 --   Upkeep.Finish(now)          every piece to its end, at once (a test, an instrument)
---   Upkeep.Cost(daily) -> bytes, name
+--   Upkeep.Cost(daily [, least]) -> bytes, name
 --                               the most the merges a step may make take (RunsMerge.Cost): the largest store's
---                               merge of those due (daily: of every store, as the day's sweep may write each), and
---                               its name. They run one after another, each in the room the one before let go
+--                               merge of those due, holding `least` or more (daily: of every store, as the day's
+--                               sweep may write each), and its name. They run one after another, each in the room
+--                               the one before let go
 --   Upkeep.Drop()               the merge upkeep began, let go where the job stepping it ended short of its end:
 --                               the saved tree is as it was, and a later step begins it anew. A merge someone else
 --                               began (a forget's, even one begun on a store whose merge upkeep began and the forget
 --                               stepped to its end) is theirs to end, with its retention
 --   Upkeep.MERGE_AT             8,000
+--   Upkeep.MERGE_CAP            24,000: what a store holds before its merge begins past a UI load's start
+--                               (capture/Upkeep says when that is)
 --
 -- What each store keeps is what the rule's windows read, and no more:
 --   listings   until an hour past the listing's end. A merge sheds a run-out listing from the runs it writes and
@@ -64,6 +68,11 @@ local Upkeep = {}
 -- 8,000 a large trader's whole read is merged once, and what waits is at most about 0.15 MB of text and 0.45 MB
 -- of the two held tables of numbers.
 Upkeep.MERGE_AT = 8000
+-- Past a UI load's start a store's merge waits for the next, up to this many: a merge's texts are cut in a saved
+-- block's sizes, which the console's pool gives back hardly at all (eso-addon-memory, Holes), so one begun near the
+-- session's high stands as 4 to 6 MB more of it (console.log 103851, 107827: listings, +5.0 and +5.9 MB). What waits
+-- here is at most about 0.45 MB of text and 1.35 MB of the two held tables.
+Upkeep.MERGE_CAP = 24000
 
 local MERGE_AT = Upkeep.MERGE_AT
 local SWEEP_DAYS = 3
@@ -136,11 +145,11 @@ local function Begin(store, now, sweep)
   sweeping = sweep and merging ~= nil
 end
 
--- The store whose recent part holds the most, where that is MERGE_AT or more; a store someone else began to
--- merge comes first.
-local function Fullest()
+-- The store whose recent part holds the most, where that is `least` (default MERGE_AT) or more; a store someone
+-- else began to merge comes first.
+local function Fullest(least)
   local stores, count = Saved.Stores()
-  local most, pick = MERGE_AT - 1, nil
+  local most, pick = (least or MERGE_AT) - 1, nil
   for i = 1, count do
     local runs = stores[i].runs
     if Runs.Merging(runs) then
@@ -183,7 +192,7 @@ end
 
 -- One piece of the merges: the merge under way goes on, or the fullest store begins its own. Returns whether
 -- there was anything to do.
-local function MergePiece(now, deadlineMs)
+local function MergePiece(now, deadlineMs, least)
   if merging then
     if RunsMerge.Step(merging.runs, deadlineMs) then
       if sweeping then
@@ -193,7 +202,7 @@ local function MergePiece(now, deadlineMs)
     end
     return true
   end
-  local store, begun = Fullest()
+  local store, begun = Fullest(least)
   if begun then
     merging, sweeping = store, false
   elseif store then
@@ -203,9 +212,9 @@ local function MergePiece(now, deadlineMs)
 end
 
 -- Pieces of work until none is left or the deadline has come; the tree is written out as it returns.
-local function Run(daily, now, deadlineMs)
+local function Run(daily, now, deadlineMs, least)
   repeat
-    if not (MergePiece(now, deadlineMs) or (daily and Daily(now))) then
+    if not (MergePiece(now, deadlineMs, least) or (daily and Daily(now))) then
       Saved.Flush()
       return true
     end
@@ -218,20 +227,20 @@ function Upkeep.Step(now, deadlineMs)
   return Run(true, now, deadlineMs)
 end
 
-function Upkeep.Merges(now, deadlineMs)
-  return Run(false, now, deadlineMs)
+function Upkeep.Merges(now, deadlineMs, least)
+  return Run(false, now, deadlineMs, least)
 end
 
 function Upkeep.Due(now)
   return merging ~= nil or Fullest() ~= nil or state.stage ~= 0 or Saved.Days(now) > state.day
 end
 
-function Upkeep.Cost(daily)
+function Upkeep.Cost(daily, least)
   local stores, count = Saved.Stores()
   local most, name = 0, nil
   for i = 1, count do
     local runs = stores[i].runs
-    if daily or Runs.Merging(runs) or Runs.Waiting(runs) >= MERGE_AT then
+    if daily or Runs.Merging(runs) or Runs.Waiting(runs) >= (least or MERGE_AT) then
       local bytes = RunsMerge.Cost(runs)
       if bytes > most then
         most, name = bytes, stores[i].name

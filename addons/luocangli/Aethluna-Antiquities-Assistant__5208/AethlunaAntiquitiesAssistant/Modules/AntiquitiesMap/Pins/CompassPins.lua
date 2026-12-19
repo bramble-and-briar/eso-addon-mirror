@@ -47,6 +47,12 @@ local Events          = Addon.Core.events
 local pi  = math.pi
 local FOV = pi * 0.6      -- 罗盘视野
 
+-- 位置平滑系数：每帧把显示位置向目标位置靠拢的比例。
+--
+-- 0.35 太黏（明显滞后于视角转动）。0.7 下 2 帧就追到 91%，
+-- 既吃掉量化抖动、又不拖沓。
+local PIN_SMOOTH = 0.7
+
 function CompassPins.Initialize()
     CompassPins.pool       = nil
     CompassPins.activePins = {}   -- [record] = { control, key }
@@ -100,9 +106,7 @@ function CompassPins.ApplySize()
     for _, entry in pairs(CompassPins.activePins) do
         if entry.control then
             entry.size = size
-            pcall(function()
-                entry.control:SetDimensions(size, size)
-            end)
+entry.control:SetDimensions(size, size)
         end
     end
 end
@@ -114,10 +118,10 @@ function CompassPins.ReleaseAll()
     end
     for record, entry in pairs(CompassPins.activePins) do
         if entry.control then
-            pcall(function() entry.control:SetHidden(true) end)
+            entry.control:SetHidden(true)
         end
         if entry.key then
-            pcall(function() CompassPins.pool:ReleaseObject(entry.key) end)
+            CompassPins.pool:ReleaseObject(entry.key)
         end
     end
     CompassPins.activePins = {}
@@ -140,7 +144,7 @@ function CompassPins.Refresh()
         return false
     end
 
-    local heading = GetPlayerCameraHeading and GetPlayerCameraHeading() or 0
+    local heading = GetPlayerCameraHeading() or 0
     if heading > pi then heading = heading - 2 * pi end
 
     -- 范围：UI 上限制在 64~1024，但存档可能被手动改坏，
@@ -185,44 +189,49 @@ function CompassPins.Refresh()
             local newControl, newKey = CompassPins.pool:AcquireObject()
             if not newControl then return end
             control = newControl
-            CompassPins.activePins[record] = { control = control, key = newKey, size = baseSize }
+            entry = { control = control, key = newKey, size = baseSize, smooth = normalized }
+            CompassPins.activePins[record] = entry
 
             -- 只在创建时设置一次静态属性
-            pcall(function()
-                local cr, cg, cb, ca = M.layout.GetCompassColor()
-                control:SetTexture(layout.texture)
-                control:SetColor(cr, cg, cb, ca)
-                control:SetDimensions(baseSize, baseSize)
-                control:SetDrawLevel(2)
-                control:SetHidden(false)
-            end)
+            local cr, cg, cb, ca = M.layout.GetCompassColor()
+            control:SetTexture(layout.texture)
+            control:SetColor(cr, cg, cb, ca)
+            control:SetDimensions(baseSize, baseSize)
+            control:SetDrawLevel(2)
+            control:SetHidden(false)
         end
         -- 每帧只更新锚点与透明度，这是最轻的路径
-        pcall(function()
-            control:ClearAnchors()
-            control:SetAnchor(CENTER, container, CENTER, halfW * normalized, 0)
+        control:ClearAnchors()
+        -- 平滑追赶：显示位置按比例逼近目标位置，消除瞬移感
+        local sm = entry.smooth or normalized
+        if math.abs(normalized - sm) > 0.35 then
+            sm = normalized
+        else
+            sm = sm + (normalized - sm) * PIN_SMOOTH
+        end
+        entry.smooth = sm
+        control:SetAnchor(CENTER, container, CENTER, halfW * sm, 0)
 
-            local distSq = dx * dx + dy * dy
-            local dist   = math.sqrt(distSq)
+        local distSq = dx * dx + dy * dy
+        local dist   = math.sqrt(distSq)
 
-            local nd = distSq / (range * range)
-            control:SetAlpha(math.max(0.35, 1 - nd))
+        local nd = distSq / (range * range)
+        control:SetAlpha(math.max(0.35, 1 - nd))
 
-            -- 近大远小：开启时每帧按距离改尺寸，关闭时保持 pinSize。
-            --
-            -- 只在尺寸真的变了才调用 SetDimensions：
-            -- 这是每帧 × 每个 pin 的调用，多余一次就是白开销。
-            if M.settings.compassScaleEnabled then
-                local newSize = M.layout.GetCompassPinSize(dist)
-                if entry.size ~= newSize then
-                    entry.size = newSize
-                    control:SetDimensions(newSize, newSize)
-                end
-            elseif entry.size ~= baseSize then
-                entry.size = baseSize
-                control:SetDimensions(baseSize, baseSize)
+        -- 近大远小：开启时每帧按距离改尺寸，关闭时保持 pinSize。
+        --
+        -- 只在尺寸真的变了才调用 SetDimensions：
+        -- 这是每帧 × 每个 pin 的调用，多余一次就是白开销。
+        if M.settings.compassScaleEnabled then
+            local newSize = M.layout.GetCompassPinSize(dist)
+            if entry.size ~= newSize then
+                entry.size = newSize
+                control:SetDimensions(newSize, newSize)
             end
-        end)
+        elseif entry.size ~= baseSize then
+            entry.size = baseSize
+            control:SetDimensions(baseSize, baseSize)
+        end
 
         seen[record] = true
     end)
@@ -231,10 +240,10 @@ function CompassPins.Refresh()
     for record, entry in pairs(CompassPins.activePins) do
         if not seen[record] then
             if entry.control then
-                pcall(function() entry.control:SetHidden(true) end)
+                entry.control:SetHidden(true)
             end
             if entry.key then
-                pcall(function() CompassPins.pool:ReleaseObject(entry.key) end)
+                CompassPins.pool:ReleaseObject(entry.key)
             end
             CompassPins.activePins[record] = nil
         end

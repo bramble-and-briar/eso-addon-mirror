@@ -462,18 +462,30 @@ local function Wayshrine(zoneId, spot)
     want = (want:gsub(" outlaws refuge$", ""))
     want = (want:gsub("^%a+ of ", ""))
     want = (want:gsub(" wayshrine$", ""))
-    local first, firstName
+    -- 2026.12.17.15: an exact name wins over one that only contains it (Grahtwood lists
+    -- "Elden Root Temple" before "Elden Root").
+    local first, firstName, near, nearName
     for nodeIndex = 1, GetNumFastTravelNodes() do
         local known, name, _, _, _, _, poiType = GetFastTravelNodeInfo(nodeIndex)
         if known and poiType == POI_TYPE_WAYSHRINE and GetFastTravelNodePOIIndicies(nodeIndex) == zoneIndex
                 and not GetFastTravelNodeOutboundOnlyInfo(nodeIndex) then
             name = zo_strformat("<<1>>", name)
             local short = (zo_strlower(name):gsub(" wayshrine$", ""))
-            if want ~= "" and (short == want or zo_plainstrfind(short, want) or zo_plainstrfind(want, short)) then return nodeIndex, name end
+            if want ~= "" and short == want then return nodeIndex, name end
+            if not near and want ~= "" and (zo_plainstrfind(short, want) or zo_plainstrfind(want, short)) then near, nearName = nodeIndex, name end
             if not first then first, firstName = nodeIndex, name end
         end
     end
+    if near then return near, nearName end
     return first, firstName
+end
+
+-- The wayshrine you stand at while its map is open. The game ignores travel to it, so say so.
+local atNode
+local function AlreadyThere(nodeIndex, shrine, info)
+    if not nodeIndex or nodeIndex ~= atNode then return false end
+    U.Print("You're already at %s, the wayshrine for %s (%s).", shrine, info.name, info.spot)
+    return true
 end
 
 local function TravelCost()
@@ -490,6 +502,7 @@ local function PaidPort(t)
         U.Print("Nobody you can jump to for free is in %s, and you haven't found a wayshrine there yet.", t.info.zone)
         return
     end
+    if AlreadyThere(nodeIndex, shrine, t.info) then return end
     local cost = TravelCost()
     GT.Theme.Confirm("Travel costs gold", string.format("Nobody you can jump to for free is in %s right now.\n\nTravel to %s for %s, for %s (%s)?",
         t.info.zone, shrine, cost and U.FormatGold(cost) or "gold", t.info.name, t.info.spot), nil, function()
@@ -638,6 +651,7 @@ function TB:Port(text)
     end
     if GetInteractionType() == INTERACTION_FAST_TRAVEL then
         local nodeIndex, shrine = Wayshrine(zoneId, info.spot)
+        if AlreadyThere(nodeIndex, shrine, info) then return end
         if nodeIndex then
             U.Print("Traveling to %s in %s for %s (%s), free from this wayshrine.", shrine, info.zone, info.name, info.spot)
             self:Traveling(info)
@@ -848,6 +862,8 @@ function TB:OnPlayerActivated()
     self.started = true
     EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_GUILD_KIOSK_CONSIDER_BID_START, function() self:OnConsiderBid() end)
     EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_PLAYER_ACTIVATED, function() self:OnPlayerActivatedAfterTravel() end)
+    EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_START_FAST_TRAVEL_INTERACTION, function(_, nodeIndex) atNode = nodeIndex end)
+    EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_END_FAST_TRAVEL_INTERACTION, function() atNode = nil end)
     EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_GUILD_KIOSK_RESULT, function()
         -- a bid was placed: the weekly bids list is out of date
         for guildId in pairs(self.asked) do self.asked[guildId] = nil end

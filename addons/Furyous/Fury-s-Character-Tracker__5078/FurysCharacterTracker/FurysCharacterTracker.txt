@@ -1,11 +1,11 @@
-## Title: |cA08CFFFury's Character Tracker|r |c8A86B0v2026.12.15.01|r
+## Title: |cA08CFFFury's Character Tracker|r |c8A86B0v2026.12.18.01|r
 ## Description: Every character on one board: skill and class lines, crafting, research, daily writs, weekly leaderboards, skill points still to earn, wallet, gear, companions and progress over time, read when you log in. A brag card, copy for Discord, export to Excel.
 ## Author: Furyous
-## Version: 2026.12.15.01
-## AddOnVersion: 2026121501
+## Version: 2026.12.18.01
+## AddOnVersion: 2026121801
 ## APIVersion: 101051 101052
 ## SavedVariables: FuryCT_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibAsync>=30106 LibFury>=2026121208
+## DependsOn: LibAddonMenu-2.0>=43 LibAsync>=30106 LibFury>=2026121706
 ## OptionalDependsOn: FurysCommandCenter
 
 FurysCharacterTracker.lua

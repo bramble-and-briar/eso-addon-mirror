@@ -2108,8 +2108,7 @@ function Events:GroupFooter()
         { label = Invite:IsOn() and "Turn off" or "Turn on", width = 130, main = true,
           tip = "Turns Auto invite on (as Fill to says) or off.",
           fn = function() Invite:Toggle() end },
-        { label = "Copy code ad", width = 150, tip = "Puts your Code ad in the chat box, with your code filled in. You can change it there, then press Enter.",
-          fn = function() Invite:CopyAd() end },
+        -- 2026.12.18.02: Copy code ad moved into the panel's Code ad row (as "Copy").
     }
 end
 

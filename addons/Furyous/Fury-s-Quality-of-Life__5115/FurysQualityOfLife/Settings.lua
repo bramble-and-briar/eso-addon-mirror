@@ -15,7 +15,7 @@ QOL.GROUPS = {
     { name = "Gear and bags", "Armor lock", "Armory style", "Auto confirm", "Containers", "Deconstruct", "Gear check", "Refine all", "Stickerbook bind" },
     { name = "Groups and dungeons", "Auto invite", "Chest and heavy sack", "Cloudrest bar swap", "Dismiss pets and companions", "Dungeon A to Z", "Group @names", "Group companions", "Group frames", "Group notifications", "Queue alert", "Quest tracker in trials", "Stickerbook queue", "Travel to group leader" },
     { name = "Upkeep", "Auto charge weapons", "Auto repair", "Food", "Research reminder", "Riding reminder" },
-    { name = "World and game", "Boss timer", "Chat windows", "Close books", "Close motif books", "Companion rapport", "Fishing", "Friends notification", "Hidden game settings", "Leads", "Mail notifications", "Side panel", "Skip the first dialog", "Sneak auto loot", "Survey maps", "Tome challenges", "Wayshrine confirmation" },
+    { name = "World and game", "Chat windows", "Close books", "Close motif books", "Companion rapport", "Fishing", "Friends notification", "Hidden game settings", "Leads", "Mail notifications", "Side panel", "Skip the first dialog", "Sneak auto loot", "Survey maps", "Tome challenges", "Wayshrine confirmation" },
 }
 
 -- Puts the features under their group headings. What comes before the first feature stays on top;
@@ -116,7 +116,7 @@ local function BackToTopLinks()
 end
 
 -- One on/off switch bound to a saved field.
--- 2026.12.16.05: an Armory style switch is greyed out while Fury's Armory has taken it over
+-- 2026.12.16.05: an Armory style switch is greyed out while Fury's Armory Toolset has taken it over
 local function Moved(option)
     option.disabled = function() return QOL.ArmoryMoved() end
     return option
@@ -285,7 +285,7 @@ function QOL.InitSettings()
           tooltip = "Opens Quality of Life's main window (/fqol): pick a feature on the left to see what it does, with its settings right under it. It changes the same settings as this page.",
           func = function() QOL.settingsWindow:Show() end },
         { type = "button", name = "Move my windows", width = "half",
-          tooltip = "Closes the settings and shows every Quality of Life window you have turned on (action bar, group frames, companions, resource bars, side panel, stack tracker, LOG marker, survey list, quickslot picker, boss timer), unlocked, so you can place them against each other. The game's prompts (ready checks, votes, invites, revive), revive bar and death panel show as boxes you can drag too. So do the game's own windows from its Edit HUD (compass, quest tracker, buffs, synergy and more): a drop saves through the game's own Edit HUD, right-click puts one back. Windows of your other Fury addons (like Tank Tools) unlock with them. Game windows on the banner shows or hides the game's boxes. Click Done or press Esc when you are done: they lock where they are and these settings open again.\n(also /fqol move)",
+          tooltip = "Closes the settings and shows every Quality of Life window you have turned on (action bar, group frames, companions, resource bars, side panel, stack tracker, LOG marker, survey list, quickslot picker), unlocked, so you can place them against each other. The game's prompts (ready checks, votes, invites, revive), revive bar and death panel show as boxes you can drag too. So do the game's own windows from its Edit HUD (compass, quest tracker, buffs, synergy and more): a drop saves through the game's own Edit HUD, right-click puts one back. Windows of your other Fury addons (like Tank Toolset) unlock with them. Game windows on the banner shows or hides the game's boxes. Click Done or press Esc when you are done: they lock where they are and these settings open again.\n(also /fqol move)",
           func = function() QOL.StartMoving() end },
         { type = "button", name = "Reset places", width = "half",
           tooltip = "Puts every Quality of Life window back where it first was, and the game's prompts, revive bar and death panel back where the game had them. Asks first.",
@@ -616,7 +616,8 @@ function QOL.InitSettings()
         { type = "header", name = "Skill bars", state = On("barWidget") },
         { type = "description",
           text = "Our own action bar in two rows: the front bar on top, the back bar under it, a green arrow at the bar you are on (the other bar is dimmed), the quickslot on the left and both ultimates on the right. " ..
-                 "Every slot shows how long its effect has left. It only shows: your keys still fire the game's own buttons, so a back-bar skill or the back-bar ultimate needs a bar swap first." },
+                 "Every slot shows how long its effect has left. It only shows: your keys still fire the game's own buttons, so a back-bar skill or the back-bar ultimate needs a bar swap first. " ..
+                 "|cFFC857The timers come from the game: keep the game's Settings > Combat > Ability Bars on and Ability Bar Timers on, or every timer stays empty (hiding the game's bar here is fine).|r" },
         Switch("barWidget", "Skill bars", "Shows our two-row action bar on the game screen (never in menus).", QOL.RefreshActionBars),
         Switch("barHideGame", "Hide the game's action bar",
             "Only matters when Skill bars is on. Hides the game's own action bar, so ours is the only one on screen. Your keys work the same. If you also turned on the game's Settings > Combat > Action Bar Back Row, you can turn that off.", QOL.RefreshActionBars),
@@ -724,13 +725,13 @@ function QOL.InitSettings()
           default = 100 },
 
         { type = "header", name = "Armory style", state = function() return not QOL.ArmoryMoved() and On("armoryStyle", "armoryLoaded", "armoryShowLook", "armoryLock", "armorySort", "armoryNames")() end },
-        -- 2026.12.16.05: moving to Fury's Armory; while that is on, the switches here are greyed out
+        -- 2026.12.16.05: moving to Fury's Armory Toolset; while that is on, the switches here are greyed out
         { type = "description",
           text = function()
               if QOL.ArmoryMoved() then
-                  return "|cFFC857Moved to Fury's Armory.|r It is on, so Armory style now runs there, with your settings and saved looks brought over (Fury's Armory settings > Armory style). The switches here are greyed out and do nothing while Fury's Armory is on. Your settings and saved looks stay in Quality of Life's saved file as they were."
+                  return "|cFFC857Moved to Fury's Armory Toolset.|r It is on, so Armory style now runs there, with your settings and saved looks brought over (Fury's Armory Toolset settings > Armory style). The switches here are greyed out and do nothing while Fury's Armory Toolset is on. Your settings and saved looks stay in Quality of Life's saved file as they were."
               end
-              return "|cFFC857Moving to Fury's Armory.|r Armory style now also lives in its own addon, Fury's Armory, which does a lot more with builds. Once Fury's Armory is on, it brings these settings and saved looks over by itself and takes over. In Minion, search for Fury's Armory."
+              return "|cFFC857Moving to Fury's Armory Toolset.|r Armory style now also lives in its own addon, Fury's Armory Toolset, which does a lot more with builds. Once Fury's Armory Toolset is on, it brings these settings and saved looks over by itself and takes over. In Minion, search for Fury's Armory Toolset."
           end },
         { type = "description",
           text = "The game's Armory saves your gear, skills and champion points, but not your look. With this on, saving a build also saves what you have out " ..
@@ -767,7 +768,7 @@ function QOL.InitSettings()
                  "Bound items can't be traded or sold to other players any more. Locked and stolen items are left alone, and so are items looted in a group that can still be traded, unless you turn on the switch for them below. " ..
                  "Of the same piece only one is bound, the lowest quality." },
         { type = "button", name = "Bind set pieces",
-          tooltip = "Finds the uncollected set pieces in your bag and asks before it binds them (also /fqol bind, or a key under Controls > Keybindings).",
+          tooltip = "Finds the uncollected set pieces in your bag and asks before it binds them (also /fqol bind, or a key under Controls > Fury's Addons).",
           func = function() QOL.BindForCollection() end },
         { type = "dropdown", name = "Best quality to bind",
           tooltip = "Pieces better than this are never bound, so you can still sell or trade them. Starts at Epic (purple), so only Legendary pieces are left out.",
@@ -966,7 +967,7 @@ function QOL.InitSettings()
         { type = "header", name = "Group notifications", state = On("leaveNoAsk", "largeNoAsk", "largeHideLine") },
         { type = "description", title = "Leave group",
           text = "Leave group, from the group window or a menu, leaves at once without the \"Leave group?\" box. Leaving inside a dungeon, trial or battleground throws you out of it, so there it still asks while \"Still ask inside dungeons, trials and battlegrounds\" is on. " ..
-                 "There is also a Leave group key under Controls > Keybindings > Fury's Quality of Life." },
+                 "There is also a Leave group key under Controls > Fury's Addons > Fury's Quality of Life." },
         Switch("leaveNoAsk", "Leave group without asking",
             "Leaves the group at once, without the game's \"Leave group?\" box.", QOL.RefreshPopups),
         (function() local o = Switch("leaveAskInstance", "Still ask inside dungeons, trials and battlegrounds",
@@ -1028,7 +1029,7 @@ function QOL.InitSettings()
           text = "Invite by code: anyone who types your code in a chat you listen in, or whispers it to you, gets a group invite while you lead the group or are solo. " ..
                  "The window has everything: turn it on, the code, Fill to (Dynamic group, IA, Group, Trial), Listen in (your guilds and public chat) and kick offline members. " ..
                  "It starts turned off at every login. If you also use Fury's Guild Toolset, its Auto invite tab is the same thing: one setting for both. " ..
-                 "/fautoinvite or a key (Controls > Addon Keybinds) opens it; /fautoinvite on and /fautoinvite off turn it on and off." },
+                 "/fautoinvite or a key (Controls > Fury's Addons) opens it; /fautoinvite on and /fautoinvite off turn it on and off." },
         { type = "checkbox", name = "Auto invite",
           tooltip = "Lets the window, /fautoinvite and the key work. Turning this off also turns Auto invite off (unless Fury's Guild Toolset still shows it). Starts turned off.",
           getFunc = function() return QOL.SV().autoInvite end,
@@ -1050,7 +1051,7 @@ function QOL.InitSettings()
           text = "A window with every antiquity lead: zone, where to find the lead (from the UESP wiki, English), codex entries still missing, times dug, type, and when the leads you hold run out. " ..
                  "Pick what to show (Can still find, Leads I hold, Never dug, Missing lore, All), one zone or all, and which types to show. " ..
                  "Hide treasure, Hide finished lore and Hide one-time leads already dug are ticks in the window; it remembers your picks. Click a heading to sort. " ..
-                 "/fqol leads or a key (Controls > Addon Keybinds) opens it." },
+                 "/fqol leads or a key (Controls > Fury's Addons) opens it." },
         { type = "checkbox", name = "Leads window",
           tooltip = "Lets /fqol leads, the key and the button below open the window. Nothing is built until you open it. Starts turned off.",
           getFunc = function() return QOL.SV().leads end,
@@ -1070,7 +1071,7 @@ function QOL.InitSettings()
         { type = "description",
           text = "A small list on screen of every zone you hold survey reports or treasure maps for: kinds of survey - survey reports / treasure maps. " ..
                  "At a survey spot it counts the nodes you dig, says how many reports for that spot are left, and can alert you on your last one. " ..
-                 "/fqol surveys or a key (Controls > Addon Keybinds) hides and shows it. Zone names and survey nodes are read from the game's English names, so it needs the game in English." },
+                 "/fqol surveys or a key (Controls > Fury's Addons) hides and shows it. Zone names and survey nodes are read from the game's English names, so it needs the game in English." },
         { type = "checkbox", name = "Show the survey maps list",
           tooltip = "Turns the list on. Bag only to begin with: the bank and your other characters are switches of their own below. Starts turned off.",
           getFunc = function() return QOL.SV().surveys end,
@@ -1213,6 +1214,75 @@ function QOL.InitSettings()
           func = function() QOL.ResetChatWindowSpots() end },
         { type = "description", title = "Other addons", text = "If you have an addon that does this, turn it off so they don't conflict." },
 
+        -- 2026.12.17.13: Loot history (LootHistory.lua)
+        { type = "header", name = "Loot history", state = On("lootHist") },
+        { type = "description",
+          text = "Fury's Loot History: a small window that lists what you get, like a chat tab. Newest at the bottom, the mouse wheel scrolls back, and item names are links (hover for the tooltip). " ..
+                 "It lists what the game's own loot list shows: new items, quest items, gold and other currencies. The lines are kept through reloads and logouts." },
+        Switch("lootHist", "Show Fury's Loot History",
+            "Turns the loot history window on.", QOL.RefreshLootHistory),
+        { type = "header", name = "What it shows", sub = true },
+        { type = "checkbox", name = "Items I get", default = true,
+          tooltip = "New items in your bag or craft bag, and quest items. On to begin with.",
+          disabled = function() return not QOL.SV().lootHist end,
+          getFunc = function() return QOL.SV().lootHistMine end,
+          setFunc = function(value) QOL.SV().lootHistMine = value; QOL.RefreshLootHistory() end },
+        { type = "checkbox", name = "Gold and other currencies", default = true,
+          tooltip = "Gold, Tel Var, writ vouchers and the other currencies the game's loot list shows. On to begin with.",
+          disabled = function() return not QOL.SV().lootHist end,
+          getFunc = function() return QOL.SV().lootHistMoney end,
+          setFunc = function(value) QOL.SV().lootHistMoney = value; QOL.RefreshLootHistory() end },
+        { type = "checkbox", name = "What group members loot", default = false,
+          tooltip = "Also lists what the people in your group loot, with their @name. Starts turned off.",
+          disabled = function() return not QOL.SV().lootHist end,
+          getFunc = function() return QOL.SV().lootHistGroup end,
+          setFunc = function(value) QOL.SV().lootHistGroup = value; QOL.RefreshLootHistory() end },
+        { type = "header", name = "When it shows", sub = true },
+        { type = "dropdown", name = "Show the window",
+          tooltip = "Always: up all the time, behind menus like the chat. Out in the world: only on the game screen, hidden in menus.",
+          choices = { "Always", "Out in the world" }, choicesValues = { "always", "world" },
+          disabled = function() return not QOL.SV().lootHist end,
+          getFunc = function() return QOL.SV().lootHistWhere end,
+          setFunc = function(value) QOL.SV().lootHistWhere = value; QOL.RefreshLootHistory() end, default = "always" },
+        { type = "checkbox", name = "Hide the game's own loot list", default = false,
+          tooltip = "Turns off the game's loot list on the right of the screen. This is the game's own setting (Settings > Gameplay > Items > Loot History), so it stays off even with this addon off. Untick to bring it back.",
+          getFunc = function() return QOL.GameLootListHidden() end,
+          setFunc = function(value) QOL.HideGameLootList(value) end },
+        { type = "header", name = "Look", sub = true },
+        { type = "slider", name = "Lines to keep",
+          tooltip = "The window and the saved list keep this many lines; older ones drop off. 200 to begin with.",
+          min = 50, max = 1000, step = 50,
+          disabled = function() return not QOL.SV().lootHist end,
+          getFunc = function() return QOL.SV().lootHistLines end,
+          setFunc = function(value) QOL.SetLootHistLines(value) end, default = 200 },
+        { type = "slider", name = "Text size",
+          tooltip = "The size of the text in the window. 12 to begin with.",
+          min = 10, max = 20, step = 1,
+          disabled = function() return not QOL.SV().lootHist end,
+          getFunc = function() return QOL.SV().lootHistFont end,
+          setFunc = function(value) QOL.SV().lootHistFont = value; QOL.RefreshLootHistory() end, default = 12 },
+        { type = "checkbox", name = "Time on each line", default = true,
+          tooltip = "Puts the time you got it at the start of each new line. On to begin with.",
+          disabled = function() return not QOL.SV().lootHist end,
+          getFunc = function() return QOL.SV().lootHistTime end,
+          setFunc = function(value) QOL.SV().lootHistTime = value end },
+        { type = "slider", name = "Background",
+          tooltip = "How dark the window's background is, in percent. 0 = text only. 70 to begin with.",
+          min = 0, max = 100, step = 5,
+          disabled = function() return not QOL.SV().lootHist end,
+          getFunc = function() return QOL.SV().lootHistAlpha end,
+          setFunc = function(value) QOL.SV().lootHistAlpha = value; QOL.RefreshLootHistory() end, default = 70 },
+        { type = "checkbox", name = "Lock the window", default = false,
+          tooltip = "Stops moving and resizing the window. Starts turned off.",
+          disabled = function() return not QOL.SV().lootHist end,
+          getFunc = function() return QOL.SV().lootHistLock end,
+          setFunc = function(value) QOL.SV().lootHistLock = value; QOL.RefreshLootHistory() end },
+        { type = "button", name = "Reset window spot",
+          tooltip = "Puts the window back in its starting spot and size, on the right of the screen.",
+          disabled = function() return not QOL.SV().lootHist end,
+          func = function() QOL.ResetLootHistSpot() end },
+        { type = "description", title = "Other addons", text = "If you have an addon that does this, turn it off so they don't conflict." },
+
         { type = "header", name = "Close books", state = On("booksClose") },
         { type = "description",
           text = "Books, notes and letters you open in the world close at once. You still learn them: lore books and skill-line books count the moment they open. Want to read one? Open the same book again within 10 seconds and it stays open. Books you read from the Lore Library or your bag are left alone." },
@@ -1287,35 +1357,17 @@ function QOL.InitSettings()
           func = function() QOL.OpenBonusNow() end },
         { type = "description", title = "Other addons", text = "If any other addons have this turned on, turn it off there so only one of them does it." },
 
-        -- 2026.12.14.10: ideas from Kyzderp's Derps by Kyzeragon (credited on the ESOUI page only)
-        { type = "header", name = "Boss timer", state = On("bossTimer") },
+        -- 2026.12.18.08: Albert's ask; writ ids as WritWorthy lists them (credited on the ESOUI page only)
+        { type = "header", name = "Destroy event writs", state = On("destroyWrits") },
         { type = "description",
-          text = "A small window lists the overland bosses you saw die in the zone you are in and counts down to when each one is back, about 5 minutes after the kill. A warning flashes before one is back. A death is seen when the boss's health bar at the top of the screen hits zero. Times are for the copy of the zone you were in, so after changing groups they may be off. Placed with Move my windows." },
-        Switch("bossTimer", "Show the boss timer", "Shows the boss timer window on the game screen (never in menus).", QOL.RefreshBossTimer),
-        { type = "checkbox", name = "Delve and public dungeon bosses too", default = false,
-          tooltip = "Also times bosses in delves and public dungeons. Off: overland bosses only.",
-          disabled = function() return not QOL.SV().bossTimer end,
-          getFunc = function() return QOL.SV().bossDelves end,
-          setFunc = function(value) QOL.SV().bossDelves = value; QOL.RefreshBossTimer() end },
-        { type = "slider", name = "Warn this many seconds before one is back",
-          tooltip = "A flash and a sound this many seconds before a boss is back. 0: no warning.",
-          min = 0, max = 120, step = 5,
-          disabled = function() return not QOL.SV().bossTimer end,
-          getFunc = function() return QOL.SV().bossWarnSec end,
-          setFunc = function(value) QOL.SV().bossWarnSec = value end,
-          default = 30 },
-        { type = "dropdown", name = "Warning sound", tooltip = "The sound the warning plays.",
-          choices = soundNames, choicesValues = soundKeys,
-          disabled = function() return not QOL.SV().bossTimer end,
-          getFunc = function() return QOL.SV().bossSound end,
-          setFunc = function(value) QOL.SV().bossSound = value end,
-          default = "NEW_NOTIFICATION" },
-        { type = "checkbox", name = "Only show the window while a timer runs", default = true,
-          tooltip = "On: the window shows only while a boss you saw die is counting down (or back up for 2 minutes). Off: it shows all the time where bosses are timed.",
-          disabled = function() return not QOL.SV().bossTimer end,
-          getFunc = function() return QOL.SV().bossOnlyRunning end,
-          setFunc = function(value) QOL.SV().bossOnlyRunning = value; QOL.RefreshBossTimer() end },
+          text = "A button on the inventory screen, under your weapons: one press destroys every event writ in your bag (Deep Winter, Imperial, New Life and Witches Festival charity writs). No pop-up asks first, and destroyed is gone for good. Locked items are left alone, and so is your bank. Also /fqol destroywrits." },
+        Switch("destroyWrits", "Destroy event writs button",
+            "Shows Destroy event writs under your weapons, on the left of the inventory screen. The number on it says how many event writs are in your bag.", QOL.RefreshOpenAllButtons),
+        { type = "button", name = "Destroy event writs now",
+          tooltip = "Destroys every event writ in your bag now, with no pop-up. Locked items are left alone.",
+          func = function() QOL.DestroyEventWrits() end },
 
+        -- 2026.12.14.10: ideas from Kyzderp's Derps by Kyzeragon (credited on the ESOUI page only)
         { type = "header", name = "Companion rapport", state = On("rapportLines") },
         Switch("rapportLines", "Say in chat when rapport changes",
             "One chat line each time your companion likes or dislikes something you did: \"Mirri liked that: rapport up 45 (1,250, Friendly).\"", QOL.RefreshRapport),

@@ -208,7 +208,7 @@ end
 -- (a new module) lands in "More", so nothing can go missing.
 local MAIN_GROUPS = {
     { name = "Set up first", numbered = true, boxes = { "Guilds to get alerts from", "First scan and rescan", "Chat messages" } },
-    { name = "Bank", boxes = { "Automatic actions", "Bank alerts", "Bank hoppers and watchlist", "Bank space", "Guild bank restack", "History log and export" } },
+    { name = "Bank", boxes = { "Automatic actions", "Bank alerts", "Bank hoppers and watchlist", "Bank space", "Guild bank junk", "Guild bank restack", "History log and export" } },
     { name = "Members and trader", boxes = { "Member anniversaries", "Members and inactivity", "Trader and sales" } },
     { name = "Pages of their own", boxes = { "Events", "Guild Crier", "Guild rules", "Raffle", "Recruiting" } },
 }

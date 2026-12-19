@@ -28,7 +28,7 @@ local AA = AutoAccept
 
 AA.name        = ADDON_NAME
 AA.displayName = "Auto Accept"
-AA.version     = "1.2.0"
+AA.version     = "1.4.2"
 
 local SV_VERSION = 1
 
@@ -93,132 +93,132 @@ end
 -- On-screen notice
 ---------------------------------------------------------------------------
 
--- 0.8.1 style guide: the notice is a card (#1A110E, round corners, 4 px blue
--- line on top): small label, big JOINING CYRODIIL, a plain sub-line, and the
--- countdown as a big gold number on the right.
-local CARD_W_MIN, CARD_H, PAD, COUNT_W, CARD_R = 520, 132, 26, 130, 14
-local C_CARD = { 0.102, 0.067, 0.055, 0.92 }
-local C_BLUE = { 0.435, 0.659, 0.863, 1 }
-local C_RED  = { 0.878, 0.404, 0.361, 1 }
-local C_TEXT = { 0.957, 0.937, 0.918, 1 }
-local C_FAINT = { 0.702, 0.612, 0.565, 1 } -- muted #B39C90 reads better than faint on the HUD
-local C_GOLD = { 1, 0.875, 0.431, 1 }
-local C_EDGE = { 0.165, 0.102, 0.078, 1 }
+-- 1.4.0 (RustedHulk: match the Bars / War Analytics look): one flat square
+-- strip, dark backing like War Analytics (#0B0706 at 82%), no rounding, no
+-- coloured line, no small label. Left: JOINING CYRODIIL in bold white. Middle:
+-- campaign name and what to do, in muted text. Right: the countdown as a bold
+-- gold number ("3s"). A problem shows the title in red.
+-- Position: at the very top of the screen in menus (the old spot, 150 down,
+-- sat on the Campaigns screen's header), and under the compass on the HUD.
+local STRIP_H, PAD, GAP = 56, 22, 20
+local TOP_MENU, TOP_HUD = 14, 96 -- GUESS: compass ends above 96 on PS5 gamepad HUD
+local function Hex(hex, a)
+    return { tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255, a or 1 }
+end
+local C_BG    = Hex("0B0706", 0.82)
+local C_TEXT  = Hex("F4EFEA")
+local C_MUTED = Hex("B39C90")
+local C_GOLD  = Hex("FFDF6E")
+local C_RED   = Hex("E0675C")
+local TEX_WHITE = "BadBatch/textures/bb_white.dds"
+
+local FONT_TITLE = "ZoFontGamepadBold34"
+local FONT_SUB   = "ZoFontGamepad22"
+local FONT_COUNT = "ZoFontGamepadBold34"
 
 local function GameFont(name, fallback) return _G[name] and name or fallback end
+
+local HUD_SCENES = { hud = true, hudui = true, siegeBar = true, siegeBarUI = true }
+local function HudUp()
+    if not (SCENE_MANAGER and SCENE_MANAGER.IsShowing) then return true end
+    for name in pairs(HUD_SCENES) do
+        if SCENE_MANAGER:IsShowing(name) then return true end
+    end
+    return false
+end
 
 function AA:CreateNotice()
     local wm = WINDOW_MANAGER
     local tlw = wm:CreateTopLevelWindow(ADDON_NAME .. "_TLW")
-    tlw:SetDimensions(1400, CARD_H)
-    tlw:SetAnchor(TOP, GuiRoot, TOP, 0, 150)
+    tlw:SetDimensions(1600, STRIP_H)
+    tlw:SetAnchor(TOP, GuiRoot, TOP, 0, TOP_MENU)
     tlw:SetMouseEnabled(false)
     tlw:SetMovable(false)
     tlw:SetDrawTier(DT_HIGH)
     tlw:SetDrawLayer(DL_OVERLAY)
 
-    local style = BadBatch and BadBatch.style
-    local card
-    if style and style.RBox then
-        card = style.RBox(ADDON_NAME .. "_Card", tlw, CARD_R, C_CARD, 0)
-    else
-        card = wm:CreateControl(ADDON_NAME .. "_Card", tlw, CT_TEXTURE)
-        card:SetColor(C_CARD[1], C_CARD[2], C_CARD[3], C_CARD[4])
-    end
-    card:SetAnchor(TOP, tlw, TOP, 0, 0)
-    card:SetHeight(CARD_H)
+    local bg = wm:CreateControl(ADDON_NAME .. "_Bg", tlw, CT_TEXTURE)
+    bg:SetTexture(TEX_WHITE)
+    bg:SetColor(C_BG[1], C_BG[2], C_BG[3], C_BG[4])
+    bg:SetAnchor(TOP, tlw, TOP, 0, 0)
+    bg:SetHeight(STRIP_H)
+    bg:SetDrawLevel(0)
 
-    local line = wm:CreateControl(ADDON_NAME .. "_Line", card, CT_TEXTURE)
-    line:SetHeight(4)
-    line:SetAnchor(TOPLEFT, card, TOPLEFT, CARD_R, 0)
-    line:SetAnchor(TOPRIGHT, card, TOPRIGHT, -CARD_R, 0)
-    line:SetDrawLevel(1)
-
-    local function Lbl(suffix, font, fallback, color, align)
-        local l = wm:CreateControl(ADDON_NAME .. suffix, card, CT_LABEL)
+    local function Lbl(suffix, font, fallback, color)
+        local l = wm:CreateControl(ADDON_NAME .. suffix, bg, CT_LABEL)
         l:SetFont(GameFont(font, fallback))
         l:SetColor(color[1], color[2], color[3], color[4])
-        l:SetHorizontalAlignment(align or TEXT_ALIGN_LEFT)
+        l:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
         l:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        l:SetHeight(STRIP_H)
         l:SetDrawLevel(2)
         return l
     end
-    local kicker = Lbl("_Kicker", "ZoFontGamepad20", "ZoFontWinH5", C_BLUE)
-    kicker:SetAnchor(TOPLEFT, card, TOPLEFT, PAD, 14)
-    kicker:SetHeight(26)
-    local title = Lbl("_Title", "ZoFontGamepad42", "ZoFontWinH1", C_TEXT)
-    title:SetAnchor(TOPLEFT, card, TOPLEFT, PAD, 38)
-    title:SetHeight(52)
-    local sub = Lbl("_Sub", "ZoFontGamepad20", "ZoFontWinH5", C_FAINT)
-    sub:SetAnchor(TOPLEFT, card, TOPLEFT, PAD, 92)
-    sub:SetHeight(26)
-
-    local divider = wm:CreateControl(ADDON_NAME .. "_Divider", card, CT_TEXTURE)
-    divider:SetColor(C_EDGE[1], C_EDGE[2], C_EDGE[3], 1)
-    divider:SetWidth(2)
-    divider:SetAnchor(TOPRIGHT, card, TOPRIGHT, -COUNT_W, 20)
-    divider:SetAnchor(BOTTOMRIGHT, card, BOTTOMRIGHT, -COUNT_W, -20)
-    divider:SetDrawLevel(1)
-    local count = Lbl("_Count", "ZoFontGamepad54", "ZoFontWinH1", C_GOLD, TEXT_ALIGN_CENTER)
-    count:SetAnchor(TOPRIGHT, card, TOPRIGHT, 0, 18)
-    count:SetDimensions(COUNT_W, 70)
-    local countLabel = Lbl("_CountLabel", "ZoFontGamepad20", "ZoFontWinH5", C_FAINT, TEXT_ALIGN_CENTER)
-    countLabel:SetAnchor(TOPRIGHT, card, TOPRIGHT, 0, 88)
-    countLabel:SetDimensions(COUNT_W, 26)
-    countLabel:SetText("SECONDS")
+    local title = Lbl("_Title", FONT_TITLE, "ZoFontWinH2", C_TEXT)
+    title:SetAnchor(LEFT, bg, LEFT, PAD, 0)
+    local sub = Lbl("_Sub", FONT_SUB, "ZoFontWinH4", C_MUTED)
+    sub:SetAnchor(LEFT, title, RIGHT, GAP, 2)
+    local count = Lbl("_Count", FONT_COUNT, "ZoFontWinH2", C_GOLD)
+    count:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    count:SetAnchor(RIGHT, bg, RIGHT, -PAD, 0)
 
     -- Never-sized label, only to measure text.
     local ruler = wm:CreateControl(ADDON_NAME .. "_Ruler", tlw, CT_LABEL)
     ruler:SetAnchor(TOPLEFT, tlw, TOPLEFT, 0, 0)
     ruler:SetHidden(true)
 
-    tlw.card, tlw.line, tlw.kicker, tlw.title, tlw.sub = card, line, kicker, title, sub
-    tlw.divider, tlw.count, tlw.countLabel, tlw.ruler = divider, count, countLabel, ruler
+    tlw.bg, tlw.title, tlw.sub, tlw.count, tlw.ruler = bg, title, sub, count, ruler
     tlw:SetHidden(true)
     self.tlw = tlw
     self.noticeUntil = 0
 end
 
 function AA:TextWidth(font, fallback, text, perChar)
+    if not text or text == "" then return 0 end
     local r = self.tlw.ruler
     r:SetFont(GameFont(font, fallback))
-    r:SetText(text or "")
+    r:SetText(text)
     local w = r.GetTextWidth and r:GetTextWidth() or 0
-    local guess = #(text or "") * perChar -- GUESS: rough width if the game can't tell us
+    local guess = #text * perChar -- GUESS: rough width if the game can't tell us
     if not w or w <= 0 then return guess end
     return math.max(w, guess * 0.5)
 end
 
--- opts (all optional): kicker = small label, count = seconds shown big, bad = true for a problem.
+function AA:PlaceNotice()
+    local t = self.tlw
+    if not t then return end
+    t:ClearAnchors()
+    t:SetAnchor(TOP, GuiRoot, TOP, 0, HudUp() and TOP_HUD or TOP_MENU)
+end
+
+-- opts (all optional): place = campaign name, count = seconds left, bad = true for a problem.
 function AA:ShowNotice(title, sub, seconds, opts)
     if not self.tlw then return end
     if not (self.sv.notice or self.previewing) then return end
     opts = opts or {}
     local t = self.tlw
-    local accent = opts.bad and C_RED or C_BLUE
-    local kicker = zo_strupper(opts.kicker or "Auto Accept")
-    t.kicker:SetText(kicker)
-    t.kicker:SetColor(accent[1], accent[2], accent[3], 1)
-    t.line:SetColor(accent[1], accent[2], accent[3], 1)
+    local tc = opts.bad and C_RED or C_TEXT
+    t.title:SetColor(tc[1], tc[2], tc[3], tc[4])
+    local detail = sub or ""
+    if opts.place and opts.place ~= "" then
+        detail = (detail ~= "") and (opts.place .. "  ·  " .. detail) or opts.place
+    end
+    local countText = opts.count and (tostring(opts.count) .. "s") or ""
     t.title:SetText(title or "")
-    t.sub:SetText(sub or "")
-    local hasCount = opts.count ~= nil
-    t.count:SetHidden(not hasCount)
-    t.countLabel:SetHidden(not hasCount)
-    t.divider:SetHidden(not hasCount)
-    t.count:SetText(hasCount and tostring(opts.count) or "")
-    t.countLabel:SetText(opts.count == 1 and "SECOND" or "SECONDS")
-    local textW = math.max(
-        self:TextWidth("ZoFontGamepad42", "ZoFontWinH1", title, 22),
-        self:TextWidth("ZoFontGamepad20", "ZoFontWinH5", sub, 10),
-        self:TextWidth("ZoFontGamepad20", "ZoFontWinH5", kicker, 11))
-    local w = math.max(CARD_W_MIN, textW + 2 * PAD + (hasCount and (COUNT_W + 10) or 0))
-    w = math.min(w, 1400)
-    local textRoom = w - 2 * PAD - (hasCount and COUNT_W or 0)
-    t.kicker:SetWidth(textRoom)
-    t.title:SetWidth(textRoom)
-    t.sub:SetWidth(textRoom)
-    t.card:SetWidth(w)
+    t.sub:SetText(detail)
+    t.count:SetText(countText)
+    t.count:SetHidden(countText == "")
+
+    local wTitle = self:TextWidth(FONT_TITLE, "ZoFontWinH2", title, 18)
+    local wSub   = self:TextWidth(FONT_SUB, "ZoFontWinH4", detail, 10)
+    local wCount = self:TextWidth(FONT_COUNT, "ZoFontWinH2", countText ~= "" and "88s" or "", 18)
+    t.title:SetWidth(wTitle + 4)
+    t.sub:SetWidth(wSub + 4)
+    t.count:SetWidth(wCount + 4)
+    local w = PAD + wTitle + (wSub > 0 and (GAP + wSub) or 0) + (wCount > 0 and (GAP * 2 + wCount) or 0) + PAD + 8
+    t.bg:SetWidth(math.min(w, 1600))
+
+    self:PlaceNotice()
     t:SetHidden(false)
     self.noticeUntil = GetFrameTimeSeconds() + (seconds or 3)
     self:StartTick()
@@ -251,7 +251,7 @@ function AA:Accept(p)
         self.lastText = p.name .. " (" .. AreaName(p.campaignId) .. ")"
         self.lastError = nil
         self:ShowNotice("JOINING " .. zo_strupper(AreaName(p.campaignId)), "Accepted for you", 3,
-            { kicker = "Auto Accept  ·  " .. p.name })
+            { place = p.name })
     else
         self.lastError = tostring(err or "blocked")
         self:ShowNotice("ACCEPT THE POP-UP", "Bad Batch could not accept it for you", 4, { bad = true })
@@ -276,8 +276,8 @@ function AA:OnTick()
             local secs = math.max(1, math.ceil(wait))
             local waiting = inCombat and wait <= 0
             self:ShowNotice("JOINING " .. zo_strupper(AreaName(p.campaignId)),
-                waiting and "Waiting for the fight to end. Decline on the pop-up to stay." or "Press Decline on the pop-up to stay",
-                1, { kicker = "Auto Accept  ·  " .. p.name, count = (not waiting) and secs or nil })
+                waiting and "Waiting for the fight to end, Decline to stay" or "Decline on the pop-up to stay",
+                1, { place = p.name, count = (not waiting) and secs or nil })
         end
     end
     if self.noticeUntil > 0 and now >= self.noticeUntil then
@@ -367,7 +367,7 @@ end
 
 function AA:Preview()
     self.previewing = true
-    self:ShowNotice("JOINING CYRODIIL", "Press Decline on the pop-up to stay", 5, { kicker = "Auto Accept  ·  Preview", count = 3 })
+    self:ShowNotice("JOINING CYRODIIL", "Decline on the pop-up to stay", 5, { place = "Preview", count = 3 })
 end
 
 ---------------------------------------------------------------------------

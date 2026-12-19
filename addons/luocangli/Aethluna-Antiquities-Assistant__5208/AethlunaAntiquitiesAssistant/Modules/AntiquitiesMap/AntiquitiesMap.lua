@@ -67,7 +67,7 @@ M.defaultSettings = {
 
     -- ── 角色开关 ──
     --
-    -- 黑名单语义：不在表里的角色视为启用。
+    -- 未列入表里的角色视为启用。
     -- 这样新角色默认就显示标记，玩家不会被"为什么没标记"困惑。
     --   disabledCharacters = { [characterId] = true }
     disabledCharacters = {},
@@ -216,8 +216,7 @@ end
 --- 当前角色的唯一 ID。取不到返回 nil。
 function M.GetCurrentCharacterId()
     if type(GetCurrentCharacterId) ~= "function" then return nil end
-    local ok, id = pcall(GetCurrentCharacterId)
-    if not ok then return nil end
+    local id = GetCurrentCharacterId()
     return NormalizeCharId(id)
 end
 
@@ -233,8 +232,8 @@ function M.GetCharacterList()
         return list
     end
 
-    local okCount, count = pcall(GetNumCharacters)
-    if not okCount or type(count) ~= "number" or count <= 0 then
+    local count = GetNumCharacters()
+    if type(count) ~= "number" or count <= 0 then
         return list
     end
 
@@ -255,16 +254,16 @@ function M.GetCharacterList()
         -- ⚠ characterId 是【字符串】。之前按数字取，取不到就退化成
         --   "扫描最后一个 >0 的整数"，结果所有角色都拿到同一个字段
         --   （level），表现为勾一个全部一起变。
-        local r = { pcall(GetCharacterInfo, i) }
-        if r[1] then
-            local rawName = r[2]
-            local charId  = NormalizeCharId(r[8])   -- r[1]=pcall 标志，第 7 个在 r[8]
+        -- 直接接多返回值：
+        --   name, gender, level, classId, raceId, alliance, characterId, locationId
+        local rawName, _, _, _, _, _, charIdRaw = GetCharacterInfo(i)
+        local charId = NormalizeCharId(charIdRaw)
 
-            if charId then
+        if charId then
                 local name = rawName
                 if type(name) == "string" then
-                    local okFmt, formatted = pcall(zo_strformat, "<<1>>", name)
-                    if okFmt and type(formatted) == "string" then
+                    local formatted = zo_strformat("<<1>>", name)
+                    if type(formatted) == "string" then
                         name = formatted
                     end
                 end
@@ -276,7 +275,6 @@ function M.GetCharacterList()
                     index   = i,
                 })
             end
-        end
     end
 
     return list

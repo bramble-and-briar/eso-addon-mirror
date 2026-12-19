@@ -313,7 +313,7 @@ local function LayoutAddons()
         Place(more)
     end
     local help = Label("FurysCommandCenterHelp", child, T.FONT_BODY, T.MUTED,
-        "/fury opens this window, /fury strip shows or hides the strip, /fury demo puts test tiles on it. Keys for both: Controls > Keybindings > Fury's Addons.", 2 * CARD_W + GAP)
+        "/fury opens this window, /fury strip shows or hides the strip, /fury demo puts test tiles on it. Keys for both: Controls > Fury's Addons.", 2 * CARD_W + GAP)
     help:ClearAnchors()
     help:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y + 4)
 end

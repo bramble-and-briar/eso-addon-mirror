@@ -73,6 +73,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LFAlchemist](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFAlchemist__5244) | flyingparchment | PC / Mac | 0.1.1 |
 | [LFDeconstructor](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFDeconstructor__5230) | flyingparchment | PC / Mac | 0.1.0 |
 | [LFG Auto Accept](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/gitright/LFG-Auto-Accept__1754) | gitright | PC / Mac | 1.2.019 |
+| [LFGearCrafter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFGearCrafter__5254) | flyingparchment | PC / Mac | 0.1.0 |
 | [LFGrimFocus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFGrimFocus__5176) | flyingparchment | PC / Mac | 0.6.2 |
 | [LFGroupFrames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFGroupFrames__5179) | flyingparchment | PC / Mac | 0.3.0 |
 | [LFInfoBar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/flyingparchment/LFInfoBar__5203) | flyingparchment | PC / Mac | 0.2.0 |
@@ -180,7 +181,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibFsCommons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FelipeS11/LibFsCommons__2439) | FelipeS11 | PC / Mac | 3.0 |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/killerkev77/LibFurnitureCatalogue__f3fd583d-fcc3-4b4b-a454-8f3743390934) | killerkev77 | Console | — |
 | [LibFurnitureCatalogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wookiefriseur/LibFurnitureCatalogue__4804) | wookiefriseur | PC / Mac | 1.4.0 |
-| [LibFury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/LibFury__5161) | Furyous | PC / Mac | 2026.12.17.06 |
+| [LibFury](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furyous/LibFury__5161) | Furyous | PC / Mac | 2026.12.18.03 |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__37661fa7-7702-4eeb-b3ed-7e840aa17647) | YeOldeDragon | Console | — |
 | [LibGamepad](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/YeOldeDragon/LibGamepad__4441) | YeOldeDragon | PC / Mac | 1.0.8 |
 | [LibGamepadOptions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/OfficialZoruah/LibGamepadOptions__4614) | OfficialZoruah | PC / Mac | 0.2.4 |
@@ -209,7 +210,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LibHyper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hyperioxes/LibHyper__3532) | Hyperioxes | PC / Mac | 1.1 |
 | [LibId64](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/LibId64__0faeb5c6-5fc7-48bc-91c6-61d863d7bf6e) | sirinsidiator | Console | — |
 | [LibId64](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/LibId64__3585) | sirinsidiator | PC / Mac | 1.0.1 |
-| [LibImplex](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/imPDA/LibImplex__4108) | imPDA | PC / Mac | 25 |
+| [LibImplex](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/imPDA/LibImplex__4108) | imPDA | PC / Mac | 26 |
 | [LibInteractionHook](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/IsJustaGhost/LibInteractionHook__3644) | IsJustaGhost | PC / Mac | 3.2 |
 | [LibInteriorDetection](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kreksar-gmail.com/LibInteriorDetection__4816) | kreksar@gmail.com | PC / Mac | 1.3.7 |
 | [LibItemLink](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/LibItemLink__3855) | Sharlikran | PC / Mac | 9.4.0 |
@@ -394,7 +395,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [LootWall Ultimate 2018](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/redgabber/LootWall-Ultimate-2018__1988) | redgabber | PC / Mac | 1.0.8 |
 | [LootWatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Zostrich/LootWatch__5213) | Zostrich | PC / Mac | 1.2.2 |
 | [Lore Book Locations](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinni42/Lore-Book-Locations__ca0d62e7-58ab-4ea4-9729-f139cb28a64d) | Shinni42 | Console | — |
-| [LoreBook Locations (3D, Compass, Map Pins)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinni/LoreBook-Locations-3D-Compass-Map-Pins__4756) | Shinni | PC / Mac | 1.0.142 |
+| [Lore Book Locations (3D, Compass, Map Pins for Lorebooks and Eidetic Memory Books)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shinni/Lore-Book-Locations-3D-Compass-Map-Pins-for-Lorebooks-and-Eidetic-Memory-Books__4756) | Shinni | PC / Mac | 1.0.142 |
 | [LoreBooks](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyoma/LoreBooks__288) | Kyoma | PC / Mac | 108 |
 | [Lorebooks](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/Lorebooks__d324f223-1cd9-40d2-8e37-8cf302dde557) | Sharlikran | Console | — |
 | [LorebooksColoredLibrary](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim99/LorebooksColoredLibrary__3168) | tim99 | PC / Mac | 4.1 |

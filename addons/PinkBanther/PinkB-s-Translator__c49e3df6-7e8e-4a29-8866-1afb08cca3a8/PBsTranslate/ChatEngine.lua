@@ -54,12 +54,17 @@ end
 
 -- Read compact role lists before aliases such as 1h and ambiguous status
 -- words split the sentence. Never override a player-defined word or phrase.
-function C.ReadGroupLine(text, items)
+function C.ReadGroupLine(text, items, tokens)
 	if not C.enabled or not T.GroupChat or HasUserWord(items) then return end
 	local reply = T.Context and T.Context.EnglishReply(text)
 	if reply then return reply end
+	if tokens and T.Syntax.enabled and T.ReadProposal then
+		local proposal = T.ReadProposal(tokens)
+		if proposal then return proposal end
+	end
 	local value,counts=T.GroupChat.ReadEnglish(text)
 	if value then return value,counts end
+	if T.Syntax.enabled and T.BindChatTerms then T.BindChatTerms(items) end
 	if T.Discourse and T.Syntax.enabled and text:find(", ",1,true) then
 		return T.Discourse.Recover(text)
 	end
@@ -3017,6 +3022,19 @@ local function NormStage4_VerbsAndIdioms(items, i, n, out, it, w, w2)
 			entry = { pos = "adv", ja = "そのまま" },
 		}
 		return i + skip
+	-- Escape from a place, not crafting something out of a material.
+	elseif (w == "make" or w == "made") and w2 == "it" and W(items[i+2]) == "out of"
+		and ({ lava=true, water=true, keep=true, tower=true, cave=true, dungeon=true, city=true,
+			room=true, fight=true, fire=true, combat=true, camp=true, trap=true, there=true, here=true })
+			[W(items[i+(W(items[i+3])=="the" and 4 or 3)]) or ""] then
+		local modal = W(items[i-1]) == "not" and W(items[i-2]) or W(items[i-1])
+		local future = modal == "will" or modal == "would"
+		out[#out+1] = {
+			kind = "word", w = "escape", base = "escape", orig = it.orig,
+			infl = w == "made" and "past" or nil,
+			entry = { pos="v", ja=future and "抜け出せる" or "抜け出す", class=future and "1" or "5" },
+		}
+		return i+2
 	-- "make/made it back" -> verb "戻る/5"
 	elseif (w == "make" or w == "made") and w2 == "it" and W(items[i + 2]) == "back" then
 		out[#out + 1] = {

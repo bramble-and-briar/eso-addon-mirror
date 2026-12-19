@@ -117,6 +117,7 @@ for i = 1, #SETTINGS do
   Settings.Default(SETTINGS[i], In[SETTINGS[i]])
 end
 In.traderRank, In.traderTurn, In.traderPlace, In.traderWatch3, In.traderWatch28, In.traderOwn = TraderTable.Arrays()
+In.districtAt, In.weekAt = TraderTable.DistrictAt, TraderTable.WeekAt
 
 local F = {
   item = 0, now = 0, has = 0, sort = 0, category = 0, bare = 0, groups = 0,
@@ -196,7 +197,7 @@ local function FillListings(item, now)
       local put = ends - LISTING_S
       local seen = Still.SeenAt(trader, put, openTrader, openBegan)
       TraderTable.Watch(trader)
-      Evidence.Listing(price / stack, stack, level, quality, trader, ends, seen > put and seen - put or 0)
+      Evidence.Listing(price / stack, stack, level, quality, trader, ends, seen > put and seen - put or 0, kind)
       n = n + 1
       listKind[n], listTotal[n], listSeller[n], listSeen[n] = kind, price, seller, seen
       newest = seen > newest and seen or newest
@@ -229,14 +230,15 @@ end
 local function FillGoings(item)
   local n, gone = 0, 0
   for i = 1, Goings.Open(item) do
-    local kind, trader, stack, price, when, how, _, window, clear = Goings.Read(i)
+    local kind, trader, stack, price, when, how, left, window, clear = Goings.Read(i)
     if stack > 0 then
       local level, quality = KindOf(kind)
       how = how > Evidence.WENT_BOTH and how - Goings.SEARCH or how
       TraderTable.Watch(trader)
       local cut = TraderTable.Cut(trader)
       Evidence.Going(price / stack, stack, when, window * 3600, how, clear, trader, level, quality,
-        TraderTable.DistrictAt(trader, when - window * 1800), cut and when - window * 1800 <= cut and 1 or nil)
+        TraderTable.DistrictAt(trader, when - window * 1800), cut and when - window * 1800 <= cut and 1 or nil, kind,
+        when + left * 3600 - LISTING_S)
       n = n + 1
       goneKind[n], goneTotal[n] = kind, price
       if how == Evidence.WENT_FREE or how == Evidence.WENT_UNDERCUT then

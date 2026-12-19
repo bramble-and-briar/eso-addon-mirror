@@ -466,6 +466,13 @@ local function Get(row, name)
   return nil
 end
 
+-- The card beside a row: the item, and the count the row stands for (a sale's quantity, a gone listing's stack);
+-- a day's sum is many sales, so no one count.
+local function Beside(row)
+  local summed = row > 0 and Has(row) and S.summed[row] == 1
+  return Get(row, "link"), not summed and Get(row, "stack") or nil
+end
+
 -- The empty text of a visit given a guild: it names the guild and the way to every guild's.
 local function EmptyAt(ask, period)
   local where = ask.given.guildName or "this guild"
@@ -523,7 +530,7 @@ Views.Declare({
   read = Read,
   reading = "Reading what Guild Market has kept.",
   empty = Empty,
-  beside = function(row) return Get(row, "link") end,
+  beside = Beside,
   words = Words,
   get = Get,
 })

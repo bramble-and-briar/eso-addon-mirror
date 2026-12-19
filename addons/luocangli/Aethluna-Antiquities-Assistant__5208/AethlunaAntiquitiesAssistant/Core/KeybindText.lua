@@ -53,9 +53,9 @@ function KeybindText.FormatKey(keycode, m1, m2, m3, m4)
         if type(ZO_Keybindings_DoesKeyMatchAnyModifiers) ~= "function" then
             return false
         end
-        local ok, v = pcall(ZO_Keybindings_DoesKeyMatchAnyModifiers,
+        local v = ZO_Keybindings_DoesKeyMatchAnyModifiers(
             which, m1, m2, m3, m4)
-        return ok and v == true
+        return v == true
     end
 
     if HasMod(KEY_CTRL)  then parts[#parts + 1] = "Ctrl"  end
@@ -65,11 +65,11 @@ function KeybindText.FormatKey(keycode, m1, m2, m3, m4)
     -- 主键名
     local name
     if type(GetKeyName) == "function" then
-        local ok, keyNameId = pcall(GetKeyName, keycode)
-        if ok and keyNameId ~= nil then
+        local keyNameId = GetKeyName(keycode)
+        if keyNameId ~= nil then
             if type(GetString) == "function" then
-                local ok2, s = pcall(GetString, keyNameId)
-                if ok2 and type(s) == "string" and s ~= "" then
+                local s = GetString(keyNameId)
+                if type(s) == "string" and s ~= "" then
                     name = s
                 end
             end
@@ -113,20 +113,17 @@ function KeybindText.Get(actionName)
     if type(GetActionIndicesFromName) ~= "function" then return nil end
     if type(GetActionBindingInfo) ~= "function" then return nil end
 
-    local r = { pcall(GetActionIndicesFromName, actionName) }
-    if not r[1] then return nil end
-
-    local layerIndex, categoryIndex, actionIndex = r[2], r[3], r[4]
+    local layerIndex, categoryIndex, actionIndex = GetActionIndicesFromName(actionName)
     if not layerIndex or not categoryIndex or not actionIndex then
         return nil
     end
 
     -- 一个动作可以有多个键位，取第一个非空的
     for keyIndex = 1, 4 do
-        local ok, keycode, m1, m2, m3, m4 =
-            pcall(GetActionBindingInfo, layerIndex, categoryIndex, actionIndex, keyIndex)
+        local keycode, m1, m2, m3, m4 =
+            GetActionBindingInfo(layerIndex, categoryIndex, actionIndex, keyIndex)
 
-        if ok and keycode and keycode ~= 0 then
+        if keycode and keycode ~= 0 then
             local text = KeybindText.FormatKey(keycode, m1, m2, m3, m4)
             if text ~= "" then return text end
         end

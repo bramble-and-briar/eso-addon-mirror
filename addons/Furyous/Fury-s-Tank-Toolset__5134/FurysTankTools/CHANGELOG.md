@@ -1,0 +1,463 @@
+# Fury's Tank Toolset changelog
+
+## 2026.12.18.02
+- **New name: Fury's Tank Toolset** (was Fury's Tank Tools), to match Guild Toolset and Armory Toolset. Only the name changes: your settings, saved fights, cards, keys and /ftank stay as they are.
+
+## 2026.12.18.01
+- **Start here guide rewritten.** Plain words, one part per step, and now every feature: taunt sound (with Play sound), area taunt count, Timers box, combat warning (with Test, and a note when the game's combat tips are off), Move my windows, the Qualification test (Open the test, My cards) and what each thing on your screen means. 12 steps. Nothing turns on by itself.
+- **Keys:** texts now point to Controls > Fury's Addons.
+- README rewritten as a full plain-language guide.
+
+## 2026.12.17.03
+- **Review fixes (ESOUI addon check):** the game now sorts the hits for Tank Tools before they reach it (one listener per kind of hit: damage, blocked, shield, heal...), so less work runs in big fights. A few needless fallbacks after game calls are gone, and Tank Tools now asks for LibFury 2026.12.17.06 or newer (the one on ESOUI now). Nothing changes in what the addon does.
+
+## 2026.12.17.02
+- **Ready for Update 52 area taunts:** the taunt list, the fight numbers and the tank page count area taunts (Unstoppable and its morphs, Tormentor) like any taunt. If an area taunt puts a taunt of its own kind on the mobs, Tank Tools learns it the first time you use it and counts it from then on.
+- **New: Count mobs ready for an area taunt** (Tank Tools settings > Taunt list, starts off): the list's title says how many of your mobs an area taunt would take right now, for example "Taunts   4 ready for area taunt": mobs with no taunt or 5 seconds or less left, not taunt immune.
+
+## 2026.12.17.01
+- **New: Timers box** (Tank Tools settings > Timers, starts off). **On the boss:** one bar per debuff you put on the boss (Major and Minor debuffs, Crusher, and the debuffs of the sets you wear) with the time left, orange in the last 3 seconds; a debuff you put up earlier in the fight that has dropped shows a red "off". Off Balance and its immunity share one bar: violet while it is up, grey while the boss is immune. **Your sets:** one row per proc set you wear, "ready" in green or the seconds until it can proc again (from the set's own "once every N seconds" text, or learned from two procs). Only in combat (ticked to begin with), only as Tank, size, and Move my windows.
+- **New: Combat warning** (Tank Tools settings > Combat warning, starts off): a big Block, Dodge or Interrupt word in the middle of the screen whenever the game gives that combat tip, in place of the game's own small tip. Pick its size, place, sound and how many times the sound plays (addons can't set the volume); Test shows it. Needs the game's Active Combat Tips setting on (Settings > Combat).
+
+## 2026.12.15.01
+- **Review fixes (ESOUI addon check):** small code tidy-ups the ESOUI checker asks for (no needless fallbacks after game calls, no checks for game parts that always exist, slash commands and long table fields set up the standard way). Nothing changes in what the addon does.
+
+## 2026.12.13.01
+- **Review fixes (ESOUI addon check):** the addon icon is now a compressed texture (4 KB instead of 16 KB; it looks the same), and so are the Qualification Card pictures (about a quarter of the size; they look the same). Nothing changes in what the addon does.
+- **Needs LibFury 2026.12.12.08** (the current one). In Minion, update LibFury too.
+
+## 2026.12.12.02
+- **Fixed: Done on Move my windows did nothing** (you stayed on the move screen). Done, or /ftank move a second time, now ends it at once. **Needs LibFury 2026.12.12.06.**
+
+## 2026.12.12.01
+- **Move my windows, together with your other Fury addons:** the Move them switch became a **Move my windows** button (Tank Tools settings > Place on screen, the Start here guide, /ftank move or its key). It puts the settings away, unlocks the crosshair icon, the meter, the Battle Box and the taunt list, and unlocks the windows of your other Fury addons with them, so you can place everything against each other. Click Done or press Esc: everything locks where it is and the settings open again. Before, you had to close the settings yourself to see what you were moving.
+- **Needs LibFury 2026.12.12.03.**
+
+## 2026.12.11.03
+- **Qualification test pop-ups keep their look in combat:** the clock is running, passed and failed still show mid-fight with the screen tint, as before. **Needs LibFury 2026.12.11.05.**
+
+## 2026.12.11.02
+- **Chat messages** (new box in Tank Tools settings): pick which chat lines Fury's addons print. **All my addons** sets All, Important only or None for every Fury addon at once; the line below it sets this addon on its own (Same as all addons, or its own pick). **Important notices as pop-ups** (starts off) also shows each important line as a small pop-up, even with chat set to None. Answers to a command you type or a button you click always show. Nothing changes until you pick: everything starts on All. Tank Tools only prints answers to what you did (the Qualification test result, moving the icons, the debug lines you turn on), so they keep showing.
+- **Needs LibFury 2026.12.11.04.**
+
+## 2026.12.11.01
+- **Fight drop-down:** on the tank page, a **Fight** drop-down takes the place of the Older and Newer buttons: pick your last fight (live), your held boss fight, a saved fight or a recent fight straight from the list, with the time of each. The fight shown has a ticked box.
+- **Needs LibFury 2026.12.11.01.**
+
+## 2026.12.10.08
+- **Keep your best Qualification Cards:** a card has a Keep this card button (up to 5 kept). New passes never push a kept card out, and your 10 newest cards stay too. My cards (on the card, in the test window, in the settings, or /ftank cards) lists your kept cards, then your newest; click one to open it with both pages and Copy for Discord. /ftank card still opens your newest card.
+
+## 2026.12.10.07
+- **Missed blocks left the Tank meter:** the Tank meter now shows only live numbers about you (resists, health, block, mitigation, regen). Missed blocks is a fight number, so it lives in the Battle Box ("Missed blocks in the Battle Box") and on the tank page. If you had it on the meter, the Battle Box line is turned on for you once.
+
+## 2026.12.10.06
+- **Qualification Card opens at the pass:** the card window opens the moment the 10:00 test passes, not when the fight ends, so you know the test is done and can stop fighting. The mouse cursor comes up with it, like any window.
+
+## 2026.12.10.05
+- **Page 2 of the Qualification Card, nothing cut off:** a long slot list in the gear table (Chest, Hands, Waist, Legs, Feet) takes two lines instead of ending in "...", and the defense line "Hit stopped, not blocking" is now "Hit stopped" (the note under it says it is a physical hit, not blocking).
+
+## 2026.12.10.04
+- **Copy for Discord, one post:** both pages of the card have one button, Copy for Discord. It opens one post, selected, that sums up the card and its stats page in Discord's own formatting (headings, bold numbers, a gear list): the card line, taunt uptime with each taunt skill's share and casts, held the boss, defense, what you kept up, your gear, both bars, your combat champion stars, mundus, food and attributes, and the verify command. Press Ctrl+C, paste it in Discord, and add a screenshot of the card to the same post. It always fits one Discord message (2,000 characters): on a long build the lowest uptimes are left out first. The old code-block text is gone.
+- **Gear shows armor weight:** page 2's gear table and the Discord post show Light, Medium or Heavy for each piece. Pieces share a row only when set, weight, trait and enchant all match; each weapon has its own row.
+
+## 2026.12.10.03
+- **Page 2 of the Qualification Card:** all the taunt lines sit together in "Held the boss": Taunt up, then the uptime of each taunt skill under it, then Taunts cast. "Kept up by you" lists only your buffs and debuffs again. Copy text follows the same order.
+
+## 2026.12.10.02
+- **Page 2 of the Qualification Card:** "Held the boss" now starts with your taunt uptime (the same number as on the card), and so does Copy text.
+
+## 2026.12.10.01
+- **Qualification Card page 2: Tank stats.** The card window has two tabs now, "1 Card" and "2 Stats". Page 2 holds what another tank needs to judge your setup or copy it, all taken from the test itself:
+  - Held the boss: damage taken, hits blocked, healing in, shields, taunts cast, your biggest hit, stuns and deaths, as totals and per second. Stamina, magicka and ultimate gained and spent per second.
+  - Defense: max health, stamina and magicka, physical and spell resist (marked "cap" at the 50% cap), critical resist, block mitigation and cost, health recovery, and the share of a hit stopped when not blocking. Your average while the clock ran, and the most it reached.
+  - Kept up by you: your taunt uptime per taunt skill ("Taunt: Pierce Armor"), then every buff and debuff of yours the card judged, also the ones under 50%.
+  - Skills on both bars with casts and the time spent on each bar, your gear (set, trait and enchant; matching pieces share a row), your 12 slotted champion stars, class, race, attributes, mundus, food and the potion slotted.
+  - Copy text for Discord, with tabs between the columns.
+- **Cards from before this version** have no page 2 (its tab is grayed out). Pass a new test to get one.
+- **Needs LibFoodDrinkBuff** (to name your food). In Minion, search for LibFoodDrinkBuff.
+- **Nothing runs outside a test,** as before: page 2's numbers are collected only while the test clock runs. No setting changed.
+
+## 2026.12.08.04
+- **Credits live on the addon page only:** thanks to the addons that gave this one its ideas are no longer shown in the game: the Thanks page in the feature guide (/ftank start) and the Thanks line at the end of Start here are gone. Nothing else changes.
+
+## 2026.12.08.03
+- **Tidy, nothing changes in the game:** removed one leftover name on the Tank page that a code checker (luacheck) pointed out nothing used.
+
+## 2026.12.08.02
+- **Guided setup on the addon page:** the ESOUI page and the README now have a "Guided setup: Start here" part near the top: what the Start here guide walks you through, and how to open it again. Nothing changes in the game.
+
+## 2026.12.08.01
+- **Light attacks, heavy attacks and bashes count on every game language:** fight details knew them by their English names. They are now also known by the kind of attack the game reports and by the game's own name for a bash. Not yet tested on a non-English client.
+- **Still English only:** the Major and Minor buff lines and the set cooldowns of the Qualification test read English names. The page now says so.
+- **One window texture for all Fury addons:** the worn window texture now comes from LibFury, so this addon no longer carries its own 1 MB copy. Needs LibFury 2026.12.08.01; in Minion, update LibFury too.
+- **Slash commands:** /furytank is this addon's own command and always works. /ftank still works as before, unless another addon already uses it; then that addon keeps it.
+- **Tidy:** the retired Fury's Addons Menu is no longer looked for.
+- **Version numbers are now the date:** this build is 2026.12.08.01 (year, month, day, build of that day). Nothing else changes about updates.
+
+## 1.0.51
+- **Stuns and synergies in fight details:** a new part under Taunts and skills counts how often you were stunned or knocked down, how often you broke free (and how many you didn't break), and the synergies you took, by name. A stun that lands several times in the same second counts once. Saved fights keep these numbers; fights saved before 1.0.51 don't show the part.
+- **/ftank ccdebug** prints a chat line for each stun, break free and synergy, to check the counts.
+- **Nothing new is turned on.** It needs "Track fights for the page", like the rest of fight details. No setting changed.
+
+## 1.0.50
+- **Test window says what the card shows:** a new "What it shows" part says the test is for veteran trials only (hard modes and trifectas need far more than one test can show) and what Basic, Advanced and Expert say about you.
+- **Fixed on the test window:** the Turn it on button sat over the Encounter log line and ran out of the window; it now sits at the right end of that line. Long lines (Not alone: ...) wrap instead of being cut.
+- **Nothing new is turned on.** No setting changed.
+
+## 1.0.49
+- **Fixed: a set finished on the back bar was missed.** The card checked which set bonuses were on using only the bar you were on when the clock started, so Powerful Assault on necklace, rings and a back bar staff looked like 3 pieces and its group buff didn't count. Pieces are now counted over both bars (a two-handed weapon counts as 2), and perfected and normal pieces of a set count together.
+- **Nothing new is turned on.** No setting changed.
+
+## 1.0.48
+- **Group buffs count on the card:** a Major or Minor buff on you counts when the skill or set that gives it reaches your group, like Major Resolve from Expansive Frost Cloak ("you and your grouped allies"). The test is solo, so the addon decides from the text of your slotted skills (both bars) and worn sets: text that says group or allies counts. Buffs that are for you alone don't count, and set buffs that only go on you no longer count either. Debuffs on the boss count as before.
+- **Nothing new is turned on.** No setting changed.
+
+## 1.0.47
+- **Sets that limit an effect are judged fairly:** when a worn set says its effect can happen only once every so many seconds, the card judges that effect against the most it can be up. Stonehulk Domination's Major Vulnerability lasts 12 seconds, once every 15, so it can be up 80% of the time; being up 64% of the fight now counts as 80%. The addon reads this from the set's own bonus text in the game, so no list of sets is kept.
+- **Tighter for everything else:** effects you can put up any time are judged on the whole fight. Earlier builds could treat a debuff you let drop and re-cast on a rhythm as if it had a cooldown.
+- **Nothing new is turned on.** No setting changed. Cards you already have keep their numbers.
+
+## 1.0.46
+- **Why not the next tier:** the card now says what was missing, for example "Not Expert: it needs 5 buffs and debuffs at 80% or more, you had 3. Closest: Minor Breach 74%, ...". Copy text has the same line. Cards you already have show it too.
+- **Fixed on the card:** the tier name was cut short (ADVANCED showed as ADVANCE), a solid gold block covered the top instead of a soft glow, and the verify code ran under the Close button. The buttons now sit one above the other on the right.
+- **Nothing new is turned on.** No setting changed.
+
+## 1.0.45
+- **Out of the way while you test:** pressing Start qualification test shrinks the test window to a small box with the clock and a Stop the test button. Drag the box anywhere; the place is remembered. When the test fails or you stop it, the test window comes back with what happened.
+- **Nothing new is turned on.** No setting changed.
+
+## 1.0.44
+- **Tank test button on the tank page:** a Tank test button in the tank page's title bar opens the Qualification test (same as /ftank test).
+- **Nothing new is turned on.** No setting changed.
+
+## 1.0.43
+- **New: Qualification test** (/ftank test, or Tank Tools settings > Qualification test). Hold the boss in veteran Asylum Sanctorium for 10 minutes, alone (no group, no companion out), with your taunt up the whole time and without dying. Nothing runs until you press Start qualification test, and the encounter log must be on (the window has a button for it). Your first taunt on the boss starts the clock.
+- **The test fails** when you die, your taunt on the boss is down for more than half a second, someone joins you, the encounter log goes off, or the fight ends before 10:00.
+- **Pass and you get a Qualification Card:** Basic; Advanced with 3 of your buffs and debuffs up 50% or more of the time they could be up; Expert with 5 of them up 80% or more. Only effects you put up count: Major and Minor debuffs, Crusher and Off Balance on the boss, and your sets' own effects. A set that procs only every so often is judged on the time it could be up (time on cooldown doesn't count against you).
+- **The card** is a window made for a screenshot, with Copy text for Discord. /ftank card opens your last one.
+- **Check a card:** /ftank verify CODE @account shows what a card's code says. It catches an edited card. The encounter log of the fight is the real proof.
+- **Nothing new is turned on.** No setting changed.
+
+## 1.0.42
+- **Opens in front:** a window you open, the Start here guide included, now comes up in front of every other Fury window that is already open, whichever addon it belongs to. Clicking a window brings it to the front too. Before, it could open behind another one.
+- **Fixed in the Start here guides:** a long switch name with a (suggested) tag ran into the row under it. The row now grows to fit.
+- **Needs LibFury 1.0.5 or newer.** In Minion, search for LibFury and update it.
+
+## 1.0.41
+- **Start here guide, friendlier:** a new "How to use it" step says what the icon, the taunt list and the meter colors are telling you, and the last step names what you have on (or says that nothing is on yet).
+- **Every choice is yours:** no button turns on several things at once. The main switches, and every "Only when my group role is Tank" switch, carry a (suggested) tag; each still starts off until you click it. The Battle Box is not suggested: it is a lot on screen, so the guide says to try it later.
+- **Battle Box on a new install** starts set to Only in combat, Only in boss fights and Only when my group role is Tank. It is still off until you turn it on. If you already have Tank Tools, your Battle Box settings stay exactly as they are.
+- **Fixed: "Move them" stayed on after the guide,** so the pieces stayed unlocked and always showing. The guide now locks them again when it closes.
+- **Settings page in two groups:** On screen while you play (Crosshair warning, Place on screen, Tank meter, Taunt list) and Numbers about the fight (After a fight, Battle Box, Missed blocks, Tank page and fights). Start here and Open the tank page sit side by side at the top, and each box with a main switch says on or off after its name.
+- **Needs LibFury 1.0.4 or newer.** In Minion, search for LibFury and update it.
+- **Nobody's saved settings change.**
+
+## 1.0.40
+- **Start here is now a first-time guide:** the Start here button on the tank page opens a short walkthrough, one step at a time, with the real switches in it: the crosshair warning, the taunt list and its sound, the Tank meter and its parts, the Battle Box, moving them, and fight tracking. It opens by itself with the tank page the first time on a new install. Back, Next and Skip at the bottom; every choice is also in Tank Tools settings.
+- **The old Start here page is still there:** it is now "What each feature does" (button on the last step of Start here, or /ftank guide).
+- **Needs LibFury 1.0.3 or newer.** In Minion, search for LibFury and update it.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.39
+- **Fixed: the skill that opens a fight was missing from the casts list.** A skill pressed in the 2 seconds before the fight starts (your opening taunt) is now counted.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.38
+- **Fixed: one taunt immunity could be counted as two.** The fight's Immune count now goes up once each time a mob becomes immune.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.37
+- **Swaps are seen the moment they happen:** when another tank taunts a mob you taunted in this fight, Tank Tools now hears their taunt itself, so the mob's clock pauses with no gap and runs again the moment their taunt ends, on adds too. Before, a swap could leave a half-second taunt drop that never happened, and a swap was missed when the other tank had started the taunt counter. The boss bar read and the counter rule stay as a backup.
+- **Taunt-immune time comes off:** while a mob you taunted is taunt immune, nobody can hold it, so that time no longer counts as taunt down and is not a drop or a "Dropped". When the immunity ends it counts as down until it is taunted.
+- **Fixed: "Immune" was not counted or shown when your row had left the list.** A mob you taunted in this fight that goes immune while another tank holds it now gets its row back with "Immune" and the time left, and the fight's Immune count goes up.
+- **"No taunt":** when your taunt skill hits a mob you taunted in this fight and no taunt follows (it is immune, or the game refused the taunt), its row in the taunt list flashes orange and says "No taunt" for 3 seconds, and the fight's taunt line adds how many did not land. The game does not tell addons that a taunt failed, so Tank Tools learns which of your skills taunt: a skill you pressed that hit in the same moment your taunt landed, two times. Until then (the first two taunts after logging in or reloading) nothing is flagged.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.36
+- **Another tank holding the mob doesn't count against you:** when another tank's taunt takes a mob from you (the taunt list's "Taken"), its clock pauses and it is not a taunt drop. The gap between your taunt ending and theirs landing still counts. On a boss, the pause lasts while their taunt is on it: when theirs ends and yours isn't back, it counts as down again. A taken add stays paused until you taunt it again or it dies.
+- **Time you are dead comes off:** from when your taunt ends after you die until you are back up, nothing counts as taunt down and no drop is listed. When you are back, what you had taunted counts as down until you taunt it.
+- **Fixed:** a mob that vanished with no death, a while after its taunt counter ran out, showed a long taunt drop to the end of the fight. A taunt on an ordinary mob that ends early and wasn't taken now means the mob is gone.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.35
+- **Stricter rule for a boss that is away:** a boss now counts as away only when its health has not moved for 15 seconds (was 5) and it has not hit you in that time. Then the whole stretch your taunt was down comes off taunt up and isn't a drop. A shorter stop is a lull in the fight and counts as usual, and a boss that is still hitting you is never away.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.34
+- **Time a boss is away, done right:** 1.0.32 paused the taunt clock while a boss was off the boss bar, but some bosses stay on the bar while they are gone (Ansuul in Sanity's Edge). Now the sign is the boss's health: when it has not moved for 5 seconds and your taunt is down, the boss is away. That time is left out of taunt up and isn't a taunt drop. When its health moves again, its taunt counts as down until you taunt it.
+- **Fixed (from 1.0.32):** a mob that vanishes with no death (the pieces a boss splits into) is marked died again, so the rest of the fight doesn't count against your taunt on it. Bosses are still marked died only when the game says so.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.33
+- **"Heavy attacks (landed)":** the casts list counts every heavy attack that hit, also one you let go early, so the line now says so. ESO Logs leaves some of those out, so its number can be lower.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.32
+- **Fixed: taunt up stuck at 100%.** When a mob's taunt and taunt counter ended together, Tank Tools took that as a death. A boss that leaves for a phase (Ansuul in Sanity's Edge) looks just like that, so from then on its time stopped counting while your later taunts kept adding up, and taunt up read 100%. A mob you taunt again is now alive again.
+- **Fixed: "(died)" on a boss that didn't die.** A saved fight now marks a mob as died only when the game says so (its death, or the boss bar or crosshair showing it dead), not from that guess. On a wipe, the boss no longer shows "(died)".
+- **Time a boss is away doesn't count:** while a boss you taunted is off the boss bar (gone for a phase), that time is left out of taunt up and isn't a taunt drop. When it is back, its taunt counts as down until you taunt it.
+- **Crusher:** the Crusher enchantment on your target is now read and shown in the tank page's debuff list with its uptime.
+- **Saved fights keep every debuff:** a saved fight now keeps the uptime of every debuff on your target from the tank page's list (Major and Minor Vulnerability, Maim, Brittle, Crusher and the rest), not only the four Battle Box lines.
+- **"Bash (landed)":** the casts list counts bashes that hit, so the line now says so. ESO Logs counts every press, so its number can be higher.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.31
+- **Shared helpers moved into a library:** the Fury Night look, tips, pop-ups and the other helpers every Fury addon shares used to be copied into each addon. They now come from one library, LibFury, so a fix there reaches every Fury addon at once. Nothing looks or works differently.
+- **New required library:** LibFury. In Minion, search for LibFury and install it (Minion 3 does not install libraries for you). Without it, the game won't load this addon.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.30
+- **Crisper text on light buttons:** the light violet buttons (Yes, Start, Send and the like) drew their dark text with a shadow under it, which made it look blurry. Their text now has no shadow, so it reads sharp. Dark buttons are unchanged.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.29
+- **One switch for the Tank meter:** Tank Tools settings > Tank meter > Show the Tank meter turns the whole meter on or off. Its parts keep their choices while it is off. If you already had a part of the meter on, the new switch starts on, so your meter stays as it was.
+- **Fixed:** an error when you hovered over a text box that has a hover tip.
+
+## 1.0.28
+- **Reads only in a fight:** the Battle Box, the tank page and the fight details used to check every half second (once a second for the fight details) whether you were in combat, all the time, in town too. Now a small combat listener starts those reads when a fight begins and stops them when it ends. The buff and debuff reader stops listening when the fight ends too. Thanks to Baertram for pointing to the ESOUI best practices.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.27
+- **Off means off:** the crosshair warning, the meter, the taunt list and the Battle Box are now made the first time you turn them on (or unlock the boxes to move them), not at every login. With everything off, Tank Tools makes no boxes and no longer listens for fights starting and ending. Thanks to M0R for pointing it out.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.26
+- **Taller page:** drag the top or bottom edge of the Tank Tools page to make it taller, so more shows without scrolling. It remembers the height.
+- **Nothing new to turn on.** No setting changed. Until you drag a window, it opens at its old size.
+
+## 1.0.25
+- **Room for numbers:** the Tank meter and the Taunt tracker are 290 pixels wide (were 260), the Mini meter 236 (was 210), for the wider digits of the header font. On the Tank Tools page, a number too wide for its column steps down a size.
+- **Search boxes:** the text you type and the grey hint in every text box use the header font too.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.24
+- **Prose Antique everywhere:** lists, tables, numbers and every other text the addon draws now use the header font too, at the same sizes as before.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.23
+- **A worn, in-game look, same colors:** the windows now use a worn backdrop that fades out at the window's edges in place of a frame line, in the Fury Night colors, the same look as Fury's Quality of Life 1.0.23. Settings windows built by the shared look use the game's own check box, slider and dropdown list.
+- **One font:** window titles, headings, tabs, buttons and hover tips use the header font (Prose Antique).
+- **Softer buttons:** buttons have a faint outline that brightens under the mouse.
+- **Nothing new to turn on.** No setting changed.
+
+## 1.0.22
+- **Account names in older fights too:** with Show players as set to Account, fights saved before 1.0.21 now look each name up in your group, your guilds and your friends list, so they show @account names as well. Pets, companions and anyone not found keep their own name.
+- **Account is the default:** Show players as now starts on Account.
+
+## 1.0.21
+- **Account names on the tank page:** new setting Tank Tools settings > Tank page and fights > Show players as: Character or Account. On Account, Who healed you and the Who column of Major and Minor on your group show each group member's @account name. Pets, companions and people outside your group keep their own name. Starts on Character, so nothing changes until you pick Account.
+
+## 1.0.20
+- **One look for the floating boxes:** the meter, the mini meter and the taunt list now share one frame with every other Fury addon: a violet line on top and a thin edge, over the same dark background.
+- **Unlocked boxes say so:** while the boxes are unlocked, each one gets a violet frame and "Unlocked: drag to move" above it.
+
+## 1.0.19
+Fix for the new look.
+- **Video tutorial** button (Start here page) is wider, so its words have room.
+
+## 1.0.18
+A new look, same colors. Nothing new to turn on.
+- **Its own icon:** a tower shield, in the title bar and on the settings page.
+- **Buttons** are flat Fury Night buttons that light up under the mouse, and every text box looks the same: dark, with an edge that turns violet while you type.
+- **Hover tips** are drawn in the addon's own colors, in place of the game's tooltip.
+- **Confirm pop-ups** are drawn in Fury Night colors: Enter confirms, Esc cancels.
+- **Windows fade in** when they open (0.12 seconds).
+- **Settings:** the boxes are sorted A to Z, with Characters first, and the page title matches the windows.
+
+## 1.0.17
+Same numbers, less work for your game during a fight. Nothing new to turn on.
+- **One reader for buffs and debuffs.** The meter, the Battle Box, the Tank page, the fight details and the crosshair warning each used to read every buff on you, the boss and your group by themselves, several times a second. Now one reader does it for all of them: your own buffs are read when the game says one changed, a boss or a group member at most five times a second, and a name is cleaned up once and remembered.
+- **Champion points.** Your damage reduction from champion points is no longer worked out again several times a second. It is read when you change champion points, load an Armory build or arrive somewhere, and never in the middle of a fight.
+- **Less to tidy up per hit.** Every hit used to leave small throwaway lists behind for the game to clean up, which in a long trial fight adds up to stutter. The per-hit bookkeeping, the rolling 5 second numbers and the taunt list now reuse what they have.
+- **Only what changed is redrawn.** The Tank page, the Battle Box and the meter only touch a line when its text or color changes, and the fight graph is kept while you look at the same fight.
+- **Timers stop when idle.** The taunt list's timer now runs only while there is a taunt to show, and the stamina and magicka tracking only listens to stamina and magicka.
+
+## 1.0.16
+- Tank page: fixed the Older button. It stopped at your hand-saved fights, so a held boss fight or your recent fights could not be opened when you had few saved fights. It now steps through all of them.
+
+## 1.0.15
+- Taunt list: a new switch, "Flash blue when my taunt is taken" (Tank Tools settings > Taunt list). When another tank taunts a mob off you, its row flashes blue and says Taken instead of flashing red and saying Lost. A taunt that runs out or that a mechanic removes still flashes red. Starts turned off.
+
+## 1.0.14
+- The mini box is now called the Battle Box, everywhere: settings, Start here, tooltips, chat lines and the key name. Only the name changed: your settings, places and saved fights stay as they are.
+
+## 1.0.13
+- Settings page tidied up: every feature now has its own box that opens and closes (click its name), the same as Fury's Quality of Life. Inside each box, what it shows comes first, then when it shows, then how it looks.
+- Tank meter and Battle Box: the line switches now sit right under the part they belong to (for example Physical resist line and Spell resist line under Resistances) instead of in a separate "Meter lines" or "Battle Box lines" list.
+- Only the layout changed: every setting keeps its value, nothing works differently.
+
+## 1.0.12
+- Video tutorial: the Start here page (/ftank start) has a new Video tutorial button at the top that opens the intro video on YouTube (the game asks first). The README and the ESOUI page link it too.
+
+## 1.0.11
+- Battle Box: under "Battle Box only in combat", a new switch "... only in boss fights" makes the Battle Box pop up only in a boss fight (while the game shows a boss health bar). Trash fights leave it hidden. Starts turned off.
+
+## 1.0.10
+- Tank meter: a new switch, "Only when my group role is Tank", shows the meter only while your group finder role is Tank. Starts turned off.
+
+## 1.0.9
+- Battle Box: a new switch, "Battle Box only when my group role is Tank", shows the Battle Box only while your group finder role is Tank. Starts turned off.
+
+## 1.0.8
+- Settings for: a new choice at the top of the settings. "All characters" (how it has always worked) or "This character only", which gives this character its own settings, starting as a copy of the shared ones (places, switches and saved fights). Each character picks for itself, and switching asks first, then reloads the UI. "Copy to all characters" hands one character's own settings to the characters on the shared settings. Your settings don't change until you pick.
+
+## 1.0.7 (released 2026-11-30)
+- After a fight: when the meter or the Battle Box shows only in combat, a new setting can keep them up after the fight, for 1 to 10 minutes or until you close them. Close them with the small X above each box, /ftank close, or a new key under Controls > Keybindings. A new fight always brings them back. It starts as "Hide right away", so nothing changes until you pick another choice.
+
+## 1.0.6 (released 2026-11-30)
+- Everything from the 0.4.11 to 1.0.5 test builds below is in this release.
+- Missed blocks: the hit that kills you now always counts. It often lands just after the game marks you dead, when block could still read as held.
+- Resources: dying no longer counts as resource spent (your bars empty when you die, which made spent look about one full bar higher than gained). Time spent dead is left out of the stamina and magicka averages, and the graph keeps your last stamina and magicka at the death point instead of dropping to 0.
+
+## 1.0.5 (test build, not released)
+- Missed blocks: a big hit that lands for full damage while you hold block now counts as a missed block when you have blocked that same attack before (your block came too late). It shows as "(late block)". Attacks you have never blocked are still taken as unblockable.
+
+## 1.0.4 (test build, not released)
+- Taunt count: counted twice again in 1.0.3 (the 0.4.22 fix had been lost). Fixed.
+- Taunt uptime ends when combat ends, not two seconds later, so a clean fight reads 100%.
+
+## 1.0.3 (test build, not released)
+- Taunt drops: Your last fight lists every time your taunt fell off a mob before you taunted it again, with the fight time it dropped, the mob, and how long it stayed down (red at 2 seconds or more). Saved fights keep the list.
+- The fight graph has a taunt strip under it: green while your taunt was up, red while it was down, with a red line up the graph where each drop started.
+
+## 1.0.2 (test build, not released)
+- Roll dodges are counted from your stamina: a drop of exactly your roll dodge cost is a roll dodge (the game gives addons no roll dodge event). 1.0.1 still counted none.
+
+## 1.0.1 (test build, not released)
+Fixes from a second comparison with ESO Logs (damage, blocks, healing, taunts, debuffs and skills all matched):
+- Roll dodges are counted now (1.0.0 counted none).
+- The fight graph keeps the lowest health, stamina and magicka of each point on long fights, so dips and a death show (they were averaged away).
+- The Health, Stamina and Magicka lines no longer show "low 0:00" for less than a second under 25%.
+
+## 1.0.0
+- **Version 1.0.0.** The version number now starts at 1. Everything from the 0.4.11 to 0.4.22 test builds below is in this release.
+
+## 0.4.22 (test build, not released)
+Fixes found by comparing a fight with ESO Logs:
+- Taunt count: each taunt was counted twice. It is counted once now.
+- A finished or saved fight shows damage taken and healing per second as the average for the whole fight (it showed 0/s).
+- Casts: light attacks, heavy attacks and bashes are counted from the hits that landed, and roll dodges are counted too. Before, light and heavy attacks were lumped together under one wrong number.
+- Boss health at a wipe is rounded down (99.6% reads 99%, not 100%).
+- The fight graph takes one more reading when you die, so the death shows on it.
+
+## 0.4.21 (test build, not released)
+- New fight details on the tank page (ideas from Combat Metrics by Solinur), under Your last fight and in every saved fight: a fight graph (your health, stamina, magicka, the boss's health, damage taken); hits on you split into normal, critical, blocked, over time and shielded; damage by attack (with how many you blocked) and by enemy; big hits (10% of your max health or more); your deaths and the last hit before each; who healed you; stamina and magicka spent and got back; taunts a minute and the skills you cast; kill or wipe at x%; your sets' own effects, read from the gear you wear (on the boss, on you, on your group); Major and Minor buffs on your group (average and who had them least).
+- Name a saved fight; Post puts a short summary of a fight in your chat box (you press Enter to send).
+- New "No fight tracking in PvP" switch. Starts turned off.
+
+## 0.4.20 (test build, not released)
+- New saving fights (idea from Combat Metrics by Solinur): under Your last fight on the tank page, Save keeps the fight for good (up to 50, until you delete them); Older and Newer step through your fights, each with the boss, zone, date, length and every number; Delete removes one (asks first). Options, all starting turned off: "Hold my last boss fight" (the next boss fight takes its place) and "Keep my last fights" (how many, boss fights only or all, shortest fight). "Delete all fights" in the settings.
+
+## 0.4.19 (test build, not released)
+- Battle Box: the last line was cut off. The box now sizes itself to the real height of its lines, at every size, and sizes itself again if the lines showing change.
+
+## 0.4.18 (test build, not released)
+- Tank page: "Your last fight" now shows every fight number (fight time, taunt and block uptime, average health/stamina/magicka, damage taken, if base only, healing, shielded, hits blocked, biggest hit, debuff uptimes, missed blocks with the last ones), also the ones turned off or hidden in the Battle Box and the meter. With "Track fights for the page" on, these are kept even with the Battle Box off.
+
+## 0.4.17 (test build, not released)
+- Battle Box: new "If base only" line: what the damage you took this fight would have been with only your resistances (no block, Major/Minor Protection, defensive champion stars or damage shields), and how much your active mitigation saved.
+- Settings: "Meter lines" and "Battle Box lines" let you turn each line of the two boxes on or off. Every line stays as it was until you turn it off.
+
+## 0.4.16 (test build, not released)
+- Battle Box: new Health, Stamina and Magicka lines: your average level this fight (% of max; green 60% or more, yellow 35% or more, red under) and how long it was under 25%.
+
+## 0.4.15 (test build, not released)
+- Battle Box now shows live fight numbers instead of the mitigation numbers (those stay on the meter and the tank page): fight time, taunt uptime (all the mobs you taunted together), block uptime, damage taken and healing in (this fight, and per second over the last 5 seconds), shielded, hits blocked of all enemy hits, and biggest hit. New optional line: debuff uptime on your target (Major Breach, Minor Breach, Minor Vulnerability, Off Balance). Starts over each fight.
+- Tank page: a taunted mob's taunt uptime now stops counting when it dies (it went on until the fight ended).
+
+## 0.4.14 (test build, not released)
+- Tank page: new "Only track fights when my role is Tank" under Track fights for the page: fights are tracked only while your group finder role is Tank. Starts turned off.
+
+## 0.4.13 (test build, not released)
+- New missed blocks: a line on the meter and/or the Battle Box that counts the big hits you took without blocking in this fight, with the damage of the last one, red for 2 seconds after each miss. Hover it for the last 5. You pick what counts as big as a % of your max health (30% at first), worked out when each fight starts and fixed for the fight; no list of boss attacks to keep up. Hits while holding block (unblockable) and damage over time don't count. Also in "Your last fight" on the tank page. /ftank missdebug prints each big hit. Starts turned off.
+
+## 0.4.12 (test build, not released)
+- New Battle Box: a small box of its own with only the mitigation numbers (physical and spell damage stopped, and the 100k hit, not blocking / blocking). Its own switch, "only in combat" and size; moves with Move them. Starts turned off.
+- "More from Fury" now lists Fury's Tank Tools in the other Fury addons (shared look, LIB 20).
+
+## 0.4.11 (test build, not released)
+- Taunt list: new "Sound when a taunt has 5 seconds left": one sound when one of your taunts on a living mob gets to 5 seconds (re-armed when you taunt it again). Pick the sound from a list of the game's sounds; picking one plays it, and "Play sound" plays it again. Works with the list hidden. Starts turned off.
+
+## 0.4.10 (released 2026-11-29)
+- Tank page: champion star values are read for your points (0.4.6 to 0.4.9 asked the game for the value at 0 points, so every star said 0%).
+
+## 0.4.9 (test build, not released)
+- Tank page: champion star values are read three ways, in order: the game's bonus text for your points; the value per stage in the star's description times the stages your points reached; a small built-in table (Hardy, Elemental Aegis, Duelist's Rebuff, Ironclad). A value from the table shows in yellow.
+- /ftank cpinfo prints, per star, where its value came from, its stages and the game's raw texts.
+
+## 0.4.8 (test build, not released)
+- Taunt list: a taunt that ends after the fight (for example a trial dummy resetting) no longer flashes Lost or counts as dropped.
+- Tank page: champion star values are read through the game's color codes (Duelist's Rebuff showed 0%). A star whose value can't be read says "value not read" and is not counted.
+- Tank page: "1 taunt cast on 1 mob" (no more "1 taunts").
+
+## 0.4.7 (test build, not released)
+- Taunt list: dead mobs no longer flash Lost. A mob counts as dead when its taunt counter ends together with your taunt (all effects end at death), which works for any mob, not only the boss or the one under your crosshair. The wait before calling a taunt lost is now 1 second.
+- /ftank tauntdebug prints a line each time one of your taunts ends, with what the list decided.
+
+## 0.4.6 (test build, not released)
+- Tank page and meter: the damage numbers now count your defensive champion stars (Hardy, Elemental Aegis, Ironclad, Duelist's Rebuff, Preparation). Values come from the game's own star text; a slottable star counts only while slotted; a star that works against players only is not counted.
+- Tank page: new "Champion points (defense)" section: points, slotted or not, and whether each star is in the numbers (Unassailable and Enduring Resolve are listed but don't change the 100,000 hit; Bulwark and Resilience are already in your stats).
+- /ftank cpinfo prints what the page reads for each star, with the game's text.
+
+## 0.4.5 (test build, not released)
+- Tank page: Pin rebuilt. Unpinned, the page is its own menu screen (cursor on, Esc goes back to the game). Pinned, it is part of the game screen and "." only switches the cursor; nothing else closes or re-opens it. The button always matches the real form.
+- /ftank pageinfo prints what the page is doing, for bug reports.
+
+## 0.4.4 (test build, not released)
+- Tank page: Pin works every time. Pinned, the page now shows and hides itself (game screen: shown, menus: hidden) instead of borrowing the game's fade effect, whose fade-out could hide the page again after it was reopened.
+
+## 0.4.3 (test build, not released)
+- Tank page: buffs and target debuffs show their uptime in the current (or last) fight as a percent instead of just "Up", with "Track fights for the page" on. Debuffs are read from the boss, or from the enemy under your crosshair when there is no boss.
+
+## 0.4.2 (test build, not released)
+- Tank page: Pin button. Pinned, the page stays on screen while you play (move, look around; the mouse-cursor key lets you click it). Unpinned, it opens like a menu as before.
+- Meter: new "Mitigation" part: physical and spell damage stopped and the 100k hit, not blocking / blocking.
+- Meter: block mitigation is colored against the 90% cap (green at it, red past it). The meter is a little wider.
+
+## 0.4.1 (test build, not released)
+- Tank page: shorter row names ("Physical damage stopped", "Spell damage stopped"; the damage types are in the hover tip), and no text wraps onto the next row any more (too long ends in "..."). The page is wider and its columns are laid out again, so "4,128 under" and "3.0% over (wasted)" fit and nothing runs past the right edge.
+
+## 0.4.0 (test build, not released)
+- New tank page (/ftank, or the Fury sidebar): your resistances, block mitigation, crit resistance and max health against the caps (33,100 resist, 90% block), with anything past a cap marked wasted.
+- Damage you take, not blocking and blocking, for physical and spell hits, and what a 100,000 hit becomes. Effective health. Block sustain (blocked hits from a full stamina or magicka bar).
+- Your defensive buffs (Resolve, Protection, Evasion).
+- New switch "Track fights for the page": the debuffs on your last target and a summary of your last fight (taunt uptime, drops and immunity per mob).
+- Compare gear: save your numbers, change gear, see what changed.
+- Crosshair warning: now shows on any mob in the fight, also one hitting a healer, and you no longer have to be in combat yourself. A mob counts as in the fight when the game says it is in combat or when it has lost health.
+- /ftank start opens the Start here page; /ftank opens the tank page.
+
+## 0.3.1 (test build, not released)
+- Taunt list: a mob that dies just leaves the list; it no longer flashes Lost. A taunt that ends now waits 0.7 s for the death before it counts as lost, and killing blows count as deaths too.
+
+## 0.3.0 (test build, not released)
+- Meter: new "Health and crit resistance" part (max health, critical resistance).
+- Meter: "Show it in the inventory too", so the numbers change as you swap gear.
+- Fury's Command Center tile "Resist over cap" (optional): lights up out of combat when a resistance is more than 1,000 past the 33,100 cap.
+
+## 0.2.0 (test build, not released)
+- Taunt list: one row per mob you taunted, a bar with the time left (orange in the last 5 seconds), a red "Lost" flash when your taunt drops, dead mobs leave at once, the list empties after the fight.
+- Taunt counter (x3) and "Immune" with the time left on each row, read from the game.
+- "Only bosses and big adds" filter and "Most rows" slider. The list moves with Move them.
+- Thanks section (Start here and README) crediting the addons the ideas came from.
+
+## 0.1.4 (test build, not released)
+- "Only when my group role is Tank" now reads the role picked in the group finder, so it also works solo (it hid the warning before).
+
+## 0.1.3 (test build, not released)
+- /ftank target watch also says whether you are in combat, the warning switch, the role check and whether the icon is actually drawn.
+
+## 0.1.2 (test build, not released)
+- /ftank target is now a watch: turn it on, close chat, look at mobs; chat reports what the game says about each one (typing in chat hid the target before).
+- The meter can no longer sit partly off the screen.
+
+## 0.1.1 (test build, not released)
+- Crosshair warning: shows only on mobs that are in the fight (aggroed) and not taunted.
+- Taunt check now also counts any "set target" effect (what every taunt skill applies), so the icon goes away when you taunt.
+- /ftank target prints what the game reports about the mob under the crosshair, for testing.
+
+## 0.1.0 (test build, not released)
+- First build. Everything starts turned off.
+- Crosshair warning: an icon near the crosshair, in combat, when the enemy you look at is not taunted (by anyone). Taunt-immune mobs, players and friendly characters show nothing. Shape, size, color, "only when my role is Tank".
+- Tank meter: physical and spell resistance colored against the 33,100 cap, block mitigation and block cost, stamina and magicka regen (red "Stopped" at 0, optional "also watch the bar").
+- Move them / Reset places, Start here page, /ftank commands, /ftank debug for regen testing.

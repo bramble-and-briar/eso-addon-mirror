@@ -451,7 +451,7 @@ Views.Declare({
     return Traders.Count() == 0 and NO_SCAN or NONE
   end,
   frame = Frame,
-  beside = function(row) return Get(row, "link") end,
+  beside = function(row) return Get(row, "link"), Get(row, "stack") end,
   words = Words,
   get = Get,
 })

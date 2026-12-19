@@ -30,7 +30,7 @@
 --     empty   = "Nothing listed",               -- or function(ask) return text end, asked once the reading
 --                                               -- has ended with no row: it can say why
 --     reading = "Reading...",
---     beside  = function(row, place) return link end,        -- or: return nil, title, text (below)
+--     beside  = function(row, place) return link, stack end, -- or: return nil, title, text (below)
 --     get     = function(row, name) return value end,        -- what Nav's "row.<name>" reads from a row
 --     status  = function(place) return line1, line2 end,     -- a view with no filters: two lines of words
 --   })                                                       -- in the filter row's band (below)
@@ -131,7 +131,11 @@
 -- BESIDE: the tooltip at the right of the cursor's row. A row that is an item gives its link: the game's own
 -- tooltip of it, with the add-on's price lines (features/tooltip), then the row's own words where the view declares
 -- words(row, place, add), a line an add; so every page whose rows are items shows one tooltip, its figures and then
--- what that row is. A row that is no item (a trader, a guild) gives nil, a title and its words.
+-- what that row is. A row that stands for a count of the item (a listing's stack, a sale's quantity, a record's
+-- units) gives that count after the link: the tooltip's title says it ("Rosin (200)") and its prices are for it
+-- (James, 2026-12-18: "the tooltip needs to show the quantity and stuff for that listing"); a row of no one count
+-- (an item's whole market, a day's sales) gives the link alone. A row that is no item (a trader, a guild) gives
+-- nil, a title and its words.
 --
 -- STATUS: a view that declares no filters may declare status(place) -> line1, line2: two lines of plain words
 -- drawn where the filter row would be, with no cursor on them (the Scans: where his sales history and TSC's prices

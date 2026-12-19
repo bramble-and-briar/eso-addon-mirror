@@ -2,7 +2,7 @@ HuntsmanBashGuard = {}
 local HBG = HuntsmanBashGuard
 
 HBG.name = "HuntsmanBashGuard"
-HBG.version = "1.7.1"
+HBG.version = "1.7.2"
 
 local LAYER = "HuntsmanBashGuardLayer"  -- defined in Bindings.xml
 local SET_ID = 845                      -- Huntsman's Warmask
@@ -169,7 +169,8 @@ local function IsGoodTarget(tag, reporting)
     end
     if sv.allowed[GetName(tag)] or HasBossHealth(GetMaxHealth(tag)) then
         if reporting then return true end
-        return CheckHealth(tag, false)
+        -- With no boss bar up (e.g. a parse dummy), this target is the main one.
+        return CheckHealth(tag, not IsBossPresent())
     end
     return false, "NOT THE BOSS"
 end

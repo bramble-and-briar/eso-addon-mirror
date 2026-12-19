@@ -18,7 +18,7 @@
     "HuntsmanBashGuard"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5242/",
-  "fingerprint": "af81e9718e0911327ef6c03a44582f13aaa798482dd11de2e76e7d970810bc13",
+  "fingerprint": "0d317d2d864a70e72e6430f3e3f37aa9e989935d12bc18c63ae447db2f21b436",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "5242",
   "source_url": "https://www.esoui.com/downloads/info5242-HuntsmanBashGuard.html",
   "stats": {
-    "downloads": 4,
+    "downloads": 12,
     "favorites": 0,
-    "monthly_downloads": 2
+    "monthly_downloads": 11
   },
   "title": "Huntsman Bash Guard",
-  "updated_at": 1797451887000,
-  "version": "1.7.1"
+  "updated_at": 1797624215000,
+  "version": "1.7.2"
 }

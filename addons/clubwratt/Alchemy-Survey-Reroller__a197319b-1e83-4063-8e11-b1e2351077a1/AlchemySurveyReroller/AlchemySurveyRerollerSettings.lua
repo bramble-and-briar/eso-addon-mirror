@@ -53,8 +53,8 @@ function Settings.Initialize()
     Add(Color(LAS, "Wanted dot color", "wantedColor", "The dot on a wanted plant. Also the color of the text that says enough of them stand there (\"2 COLUMBINE\")."))
     Add(Color(LAS, "Re-roll text color", "rerollColor", "The text that says too few of them stand there (\"ONLY 1: RE-ROLL\")."))
 
-    Add(Section(LAS, "VALUE", "What a set is worth in gold, from TSC Price Fetcher's prices and from how many items your nodes have given."))
-    Add(Check(LAS, "Show value", "showValue", "Under the tally: what the set that stands is worth (average, and the least and most its nodes may give), and after harvesting what you looted. Needs the add-on TSC Price Fetcher."))
+    Add(Section(LAS, "VALUE", "What a set is worth in gold, from Guild Market's prices (or TSC Price Fetcher's) and from how many items your nodes have given."))
+    Add(Check(LAS, "Show value", "showValue", "Under the tally: what the set that stands is worth (average, and the least and most its nodes may give), and after harvesting what you looted. Needs the add-on Guild Market or TSC Price Fetcher."))
     Add(Button(LAS, "FORGET YIELDS", "Forget", "Forget how many items your nodes have given so far. Until three nodes are harvested again a plant counts as 6 to 12.", function() Value.ForgetYields(); AlchemySurveyReroller.Chat("yields forgotten") end))
 
     Add(Section(LAS, "SITES", "A site is found by two nodes read with a survey prefix (Lush, Rich, Pristine, Protean) near one another, or by four nodes standing together."))

@@ -103,8 +103,8 @@ function KeybindOpen.Open()
     if type(sm.GetScene) == "function" then
         local ok, scene = pcall(sm.GetScene, sm, "gameMenuInGame")
         if ok and scene and type(scene.IsShowing) == "function" then
-            local ok2, showing = pcall(scene.IsShowing, scene)
-            alreadyShown = ok2 and showing == true
+            local showing = scene.IsShowing(scene)
+            alreadyShown = showing == true
         end
     end
 

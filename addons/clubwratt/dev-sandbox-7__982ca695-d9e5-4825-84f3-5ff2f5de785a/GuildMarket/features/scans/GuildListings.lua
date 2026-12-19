@@ -277,7 +277,7 @@ Views.Declare({
     Relevance.FILTERS.age, Views.SEARCH },
   read = Read,
   empty = Empty,
-  beside = function(slot) return Get(slot, "link") end,
+  beside = function(slot) return Get(slot, "link"), Get(slot, "stack") end,
   words = BesideWords,
   get = Get,
 })

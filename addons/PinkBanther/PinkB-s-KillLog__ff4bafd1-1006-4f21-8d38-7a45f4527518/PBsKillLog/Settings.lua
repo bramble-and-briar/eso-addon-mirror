@@ -282,6 +282,32 @@ function ADDON.InitializeSettings()
         function() return sv.killSound end,
         ADDON.SetKillSound)
 
+    -- ---- Kill banner ---------------------------------------------------------------------
+    -- Every change shows the sample banner where it will be, so the sliders can be judged by eye.
+    local function ShowSample()
+        ADDON.banner:ShowSample()
+    end
+    AddSection("SECTION_BANNER")
+    AddCheckbox("BANNER_ENABLED", "BANNER_ENABLED_TIP", defaults.bannerEnabled,
+        function() return sv.bannerEnabled end,
+        function(value)
+            sv.bannerEnabled = value
+            if value then
+                ShowSample()
+            end
+        end)
+    AddSlider("BANNER_X", "BANNER_X_TIP", "bannerX", -zo_floor(rootWidth / 2), zo_floor(rootWidth / 2), LAYOUT_STEP, ShowSample)
+    AddSlider("BANNER_Y", "BANNER_Y_TIP", "bannerY", 0, rootHeight, LAYOUT_STEP, ShowSample)
+    AddSlider("BANNER_SCALE", "BANNER_SCALE_TIP", "bannerScale", 60, 150, 5, ShowSample)
+    AddSlider("BANNER_SECONDS", "BANNER_SECONDS_TIP", "bannerSeconds", 2, 10, 1, ShowSample)
+    settings:AddSetting({
+        type = Library.ST_BUTTON,
+        label = L("BANNER_TEST"),
+        tooltip = L("BANNER_TEST_TIP"),
+        buttonText = L("BUTTON_RUN"),
+        clickHandler = ShowSample,
+    })
+
     -- ---- Log -----------------------------------------------------------------------------
     AddSection("SECTION_LOG")
     settings:AddSetting({

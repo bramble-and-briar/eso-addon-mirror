@@ -6,7 +6,7 @@
 local QOL = FurysQualityOfLife
 local Invite = LibFury.Invite
 local SCENE = "FurysQualityOfLifeAutoInvite"
-local WIDTH, HEIGHT = 600, 720   -- 2026.12.13.13: taller for the Code ad row
+local WIDTH, HEIGHT = 600, 750   -- 2026.12.13.13: taller for the Code ad row; .18.03 its button row
 
 local win, panel
 local built = false

@@ -76,6 +76,18 @@ function AS.InitSettings()
               if not name then return "Main character: none yet. Press Take snapshot in /fas on the character the others should copy." end
               return "Main character: " .. name .. ". Automatic snapshots only come from this character. Pressing Take snapshot on another character makes that one the main character."
           end },
+        { type = "checkbox", name = "Same game settings on all this account's characters",
+          tooltip = "The game keeps its settings per character, so a setting you change on one character (Loot History, for one) stays as it was on your others. With this on, every other character on the main account takes the main character's game settings when you log in on it: the Settings pages and chat colors, text size and fade ticked under 3. What to copy. Change them on the main character: a setting changed on another character goes back at its next login. Greyed out on every other account (they copy with Apply). Starts turned off.",
+          disabled = function() return not AS.IsMain() end,
+          getFunc = function() return sv.mainSettings end,
+          setFunc = function(v)
+              sv.mainSettings = v
+              if v and AS.IsMain() and not AS.IsMainChar() then AS.CopySettingsHere() end
+          end },
+        { type = "button", name = "Copy settings here",
+          tooltip = "Gives the character you're on the main character's game settings and chat look right now (also /fas game). Keybinds and addon settings don't change. Greyed out on the main character and on other accounts.",
+          disabled = function() return not AS.IsMain() or AS.IsMainChar() or not sv.snapshot end,
+          func = function() AS.CopySettingsHere() end },
         { type = "checkbox", name = "Same keybinds on all this account's characters",
           tooltip = "The game keeps keybinds per character, so a key you set on one character is missing on your others. With this on, every other character on the main account takes the main character's keybinds when you log in on it, game and addon keys alike. Set your keys on the main character: a key changed on another character goes back at its next login. Greyed out on every other account (they copy with Apply). Starts turned off.",
           disabled = function() return not AS.IsMain() end,
@@ -255,7 +267,7 @@ function AS.InitSettings()
         state = function() return AS.BuildsShown() end }
     controls[#controls + 1] = {
         type = "description",
-        text = "|cFFC857Character builds are moving to Fury's Armory, which has better build features (full skills, attributes and champion points, gear from the bank, more builds than armory slots).|r With Fury's Armory on, your builds are brought over to it as shared builds and this section steps aside. Your saved builds stay here as they are.",
+        text = "|cFFC857Character builds are moving to Fury's Armory Toolset, which has better build features (full skills, attributes and champion points, gear from the bank, more builds than armory slots).|r With Fury's Armory Toolset on, your builds are brought over to it as shared builds and this section steps aside. Your saved builds stay here as they are.",
     }
     controls[#controls + 1] = {
         type = "checkbox", name = "Character builds",

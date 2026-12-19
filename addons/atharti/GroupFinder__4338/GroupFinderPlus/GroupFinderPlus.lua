@@ -6,15 +6,14 @@ local EM = EVENT_MANAGER
 
 GF.name = "GroupFinderPlus"
 
--- =========================================================
 local defaultSV = {
-	windowOffsetX	   = 20,
-	windowOffsetY	   = 20,
-	isHidden		   = false,
-	windowAnchor	   = "LEFT",
-	AllowAllRoles	   = true,
+	windowOffsetX = 20,
+	windowOffsetY = 20,
+	isHidden = false,
+	windowAnchor = "LEFT",
+	AllowAllRoles = true,
 	HideInsufficientCP = false,
-	HideWTSListings	   = true,
+	HideWTSListings = true,
 	ShowInstanceTooltip = true,
 	InstanceMode = 2,
 	ShowInstanceModeButton = true,
@@ -23,7 +22,7 @@ local defaultSV = {
 	FullAchievements = true,
 	LastBossRainbow = false,
 	HideInInstance = false,
-	TrialsEnabled	   = {
+	TrialsEnabled = {
 		AA	= true,
 		AS	= true,
 		CR	= true,
@@ -40,26 +39,22 @@ local defaultSV = {
 		OC	= true,
 	},
 
-	 CategoriesEnabled = {
-		[GROUP_FINDER_CATEGORY_TRIAL]		   = true,
-		[GROUP_FINDER_CATEGORY_DUNGEON]		   = true,
-		[GROUP_FINDER_CATEGORY_ARENA]		   = true,
-		[GROUP_FINDER_CATEGORY_ENDLESS_DUNGEON]= true,
-		[GROUP_FINDER_CATEGORY_ZONE]		   = true,
+	CategoriesEnabled = {
+		[GROUP_FINDER_CATEGORY_TRIAL] = true,
+		[GROUP_FINDER_CATEGORY_DUNGEON] = true,
+		[GROUP_FINDER_CATEGORY_ARENA] = true,
+		[GROUP_FINDER_CATEGORY_ENDLESS_DUNGEON] = true,
+		[GROUP_FINDER_CATEGORY_ZONE] = true,
 		[GROUP_FINDER_CATEGORY_ADVENTURE_ZONE] = true,
-		[GROUP_FINDER_CATEGORY_CUSTOM]		   = true,
+		[GROUP_FINDER_CATEGORY_CUSTOM] = true,
 	},
 	BlacklistedLeaders = {},
 }
-
--- =========================================================
 
 ZO_CreateStringId("SI_BINDING_NAME_GROUPFINDERPLUS_TOGGLE_WINDOW", "Toggle GroupFinder+")
 ZO_CreateStringId("SI_BINDING_NAME_GROUPFINDERPLUS_CYCLE_CATEGORY", "Next GroupFinder Category")
 ZO_CreateStringId("SI_BINDING_NAME_GROUPFINDERPLUS_SWITCH_MODE", "Switch Difficulty Normal-Veteran")
 ZO_CreateStringId("SI_BINDING_NAME_GROUPFINDERPLUS_RECREATE_LISTING", "Recreate Last Listing")
-
--- =========================================================
 
 local ICON_NORMAL  = "esoui/art/tutorial/gamepad/gp_lfg_normaldungeon.dds"
 local ICON_VETERAN = "esoui/art/tutorial/gamepad/gp_lfg_veteranldungeon.dds"
@@ -104,7 +99,6 @@ local SIZE_MAP = {
 	[2] = 4,   -- Dungeon
 	[4] = 12,  -- Trial
 }
-
 
 function GF.BuildCategories()
 	local categories = {
@@ -164,10 +158,7 @@ GF.Categories = GF.BuildCategories()
 GF.currentCategoryIndex = 1
 GF.currentCategory = GF.Categories[GF.currentCategoryIndex].id
 
--- =========================================================
--- Trial Definitions (Shortcode - ZoneID)
--- =========================================================
-
+--ZoneIDs
 GF.Trials = {
 	AA	= 638,
 	AS	= 1000,
@@ -274,23 +265,19 @@ GF.CategoriesWithPrefix = {
 	[GROUP_FINDER_CATEGORY_ARENA]	= true,
 }
 
--- =========================================================
-
 local function normalizeZoneName(name)
-	if not name then return "" end
 	name = name:gsub("%^.*$", "")
-	name = name:match("^%s*(.-)%s*$") or ""
+	name = name:match("^%s*(.-)%s*$")
 	return name:upper()
 end
 
 function GF.StripZonePostfix(name)
-	if not name then return "" end
 	return name:gsub("%^.*$", "")
 end
 
 local function buildZoneLookup(shortToZone, nameToZoneTable, zoneToShortTable)
 	for short, zoneId in pairs(shortToZone) do
-		local zoneName = normalizeZoneName(GetZoneNameById(zoneId) or "")
+		local zoneName = normalizeZoneName(GetZoneNameById(zoneId))
 		nameToZoneTable[zoneName] = zoneId
 		zoneToShortTable[zoneId] = short
 	end
@@ -308,7 +295,6 @@ GF.ArenaNameToZoneID = {}
 GF.ZoneToArenaShort = {}
 buildZoneLookup(GF.Arenas, GF.ArenaNameToZoneID, GF.ZoneToArenaShort)
 
--- Blacklist functions
 function GF.BlacklistLeader(displayName)
 	GF.SV.BlacklistedLeaders[displayName] = true
 	GF.RefreshUI()
@@ -318,10 +304,8 @@ function GF.IsLeaderBlacklisted(displayName)
 	return GF.SV.BlacklistedLeaders[displayName] == true
 end
 
--- =========================================================
 -- Keybinds
--- =========================================================
-function GroupFinderPlus_ToggleWindow()
+function GroupFinderPlus.ToggleWindow()
 	if GF.isMasterHidden then return end
 
 	GF.SV.isHidden = not GF.SV.isHidden
@@ -335,7 +319,7 @@ function GroupFinderPlus_ToggleWindow()
 	GF.MasterToggleCheck()
 end
 
-function GroupFinderPlus_CycleCategory()
+function GroupFinderPlus.CycleCategory()
 	if GF.SV.isHidden or GF.isMasterHidden then return end
 
 	local nextIndex = GF.GetNextEnabledCategoryIndex()
@@ -366,7 +350,7 @@ function GroupFinderPlus_CycleCategory()
 	PlaySound(SOUNDS.GUILD_RANK_LOGO_SELECTED)
 end
 
-function GroupFinderPlus_SwitchMode()
+function GroupFinderPlus.SwitchMode()
 	if GF.SV.isHidden or GF.isMasterHidden then return end
 
 	if not GF.CategoriesWithPrefix[GF.currentCategory] then return end
@@ -393,7 +377,6 @@ function GroupFinderPlus_SwitchMode()
 	PlaySound(SOUNDS.GUILD_RANK_LOGO_SELECTED)
 end
 
--- =========================================================
 function GF.SetupBackgroundColors()
 	GF.bg:SetCenterColor(0, 0, 0, 0.5)
 	GF.bg:SetEdgeColor(0, 0, 0, 0.5)
@@ -437,9 +420,7 @@ local function GetActualGroupSize(sizeIndex)
 	return SIZE_MAP[sizeIndex]
 end
 
--- =========================================================
 -- GetShortCode
--- =========================================================
 function GF.GetShortCode(listingIndex)
 	local _, listingName = GetGroupFinderSearchListingOptionsSelectionTextByIndex(listingIndex)
 
@@ -467,9 +448,8 @@ function GF.GetShortCode(listingIndex)
 	return short or "∞", zoneId, zoneName
 end
 
--- =========================================================
+
 -- Window Creation
--- =========================================================
 function GF.CreateWindow()
 	GF.win = WINDOW_MANAGER:CreateTopLevelWindow("GroupFinderPlusWindow")
 	GF.win:SetDimensions(GF.BASE_WIDTH, 200)
@@ -495,13 +475,13 @@ function GF.CreateWindow()
 
 	GF.win:SetHandler("OnMoveStop", function(self)
 		local screenW = GuiRoot:GetWidth()
-		local left	  = self:GetLeft()
-		local right	  = self:GetRight()
-		local top	  = self:GetTop()
+		local left = self:GetLeft()
+		local right = self:GetRight()
+		local top = self:GetTop()
 
-		local EPS	  = 2
-		local anchor  = GF.SV.windowAnchor
-		local x		  = GF.SV.windowOffsetX
+		local EPS = 2
+		local anchor = GF.SV.windowAnchor
+		local x = GF.SV.windowOffsetX
 
 		if left <= EPS then
 			anchor = "LEFT"
@@ -518,7 +498,7 @@ function GF.CreateWindow()
 			end
 		end
 
-		GF.SV.windowAnchor	= anchor
+		GF.SV.windowAnchor = anchor
 		GF.SV.windowOffsetX = x
 		GF.SV.windowOffsetY = top
 
@@ -538,9 +518,7 @@ function GF.CreateWindow()
 
 	GF.SetupBackgroundColors()
 
-	-- =====================================================
 	-- Drag area for empty state
-	-- =====================================================
 	local dragArea = WINDOW_MANAGER:CreateControl(nil, GF.win, CT_CONTROL)
 	dragArea:SetAnchorFill(GF.win)
 	dragArea:SetMouseEnabled(true)
@@ -579,9 +557,8 @@ function GF.CreateWindow()
 	GF.searchIcon = searchIcon
 
 	GF.fragment = ZO_HUDFadeSceneFragment:New(GF.win)
-	-- =====================================================
+
 	-- Category Button
-	-- =====================================================
 	local button = WINDOW_MANAGER:CreateControl(nil, GF.win, CT_TEXTURE)
 	GF.topButton = button
 
@@ -594,14 +571,11 @@ function GF.CreateWindow()
 
 	button:SetHandler("OnMouseUp", function(self, buttonId)
 		if buttonId == MOUSE_BUTTON_INDEX_LEFT then
-			GroupFinderPlus_CycleCategory()
+			GroupFinderPlus.CycleCategory()
 		end
 	end)
 
-	-- =====================================================
 	-- Normal / Veteran
-	-- =====================================================
-
 	local leftButton = WINDOW_MANAGER:CreateControl(nil, GF.win, CT_TEXTURE)
 	GF.leftTopButton = leftButton
 
@@ -615,10 +589,10 @@ function GF.CreateWindow()
 
 	leftButton:SetHandler("OnMouseUp", function(_, buttonId)
 		if buttonId == MOUSE_BUTTON_INDEX_LEFT then
-			GroupFinderPlus_SwitchMode()
+			GroupFinderPlus.SwitchMode()
 		end
 	end)
-	
+
 	GF.dummyLabel = WM:CreateControl(nil, GuiRoot, CT_LABEL)
 	GF.dummyLabel:SetFont("ZoFontGame")
 	GF.dummyLabel:SetHidden(true)
@@ -649,9 +623,7 @@ function GF.UpdateInstanceModeButtonVisibility()
 		return
 	end
 
-	local show = GF.currentCategory == GROUP_FINDER_CATEGORY_TRIAL
-			  or GF.currentCategory == GROUP_FINDER_CATEGORY_DUNGEON
-			  or GF.currentCategory == GROUP_FINDER_CATEGORY_ARENA
+	local show = GF.currentCategory == GROUP_FINDER_CATEGORY_TRIAL or GF.currentCategory == GROUP_FINDER_CATEGORY_DUNGEON or GF.currentCategory == GROUP_FINDER_CATEGORY_ARENA
 
 	GF.leftTopButton:SetHidden(not show or GF.isMasterHidden or GF.SV.isHidden)
 
@@ -677,9 +649,6 @@ function GF.SetEmptyIconSearching(isSearching)
 	end
 end
 
--- =========================================================
--- Row Creation
--- =========================================================
 function GF.CreateRow()
 	local row = WM:CreateControl(nil, GF.win, CT_CONTROL)
 	row.isHovered = false
@@ -755,7 +724,7 @@ function GF.CreateRow()
 
 		if self.tooltipData then
 			local displayName = self.tooltipData.displayName
-			local charName	  = self.tooltipData.charName
+			local charName = self.tooltipData.charName
 			table.insert(lines, string.format("|cFFC500%s%s|r", charName, displayName))
 		end
 
@@ -829,17 +798,15 @@ function GF.GetFullRoleData(listingIndex)
 	for _, role in ipairs(GF.ROLE_ORDER) do
 		local requested, current = GetGroupFinderSearchListingRoleStatusCount(listingIndex, role)
 		roleData[role] = {
-			requested = requested or 0,
-			current = current or 0
+			requested = requested,
+			current = current
 		}
 	end
 
 	return roleData
 end
 
--- =========================================================
 -- Set Category
--- =========================================================
 local function findStandalone(text, pattern)
 	local s, e = text:find(pattern)
 	if not s then return nil end
@@ -858,9 +825,7 @@ local function findStandalone(text, pattern)
 	return s
 end
 
--- =========================================================
 -- Build Listings
--- =========================================================
 function GF.BuildListings()
 	ZO_ClearNumericallyIndexedTable(GF.listings)
 
@@ -968,9 +933,7 @@ function GF.BuildListings()
 	end
 end
 
--- =========================================================
 -- UI Refresh
--- =========================================================
 function GF.RefreshUI()
 	ZO_ClearNumericallyIndexedTable(GF.filteredListings)
 
@@ -987,9 +950,6 @@ function GF.RefreshUI()
 	local CP_ICON_WIDTH = 22
 	local cpOffset = 0
 
-	-- =====================================================
-	-- Filter Low CP
-	-- =====================================================
 	local filteredListings = GF.filteredListings
 	for _, listing in ipairs(GF.listings) do
 		local requiredCP = listing.requiresCP and listing.requiredCP or 0
@@ -1005,25 +965,16 @@ function GF.RefreshUI()
 
 	local rowCount = #filteredListings
 
-	-- =====================================================
-	-- Empty state
-	-- =====================================================
 	if rowCount == 0 then
 		GF.ClearListingsUI()
 		return
 	end
 
-	-- =====================================================
-	-- Normal listings
-	-- =====================================================
 	GF.emptyIcon:SetHidden(true)
 	GF.dragArea:SetHidden(true)
 
 	GF.SetupBackgroundColors()
 
-	-- =====================================================
-	-- Calculate max label width
-	-- =====================================================
 	local dummy = GF.dummyLabel
 
 	for _, listing in ipairs(filteredListings) do
@@ -1031,9 +982,6 @@ function GF.RefreshUI()
 		maxLabelWidth = math.max(maxLabelWidth, dummy:GetTextWidth())
 	end
 
-	-- =====================================================
-	-- Is CP column is needed
-	-- =====================================================
 	for _, listing in ipairs(filteredListings) do
 		if listing.requiresCP and playerCP < listing.requiredCP then
 			cpOffset = CP_ICON_WIDTH
@@ -1041,9 +989,6 @@ function GF.RefreshUI()
 		end
 	end
 
-	-- =====================================================
-	-- Layout rows
-	-- =====================================================
 	for i, listing in ipairs(filteredListings) do
 		local row = GF.rows[i] or GF.CreateRow()
 		GF.rows[i] = row
@@ -1146,17 +1091,13 @@ function GF.RefreshUI()
 					local requested = row.roleData[role].requested
 					local current = row.roleData[role].current
 
-					local shouldGrey = false
+					local shouldGrey
 
-					if requested == 0 then
-						shouldGrey = true
-					elseif unfilledRequested[role] > 0 then
+					if unfilledRequested[role] > 0 then
 						shouldGrey = false
 					else
 						local slotsNeededForOtherRoles = totalUnfilledRequested - unfilledRequested[role]
-						if remainingSlots <= slotsNeededForOtherRoles then
-							shouldGrey = true
-						end
+						shouldGrey = remainingSlots <= slotsNeededForOtherRoles
 					end
 
 					local alpha = shouldGrey and 0.3 or 1
@@ -1359,9 +1300,7 @@ function GF.MasterToggleCheck()
 	end
 end
 
--- =========================================================
 -- Events
--- =========================================================
 function GF.OnSearchComplete(_, result)
 	if result ~= GROUP_FINDER_ACTION_RESULT_SUCCESS then return end
 
@@ -1403,8 +1342,8 @@ function GF.RequestCurrentCategorySearch()
 end
 
 function GF.InstanceCheck()
-    local mode = GetCurrentZoneDungeonDifficulty()
-    GF.IsInstanced = (mode == DUNGEON_DIFFICULTY_NORMAL or mode == DUNGEON_DIFFICULTY_VETERAN)
+	local mode = GetCurrentZoneDungeonDifficulty()
+	GF.IsInstanced = (mode == DUNGEON_DIFFICULTY_NORMAL or mode == DUNGEON_DIFFICULTY_VETERAN)
 end
 
 function GF.levelCheck()
@@ -1442,9 +1381,7 @@ function GF.OnPlayerDeactivated()
 	end
 end
 
--- =========================================================
 -- Init
--- =========================================================
 function GF.Init(_, addonName)
 	if addonName ~= GF.name then return end
 	EM:UnregisterForEvent(GF.name, EVENT_ADD_ON_LOADED)
@@ -1475,18 +1412,13 @@ function GF.Init(_, addonName)
 		end
 	end)
 
-	SLASH_COMMANDS["/gfplus"] = GroupFinderPlus_ToggleWindow
+	SLASH_COMMANDS["/gfplus"] = GroupFinderPlus.ToggleWindow
 
 	EM:RegisterForEvent(GF.name, EVENT_LEVEL_UPDATE, GF.levelCheck)
-
 	EM:RegisterForEvent(GF.name, EVENT_GROUP_FINDER_CREATE_GROUP_LISTING_RESULT, GF.MasterToggleCheck)
-
 	EM:RegisterForEvent(GF.name, EVENT_GROUP_FINDER_REMOVE_GROUP_LISTING_RESULT, GF.MasterToggleCheck)
-
 	EM:RegisterForEvent(GF.name, EVENT_GROUP_FINDER_SEARCH_COMPLETE, GF.OnSearchComplete)
-
 	EM:RegisterForEvent(GF.name, EVENT_PLAYER_ACTIVATED, GF.OnPlayerActivated)
-
 	EM:RegisterForEvent(GF.name, EVENT_PLAYER_DEACTIVATED, GF.OnPlayerDeactivated)
 end
 

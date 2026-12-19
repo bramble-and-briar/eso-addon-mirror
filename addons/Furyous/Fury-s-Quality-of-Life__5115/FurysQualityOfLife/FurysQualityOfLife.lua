@@ -37,7 +37,6 @@
 --   Rapport.lua    a chat line when your companion's rapport changes
 --   GearCheck.lua  gear check on arrival: empty slots, set pieces, mundus, armor weight for your role
 --   QuickPicker.lua  a clickable box for each slot of the quickslot wheel
---   BossTimer.lua  overland boss respawn timers
 --   Tome.lua       claim Tome challenge points at once (2026.12.16.03)
 --   (bonus containers opened as they land: Automation.lua)
 
@@ -46,7 +45,7 @@ local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "2026.12.17.06"
+QOL.version = "2026.12.18.09"
 
 -- Everything a new install starts with. Every switch is off; the "take" switches are extra
 -- kinds of items Select all may pick up, so off is the careful choice.
@@ -298,6 +297,7 @@ local defaults = {
     openAll = false,           -- Open all button on the inventory screen (Fillet all before 2026.12.12.11 too)
     filletButton = false,      -- 2026.12.12.11: Fillet all button, its own switch in Fishing
     openAllSlots = 5,          -- stop at this many free bag slots
+    destroyWrits = false,      -- 2026.12.18.08: Destroy event writs button on the inventory screen
     autoFillet = false,        -- 1.0.53: fillet each fish as it lands
     researchRemind = false,    -- 1.0.54: empty research slots with traits left to learn
     researchPopup = true,      -- 1.0.54: as a pop-up (unticked: a chat line)
@@ -325,6 +325,18 @@ local defaults = {
     chatWinFade = true,        -- fade like the game's chat when the mouse is away
     chatWinLock = false,       -- no moving or resizing
     chatWinHours = 3,          -- hours of history to keep (0 = none); 1,000 lines at most per tab
+    -- 2026.12.17.13: Loot history window (LootHistory.lua). Its place (lootHistSpot) and saved lines
+    -- (lootHistLog, per account) are made as they are needed.
+    lootHist = false,          -- the main switch
+    lootHistMine = true,       -- items I get (bag, craft bag, quest items)
+    lootHistMoney = true,      -- gold and other currencies
+    lootHistGroup = false,     -- what group members loot
+    lootHistWhere = "always",  -- "always" or "world" (only on the game screen)
+    lootHistLines = 200,       -- lines kept, in the window and saved
+    lootHistFont = 12,         -- text size
+    lootHistTime = true,       -- time on each line
+    lootHistAlpha = 70,        -- background, percent
+    lootHistLock = false,      -- no moving or resizing
 
     -- 2026.12.14.14: ideas from Kyzderp's Derps by Kyzeragon (credited on the ESOUI page only)
     bonusOpen = false,         -- open bonus containers as they land (Containers box)
@@ -352,13 +364,7 @@ local defaults = {
     quickHideEmpty = true,     -- hide empty wheel slots
     quickInstances = false,    -- only in group dungeons, trials and arenas
     quickMove = false,
-    bossTimer = false,         -- overland boss respawn timer window
-    bossDelves = false,        -- delve and public dungeon bosses too
-    bossWarnSec = 30,          -- warn this many seconds before one is back (0 = no warning)
-    bossSound = "NEW_NOTIFICATION",
-    bossOnlyRunning = true,    -- only show the window while a timer runs
-    bossMove = false,
-    -- quickX/quickY, bossX/bossY: saved places, none until moved; bossTimes: the timers
+    -- quickX/quickY: saved place, none until moved
 }
 
 local sv
@@ -387,6 +393,7 @@ local START_SECTIONS = {
       lines = {
           "Pick a feature on the left. On the right, what it does comes first and its settings right under it. Each feature on the left says On or Off.",
           "Each setting has a hover tip that says what it does. The search box above the list finds a feature by any word in its text, settings or tips.",
+          "Jump to, under the search box, moves the list to a group (Combat, Gear and bags and so on). Back to top, on each group heading, moves it back up.",
           "The gear at the top right opens the same settings in the game's own settings page (Settings > Addons > Fury's Quality of Life). A change in one shows in the other.",
       } },
     { box = "Deconstruct",
@@ -518,6 +525,7 @@ local START_SECTIONS = {
           "Our own action bar, in two rows: your front bar on top, your back bar under it, and a green arrow pointing at the bar you are on. Your quickslot sits on the left, and on the right both ultimates, front on top and back under it.",
           "Every slot shows how long its effect has left. Your ultimate points can show once, to the right of the two ultimates, and each ultimate its cost: green when you have enough for it, yellow at 90%, red below. Each ultimate brightens from the bottom up as your points near its cost, the quickslot as its cooldown ends, and each flashes when it is ready; a ready ultimate also gets a thicker frame. The bar you are not on is dimmed. Key labels and the quickslot each have their own switch. Size it in the settings; move it with Move my windows.",
           "It only shows: your keys still fire the game's own buttons, so a back-bar skill or the back-bar ultimate needs a bar swap first. \"Hide the game's action bar\" leaves only ours on screen.",
+          "|cFFC857The timers come from the game: keep the game's Settings > Combat > Ability Bars on and Ability Bar Timers on, or every timer stays empty (hiding the game's bar here is fine).|r",
       } },
     { box = "Group frames",
       lines = {
@@ -556,7 +564,7 @@ local START_SECTIONS = {
       } },
     { box = "Armory style",
       lines = {
-          "Moving to Fury's Armory: with Fury's Armory on, this runs there instead (Fury's Armory settings > Armory style), with your settings and saved looks brought over by themselves. Quality of Life keeps its own copy as it was.",
+          "Moving to Fury's Armory Toolset: with Fury's Armory Toolset on, this runs there instead (Fury's Armory Toolset settings > Armory style), with your settings and saved looks brought over by themselves. Quality of Life keeps its own copy as it was.",
           "The game's Armory saves your gear, skills and champion points, but not your look. With this on, saving an armory build also saves what you have out: costume, hat, hair, skin, polymorph, markings, adornments, personality, mount and pet, and with their own switches your title, group finder role and the skill styles on your slotted skills.",
           "Loading the build puts them back one at a time, waiting until the game confirms each one, and never in combat. A pet or mount you can't use where you are (a house, Cyrodiil) goes back when you next arrive where you can.",
           "Its own switch shows \"Current build\" with the build's icon and name at the top of the armory screen: the build whose skills (both bars) and gear match what you have on now. If none matches, for example after you changed a skill or a piece of gear by hand, it says UNK.",
@@ -630,7 +638,7 @@ local START_SECTIONS = {
       lines = {
           "Leave group, from the group window or a menu, leaves at once without the \"Leave group?\" box.",
           "Leaving inside a dungeon, trial or battleground throws you out of it, so there the game still asks while \"Still ask inside dungeons, trials and battlegrounds\" is on (it is to begin with).",
-          "There is also a Leave group key under Controls > Keybindings > Fury's Quality of Life, unbound until you set it.",
+          "There is also a Leave group key under Controls > Fury's Addons > Fury's Quality of Life, unbound until you set it.",
       } },
     { box = "Group notifications", title = "Large group",
       lines = {
@@ -682,10 +690,10 @@ local START_SECTIONS = {
           "Open bonus containers as they land (its own switch): Crow-Touched Clockwork Coffers, Mirri's Hidden Treasure Bags, Pelinal's Boon Boxes, Toxin Satchels, Wet Gunny Sacks, Zenithar's Bounty and Zenithar's Delightful Parcels are opened about a second after they land in your bag. Each has its own tick.",
           "Only out of combat, when you are not talking to anyone or using a station, and while your bag has more free slots than \"Stop when free bag slots drop to\". Locked ones are skipped. A chat line says what was opened. Needs the game in English.",
       } },
-    { box = "Boss timer",
+    { box = "Destroy event writs",
       lines = {
-          "A small window lists the overland bosses you saw die in the zone you are in and counts down to when each one is back, about 5 minutes after the kill. A flash and a sound warn you before one is back (30 seconds to begin with). A row drops off 2 minutes after its boss is back up.",
-          "A death is seen when the boss's health bar at the top of the screen hits zero; bosses without that bar aren't timed. Delve and public dungeon bosses with their own tick. Times are for the copy of the zone you were in, so after changing groups they may be off. Placed with Move my windows.",
+          "A button on the inventory screen, under your weapons (under Open all and Fillet all if those are on). One press destroys every event writ in your bag: Deep Winter, Imperial, New Life and Witches Festival charity writs. The number on the button says how many are in your bag.",
+          "No pop-up asks first, and destroyed is gone for good. Locked items are left alone, and so is your bank. One chat line says how many went. Also /fqol destroywrits.",
       } },
     { box = "Companion rapport",
       lines = {
@@ -733,7 +741,7 @@ local START_SECTIONS = {
       lines = {
           "/fqol opens or closes this window. /fqol settings opens the game's settings page. /fqol help lists the commands. /furyqol does the same if another addon uses /fqol.",
           "/fqol log turns the combat log on or off. /fqol gearcheck checks your gear now. /fqol openall and /fqol fillet open your containers and fillet your fish. /fqol bind binds your uncollected set pieces (it asks first). /fqol styles lists the look saved with each armory build. /fqol armorycheck says why a build does or doesn't count as the one you have on.",
-          "Under Controls > Keybindings > Fury's Quality of Life you can give this window, Select all, Lock, Unlock, the combat log, Stickerbook bind, Open all, Fillet all and Leave group their own keys.",
+          "Under Controls > Fury's Addons > Fury's Quality of Life you can give this window, Select all, Lock, Unlock, the combat log, Stickerbook bind, Open all, Fillet all and Leave group their own keys.",
           "The Select all buttons are part of the keyboard and mouse interface. In gamepad mode they are not added.",
       } },
 }
@@ -789,6 +797,7 @@ local function Help()
     Say("/fqol binddebug  your bind switches, and why each set piece in your bag would or wouldn't be bound")
     Say("/fqol openall  open every container in your bag")
     Say("/fqol fillet  fillet every fish in your bag")
+    Say("/fqol destroywrits  destroy every event writ in your bag (no pop-up)")
     Say("/fqol styles  the look saved with each armory build")
     Say("/fqol armorycheck  why each armory build does or doesn't match what you have on")
     Say("/fqol gearcheck  check your gear now: empty slots, set pieces, mundus, armor weight")
@@ -828,13 +837,15 @@ local function Slash(args)
         QOL.OpenAll()
     elseif cmd == "fillet" then
         QOL.FilletAll()
+    elseif cmd == "destroywrits" then
+        QOL.DestroyEventWrits()
     elseif cmd == "bind" then
         QOL.BindForCollection()
     elseif cmd == "binddebug" then
         QOL.BindDebug()
     elseif (cmd == "styles" or cmd == "armorycheck") and QOL.ArmoryMoved() then
-        -- 2026.12.16.05: Armory style runs in Fury's Armory while that is on
-        QOL.Msg("Armory style has moved to Fury's Armory: type /farmory " .. cmd .. ".")
+        -- 2026.12.16.05: Armory style runs in Fury's Armory Toolset while that is on
+        QOL.Msg("Armory style has moved to Fury's Armory Toolset: type /farmory " .. cmd .. ".")
     elseif cmd == "styles" then
         QOL.ShowArmoryLooks()
     elseif cmd == "armorycheck" then
@@ -946,6 +957,7 @@ local function OnAddOnLoaded(_, name)
     QOL.InitCloudrestSwap()
     QOL.InitSurveys()
     QOL.InitChatWindows()
+    QOL.InitLootHistory()   -- 2026.12.17.13
     QOL.InitGroupFrames()
     QOL.InitResourceBars()
     QOL.InitSidePanel()
@@ -957,7 +969,6 @@ local function OnAddOnLoaded(_, name)
     QOL.InitRapport()
     QOL.InitGearCheck()
     QOL.InitQuickPicker()
-    QOL.InitBossTimer()
     QOL.InitTome()   -- 2026.12.16.03
     QOL.InitSettings()
 

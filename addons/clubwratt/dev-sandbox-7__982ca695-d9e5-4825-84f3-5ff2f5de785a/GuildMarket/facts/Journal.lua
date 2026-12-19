@@ -17,7 +17,8 @@
 --                                   refusal is written once a field in the log's `facts` area with its value.
 --                                   Writes nothing else: whether the record is new is the caller's to know
 --   Journal.Open(day) -> n          the records of a day (whole days since Saved.EPOCH: Saved.Days), newest first;
---                                   the cursor is the module's, good for this step
+--                                   the cursor is the module's, good for this step. The day open already, with
+--                                   nothing of it written or taken out since, costs nothing
 --   Journal.Read(i) -> sort, guildId, item, kind, units, price, time, eventId, fair, live
 --   Journal.Set(i, eventId, fair, live) -> true or false
 --                                   writes the cursor's i-th record again with those three values (the rest kept);
@@ -34,6 +35,9 @@
 --   Journal.Retain(now)             sets what merges shed: a record over 180 days old at `now`; nil: nothing
 --   Journal.Store()                 the Runs store, for the tests' merges (upkeep takes it from Saved.Stores)
 --   Journal.DAYS                    180
+--   Journal.Changes() -> n          a number that rises whenever a record is written or taken out and as a world is
+--                                   opened (not saved): a reader that keeps what it made of the journal asks it
+--                                   whether that still holds (features/journal/Reading)
 --
 -- Add, Set, Remove and Move write through Runs; the caller ends its step with Saved.Flush.
 --
@@ -56,7 +60,7 @@ local Saved = GM.Saved
 local Journal = {}
 
 local Get1, Get2, Get3, Get4, Get5, Put = Digits.Get1, Digits.Get2, Digits.Get3, Digits.Get4, Digits.Get5, Digits.Put
-local floor = math.floor
+local floor, sort = math.floor, table.sort
 
 Journal.BOUGHT, Journal.SOLD, Journal.LISTED, Journal.DAYS = 1, 2, 3, 180
 
@@ -73,10 +77,12 @@ local R = nil
 local world = nil
 local cut = 0
 local order, count = {}, 0      -- the cursor: Runs places of the day's trades, newest first
-local openDay = nil
+local openDay, openVersion = nil, nil   -- the day the cursor is of, and its run's version as it was opened
+local keys, keyCount = {}, 0    -- Open's sort: each record's minute and place as one number
 local idOf, numberOf = {}, {}   -- a guild's id by its number, and its number by its id
 local buf = {}
 local holds = nil               -- by item: a record of it may be kept (nil until the first Move walks the store)
+local changes = 0               -- Journal.Changes
 
 local function Keep(text, at)
   return Get4(text, at + 1) >= cut
@@ -116,6 +122,8 @@ Saved.Part("journal", function(w)
 end, function(w)
   world = w
   holds = nil
+  openDay = nil
+  changes = changes + 1
   R = Runs.Attach(w, "journal", WIDTH)
   w.journalGuilds = w.journalGuilds or {}
   ReadGuilds(w.journalGuilds)
@@ -210,6 +218,7 @@ local function Write(day, flags, minutes, guildId, item, kind, units, price, eve
   n = Put(rec, n, eventId - high * HIGH, 5)
   Put(rec, n, tenths, 6)
   Runs.Add(R, day)
+  changes = changes + 1
   if holds then
     holds[item] = true
   end
@@ -236,20 +245,37 @@ local function MinuteAt(place)
   return Get4(text, at + 1)
 end
 
+-- The day open still stands as the cursor left it: nothing of the day written or taken out since, and the store's
+-- cursor still on it (another day opened, a merge's swap, a new world each move it).
+local function StillOpen(day)
+  return day == openDay and R.ckey == day and R.cn == count and Runs.Version(R, day) == openVersion
+end
+
+-- The cursor's records newest first, equal minutes in their places' order: each record's minute and place made
+-- one number and sorted once (n log n), where an insertion sort read two minutes a step (n squared: a day of 150
+-- records took 5 ms of the console's at every Open, the journal's walks 15 s a UI load).
 function Journal.Open(day)
+  if StillOpen(day) then
+    return count
+  end
   local n = Runs.Open(R, day)
-  for i = 1, n do                    -- insertion sort, newest first; equal minutes keep the later place first
-    local minute, j = MinuteAt(i), i - 1
-    while j >= 1 and MinuteAt(order[j]) < minute do
-      order[j + 1] = order[j]
-      j = j - 1
-    end
-    order[j + 1] = i
+  local span = n + 1
+  for i = 1, n do
+    keys[i] = MinuteAt(i) * span + (n - i)
+  end
+  for i = n + 1, keyCount do
+    keys[i] = nil
+  end
+  keyCount = n
+  sort(keys)
+  for at = 1, n do
+    local key = keys[n + 1 - at]
+    order[at] = n - (key - floor(key / span) * span)
   end
   for i = n + 1, count do
     order[i] = nil
   end
-  count, openDay = n, day
+  count, openDay, openVersion = n, day, Runs.Version(R, day)
   return n
 end
 
@@ -292,7 +318,12 @@ end
 
 function Journal.Remove(i)
   Runs.Remove(R, order[i])
+  changes = changes + 1
   openDay = nil
+end
+
+function Journal.Changes()
+  return changes
 end
 
 -- The items the store holds a record of, walked once a load.

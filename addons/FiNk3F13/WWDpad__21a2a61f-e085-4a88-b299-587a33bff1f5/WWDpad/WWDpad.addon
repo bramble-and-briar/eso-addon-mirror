@@ -1,7 +1,7 @@
 ## Title: WW D-Pad
 ## Author: FiNk3--F13--
-## Version: 0.7.9
-## AddOnVersion: 24
+## Version: 0.7.10
+## AddOnVersion: 25
 ## APIVersion: 101052
 ## Description: Gamepad setup hotkeys, one deferred combat swap and optional WW-style automatic boss/room recognition.
 ## DependsOn: WizardsWardrobe LibRadialMenu

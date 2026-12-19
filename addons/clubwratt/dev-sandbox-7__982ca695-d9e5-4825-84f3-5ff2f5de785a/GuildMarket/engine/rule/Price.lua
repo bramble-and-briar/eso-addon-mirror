@@ -7,12 +7,12 @@
 --                        turns over, the less it says about what the item goes for.
 --   A sale the guilds saw  weighs e^(-the median trader's turnover x days ago): a buyer paid it; it only ages.
 --   A listing found gone   is a guessed sale. It weighs as a sale seen then, times the chance that a buyer took it:
---                        nothing where the player bought it, where its seller put it up again, where a cheaper one
---                        stayed at its own trader, or at one of the player's own guilds' traders (those sales are
---                        seen); else the greater of the chance that a shopper met no cheaper copy (its own
---                        record's digit: one against the weight of the cheaper copies standing elsewhere when it
---                        went) and the share of the sales seen that paid at least its price (buyers are seen
---                        paying that), one sale's doubt added.
+--                        nothing where the player bought it, or at one of the player's own guilds' traders (those
+--                        sales are seen); else its chance of having been a sale (engine/rule/Chance: by how it went
+--                        and what its cheaper copies in its district were doing when it went, at the rates his own
+--                        traders' goings sold at), and for one that went free the greater of that and the share
+--                        of the sales seen that paid at least its price (buyers are seen paying that), one sale's
+--                        doubt added.
 --   The outside figure   is one voice, as one sale seen today, where it is of this item; else it prices nothing.
 -- The points of what sells alike (a group: one level, and one quality where quality sets the price) are put in
 -- order of price. A mark at a share is the point at which the running weight, from the cheapest up, reaches that
@@ -60,6 +60,7 @@
 -- no listing, the group with the most weight.
 local GM = GuildMarket
 local Evidence = GM.Evidence
+local Chance = GM.Chance
 
 local Price = {}
 
@@ -76,8 +77,6 @@ local OUTSIDE_WEIGHT = 1
 -- One point's worth of doubt: the weight that stands above the sales in their bound, and beside the sales seen
 -- where they back a guess. Evidence must outweigh it to speak.
 local DOUBT = 1
--- A going's chance of having met no cheaper copy comes in ninths (one digit, 0 to 9).
-local NINTHS = 9
 -- The usual spread around an item's price, as a share of it: what a price is taken to have before its own points
 -- can show theirs. The median over the 72 items of the owner's log (test/engine/rule/proof.lua prints it).
 local USUAL_SPREAD = 0.15
@@ -135,15 +134,19 @@ local function AddSales(In, Out)
   end
 end
 
--- A going is put in with its recency as its weight and, in Out.goingChance, the chance its own record gives it;
--- Guess finishes both once the sales seen beside it are in order. One that cannot be a sale weighs nothing.
+-- A going is put in with its recency as its weight and, in Out.goingChance, its chance of having been a sale
+-- (Chance.Of); Guess finishes both once the sales seen beside it are in order. One that cannot be a sale weighs
+-- nothing.
 local function AddGoings(In, Out)
   local mid, now, own = In.turnMid, In.now, In.goingOwn
+  if Chance.Measured(In) then
+    Chance.Judge(In)
+  end
   for i = 1, In.goings do
     local weight, chance = 0, 0
-    if In.goingHow[i] == Evidence.WENT_FREE and own[i] ~= 1 then
+    if In.goingHow[i] ~= Evidence.WENT_BOUGHT and own[i] ~= 1 then
       local days = (now - In.goingTime[i] + In.goingWindow[i] / 2) / DAY
-      weight, chance = exp(-mid * (days > 0 and days or 0)), In.goingClear[i] / NINTHS
+      weight, chance = exp(-mid * (days > 0 and days or 0)), Chance.Of(In, i)
     end
     Out.goingChance[i], Out.goingWeight[i] = chance, weight
     Add(In.goingEach[i], weight, GUESS, KeyOf(In, In.goingLevel[i], In.goingQuality[i]), i)
@@ -249,8 +252,9 @@ local function Confidence(voices, spread)
 end
 
 -- Gives each going of order[first..last] its chance and its weight. Going up in price, `under` is the weight of
--- the sales seen below the price under way, so `seen - under` is what was paid at that price or more.
-local function Guess(Out, first, last, seen)
+-- the sales seen below the price under way, so `seen - under` is what was paid at that price or more: a going that
+-- went free takes that share where it is the greater.
+local function Guess(In, Out, first, last, seen)
   local under, run, each = 0, 0, nil
   for k = first, last do
     local p = order[k]
@@ -263,7 +267,7 @@ local function Guess(Out, first, last, seen)
     elseif kind == GUESS and weight > 0 then
       local i = pointFrom[p]
       local chance, backed = Out.goingChance[i], (seen - under) / (seen + DOUBT)
-      if backed > chance then
+      if backed > chance and In.goingHow[i] == Evidence.WENT_FREE then
         chance = backed
       end
       Out.goingChance[i], pointWeight[p], Out.goingWeight[i] = chance, weight * chance, weight * chance
@@ -289,7 +293,7 @@ local function Weigh(In, Out, g, first, last)
       Out.by.outside[g], Out.by.outsideFits[g] = pointEach[p], In.outsideFits[from]
     end
   end
-  Guess(Out, first, last, seen)
+  Guess(In, Out, first, last, seen)
   sum[LISTING], sum[SEEN], sum[GUESS], sum[OUTSIDE] = 0, 0, 0, 0
   for k = first, last do
     local p = order[k]

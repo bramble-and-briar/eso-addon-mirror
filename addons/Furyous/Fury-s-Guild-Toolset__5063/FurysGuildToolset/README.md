@@ -17,34 +17,54 @@
 - License: free to use and share for noncommercial purposes under the **PolyForm Noncommercial License 1.0.0** (the LICENSE file on GitHub). Selling it, or any other commercial use, needs a separate license from me: send me a private message on ESOUI.
 
 *Bank, roster, trader, recruiting, raffles and events. One window, your rules.*  
-FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Tracker](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Ledger](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Tools](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
+FURY'S ADDONS   [Account Sync](https://www.esoui.com/downloads/info5106.html)   |   [Armory Toolset](https://www.esoui.com/downloads/info5236-FurysArmory.html)   |   [Character Tracker](https://www.esoui.com/downloads/info5078.html)   |   [Command Center](https://www.esoui.com/downloads/info5131.html)   |   **Guild Toolset**   |   [Inventory Ledger](https://www.esoui.com/downloads/info5099.html)   |   [Quality of Life](https://www.esoui.com/downloads/info5115.html)   |   [Tank Toolset](https://www.esoui.com/downloads/info5134-FurysTankTools.html)  
 
 **Video tutorial:** new to the toolset? See how everything works in my video. [Watch it on YouTube](https://www.youtube.com/live/IoDgDIp34fA).  
 
 **Built for the leaders and officers who keep a guild running.** It watches your guild banks, rosters, trader and guild store, tells you when something needs your attention, and lets you deal with it in a click or two. It also helps you advertise, recruit, welcome new members, run raffles and fill your guild events from Discord sign-ups (sesh or any sign-up sheet).  
 
-### Guided setup: Start here
-You don't need to read this whole page to get going. On a new install, the Start here guide opens with the report window the first time and takes you through setup in 7 short steps, one at a time. You can go Back, Next or Skip at any point.  
+### Your first five minutes
 
-- The switches in the guide are the real ones. What you set there is set.
-- Nothing turns on by itself. A few switches are tagged (suggested) as a good first setup for an officer, but each one is your own click.
-- The steps: tick the guilds you look after, pick your features, set up one guild (days offline per rank, bank warn and demote limits), the Guild rules page, LibHistoire, and how to use the report window.
-- The last step lists what you turned on and what still needs a reload, with a Reload button.
-- Already using it? Click **Start here** next to the window title, or type `/fgt start`.
+1. Install the addon and the five libraries (see **What you need** below), then start the game.
+2. Type `/fgt` in chat and press Enter. The report window opens.
+3. The first time, the **Start here** guide opens too. Follow it. Each step has the real switches in it.
+4. In the guide, tick the guilds you look after, then turn on what you want.
+5. If the last step says something is waiting for a reload, click **Reload to apply**.
+
+### Guided setup: Start here
+
+You don't need to read this whole page to get going. Start here is a short tour, one step at a time. Each step explains one part in a few lines, with its real switches and buttons right there. What you set in the guide is really set.
+
+- It opens by itself the first time you open the report window.
+- You can go **Back**, **Next** or **Skip** at any time.
+- Nothing turns on by itself. Some switches are tagged **(suggested)** as a good first setup for an officer, but each one stays off until you click it.
+- Rest your mouse on a switch to see what it does.
+- The last step lists what you turned on and what still needs a reload, with a **Reload to apply** button (it asks first).
+- Want it again? Click **Start here** next to the window title, or type `/fgt start`.
+
+The steps: welcome, pick your guilds, watch the guild bank (bank alerts, History log, bank space, guild bank junk, restack), watch your members (inactive members, bank hoppers, anniversaries), set up one guild (days offline per rank, bank warn and demote limits), each guild's own rules, your guild trader (with Trader bidding), recruiting, events and raffles, the Guild tab and Communications, setting up LibHistoire, how to use the report window, and a last check of what is on.
 
 ### Get your data out of the game
-ESO keeps your guild's records locked inside the game. Here, every tab has an **Export / copy** button: the member list, inactive members, bank alerts, hoppers, the watchlist, the bank and roster history, trader weeks and member sales all come out as text you paste straight into Excel, Google Sheets or Discord.  
+
+ESO keeps your guild's records locked inside the game. Here, every tab has an **Export / copy** button: the member list, inactive members, bank alerts, hoppers, the watchlist, the bank and roster history, trader weeks and member sales all come out as text you paste straight into Excel, Google Sheets or Discord.
 
 - **Everything starts turned off.**  Nothing runs, alerts, logs or mails until you turn it on, so you switch on only what you want. Updating keeps your settings as they were.
 - **You stay in control.**  Nothing is done to a member without your click, unless you turn on auto-demote or automatic invites yourself. It never kicks or posts in chat on its own: chat text waits in the chat box for your Enter, and mails open for your Send unless you set that mail to send automatically.
 - **Easy on the server.**  Guild history comes through **LibHistoire**, the way the ESO addon community asks. No polling. It reads history only in the guilds you tick, so LibHistoire has less to download.
 
-**Keyboard and mouse:** made for the keyboard and mouse interface. It is not built or tested for gamepad mode.  
+### What you need
 
-**Requires:** **LibHistoire** (AddOn version 1112 or newer) and **LibAddonMenu-2.0** (version 43 or newer).  
-**Also requires:** [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.12.08 or newer), the shared library of all Fury addons: their look, pop-ups and settings pages; and [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) by votan (version 7.3.0 or newer), for the right-click menus; and [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) by votan, Sharlikran and Dack (3.1.6 or newer), which spreads the addon's background work over frames, as much each frame as your computer has time for. Minion 3 does not install libraries for you: in Minion, search for all five by name (or get them from ESOUI). Without them, this addon will not load.  
+You need five small libraries. They are free, and the addon won't load without them. Minion 3 does not add libraries for you, so search for each one in Minion and install it.
 
-**Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window (applications, bank alerts, warn or demote due, inactive members, watched players, the raffle, anniversaries and trader sales). With its inbox turned on, this addon's alerts also leave a line there, so you can catch up on what happened while you were away.  
+- **LibHistoire** (AddOn version 1112 or newer), by sirinsidiator. It downloads guild history.
+- [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 or newer). It makes the settings pages.
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.18.02 or newer). It holds the look, pop-ups and settings windows that all Fury addons share.
+- [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) (7.3.0 or newer), by votan. It makes the right-click menus.
+- [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 or newer), by votan, Sharlikran and Dack. It spreads the addon's work out so your game stays smooth.
+
+The addon is made for keyboard and mouse. It is not built or tested for gamepad mode.
+
+**Optional:** [Fury's Command Center](https://www.esoui.com/downloads/info5131.html) shows this addon's counts on its strip and a card in its window (applications, bank alerts, warn or demote due, inactive members, watched players, the raffle, anniversaries and trader sales). With its inbox turned on, this addon's alerts also leave a line there, so you can catch up on what happened while you were away.
 
 ## At a glance
 
@@ -55,6 +75,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 - **Hoppers:**  Spot people who join, empty the bank and leave, and keep a watchlist across all your guilds.
 - **Bank report:**  After a bank robbery, everything one member took and put back, with when they joined and left, ready to copy for Discord, another guild leader or a ZOS ticket.
 - **Restack:**  One button at the guild bank puts part stacks back together to free bank slots. Your own items stay yours.
+- **Guild bank junk:**  Right-click junk in a guild bank to mark it; one button takes it all out and deconstructs, sells or destroys it.
 - **History:**  The game's guild history for your ticked guilds at once, with search, dates, and what was taken and what came back.
 - **Trader:**  Weekly trader results, what each trader really cost, and what each member sold.
 - **Crier:**  A clickable menu of ready-made guild, zone and whisper messages.
@@ -64,14 +85,16 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 ## Getting started
 
-1. Install **LibHistoire**, **LibAddonMenu-2.0**, **LibCustomMenu**, **LibAsync** and **LibFury** (see Requires above). The addon won't load without them.
-2. Log in and type `/fgt`. On a new install the **Start here** guide opens with the window (later: the **Start here** button next to the window title, or `/fgt start`). It is a short guide to get you started; every choice in it is also in Guild Toolset settings (`/fgtsettings`), with all the details.
-3. Step 1: tick the guilds you look after. Bank, hopper, inactivity and bank space alerts only happen in these.
-4. Step 2: turn on the features you want. Hover one for what it does. A few are tagged (suggested): a good first setup, but nothing turns on unless you click it.
-5. Step 3: set up one guild's basics: inactivity limits for each rank and the bank warn and demote levels. Each guild's full rules are on the Guild rules settings page; **Copy rules from** gives a guild the same rules as another in one click.
-6. Step 4: read what is on the Guild rules page for each guild; its button opens the page. Step 5: set up LibHistoire so it downloads only the history you use (also **Set up LibHistoire** below).
-7. Step 6 is a short how to use it. Step 7: the guide names what you turned on; if something waits for a reload, click **Reload to apply** (it asks first). Closing Guild Toolset settings with such a change asks too.
+1. Install the five libraries (see **What you need** above). The addon won't load without them.
+2. Log in and type `/fgt`. The first time, the **Start here** guide opens with the window. Later: click **Start here** next to the window title, or type `/fgt start`.
+3. In the guide, tick the guilds you look after. Bank, hopper, inactivity and bank space alerts only happen in these.
+4. Turn on the features you want, a few at a time. Rest your mouse on one to see what it does.
+5. Set up one guild's basics: days offline for each rank, and the bank warn and demote levels. Each guild's full rules are on the Guild rules settings page. **Copy rules from** gives a guild the same rules as another in one click.
+6. Set up LibHistoire so it downloads only the history you use (see **Set up LibHistoire** below).
+7. At the end, if something waits for a reload, click **Reload to apply** (it asks first). Closing Guild Toolset settings with such a change asks too.
 8. Each feature has its own tab. A tab with nothing to list yet tells you what it is for, and its **Set up** button opens that feature's settings.
+
+Every choice in the guide is also in Guild Toolset settings (`/fgtsettings`), with all the details.
 
 ## Set up LibHistoire
 
@@ -79,7 +102,7 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 1. Open the game's Guild window (**G**) and its **History**. LibHistoire's status window opens beside it: your guilds at the top, the selected guild's history categories below.
 2. Click a guild in LibHistoire's window, then the gear icon at the right end of a category's row, then **Request Mode**. **Automatic**: it downloads while an addon reads that category. **Force off**: it never downloads. **Force on**: it always downloads, even with no addon reading it (not needed for this Toolset).
-3. In the guilds you look after (step 1 of the Start here guide), keep **Roster**, **Bank Items**, **Bank Gold** and **Trader** on **Automatic**. The Toolset reads these four: Roster for Members and Inactive, join dates, welcomes, hoppers and member anniversaries; Bank Items and Bank Gold for bank alerts, auto-demote and the History log; Bank Gold for the raffle; Trader for the Trader and Member sales tabs.
+3. In the guilds you look after (the ones you ticked in the Start here guide), keep **Roster**, **Bank Items**, **Bank Gold** and **Trader** on **Automatic**. The Toolset reads these four: Roster for Members and Inactive, join dates, welcomes, hoppers and member anniversaries; Bank Items and Bank Gold for bank alerts, auto-demote and the History log; Bank Gold for the raffle; Trader for the Trader and Member sales tabs.
 4. Set **Unlocks**, **Customization** and **Alliance War** to **Force off**. The Toolset only reads them when you pick that category on the History tab (the **All** list leaves them out), and with Force off those views show what LibHistoire has already saved.
 5. In guilds you don't look after, set every category to **Force off**, unless another addon of yours needs it (an addon that tracks prices may read **Trader** in your trading guilds). The Toolset reads no history in a guild you haven't ticked, so it never asks LibHistoire for those.
 6. LibHistoire saves these choices **for each account**. Do it once on every account you play.
@@ -127,7 +150,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 
 **Keybinds**
 
-- Controls > Keybindings > Fury's Guild Toolset: open or close the report window, open or close the Crier menu, post the next Crier message, put the zone ad in chat, start or stop the zone tour, and travel to the next ready zone.
+- Press Esc, click **Controls**, then click **Fury's Addons**. Under **Fury's Guild Toolset**: open or close the report window, open or close the Crier menu, post the next Crier message, put the zone ad in chat, start or stop the zone tour, and travel to the next ready zone.
 
 ## Guild tab
 
@@ -307,6 +330,30 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 - Open each guild bank once. The game only shows how full a bank is while it's open, so the count updates every time you open it.
 - The **Bank** tab has a line per bank: space, today's withdrawals, last restack (also a Command Center tile).
 
+## Guild bank junk
+
+*Mark junk in a guild bank, then clear it all out with one button.*  
+
+**Turn it on**
+
+- Turn on **Guild Toolset settings > Guild bank junk** (main settings page). It starts off.
+- Works in guilds where your rank can take things out of the guild bank. Keep 2 bag slots free while it runs.
+
+**Use it**
+
+- In a guild bank, right-click an item and pick **Mark as guild bank junk**. The mark is for the item: every stack just like it counts, also ones put in later. Right-click it again to unmark it. **Unmark all** is in the settings box.
+- A **Clear guild bank junk** button shows on the key strip at the bottom of that guild bank, with how many marked stacks it holds. It asks first and says what will happen to each stack, then takes them out one at a time.
+- Items that can be deconstructed wait in your bag. At your next crafting station or deconstruction assistant that can take them, a **Deconstruct guild bank junk** button shows on the key strip.
+- Items a merchant buys are marked as junk in your bag, so they sell with the rest of your junk.
+- Anything else is destroyed.
+- Both buttons can get a key in Controls > Fury's Addons > Fury's Guild Toolset.
+
+**Good to know**
+
+- Each stack taken out shows in guild history as a withdrawal by you.
+- Items you carry (bag or craft bag) are never touched: what comes out of the bank is split off on its own before it is marked or destroyed. If it can't be split off, it stays in your bag and chat names it.
+- If the bank closes, it stops and names in chat anything from the bank still in your bag.
+
 ## Guild bank restack
 
 *Put part stacks of the same item back together, so a guild bank holds 1 full stack where it held 3 small ones.*  
@@ -318,7 +365,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 
 **Use it**
 
-- Open a guild bank. A **Restack** button shows on the key strip at the bottom, with how many items and stacks can be put together (when there is nothing to restack it reads "Nothing to restack: rescan", and a click checks the bank again). Click it, or give it a key in Controls > Keybindings > Fury's Guild Toolset.
+- Open a guild bank. A **Restack** button shows on the key strip at the bottom, with how many items and stacks can be put together (when there is nothing to restack it reads "Nothing to restack: rescan", and a click checks the bank again). Click it, or give it a key in Controls > Fury's Addons > Fury's Guild Toolset.
 - It asks first, then works one item at a time with a small progress window. When it ends, the window shows a summary: items restacked, stacks joined, the bank's free slots before and after, and slots freed. **Stop** finishes the item in hand, so nothing from the bank stays in your bag.
 
 **Good to know**
@@ -466,7 +513,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 - Open the **Events** settings page (or the button in the Events box of Guild Toolset settings, `/fgtsettings`) and tick **Turn on Events**.
 - Under **Guilds to advertise in**, tick the guilds that should get your ads for open slots.
 - **Group forms (minutes before start)** is when your group starts forming (15 minutes before the start time by default). Before then, ads ask people to sign up. From then on, they ask for replacements.
-- **Auto invite** (invite by code) has its own **Auto invite** tab, right after Events (the tab says **Auto invite (ON)** or **(FULL)** while it runs): **Turn on** / **Turn off**, the **Code** box, **Fill to**, **Listen in** and kicking offline members, with How it works beside them. It lives in LibFury, so Fury's Quality of Life shows the same thing in a window of its own: one setting and one listener for both. **Fill to** picks how far it goes: **Dynamic group** fills the group (to a pasted event's size, or 12), then pauses (**FULL**) and starts listening again by itself when a spot opens, until you turn it off; **The event's group** (only with an event pasted) fills the event's group and then turns off; **IA (2)**, **Group (4)** and **Trial (12)** fill the group to that size and then turn off. Picked while it's on, it switches right away. **Listen in** picks the chats where the code counts: **All**, **Public chat** (say, yell and every zone channel) and each of your guilds (their officer chat too); whispers always count. The first time you tick Public chat with a short code, a one-time note says what that means. **Copy code ad** puts a short line telling people to type the code in your chat box. It turns off when you leave or disband the group, and always starts turned off when you log in or reload.
+- **Auto invite** (invite by code) has its own **Auto invite** tab, right after Events (the tab says **Auto invite (ON)** or **(FULL)** while it runs): **Turn on** / **Turn off**, the **Code** box, **Fill to**, **Listen in** and kicking offline members, with How it works beside them. It lives in LibFury, so Fury's Quality of Life shows the same thing in a window of its own: one setting and one listener for both. **Fill to** picks how far it goes: **Dynamic group** fills the group (to a pasted event's size, or 12), then pauses (**FULL**) and starts listening again by itself when a spot opens, until you turn it off; **The event's group** (only with an event pasted) fills the event's group and then turns off; **IA (2)**, **Group (4)** and **Trial (12)** fill the group to that size and then turn off. Picked while it's on, it switches right away. **Listen in** picks the chats where the code counts: **All**, **Public chat** (say, yell and every zone channel) and each of your guilds (their officer chat too); whispers always count. The first time you tick Public chat with a short code, a one-time note says what that means. The **Code ad** row keeps as many ads as you like: pick one in its drop-down, with **Add**, **Edit**, **Copy** and **Delete** beside it. **Copy** puts the picked ad, a short line telling people to type the code in your chat box, ready to paste. It turns off when you leave or disband the group, and always starts turned off when you log in or reload.
 - **Kick offline members** (starts turned off; on the Auto invite tab): while Auto invite is on or paused and you lead the group, anyone in the group who has been offline for the minutes you set (10 to start with) is removed from the group, so the spot opens for someone who types the code. A chat line says who and how long they were offline.
 - Change the whisper, mail and guild ad texts if you like (one ad for sign-ups, one for replacements). {name}, {event}, {time} (how long until it starts, like "3d 4h 30m from now", right in every time zone), {date}, {need}, {cp}, {code} and {me} are filled in for you.
 
@@ -531,7 +578,7 @@ Addons can't send chat messages. Press Enter to send it. Mails open filled in an
 Add their rank name or @name to the ignore lists in that guild's rules (Guild rules page), then type `/fgt reset`.  
 
 **I don't see a Rules for section for my guild.**  
-Tick it under Guilds to get alerts from in Guild Toolset settings (or in step 1 of the Start here guide) and reload. The Rules for sections are on the Guild rules page.  
+Tick it under Guilds to get alerts from in Guild Toolset settings (or in the Start here guide) and reload. The Rules for sections are on the Guild rules page.  
 
 **Why does Bank space say "not counted yet"?**  
 The game only shows how full a guild bank is while it's open. Open each guild bank once.  
@@ -545,12 +592,12 @@ The menus do what the game lets your rank do. If your rank can't demote, kick or
 ## More from Fury
 
 - [**Fury's Account Sync**](https://www.esoui.com/downloads/info5106.html): make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.
-- [**Fury's Armory**](https://www.esoui.com/downloads/info5236-FurysArmory.html): more builds than the armory has slots: unlimited variations of skills, bars, attributes, gear and champion points, loaded with a step-by-step checklist.
+- [**Fury's Armory Toolset**](https://www.esoui.com/downloads/info5236-FurysArmory.html): more builds than the armory has slots: unlimited variations of skills, bars, attributes, gear and champion points, loaded with a step-by-step checklist.
 - [**Fury's Character Tracker**](https://www.esoui.com/downloads/info5078.html): every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
 - [**Fury's Command Center**](https://www.esoui.com/downloads/info5131.html): a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each.
 - [**Fury's Inventory Ledger**](https://www.esoui.com/downloads/info5099.html): every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
 - [**Fury's Quality of Life**](https://www.esoui.com/downloads/info5115.html): small comforts for everyday play: Select all when you deconstruct, a fishing bite alert with the right bait, a queue alert and a lock for everything you wear.
-- [**Fury's Tank Tools**](https://www.esoui.com/downloads/info5134-FurysTankTools.html): for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter, a page with your mitigation against the caps, and a full breakdown of every fight you can save.
+- [**Fury's Tank Toolset**](https://www.esoui.com/downloads/info5134-FurysTankTools.html): for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter, a page with your mitigation against the caps, and a full breakdown of every fight you can save.
 
 All free here on ESOUI and in Minion.  
 

@@ -62,7 +62,8 @@ local function MakeBox(slot)
     button:SetHandler("OnMouseEnter", function(self)
         T.Paint(frame, T.VIOLET)
         local tip = "|c5CC2FF" .. zo_strformat("<<1>>", GetSlotName(slot, WHEEL)) .. "|r"
-        local n = GetSlotType(slot, WHEEL) == ACTION_TYPE_ITEM and GetSlotItemCount(slot, WHEEL) or nil
+        local n = nil
+        if GetSlotType(slot, WHEEL) == ACTION_TYPE_ITEM then n = GetSlotItemCount(slot, WHEEL) end
         if n then tip = tip .. "\n" .. ZO_CommaDelimitNumber(n) .. " in your bag" end
         tip = tip .. "\nClick to make it your quickslot."
         T.ShowTip(self, tip)
@@ -118,7 +119,8 @@ local function Paint()
             box.icon:SetHidden(not used)
             if used then box.icon:SetTexture(GetSlotTexture(slot, WHEEL)) end
             local isItem = used and GetSlotType(slot, WHEEL) == ACTION_TYPE_ITEM
-            local n = isItem and GetSlotItemCount(slot, WHEEL) or nil
+            local n = nil
+            if isItem then n = GetSlotItemCount(slot, WHEEL) end
             box.count:SetText(n and n > 0 and tostring(n) or "")
             box.icon:SetDesaturation((isItem and n == 0) and 1 or 0)
             box.control:SetAlpha(used and 1 or 0.4)

@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/Hopthings/AutoDeconstruct__7060bc04-97b8-4d52-879f-1806c658dfc8",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Hopthings",
+  "canonical_id": "bethesda:7060bc04-97b8-4d52-879f-1806c658dfc8",
+  "content_id": "7060bc04-97b8-4d52-879f-1806c658dfc8",
+  "deleted": false,
+  "fingerprint": "88cc077d6d4fd5d3b16ea0db97cd446afebcc70a59a73bde4bbf41c09fd6a02f",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "7060bc04-97b8-4d52-879f-1806c658dfc8",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/7060bc04-97b8-4d52-879f-1806c658dfc8",
+  "title": "AutoDeconstruct"
+}

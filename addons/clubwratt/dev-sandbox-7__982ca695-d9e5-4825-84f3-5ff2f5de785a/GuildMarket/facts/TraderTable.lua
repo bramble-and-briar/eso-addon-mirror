@@ -46,6 +46,9 @@
 --                                        `time` is of this week, or that week's place is not known, or it lies more
 --                                        than FAR weeks back. A going asks it at the middle of its window, so one
 --                                        astride a change takes the district of its longer part
+--   TraderTable.WeekAt(time) -> k, from, to   the trader week `time` falls in: 0 for this one (from its begin, or
+--                                        always where none is known), k for the k-th before it; and when that
+--                                        week began and ended (DistrictAt answers alike for any time in it)
 --   TraderTable.Sold(trader) -> figure, scale   what it sells a day as the Scans show it: its traffic, times its
 --                                        district's scale where it has one (below); `scale` nil where it was not
 --                                        scaled. An estimate either way; nothing with no traffic
@@ -290,6 +293,14 @@ function TraderTable.DistrictAt(trader, time)
   local k = ceil((began - time) / WEEK_S)
   local district = k <= FAR and past[(trader - 1) * FAR + k] or -1
   return district >= 0 and district or (place[trader] or 0)
+end
+
+function TraderTable.WeekAt(time)
+  if not began or time >= began then
+    return 0, began or -math.huge, math.huge
+  end
+  local k = ceil((began - time) / WEEK_S)
+  return k, began - k * WEEK_S, began - (k - 1) * WEEK_S
 end
 
 function TraderTable.Arrays()

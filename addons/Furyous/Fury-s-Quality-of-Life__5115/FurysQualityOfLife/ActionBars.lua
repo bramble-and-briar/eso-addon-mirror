@@ -484,7 +484,9 @@ local function RefreshSkills(r, bar, active)
         local used = IsSlotUsed(index, bar)
         ShowIcon(slot, used and SlotTexture(index, bar) or nil, active, used and Unusable(index, bar, active, false))
         ShowToggle(slot, marks and used and IsSlotToggled(index, bar) == true or false)
-        ShowTimer(slot, used and GetActionSlotEffectTimeRemaining(index, bar) or 0)
+        local timeLeft = 0   -- 2026.12.17.07: plain if (Baertram checker reads "x and F() or 0" as a fallback)
+        if used then timeLeft = GetActionSlotEffectTimeRemaining(index, bar) end
+        ShowTimer(slot, timeLeft)
         -- the crux count on skills that use crux (Crux.lua), else nothing
         local abilityId = 0
         if used and GetSlotType(index, bar) == ACTION_TYPE_ABILITY then abilityId = GetSlotBoundId(index, bar) end
@@ -536,9 +538,13 @@ local function RefreshUltimate(r, bar, active, power)
     local sv = QOL.SV()
     local slot = rows[r].ult
     local used = IsSlotUsed(ULT, bar)
-    local cost = used and GetSlotAbilityCost(ULT, COMBAT_MECHANIC_FLAGS_ULTIMATE, bar) or 0
+    local cost, timeLeft = 0, 0   -- 2026.12.17.07: plain if (checker)
+    if used then
+        cost = GetSlotAbilityCost(ULT, COMBAT_MECHANIC_FLAGS_ULTIMATE, bar)
+        timeLeft = GetActionSlotEffectTimeRemaining(ULT, bar)
+    end
     ShowIcon(slot, used and SlotTexture(ULT, bar) or nil, active, used and Unusable(ULT, bar, active, true))
-    ShowTimer(slot, used and GetActionSlotEffectTimeRemaining(ULT, bar) or 0)
+    ShowTimer(slot, timeLeft)
     local ready = used and cost > 0 and power >= cost
     local seen = Seen(slot)
     PaintOnce(seen, "frameColor", slot.frame, ready and T.GOOD or T.EDGE)
@@ -584,9 +590,12 @@ local function RefreshQuickslot()
     local wheel = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
     local used = index and IsSlotUsed(index, wheel)
     -- 1.0.37: the item count is asked for once per refresh (it was asked twice).
-    local count = used and GetSlotItemCount(index, wheel) or nil
+    local count = nil
+    if used then count = GetSlotItemCount(index, wheel) end
     local empty = used and (count or 0) == 0
-    ShowIcon(quick, used and GetSlotTexture(index, wheel) or nil, true, empty)
+    local icon = nil   -- 2026.12.17.07: plain if (checker)
+    if used then icon = GetSlotTexture(index, wheel) end
+    ShowIcon(quick, icon, true, empty)
     local seen = Seen(quick)
     if used then
         local remain, duration = GetSlotCooldownInfo(index, wheel)

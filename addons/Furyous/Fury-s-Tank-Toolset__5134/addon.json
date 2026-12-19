@@ -1,0 +1,50 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Furyous/Fury-s-Tank-Toolset__5134",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Furyous",
+  "canonical_id": "esoui:5134",
+  "category_id": "151",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5134",
+  "deleted": false,
+  "directories": [
+    "FurysTankTools"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5134/",
+  "fingerprint": "1a87c8966a5b9ed2a4f34977f851b9a4d691b6c1e10afe8fb8163945fbbc611d",
+  "images": [
+    "https://cdn-eso.mmoui.com/preview/pvw19100.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19101.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19097.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19095.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19096.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19098.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19099.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19094.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19093.png"
+  ],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5134",
+  "source_url": "https://www.esoui.com/downloads/info5134-FurysTankToolset.html",
+  "stats": {
+    "downloads": 465,
+    "favorites": 2,
+    "monthly_downloads": 430
+  },
+  "title": "Fury's Tank Toolset",
+  "updated_at": 1797640453000,
+  "version": "2026.12.18.02"
+}

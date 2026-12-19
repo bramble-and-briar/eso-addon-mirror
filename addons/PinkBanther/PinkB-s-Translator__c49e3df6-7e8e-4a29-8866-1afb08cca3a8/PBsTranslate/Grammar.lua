@@ -3002,7 +3002,7 @@ function T.Translate(text, domain, unknownReading)
 
 	if domain == "ui" and unknownReading then items = ResolveUITerms(items, unknownReading) end
 	if (not domain or domain == "linked") and T.ChatEngine and T.ChatEngine.ReadGroupLine then
-		local group, counts = T.ChatEngine.ReadGroupLine(text, items)
+		local group, counts = T.ChatEngine.ReadGroupLine(text, items, tokens)
 		if group then
 			if counts then return group, counts end
 			for _, item in ipairs(items) do

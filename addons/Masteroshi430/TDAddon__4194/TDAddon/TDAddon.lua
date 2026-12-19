@@ -3,7 +3,7 @@ TDAddon.name = "TDAddon"
 -- Reused color constants (avoid allocating a new ZO_ColorDef per group member on every UI refresh)
 TDAddon.GreenColor = ZO_ColorDef:New("2FC821")
 TDAddon.RedColor = ZO_ColorDef:New("FF0000")
-TDAddon.version = "2026.12.18"
+TDAddon.version = "2026.12.19"
 TDAddon.defaults = {
   UltiWindowSelfPoint = CENTER, 
   UltiWindowAnchPoint = CENTER,
@@ -602,7 +602,7 @@ function TDAddon.GroupUltimateStateLoop()
            local isSwimming = IsUnitSwimming(unitTag)
            local isOffline = not IsUnitOnline(unitTag) 
            local isInRemoteRegion = IsGroupMemberInRemoteRegion(unitTag)
-           local isPlagued = TDAddon.isPlagued(displayName)
+           local isPlagued = TDAddon.isPlagued(displayName) and IsUnitInGroupSupportRange(unitTag)
            
            local isInLoadingScreen = false
            local role = GetGroupMemberSelectedRole(unitTag)
@@ -1431,15 +1431,23 @@ end
 
 -- builds the alert text ("names PLAGUED!") from plaguedUsers, "" when nobody is plagued
 function TDAddon.UpdatePlaguedMessage()
-    local names = {}
-    for name, plagued in pairs(TDAddon.plaguedUsers) do
-        if plagued then names[#names + 1] = name end
+    local plaguedUsers = TDAddon.plaguedUsers
+    -- ourselves first, then members in group support range (stop at the first one found)
+    local found = plaguedUsers[GetDisplayName()] == true
+    if not found and next(plaguedUsers) then
+        for i = 1, GetGroupSize() do
+            local unitTag = GetGroupUnitTagByIndex(i)
+            if unitTag and unitTag ~= "" and plaguedUsers[GetUnitDisplayName(unitTag)] and IsUnitInGroupSupportRange(unitTag) then
+                found = true
+                break
+            end
+        end
     end
-    if #names == 0 then
-        TDAddon.plaguedMessage = ""
+
+    if found then
+        TDAddon.plaguedMessage = "|t48:48:TDAddon/Textures/plagued.dds|t |c0dd144Some plagued!|r"
     else
-        table.sort(names)
-        TDAddon.plaguedMessage = "|t48:48:TDAddon/Textures/plagued.dds|t "..table.concat(names, ", ").." |c0dd144PLAGUED!|r"
+        TDAddon.plaguedMessage = ""
     end
 end
 
@@ -1461,7 +1469,11 @@ end
 
 -- get applied effect - NEGATED! OILED! rapids & barrier 
 function TDAddon.OnEffectChanged(eventCode, changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, buffType, effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType)
-
+   
+   -- if (not unitTag) or (unitTag == "") or (unitTag ~= "player" and not string.find(unitTag, "group")) then
+      -- return
+   -- end
+   
     -- negate 
     if abilityType == ABILITY_TYPE_SILENCE then -- abilityId == 47168 
         if changeType == EFFECT_RESULT_GAINED then
@@ -1471,7 +1483,10 @@ function TDAddon.OnEffectChanged(eventCode, changeType, effectSlot, effectName, 
             -- You left the Negate field or it expired
             TDAddon.OnNegate = false 
         end
-    elseif TDAddon.IsFlamingOil(abilityId) then 
+        
+     end  
+     
+    if TDAddon.IsFlamingOil(abilityId) then 
         if changeType == EFFECT_RESULT_GAINED then
             -- You just entered a Flaming Oil field
             TDAddon.OnFlamingOil = true
@@ -1857,6 +1872,13 @@ function TDAddon.CheckEverySecond()
 		TDAddon.ForwardCamploop()
 	end	
 	
+	-- members move in and out of support range without any plague event: refresh the alert text
+	if next(TDAddon.plaguedUsers) then
+		local oldMessage = TDAddon.plaguedMessage
+		TDAddon.UpdatePlaguedMessage()
+		if TDAddon.plaguedMessage ~= oldMessage then TDAddon.UpdateAlerts() end
+	end
+	
 	-- rechecks ultimate bar 
     if (not TDAddon.vars.HideUltiWindow) and ((TDAddon.lastUltimateLoop + 2000 > FrameTimeMilliseconds) or TDAddon.rapidsEndTime > timeStamp) then
 	   TDAddon.GroupUltimateStateLoop()
@@ -1967,6 +1989,8 @@ end
 
 local function OnAddonLoaded(event, addonName)
 	if addonName == TDAddon.name then
+    EVENT_MANAGER:UnregisterForEvent(TDAddon.name, EVENT_ADD_ON_LOADED)
+    
     TDAddon.vars = ZO_SavedVars:NewAccountWide("TDAVars", 2, nil, TDAddon.defaults)
     TDAddon.CreateConfiguration()
     

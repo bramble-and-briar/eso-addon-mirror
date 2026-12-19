@@ -236,6 +236,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ContainerPeek](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sparq/ContainerPeek__1126) | Sparq | PC / Mac | 1.1.0 |
 | [Containerz - Open all rucksacks, coffers, etc. at once + much more!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toirealach/Containerz---Open-all-rucksacks-coffers-etc.-at-once-much-more__3896) | Toirealach | PC / Mac | 1.3.7 |
 | [Controller Tweaks](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/xeio/Controller-Tweaks__2517) | xeio | PC / Mac | 7 |
+| [ControlTreeViewer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/imPDA/ControlTreeViewer__5255) | imPDA | PC / Mac | 2 |
 | [CookeryWiz](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kendaron/CookeryWiz__1034) | kendaron | PC / Mac | 1.0.71 |
 | [CookiesAutoFillMailer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ragingpix3l/CookiesAutoFillMailer__2785) | ragingpix3l | PC / Mac | 0.02 |
 | [CookiesMailInfo](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ragingpix3l/CookiesMailInfo__2756) | ragingpix3l | PC / Mac | 0.04 |

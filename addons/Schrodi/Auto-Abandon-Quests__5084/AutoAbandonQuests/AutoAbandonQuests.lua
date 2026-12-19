@@ -81,6 +81,32 @@ local CATEGORIES = {
         },
         default = { ["Capture Any Nine Resources"] = true, ["Capture Any Three Keeps"] = true },
     },
+    {
+        key = "newLife",
+        title = "New Life Festival Quests",
+        daily = true,
+        tooltip = "Daily festival quests from Breda, the New Life Herald at her tent south of Windhelm (Eastmarch), "
+            .. "during the New Life Festival event. Each one sends you to a different province.\n\n"
+            .. "Select the ones you want to do. Once all of them have been turned in on this character today, "
+            .. "the rest are kept too and you get a note in chat.\n\n"
+            .. "The introduction quest The New Life Festival is never touched.",
+        choices = {
+            { value = "Castle Charm Challenge", tooltip = "Alcaire Castle, Stormhaven: perform for the crowds." },
+            { value = "Fish Boon Feast", tooltip = "Hissmir, Shadowfen: bring fish to Gentle-Heart." },
+            { value = "Lava Foot Stomp", tooltip = "Ebonheart, Stonefalls: dance in the taverns." },
+            { value = "Mud Ball Merriment", tooltip = "Skywatch, Auridon: throw mud balls at the targets." },
+            { value = "Signal Fire Sprint", tooltip = "Bergama, Alik'r Desert: speak with Aubatha." },
+            { value = "Snow Bear Plunge", tooltip = "Lower Yorgrim, Eastmarch: plunge into the freezing water." },
+            { value = "Stonetooth Bash", tooltip = "Betnikh: seek out Matron Borbuga." },
+            { value = "The Trial of Five-Clawed Guile", tooltip = "Rawl'kha, Reaper's March: speak with Tumira." },
+            { value = "War Orphan's Sojourn", tooltip = "Haven, Grahtwood: donate what you can at the temple." },
+        },
+        default = {
+            ["Castle Charm Challenge"] = true, ["Fish Boon Feast"] = true, ["Lava Foot Stomp"] = true,
+            ["Mud Ball Merriment"] = true, ["Signal Fire Sprint"] = true, ["Snow Bear Plunge"] = true,
+            ["Stonetooth Bash"] = true, ["The Trial of Five-Clawed Guile"] = true, ["War Orphan's Sojourn"] = true,
+        },
+    },
 }
 
 local defaults = {
@@ -117,6 +143,7 @@ local GIVERS = {
     ["Battlemaster Rivyn"] = true,
     ["Bounty Mission Board"] = true,
     ["Conquest Missions Board"] = true,
+    ["Breda"] = true, -- New Life Herald (event)
     ["Grand Warlord Sorcalin"] = "scroll",
     ["Grand Warlord Dortene"] = "scroll",
     ["Grand Warlord Zimmeron"] = "scroll",
@@ -486,7 +513,7 @@ local function BuildSettingsPanel()
         name = TITLE,
         displayName = TITLE,
         author = "Schrodi",
-        version = "1.5.1",
+        version = "1.6.0",
         registerForRefresh = true,
     })
 
@@ -515,7 +542,7 @@ local function BuildSettingsPanel()
             type = "checkbox",
             name = "Accept quests automatically",
             tooltip = "Accepts the quest as soon as you open the Marked for Death ledger, talk to Battlemaster "
-                .. "Rivyn, or use the Bounty / Conquest Missions board, so you only press the interact key. "
+                .. "Rivyn or Breda (New Life Festival), or use the Bounty / Conquest Missions board, so you only press the interact key. "
                 .. "With Elder Scroll Missions on, the same goes for Elder Scroll missions from your Grand Warlord "
                 .. "(his other quests are left to you). Finished daily quests are turned in there the same way, "
                 .. "unless a reward would go over a currency cap.\n\n"

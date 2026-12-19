@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.18.01
+- **Start here guide rewritten.** Plain words, 10 steps: filling the ledger, the summary, finding items and tooltips, the inventory window and its docks, guild banks, market value, Excel export. Try-it buttons open the summary and inventory window.
+- **Keys:** texts now point to Controls > Fury's Addons.
+- README rewritten as a full plain-language guide.
+
+## 2026.12.17.02
+- **Review fixes (ESOUI addon check):** Inventory Ledger now asks for LibFury 2026.12.17.06 or newer (the one on ESOUI now). Nothing changes in what the addon does.
+
 ## 2026.12.16.03
 - **New: Market value (starts turned off):** what your items would sell for to other players. Turn it on in Inventory Ledger settings > Market value. It needs a price addon you may already have: Tamriel Trade Centre on its own, or LibPrice with Tamriel Trade Centre, Master Merchant or Arkadius' Trade Tools (pick one under Prices from).
 - **Summary:** a Market value tile next to Vendor value, with the change since the last day you opened the summary, and a Market value column in Where it is, By item type and By quality. Your craft bag row answers "what are my crafting materials worth".

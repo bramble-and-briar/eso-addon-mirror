@@ -91,6 +91,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [WPamA (What Pledges at my Alts)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ForgottenLight/WPamA-What-Pledges-at-my-Alts__1190) | ForgottenLight | PC / Mac | 2.6.9 |
 | [Wretched Vitality Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/Wretched-Vitality-Tracker__af0511e3-aa4e-4d26-8665-e486da04c1cd) | codeWarrior82 | Console | — |
 | [Writ Folio Inspector](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/nayim/Writ-Folio-Inspector__5039) | nayim | PC / Mac | 1.0.0 |
+| [Writ Ledger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rogue0rbit/Writ-Ledger__c4de2daa-9d9b-4dbb-acd7-08ba095db57e) | Rogue0rbit | Console | — |
 | [Writ Style Price](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/bulton-fr/Writ-Style-Price__2818) | bulton-fr | PC / Mac | 1.0.0 |
 | [Writ2Style - Find Motifs for Master Writs](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MelanAster/Writ2Style---Find-Motifs-for-Master-Writs__3849) | MelanAster | PC / Mac | 2.02 |
 | [Writcraft API 100018](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/retired_adventurer/Writcraft-API-100018__1603) | retired_adventurer | PC / Mac | 100018 |

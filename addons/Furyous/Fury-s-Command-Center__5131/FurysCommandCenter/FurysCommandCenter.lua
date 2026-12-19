@@ -25,7 +25,7 @@ local CC = FurysCommandCenter
 
 CC.name = "FurysCommandCenter"
 CC.title = "Fury's Command Center"
-CC.version = "2026.12.15.01"
+CC.version = "2026.12.18.01"
 
 ------------------------------------------------------------------------------
 -- What is registered
@@ -210,7 +210,7 @@ end
 -- A tile's number and level right now.
 -- 1.0.11: a tile is asked once per frame. One count of the strip and the window used to ask the
 -- same tile up to four times (the strip, the window's "needs you" line, its row, the layout).
-counted = setmetatable({}, { __mode = "k" })   -- tile -> { frame, number, level }
+counted = {}   -- tile -> { frame, number, level }. 2026.12.18.01: a plain table (no weak keys, the code rule); tiles are cleared above when they change.
 
 function CC.CountOf(tile)
     if not tile.count then return 0, nil end
@@ -410,7 +410,7 @@ end
 local function Chat(text) CC.Theme.Chat(text) end
 CC.Chat = Chat
 
-local HELP = "/fury opens the Command Center on the tab you last used (/fury bridge, /fury addons), /fury strip shows or hides the strip, /fury inbox opens the inbox, /fury stealth turns Stealth mode on or off, /fury start opens the Start here guide, /fury settings opens its page in Settings > Addons. The first two and Stealth mode have a key in Controls > Keybindings > Fury's Addons."
+local HELP = "/fury opens the Command Center on the tab you last used (/fury bridge, /fury addons), /fury strip shows or hides the strip, /fury inbox opens the inbox, /fury stealth turns Stealth mode on or off, /fury start opens the Start here guide, /fury settings opens its page in Settings > Addons. The first two and Stealth mode have a key in Controls > Fury's Addons."
 
 local function Slash(text)
     local word = zo_strlower(zo_strtrim(text or ""))

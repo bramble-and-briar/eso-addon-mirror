@@ -87,6 +87,7 @@ function S.UpdateFonts()
     fonts.name = GamepadFont(row + 6, face)
     fonts.body = GamepadFont(body, face)
     fonts.path = GamepadFont(header, face)
+    S.pathHeight = Round(header * 1.3)
     local tab = Round(row * 0.75)
     if tab > 30 then tab = 30 end
     fonts.tab = GamepadFont(tab, face)
@@ -97,6 +98,7 @@ function S.UpdateFonts()
     S.rowIconSize = math.min(48, row + 2)
 
     LibUser562_WindowRootFrameSettingsTitle:SetFont(fonts.path)
+    LibUser562_WindowRootFrameSettingsTitle:SetHeight(S.pathHeight)
     LibUser562_WindowRootFrameDetailsName:SetFont(fonts.name)
     LibUser562_WindowRootFrameDetailsNumber:SetFont(fonts.name)
     LibUser562_WindowRootFrameDetailsNow:SetFont(fonts.body)
@@ -190,10 +192,9 @@ function S.LayoutList()
     local list = S.settingsList
     if not list then return end
     local paneH = S.paneHeight or 760
-    local title = LibUser562_WindowRootFrameSettingsTitle
     local top = LIST_PAD
-    if not title:IsHidden() then
-        top = 14 + (title:GetTextHeight() or 30) + 10 + PATH_GAP
+    if S.pathShown then
+        top = 14 + (S.pathHeight or 36) + 10 + PATH_GAP
     end
     if S.listTop ~= top then
         S.listTop = top
@@ -233,6 +234,7 @@ function S.RefreshPageTitle()
     else
         title:SetText("")
     end
+    S.pathShown = show
     title:SetHidden(not show)
     line:SetHidden(not show)
     S.LayoutList()
@@ -279,7 +281,7 @@ end
 local function HideItemTip()
     local tip = S.itemTip
     if not tip then return end
-    if not tip:IsHidden() then tip:SetHidden(true) end
+    tip:SetHidden(true)
     if S.itemTipKey then
         S.itemTipKey = nil
         if tip.tooltip and tip.tooltip.ClearLines then pcall(tip.tooltip.ClearLines, tip.tooltip) end

@@ -3,7 +3,7 @@ ScoreboardRemastered = ScoreboardRemastered or {}
 local SBR = ScoreboardRemastered
 
 SBR.name = "ScoreboardRemastered"
-SBR.displayName = "|c4FC3F7Scoreboard|r Remastered"
+SBR.displayName = "|cFF9CCBScoreboard|r Remastered"
 SBR.version = "1.0.0"
 
 -- Load timing ("CPU budget reached" diagnostics). Marks are taken as each of our
@@ -278,6 +278,127 @@ end
 function SBR.Realize(t)
     if SBR.IsLazy(t) then RealizeInto(t, getmetatable(t)) end
     return t
+end
+
+---------------------------------------------------------------------------
+-- Keyboard keys
+---------------------------------------------------------------------------
+-- The key an action is on right now, or nil when it has none.
+function SBR.KeyFor(action, gamepad)
+    local key = SBR.API("GetHighestPriorityActionBindingInfoFromName", action, gamepad)
+    if type(key) == "number" and key ~= (KEY_INVALID or 0) then return key end
+    return nil
+end
+
+-- Is anything, in any of the game's key layers, already on this key?
+local function IsKeyUsed(key)
+    for layer = 1, SBR.API("GetNumActionLayers") or 0 do
+        if SBR.API("GetBindingIndicesFromKeys", layer, key, 0, 0, 0, 0) then return true end
+    end
+    return false
+end
+
+-- Keyboard keys for what a controller does with its bumpers, triggers and sticks: ESO
+-- puts those on the number pad. First choice, then fallbacks for keys already in use.
+local KEYBOARD_KEYS = {
+    { "SBR_KEY_PREVIOUS_TAB", "KEY_HOME", "KEY_OEM_4_LEFT_SQUARE_BRACKET", "KEY_F9" },
+    { "SBR_KEY_NEXT_TAB", "KEY_END", "KEY_OEM_6_RIGHT_SQUARE_BRACKET", "KEY_F10" },
+    { "SBR_KEY_PAGE_UP", "KEY_PAGEUP", "KEY_F11" },
+    { "SBR_KEY_PAGE_DOWN", "KEY_PAGEDOWN", "KEY_F12" },
+    { "SBR_KEY_GROUP", "KEY_INSERT", "KEY_OEM_1_SEMICOLON", "KEY_F6" },
+    { "SBR_KEY_RECORDS", "KEY_DELETE", "KEY_OEM_7_SINGLE_QUOTE", "KEY_F7" },
+    { "SBR_KEY_REPORT", "KEY_OEM_5_BACK_SLASH", "KEY_F5" },
+    { "SBR_SCOREBOARD_FULL_KEY", "KEY_F8", "KEY_F9", "KEY_F10", "KEY_F11", "KEY_F12" },
+}
+
+-- Called after login, when the player's own keybinds are loaded. An action that already
+-- has a key (set here before, or picked under Controls) is left alone.
+function SBR.RegisterDefaultKeys()
+    if SBR.defaultKeysSet or SBR.IsConsole() then return end
+    SBR.defaultKeysSet = true
+    -- leave, at the end of a match: its layer is only active on the scoreboard
+    if KEY_Y and not SBR.KeyFor("SBR_SCOREBOARD_LEAVE_KEY", false) then
+        SBR.API("CreateDefaultActionBind", "SBR_SCOREBOARD_LEAVE_KEY", KEY_Y, 0, 0, 0, 0)
+    end
+    local taken = {}
+    for _, entry in ipairs(KEYBOARD_KEYS) do
+        if not SBR.KeyFor(entry[1], false) then
+            for i = 2, #entry do
+                local key = _G[entry[i]]
+                if key and not taken[key] and not IsKeyUsed(key) then
+                    SBR.API("CreateDefaultActionBind", entry[1], key, 0, 0, 0, 0)
+                    taken[key] = true
+                    break
+                end
+            end
+        end
+    end
+end
+
+-- Keybind strip groups whose buttons have a keyboard key and a controller button:
+--   { keybind = "SBR_KEY_NEXT_TAB", controller = "UI_SHORTCUT_RIGHT_SHOULDER", ... }
+-- ESO picks between two binds by UI mode, so someone using a mouse and keyboard with the
+-- gamepad UI would get the controller one, on the number pad. This goes by the device
+-- in use instead, and changes over when you pick up the other one.
+local Keys = { active = {} }
+SBR.Keys = Keys
+
+local function Resolve(group)
+    local gamepadUI, console = SBR.IsGamepad(), SBR.IsConsole()
+    local pad = gamepadUI and (console or SBR.API("ZO_Keybindings_ShouldShowGamepadKeybind", false) == true)
+    local out = {}
+    for k, v in pairs(group) do
+        if type(k) ~= "number" then out[k] = v end
+    end
+    for _, button in ipairs(group) do
+        local b = SBR.ShallowCopy(button)
+        b.controller = nil
+        if button.controller and pad then b.keybind = button.controller end
+        out[#out + 1] = b
+        -- the other device's key works too, without a button of its own
+        if button.controller and gamepadUI and not console then
+            local other = SBR.ShallowCopy(button)
+            other.controller, other.name, other.visible, other.ethereal = nil, nil, nil, true
+            other.keybind = pad and button.keybind or button.controller
+            other.callback = function(...)
+                if not pad and not SBR.API("WasLastInputGamepad") then return false end -- a number pad key
+                if type(button.visible) == "function" and not button.visible() then return false end
+                return button.callback(...)
+            end
+            out[#out + 1] = other
+        end
+    end
+    return out
+end
+
+function Keys:Add(group)
+    if self.active[group] then return end
+    self.active[group] = Resolve(group)
+    KEYBIND_STRIP:AddKeybindButtonGroup(self.active[group])
+end
+
+function Keys:Remove(group)
+    if not (group and self.active[group]) then return end
+    KEYBIND_STRIP:RemoveKeybindButtonGroup(self.active[group])
+    self.active[group] = nil
+end
+
+function Keys:Update(group)
+    if group and self.active[group] then KEYBIND_STRIP:UpdateKeybindButtonGroup(self.active[group]) end
+end
+
+if EVENT_INPUT_TYPE_CHANGED then
+    EVENT_MANAGER:RegisterForEvent(SBR.name .. "_InputType", EVENT_INPUT_TYPE_CHANGED, function()
+        local groups = {}
+        for group in pairs(Keys.active) do groups[#groups + 1] = group end
+        for _, group in ipairs(groups) do
+            -- not on the strip right now (a dialog is covering it): leave it as it is
+            if KEYBIND_STRIP:RemoveKeybindButtonGroup(Keys.active[group]) then
+                Keys.active[group] = Resolve(group)
+                KEYBIND_STRIP:AddKeybindButtonGroup(Keys.active[group])
+            end
+        end
+    end)
 end
 ScoreboardRemastered.Mark("Util.lua")
 

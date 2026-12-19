@@ -24,41 +24,27 @@ local ADDON_NAME = "AethlunaAntiquitiesAssistant"
 -- 取当前语言的字符串
 ------------------------------------------------------------
 local function PickString(key, fallback)
-    local ok, result = pcall(function()
-        -- 直接引用全局名，不走 _G["..."]：
-        -- ESO 对 _G 的读取有额外保护，早期读取可能抛错。
-        -- 用 rawget 兜底更稳，它绕过元表且不会触发保护。
-        --
-        -- 字符串表挂在 AethlunaAA.Strings 下（见 Core/Namespace.lua）。
-        -- 本文件是 manifest 里第 3 个 Lua，此时 Locales/ 已加载完，
-        -- 但为稳妥仍做逐层判空。
-        local ns = rawget(_G, "AethlunaAA")
-        if type(ns) ~= "table" then return nil end
+    -- 字符串表挂在 AethlunaAA.Strings 下（见 Core/Namespace.lua）。
+    -- 本文件在 manifest 里位于 Locales/ 之后，表一定存在。
+    local ns = rawget(_G, "AethlunaAA")
+    if type(ns) ~= "table" then return fallback end
 
-        local strings = ns.Strings
-        if type(strings) ~= "table" then return nil end
+    local strings = ns.Strings
+    if type(strings) ~= "table" then return fallback end
 
-        -- 跟随游戏客户端语言；取不到就依次退回中文、英文。
-        --
-        -- CVar 名是 "language.2"（带点二），不是 "language"。
-        -- 写错的话 GetCVar 返回 nil，永远落到英文分支，
-        -- 表现为按键界面显示英文而游戏是中文。
-        local lang = "en"
-        if type(GetCVar) == "function" then
-            local okLang, clientLang = pcall(GetCVar, "language.2")
-            if okLang and clientLang == "zh" then
-                lang = "zh"
-            end
-        end
+    -- 跟随游戏客户端语言；取不到就依次退回中文、英文。
+    --
+    -- CVar 名是 "language.2"（带点二），不是 "language"。
+    -- 写错的话落到英文分支，表现为按键界面显示英文而游戏是中文。
+    local lang = "en"
+    if GetCVar("language.2") == "zh" then
+        lang = "zh"
+    end
 
-        local tbl = strings[lang] or strings.zh or strings.en
-        if type(tbl) == "table" and tbl[key] then
-            return tbl[key]
-        end
-        return nil
-    end)
-
-    if ok and result then return result end
+    local tbl = strings[lang] or strings.zh or strings.en
+    if type(tbl) == "table" and tbl[key] then
+        return tbl[key]
+    end
     return fallback
 end
 
@@ -66,19 +52,19 @@ end
 -- 注册按键绑定相关字符串
 ------------------------------------------------------------
 -- 分类标题（Bindings.xml 的 <Category name="SI_BINDING_CATEGORY_AAA">）
-pcall(ZO_CreateStringId, "SI_BINDING_CATEGORY_AAA",
+ZO_CreateStringId("SI_BINDING_CATEGORY_AAA",
     PickString("BIND_CATEGORY", ADDON_NAME))
 
 -- 按键显示名（Bindings.xml 的 <Action name="AAA_USE_EYE">）
-pcall(ZO_CreateStringId, "SI_BINDING_NAME_AAA_USE_EYE",
+ZO_CreateStringId("SI_BINDING_NAME_AAA_USE_EYE",
     PickString("EYE_BIND_USE", "Use Antiquarian's Eye"))
 
 -- 按键显示名（Bindings.xml 的 <Action name="AAA_TOGGLE_MAP">）
-pcall(ZO_CreateStringId, "SI_BINDING_NAME_AAA_TOGGLE_MAP",
+ZO_CreateStringId("SI_BINDING_NAME_AAA_TOGGLE_MAP",
     PickString("MAP_BIND_TOGGLE", "Toggle map markers"))
 
 -- 按键显示名（Bindings.xml 的 <Action name="AAA_OPEN_LEADS">）
-pcall(ZO_CreateStringId, "SI_BINDING_NAME_AAA_OPEN_LEADS",
+ZO_CreateStringId("SI_BINDING_NAME_AAA_OPEN_LEADS",
     PickString("LEADS_BIND_OPEN", "Open antiquities leads"))
 
 ------------------------------------------------------------
@@ -134,10 +120,8 @@ local function ActionModifiersMatch(actionName)
     if type(GetActionIndicesFromName) ~= "function" then return true end
     if type(GetActionBindingInfo) ~= "function" then return true end
 
-    local r = { pcall(GetActionIndicesFromName, actionName) }
-    if not r[1] then return true end
+    local layerIndex, categoryIndex, actionIndex = GetActionIndicesFromName(actionName)
 
-    local layerIndex, categoryIndex, actionIndex = r[2], r[3], r[4]
     if not layerIndex or not categoryIndex or not actionIndex then return true end
 
     local nowCtrl, nowShift, nowAlt = AnyModifierDown()
@@ -147,10 +131,10 @@ local function ActionModifiersMatch(actionName)
 
     -- 遍历全部绑定槽（ESO 每个 action 最多 4 个）
     for k = 1, 4 do
-        local ok, keycode, m1, m2, m3, m4 =
-            pcall(GetActionBindingInfo, layerIndex, categoryIndex, actionIndex, k)
+        local keycode, m1, m2, m3, m4 =
+            GetActionBindingInfo(layerIndex, categoryIndex, actionIndex, k)
 
-        if ok and keycode and keycode ~= 0 then
+        if keycode and keycode ~= 0 then
             -- 这个槽绑了键，比对它的修饰键和当前状态
             local boundCtrl  = false
             local boundShift = false
@@ -158,9 +142,9 @@ local function ActionModifiersMatch(actionName)
 
             if type(ZO_Keybindings_DoesKeyMatchAnyModifiers) == "function" then
                 local function Has(mod)
-                    local ok2, v = pcall(ZO_Keybindings_DoesKeyMatchAnyModifiers,
+                    local v = ZO_Keybindings_DoesKeyMatchAnyModifiers(
                         mod, m1 or 0, m2 or 0, m3 or 0, m4 or 0)
-                    return ok2 and v == true
+                    return v == true
                 end
                 boundCtrl  = Has(KEY_CTRL)
                 boundShift = Has(KEY_SHIFT)
@@ -186,7 +170,7 @@ end
 ---
 --- @param actionName string
 --- @param fn function 实际要执行的动作
-function AethlunaAntiquitiesAssistant_Keybind(actionName, fn)
+function AethlunaAA.Keybind(actionName, fn)
     if type(fn) ~= "function" then return end
     if not ActionModifiersMatch(actionName) then return end
     fn()

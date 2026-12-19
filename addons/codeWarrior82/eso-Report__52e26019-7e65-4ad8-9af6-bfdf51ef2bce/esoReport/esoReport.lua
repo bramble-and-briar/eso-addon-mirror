@@ -73,12 +73,28 @@ end
 
 --register for notifications 
 local function registerAlerts()
-    EVENT_MANAGER:RegisterForEvent("effectReport", EVENT_EFFECT_CHANGED, effectReport)
+    --EVENT_MANAGER:RegisterForEvent("effectReport", EVENT_EFFECT_CHANGED, effectReport)
     --EVENT_MANAGER:AddFilterForEvent("effectReport", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, 46331)
     --EVENT_MANAGER:RegisterForEvent("effectReport2", EVENT_EFFECT_CHANGED, effectReport)
     --EVENT_MANAGER:AddFilterForEvent("effectReport2", EVENT_EFFECT_CHANGED, REGISTER_FILTER_ABILITY_ID, 143744)
     --EVENT_MANAGER:RegisterForEvent("combatReport", EVENT_COMBAT_EVENT, combatReport)
     --EVENT_MANAGER:AddFilterForEvent("combatReport", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, 117691)
+end
+
+--print zone id
+local function printTrialZoneId()
+    local zoneIndex = GetUnitZoneIndex("player")
+    local zoneId = GetZoneId(zoneIndex)
+	if not zoneId then return end
+    printMessage("Current Zone ID: " .. tostring(zoneId))
+end
+
+--print boss name and max health
+local function printBossMaxHealth(unitTag)
+    if not DoesUnitExist(unitTag) then return end
+    local bossName = GetUnitName(unitTag)
+    local maxHealth = GetUnitMaxHealth(unitTag)
+    printMessage("Boss: " .. bossName .. " | Max Health: " .. tostring(maxHealth))
 end
 
 --an addon has loaded
@@ -96,7 +112,14 @@ local function onAddOnLoaded(event, name)
 	zo_callLater(function() printMessage("add-on loaded") end, 500)
 
     registerAlerts()
-
+	
+	zo_callLater(function() printTrialZoneId() end, 2000)
+	zo_callLater(function() printBossMaxHealth("boss1") end, 3000)
+	zo_callLater(function() printBossMaxHealth("boss2") end, 3100)
+	zo_callLater(function() printBossMaxHealth("boss3") end, 3200)
+	zo_callLater(function() printBossMaxHealth("boss4") end, 3300)
+	zo_callLater(function() printBossMaxHealth("boss5") end, 3400)
+	zo_callLater(function() printBossMaxHealth("boss6") end, 3500)
 end
 
 --register for notification that an addon has been loaded

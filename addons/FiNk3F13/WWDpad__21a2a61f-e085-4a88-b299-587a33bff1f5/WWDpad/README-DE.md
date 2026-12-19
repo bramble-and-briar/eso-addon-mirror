@@ -1,3 +1,18 @@
+# WW D-Pad — Version 0.7.10
+
+Version 0.7.10 behebt den gemeldeten Zustand aus dem Raid-Foto:
+WW bestätigt, keine aktive beobachtete Setwechsel-Aufgabe, Zielindex und
+WW-Index identisch, aber ein Eintrag in der allgemeinen WW-Warteschlange.
+Diese allgemeine Warteschlange enthält auch HUD-, Essens- und Reparaturaufgaben.
+Nach WWs ausdrücklicher Erfolgsbestätigung und Ende der beobachteten
+Setwechsel-Aufgaben verhindert ein noch wartender Eintrag die Freigabe nicht
+mehr. Eine gerade laufende Queue-Verarbeitung wird weiterhin abgewartet.
+
+Der Foto-Zustand wurde mit 0.7.9 nachgestellt. Fünf ergänzte Regressionstests
+prüfen die Freigabe und den Folgewechsel, wartende Setwechsel-Aufgaben,
+eine noch laufende Queue und die fehlende WW-Erfolgsbestätigung.
+Beide Testsuiten mit zusammen 28 Fällen sind bestanden.
+Der Test im laufenden PS5-Raid steht aus.
 # WW D-Pad — Version 0.7.9
 
 Version 0.7.9 überspringt vollständig leere Setup-Plätze beim Weiterschalten.

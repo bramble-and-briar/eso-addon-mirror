@@ -193,10 +193,22 @@ local function WhenMailQuiet(fn, maxMs)
     check()
 end
 
-local function WatchMailbox()
+-- 2026.12.17.18 (Baertram): the other mail events are only watched while a mailbox is open.
+local MAIL_MOVES = { EVENT_MAIL_INBOX_UPDATE, EVENT_MAIL_READABLE, EVENT_MAIL_REMOVED,
+    EVENT_MAIL_TAKE_ATTACHED_ITEM_SUCCESS, EVENT_MAIL_TAKE_ATTACHED_MONEY_SUCCESS }
+
+-- Called once from EVENT_ADD_ON_LOADED (FurysGuildToolset.lua).
+function Actions.WatchMailbox()
     local ns = "FurysGuildToolset_MailWatch"
     EVENT_MANAGER:RegisterForEvent(ns, EVENT_MAIL_OPEN_MAILBOX, function()
         MarkMailActivity()
+        EVENT_MANAGER:RegisterForEvent(ns, EVENT_MAIL_CLOSE_MAILBOX, function()
+            mailboxOpen = nil
+            MarkMailActivity()
+            EVENT_MANAGER:UnregisterForEvent(ns, EVENT_MAIL_CLOSE_MAILBOX)
+            for _, event in ipairs(MAIL_MOVES) do EVENT_MANAGER:UnregisterForEvent(ns, event) end
+        end)
+        for _, event in ipairs(MAIL_MOVES) do EVENT_MANAGER:RegisterForEvent(ns, event, MarkMailActivity) end
         if ourOpenPending then
             local fn = ourOpenPending
             ourOpenPending = nil
@@ -206,17 +218,7 @@ local function WatchMailbox()
             mailboxOpen = "other"
         end
     end)
-    EVENT_MANAGER:RegisterForEvent(ns, EVENT_MAIL_CLOSE_MAILBOX, function()
-        mailboxOpen = nil
-        MarkMailActivity()
-    end)
-    EVENT_MANAGER:RegisterForEvent(ns, EVENT_MAIL_INBOX_UPDATE, MarkMailActivity)
-    EVENT_MANAGER:RegisterForEvent(ns, EVENT_MAIL_READABLE, MarkMailActivity)
-    EVENT_MANAGER:RegisterForEvent(ns, EVENT_MAIL_REMOVED, MarkMailActivity)
-    EVENT_MANAGER:RegisterForEvent(ns, EVENT_MAIL_TAKE_ATTACHED_ITEM_SUCCESS, MarkMailActivity)
-    EVENT_MANAGER:RegisterForEvent(ns, EVENT_MAIL_TAKE_ATTACHED_MONEY_SUCCESS, MarkMailActivity)
 end
-WatchMailbox()
 
 local MailPump
 local pumpScheduled = false

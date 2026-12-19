@@ -1,3 +1,12 @@
 -- Strings must exist before Bindings.xml is parsed.
 ZO_CreateStringId("SI_BINDING_NAME_SBR_TOGGLE", "Toggle Scoreboard Remastered")
 ZO_CreateStringId("SI_BINDING_NAME_SBR_EXPORT", "Export current scoreboard")
+ZO_CreateStringId("SI_BINDING_NAME_SBR_SCOREBOARD_LEAVE_KEY", "Leave battleground (end of match)")
+ZO_CreateStringId("SI_BINDING_NAME_SBR_KEY_PREVIOUS_TAB", "Previous tab")
+ZO_CreateStringId("SI_BINDING_NAME_SBR_KEY_NEXT_TAB", "Next tab")
+ZO_CreateStringId("SI_BINDING_NAME_SBR_KEY_PAGE_UP", "Page up")
+ZO_CreateStringId("SI_BINDING_NAME_SBR_KEY_PAGE_DOWN", "Page down")
+ZO_CreateStringId("SI_BINDING_NAME_SBR_KEY_GROUP", "Group by team")
+ZO_CreateStringId("SI_BINDING_NAME_SBR_KEY_RECORDS", "Battleground records")
+ZO_CreateStringId("SI_BINDING_NAME_SBR_KEY_REPORT", "Battle report")
+ZO_CreateStringId("SI_BINDING_NAME_SBR_SCOREBOARD_FULL_KEY", "Full screen scoreboard")

@@ -69,15 +69,26 @@ end
 local function CharRoot()
     local cv = ME.charVariables
     if not cv then return nil end
-    if type(cv.wheelSlots) ~= "table" then cv.wheelSlots = {} end
-    return cv.wheelSlots
+    if type(cv.wheelSlotData) ~= "table" then
+        cv.wheelSlotData = type(cv.wheelSlots) == "table" and cv.wheelSlots or {}
+    end
+    cv.wheelSlots = nil
+    return cv.wheelSlotData
 end
 
 local function AccountRoot()
     local sv = ME.savedVariables
     if not sv then return nil end
-    if type(sv.wheelSlots) ~= "table" then sv.wheelSlots = {} end
-    return sv.wheelSlots
+    if type(sv.wheelSlotData) ~= "table" then
+        sv.wheelSlotData = type(sv.wheelSlots) == "table" and sv.wheelSlots or {}
+    end
+    if type(sv.wheelSlots) ~= "number" then sv.wheelSlots = DEFAULTS.wheelSlots end
+    return sv.wheelSlotData
+end
+
+local function SlotCount()
+    AccountRoot()
+    return tonumber(SV().wheelSlots) or DEFAULTS.wheelSlots
 end
 
 local function OnOff(on)
@@ -373,7 +384,7 @@ end
 local host = {
     Title        = function() return "All In One" end,
     IsOn         = function() return SV().wheelEnabled == true end,
-    Slots        = function() return SV().wheelSlots end,
+    Slots        = SlotCount,
     Location     = function() return SV().wheelLocation end,
     Account      = AccountRoot,
     Character    = CharRoot,
@@ -514,8 +525,9 @@ local function MainOptions()
                     .. ME:TipWarn("Lowering it hides the last slots, it doesn't clear them. Raise it again to get them back.") .. "\n\n"
                     .. ME:DefaultTip(DEFAULTS.wheelSlots),
             disabled = IsOff,
-            getFunc  = function() return SV().wheelSlots end,
+            getFunc  = SlotCount,
             setFunc  = function(val)
+                AccountRoot()
                 SV().wheelSlots = val
                 Lib():WheelRefresh()
                 RefreshPanel()

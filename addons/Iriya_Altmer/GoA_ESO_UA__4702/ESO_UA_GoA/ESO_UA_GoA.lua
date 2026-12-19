@@ -230,7 +230,17 @@ function ESO_UA_GoA.ShowEnglishHint()
 	ZO_Dialogs_ShowPlatformDialog("ESO_UA_GOA_HINT")
 end
 
+-- Назви рівнів складності за статтю персонажа: розмітка <<player{ч/ж}>> у цих рядках гра не обробляє
+-- (показує її як текст), тож форму підставляємо тут. У .str стоїть чоловіча форма як запасна.
+function ESO_UA_GoA.ApplyGenderedStrings()
+	if GetCVar("language.2") ~= "ua" then return end
+	local female = GetUnitGender("player") == GENDER_FEMALE
+	SafeAddString(SI_OVERLANDDIFFICULTYTYPE1, female and "Досвідчена" or "Досвідчений", 100)
+	SafeAddString(SI_OVERLANDDIFFICULTYTYPE3, female and "Бездушна" or "Бездушний", 100)
+end
+
 function ESO_UA_GoA.OnPlayerActivated()
+	ESO_UA_GoA.ApplyGenderedStrings()
 	ESO_UA_GoA.RegisterMenuKeybind()
 	EVENT_MANAGER:UnregisterForEvent(ESO_UA_GoA.name .. "_Welcome", EVENT_PLAYER_ACTIVATED)
 	if GetCVar("language.2") ~= "ua" then
@@ -324,10 +334,6 @@ SLASH_COMMANDS["/lang"] = ESO_UA_GoA.ShowLanguageDialog
 
 EVENT_MANAGER:RegisterForEvent(ESO_UA_GoA.name, EVENT_ADD_ON_LOADED , function(_event, _name) if _name == ESO_UA_GoA.name then ESO_UA_GoA:OnInit(_event, _name) end end)
 
--- Фікс: "Скриня" -> "Тулуб" лише для назв слота броні (не для скринь-контейнерів у світі,
--- бо ті беруть назву з окремого джерела і цей override їх не зачіпає)
-SafeAddString(SI_EQUIPSLOT2, "Тулуб", 0)
-SafeAddString(SI_EQUIPTYPE3, "Тулуб", 0)
-SafeAddString(SI_OUTFITSLOT1, "Тулуб", 0)
-SafeAddString(SI_GAMEPADITEMCATEGORY6, "Тулуб", 0)
-SafeAddString(SI_GAMEPADITEMCATEGORY43, "Тулуб супутника", 0)
+-- «Тулуб» для слота броні (Chest) тепер стоїть прямо в ua_client.str / ua_pregame.str
+-- (SI_EQUIPSLOT2, SI_EQUIPTYPE3, SI_OUTFITSLOT1, SI_GAMEPADITEMCATEGORY6/43, SI_ITEMSTYLECHAPTER5):
+-- це окремі рядки інтерфейсу, скрині-контейнери беруть назву з ua.lang, тож заміна в коді не потрібна.

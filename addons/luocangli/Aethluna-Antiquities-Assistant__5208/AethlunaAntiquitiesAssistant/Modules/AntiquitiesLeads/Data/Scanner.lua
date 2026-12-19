@@ -81,11 +81,14 @@ local cache = {
 -- 失败时返回 nil，调用方用默认值兜底。
 ------------------------------------------------------------
 
+--- 直接调用游戏 API。
+---
+--- API 不存在时返回 nil（调用方有默认值兜底），
+--- 存在时直接调用——参数问题和返回值问题应当暴露出来，
+--- 而不是被 pcall 静默吞掉。
 local function SafeCall(fn, ...)
     if type(fn) ~= "function" then return nil end
-    local ok, a, b, c = pcall(fn, ...)
-    if not ok then return nil end
-    return a, b, c
+    return fn(...)
 end
 
 ------------------------------------------------------------
@@ -179,8 +182,7 @@ function Scanner.ScanAll()
         return list
     end
 
-    local ok, id = pcall(GetNextAntiquityId)
-    if not ok then return list end
+    local id = GetNextAntiquityId()
 
     local guard = 0
 
@@ -194,8 +196,7 @@ function Scanner.ScanAll()
             list[#list + 1] = rec
         end
 
-        local okNext, nextId = pcall(GetNextAntiquityId, id)
-        if not okNext then break end
+        local nextId = GetNextAntiquityId(id)
         id = nextId
     end
 

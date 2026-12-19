@@ -1,0 +1,15 @@
+## Title: AutoDeconstruct
+## Description: Breaks down the gear you do not want when you open a crafting station: white and green, and blue made for another role. You choose which characters do it. Locked items, Armoury gear, set pieces not in your Sticker Book and traits still to research are always kept.
+## Author: Hopthings
+## Version: 1.0.0
+## AddOnVersion: 1
+## APIVersion: 101047 101051
+## SavedVariables: AutoDeconstructSaved
+## OptionalDependsOn: LibHarvensAddonSettings
+
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+; The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc.
+; in the United States and/or other countries. All rights reserved.
+; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+
+AutoDeconstruct.lua

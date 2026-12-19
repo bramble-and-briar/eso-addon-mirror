@@ -1,0 +1,12 @@
+<Bindings>
+    <Layer name="FrameSpikeHUD_Move">
+        <Category>
+            <Action name="FRAMESPIKEHUD_SAVE" hideAction="true" inheritsBindFrom="UI_SHORTCUT_PRIMARY">
+                <Down>if not FrameSpikeHUD.moving then return false end FrameSpikeHUD.StopMove(true) return true</Down>
+            </Action>
+            <Action name="FRAMESPIKEHUD_CANCEL" hideAction="true" inheritsBindFrom="UI_SHORTCUT_NEGATIVE">
+                <Down>if not FrameSpikeHUD.moving then return false end FrameSpikeHUD.StopMove(false) return true</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

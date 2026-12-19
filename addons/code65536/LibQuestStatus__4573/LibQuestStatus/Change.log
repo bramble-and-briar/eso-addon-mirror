@@ -1,3 +1,6 @@
+Version 1.0.4 (2026/12/18)
+* Fixed an issue arising from an unexpected behavior of the quest journal API
+
 Version 1.0.3 (2026/08/06)
 * Fixed an issue resulting from the incorrect assumption that once-per-event
   quests are flagged by the game as QUEST_REPEAT_EVENT_RESET (in reality, the

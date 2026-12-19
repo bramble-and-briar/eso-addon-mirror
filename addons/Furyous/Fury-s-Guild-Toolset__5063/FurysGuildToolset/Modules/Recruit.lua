@@ -1538,6 +1538,8 @@ end
 
 function Recruit:TabTitle()
     local n = U.Count(self.sv.leadList) + U.Count(self.sv.mailWaiting)
+    -- 2026.12.17.14 (Albert): pending guild applications count too, in every guild.
+    for i = 1, GetNumGuilds() do n = n + GetGuildFinderNumGuildApplications(GetGuildId(i)) end
     return n > 0 and string.format("Recruit (%d)", n) or "Recruit"
 end
 

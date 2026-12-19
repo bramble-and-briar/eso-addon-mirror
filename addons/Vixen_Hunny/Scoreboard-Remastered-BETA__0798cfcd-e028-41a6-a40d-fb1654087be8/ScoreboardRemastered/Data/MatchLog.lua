@@ -414,7 +414,7 @@ end
 
 function ML:PrintSummary(match)
     local me = self:FindLocalPlayer(match)
-    local resultText = ({ won = "|c66FF66Victory|r", lost = "|cFF6666Defeat|r", tie = "Tie", left = "Left early" })[match.result] or "Ended"
+    local resultText = ({ won = "|cA8F0C0Victory!|r", lost = "|cFF9DA8Defeat|r", tie = "Tie", left = "Left early" })[match.result] or "Ended"
     local s = me and me.scores or {}
     local f = me and me.fight or {}
     SBR.Print("%s - %s (%s) | K/D/A %s/%s/%s | Dmg %s | Heal %s | Medals %s | /sbr to view",

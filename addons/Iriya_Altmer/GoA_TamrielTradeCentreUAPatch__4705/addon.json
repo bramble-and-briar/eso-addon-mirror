@@ -1,11 +1,20 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/Iriya_Altmer/GoA_TamrielTradeCentreUAPatch__4705",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "Iriya_Altmer",
   "canonical_id": "esoui:4705",
   "category_id": "33",
   "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    },
     {
       "name": "Season Zero Pt.2",
       "version": "12.0.0"
@@ -17,7 +26,7 @@
     "GoA_TamrielTradeCentreUAPatch"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4705/",
-  "fingerprint": "d76d1c2c0854e515d2f661413850975a9cbede20eff9459dc863cb5f7ef6a442",
+  "fingerprint": "50512b6bb7cc33396cdd9f83a2422a223437c366e20fe043deff253850257e72",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -25,11 +34,11 @@
   "source_id": "4705",
   "source_url": "https://www.esoui.com/downloads/info4705-GoA_TamrielTradeCentreUAPatch.html",
   "stats": {
-    "downloads": 54,
+    "downloads": 365,
     "favorites": 0,
-    "monthly_downloads": 52
+    "monthly_downloads": 75
   },
   "title": "GoA_TamrielTradeCentreUAPatch",
-  "updated_at": 1784210029000,
-  "version": "1.2"
+  "updated_at": 1797584148000,
+  "version": "1.4"
 }

@@ -135,7 +135,8 @@ in a corner.
 　　 ヴォレルドルング: アルドメリ・ドミニオン
 　　 皇帝: Someone（アルドメリ・ドミニオン）
 
-各行は陣営色、自陣営には > が付き、得点順に並びます。オン／オフ、表示位置、サイズ、
+各行は陣営色、自陣営には > が付きます。並び順はキャンペーン選択画面と同じ
+（アルドメリ・ドミニオン、エボンハート・パクト、ダガーフォール・カバナント）で、得点では並べ替えません。オン／オフ、表示位置、サイズ、
 そして重なり順（最前面／標準／最背面）を個別に設定できます。置きたい隅を他のUIが
 すでに使っている場合は、最背面にすればそちらを隠しません（代わりに隠されます）。
 書体と縁取りは通知表示と共用です。
@@ -383,7 +384,8 @@ A standing summary in a corner of the screen:
     Volendrung: Aldmeri Dominion
     Emperor: Someone (Aldmeri Dominion)
 
-Each line in its alliance's colour, yours marked, in score order. Its own switch, position, size
+Each line in its alliance's colour, yours marked, in the campaign selection screen's order (Aldmeri,
+Ebonheart, Daggerfall) whatever the scores. Its own switch, position, size
 and draw order — in front of everything, normal, or behind everything, for when the corner you
 want is one something else is already using. The typeface is shared with the alerts.
 

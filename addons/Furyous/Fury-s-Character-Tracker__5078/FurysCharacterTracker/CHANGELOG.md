@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.18.01
+- **Start here guide rewritten.** Plain words, one idea per step, 10 steps: how to open and read the board, each tab, alerts, login notice, research timers and brag card, what to track, and the Windows tools. Try-it buttons open the board, timers and brag card.
+- **Keys:** texts now point to Controls > Fury's Addons.
+- README rewritten as a full plain-language guide.
+
+## 2026.12.17.02
+- **Review fixes (ESOUI addon check):** the Brag card totals no longer use a fallback after game calls, and Character Tracker now asks for LibFury 2026.12.17.06 or newer (the one on ESOUI now). Nothing changes in what the addon does.
+
 ## 2026.12.15.01
 - **Review fixes (ESOUI addon check):** small code tidy-ups the ESOUI checker asks for (no needless fallbacks after game calls, no checks for game parts that always exist, slash commands and long table fields set up the standard way). Nothing changes in what the addon does.
 

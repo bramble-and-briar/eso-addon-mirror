@@ -256,6 +256,10 @@ local function MarkTexture(kind)
     return IsInGamepadPreferredMode() and m.gp or m.kb
 end
 
+-- casilla a la que pertenece el recuadro de la marca (ver Slot.ShowMarkTip)
+-- y casilla que tiene el ratón encima
+local markTipOwner, hoverSlot
+
 -- Texto del juego para cada marca (sale en el idioma del juego)
 function Slot.MarkText(kind)
     return GetString(MARK[kind].str)
@@ -263,8 +267,13 @@ end
 
 function Slot.SetMark(c, kind)
     if not c.mark then return end
-    if c.markKind ~= kind and Slot.padMarkCtrl == c then Slot.padMarkCtrl = false end
     c.markKind = kind
+    -- la casilla del recuadro cambió (aprendido, vinculado...): se quita ya;
+    -- el mando lo vuelve a poner con el texto nuevo si sigue teniendo marca
+    if Slot.padMarkCtrl == c and markTipOwner == c then
+        Slot.padMarkCtrl = false
+        Slot.HideMarkTip()
+    end
     local on = kind ~= nil
     for i = 1, 4 do c.edge[i]:SetHidden(not on) end
     c.shine:SetHidden(not on)
@@ -332,8 +341,27 @@ function Slot.TwoLines(text)
     return a .. "\n" .. b, a, b
 end
 
-function Slot.ShowMarkTip(kind, target, point, relPoint, ox, oy)
+-- ¿Se ve de verdad? (la casilla y todo lo que la contiene: al cerrar el
+-- inventario se oculta la ventana, no cada casilla)
+local function Shown(c)
+    return c ~= nil and c ~= false and not c:IsControlHidden()
+end
+
+-- Vigilancia mientras el recuadro está a la vista (no cuesta nada el resto
+-- del tiempo): se quita solo si su casilla deja de verse, cambia o pierde
+-- la marca, o ya no es la elegida con el mando ni la que tiene el ratón.
+-- Así no puede quedarse fijo en pantalla.
+local function TipWatch()
+    local c = markTipOwner
+    local keep = Shown(c) and c.markKind ~= nil and c.markKind == markTip.kind
+        and (Slot.padMarkCtrl == c or hoverSlot == c)
+    if not keep then Slot.HideMarkTip() end
+end
+
+function Slot.ShowMarkTip(kind, target, point, relPoint, ox, oy, owner)
     local t = MarkTip()
+    t.kind = kind
+    markTipOwner = owner or target
     local m = MARK[kind]
     t.icon:SetTexture(MarkTexture(kind))
     t.icon:SetColor(m.tint[1], m.tint[2], m.tint[3], m.tint[4])
@@ -357,16 +385,18 @@ function Slot.ShowMarkTip(kind, target, point, relPoint, ox, oy)
     t:ClearAnchors()
     t:SetAnchor(point, target, relPoint, ox, oy)
     t:SetHidden(false)
+    EVENT_MANAGER:RegisterForUpdate("NWUIC_MarkTipWatch", 100, TipWatch)
 end
 
 function Slot.HideMarkTip()
+    EVENT_MANAGER:UnregisterForUpdate("NWUIC_MarkTipWatch")
+    markTipOwner = nil
     if markTip then markTip:SetHidden(true) end
 end
 
 -- Con ratón: mientras el cursor está sobre la casilla se mira si está
 -- encima del icono. Allí se oculta la información del objeto y sale solo el
 -- recuadro pequeño; fuera del icono vuelve la información de siempre.
-local hoverSlot
 local function SetItemTipsAlpha(a)
     ItemTooltip:SetAlpha(a)
     ComparativeTooltip1:SetAlpha(a)
@@ -394,7 +424,10 @@ end
 
 local function HoverStep()
     local c = hoverSlot
-    if not c or c:IsHidden() or not c.markKind then
+    -- el ratón ya no está de verdad sobre la casilla (inventario cerrado,
+    -- casilla oculta): se deja de vigilar (antes se quedaba "colgado" y el
+    -- recuadro del mando ya no se quitaba)
+    if not c or not Shown(c) or not c.markKind or not MouseIsOver(c) then
         StopHover()
         return
     end
@@ -405,7 +438,7 @@ local function HoverStep()
         SetItemTipsAlpha(0)
         if not c.tipShown then
             c.tipShown = true
-            Slot.ShowMarkTip(c.markKind, c.mark, RIGHT, LEFT, -8, 0)
+            Slot.ShowMarkTip(c.markKind, c.mark, RIGHT, LEFT, -8, 0, c)
         end
     elseif c.tipShown then
         c.tipShown = false
@@ -427,13 +460,15 @@ end
 -- NWUI.Pad cada fotograma; solo cambia algo si cambió la selección).
 Slot.padMarkCtrl = false
 function Slot.PadMark(c)
-    local kind = c and not c:IsHidden() and c.markKind or nil
+    local kind = Shown(c) and c.markKind or nil
     if not kind then c = false end
-    if c == Slot.padMarkCtrl then return end
+    if c == Slot.padMarkCtrl and (not c or markTipOwner == c) then return end
     Slot.padMarkCtrl = c
     if c then
-        Slot.ShowMarkTip(kind, c, TOP, BOTTOM, 0, 6)
-    elseif not hoverSlot then
+        Slot.ShowMarkTip(kind, c, TOP, BOTTOM, 0, 6, c)
+    elseif not (hoverSlot and hoverSlot.tipShown) then
+        -- sin casilla con marca: fuera (salvo que el ratón esté de verdad
+        -- encima de un icono)
         Slot.HideMarkTip()
     end
 end

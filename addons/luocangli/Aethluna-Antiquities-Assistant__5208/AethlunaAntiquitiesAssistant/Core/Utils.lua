@@ -27,8 +27,8 @@ local currentLang    = nil
 
 --- 客户端语言代码（zh / en / de / fr / ru / es / jp ...）
 local function ClientLanguage()
-    local ok, lang = pcall(GetCVar, "language.2")
-    if ok and type(lang) == "string" and lang ~= "" then
+    local lang = GetCVar("language.2")
+    if type(lang) == "string" and lang ~= "" then
         return lang
     end
     return "en"
@@ -93,6 +93,7 @@ function Utils.GetString(tag, ...)
         return tostring(tag)
     end
     if select("#", ...) > 0 then
+        -- 文案里的占位符与参数不匹配时不抛错，保留原文
         local ok, formatted = pcall(string.format, text, ...)
         if ok then
             return formatted
@@ -109,6 +110,7 @@ local PREFIX_RESET = "|r"
 
 function Utils.Print(msg, ...)
     if select("#", ...) > 0 then
+        -- 文案里的占位符与参数不匹配时不抛错，保留原文
         local ok, formatted = pcall(string.format, msg, ...)
         if ok then msg = formatted end
     end
@@ -118,6 +120,7 @@ end
 
 function Utils.PrintError(msg, ...)
     if select("#", ...) > 0 then
+        -- 文案里的占位符与参数不匹配时不抛错，保留原文
         local ok, formatted = pcall(string.format, msg, ...)
         if ok then msg = formatted end
     end
@@ -132,6 +135,7 @@ function Utils.Debug(msg, ...)
         return
     end
     if select("#", ...) > 0 then
+        -- 文案里的占位符与参数不匹配时不抛错，保留原文
         local ok, formatted = pcall(string.format, msg, ...)
         if ok then msg = formatted end
     end
@@ -195,8 +199,8 @@ end
 --- 玩家世界坐标（米）。返回 x, y, z
 --- 注意：GetUnitRawWorldPosition 返回 (zoneId, x, z, y)，其中 z 是高度。
 function Utils.GetPlayerWorldPosition()
-    local ok, _, rawX, rawZ, rawY = pcall(GetUnitRawWorldPosition, "player")
-    if not ok or not rawX or not rawY then
+    local _, rawX, rawZ, rawY = GetUnitRawWorldPosition("player")
+    if not rawX or not rawY then
         return nil
     end
     return rawX / 100, rawY / 100, (rawZ or 0) / 100
@@ -211,18 +215,13 @@ function Utils.GetCameraWorldPosition()
         measurementControl:Create3DRenderSpace()
     end
 
-    local ok = pcall(function()
-        Set3DRenderSpaceToCurrentCamera(measurementControl:GetName())
-    end)
-    if not ok then return nil end
+    Set3DRenderSpaceToCurrentCamera(measurementControl:GetName())
 
-    local ok2, renderX, renderZ, renderY = pcall(function()
-        return measurementControl:Get3DRenderSpaceOrigin()
-    end)
-    if not ok2 or not renderX then return nil end
+    local renderX, renderZ, renderY = measurementControl:Get3DRenderSpaceOrigin()
+    if not renderX then return nil end
 
-    local ok3, worldX, worldZ, worldY = pcall(GuiRender3DPositionToWorldPosition, renderX, renderZ, renderY)
-    if not ok3 or not worldX then return nil end
+    local worldX, worldZ, worldY = GuiRender3DPositionToWorldPosition(renderX, renderZ, renderY)
+    if not worldX then return nil end
 
     return worldX / 100, worldY / 100, (worldZ or 0) / 100
 end

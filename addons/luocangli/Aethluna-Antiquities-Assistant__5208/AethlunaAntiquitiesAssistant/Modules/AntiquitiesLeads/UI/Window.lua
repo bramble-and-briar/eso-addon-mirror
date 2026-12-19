@@ -444,16 +444,18 @@ function LeadsList:Setup()
             key = M.settings.leadsSortKey
         end
 
-        pcall(function()
-            self.sortHeaderGroup:SelectHeaderByKey(key)
-        end)
-
-        -- SelectHeaderByKey 只设键，方向要单独恢复
+        -- 按记忆的方向恢复：先设 currentSortOrder，再让表头组重置
+        --
+        -- ZO_SortHeaderGroup 没有 SetSortOrder 方法（那个调用会抛
+        -- "function expected instead of nil"）。正确做法是照 LibSets /
+        -- CopyHandler 的方式：先写 self.currentSortOrder，再调
+        -- SelectAndResetSortForKey —— 它会读取 currentSortOrder 并
+        -- 在内部触发一次 SortScrollList。
         if M.settings and M.settings.leadsSortOrder ~= nil then
-            pcall(function()
-                self.sortHeaderGroup:SetSortOrder(M.settings.leadsSortOrder)
-            end)
+            self.currentSortOrder = M.settings.leadsSortOrder
         end
+
+        self.sortHeaderGroup:SelectAndResetSortForKey(key)
     end
 
     -- 排序函数
@@ -538,8 +540,8 @@ function LeadsList:FilterScrollList()
         local det = Addon.Modules.AntiquitiesMap and Addon.Modules.AntiquitiesMap.digDetection
 
         if det and det.IsAntiquitySkillUnlocked then
-            local ok, v = pcall(det.IsAntiquitySkillUnlocked)
-            if ok then full = v end
+            local v = det.IsAntiquitySkillUnlocked()
+            full = v
         end
 
         if full then
@@ -577,7 +579,7 @@ function LeadsList:SetupRow(control, data)
     if S.colWidths then
         local function W(ctrl, key)
             if ctrl and S.colWidths[key] then
-                pcall(function() ctrl:SetWidth(S.colWidths[key]) end)
+                ctrl:SetWidth(S.colWidths[key])
             end
         end
         W(nameLbl,  "Name")
@@ -712,7 +714,7 @@ function Window.ResizeColumns(win)
     local headers = Window.GetContentChild(win, "Headers")
     if headers then
         -- 表头总宽 = 列表可用宽（已扣滚动条），保证列与数据行严格对齐
-        pcall(function() headers:SetWidth(availW) end)
+        headers:SetWidth(availW)
     end
     if headers and S.colWidths.Name then
         local nameW    = math.floor(S.colWidths.Name * QUALITY_SPLIT_NAME)
@@ -720,15 +722,15 @@ function Window.ResizeColumns(win)
 
         local nameBtn = headers:GetNamedChild("Name")
         local qualBtn = headers:GetNamedChild("Quality")
-        if nameBtn then pcall(function() nameBtn:SetWidth(nameW) end) end
-        if qualBtn then pcall(function() qualBtn:SetWidth(qualityW) end) end
+        if nameBtn then nameBtn:SetWidth(nameW) end
+        if qualBtn then qualBtn:SetWidth(qualityW) end
 
         -- 其余列按 COLUMN_RATIOS 设置宽度（锚点已在 XML 里串好）
         for _, col in ipairs(COLUMN_RATIOS) do
             if col.key ~= "Name" then
                 local ctrl = headers:GetNamedChild(col.key)
                 if ctrl and S.colWidths[col.key] then
-                    pcall(function() ctrl:SetWidth(S.colWidths[col.key]) end)
+                    ctrl:SetWidth(S.colWidths[col.key])
                 end
             end
         end
@@ -736,20 +738,18 @@ function Window.ResizeColumns(win)
 
     -- 已渲染的行也更新一遍
     if S.list and S.list.list then
-        pcall(function()
-            local scrollData = ZO_ScrollList_GetDataList(S.list.list)
-            for _, entry in ipairs(scrollData) do
-                local row = entry.control
-                if row then
-                    for _, col in ipairs(COLUMN_RATIOS) do
-                        local ctrl = row:GetNamedChild(col.key)
-                        if ctrl and S.colWidths[col.key] then
-                            ctrl:SetWidth(S.colWidths[col.key])
-                        end
+        local scrollData = ZO_ScrollList_GetDataList(S.list.list)
+        for _, entry in ipairs(scrollData) do
+            local row = entry.control
+            if row then
+                for _, col in ipairs(COLUMN_RATIOS) do
+                    local ctrl = row:GetNamedChild(col.key)
+                    if ctrl and S.colWidths[col.key] then
+                        ctrl:SetWidth(S.colWidths[col.key])
                     end
                 end
             end
-        end)
+        end
     end
 end
 
@@ -782,9 +782,8 @@ function Window.ResizeFilterCombos(win)
     -- 显式设置 Filters 宽度，保证它铺满 Body
     --
     -- XML 里 Filters 只有 TOPLEFT + TOPRIGHT 两个锚点，
-    -- 水平方向本应由锚点拉伸；同时设置宽度作为双保险。
-    -- 这里直接 SetWidth，双保险。
-    pcall(function() filters:SetWidth(totalW) end)
+    -- 显式设置 Filters 宽度，保证它铺满 Body。
+    filters:SetWidth(totalW)
 
     local count = #FILTER_ORDER
     local gap   = 8
@@ -799,7 +798,7 @@ function Window.ResizeFilterCombos(win)
         local containerName = dim:sub(1,1):upper() .. dim:sub(2)
         local ctrl = filters:GetNamedChild(containerName)
         if ctrl then
-            pcall(function()
+ctrl:ClearAnchors()
                 ctrl:ClearAnchors()
                 if i == 1 then
                     ctrl:SetAnchor(TOPLEFT, filters, TOPLEFT, 0, 0)
@@ -814,7 +813,6 @@ function Window.ResizeFilterCombos(win)
                 else
                     ctrl:SetWidth(comboW)
                 end
-            end)
             prev = ctrl
         end
     end
@@ -822,10 +820,8 @@ function Window.ResizeFilterCombos(win)
     -- 搜索框右边缘对齐 Body 右边缘（不用 Filters，避免受其宽度影响）
     local search = Window.GetContentChild(win, "Search")
     if search and body then
-        pcall(function() search:ClearAnchors() end)
-        pcall(function()
-            search:SetAnchor(TOPRIGHT, filters, BOTTOMRIGHT, 0, 6)
-        end)
+        search:ClearAnchors()
+        search:SetAnchor(TOPRIGHT, filters, BOTTOMRIGHT, 0, 6)
     end
 end
 
@@ -1018,12 +1014,10 @@ end
 local function RegisterTopLevelOnce()
     if S.topLevelRegistered then return end
     if not S.win then return end
-    if not (SCENE_MANAGER and SCENE_MANAGER.RegisterTopLevel) then return end
+    -- SCENE_MANAGER:RegisterTopLevel 是 ESO 内置方法（displayleads 等插件直接用）
 
     -- 第二个参数 false = 不锁定 UI 模式（不隐藏其他 UI 元素）
-    pcall(function()
-        SCENE_MANAGER:RegisterTopLevel(S.win, false)
-    end)
+    SCENE_MANAGER:RegisterTopLevel(S.win, false)
     S.topLevelRegistered = true
 end
 
@@ -1032,27 +1026,14 @@ local function ShowViaScene()
     if not S.win then return end
     RegisterTopLevelOnce()
 
-    local ok = pcall(function()
-        SCENE_MANAGER:ShowTopLevel(S.win)
-    end)
-
-    -- 场景 API 不可用时退回直接显示（至少窗口能用）
-    if not ok then
-        S.win:SetHidden(false)
-    end
+    SCENE_MANAGER:ShowTopLevel(S.win)
 end
 
 --- 通过场景管理器隐藏窗口。
 local function HideViaScene()
     if not S.win then return end
 
-    local ok = pcall(function()
-        SCENE_MANAGER:HideTopLevel(S.win)
-    end)
-
-    if not ok then
-        S.win:SetHidden(true)
-    end
+    SCENE_MANAGER:HideTopLevel(S.win)
 end
 
 function Window.Create()
@@ -1069,10 +1050,8 @@ function Window.Create()
     win:SetMouseEnabled(true)
     win:SetClampedToScreen(true)
 
-    pcall(function()
-        win:SetResizeHandleSize(8)
-        win:SetDimensionConstraints(760, 420, 1600, 1100)
-    end)
+win:SetResizeHandleSize(8)
+win:SetDimensionConstraints(760, 420, 1600, 1100)
 
     -- 恢复位置和大小
     Window.RestoreGeometry(win)
@@ -1087,7 +1066,7 @@ function Window.Create()
         Window.ResizeFilterCombos(win)
         Window.ResizeColumns(win)
         if S.list then
-            pcall(function() S.list:RefreshData() end)
+            S.list:RefreshData()
         end
     end)
 
@@ -1165,10 +1144,8 @@ function Window.Create()
             local containerName = dim:sub(1,1):upper() .. dim:sub(2)
             local container = filters:GetNamedChild(containerName)
             if container then
-                local ok, combo = pcall(function()
-                    return ZO_ComboBox_ObjectFromContainer(container)
-                end)
-                if ok and combo then
+                local combo = ZO_ComboBox_ObjectFromContainer(container)
+                if combo then
                     combo:SetSortsItems(false)
                     combo:SetHeight(400)
                     S.combos[dim] = combo
@@ -1204,18 +1181,14 @@ end
 function Window.SaveGeometry(win)
     if not win or not M.settings then return end
 
-    local ok, left, top = pcall(function()
-        return win:GetLeft(), win:GetTop()
-    end)
-    if ok and left and top then
+local left, top = win:GetLeft(), win:GetTop()
+    if left and top then
         M.settings.leadsWindowLeft = left
         M.settings.leadsWindowTop  = top
     end
 
-    local ok2, w, h = pcall(function()
-        return win:GetWidth(), win:GetHeight()
-    end)
-    if ok2 and w and h then
+local w, h = win:GetWidth(), win:GetHeight()
+    if w and h then
         M.settings.leadsWindowWidth  = w
         M.settings.leadsWindowHeight = h
     end
@@ -1286,7 +1259,7 @@ function Window.Show()
     ShowViaScene()
 
     -- 重建全部下拉（之前 OnShow 触发时可能因数据未就绪被跳过）
-    AAA_LeadsUI.RebuildAllCombos()
+    Addon.LeadsUI.RebuildAllCombos()
 
     -- 显示后算一次下拉宽度（窗口尺寸可能被拖动改过）
     Window.ResizeFilterCombos(S.win)
@@ -1310,16 +1283,12 @@ function Window.CloseSettingsPanel()
 
     -- gameMenuInGame 是 LAM 插件设置所在的场景，优先关它
     for _, sceneName in ipairs({ "gameMenuInGame", "settings" }) do
-        local ok, scene = pcall(function()
-            return SCENE_MANAGER:GetScene(sceneName)
-        end)
+        local scene = SCENE_MANAGER:GetScene(sceneName)
 
-        if ok and scene and type(scene.IsShowing) == "function" then
-            local ok2, showing = pcall(scene.IsShowing, scene)
-            if ok2 and showing then
-                pcall(function()
-                    SCENE_MANAGER:Hide(sceneName)
-                end)
+        if scene and type(scene.IsShowing) == "function" then
+            local showing = scene.IsShowing(scene)
+            if showing then
+                SCENE_MANAGER:Hide(sceneName)
             end
         end
     end
@@ -1359,15 +1328,16 @@ function Window.OnSettingChanged()
         if M.settings and type(M.settings.leadsSortKey) == "string" then
             key = M.settings.leadsSortKey
         end
-        pcall(function()
-            S.list.sortHeaderGroup:SelectHeaderByKey(key)
-        end)
+        if M.settings and M.settings.leadsSortOrder ~= nil then
+            S.list.currentSortOrder = M.settings.leadsSortOrder
+        end
+        S.list.sortHeaderGroup:SelectAndResetSortForKey(key)
     end
 
     if Window.IsShown() then
         if S.combos then
             for _, dim in ipairs(FILTER_ORDER) do
-                if S.combos[dim] then pcall(RebuildCombo, dim) end
+                if S.combos[dim] then RebuildCombo(dim) end
             end
         end
         Window.RefreshList()
@@ -1387,14 +1357,15 @@ end
 --   AAA_LeadsUI.Refresh()
 ------------------------------------------------------------
 
+-- 挂到插件的唯一全局表下：AethlunaAA.LeadsUI
+-- XML 回调通过 AethlunaAA.LeadsUI.xxx 访问
 local AAA_LeadsUI = {}
+Addon.LeadsUI = AAA_LeadsUI
 
 --- 下拉框展开时重建条目。
 function AAA_LeadsUI.SetupFilter(control, dim)
-    local ok, combo = pcall(function()
-        return ZO_ComboBox_ObjectFromContainer(control)
-    end)
-    if not ok or not combo then return end
+    local combo = ZO_ComboBox_ObjectFromContainer(control)
+    if not combo then return end
 
     S.combos[dim] = combo
     combo:SetSortsItems(false)
@@ -1418,7 +1389,7 @@ end
 function AAA_LeadsUI.RebuildAllCombos()
     for _, dim in ipairs(FILTER_ORDER) do
         if S.combos[dim] then
-            pcall(RebuildCombo, dim)
+            RebuildCombo(dim)
         end
     end
 end
@@ -1489,7 +1460,7 @@ end
 function AAA_LeadsUI.HeaderFrame(header)
     if not header then return end
 
-    local wm = GetWindowManager and GetWindowManager() or WINDOW_MANAGER
+    local wm = WM
     if not wm then return end
 
     local function NewTex(suffix, color)
@@ -1512,10 +1483,8 @@ function AAA_LeadsUI.HeaderFrame(header)
     -- ZO_SortHeader 内部文本控件名是 "Name"（不是 "Label"）。
     local label = header:GetNamedChild("Name")
     if label then
-        pcall(function()
-            label:ClearAnchors()
-            label:SetAnchor(LEFT, header, LEFT, 6, 0)
-        end)
+label:ClearAnchors()
+label:SetAnchor(LEFT, header, LEFT, 6, 0)
     end
 end
 
@@ -1524,7 +1493,7 @@ end
 function AAA_LeadsUI.HeaderRightBorder(header)
     if not header then return end
 
-    local wm = GetWindowManager and GetWindowManager() or WINDOW_MANAGER
+    local wm = WM
     if not wm then return end
 
     local tex = wm:CreateControl(header:GetName() .. "BorderRight", header, CT_TEXTURE)
@@ -1542,5 +1511,3 @@ function AAA_LeadsUI.HeaderText(ctrlName)
     return Window.GetHeaderText(ctrlName)
 end
 
--- 导出为唯一全局名（XML 回调只能调用全局，见上面的说明）
-_G["AAA_LeadsUI"] = AAA_LeadsUI

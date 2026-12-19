@@ -4,7 +4,11 @@
 -- The saved variables hold one book of lists per megaserver (GetWorldName), since an account's
 -- NA and EU characters shop at different traders:
 --   savedVars.worlds[worldName] = { lists = { list, ... }, activeListId = id|nil, nextListId = n }
--- Every change is told once through the change event, SL.EVENT_CHANGED (change, listId, itemLink).
+-- Every change is told once through the change event, SL.EVENT_CHANGED (change, listId, itemLink);
+-- a search's change names the search's id in itemLink's place ("search added", "search removed").
+-- A list's entries are items and searches in one order (ShoppingListStoreUtils.lua); the API's
+-- item functions (GetEntries and the rest) see the items only, so an add-on written for API 2 never
+-- meets a search, and the search functions (AddSearch and the rest) see the searches.
 local SL = ShoppingList
 local StoreUtils = SL.StoreUtils
 local Store = {}
@@ -64,7 +68,8 @@ function SL.GetLists()
     local book = Store.Book()
     local out = {}
     for _, list in ipairs(book.lists) do
-        out[#out + 1] = { id = list.id, name = list.name, count = #list.entries, isActive = list.id == book.activeListId }
+        local items, searches = StoreUtils.Counts(list)
+        out[#out + 1] = { id = list.id, name = list.name, count = items, searchCount = searches, isActive = list.id == book.activeListId }
     end
     return out
 end
@@ -152,7 +157,8 @@ end
 
 -- ---------------------------------------------------------------- public: entries
 
----A list's entries, in order, as copies: { itemLink, note, maxPrice }.
+---A list's items, in order, as copies: { itemLink, note, maxPrice }. Its searches are left out
+---(SL.GetSearches).
 ---@param listId integer|nil nil: the active list
 ---@return table[] entries empty when there is no such list
 function SL.GetEntries(listId)
@@ -160,7 +166,9 @@ function SL.GetEntries(listId)
     local out = {}
     if list then
         for _, entry in ipairs(list.entries) do
-            out[#out + 1] = StoreUtils.CopyEntry(entry)
+            if not entry.query then
+                out[#out + 1] = StoreUtils.CopyEntry(entry)
+            end
         end
     end
     return out
@@ -252,6 +260,117 @@ function SL.IsOnList(itemLink, listId)
     local itemId, quality = StoreUtils.ItemOf(itemLink)
     local list = itemId and ListFor(listId)
     return list ~= nil and StoreUtils.FindEntry(list, itemId, quality) ~= nil
+end
+
+-- ---------------------------------------------------------------- public: searches
+
+---The words a search is shown by: the game's own short description at an open trader (its words
+---and category, as Search History shows them), else its words and category key as saved.
+---@param search table
+---@return string
+function SL.DescribeSearch(search)
+    local tradingSearch = rawget(_G, "TRADING_HOUSE_SEARCH")
+    if tradingSearch and tradingSearch.features and tradingSearch.features.nameSearchFeature
+        and tradingSearch.features.searchCategoryFeature then
+        local ok, text = pcall(tradingSearch.GenerateSearchTableShortDescription, tradingSearch, search)
+        if ok and type(text) == "string" and text ~= "" then
+            return text
+        end
+    end
+    local parts = {}
+    if type(search.NameSearch) == "string" and search.NameSearch ~= "" then
+        parts[#parts + 1] = search.NameSearch
+    end
+    if search.SearchCategory and search.SearchCategory ~= StoreUtils.ALL_ITEMS then
+        parts[#parts + 1] = tostring(search.SearchCategory)
+    end
+    return #parts > 0 and table.concat(parts, ", ") or "search"
+end
+
+---A list's searches, in order, as copies: { searchId, label, search }.
+---@param listId integer|nil nil: the active list
+---@return table[] empty when there is no such list
+function SL.GetSearches(listId)
+    local list = ListFor(listId)
+    local out = {}
+    if list then
+        for _, entry in ipairs(list.entries) do
+            if entry.query then
+                local copy = StoreUtils.CopyQuery(entry)
+                out[#out + 1] = { searchId = copy.queryId, label = copy.label, search = copy.search }
+            end
+        end
+    end
+    return out
+end
+
+---Put a search on a list: a search of the trader's Browse tab in the game's own form
+---(TRADING_HOUSE_SEARCH:CreateSearchTable(), or an entry's searchTable of the game's Search
+---History), or one an add-on makes in that form ({ NameSearch = "akaviri", SearchCategory = key,
+---SearchSubcategory = key }, the keys of ZO_TRADING_HOUSE_CATEGORY_KEY_TO_PARAMS).
+---@param search table
+---@param listId integer|nil nil: the active list; with no list at all, one named "Shopping List" is made
+---@param options table|nil { label = string }: the words it is shown by (else SL.DescribeSearch)
+---@return boolean added
+---@return string reason "added", "already", "not a search", "whole store" (no words and no category), "no such list", "not loaded yet"
+---@return integer|nil searchId
+function SL.AddSearch(search, listId, options)
+    if type(search) ~= "table" then
+        return false, "not a search", nil
+    end
+    if not StoreUtils.Narrows(search) then
+        return false, "whole store", nil
+    end
+    if not SL.state.savedVars then
+        return false, NOT_LOADED, nil
+    end
+    if not listId and not Store.Book().activeListId then
+        SL.CreateList(StoreUtils.DEFAULT_LIST_NAME)
+    end
+    local list = ListFor(listId)
+    if not list then
+        return false, "no such list", nil
+    end
+    local known = StoreUtils.FindQuery(list, search)
+    if known then
+        return false, "already", known.queryId
+    end
+    options = type(options) == "table" and options or {}
+    local book = Store.Book()
+    local searchId = book.nextQueryId or 1
+    book.nextQueryId = searchId + 1
+    local label = StoreUtils.CleanNote(options.label) or SL.DescribeSearch(search)
+    list.entries[#list.entries + 1] = { queryId = searchId, label = label, query = StoreUtils.CopySearch(search) }
+    Changed("search added", list.id, searchId)
+    return true, "added", searchId
+end
+
+---The id of a search on a list, where that list holds the same search.
+---@param search table
+---@param listId integer|nil nil: the active list
+---@return integer|nil searchId
+function SL.FindSearch(search, listId)
+    local list = type(search) == "table" and ListFor(listId)
+    local entry = list and StoreUtils.FindQuery(list, search)
+    return entry and entry.queryId or nil
+end
+
+---Take a search off a list.
+---@param searchId integer
+---@param listId integer|nil nil: the active list
+---@return boolean removed false when it was not on that list
+function SL.RemoveSearch(searchId, listId)
+    local list = ListFor(listId)
+    local _, index = nil, nil
+    if list then
+        _, index = StoreUtils.FindQueryId(list, searchId)
+    end
+    if not index then
+        return false
+    end
+    table.remove(list.entries, index)
+    Changed("search removed", list.id, searchId)
+    return true
 end
 
 ---The active list itself (not a copy), for the add-on's own trader part and screen.

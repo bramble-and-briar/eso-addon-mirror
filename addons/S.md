@@ -23,6 +23,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Satchel Exchange](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Satchel-Exchange__979371c6-2e58-4b2f-84af-cc9276c86b94) | clubwratt | Console | — |
 | [Satiated Hunger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyzeragon/Satiated-Hunger__fba77669-8221-43e5-b44d-31ced9546f8b) | Kyzeragon | Console | — |
 | [Satiated Hunger - low priority for Insatiable Hunger](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kyzeragon/Satiated-Hunger---low-priority-for-Insatiable-Hunger__4627) | Kyzeragon | PC / Mac | 1.0.0 |
+| [Save Guard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Save-Guard__ef313e3f-075b-4a6e-a165-b941ff41f970) | clubwratt | Console | — |
 | [Saved Chat Messages](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ReliktKoala/Saved-Chat-Messages__b72f36c7-bbd2-4b35-9deb-4d0bd2a7f277) | ReliktKoala | Console | — |
 | [Saved Variables Manager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Saved-Variables-Manager__3167) | andy.s | PC / Mac | 1.0 |
 | [SaveEquip](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Noobanidus/SaveEquip__1369) | Noobanidus | PC / Mac | 1.0.2 |
@@ -211,7 +212,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Skyrim Merchant Marines Guildhall teleport button](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Doomzday/Skyrim-Merchant-Marines-Guildhall-teleport-button__3847) | Doomzday | PC / Mac | 1.0 |
 | [Skyrim Style UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Half-Dead/Skyrim-Style-UI__1511) | Half-Dead | PC / Mac | 1.34 |
 | [Skyrim Style Vibration](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Doodlezoid/Skyrim-Style-Vibration__2448) | Doodlezoid | PC / Mac | 1.0 |
-| [SkyShard Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cepheus74/SkyShard-Tracker__5169) | Cepheus74 | PC / Mac | 0.51.48 |
+| [SkyShard Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cepheus74/SkyShard-Tracker__5169) | Cepheus74 | PC / Mac | 0.51.49 |
 | [SkyShards](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AssemblerManiac/SkyShards__128) | AssemblerManiac | PC / Mac | 10.64 |
 | [Skyshards](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sharlikran/Skyshards__e0335eb7-8445-4bde-9db4-1a4ace8ee8b1) | Sharlikran | Console | — |
 | [SkyShardStatus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SkOODaT/SkyShardStatus__651) | SkOODaT | PC / Mac | 101032.1 |

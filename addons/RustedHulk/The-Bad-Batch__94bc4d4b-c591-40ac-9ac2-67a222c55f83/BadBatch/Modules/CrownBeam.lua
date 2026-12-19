@@ -32,7 +32,7 @@ local CB = CrownBeam
 
 CB.name        = ADDON_NAME
 CB.displayName = "Crown Beam"
-CB.version     = "1.2.0"
+CB.version     = "1.4.2"
 
 local SV_VERSION = 1
 

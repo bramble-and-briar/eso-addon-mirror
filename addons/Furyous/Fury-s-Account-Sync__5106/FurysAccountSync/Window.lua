@@ -37,7 +37,7 @@ local START = {
     } },
     { title = "4. Builds", lines = {
         "Turn on Character builds in Account Sync settings > Character builds to save a character's skill bars, champion stars, quickslots and gear as a build, and load it onto any character on any account. Anything a character can't use is skipped.",
-        "Character builds are moving to Fury's Armory, which has better build features. With Fury's Armory on, your builds are brought over to it by themselves and this section steps aside.",
+        "Character builds are moving to Fury's Armory Toolset, which has better build features. With Fury's Armory Toolset on, your builds are brought over to it by themselves and this section steps aside.",
     } },
     { title = "5. If something goes wrong", lines = {
         "Copying addon settings can break an addon. Undo addon copies puts this account's own addon settings back, and /fas undo NAME does it for one addon.",

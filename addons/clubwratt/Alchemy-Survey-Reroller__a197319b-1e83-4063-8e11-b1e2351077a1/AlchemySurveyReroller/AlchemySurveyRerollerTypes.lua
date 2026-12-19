@@ -54,7 +54,7 @@
 ---@field otherColor AlchemySurveyRerollerColor    dot of a node read as something not wanted
 ---@field emptyColor AlchemySurveyRerollerColor    the one dot on a site with no node
 ---@field rerollColor AlchemySurveyRerollerColor   the text that says too few wanted plants stand there
----@field showValue boolean               the gold line under the tally (needs TSC Price Fetcher)
+---@field showValue boolean               the gold line under the tally (needs Guild Market or TSC Price Fetcher)
 ---@field needReport boolean              look for a site only while a survey report is in the bag
 ---@field dotSizeCm integer               apparent size of a dot 10 m away
 ---@field outline boolean                 black ring behind each dot

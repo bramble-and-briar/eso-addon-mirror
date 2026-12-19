@@ -69,6 +69,10 @@
 --   Index.Reset(now)             the index as at a UI load with nothing kept, every item never made (for the
 --                                tests)
 --
+-- A read of a trader moves when its listings were last seen and touches none of them, yet the chance of a going of
+-- the same item at any trader reads how long they stood: engine/ReadWalk says which items such a read moves, and the
+-- FRESH job walks them, ahead of its own items, marking each stale for the BACKGROUND job.
+--
 -- What starts the work: from the session's first need on, "item touched" and "item folded" queue their items and
 -- add the FRESH job; "read ended" runs Check and adds the BACKGROUND job where anything waits; a moved version or a
 -- clock hour turned since the last round makes a round due, which the next need begins. A job ends when its queue is
@@ -97,10 +101,13 @@ local Items = GM.Items
 local Traders = GM.Traders
 local TraderTable = GM.TraderTable
 local Evidence = GM.Evidence
+local Chance = GM.Chance
 local Figures = GM.Figures
 local Reads = GM.Reads
 local Listings = GM.Listings
 local Sales = GM.Sales
+local Goings = GM.Goings
+local ReadWalk = GM.ReadWalk
 
 local Index = {}
 
@@ -274,7 +281,7 @@ function Index.Codes(F)
   local percent = (F.deal == 1 and F.percent > 0) and F.percent or 0
   local n1 = flags + (SLOT[F.category] or 0) * CATEGORY_AT + floor((F.now - EPOCH) / 3600) % MADE_HOURS * MADE_AT
     + Clamp(F.count, 4095) * COUNT_AT + (F.tier * 1024 + Scale(percent, 512, 64, 1023)) * SALES_AT
-    + (F.goings > 0 and GoneElsewhere() or 0) * GONE_AT + Class(F.count + F.known + F.goings) * COST_AT
+    + (F.goings > 0 and GoneElsewhere() or 0) * GONE_AT + Class(F.count + F.known + F.goings + (Chance.Measured(In) and Chance.Visits() or 0)) * COST_AT
     + (F.bare == 1 and BARE_AT or 0)
   if not has then
     return n1, epoch * EPOCH_AT, Clamp(F.conf, 127) * CONF_AT + Signed(0, 1024, 190, 4096) * MARGIN_AT
@@ -322,7 +329,7 @@ local function Flag(item, n1, flag)
 end
 
 local function AddJobs()
-  if fresh.tail >= fresh.head and (not freshJob.life or freshJob.life.ended) then
+  if (fresh.tail >= fresh.head or ReadWalk.Waiting()) and (not freshJob.life or freshJob.life.ended) then
     Work.Add(freshJob)
   end
   if (back.tail >= back.head or sweepAsked) and (not backJob.life or backJob.life.ended) then
@@ -595,11 +602,20 @@ end
 -- An item is judged as it is about to be made, at every weighing: one weighed at a trader's screen and left for the
 -- next frame is judged again where he is then (he may have left for the world).
 function freshJob.weigh(job)
+  if ReadWalk.Waiting() then
+    return Weight(job, nil)                  -- (a piece of the walk: a piece of looking)
+  end
   local item = job.pending or Take(fresh, FRESH)
   job.pending = item and Fits(job, item) and item or nil   -- (one set aside is a piece of looking)
   return Weight(job, job.pending)
 end
 function freshJob.each(job)
+  if ReadWalk.Waiting() then
+    if ReadWalk.Step(Behind) then
+      AddJobs()                              -- (what it marked waits for the BACKGROUND job)
+    end
+    return false
+  end
   burst = false
   local item = job.pending                   -- (what its weighing took: a piece is never other than weighed)
   job.pending, job.weighed = nil, nil
@@ -699,6 +715,7 @@ function Index.Reset(now)
   for trader in pairs(goneAt) do
     goneAt[trader] = nil
   end
+  ReadWalk.Reset()
   TraderTable.At(now)
   seenTable = TraderTable.Version()
   Index.Check()
@@ -730,9 +747,12 @@ Signal.On("item folded", function(from, into)
   Index.Touch(into)
 end)
 
-Signal.On("read ended", function(guildId)
+Signal.On("read ended", function(guildId, whole, _, _, _, stayed, covered)
   lastQueued, lastPriced, lastDeals, lastWaiting = readQueued, readPriced, readDeals, readWaiting
   lastTrader = Traders.Number(guildId) or 0
+  if lastTrader > 0 then
+    ReadWalk.Ended(lastTrader, whole, stayed, covered)
+  end
   readQueued, readPriced, readDeals, readWaiting = 0, 0, 0, 0
   Index.Check()
   AddJobs()

@@ -1,5 +1,53 @@
 # Fury's Quality of Life changelog
 
+## 2026.12.18.09
+- **Tidy-up for the ESOUI code check.** A few lines rewritten so the ESOUI checker passes them (no behavior change).
+
+## 2026.12.18.08
+- **New: Destroy event writs.** Quality of Life settings > Destroy event writs. A button on the inventory screen, under your weapons: one press destroys every event writ in your bag (Deep Winter, Imperial, New Life and Witches Festival charity writs). No pop-up asks first. Locked items and your bank are left alone. Also /fqol destroywrits. Starts turned off.
+
+## 2026.12.18.07
+- **Fix: Skip the first dialog opened fences with Fence and Launder off.** A fence (your fence assistant too) has one option, Store (Fence), and Quality of Life took it for a merchant, so the Merchant switch opened it. Now a fence is a fence: Fence opens its store, Launder opens it on the Launder tab, and Merchant leaves it alone.
+
+## 2026.12.18.06
+- **Removed: Boss timer.** The overland boss respawn timer is gone. It guessed wrong too often to be worth keeping.
+
+## 2026.12.18.05
+- **New names:** Texts now say Fury's Armory Toolset (Fury's Armory's new name).
+
+## 2026.12.18.04
+- **Fix: two game settings could go back at the next login.** "Hide the game's own loot list" (Loot history) and "Appear anonymous in the encounter log" (Combat log) changed the game's setting but didn't send it to the server, which the game only does when its own Settings menu closes. Both now send it right away.
+
+## 2026.12.18.03
+- **More than one code ad in Auto invite.** Code ad is now a drop-down of your saved ads (up to 10). Under it: Add, Edit, Copy and Delete. Add and Edit open a pop-up to type the ad in. Copy (was Copy code ad at the bottom of the window) puts the picked ad in the chat box. Your old code ad is Ad 1. Same list as Guild Toolset's Auto invite tab. Needs LibFury 2026.12.18.02 or newer.
+
+## 2026.12.18.02
+- **Start here guide rewritten.** Plain words, 12 steps, now with every feature: deconstruct and refine, windows on your screen (skill bars, group frames, resource bars, stack tracker, quickslot picker), fishing, survey maps and leads, Skip the first dialog, chat windows, Loot history, the side panel, Move my windows and the Jump to links. Try-it buttons: Move my windows and Open the main window.
+- **Keys:** texts now point to Controls > Fury's Addons.
+- README: new first-five-minutes and Loot history sections.
+
+## 2026.12.18.01
+- **Jump to links in the main window.** Under the search box (/fqol): one link per group (Combat, Gear and bags, Groups and dungeons, Upkeep, World and game) moves the list on the left to that group. Each group heading there has a Back to top link. Same as the links on the game's settings page. Needs LibFury 2026.12.18.01 or newer.
+
+## 2026.12.17.14
+- **Fix: Fury's Loot History.** Moving the mouse over its text gave a UI error.
+
+## 2026.12.17.13
+- **New: Fury's Loot History.** Quality of Life settings > Loot history. A small window that lists what you get, like a chat tab: newest at the bottom, the mouse wheel scrolls back, item names are links. It keeps the last 200 lines (you pick 50 to 1,000), through reloads and logouts. Small text (size 10 to 20), time on each line, background darkness, lock, and Always or Out in the world only. What group members loot is its own switch. Starts turned off.
+- **Hide the game's own loot list.** In the same box: turns off the game's loot list on the right of the screen. This is the game's own setting (Settings > Gameplay > Items > Loot History).
+
+## 2026.12.17.12
+- **Skill bars: a note on timers.** The settings now say, in yellow, that the timers come from the game, so the game's Settings > Combat > Ability Bars and Ability Bar Timers must stay on (hiding the game's bar in Quality of Life is fine).
+
+## 2026.12.17.10
+- **Fix: Skip the first dialog at the Armory.** The first Armory of a session could answer "You are busy". Quality of Life now waits a moment before picking Armory.
+
+## 2026.12.17.09
+- **Review fixes (ESOUI addon check):** Quality of Life now asks for LibFury 2026.12.17.06 or newer (the one on ESOUI now). Nothing changes in what the addon does.
+
+## 2026.12.17.08
+- **Review fixes (ESOUI addon check):** event filters for new items (Bind when looted) and for group members (Group frames), so the game only calls Quality of Life for what it needs. A few small code tidy-ups. Nothing changes in what the addon does.
+
 ## 2026.12.17.06
 - **New: Skip the first dialog.** Quality of Life settings > Skip the first dialog. Talking to a banker, merchant and so on opens what they offer at once, without their greeting. One switch per service: Armory, Bank, Deconstruct, Fence, Launder, Merchant, Stables. Assistants count too. All start turned off. Hold Shift as you start talking to see the full dialog. Someone with a quest for you always shows the dialog.
 

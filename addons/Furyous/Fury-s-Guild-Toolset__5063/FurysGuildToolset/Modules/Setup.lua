@@ -62,7 +62,7 @@ end
 -- Every feature on the page, in the order a new officer is likely to want them.
 --   get / set   read and change the same saved setting the settings page does
 --   reload      true when the change only takes effect after a reload
---   perGuild    true when it only works in guilds ticked in step 1
+--   perGuild    true when it only works in guilds ticked in step 2 of the walkthrough
 --   tab         the report tab it belongs to
 --   settings    opens its settings
 local FEATURES = {
@@ -150,6 +150,14 @@ local FEATURES = {
         tip = "Uses the join dates from roster history (Time in guild on the Members tab). The milestones and the message are in the settings under Member anniversaries.",
         get = function() return Module("milestones").sv.enabled end,
         set = function(on) Module("milestones").sv.enabled = on end,
+        settings = function() GT.Settings:Open() end,
+    },
+    {
+        id = "bankjunk", name = "Guild bank junk",
+        text = "Right-click a guild bank item to mark it as junk; a button at the guild bank takes every marked stack out and deconstructs, sells or destroys it.",
+        tip = "Deconstructable items wait for your next crafting station, items a merchant buys are marked as junk in your bag, the rest is destroyed. Each stack taken out shows in guild history as a withdrawal by you.",
+        get = function() return Module("bankjunk").sv.enabled end,
+        set = function(on) Module("bankjunk").sv.enabled = on; Module("bankjunk"):Listen() end,
         settings = function() GT.Settings:Open() end,
     },
     {
@@ -301,12 +309,16 @@ end
 
 ------------------------------------------------------------------------------
 -- The walkthrough
+-- 2026.12.18.01: rewritten in plain words, one subject per step. The features come in small
+-- groups (the bank, your people, the trader, recruiting and events) instead of one long list,
+-- and new steps show the report window, the Guild tab, guild mail and Trader bidding.
 ------------------------------------------------------------------------------
-local NOTE_FIRST = "This is a short guide to get you started. Every choice here is also in Guild Toolset settings, where you'll find all the details."
+local NOTE_FIRST = "This guide shows you every part of Guild Toolset, one step at a time. Back, Next and Skip are at the bottom. Every switch here is the real one: what you set here is set."
+local NOTE_MIDDLE = "Rest your mouse on a switch to see what it does. Some only start after a reload: the last step has a Reload button for that."
 local NOTE_GUILD = "These are only the basics. Each guild's full rules are on the Guild rules settings page; the next step shows what is there."
-local NOTE_LAST = "This guide only covered the basics. Everything else is in Guild Toolset settings."
+local NOTE_LAST = "You can open this guide again at any time with Start here in the report window's title bar, or by typing /fgt start."
 
--- The guild step 3 shows: the one picked there, else the first guild you get alerts from.
+-- The guild the "Set up one guild" step shows: the one picked there, else the first guild you get alerts from.
 function Setup:WalkGuild()
     if self.walkGuild and GT:IsAlertGuild(self.walkGuild) then return self.walkGuild end
     for _, guildId in ipairs(U.GetGuildIds()) do
@@ -315,6 +327,53 @@ function Setup:WalkGuild()
 end
 
 local function Refresh() GT.Report:RefreshIfShown() end
+
+local function Lines(lines)
+    local controls = {}
+    for _, line in ipairs(lines) do controls[#controls + 1] = { type = "description", text = line } end
+    return controls
+end
+
+local function FeatureById(id)
+    for _, feature in ipairs(FEATURES) do
+        if feature.id == id then return feature end
+    end
+end
+
+-- One switch for a feature in FEATURES: the same get and set as the settings page.
+local function FeatureSwitch(id)
+    local f = FeatureById(id)
+    return { type = "checkbox", name = f.name, suggested = f.suggested,
+        tooltip = function()
+            local tip = f.text
+            if f.perGuild then tip = tip .. "\nOnly in the guilds you ticked in step 2." end
+            if f.reload then tip = tip .. "\nStarts or stops after a reload." end
+            return tip
+        end,
+        getFunc = function() return f.get() == true end,
+        setFunc = function(v) f.set(v) Refresh() end }
+end
+
+-- A feature switch with one plain line under it that says what it does.
+local function Feature(controls, id)
+    controls[#controls + 1] = FeatureSwitch(id)
+    controls[#controls + 1] = { type = "description", text = FeatureById(id).text }
+    return controls
+end
+
+function Setup:StepWelcome()
+    local controls = Lines({
+        "Welcome, officer. This addon helps you run your guilds: it watches the bank and the roster, keeps your trader weeks, and helps you recruit, run events and raffles.",
+        "Everything starts turned off. You pick what you want, one step at a time.",
+        "Some switches say (suggested). Those make a good first setup for an officer. But nothing turns on unless you click it.",
+        "Nothing ever happens to a member without your click. Chat text waits in your chat box until you press Enter.",
+        "You work in the report window. Type /fgt to open it. Want a key for it? Press Esc, click Controls, then click Fury's Addons.",
+    })
+    controls[#controls + 1] = { type = "button", name = "Open the report window", width = "half",
+        tooltip = "Opens the report window (/fgt) so you can look at it while you read.",
+        func = function() GT.Report:Show() end }
+    return { title = "Welcome to Fury's Guild Toolset", note = NOTE_FIRST, controls = controls }
+end
 
 function Setup:StepGuilds()
     local controls = {}
@@ -329,31 +388,68 @@ function Setup:StepGuilds()
             getFunc = function() return GT:IsAlertGuild(gid) end,
             setFunc = function() self:ToggleGuild(gid) end }
     end
-    return { title = "Welcome to Fury's Guild Toolset", note = NOTE_FIRST,
-        intro = "Welcome, officer. A couple of minutes here and your guilds are being watched. Nothing is switched on yet. First, tick the guilds you look after: alerts happen only in these, and the toolset reads no history from the others.",
+    controls[#controls + 1] = { type = "description", text = "Bank alerts, bank hoppers, inactive members and bank space only look at the guilds you tick here. The addon reads no history from the others, so it stays light." }
+    return { title = "Pick your guilds",
+        intro = "Tick the guilds you look after.",
         controls = controls }
 end
 
-function Setup:StepFeatures()
+function Setup:StepBank()
     local controls = {}
-    for _, feature in ipairs(FEATURES) do
-        if not feature.always then
-            local f = feature
-            controls[#controls + 1] = { type = "checkbox", name = f.name, suggested = f.suggested,
-                tooltip = function()
-                    local tip = f.text
-                    if f.perGuild then tip = tip .. "\nOnly in the guilds you picked in step 1." end
-                    if f.reload then tip = tip .. "\nStarts or stops after a reload." end
-                    return tip
-                end,
-                getFunc = function() return f.get() == true end,
-                setFunc = function(v) f.set(v) Refresh() end }
-        end
-    end
-    controls[#controls + 1] = { type = "description", text = "Hover a feature to see what it does. Members and the Guild Crier are always on." }
-    return { title = "Pick your features",
-        intro = "Turn on what you want now. The ones tagged suggested are a good first setup for an officer, but every choice is yours: nothing turns on unless you click it. You can change your mind any time.",
+    Feature(controls, "bank")
+    controls[#controls + 1] = { type = "description", text = "You decide what happens: warn, demote, kick or dismiss, each with your click. A stack put back whole doesn't count." }
+    Feature(controls, "log")
+    Feature(controls, "capacity")
+    Feature(controls, "bankjunk")
+    Feature(controls, "restack")
+    return { title = "Watch the guild bank", note = NOTE_MIDDLE,
+        intro = "Five switches for the guild bank. Bank alerts and the History log work best together.",
         controls = controls }
+end
+
+function Setup:StepPeople()
+    local controls = {}
+    Feature(controls, "inactive")
+    Feature(controls, "hoppers")
+    Feature(controls, "milestones")
+    controls[#controls + 1] = { type = "description", text = "The Members tab is always on: your whole roster with rank, time in guild, last online and notes." }
+    return { title = "Watch your members", note = NOTE_MIDDLE,
+        intro = "Three switches for the people in your guilds.",
+        controls = controls }
+end
+
+function Setup:StepTrader()
+    local controls = {}
+    Feature(controls, "trader")
+    for _, control in ipairs(Lines({
+        "Then open the Trader tab and use View to pick a list: your weeks, each trader's cost, top sellers, top items and more.",
+        "Trader bidding (View: Bids): make your own list of traders and amounts. The addon checks that your bids went in as planned. Next trader takes you to the next one you still have to bid on.",
+        "Member sales: what each member sold this week. Right-click a seller to thank them.",
+    })) do controls[#controls + 1] = control end
+    return { title = "Your guild trader", note = NOTE_MIDDLE,
+        intro = "Weekly numbers for your guild trader and guild store.",
+        controls = controls }
+end
+
+function Setup:StepCommunity()
+    local controls = {}
+    Feature(controls, "recruit")
+    controls[#controls + 1] = { type = "description", text = "Welcome messages, welcome mails and the Applications list are on the Recruit tab and its settings page." }
+    Feature(controls, "events")
+    Feature(controls, "raffle")
+    return { title = "Recruit, events and raffles", note = NOTE_MIDDLE,
+        intro = "Three switches for growing your guild and keeping it busy.",
+        controls = controls }
+end
+
+function Setup:StepAlwaysOn()
+    return { title = "Always on: Guild tab and Communications",
+        intro = "Two tabs need no switch. They work right away.",
+        controls = Lines({
+            "Guild tab: your message of the day and About us, your guild finder listing, and your ranks with every permission. Edit them right there. Every change asks first.",
+            "Communications tab: the Guild Crier (your saved guild, zone and whisper messages: click one and it waits in chat for your Enter) and Guild mail (see every guild mail that is out, write a new one, or send the week's events).",
+            "You can only change what your guild rank allows, the same as in the game.",
+        }) }
 end
 
 function Setup:StepOneGuild()
@@ -364,7 +460,7 @@ function Setup:StepOneGuild()
     local function InactiveOff() return Off() or not M().inactiveEnabled end
     local controls = {
         { type = "description", text = function()
-            if Off() then return "Pick a guild in step 1 first (Back)." end
+            if Off() then return "Tick a guild in step 2 first (Back)." end
             return "Pick the guild to set up. The others start the same way; set each one on the Guild rules page."
           end },
         { type = "dropdown", name = "Guild",
@@ -400,7 +496,7 @@ function Setup:StepOneGuild()
           setFunc = function(v) M().recruitDays = v Refresh() end, disabled = InactiveOff },
         { type = "header", name = "Bank alerts: stacks taken in one day" },
         { type = "slider", name = "Warn at (0 = never)", min = 0, max = 200, step = 1,
-          tooltip = "Stacks a member takes from the guild bank in one day before you get a warning. Bank alerts must be on (step 2).",
+          tooltip = "Stacks a member takes from the guild bank in one day before you get a warning. Bank alerts must be on (step 3).",
           getFunc = function() return Off() and 0 or B().warnAt end,
           setFunc = function(v) B().warnAt = v end, disabled = Off },
         { type = "slider", name = "Demote at (0 = never)", min = 0, max = 200, step = 1,
@@ -454,17 +550,16 @@ end
 
 -- 1.34.84: how to use the addon once it is set up.
 function Setup:StepUse()
-    local lines = {
-        "1. /fgt opens the report window. You can also bind a key under Controls > Keybindings.",
-        "2. One tab per feature. A tab you have not turned on says so and has a Set up button.",
-        "3. Right-click any row for what you can do with that member: whisper, mail, rank, kick. Every change asks first.",
-        "4. Alerts come to you in chat and on screen while you play. Nothing ever happens to a member without your click.",
-        "5. The gear opens the settings of the tab you are on. On the Bank, Hoppers, Inactive and Members tabs that is the Guild rules page, where each guild has its own box.",
-        "6. A guild behaving differently from the others? Its rules are different. Open Guild rules, then that guild's box.",
-    }
-    local controls = {}
-    for _, line in ipairs(lines) do controls[#controls + 1] = { type = "description", text = line } end
-    return { title = "How to use it", intro = "The report window is where you work.", controls = controls }
+    return { title = "How to use the report window", intro = "The report window is where you work. Type /fgt to open it.",
+        controls = Lines({
+            "1. Each tab is one feature. A tab that isn't turned on has a dim name, and a Set up button inside.",
+            "2. Right-click any row to see what you can do with that member: whisper, mail, set rank, kick. Every change asks first.",
+            "3. Rest your mouse on any button, tab or row for a short tip.",
+            "4. Export / copy on each tab copies the list, ready to paste into Excel, Google Sheets or Discord.",
+            "5. The gear at the top right opens the settings of the tab you are on.",
+            "6. Alerts come to you in chat and on screen while you play.",
+            "7. A guild acting differently from the others? Its rules are different. Open Guild rules, then that guild's box.",
+        }) }
 end
 
 function Setup:StepDone()
@@ -491,7 +586,7 @@ function Setup:StepDone()
                 text = string.format("Alerts from %d %s, but no feature is on yet, so there is nothing to alert you about. Click Back to pick some.", guilds, guilds == 1 and "guild" or "guilds")
             else
                 text = string.format("Alerts from %d %s. %d of %d features on: %s.", guilds, guilds == 1 and "guild" or "guilds", on, total, table.concat(names, ", "))
-                if guilds == 0 then text = text .. "\n|cFFC857No guild is ticked, so the bank, hopper, inactivity and bank space alerts have nowhere to look. Click Back to step 1.|r" end
+                if guilds == 0 then text = text .. "\n|cFFC857No guild is ticked, so the bank, hopper, inactivity and bank space alerts have nowhere to look. Click Back to step 2.|r" end
             end
             if self:NeedsReload() then
                 return text .. "\n|cFFC857Waiting for a reload: " .. self:WaitingNames() .. ".|r"
@@ -513,7 +608,7 @@ function Setup:StepDone()
         { type = "button", name = "Video tutorial", width = "half",
           tooltip = "Opens the video tutorial in your web browser. The game asks first.",
           func = function() RequestOpenUnsafeURL(VIDEO_URL) end },
-        { type = "description", text = "Start here, in the report window's title bar, brings this guide back at any time (also /fgt start)." },
+        { type = "description", text = "Type /fgt help to see every chat command." },
     }
     return { title = "You're set", note = NOTE_LAST, controls = controls }
 end
@@ -522,7 +617,8 @@ function Setup:ShowWalkthrough()
     if not self.walk then
         self.walk = GT.Theme.SettingsWindow(nil, {
             title = "Fury's Guild Toolset: Start here", version = GT.version,
-            steps = { self:StepGuilds(), self:StepFeatures(), self:StepOneGuild(), self:StepRules(), self:StepLibHistoire(), self:StepUse(), self:StepDone() },
+            steps = { self:StepWelcome(), self:StepGuilds(), self:StepBank(), self:StepPeople(), self:StepOneGuild(), self:StepRules(),
+                self:StepTrader(), self:StepCommunity(), self:StepAlwaysOn(), self:StepLibHistoire(), self:StepUse(), self:StepDone() },
             onDone = function()
                 GT.sv.walkthroughPending = nil
                 self:AskReload()

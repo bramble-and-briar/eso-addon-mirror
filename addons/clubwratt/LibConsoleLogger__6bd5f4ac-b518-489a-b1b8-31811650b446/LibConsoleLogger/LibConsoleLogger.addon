@@ -1,7 +1,7 @@
 ## Title: LibConsoleLogger
 ## Author: clubwratt
-## Version: 0.9.1
-## AddOnVersion: 901
+## Version: 0.9.2
+## AddOnVersion: 902
 ## APIVersion: 101051 101052
 ## IsLibrary: true
 ## Description: Shared console logger: chat output, export buffer, and webview export. Exposes global LibConsoleLogger for other addons.

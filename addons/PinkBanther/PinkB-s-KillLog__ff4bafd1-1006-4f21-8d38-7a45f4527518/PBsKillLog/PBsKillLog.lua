@@ -67,6 +67,11 @@ local function BuildDefaults()
         drawLevel = 0,
         killSound = true,
         preview = true,
+        bannerEnabled = true,
+        bannerX = 0,
+        bannerY = 150,
+        bannerScale = 100,
+        bannerSeconds = 4,
     }
 end
 
@@ -234,10 +239,13 @@ local function OnPvpKillFeedDeath(_, killLocation, killerDisplayName, killerChar
 
     -- Counted whatever the sound option is. A player on both sides (which the feed should not
     -- report) is counted once, as a death.
+    -- The kill banner's DOUBLE KILL, TRIPLE KILL ... count the player's own kills in a row in the feed.
+    ADDON.banner:OnFeedLine(playerIsKiller and not playerIsVictim)
     if playerIsVictim then
         ADDON.records:OnDeath(killerDisplayName, killerCharacterName)
     elseif playerIsKiller then
-        ADDON.records:OnKill(victimDisplayName, victimCharacterName)
+        local kill = ADDON.records:OnKill(victimDisplayName, victimCharacterName)
+        ADDON.banner:OnPlayerKill(kill, victimDisplayName, victimCharacterName, victimAlliance)
     end
 
     if sv.killSound and playerIsKiller then
@@ -382,6 +390,11 @@ local function OnSlashCommand(argument)
             Print(string.format(L("CMD_RANKING_SCOPE"), ADDON.records:ScopeText(periods[option])))
         else
             Print(ADDON.ranking:Toggle() and L("CMD_RANKING_ON") or L("CMD_RANKING_OFF"))
+        end
+    elseif command == "banner" then
+        ADDON.banner:ShowSample()
+        if not sv.bannerEnabled then
+            Print(L("CMD_BANNER_OFF"))
         end
     elseif command == "preview" then
         Print(ADDON.preview and ADDON.preview:Toggle() and L("CMD_PREVIEW_ON") or L("CMD_PREVIEW_OFF"))

@@ -1,7 +1,7 @@
 ## Title: Skyshard Tracker
 ## Description: Tracks collected and remaining Skyshards per character per zone and exports to SavedVariables. Commands /shardtracker & /shardtracker me
 ## Author: AI / PE Cepheus74
-## Version: 0.51.48
+## Version: 0.51.49
 ## APIVersion: 101051
 ## SavedVariables: SkyshardTrackerDB
 ## OptionalDependsOn: LibAddonMenu-2.0

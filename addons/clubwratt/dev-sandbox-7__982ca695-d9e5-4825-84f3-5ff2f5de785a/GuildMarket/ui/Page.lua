@@ -283,15 +283,16 @@ local function Beside(row)
     Tooltips.Clear()
     return
   end
-  local ran, link, title, text = Guard.Call("the tooltip of the view " .. view.name, view.beside, row, now.entry)
+  -- beside gives the item's link and the count its row stands for (a number, or nil), or nil, a title and words
+  local ran, link, second, text = Guard.Call("the tooltip of the view " .. view.name, view.beside, row, now.entry)
   besideRow, besideLink = nil, nil
   if ran and link then
     if view.words then
       besideRow, besideLink = row, link
     end
-    Tooltips.Beside(link)
-  elseif ran and title then
-    Tooltips.Words(title, text)
+    Tooltips.Beside(link, type(second) == "number" and second or nil)
+  elseif ran and second then
+    Tooltips.Words(second, text)
   else
     Tooltips.Clear()
   end

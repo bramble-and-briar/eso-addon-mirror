@@ -1,0 +1,26 @@
+<GuiXml>
+    <Controls>
+        <!-- "please wait" pop-up with a countdown while a load waits on the game -->
+        <TopLevelControl name="FurysArmoryWait" hidden="true" mouseEnabled="true" clampedToScreen="true" tier="HIGH">
+            <Dimensions x="440" y="170" />
+            <Anchor point="CENTER" offsetY="-120" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 0.95)</OnInitialized>
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|24|soft-shadow-thick" color="ECEAF8">
+                    <Anchor point="TOP" offsetY="14" />
+                </Label>
+                <Label name="$(parent)Text" font="$(ANTIQUE_FONT)|17|soft-shadow-thin" color="B4B0D8" horizontalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" offsetX="20" offsetY="54" />
+                    <Anchor point="TOPRIGHT" offsetX="-20" offsetY="54" />
+                </Label>
+                <Label name="$(parent)Count" font="$(ANTIQUE_FONT)|30|soft-shadow-thick" color="FFC857">
+                    <Anchor point="BOTTOM" offsetY="-12" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

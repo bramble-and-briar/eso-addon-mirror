@@ -47,7 +47,7 @@ local TEXTS = {
   noneYet = "None yet. What you buy at any guild trader, list, and sell in your guilds shows here as it happens, kept %s days.",
   words = "None of your trades in this view matches the words in the search box.",
   none = { all = "None of your trades is kept yet.", purchases = "None of your purchases is kept yet.",
-    sales = "None of your sales is kept yet: a sale shows once your guild's history has been read after it.",
+    sales = "None of your sales is kept yet: a sale shows once its mail has come or your guild's history has been read after it.",
     listings = "Nothing of yours is on the market as far as the add-on knows. Open Listings at a guild trader to read your list.",
     cancelled = "None of your listings was taken down, as far as the add-on knows." },
   bought = "Bought %s for %s (%s each) at %s, %s.",
@@ -65,6 +65,8 @@ local TEXTS = {
   someNotBought = "You did not buy %s of them here: no cost is counted for those.",
   held = "%s of the %s listed nowhere and not sold: with you, used or gone; the add-on cannot see which.",
   fairNow = "Fair Price now: %s.",
+  pending = "Pending",
+  mailed = "Sold, as its mail says; the guild's history has not told it yet, and fills it in when it does.",
 }
 TradesView.TEXTS = TEXTS
 
@@ -119,7 +121,8 @@ local function StateCell(row)
   if not M then
     return ""
   end
-  return Colours.State(STATE[TradesReading.State(M, row)] or "", TradesReading.Money(M, row))
+  local word = TradesReading.Mailed(M, row) and TEXTS.pending or STATE[TradesReading.State(M, row)]
+  return Colours.State(word or "", TradesReading.Money(M, row))
 end
 
 -- The price its state speaks of for one, the units in brackets, then the item's Fair Price now: every page's
@@ -300,6 +303,9 @@ function TradesView.Words(M, row, add)
   else
     standing = ThingWords(M, row, add)
   end
+  if TradesReading.Mailed(M, row) then
+    add(TEXTS.mailed)
+  end
   local now = TradesReading.FairNow(M, row)
   if now > 0 then
     add(Format(TEXTS.fairNow, Gold(now)))
@@ -359,7 +365,10 @@ end
 
 local function Beside(row)
   local M = Read(row)
-  return M and Link(M, row) or nil
+  if not M then
+    return nil
+  end
+  return Link(M, row), select(2, TradesReading.Figures(M, row))
 end
 
 local function Words(row, _, add)

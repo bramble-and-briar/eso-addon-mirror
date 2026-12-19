@@ -839,6 +839,85 @@ local function OnOpenTimeout(callLaterId)
         Progress(s)))
 end
 
+-- The confirm trial (0.9.2). Each chunk's RequestOpenUnsafeURL brings up the game's "Confirm Open URL" prompt, which
+-- the game builds in its internal UI (internalingame/url/confirmurl.lua, on EVENT_CONFIRM_UNSAFE_URL), where add-ons
+-- do not run; its Yes calls ConfirmOpenURL(url). This asks whether this UI can do the same as the game: once a UI load
+-- it writes which of those names the add-ons' UI holds, and where ConfirmOpenURL is there, CONFIRM_DELAY_MS after
+-- asking for a chunk, while no browser has opened, the game's own frame calls it with the chunk's URL (the game-entry
+-- technique: docs/console/running-game-code-as-the-game.md, technique 3, through pcall so that a refusal cannot throw
+-- inside the game's directional input update). A line says the call was made and when the browser opened after it.
+local CONFIRM_DELAY_MS = 1500
+local CONFIRM_WATCH_MS = 1000
+local confirmProbed = false
+local confirmWatch = 0
+
+---Which names of the confirm the add-ons' UI holds, once a UI load, as a line of this library's. Only where the game's
+---directional input is there, which the trial needs and every UI of the game has.
+local function ProbeConfirm()
+    if confirmProbed or rawget(_G, "DIRECTIONAL_INPUT") == nil then return end
+    confirmProbed = true
+    local fn = rawget(_G, "ConfirmOpenURL")
+    local protected = "not asked"
+    local isProtectedFn = rawget(_G, "IsProtectedFunction")
+    if type(fn) == "function" and isProtectedFn then
+        local ok, answer = pcall(isProtectedFn, "ConfirmOpenURL")
+        protected = ok and tostring(answer) or "the ask threw"
+    end
+    local dialogs = rawget(_G, "ESO_Dialogs")
+    WebExport.BufferD(string.format(
+        "[LibConsoleLogger] confirm trial: ConfirmOpenURL %s (protected: %s); EVENT_CONFIRM_UNSAFE_URL %s; the dialog CONFIRM_UNSAFE_URL %s in this UI; DIRECTIONAL_INPUT %s, ZO_MostRecentEventHandler %s",
+        type(fn), protected, tostring(rawget(_G, "EVENT_CONFIRM_UNSAFE_URL")),
+        (type(dialogs) == "table" and dialogs.CONFIRM_UNSAFE_URL ~= nil) and "registered" or "not registered",
+        type(rawget(_G, "DIRECTIONAL_INPUT")), type(rawget(_G, "ZO_MostRecentEventHandler"))))
+end
+
+---Takes an object out of DIRECTIONAL_INPUT's lists by hand (GameEntry.Pull).
+local function PullInput(object)
+    local input = DIRECTIONAL_INPUT
+    local objects, controls, queued = input.inputObjects, input.inputControls, input.queuedActivationOperations
+    for i = #objects, 1, -1 do
+        if objects[i] == object then
+            table.remove(objects, i)
+            table.remove(controls, i)
+        end
+    end
+    for i = #queued, 1, -1 do
+        if queued[i].object == object then
+            table.remove(queued, i)
+        end
+    end
+end
+
+---CONFIRM_DELAY_MS after a chunk was asked for: where no browser has opened, the game's frame calls ConfirmOpenURL.
+---@param s LibConsoleLoggerSubmitState
+---@param url string
+local function TryConfirmAsGame(s, url)
+    ProbeConfirm()
+    if submitState ~= s or not s.awaitingOpen then return end
+    local fn = rawget(_G, "ConfirmOpenURL")
+    local input, handler = rawget(_G, "DIRECTIONAL_INPUT"), rawget(_G, "ZO_MostRecentEventHandler")
+    if type(fn) ~= "function" or type(input) ~= "table" or type(handler) ~= "table" then return end
+    local caller = {
+        UpdateDirectionalInput = handler.OnUpdate,
+        handlerFunction = pcall,
+        events = { { fn, url } },
+    }
+    local askedMs = GetGameTimeMilliseconds()
+    s.confirmAskedMs = askedMs
+    input:Activate(caller, GuiRoot)
+    confirmWatch = confirmWatch + 1
+    local name = EXPORT_EVENT_NAMESPACE .. "_Confirm" .. confirmWatch
+    EVENT_MANAGER:RegisterForUpdate(name, 0, function()
+        local ran = #caller.events == 0
+        if ran or GetGameTimeMilliseconds() - askedMs > CONFIRM_WATCH_MS then
+            EVENT_MANAGER:UnregisterForUpdate(name)
+            PullInput(caller)
+            WebExport.BufferD(string.format("[LibConsoleLogger] confirm trial: %s: the game's frame %s ConfirmOpenURL %d ms after the chunk was asked for",
+                Progress(s), ran and "called" or "did not call", CONFIRM_DELAY_MS))
+        end
+    end)
+end
+
 local function OnWebBrowserOpened(_eventId)
     local s = submitState
     if not s then return end
@@ -853,6 +932,11 @@ local function OnWebBrowserOpened(_eventId)
     s.awaitingOpen = false
     s.awaitingClose = true
     s.attempts = 0
+    if s.confirmAskedMs then
+        WebExport.BufferD(string.format("[LibConsoleLogger] confirm trial: %s: the browser opened %d ms after the game's frame was asked to confirm",
+            Progress(s), GetGameTimeMilliseconds() - s.confirmAskedMs))
+        s.confirmAskedMs = nil
+    end
 
     -- The browser opening is all the library can see of a chunk's delivery; it is counted on the kept export.
     local index = s.order[s.position]
@@ -1073,6 +1157,8 @@ AttemptOpenCurrentChunk = function()
         s.openTimeoutCallLaterId = nil
     end
     s.openTimeoutCallLaterId = zo_callLater(OnOpenTimeout, OPEN_TIMEOUT_MS)
+    s.confirmAskedMs = nil
+    zo_callLater(function() TryConfirmAsGame(s, url) end, CONFIRM_DELAY_MS)
 end
 
 ---Start sending chunks of a kept export, one browser open/close cycle each.

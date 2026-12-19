@@ -15,7 +15,7 @@ local DEFAULTS = {
     chatSummary = true,
     maxHistory = 20,       -- full scoreboards kept (10 on console); older matches stay as records
     gamepadOpenKey = "right_stick", -- button added to the native gamepad scoreboard
-    replaceNativeScoreboard = true, -- our table instead of the native in-game scoreboard (UI/Replace.lua)
+    replaceNativeScoreboard = true, -- our table instead of the native scoreboards (UI/Replace.lua)
     consoleLayout = "table", -- gamepad scoreboard: "table" (the PC table) or "list" (native list screen)
     maxRecords = 500,      -- match database records (150 on console)
     maxPlayers = 1000,     -- player index entries (400 on console)
@@ -25,6 +25,8 @@ local DEFAULTS = {
     autoReport = true,     -- open the battle report when you leave a finished battleground
     showLauncher = true,   -- PC: the draggable records button on the HUD
     launcherPos = nil,
+    uploadFull = true,     -- send the whole scoreboard, not just the scores (takes a few links)
+    autoUpload = false,    -- offer to send each finished match to the ranked website
     showLoadTiming = false, -- always print the load report (it prints by itself when slow)
     history = {},
 }
@@ -50,6 +52,7 @@ local function RegisterEvents()
         SBR.MatchLog:StartBackgroundCompaction()
         SBR.InventoryHook:Install()
         SBR.LibFights:Init()
+        SBR.RegisterDefaultKeys()
         M("activated: inventory, LibFights")
         SBR.MatchLog:OnPlayerActivated()
         SBR.ReportUI:OnPlayerActivated()
@@ -64,6 +67,7 @@ local function RegisterEvents()
     end)
     On("EVENT_BATTLEGROUND_STATE_CHANGED", function(_, previousState, currentState)
         SBR.MatchLog:OnStateChanged(previousState, currentState)
+        if SBR.Battleground:IsPostGame(currentState) then SBR.Replace:OnMatchFinished() end
     end)
     On("EVENT_BATTLEGROUND_SCOREBOARD_UPDATED", function() SBR.MatchLog:RequestSnapshot() end)
     On("EVENT_BATTLEGROUND_KILL", function(_, ...) SBR.MatchLog:OnKill(...) end)
@@ -84,6 +88,9 @@ local HELP = {
     "/sbr status - LibFights state and score types",
     "/sbr load - how long the last loads took (CPU budget)",
     "/sbr report - battle report of the last match",
+    "/sbr key <key> - your key from the ranked website",
+    "/sbr upload [n] - send the last match (or match n) to the ranked website",
+    "/sbr ladder - open the battleground ladder",
     "/sbr hooks - which native scoreboard parts were hooked",
     "/sbr debug - toggle debug output",
 }
@@ -146,6 +153,17 @@ local function Slash(args)
         if last then SBR.Print("steps (ms): %s", last.steps) end
     elseif cmd == "export" then
         SBR.Export:Show(W:GetViewedMatch())
+    elseif cmd == "key" then
+        if rest ~= "" and SBR.Website:SetCode(rest) then
+            SBR.Print("Website key saved.")
+        else
+            SBR.Print("Type /sbr key and the 16-character key from the website.")
+        end
+    elseif cmd == "upload" then
+        local index = tonumber(rest)
+        SBR.Website:Upload(index and SBR.MatchLog:GetHistory()[index] or not index and SBR.Website:LatestMatch() or nil)
+    elseif cmd == "ladder" then
+        SBR.Website:OpenLadder()
     elseif cmd == "kills" or cmd == "killfeed" then
         SBR.Export:ShowKillFeed(W:GetViewedMatch())
     elseif cmd == "history" then

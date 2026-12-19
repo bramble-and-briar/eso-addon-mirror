@@ -2,13 +2,22 @@
 -- BACKGROUND under the name below, with no label: it is nothing the player waits on, so the bar stays clear of it:
 --
 --   "Merging saved data"    steps the stores' merges (facts/Upkeep.Merges) while a store of Saved.Stores() has
---                           Upkeep.MERGE_AT records waiting, or a merge is under way
+--                           Upkeep.MERGE_AT records waiting, or a merge is under way; past the UI load's start
+--                           (below) only once a store has Upkeep.MERGE_CAP waiting
 --   "Folding items"         steps the queued folds (Items.FoldStep) while any is queued and no read holds them
---   "Tidying saved data"    steps the day's retention (facts/Upkeep.Step), which is due once a day
+--   "Tidying saved data"    steps the day's retention (facts/Upkeep.Step), which is due once a day, at a UI load's
+--                           start alone
 --
 -- Nothing starts before "settled" (the first seconds after arrival belong to every add-on at once). From then a
 -- look every Housekeeping.LOOK_MS starts what is due and not running, each start under the room gate
 -- (Room.For): refused, it waits for a later look.
+--
+-- A UI load's start is from its load until the first trader opens in it. A merge cuts its texts in a saved
+-- block's sizes, which the console's pool gives back hardly at all (eso-addon-memory, Holes): begun near the
+-- session's high it stands as 4 to 6 MB more of the pool for the rest of the UI load. So the merges and the day's
+-- work are begun at the start, where the pool is lowest, and past it a merge waits for the next UI load until a
+-- store has MERGE_CAP waiting. What waits is read as it is written (Runs.Open joins it), so no reader, the deal
+-- marks of a page as it lands included, sees anything other than with it merged.
 --
 -- The two jobs that merge ("Merging saved data", "Tidying saved data") ask the room for what a merge makes
 -- (Upkeep.Cost: the largest store's texts, each byte made twice), at most the margin between where the add-on's own
@@ -56,16 +65,18 @@ Signal.Declare(Housekeeping.FORGOT)
 local ROOM_MB = 2                    -- a fold's room
 local BYTES_MB = 1024 * 1024         -- the pool's megabyte, in bytes
 local settled = false
+local early = true                   -- the UI load's start: no trader has opened in it
 local merging, folding, tidying = nil, nil, nil
 -- The merging job's figures for its line (one such job runs at a time): the room it asked, the store that set it,
 -- and the pool's readings before it, at its highest and last.
 local askedMb, costMb, askedFor, beforeMb, highestMb, lastMb = 0, 0, "no store", nil, nil, nil
+local least, when = Upkeep.MERGE_AT, ""   -- what a store holds for the merging job under way to begin its merge
 
-local function MergeDue()
+local function MergeDue(waiting)
   local stores, count = Saved.Stores()
   for i = 1, count do
     local runs = stores[i].runs
-    if Runs.Merging(runs) or Runs.Waiting(runs) >= Upkeep.MERGE_AT then
+    if Runs.Merging(runs) or Runs.Waiting(runs) >= waiting then
       return true
     end
   end
@@ -84,7 +95,7 @@ local function Read()
 end
 
 local function MergeStep(_, deadlineMs)
-  local finished = Upkeep.Merges(Clock.Seconds(), deadlineMs)
+  local finished = Upkeep.Merges(Clock.Seconds(), deadlineMs, least)
   Read()
   return finished
 end
@@ -109,8 +120,8 @@ local function Merged(job, reason)
     Upkeep.Drop()
   end
   Log.Add("facts A02", "\"%s\" %s: the pool %s MB before, %s at its highest, %s after; asked %.1f MB of the room (its "
-    .. "merge %.1f MB: the store %s, its text twice)", job.name, reason, Mb(beforeMb), Mb(highestMb), Mb(lastMb),
-    askedMb, costMb, askedFor)
+    .. "merge %.1f MB: the store %s, its text twice); begun %s", job.name, reason, Mb(beforeMb), Mb(highestMb),
+    Mb(lastMb), askedMb, costMb, askedFor, when)
 end
 
 local function Ended(job, reason)
@@ -134,7 +145,7 @@ end
 
 -- A merging job, under the room its merges make: the pool is read as it begins.
 local function StartMerge(name, step, daily)
-  local bytes, store = Upkeep.Cost(daily)
+  local bytes, store = Upkeep.Cost(daily, least)
   costMb, askedFor = bytes / BYTES_MB, store or "no store"
   askedMb = math.min(costMb, Room.LIMIT_MB - Room.TIGHT_MB)
   beforeMb = Log.On() and Memory.Pool() or nil
@@ -157,10 +168,12 @@ function Housekeeping.Look()
     started = started + (folding and 1 or 0)
   end
   if not merging and not tidying and Quiet() then
-    if MergeDue() then
+    least = early and Upkeep.MERGE_AT or Upkeep.MERGE_CAP
+    when = early and "at the UI load's start" or "past the UI load's start, a store holding its cap"
+    if MergeDue(least) then
       merging = StartMerge("Merging saved data", MergeStep, false)
       started = started + (merging and 1 or 0)
-    elseif Upkeep.Due(Clock.Seconds()) then
+    elseif early and Upkeep.Due(Clock.Seconds()) then
       tidying = StartMerge("Tidying saved data", TidyStep, true)
       started = started + (tidying and 1 or 0)
     end
@@ -187,6 +200,10 @@ function Housekeeping.Forget(what)
     end })
   return true
 end
+
+Signal.On("trader opened", function()
+  early = false
+end)
 
 Loop.Settled("housekeeping", function()
   settled = true

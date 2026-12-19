@@ -1,7 +1,7 @@
 -- Uses ESO's quest-cycle action, normally D-pad quest-cycle button in gamepad mode.
 -- Does not change the player's saved key bindings.
 local NAME = "WWDpad"
-local VERSION = "0.7.9"
+local VERSION = "0.7.10"
 local RADIAL_ID = "wwdpad"
 local settings
 local hookedInputs = setmetatable({}, {__mode="k"})

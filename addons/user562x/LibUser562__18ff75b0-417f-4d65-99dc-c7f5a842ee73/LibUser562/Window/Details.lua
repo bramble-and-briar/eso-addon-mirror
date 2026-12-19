@@ -138,7 +138,7 @@ end
 
 local function SetBodyScrollHidden(hidden)
     local scroll = S.bodyScroll
-    if scroll and scroll:IsHidden() ~= hidden then scroll:SetHidden(hidden) end
+    if scroll then scroll:SetHidden(hidden) end
 end
 
 local function ResetBodyScroll(opt)

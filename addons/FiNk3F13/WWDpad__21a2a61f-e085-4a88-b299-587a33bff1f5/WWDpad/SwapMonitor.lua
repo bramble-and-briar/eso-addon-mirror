@@ -136,7 +136,9 @@ local function Inspect()
     end
     if ww.queue then
         if ww.queue.queueRunning then idle = false end
-        if type(ww.queue.Size) == "function" and ww.queue.Size() > 0 then idle = false end
+        -- The queue also contains independent food, repair and prebuff work.
+        -- WW's explicit success plus finished swap tasks completes our request.
+        if not state.nativeSuccess and type(ww.queue.Size) == "function" and ww.queue.Size() > 0 then idle = false end
     end
     local verified = false
     if idle and not state.nativeSuccess and not state.validationFailed then
@@ -146,7 +148,7 @@ local function Inspect()
     local finishedWithoutSignal = (state.noValidationExpected and not state.validationSeen)
         or state.validationFailed or state.submissionFailed
     -- Selection is UI state, not evidence of asynchronous work. Once WW has
-    -- completed and its tasks/queue are idle, a changed page must not lock us.
+    -- completed and its swap tasks are idle, a changed page must not lock us.
     if idle and (state.nativeSuccess or verified or finishedWithoutSignal) then
         if state.nativeSuccess then
             M.Stop()

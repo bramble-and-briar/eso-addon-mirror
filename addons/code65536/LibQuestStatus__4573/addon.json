@@ -30,7 +30,7 @@
     "LibQuestStatus"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4573/",
-  "fingerprint": "80527f2ecb003912eb140da806391ea6870b6c0bebbcedc3e757dabc2c55b89d",
+  "fingerprint": "2de482dbe54bdf725b1e0d8f22078ff64975c6a480985f131ca092053f82a432",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -38,11 +38,11 @@
   "source_id": "4573",
   "source_url": "https://www.esoui.com/downloads/info4573-LibQuestStatus.html",
   "stats": {
-    "downloads": 5274,
+    "downloads": 6349,
     "favorites": 9,
-    "monthly_downloads": 470
+    "monthly_downloads": 1118
   },
   "title": "LibQuestStatus",
-  "updated_at": 1795533066000,
-  "version": "1.0.3.1"
+  "updated_at": 1797581065000,
+  "version": "1.0.4"
 }

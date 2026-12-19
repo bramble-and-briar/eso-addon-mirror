@@ -57,9 +57,7 @@ local ADDON_NAME = "AethlunaAntiquitiesAssistant"
 -- 所以命名空间必须与插件名错开。
 -- 插件标识（ADDON_NAME）仍然是全名，只是 Lua 里的表叫 AethlunaAA。
 ------------------------------------------------------------
-if type(AethlunaAA) ~= "table" then
-    AethlunaAA = {}
-end
+AethlunaAA = AethlunaAA or {}
 local Addon = AethlunaAA
 Addon.name        = ADDON_NAME
 
@@ -186,50 +184,11 @@ function Addon.InitializeModules()
 end
 
 ------------------------------------------------------------
--- 黑名单
---
--- 名单里的账户直接跳过整个插件：不初始化模块、不注册面板、
--- 不打聊天消息。名单在 Core/Config.lua 的 blacklist 里。
---
--- GetDisplayName() 返回的就是 "@账号名" 格式，和名单里的写法一致。
-------------------------------------------------------------
-
---- 当前账户是否在配置的黑名单里。
---- @return boolean blocked
-function Addon.IsAccountBlacklisted()
-    local cfg = Addon.Config
-    if not cfg or type(cfg.blacklist) ~= "table" then return false end
-
-    local account
-    if type(GetDisplayName) == "function" then
-        local ok, v = pcall(GetDisplayName)
-        if ok and type(v) == "string" and v ~= "" then
-            account = v
-        end
-    end
-
-    if not account then return false end
-
-    -- 不区分大小写，避免改成 @TestName / @testname 绕过
-    local want = string.lower(account)
-    for _, name in ipairs(cfg.blacklist) do
-        if type(name) == "string" and string.lower(name) == want then
-            return true
-        end
-    end
-
-    return false
-end
-
-------------------------------------------------------------
 -- 加载入口
 ------------------------------------------------------------
 local function OnAddOnLoaded(eventCode, addOnName)
     if addOnName ~= ADDON_NAME then return end
     EVENT_MANAGER:UnregisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED)
-
-    -- 黑名单里直接退出，什么都不做
-    if Addon.IsAccountBlacklisted() then return end
 
     local ok, err = pcall(function()
         Addon.InitializeModules()
@@ -250,10 +209,7 @@ EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED, OnAddOnLoaded)
 -- 函数体在按键按下时才执行，那时所有 Lua 文件都已加载，
 -- 但组件仍可能未初始化成功，所以逐层做 nil 检查。
 ------------------------------------------------------------
-function AethlunaAntiquitiesAssistant_UseEye()
-    if type(AethlunaAA) ~= "table" then return end
-    if AethlunaAA.IsAccountBlacklisted and AethlunaAA.IsAccountBlacklisted() then return end
-
+function AethlunaAA.UseEye()
     local module = AethlunaAA.Modules and AethlunaAA.Modules.AntiquariansEye
     if not module or not module.UseEye then return end
 
@@ -267,10 +223,7 @@ end
 -- 切换后必须让 PinsDriver 重新判定条件：
 -- 关掉时要停定时器并释放标记，开回来要能立刻恢复。
 ------------------------------------------------------------
-function AethlunaAntiquitiesAssistant_ToggleMap()
-    if type(AethlunaAA) ~= "table" then return end
-    if AethlunaAA.IsAccountBlacklisted and AethlunaAA.IsAccountBlacklisted() then return end
-
+function AethlunaAA.ToggleMap()
     local Map = AethlunaAA.Modules and AethlunaAA.Modules.AntiquitiesMap
     if not Map or type(Map.settings) ~= "table" then return end
 
@@ -292,7 +245,7 @@ function AethlunaAntiquitiesAssistant_ToggleMap()
     -- 同步驱动状态（停/启定时器 + 清标记）
     local driver = Map.pinsDriver
     if driver and driver.UpdatePollingState then
-        pcall(driver.UpdatePollingState, driver)
+        driver.UpdatePollingState(driver)
     end
 
     -- ── 开启时立刻强制刷新一次 ──
@@ -303,7 +256,7 @@ function AethlunaAntiquitiesAssistant_ToggleMap()
     --
     -- 这里同步补一次渲染，把第一帧就画到正确位置。
     if Map.settings.mapEnabled and driver and driver.polling then
-        pcall(driver.Tick, driver)
+        driver.Tick(driver)
     end
 
     -- 提示玩家当前状态
@@ -321,7 +274,7 @@ function AethlunaAntiquitiesAssistant_ToggleMap()
     local cbRef = "AAA_Opt_MapEnabled"
     local okRef, ctrl = pcall(function() return _G[cbRef] end)
     if okRef and type(ctrl) == "table" and ctrl.UpdateValue then
-        pcall(ctrl.UpdateValue, ctrl, false)
+        ctrl.UpdateValue(ctrl, false)
         refreshed = true
     end
 
@@ -329,7 +282,7 @@ function AethlunaAntiquitiesAssistant_ToggleMap()
         local coreOptions = AethlunaAA.Core and AethlunaAA.Core.options
         if coreOptions and LibAddonMenu2 and LibAddonMenu2.RefreshPanel
             and coreOptions.PANEL_ID then
-            pcall(LibAddonMenu2.RefreshPanel, LibAddonMenu2, coreOptions.PANEL_ID)
+            LibAddonMenu2.RefreshPanel(LibAddonMenu2, coreOptions.PANEL_ID)
         end
     end
 end
@@ -346,10 +299,7 @@ end
 --   窗口已开 → 关闭
 -- 走 ToggleWindow，不直接调 OpenWindow。
 ------------------------------------------------------------
-function AethlunaAntiquitiesAssistant_OpenLeads()
-    if type(AethlunaAA) ~= "table" then return end
-    if AethlunaAA.IsAccountBlacklisted and AethlunaAA.IsAccountBlacklisted() then return end
-
+function AethlunaAA.OpenLeads()
     local Leads = AethlunaAA.Modules and AethlunaAA.Modules.AntiquitiesLeads
     if not Leads then return end
 

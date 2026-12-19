@@ -5,7 +5,7 @@
     A full-screen sheet of YOUR current build (layout "1B + S1", approved
     2026-12-16):
         header : name, race, class, mundus
-        cards  : SKILLS (front/back bar icons, scribed skills, food)
+        cards  : SKILLS (front/back/werewolf bar icons, scribed skills, Class Mastery, food)
                  CHAMPION (12 slotted stars, by tree)
                  GEAR (sets with counts, armour weights, traits, enchants,
                        jewelry, weapons, poisons)
@@ -43,7 +43,7 @@ local BD = Build
 
 BD.name        = ADDON_NAME
 BD.displayName = "Build"
-BD.version     = "1.2.0"
+BD.version     = "1.4.2"
 
 local SV_VERSION = 1
 local SCENE_NAME = "badBatchBuildGamepad"
@@ -259,6 +259,38 @@ local function ReadChampion()
         end
     end
     return trees
+end
+
+-- 1.2.8: Class Mastery (Update 50). The mastery line is a class skill line with
+-- isClassMastery = true (7th return of GetSkillLineDynamicInfo). The passives you
+-- picked are the ones marked purchased. Masteries only work while you are not
+-- subclassing, so a line from another class means they are off.
+-- Returns { {name, icon}, ... } and a note when there are none.
+local function ReadMastery()
+    local picked, subclassed, hasLine = {}, false, false
+    if not SKILL_TYPE_CLASS then return picked, "Not available" end
+    local myClass = Safe(GetUnitClassId, "player")
+    local numLines = Safe(GetNumSkillLines, SKILL_TYPE_CLASS) or 0
+    for line = 1, numLines do
+        local _, _, isActive, _, _, _, isMastery = Safe(GetSkillLineDynamicInfo, SKILL_TYPE_CLASS, line)
+        local classId = GetSkillLineClassId and Safe(GetSkillLineClassId, SKILL_TYPE_CLASS, line)
+        if isMastery then
+            if not classId or classId == 0 or classId == myClass then
+                hasLine = true
+                for i = 1, (Safe(GetNumSkillAbilities, SKILL_TYPE_CLASS, line) or 0) do
+                    local name, icon, _, _, _, purchased = Safe(GetSkillAbilityInfo, SKILL_TYPE_CLASS, line, i)
+                    if purchased and name and name ~= "" then
+                        picked[#picked + 1] = { name = Clean(name), icon = icon }
+                    end
+                end
+            end
+        elseif isActive and classId and classId ~= 0 and myClass and classId ~= myClass then
+            subclassed = true
+        end
+    end
+    if subclassed then return {}, "Off while subclassing" end
+    if #picked == 0 then return picked, hasLine and "None picked" or "Not unlocked" end
+    return picked
 end
 
 local function ReadMundus()
@@ -590,6 +622,25 @@ function BD:CreateScreen()
     self.scribedLabel = Pair("Scribed", "Scribed")
     self.foodLabel = Pair("Food", "Food")
 
+    -- 1.3.8: Class Mastery lives in the Skills card (Craig), between Scribed and Food.
+    -- Two picks side by side, icon + name, like the champion stars.
+    local mt = Small("BadBatchBuildMasteryT", skills, "Class Mastery")
+    self.mastery = { title = mt, rows = {} }
+    for s = 1, 2 do
+        local icon = Tex("BadBatchBuildMasteryI" .. s, skills, C.text, L_ICON)
+        icon:SetDimensions(28, 28)
+        local ml = Label("BadBatchBuildMasteryL" .. s, skills, FONT_ROW, C.soft)
+        ml:SetAnchor(LEFT, icon, RIGHT, 8, 0)
+        ml:SetWidth(inner / 2 - 44)
+        Fit(ml)
+        self.mastery.rows[s] = { icon = icon, label = ml }
+    end
+    local mn = Label("BadBatchBuildMasteryNote", skills, FONT_ROW, C.faint)
+    mn:SetWidth(inner)
+    Fit(mn)
+    self.mastery.note = mn
+    self.skillsInner = inner
+
     -- CHAMPION
     Heading("BadBatchBuildChampH", champ, "CHAMPION")
     self.trees = {}
@@ -612,6 +663,7 @@ function BD:CreateScreen()
         self.trees[t] = { label = tl, stars = stars }
         y = y + 30 + 2 * 36 + 18
     end
+
 
     -- GEAR
     Heading("BadBatchBuildGearH", gear, "GEAR")
@@ -782,11 +834,27 @@ function BD:Draw()
         for _, s in ipairs(wolfBar) do if s.icon then hasWolf = true end end
     end
     local bars = { ReadBar(HOTBAR_CATEGORY_PRIMARY), ReadBar(HOTBAR_CATEGORY_BACKUP), hasWolf and wolfBar or nil }
+    local scribed = ReadScribed()
+    local scribedLines = zo_clamp(#scribed, 1, 2)
+    local picked, masteryNote = ReadMastery()
+
+    -- 1.3.8: the Skills card is laid out here so Scribed, Class Mastery and Food
+    -- always fit; with the werewolf bar showing, the skill tiles get a bit smaller.
+    local card = self.skillsCard
+    local size = 64
+    if hasWolf then size = (scribedLines > 1) and 46 or 52 end
+    local y = 72
     for b, tiles in ipairs(self.bars) do
         local bar = bars[b]
-        self.barTitles[b]:SetHidden(bar == nil)
+        local title = self.barTitles[b]
+        title:SetHidden(bar == nil)
+        title:ClearAnchors()
+        title:SetAnchor(TOPLEFT, card, TOPLEFT, 26, y)
         for i, tile in ipairs(tiles) do
             tile.frame:SetHidden(bar == nil)
+            tile.frame:ClearAnchors()
+            tile.frame:SetAnchor(TOPLEFT, card, TOPLEFT, 26 + (i - 1) * (size + 8), y + 26)
+            tile.frame:SetDimensions(size, size)
             local s = bar and bar[i]
             if s then
                 PaintBox(tile.frame, s.ult and C.gold or C.edge)
@@ -794,14 +862,39 @@ function BD:Draw()
                 if s.icon then tile.icon:SetTexture(s.icon) end
             end
         end
+        if bar then y = y + 26 + size + 12 end
     end
-    local pairY = hasWolf and self.pairTopWolf or self.pairTopNoWolf
-    for i, v in ipairs({ self.scribedLabel, self.foodLabel }) do
-        v.key:ClearAnchors()
-        v.key:SetAnchor(TOPLEFT, self.skillsCard, TOPLEFT, 26, pairY + (i - 1) * 90)
-    end
-    local scribed = ReadScribed()
+
+    -- Scribed
+    self.scribedLabel.key:ClearAnchors()
+    self.scribedLabel.key:SetAnchor(TOPLEFT, card, TOPLEFT, 26, y)
     self.scribedLabel:SetText(#scribed > 0 and table.concat(scribed, "\n") or "None slotted")
+    y = y + 26 + 30 * scribedLines + 12
+
+    -- Class Mastery
+    local m = self.mastery
+    m.title:ClearAnchors()
+    m.title:SetAnchor(TOPLEFT, card, TOPLEFT, 26, y)
+    for i, row in ipairs(m.rows) do
+        local pick = picked[i]
+        row.icon:ClearAnchors()
+        row.icon:SetAnchor(TOPLEFT, card, TOPLEFT, 26 + (i - 1) * (self.skillsInner / 2), y + 28)
+        row.icon:SetHidden(pick == nil or not pick.icon or pick.icon == "")
+        row.label:SetHidden(pick == nil)
+        if pick then
+            if pick.icon and pick.icon ~= "" then row.icon:SetTexture(pick.icon) end
+            row.label:SetText(pick.name)
+        end
+    end
+    m.note:ClearAnchors()
+    m.note:SetAnchor(TOPLEFT, card, TOPLEFT, 26, y + 26)
+    m.note:SetHidden(#picked > 0)
+    m.note:SetText(masteryNote or "")
+    y = y + 28 + 32 + 12
+
+    -- Food
+    self.foodLabel.key:ClearAnchors()
+    self.foodLabel.key:SetAnchor(TOPLEFT, card, TOPLEFT, 26, y)
     self.foodLabel:SetText(ReadFood() or "Turn on Alerts to see food")
 
     -- Champion

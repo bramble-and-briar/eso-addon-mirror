@@ -268,7 +268,7 @@ local function StealthTip(self)
     ShowTip(self, VIOLET .. (on and "Stealth mode is on" or "Stealth mode") .. "|r\n" ..
         (on and "Hidden accounts, gold amounts and your private addons are hidden. Left-click to turn it off."
              or "Left-click to hide hidden accounts, gold amounts and your private addons in every Fury addon, for classes and screen sharing.") ..
-        "\nRight-click for the strip's options. Its key: Controls > Keybindings > Fury's Addons. /fury stealth does the same.")
+        "\nRight-click for the strip's options. Its key: Controls > Fury's Addons. /fury stealth does the same.")
 end
 
 local function StealthButton()

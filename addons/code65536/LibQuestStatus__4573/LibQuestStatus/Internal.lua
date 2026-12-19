@@ -289,14 +289,17 @@ function Internal.ScanQuests( )
 
 	local active = { }
 
-	for i = 1, GetNumJournalQuests() do
-		-- See definition of ACTIVE_QUEST_BYTES above
-		table.insert(active, LCCC.Encode(
-			BitAnd(GetJournalQuestId(i), 0x7FFF) +
-			BitLShift(BitAnd(select(8, GetJournalQuestConditionInfo(i, 1, 1)), 0xFF), 15) +
-			BitLShift(GetJournalQuestIsComplete(i) and 1 or 0, 23),
-			ACTIVE_QUEST_BYTES
-		))
+	for i = 1, MAX_JOURNAL_QUESTS do
+		local questId = GetJournalQuestId(i)
+		if (questId > 0) then
+			-- See definition of ACTIVE_QUEST_BYTES above
+			table.insert(active, LCCC.Encode(
+				BitAnd(questId, 0x7FFF) +
+				BitLShift(BitAnd(select(8, GetJournalQuestConditionInfo(i, 1, 1)), 0xFF), 15) +
+				BitLShift(GetJournalQuestIsComplete(i) and 1 or 0, 23),
+				ACTIVE_QUEST_BYTES
+			))
+		end
 	end
 
 	-- Repeatable quest cooldowns-----------------------------------------------

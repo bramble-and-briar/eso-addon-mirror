@@ -367,7 +367,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Auramastery](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Letho/Auramastery__1367) | Letho | PC / Mac | 1.20 |
 | [AureoleRange (3D Rings / Range Aura)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Valeryi_igorevich/AureoleRange-3D-Rings-Range-Aura__4529) | Valeryi_igorevich | PC / Mac | 6.5.3 |
 | [Auto Abandon Not Killing Spree Contracts](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Furious_Sniper/Auto-Abandon-Not-Killing-Spree-Contracts__4481) | Furious_Sniper | PC / Mac | 1.1 |
-| [Auto Abandon Quests](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Auto-Abandon-Quests__5084) | Schrodi | PC / Mac | 1.5.1 |
+| [Auto Abandon Quests](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Auto-Abandon-Quests__5084) | Schrodi | PC / Mac | 1.6.0 |
 | [Auto Accept Duel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/GhostGat/Auto-Accept-Duel__3468) | GhostGat | PC / Mac | 1.0 |
 | [Auto Accept Next Writ](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Auto-Accept-Next-Writ__5085) | Schrodi | PC / Mac | 1.2.1 |
 | [Auto Banish Pets/Assistants/Companions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tdenc/Auto-Banish-Pets-Assistants-Companions__3099) | tdenc | PC / Mac | 0.8.0 |
@@ -422,6 +422,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [AutoBind Uncollected Set Items](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/msetten/AutoBind-Uncollected-Set-Items__080f12f0-6b90-43c7-b89f-352feee686e2) | msetten | Console | — |
 | [AutoCollect](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Kahanor/AutoCollect__3723) | Kahanor | PC / Mac | 1.2 |
 | [AutoConsume](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/user562x/AutoConsume__126f9ed8-95dd-46e4-b365-18e7f56bb804) | user562x | Console | — |
+| [AutoDeconstruct](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/AutoDeconstruct__7060bc04-97b8-4d52-879f-1806c658dfc8) | Hopthings | Console | — |
 | [AutoDialogue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/AutoDialogue__00ecd42f-613d-49f4-87f5-4aade889441d) | Hopthings | Console | — |
 | [AutoEmote - Fixed- Update 7 + FR](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Klayvan/AutoEmote---Fixed--Update-7-FR__2578) | Klayvan | PC / Mac | 1.1 |
 | [AutoGlyph](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Hopthings/AutoGlyph__ecce3508-3447-438e-a0ba-5cdbd60eb4cd) | Hopthings | Console | — |
@@ -449,7 +450,6 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [AutoTrans](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Petomatick/AutoTrans__2919) | Petomatick | PC / Mac | 0.3.3 |
 | [AutoWrit & MasterSaver](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Noobanidus/AutoWrit-MasterSaver__1584) | Noobanidus | PC / Mac | 3.0.0 |
 | [Avalon Guild Hall](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EagleMoor/Avalon-Guild-Hall__2978) | EagleMoor | PC / Mac | 0.0.1 |
-| [AW Test](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rogue0rbit/AW-Test__c4de2daa-9d9b-4dbb-acd7-08ba095db57e) | Rogue0rbit | Console | — |
 | [Awesome Events](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ze_Mi/Awesome-Events__1739) | Ze_Mi | PC / Mac | 1.7 build-22 |
 | [Awesome Events - Pack Rat](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thyreos/Awesome-Events---Pack-Rat__2049) | Thyreos | PC / Mac | 1.1 |
 | [Awesome Events Example Mod: Merchant Balancing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ze_Mi/Awesome-Events-Example-Mod-Merchant-Balancing__3811) | Ze_Mi | PC / Mac | 1.7 build-22 |

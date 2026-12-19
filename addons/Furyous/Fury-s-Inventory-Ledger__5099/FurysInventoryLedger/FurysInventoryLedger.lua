@@ -7,7 +7,7 @@ local FIL = FurysInventoryLedger
 
 FIL.name    = "FurysInventoryLedger"
 FIL.title   = "Fury's Inventory Ledger"
-FIL.version = "2026.12.16.03"
+FIL.version = "2026.12.18.01"
 -- The Windows tools (Excel export) can't ship in the ESOUI zip; this page has the download.
 FIL.toolsUrl = "https://github.com/AlbertHoffpauir/FurysInventoryLedger#downloads"
 FIL.COPY_SCENE    = "FurysInventoryLedgerCopy"
@@ -1401,7 +1401,7 @@ local function BuildSettings()
           tooltip = "A short guide through the first setup: item tooltips, filling the list and getting it into Excel.\n(also /fledger start)",
           func = function() FIL.ShowWalkthrough() end },
         { type = "button", name = "Open the summary", width = "half",
-          tooltip = "Opens the summary window. /fledger does the same, and you can bind a key under Controls > Addon Keybinds.",
+          tooltip = "Opens the summary window. /fledger does the same, and you can bind a key under Controls > Fury's Addons.",
           func = function() FIL.OpenSummary() end },
 
         { type = "header", name = "Copy window", tip = "The whole list as text to paste into Excel." },
@@ -1435,7 +1435,7 @@ local function BuildSettings()
         { type = "description",
           text = "A window with every item you own on every account read so far. Filter by account, place, item type, slot, weight, quality and trait. " ..
                  "Each filter takes several picks at once: Head and Shoulders, Heavy, Legendary shows heavy helms and shoulders of gold quality. " ..
-                 "Hover a row for the item, double-click to link it in chat, right-click for more. /fledger window opens it on its own, or bind a key under Controls > Addon Keybinds." },
+                 "Hover a row for the item, double-click to link it in chat, right-click for more. /fledger window opens it on its own, or bind a key under Controls > Fury's Addons." },
         { type = "checkbox", name = "Show beside the bag",
           tooltip = "The window opens on the left of your inventory. Starts turned off.",
           getFunc = function() return (SV.settings.browserDock or {}).bag end,
@@ -1619,31 +1619,39 @@ end
 -- Start here (1.8.22): a first-time walkthrough with the real settings in it (LibFury, LIB 35).
 -- It opens with the summary the first time on a new install; the Start here button on the
 -- summary, the settings page and /ledger start bring it back.
+-- 2026.12.18.01: rewritten in plain words, one idea per step, every feature covered; the real
+-- switches and buttons stay in the steps so you try things while you read.
 ------------------------------------------------------------------------------
-local NOTE_FIRST = "This is a short guide to get you started. Every choice here is also in Inventory Ledger settings, where you'll find all the details."
-local NOTE_EXCEL = "Only the basics here. The Copy window and Windows tools boxes in Inventory Ledger settings have the details."
-local NOTE_LAST = "This guide only covered the basics. Everything else is in Inventory Ledger settings."
+local NOTE_FIRST = "This guide takes about two minutes. You can go Back, Next or Skip at any time. Every switch here is the real one, and every one is also in Inventory Ledger settings."
+local NOTE_MIDDLE = "Halfway there. Everything from here on is extra: the ledger already works."
+local NOTE_LAST = "That's the whole tour. Everything you saw is also in Inventory Ledger settings, each feature in its own box."
 local walk
+
+local function Lines(list)
+    local controls = {}
+    for _, line in ipairs(list) do controls[#controls + 1] = { type = "description", text = line } end
+    return controls
+end
 
 local function StepWelcome()
     return { title = "Welcome to Fury's Inventory Ledger", note = NOTE_FIRST,
-        intro = "Let's find out what you actually own. The ledger lists every item on every character, in the bank, the craft bag, your houses and the Furniture Vault, plus your currencies. It needs nothing turned on. One extra is worth having; it is tagged suggested, and it stays off until you click it.",
-        controls = {
-            { type = "header", name = "Inventory tooltips" },
-            { type = "checkbox", name = "Show what I own on item tooltips", suggested = true,
-              tooltip = "Adds one line to item tooltips, for example: You own 412: Bank 200, Craft Bag 212. It counts every character and account the addon has read.",
-              getFunc = function() return SV.settings.tooltip end,
-              setFunc = function(value) SV.settings.tooltip = value; FIL.HookTooltips() end },
-        } }
+        intro = "Ever wonder where that one item went, or how many of something you really have? The ledger keeps a list of every item you own: on every character, in the bank, the craft bag, your houses and the Furniture Vault. It also keeps your gold and other money.",
+        controls = Lines({
+            "Here is the whole idea in three steps:",
+            "1. Play like you always do. The ledger reads your bags and bank by itself.",
+            "2. Type /fledger in chat and press Enter. The summary opens.",
+            "3. Look up anything you own, from any character, without logging in on it.",
+            "You never have to type items in. Nothing is sent anywhere: it all stays on your PC.",
+        }) }
 end
 
 local function StepFill()
-    local controls = {
-        { type = "description", text = "1. Log in on each character once. The ledger reads its bags, gear and wallet, the bank and the craft bag by itself." },
-        { type = "description", text = "2. Open and close each house storage coffer and the Furniture Vault once." },
-        { type = "description", text = "3. Enter each house you own once to count the furniture placed there." },
-        { type = "description", text = "The summary's Still to read section lists what is missing. It disappears when nothing is left." },
-    }
+    local controls = Lines({
+        "1. Log in on each character once. The ledger reads its bags, gear and gold by itself. The bank and craft bag are read too.",
+        "2. Open each storage coffer in your houses once, and the Furniture Vault once. Then close them.",
+        "3. Walk into each house you own once. The ledger counts the furniture placed there.",
+        "Don't worry about forgetting: the summary has a Still to read list that tells you what is missing. It goes away when you're done.",
+    })
     -- With Fury's Command Center: the bag and bank space tile's limit (CommandCenter.lua).
     if FIL.CommandCenterOptions then
         local cc = {}
@@ -1655,58 +1663,165 @@ local function StepFill()
             end
         end
     end
-    return { title = "Fill the list", intro = "Nothing to click: the ledger reads as you play. A few things it can only read when you visit them.", controls = controls }
+    return { title = "Fill the list", intro = "The ledger reads as you play. A few places it can only read when you visit them.", controls = controls }
 end
 
--- 1.8.23: how to use the summary, in four lines (the long version is "How the ledger works").
-local function StepUse()
-    local lines = {
-        "1. /fledger opens the summary, or bind a key under Controls > Keybindings.",
-        "2. Totals by item type, quality and place, your most owned items and every character. The Find box (top right) tells you how many of an item you own and where.",
-        "3. Currencies show what changed since yesterday and over the last 7 days.",
-        "4. Export / Copy opens the whole list as text: Select All, Ctrl+C, paste into Excel.",
-        "5. The inventory window lists everything on every account with filters you can combine, beside the bag or on its own (/fledger window). Turn it on in Inventory Ledger settings > Inventory window.",
-    }
-    local controls = {}
-    for _, line in ipairs(lines) do controls[#controls + 1] = { type = "description", text = line } end
-    return { title = "How to use the summary", intro = "The summary is the ledger's main window.", controls = controls }
+local function StepOpen()
+    local controls = Lines({
+        "1. Type /fledger in chat and press Enter.",
+        "2. Or set a key: press Esc, click Controls, then click Fury's Addons. Under Fury's Inventory Ledger, click the empty box next to the summary and press a key.",
+        "3. Or click the button below. Try it now. The summary opens next to this guide. Close it with the X to come back here.",
+    })
+    controls[#controls + 1] = { type = "button", name = "Open the summary", tooltip = "Opens the summary of everything you own.\n(also /fledger)",
+        func = function() FIL.OpenSummary() end }
+    return { title = "Open the summary", intro = "The summary is the ledger's main window. There are three ways to open it.", controls = controls }
+end
+
+local function StepRead()
+    return { title = "What the summary shows",
+        intro = "It's one long page. Scroll down to see it all. Here is what you'll find, from top to bottom.",
+        controls = Lines({
+            "Tiles at the top: how many items you have, your gold, and what it all sells for at a store. Small numbers show the change since yesterday.",
+            "Currencies: every kind of money you have, and how much it went up or down today and this week.",
+            "Where it is: how much is on each character, in the bank, the craft bag and your houses.",
+            "Space left: free slots in the bank, each storage coffer and the Furniture Vault.",
+            "By item type and By quality: how many of each kind you own.",
+            "Split stacks: the same item kept in more than one place. Good for tidying up.",
+            "Gear by set: your sets, how many pieces, and who has them.",
+            "Characters: every character, how much it carries, and when it was last read.",
+            "Green numbers went up. Rose numbers went down.",
+        }) }
+end
+
+local function StepFind()
+    return { title = "Find anything you own",
+        intro = "This is the best part. Looking for something? Type part of its name in the Find box at the top right of the summary. The page shows every match, how many you have, and which character or bank has it. Clear the box to go back.",
+        controls = {
+            { type = "description", text = "You can also type /fledger find and a name in chat, for example /fledger find dreugh wax." },
+            { type = "header", name = "On item tooltips" },
+            { type = "description", text = "Want to see how many you own every time you look at an item? Turn this on. Then rest your mouse on any item." },
+            { type = "checkbox", name = "Show what I own on item tooltips", suggested = true,
+              tooltip = "Adds one line to item tooltips, for example: You own 412: Bank 200, Craft Bag 212. It counts every character and account the addon has read.",
+              getFunc = function() return SV.settings.tooltip end,
+              setFunc = function(value) SV.settings.tooltip = value; FIL.HookTooltips() end },
+            { type = "checkbox", name = "One line per place",
+              tooltip = "Instead of one line, the tooltip lists each place on its own line, with a small icon for the kind of place (bag, worn, bank, craft bag, house) and its account. Up to 10 places.",
+              disabled = function() return not SV.settings.tooltip end,
+              getFunc = function() return SV.settings.tooltipLines end,
+              setFunc = function(value) SV.settings.tooltipLines = value end },
+        } }
+end
+
+local function Dock(key, name, tip)
+    return { type = "checkbox", name = name, tooltip = tip,
+        getFunc = function() return (SV.settings.browserDock or {})[key] end,
+        setFunc = function(value) FIL.SetBrowserDock(key, value) end }
+end
+
+local function StepWindow()
+    return { title = "The inventory window", note = NOTE_MIDDLE,
+        intro = "The inventory window is a list of every item on every account, with filters. It can sit beside your bag or the bank, so it's always there when you need it. Pick where it shows up:",
+        controls = {
+            Dock("bag", "Show beside the bag", "The window opens on the left of your inventory."),
+            Dock("bank", "Show beside the bank", "The window opens on the left of the bank."),
+            Dock("guildBank", "Show beside the guild bank", "The window opens on the left of the guild bank."),
+            Dock("houseBank", "Show beside house storage", "The window opens on the left of a storage coffer in your house."),
+            { type = "description", text = "How to use it: pick an account and a place at the top. Click a type button like Weapons. Ctrl+click adds more types. The Slot, Weight, Quality and Trait lists take several picks. Clear puts everything back." },
+            { type = "description", text = "Rest your mouse on a row to see the item. Double-click it to link it in chat. Right-click for more." },
+            { type = "button", name = "Open the window", tooltip = "Opens the inventory window on its own.\n(also /fledger window)",
+              func = function() FIL.ToggleBrowser() end },
+        } }
+end
+
+local function StepGuildBanks()
+    return { title = "Guild banks (optional)",
+        intro = "The ledger can also remember what is in your guild banks. Guild bank items are kept apart from what you own: they don't count in your totals or the Excel file.",
+        controls = {
+            { type = "checkbox", name = "Read guild banks",
+              tooltip = "Adds Guild banks to the inventory window's Place list. A guild bank is read each time you open it, so open each guild's bank once.",
+              getFunc = function() return SV.settings.guildBanks end,
+              setFunc = function(value) FIL.SetGuildBanks(value) end },
+            { type = "description", text = "After you turn it on, open each guild's bank once. Then pick Guild banks in the window's Place list." },
+        } }
+end
+
+local function StepMarket()
+    local names, keys = FIL.Price.Choices()
+    local none = #keys == 0
+    if none then names, keys = { "None installed" }, { "none" } end
+    return { title = "What is it all worth? (optional)",
+        intro = "The ledger can show what your items would sell for to other players. For that it needs a price addon you already use, like Tamriel Trade Centre. " ..
+                (none and "You don't have one turned on right now, so this switch can wait." or "You have one, so you can try it now."),
+        controls = {
+            { type = "checkbox", name = "Show market value",
+              tooltip = "A Market value tile and column on the summary, and a Worth column in the inventory window. Only items that are not bound or stolen count.",
+              getFunc = function() return SV.settings.market == true end,
+              setFunc = function(value)
+                  SV.settings.market = value or nil
+                  if not value then FIL.Price.Stop() end
+                  FIL.MarketChanged()
+              end },
+            { type = "dropdown", name = "Prices from",
+              tooltip = "Which price addon the prices come from. Only the ones you have turned on are listed.",
+              choices = names, choicesValues = keys,
+              disabled = function() return not SV.settings.market or keys[1] == "none" end,
+              getFunc = function() return FIL.Price.Source() or "none" end,
+              setFunc = function(value)
+                  if value ~= "none" then SV.settings.marketSource = value end
+                  FIL.MarketChanged()
+              end },
+            { type = "description", text = "Items with no price say \"no price\" and are left out of the total." },
+        } }
 end
 
 local function StepExcel()
-    return { title = "Get it into Excel (optional)", note = NOTE_EXCEL,
-        intro = "Export / Copy on the summary opens the whole list as text: Select All, Ctrl+C, paste into Excel. For one full file, the free Windows tools do it.",
+    return { title = "Get it into Excel (optional)",
+        intro = "Want your list in a spreadsheet? There are two ways.",
         controls = {
+            { type = "description", text = "Quick way: click Export / Copy on the summary. Click Select All, press Ctrl+C, then paste into Excel." },
             { type = "dropdown", name = "Separator",
               tooltip = "How columns are separated in the text you copy. Tab pastes straight into Excel columns; comma makes CSV.",
               choices = { "Tab", "Comma" }, choicesValues = { "tab", "comma" },
               getFunc = function() return SV.settings.sep end,
               setFunc = function(value) SV.settings.sep = value end },
-            { type = "button", name = "Prepare the Excel file",
+            { type = "description", text = "Full file (Windows): get the free Windows tools once. Then click Prepare the Excel file, and run ExportToExcel.cmd from the tools folder. The file lands on your Desktop." },
+            { type = "button", name = "Prepare the Excel file", width = "half",
               tooltip = "Builds the full list for the Windows tools, then asks before it reloads the interface so the game writes it to your PC. Click it each time you want a fresh file.",
               func = function() FIL.PrepareExport() end },
-            { type = "button", name = "Get the Windows tools",
+            { type = "button", name = "Get the Windows tools", width = "half",
               tooltip = "Opens the download page on GitHub in your browser. The game asks before it opens.",
               func = function() RequestOpenUnsafeURL(FIL.toolsUrl) end },
         } }
 end
 
 local function StepDone()
-    return { title = "You're set", note = NOTE_LAST,
+    return { title = "You're all set", note = NOTE_LAST,
         controls = {
             { type = "description", text = function()
-                return string.format("Inventory tooltips: %s. Copy separator: %s. Nothing here needs a reload.",
-                    SV.settings.tooltip and "on" or "off", SV.settings.sep == "comma" and "comma" or "tab")
+                local on = {}
+                if SV.settings.tooltip then on[#on + 1] = "item tooltips" end
+                for key, name in pairs({ bag = "window beside the bag", bank = "window beside the bank", guildBank = "window beside the guild bank", houseBank = "window beside house storage" }) do
+                    if (SV.settings.browserDock or {})[key] then on[#on + 1] = name end
+                end
+                if SV.settings.guildBanks then on[#on + 1] = "guild banks" end
+                if SV.settings.market then on[#on + 1] = "market value" end
+                if #on == 0 then
+                    return "You turned no extras on, and that's fine: the summary works without them. Click Back to try one."
+                end
+                table.sort(on)
+                return "You turned on: " .. table.concat(on, ", ") .. ". Nothing here needs a reload."
               end },
+            { type = "description", text = "Next: log in on each character once, and open your house storage once. Then type /fledger." },
             { type = "button", name = "Open the summary", width = "half",
               tooltip = "Opens the summary of everything you own.\n(also /fledger, or a key you bind)",
               func = function() walk:Hide() FIL.OpenSummary() end },
             { type = "button", name = "Open settings", width = "half",
-              tooltip = "Opens Inventory Ledger settings, where every feature has its own box with all its details.",
+              tooltip = "Opens Inventory Ledger settings, where every feature has its own box with all its details.\n(also /fledger settings)",
               func = function() walk:Hide() FIL.OpenSettings() end },
             { type = "button", name = "How the ledger works", width = "half",
               tooltip = "One page on how the ledger works: what it lists, the summary and getting it out of the game.\n(also /fledger guide)",
               func = function() walk:Hide() FIL.ShowStart() end },
-            { type = "description", text = "Start here, in the summary's title bar, brings this guide back at any time (also /fledger start)." },
+            { type = "description", text = "Want this guide again later? Click Start here in the summary's title bar, or type /fledger start." },
         } }
 end
 
@@ -1715,7 +1830,8 @@ function FIL.ShowWalkthrough()
     if not walk then
         walk = FIL.Theme.SettingsWindow(nil, {
             title = "Fury's Inventory Ledger: Start here", version = FIL.version,
-            steps = { StepWelcome(), StepFill(), StepUse(), StepExcel(), StepDone() },
+            steps = { StepWelcome(), StepFill(), StepOpen(), StepRead(), StepFind(), StepWindow(),
+                      StepGuildBanks(), StepMarket(), StepExcel(), StepDone() },
         })
     end
     walk:Show(1)

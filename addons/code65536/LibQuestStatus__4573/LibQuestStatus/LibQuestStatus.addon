@@ -8,8 +8,8 @@
 ## Description: Library for tracking quest status across multiple characters, accounts, and servers
 ## Author: @code65536
 ## IsLibrary: true
-## Version: 1.0.3.1
-## AddOnVersion: 100031
+## Version: 1.0.4
+## AddOnVersion: 100040
 ## APIVersion: 101051 101052
 ## SavedVariables: LibQuestStatusData
 ## DependsOn: LibServerResetTime>=200000

@@ -28,7 +28,6 @@ local PIECES = {
     { "logMarkerMove", "RefreshCombatLog" },
     { "surveysMove", "RefreshSurveys" },
     { "quickMove", "RefreshQuickPicker" },   -- 2026.12.14.10
-    { "bossMove", "RefreshBossTimer" },      -- 2026.12.14.10
 }
 QOL.MOVE_KEYS = {}
 for i, piece in ipairs(PIECES) do QOL.MOVE_KEYS[i] = piece[1] end
@@ -36,7 +35,7 @@ for i, piece in ipairs(PIECES) do QOL.MOVE_KEYS[i] = piece[1] end
 -- Reset places: the saved places, back to where they first were (nil = the window's own default spot)
 local PLACES = { "barX", "barY", "groupX", "groupY", "companionX", "companionY", "resX", "resY",
                  "panelX", "panelY", "stackX", "stackY", "logMarkerX", "logMarkerY", "surveysX", "surveysY",
-                 "quickX", "quickY", "bossX", "bossY" }
+                 "quickX", "quickY" }
 
 local function RefreshAll()
     local done = {}
@@ -57,7 +56,7 @@ local function SetAll(on)
 end
 
 -- 2026.12.12.28: the move screen itself lives in LibFury now and is shared by every Fury addon
--- (Tank Tools, Guild Toolset, Command Center...), so all their windows unlock at once. Quality of
+-- (Tank Toolset, Guild Toolset, Command Center...), so all their windows unlock at once. Quality of
 -- Life hands over its windows here, once at load.
 function QOL.RegisterMover()
     QOL.Theme.AddMover(SetAll)
@@ -81,7 +80,7 @@ end
 -- Puts every window back where it first was (asked first: it can't be undone).
 function QOL.ResetPlaces()
     QOL.Theme.Confirm("Reset places",
-        "Put every Quality of Life window (action bar, group frames, companions, resource bars, side panel, stack tracker, LOG marker, survey list, quickslot picker, boss timer) back where it first was, and the game's prompts, revive bar and death panel back where the game had them?",
+        "Put every Quality of Life window (action bar, group frames, companions, resource bars, side panel, stack tracker, LOG marker, survey list, quickslot picker) back where it first was, and the game's prompts, revive bar and death panel back where the game had them?",
         "Reset", function()
             local sv = QOL.SV()
             for _, key in ipairs(PLACES) do sv[key] = QOL.defaults[key] end

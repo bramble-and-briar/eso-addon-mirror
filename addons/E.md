@@ -28,7 +28,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [EisherzGuildIcons](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SamoAquila/EisherzGuildIcons__4495) | SamoAquila | PC / Mac | 1.0.2 |
 | [Elden Ring UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geldis/Elden-Ring-UI__4623) | Geldis | PC / Mac | 2.1.1 |
 | [Elden Ring UI - Cmx Module](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geldis/Elden-Ring-UI---Cmx-Module__4624) | Geldis | PC / Mac | 1.0.1 |
-| [Elder Almanac](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/karmapharmacy/Elder-Almanac__5239) | karmapharmacy | PC / Mac | 2.2.1 |
+| [Elder Almanac](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/karmapharmacy/Elder-Almanac__5239) | karmapharmacy | PC / Mac | 2.2.2 |
 | [ElderScrollsOfAlts](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Echomap/ElderScrollsOfAlts__2070) | Echomap | PC / Mac | 2.00.10 |
 | [ElderScrollsOfAlts 1.00.53.beta](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Echomap/ElderScrollsOfAlts-1.00.53.beta__3969) | Echomap | PC / Mac | 1.00.53.beta |
 | [ElderTurks](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MahlukatGuluGulu/ElderTurks__2468) | MahlukatGuluGulu | PC / Mac | 1.4.3 |
@@ -87,6 +87,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ESO Launcher Closer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Draco9990/ESO-Launcher-Closer__3298) | Draco9990 | PC / Mac | 1.1 |
 | [ESO Master Recipe List](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Phinix/ESO-Master-Recipe-List__1043) | Phinix | PC / Mac | 1.56.76 |
 | [ESO Master Recipe List Alt Format](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/silvereyes/ESO-Master-Recipe-List-Alt-Format__1621) | silvereyes | PC / Mac | 1.1.17 |
+| [ESO Maxx](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MaxxData/ESO-Maxx__3c468395-8785-4af6-8f1b-166238ad8228) | MaxxData | Console | — |
 | [ESO Ody Custom Icons/Dungeon Pork Addon](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/bbage2/ESO-Ody-Custom-Icons-Dungeon-Pork-Addon__3300) | bbage2 | PC / Mac | 2.0 |
 | [eso Report](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/eso-Report__52e26019-7e65-4ad8-9af6-bfdf51ef2bce) | codeWarrior82 | Console | — |
 | [ESO Thief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Zakaylis/ESO-Thief__3270) | Zakaylis | PC / Mac | 01 |

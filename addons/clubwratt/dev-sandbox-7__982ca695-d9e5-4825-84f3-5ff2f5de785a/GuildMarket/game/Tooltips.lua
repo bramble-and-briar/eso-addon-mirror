@@ -17,9 +17,13 @@
 --                               cursor of a screen of the game's); nil with none
 --   Tooltips.Hear(label, fn)    fn() whenever an item tooltip was laid out or a tooltip that held an item was
 --                               cleared, so a button that follows Held can ask again. Returns what stops it
---   Tooltips.Beside(itemLink)   the game's own tooltip of that item, to the right of the screen (the add-on's
---                               lines come with it, through the hook below): the card. Laid out again for the
---                               same item it keeps its scroll; another item's begins at its top (below)
+--   Tooltips.Beside(itemLink, stack)   the game's own tooltip of that item, to the right of the screen (the add-on's
+--                               lines come with it, through the hook below): the card. stack, where over one, is
+--                               the count of the row's listing, sale or record, written in the title as the game
+--                               writes a listing's ("Rosin (200)": LayoutItemWithStackCountSimple, as the trader's
+--                               own listings do, tradinghouse_listings_gamepad.lua:51), so the lines price it. Laid
+--                               out again for the same item it keeps its scroll; another item's begins at its top
+--   Tooltips.Count(name)        the count at the end of a title's name ("Rosin (200)" -> 200); 1 with none
 --   Tooltips.Words(title, text) a title and words there instead: the card of a thing that is no item (a trader, a
 --                               guild, a column's header). Laid again under the same title, its words moved or
 --                               not, it keeps its scroll as an item's does; another title's begins at its top
@@ -73,6 +77,20 @@
 -- Two questions to the game a tooltip of a slot as a rule (four at most), none where no slot is named, and no
 -- table. A craft bag row's slot holds all of the item, the count its title gives.
 --
+-- A title's count. Where the slot's stack differs from the count the game wrote, the title is made to say the
+-- stack (James, 2026-12-18: "If I'm hovering an item, it's a stack of 200, but I happen to have 631 in my
+-- inventory. The header title of those tooltips should also say (200) ... that should be a universal thing"): the
+-- label the game laid the title in (AddItemTitle adds it to the tooltip from its label pool, zo_tooltip.lua:838-846,
+-- :930-933, the text zo_strformat(SI_TOOLTIP_ITEM_NAME, name), itemtooltips.lua:28-33) is found among the pool's
+-- active labels by that text and given the name worded with the stack as LayoutItemWithStackCount words it
+-- (:1868-1871), the stack left out where it is one; the screen narration's copy of it likewise
+-- (zo_tooltip.lua:815-823). Done after the game's call, by the same post-hook: a pre-hook or a wrapper would run
+-- the game's layout inside the add-on's closure, and what it builds there is untrusted for good (skill
+-- eso-console-debugging, console-facts: closures born on an add-on stack). The label keeps the place the game gave
+-- it, so a title that would take another line keeps the game's count. Where the title keeps it (that, or a label not
+-- found: logged once a UI load, "ui U23") the lines still price the slot and say which stack (features/tooltip).
+-- The features are handed the name the title shows.
+--
 -- How the item in sight is known: the same hook keeps the link by tooltip, a second one on ZO_Tooltip:ClearLines
 -- (the game clears a tooltip before every layout and as it takes it off) forgets it, and Held asks the game's
 -- tooltips which of them has its fragment showing. One text a tooltip is all that is held.
@@ -81,6 +99,9 @@ local Parts = GM.Parts
 local Signal = GM.Signal
 local Guard = GM.Guard
 local Events = GM.Events
+local Log = GM.Log
+
+local find, byte = string.find, string.byte
 
 local REST_MS = 200             -- the rest that lays a tooltip: under a glance, over a held D-pad's repeat
 
@@ -161,11 +182,89 @@ local function Stack(tooltip, itemLink)
   return slotTip == tooltip and InSlot(slotBag, slotIndex, itemLink) or nil
 end
 
+-- The count at the end of a title's name, " (200)"; 1 where there is none. Read in place: the digits, with the
+-- separators a language may put among them, between the last " (" and the closing bracket.
+local function Count(name)
+  if type(name) ~= "string" or byte(name, -1) ~= 41 then
+    return 1
+  end
+  local at, last = 0, nil
+  repeat
+    last = at
+    at = find(name, " (", at + 1, true)
+  until not at
+  if last == 0 then
+    return 1
+  end
+  local n = 0
+  for i = last + 2, #name - 1 do
+    local b = byte(name, i)
+    if b >= 48 and b <= 57 then
+      n = n * 10 + b - 48
+    elseif b ~= 44 and b ~= 46 and b ~= 39 and b ~= 32 then
+      return 1
+    end
+  end
+  return n > 1 and n or 1
+end
+
+-- The label the game just laid the title in (AddItemTitle: the tooltip's own line, of the text `shows`), or nil.
+local function TitleLabel(tooltip, shows)
+  local pool = tooltip.labelPool
+  local active = type(pool) == "table" and type(pool.GetActiveObjects) == "function" and pool:GetActiveObjects()
+  if type(active) ~= "table" then
+    return nil
+  end
+  for _, label in pairs(active) do
+    if label:GetText() == shows then
+      return label
+    end
+  end
+  return nil
+end
+
+-- The title the game just laid says the slot's stack instead of the count it wrote (the header's "A title's
+-- count"). Returns the name it now shows, or nil where it was left as the game laid it.
+local function Retitle(tooltip, itemLink, name, stack)
+  local shows = zo_strformat(SI_TOOLTIP_ITEM_NAME, name or GetItemLinkName(itemLink))
+  local label = TitleLabel(tooltip, shows)
+  if not label then
+    Log.Once("tooltips title unfound", "ui U23", "tooltips: a title's label was not found; the price lines say which stack")
+    return nil
+  end
+  local base = GetItemLinkName(itemLink)
+  local renamed = stack > 1 and zo_strformat(SI_TOOLTIP_ITEM_NAME_WITH_QUANTITY, base, stack) or base
+  local text = zo_strformat(SI_TOOLTIP_ITEM_NAME, renamed)
+  local _, high = label:GetTextDimensions()
+  label:SetText(text)
+  local _, now = label:GetTextDimensions()
+  if now > high then
+    label:SetText(shows)
+    Log.Once("tooltips title long", "ui U23", "tooltips: a title kept the game's count: the slot's took another line")
+    return nil
+  end
+  local rows = tooltip.narrationText
+  for r = 1, type(rows) == "table" and #rows or 0 do
+    local row = rows[r]
+    for c = 1, type(row) == "table" and #row or 0 do
+      if row[c] == shows then
+        row[c] = text
+      end
+    end
+  end
+  Log.Once("tooltips title", "ui U23", "tooltips: a title says the stack hovered (%s), not the bag's count (%s)", stack,
+    Count(name))
+  return renamed
+end
+
 local function OnItemTitle(tooltip, itemLink, name)
   heldBy[tooltip] = itemLink
   Tell()
   count = 0
   local stack = Stack(tooltip, itemLink)
+  if stack and stack ~= Count(name) then
+    name = Retitle(tooltip, itemLink, name, stack) or name
+  end
   for i = 1, #features do
     local before = count
     if not Guard.Call(features[i].label, features[i].fn, itemLink, Add, name, stack) then
@@ -236,11 +335,17 @@ local function Laid(what)
   lastLaid = what
 end
 
-function Tooltips.Beside(itemLink)
+function Tooltips.Beside(itemLink, stack)
   GAMEPAD_TOOLTIPS:SetTooltipResetScrollOnClear(GAMEPAD_RIGHT_TOOLTIP, false)
-  GAMEPAD_TOOLTIPS:LayoutItem(GAMEPAD_RIGHT_TOOLTIP, itemLink)
+  if stack and stack > 1 then
+    GAMEPAD_TOOLTIPS:LayoutItemWithStackCountSimple(GAMEPAD_RIGHT_TOOLTIP, itemLink, stack)
+  else
+    GAMEPAD_TOOLTIPS:LayoutItem(GAMEPAD_RIGHT_TOOLTIP, itemLink)
+  end
   Laid(itemLink)
 end
+
+Tooltips.Count = Count
 
 function Tooltips.Words(title, text)
   GAMEPAD_TOOLTIPS:SetTooltipResetScrollOnClear(GAMEPAD_RIGHT_TOOLTIP, false)

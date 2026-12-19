@@ -201,6 +201,7 @@ function Restack.KeyPressed()
     if now - lastPress < 400 then return end
     lastPress = now
     if not (self.sv and self.sv.enabled) or not IsGuildBankOpen() then return end
+    if GT.BankJunk and GT.BankJunk.run then return end   -- 2026.12.18.03: one bank job at a time
     if self.run then
         self:Stop()
     elseif self.list and #self.list == 0 then
@@ -704,7 +705,7 @@ function Restack:BuildSettings(options)
         { type = "description", text = "Puts part stacks of the same item in a guild bank back together, so the bank holds 1 full stack where it held 3 small ones. A Restack button shows on the key strip at the bottom of the guild bank when there is something to put together, in guilds where you can both take out and put in. Each move shows in guild history as a withdrawal and a deposit by you; Bank alerts count a stack put back whole as returned. Items you carry stay yours: only what came out of the bank goes back in." },
         { type = "header", name = "What it does" },
         { type = "checkbox", name = "Restack button at the guild bank",
-          tooltip = "Shows the Restack button at the guild bank when part stacks can be put together. You can also give it a key in Controls > Keybindings > Fury's Guild Toolset. Needs 2 free bag slots while it runs.",
+          tooltip = "Shows the Restack button at the guild bank when part stacks can be put together. You can also give it a key in Controls > Fury's Addons > Fury's Guild Toolset. Needs 2 free bag slots while it runs.",
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v; self:Listen() end, default = d.enabled },
         { type = "checkbox", name = "Ask before starting",
           tooltip = "Shows what will be restacked and asks first.",

@@ -17,7 +17,6 @@ local UI = {
 SBR.Window = UI
 
 local WM = WINDOW_MANAGER
-local STRIP_W = 6
 
 local function Font(...)
     for i = 1, select("#", ...) do
@@ -47,47 +46,17 @@ local STYLES = {
     },
 }
 
--- ESO's own UI colors (ZO_ColorDef globals), with the stock values as fallback.
-local function ZoColor(name, hex)
-    local c = _G[name]
-    if type(c) == "table" and type(c.UnpackRGB) == "function" then
-        local ok, r, g, b = pcall(c.UnpackRGB, c)
-        if ok and type(r) == "number" then return { r, g, b } end
-    end
-    return { SBR.HexToRGB(hex) }
-end
-local function Hex(rgb)
-    return string.format("%02X%02X%02X", math.floor(rgb[1] * 255 + 0.5), math.floor(rgb[2] * 255 + 0.5), math.floor(rgb[3] * 255 + 0.5))
-end
-local COLORS
-local function Colors()
-    if not COLORS then
-        COLORS = {
-            normal = ZoColor("ZO_NORMAL_TEXT", "C5C29E"),     -- standard list text
-            selected = ZoColor("ZO_SELECTED_TEXT", "FFFFFF"), -- selected / important values
-            disabled = ZoColor("ZO_DISABLED_TEXT", "5C5C5C"), -- empty cells
-            gpUnselected = { 0.70, 0.70, 0.70 },              -- gamepad lists dim unselected rows
-            fight = { 0.91, 0.78, 0.45 },
-            vs = { 0.60, 0.80, 0.93 },
-            you = { 0.55, 0.78, 0.93 },
-        }
-        COLORS.normalHex, COLORS.selectedHex, COLORS.disabledHex = Hex(COLORS.normal), Hex(COLORS.selected), Hex(COLORS.disabled)
-    end
-    return COLORS
-end
-local function Paint(control, rgb, a) control:SetColor(rgb[1], rgb[2], rgb[3], a or 1) end
+-- colours, shapes and animations: UI/Theme.lua
+local T = SBR.Theme
+local Colors, Paint, Mix, Alpha, Pastel = T.Colors, T.Paint, T.Mix, T.Alpha, T.Pastel
+local CreatePanel, CreatePill, CreateButton, InlineIcon = T.CreatePanel, T.CreatePill, T.CreateButton, T.InlineIcon
+local STRIP_W = T.STRIP_W
 
--- ESO's stock list textures. Each sits on top of a plain colour fill, so the
--- panel still reads correctly if a path ever changes.
-local TEX = {
-    divider = "EsoUI/Art/Miscellaneous/horizontalDivider.dds",
-    rowHighlight = "EsoUI/Art/Miscellaneous/listItem_highlight.dds",
-    rowSelected = "EsoUI/Art/Miscellaneous/listItem_selectedHighlight.dds",
+local TEX = setmetatable({
     sortUp = "EsoUI/Art/Miscellaneous/list_sortHeader_icon_sortUp.dds",
     sortDown = "EsoUI/Art/Miscellaneous/list_sortHeader_icon_sortDown.dds",
     glow = "EsoUI/Art/Miscellaneous/lensflare_burst_512.dds",
-    mvp = "EsoUI/Art/Achievements/achievements_reward_earned.dds",
-}
+}, { __index = T.TEX })
 -- column header icons (the game's own art) instead of text, where one fits
 local HEADER_ICON = {
     ["s:SCORE"] = "EsoUI/Art/Campaign/overview_indexIcon_scoring_up.dds",
@@ -98,10 +67,6 @@ local HEADER_ICON = {
     ["s:HEALING_DONE"] = "EsoUI/Art/Champion/champion_points_health_icon.dds",
     medals = "EsoUI/Art/Achievements/achievements_reward_earned.dds",
 }
-
-local function Uppercase(label)
-    if MODIFY_TEXT_TYPE_UPPERCASE and label.SetModifyTextType then label:SetModifyTextType(MODIFY_TEXT_TYPE_UPPERCASE) end
-end
 
 local nameCounter = 0
 local function NextName(kind)
@@ -123,27 +88,6 @@ local function CreateTexture(parent, r, g, b, a)
     local t = WM:CreateControl(NextName("Tex"), parent, CT_TEXTURE)
     t:SetColor(r, g, b, a)
     return t
-end
-
-local function CreateButton(parent, text, width, onClick)
-    local b = WM:CreateControlFromVirtual(NextName("Button"), parent, "ZO_DefaultButton")
-    b:SetText(text)
-    b:SetDimensions(width, 28)
-    b:SetHandler("OnClicked", onClick)
-    return b
-end
-
-local function CreateBackdrop(parent, virtualNames)
-    for _, v in ipairs(virtualNames) do
-        local ok, bd = pcall(WM.CreateControlFromVirtual, WM, NextName("BG"), parent, v)
-        if ok and bd then
-            bd:SetAnchorFill(parent)
-            return bd
-        end
-    end
-    local bd = CreateTexture(parent, 0.05, 0.05, 0.06, 0.92)
-    bd:SetAnchorFill(parent)
-    return bd
 end
 
 local function ShowTooltip(control, text)
@@ -215,10 +159,12 @@ function UI:BuildColumns(match)
             local name = p.characterName ~= "" and p.characterName or p.displayName or "?"
             if p.left then name = "|c888888" .. name .. " (left)|r"
             elseif match.limitedLives and p.lives == 0 then name = "|c888888" .. name .. " (out)|r" end
-            -- the top scorer gets a medal
-            if self.mvpKey and PlayerKey(p) == self.mvpKey then
-                name = name .. " " .. zo_iconFormat(TEX.mvp, st_.iconSize, st_.iconSize)
-            end
+            -- a heart for you, a crown for the top scorer
+            local size = st_.iconSize - 6
+            local icons = ""
+            if p.isLocal then icons = icons .. InlineIcon(TEX.heart, size) end
+            if self.mvpKey and PlayerKey(p) == self.mvpKey then icons = icons .. InlineIcon(TEX.crown, size) end
+            if icons ~= "" then name = icons .. " " .. name end
             return name
         end,
         sortValue = function(p) return (p.characterName or ""):lower() end,
@@ -358,8 +304,7 @@ function UI:Create()
     dim:SetDrawLayer(DL_OVERLAY)
     dim:SetDrawTier(DT_MEDIUM)
     dim:SetHidden(true)
-    local dimTex = CreateTexture(dim, 0, 0, 0, 0.62)
-    dimTex:SetAnchorFill(dim)
+    T.CreateDim(dim)
     self.dim = dim
 
     local tlw = WM:CreateTopLevelWindow("ScoreboardRemasteredWindow")
@@ -375,40 +320,40 @@ function UI:Create()
         self:ApplyPosition()
     end)
 
-    self.bgKeyboard = CreateBackdrop(tlw, { "ZO_DefaultBackdrop" })
-    self.bgGamepad = CreateBackdrop(tlw, { "ZO_DefaultBackdrop_Gamepad", "ZO_DefaultBackdrop" })
+    self.panel = CreatePanel(tlw)
 
-    -- header art: your team's banner (win / loss) or scoreboard background across the
-    -- top, your team's emblem by the title, and an emblem + score block per team
-    self.headerBanner = CreateTexture(tlw, 1, 1, 1, 1) -- a gradient, sharp at any size
+    -- header art: your team's emblem on a glow by the title, twinkling sparkles, and an
+    -- emblem + score block per team
     self.headerGlow = CreateTexture(tlw, 1, 1, 1, 0.45)
     self.headerGlow:SetTexture(TEX.glow)
     self.headerEmblem = CreateTexture(tlw, 1, 1, 1, 1)
+    self:CreateSparkles(tlw)
     self.teamBlocks = {}
     for i = 1, 3 do
         local b = { emblem = CreateTexture(tlw, 1, 1, 1, 1), score = CreateLabel(tlw, nil, TEXT_ALIGN_RIGHT), name = CreateLabel(tlw, nil, TEXT_ALIGN_RIGHT) }
-        Uppercase(b.name)
         self.teamBlocks[i] = b
     end
 
-    self.closeButton = WM:CreateControlFromVirtual(NextName("Close"), tlw, "ZO_CloseButton")
-    self.closeButton:SetAnchor(TOPRIGHT, tlw, TOPRIGHT, -6, 6)
-    self.closeButton:SetHandler("OnClicked", function() self:Hide(true) end)
+    self.closeButton = T.CreateCloseButton(tlw, function() self:Hide(true) end)
 
     self.title = CreateLabel(tlw)
     self.subtitle = CreateLabel(tlw)
-    Uppercase(self.title)
-    Paint(self.title, Colors().selected)
+    Paint(self.title, Colors().title)
     self.teamLabel = CreateLabel(tlw, nil, TEXT_ALIGN_RIGHT)
     self.sourceLabel = CreateLabel(tlw, nil, TEXT_ALIGN_RIGHT)
     Paint(self.sourceLabel, Colors().normal, 0.7)
-    self.divider = CreateTexture(tlw, 1, 1, 1, 0.12)
-    self.divider:SetHeight(1)
-    self.dividerTex = CreateTexture(tlw, 1, 1, 1, 1)
-    self.dividerTex:SetTexture(TEX.divider)
-    self.dividerTex:SetHeight(4)
+    -- a line that fades out at both ends, with a heart in the middle
+    local pink = Colors().pink
+    self.dividerHeart = CreateTexture(tlw, 1, 1, 1, 1)
+    self.dividerHeart:SetTexture(TEX.heart)
+    self.dividerLeft = CreateTexture(tlw, 1, 1, 1, 1)
+    self.dividerRight = CreateTexture(tlw, 1, 1, 1, 1)
+    SBR.Gradient(self.dividerLeft, Alpha(pink, 0), Alpha(pink, 0.8), true)
+    SBR.Gradient(self.dividerRight, Alpha(pink, 0.8), Alpha(pink, 0), true)
 
     self.headerRow = WM:CreateControl(NextName("Header"), tlw, CT_CONTROL)
+    self.headerPill = CreatePill(self.headerRow, 2)
+    self.headerPill:Paint(Alpha(pink, 0.22), Alpha(Colors().lavender, 0.10))
     self.list = WM:CreateControl(NextName("List"), tlw, CT_CONTROL)
     self.list:SetMouseEnabled(true)
     self.list:SetHandler("OnMouseWheel", function(_, delta) self:Scroll(delta > 0 and -3 or 3) end)
@@ -451,6 +396,44 @@ function UI:Create()
     self:ApplyStyle("keyboard")
 end
 
+-- Little sparkles, hearts and stars in the header, fading in and out. x is a fraction
+-- of the panel's width, y of the header's height.
+local SPARKLES = {
+    -- level with the title: the line below it is text
+    { x = 0.36, y = 0.19, size = 14, tex = "sparkle", color = "butter" },
+    { x = 0.40, y = 0.37, size = 10, tex = "star", color = "pink" },
+    { x = 0.44, y = 0.21, size = 18, tex = "heart" },
+    { x = 0.48, y = 0.37, size = 14, tex = "sparkle", color = "lavender" },
+    { x = 0.52, y = 0.18, size = 11, tex = "star", color = "butter" },
+    { x = 0.555, y = 0.34, size = 14, tex = "sparkle", color = "title" },
+}
+
+function UI:CreateSparkles(parent)
+    self.sparkles = {}
+    for i, def in ipairs(SPARKLES) do
+        local t = CreateTexture(parent, 1, 1, 1, 1)
+        t:SetTexture(TEX[def.tex])
+        if def.color then Paint(t, Colors()[def.color]) end
+        t:SetDimensions(def.size, def.size)
+        t.def = def
+        self.sparkles[i] = t
+    end
+    T.Twinkle(parent, self.sparkles)
+end
+
+function UI:PlaceSparkles(width)
+    -- none on top of a long map name
+    local s = self.style
+    local titleRight = s.pad + math.floor(s.topH * 0.7) + 12 + self.title:GetTextWidth() + 12
+    for _, t in ipairs(self.sparkles) do t:SetHidden(width * t.def.x - t.def.size / 2 < titleRight) end
+    if self.sparklesW == width and self.sparklesMode == self.mode then return end
+    self.sparklesW, self.sparklesMode = width, self.mode
+    for _, t in ipairs(self.sparkles) do
+        t:ClearAnchors()
+        t:SetAnchor(CENTER, self.control, TOPLEFT, math.floor(width * t.def.x), math.floor(self.style.topH * t.def.y))
+    end
+end
+
 -- Details pane: what used to be the hover tooltip. Opens beside the panel.
 function UI:CreateDetails()
     local pane = WM:CreateControl(NextName("Details"), self.control, CT_CONTROL)
@@ -459,19 +442,12 @@ function UI:CreateDetails()
     pane:SetDrawLevel(10) -- above the rows when it has to open over the panel
     pane:SetHandler("OnMouseWheel", function(_, delta) self:ScrollDetails(delta > 0 and -3 or 3) end)
     self.details = pane
-    -- solid fill, shown only when the pane has to open over the panel
-    self.detailsFill = CreateTexture(pane, 0, 0, 0, 0.9)
-    self.detailsFill:SetAnchorFill(pane)
-    self.detailsFill:SetHidden(true)
-    self.detailsBgKeyboard = CreateBackdrop(pane, { "ZO_DefaultBackdrop" })
-    self.detailsBgGamepad = CreateBackdrop(pane, { "ZO_DefaultBackdrop_Gamepad", "ZO_DefaultBackdrop" })
+    self.detailsPanel = CreatePanel(pane)
 
-    self.detailsClose = WM:CreateControlFromVirtual(NextName("DetailsClose"), pane, "ZO_CloseButton")
-    self.detailsClose:SetAnchor(TOPRIGHT, pane, TOPRIGHT, -6, 6)
-    self.detailsClose:SetHandler("OnClicked", function() self:CloseDetails() end)
+    self.detailsClose = T.CreateCloseButton(pane, function() self:CloseDetails() end)
 
     self.detailsTitle = CreateLabel(pane)
-    Uppercase(self.detailsTitle)
+    Paint(self.detailsTitle, Colors().title)
     self.detailsBody = CreateLabel(pane)
     Paint(self.detailsBody, Colors().selected)
     self.detailsBody:SetVerticalAlignment(TEXT_ALIGN_TOP)
@@ -485,10 +461,6 @@ function UI:ApplyStyle(mode)
     local tlw = self.control
     local gamepad = mode == "gamepad"
 
-    self.bgKeyboard:SetHidden(gamepad)
-    self.bgGamepad:SetHidden(not gamepad)
-    self.detailsBgKeyboard:SetHidden(gamepad)
-    self.detailsBgGamepad:SetHidden(not gamepad)
     self.closeButton:SetHidden(gamepad)
     self.detailsClose:SetHidden(gamepad)
     for _, b in ipairs(self.buttons) do b:SetHidden(gamepad) end
@@ -496,9 +468,6 @@ function UI:ApplyStyle(mode)
     tlw:SetScale(gamepad and 1 or (SBR.sv.scale or 1))
 
     local emblemSize = math.floor(s.topH * 0.7)
-    self.headerBanner:ClearAnchors()
-    self.headerBanner:SetAnchor(TOPLEFT, tlw, TOPLEFT, 2, 2)
-    self.headerBanner:SetAnchor(BOTTOMRIGHT, tlw, TOPRIGHT, -2, s.topH - 6)
     self.headerEmblem:SetDimensions(emblemSize, emblemSize)
     self.headerEmblem:ClearAnchors()
     self.headerEmblem:SetAnchor(LEFT, tlw, TOPLEFT, s.pad, math.floor((s.topH - 4) / 2))
@@ -540,21 +509,25 @@ function UI:ApplyStyle(mode)
     self.sourceLabel:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     self.sourceLabel:SetDimensions(700, s.topH * 0.22)
 
-    self.divider:ClearAnchors()
-    self.divider:SetAnchor(TOPLEFT, tlw, TOPLEFT, s.pad, s.topH - 4)
-    self.divider:SetAnchor(TOPRIGHT, tlw, TOPRIGHT, -s.pad, s.topH - 4)
-    self.dividerTex:ClearAnchors()
-    self.dividerTex:SetAnchor(LEFT, self.divider, LEFT, -s.pad, 0)
-    self.dividerTex:SetAnchor(RIGHT, self.divider, RIGHT, s.pad, 0)
+    self.dividerHeart:SetDimensions(14, 14)
+    self.dividerHeart:ClearAnchors()
+    self.dividerHeart:SetAnchor(CENTER, tlw, TOP, 0, s.topH - 8)
+    self.dividerLeft:ClearAnchors()
+    self.dividerLeft:SetAnchor(TOPLEFT, tlw, TOPLEFT, s.pad, s.topH - 9)
+    self.dividerLeft:SetAnchor(BOTTOMRIGHT, tlw, TOP, -12, s.topH - 7)
+    self.dividerRight:ClearAnchors()
+    self.dividerRight:SetAnchor(TOPLEFT, tlw, TOP, 12, s.topH - 9)
+    self.dividerRight:SetAnchor(BOTTOMRIGHT, tlw, TOPRIGHT, -s.pad, s.topH - 7)
     self.headerRow:ClearAnchors()
     self.headerRow:SetAnchor(TOPLEFT, tlw, TOPLEFT, s.pad, s.topH)
     self.headerRow:SetHeight(s.headerH)
+    self.headerPill:SetHeight(s.headerH)
     self.list:ClearAnchors()
     self.list:SetAnchor(TOPLEFT, self.headerRow, BOTTOMLEFT, 0, 2)
     self.emptyLabel:SetFont(s.fontSub)
     self.emptyLabel:SetText(gamepad
-        and "No battleground data yet. Join a battleground, or use the bumpers to browse past matches."
-        or "No battleground data yet. Join a battleground, or browse history with < >.")
+        and "Nothing here yet. Go make some memories in a battleground, then come back!"
+        or "Nothing here yet. Go make some memories in a battleground, or look back with < >.")
 
     self.footer:ClearAnchors()
     self.footer:SetAnchor(BOTTOMLEFT, tlw, BOTTOMLEFT, s.pad, -s.pad + 4)
@@ -563,8 +536,10 @@ function UI:ApplyStyle(mode)
     self.viewLabel:ClearAnchors()
     if gamepad then
         self.viewLabel:SetAnchor(LEFT, self.footer, LEFT, 0, 0)
+        self.viewLabel:SetDimensions(700, 28)
     else
         self.viewLabel:SetAnchor(LEFT, self.nextButton, RIGHT, 10, 0)
+        self.viewLabel:SetDimensions(260, 28)
     end
 
     self.detailsTitle:SetFont(s.fontDetailsTitle)
@@ -668,7 +643,6 @@ function UI:GetHeader(i)
     if h then return h end
     h = CreateLabel(self.headerRow, self.style.fontHead)
     h:SetHeight(self.style.headerH)
-    Uppercase(h)
     h.sortIcon = CreateTexture(self.headerRow, 1, 1, 1, 1)
     h.sortIcon:SetDimensions(16, 16)
     h.sortIcon:SetHidden(true)
@@ -691,7 +665,7 @@ function UI:StyleRow(row, i)
     row:SetHeight(s.rowH)
     row:ClearAnchors()
     row:SetAnchor(TOPLEFT, self.list, TOPLEFT, 0, (i - 1) * s.rowH)
-    row.strip:SetDimensions(STRIP_W, s.rowH - 2)
+    row.pill:SetHeight(s.rowH)
     for _, cell in ipairs(row.cells) do
         cell:SetFont(s.fontRow)
         cell:SetHeight(s.rowH)
@@ -715,20 +689,7 @@ function UI:GetRow(i)
     row = WM:CreateControl(NextName("Row"), self.list, CT_CONTROL)
     row:SetMouseEnabled(true)
     row:SetHandler("OnMouseWheel", function(_, delta) self:Scroll(delta > 0 and -3 or 3) end)
-    -- the row sits on its team's scoreboard background; your row gets the team's
-    -- highlight strip on top
-    row.teamBg = CreateTexture(row, 1, 1, 1, 0.16)
-    row.teamBg:SetAnchorFill(row)
-    row.localGlow = CreateTexture(row, 1, 1, 1, 0.85)
-    row.localGlow:SetAnchorFill(row)
-    row.localGlow:SetHidden(true)
-    row.bg = CreateTexture(row, 1, 1, 1, 0)
-    row.bg:SetAnchorFill(row)
-    row.highlight = CreateTexture(row, 1, 1, 1, 1)
-    row.highlight:SetAnchorFill(row)
-    row.highlight:SetHidden(true)
-    row.strip = CreateTexture(row, 1, 1, 1, 1)
-    row.strip:SetAnchor(TOPLEFT, row, TOPLEFT, 0, 1)
+    row.pill = CreatePill(row, 3)
     row.cells = {}
     row:SetHandler("OnMouseEnter", function(control)
         if self.mode == "keyboard" then
@@ -750,37 +711,22 @@ function UI:GetRow(i)
     return row
 end
 
--- ESO list look: faint alternating rows, the stock hover glow, the stock
--- selected bar (gold) and a cool tint on your own row. Text brightens on the
--- row in focus; in gamepad mode the other rows dim, like ESO's gamepad lists.
+-- Each row is a pill in its team's pastel colour with a solid rounded end. Your row is
+-- brighter, and the row in focus turns pink.
 function UI:PaintRowBackground(row)
     local C = Colors()
     local gamepad = self.mode == "gamepad"
     local selected = row.player and self.selectedKey == PlayerKey(row.player) and (gamepad or self.detailsOpen)
     local isLocal = row.player and row.player.isLocal
-    row.localGlow:SetHidden(not isLocal)
-    local t = row.teamRgb or { 1, 1, 1 }
-    local a = isLocal and 0.22 or ((row.index or 0) % 2 == 0 and 0.13 or 0.08)
-    SBR.Gradient(row.teamBg, { t[1], t[2], t[3], a }, { t[1], t[2], t[3], a * 0.2 }, true)
+    local team = row.teamRgb or { 1, 1, 1 }
     if selected then
-        row.bg:SetColor(1, 0.82, 0.42, gamepad and 0.22 or 0.16)
-    elseif row.index and row.index % 2 == 0 then
-        row.bg:SetColor(1, 1, 1, 0.025)
+        row.pill:Paint(Alpha(C.pink, 0.62), Alpha(C.lavender, 0.34), C.pink)
     else
-        row.bg:SetColor(1, 1, 1, 0)
+        local a = isLocal and 0.42 or ((row.index or 0) % 2 == 0 and 0.22 or 0.15)
+        if row.hovered and not gamepad then a = a + 0.14 end
+        row.pill:Paint(Alpha(team, a), Alpha(team, a * 0.35), team)
     end
-    if selected then
-        row.highlight:SetTexture(TEX.rowSelected)
-        row.highlight:SetColor(1, 0.86, 0.5, 0.9)
-        row.highlight:SetHidden(false)
-    elseif row.hovered and not gamepad then
-        row.highlight:SetTexture(TEX.rowHighlight)
-        row.highlight:SetColor(1, 1, 1, 0.8)
-        row.highlight:SetHidden(false)
-    else
-        row.highlight:SetHidden(true)
-    end
-    local text = (selected or isLocal or row.hovered) and C.selected or (gamepad and C.gpUnselected or C.normal)
+    local text = (selected or isLocal or row.hovered) and C.selected or C.normal
     for _, cell in ipairs(row.cells or {}) do
         if cell.isEmpty then Paint(cell, C.disabled) else Paint(cell, text) end
     end
@@ -914,7 +860,6 @@ function UI:RefreshDetails()
         pane:SetAnchor(TOPRIGHT, tlw, TOPRIGHT, -s.pad, s.topH)
         top = rect.top + s.topH
     end
-    self.detailsFill:SetHidden(top == rect.top)
 
     -- never taller than the room below its top edge (above the gamepad keybind strip);
     -- what doesn't fit scrolls: right stick on a controller, mouse wheel on PC
@@ -945,6 +890,7 @@ function UI:RefreshDetails()
     local h = math.min(self.detailsBody:GetTextHeight(), maxBodyH) + chromeH
     h = math.max(120, h)
     self.details:SetHeight(h)
+    self.detailsPanel:Paint(h)
     self.detailsBody:SetHeight(h - chromeH)
     if SBR.Gamepad then SBR.Gamepad:UpdateKeybinds() end
 end
@@ -1061,7 +1007,7 @@ function UI:SortedPlayers(match)
 end
 
 local function Section(title)
-    return "|c" .. Colors().normalHex .. string.upper(title) .. "|r"
+    return InlineIcon(TEX.heart, 14) .. " |cFF9CCB" .. title .. "|r"
 end
 
 function UI:PlayerDetailsText(p)
@@ -1173,35 +1119,39 @@ function UI:RefreshHeader(match)
         self.subtitle:SetText("")
         self.teamLabel:SetText("")
         self.sourceLabel:SetText("")
-        self.headerBanner:SetHidden(true)
+        self.panelTint = nil
         self.headerEmblem:SetHidden(true)
         self.headerGlow:SetHidden(true)
         for _, b in ipairs(self.teamBlocks) do b.emblem:SetHidden(true) b.score:SetHidden(true) b.name:SetHidden(true) end
         return
     end
-    -- header art: your team's banner once the match is over, its scoreboard
-    -- background while it runs; your emblem on a glow by the title
+    -- your emblem on a glow in your team's colour; the panel turns rosy once you've won
     local mine = match.localTeam
     local won = match.result == "won" or match.result == "tie"
-    self.headerBanner:SetHidden(mine == nil)
+    self.panelTint = nil
     self.headerEmblem:SetHidden(mine == nil)
     self.headerGlow:SetHidden(mine == nil)
     if mine then
-        local r, g, b = SBR.HexToRGB((match.teams and match.teams[mine] and match.teams[mine].color) or "FFFFFF")
-        -- your team's colour fading down the header (brighter once you've won)
-        SBR.Gradient(self.headerBanner, { r, g, b, (match.endedAt and won) and 0.34 or 0.22 }, { r, g, b, 0 })
+        local team = Pastel(match.teams and match.teams[mine] and match.teams[mine].color)
+        if match.endedAt and won then self.panelTint = Colors().panelWon end
         self.headerEmblem:SetTexture(SBR.TeamArt(mine, "emblemLarge"))
-        self.headerGlow:SetColor(r, g, b, 0.4)
+        self.headerGlow:SetColor(team[1], team[2], team[3], 0.4)
     end
-    self.title:SetText(match.name or match.zoneName or "Battleground")
+    local matchName = match.name or match.zoneName or "Battleground"
     local parts = {}
+    -- the end-of-match board leads with the result
+    local result = match.endedAt and self.viewIndex == nil and SBR.Replace:IsEndShowing()
+        and match.result ~= "left" and T.RESULT[match.result] and T.RESULT[match.result].text
+    self.title:SetText(result or matchName)
+    if result then parts[#parts + 1] = matchName end
     if match.gameTypeName then parts[#parts + 1] = match.gameTypeName end
     if match.teamSize then parts[#parts + 1] = string.format("%dv%d", match.teamSize, match.teamSize) end
     if match.endedAt then
-        local res = ({ won = "|c66FF66Victory|r", lost = "|cFF6666Defeat|r", tie = "Tie", left = "|cAAAAAALeft early|r" })[match.result]
-        parts[#parts + 1] = res or "Ended"
+        if not result then
+            parts[#parts + 1] = ({ won = "|cA8F0C0Victory|r", lost = "|cFF9DA8Defeat|r", tie = "Tie", left = "|cAAAAAALeft early|r" })[match.result] or "Ended"
+        end
         parts[#parts + 1] = SBR.FormatDuration(match.duration)
-        parts[#parts + 1] = SBR.FormatTimestamp(match.startedAt)
+        if not result then parts[#parts + 1] = SBR.FormatTimestamp(match.startedAt) end
     else
         parts[#parts + 1] = match.stateName or "In progress"
         if match.runningSince then parts[#parts + 1] = SBR.FormatDuration(SBR.Now() - match.runningSince) end
@@ -1209,7 +1159,7 @@ function UI:RefreshHeader(match)
             parts[#parts + 1] = string.format("Round %d/%d", match.roundIndex, match.numRounds)
         end
     end
-    self.subtitle:SetText(table.concat(parts, "  |c666666•|r  "))
+    self.subtitle:SetText(table.concat(parts, T.DOT))
 
     local teamTexts = {}
     local ids = {}
@@ -1235,7 +1185,7 @@ function UI:RefreshHeader(match)
         b.score:SetHidden(t == nil)
         b.name:SetHidden(t == nil)
         if t then
-            local r, g, bl = SBR.HexToRGB(t.color or "FFFFFF")
+            local color = Pastel(t.color)
             b.emblem:SetTexture(SBR.TeamArt(id, "emblemLarge"))
             -- multi-round modes are won on rounds: show rounds won, not this round's score
             if (match.numRounds or 1) > 1 and t.roundsWon ~= nil then
@@ -1244,9 +1194,9 @@ function UI:RefreshHeader(match)
                 b.score:SetText(t.score ~= nil and tostring(t.score) or "-")
             end
             b.score:SetColor(1, 1, 1, 1)
-            b.name:SetText((id == match.localTeam and "* " or "") .. (t.name or "") ..
+            b.name:SetText((id == match.localTeam and (InlineIcon(TEX.heart, 14) .. " ") or "") .. (t.name or "") ..
                 (((match.numRounds or 1) > 1 and t.roundsWon ~= nil) and "  ·  rounds" or ""))
-            b.name:SetColor(r, g, bl, 1)
+            Paint(b.name, color)
         end
     end
 
@@ -1319,12 +1269,8 @@ function UI:FillRow(row, p, match, cols, contentWidth, slot, layoutChanged)
     end
     if row.teamId ~= p.team then
         row.teamId = p.team
-        -- team colour: a solid edge, and gradients (not stretched art) behind the row
         local team = match.teams and match.teams[p.team]
-        local r, g, b = SBR.HexToRGB(team and team.color or "FFFFFF")
-        row.teamRgb = { r, g, b }
-        row.strip:SetColor(r, g, b, 1)
-        SBR.Gradient(row.localGlow, { r, g, b, 0.5 }, { r, g, b, 0 }, true)
+        row.teamRgb = Pastel(team and team.color) -- used by PaintRowBackground
     end
     for ci, c in ipairs(cols) do
         local cell = row.cells[ci]
@@ -1452,20 +1398,36 @@ function UI:Refresh()
     self.list:SetDimensions(contentWidth, listH)
     self.panelW, self.panelH = contentWidth + s.pad * 2, s.topH + s.headerH + 2 + listH + s.footerH + s.pad
     self.control:SetDimensions(self.panelW, self.panelH)
+    self.panel:Paint(self.panelH, self.panelTint)
+    self:PlaceSparkles(self.panelW)
     -- the centred position depends on whether the details pane fits beside the panel
     if not (SBR.sv.position and SBR.sv.position.left) then self:ApplyPosition() end
 
-    -- footer state
-    local history = SBR.MatchLog:GetHistory()
-    if self.viewIndex then
-        self.viewLabel:SetText(string.format("History %d / %d", self.viewIndex, #history))
-    else
-        self.viewLabel:SetText(SBR.MatchLog:GetCurrent() and "|c66FF66Live|r" or (#history > 0 and "Last match" or ""))
-    end
-    self.groupButton:SetText(SBR.sv.groupByTeam and "By team: on" or "By team: off")
+    self:RefreshFooter()
+    self.groupButton.label:SetText(SBR.sv.groupByTeam and "By team: on" or "By team: off")
 
     self:RefreshDetails()
     if SBR.Gamepad then SBR.Gamepad:UpdateKeybinds() end
+end
+
+-- Which match this is, or the countdown on the end-of-match board (once a second).
+function UI:RefreshFooter()
+    if not self.control then return end
+    local history = SBR.MatchLog:GetHistory()
+    local closing = SBR.Replace:GetClosingSeconds()
+    if closing and not self.viewIndex then
+        local match = self:GetViewedMatch()
+        local text = string.format("%s %s Closing in |cFFFFFF%s|r", InlineIcon(TEX.heart, 16),
+            T.Cheer(match and match.result, match and match.id), SBR.FormatDuration(closing))
+        -- on PC the footer is full of buttons: use the line under the title
+        local pc = self.mode == "keyboard"
+        self.viewLabel:SetText(pc and "" or text)
+        if pc then self.sourceLabel:SetText(text) end
+    elseif self.viewIndex then
+        self.viewLabel:SetText(string.format("History %d / %d", self.viewIndex, #history))
+    else
+        self.viewLabel:SetText(SBR.MatchLog:GetCurrent() and "|cA8F0C0Live|r" or (#history > 0 and "Last match" or ""))
+    end
 end
 
 function UI:OnDataChanged()
@@ -1506,16 +1468,30 @@ function UI:OnGamepadHidden(covered)
     self:ApplyStyle("keyboard")
 end
 
--- In place of the native in-game scoreboard (UI/Replace.lua drives these).
-function UI:ShowReplacement()
+-- In place of a native scoreboard (UI/Replace.lua drives these). atEnd: the
+-- end-of-match board, which can't be closed.
+function UI:ShowReplacement(atEnd)
     self:Create()
     self.replacing = true
     local mode = SBR.IsGamepad() and "gamepad" or "keyboard"
     if self.mode ~= mode then self:ApplyStyle(mode) end
+    self.closeButton:SetHidden(atEnd or mode == "gamepad")
     self.control:SetHidden(false)
     if self.dim then self.dim:SetHidden(true) end
     if SBR.MatchLog:GetCurrent() then SBR.MatchLog:Snapshot() end
     self:Refresh()
+end
+
+-- The match just ended: players arrive row by row, and hearts fall if you won.
+function UI:Celebrate(won)
+    if not self:IsShown() then return end
+    self:Refresh()
+    local rows = {}
+    for _, row in ipairs(self.rows) do
+        if not row:IsHidden() then rows[#rows + 1] = row end
+    end
+    T.Cascade("boardRow", rows)
+    if won then T.Confetti(self.control, self.panelW, self.panelH) end
 end
 
 function UI:HideReplacement()
@@ -1526,6 +1502,7 @@ function UI:HideReplacement()
     self:CloseDetails()
     self.control:SetHidden(true)
     if self.mode ~= "keyboard" then self:ApplyStyle("keyboard") end
+    self.closeButton:SetHidden(false)
 end
 
 function UI:Hide(force)

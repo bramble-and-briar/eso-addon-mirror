@@ -9,12 +9,12 @@ local SL = ShoppingList
 
 SL.name = "ShoppingList"            -- the add-on's folder and manifest name, as EVENT_ADD_ON_LOADED reports it
 SL.displayName = "Shopping List"
-SL.version = "1.1.1"
+SL.version = "1.3.0"
 SL.savedVarsName = "ShoppingListSavedVars"
 SL.savedVarsVersion = 1
 -- The API's number: raised whenever a function or the change event changes what it takes or gives
 -- (README.md, "API"). A caller tests it before use.
-SL.API = 2
+SL.API = 3
 
 -- Saved variables, set in ShoppingListMain.lua once the game has loaded them. Until then a read
 -- sees no lists and a change is refused (ShoppingListStore.lua).
@@ -95,7 +95,8 @@ end
 -- after it.
 local listeners = {}
 
--- The one change event (README.md, "The change event"): fn(change, listId, itemLink).
+-- The one change event (README.md, "The change event"): fn(change, listId, itemLink); a search's
+-- change gives its search id in itemLink's place.
 SL.EVENT_CHANGED = "Changed"
 
 ---Call fn on an event. The same fn registered twice is called once.

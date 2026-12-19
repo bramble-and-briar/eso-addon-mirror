@@ -71,19 +71,17 @@ function Options.BuildPanel()
 
             -- 提示器按新设置重新初始化
             if M.notifier and M.notifier.Initialize then
-                pcall(M.notifier.Initialize, M.notifier)
+                M.notifier.Initialize(M.notifier)
             end
 
             -- 窗口刷新
             if M.window and M.window.OnSettingChanged then
-                pcall(M.window.OnSettingChanged, M.window)
+                M.window.OnSettingChanged(M.window)
             end
 
             local lam = LibAddonMenu2
             if lam and lam.RefreshPanel and Addon.Core.options.PANEL_ID then
-                pcall(function()
-                    lam:RefreshPanel(Addon.Core.options.PANEL_ID)
-                end)
+lam:RefreshPanel(Addon.Core.options.PANEL_ID)
             end
 
             Utils.Print(Utils.GetString("MSG_RESET_DONE"))
@@ -107,7 +105,7 @@ function Options.BuildPanel()
             setFunc = function(value)
                 M.settings.leadsExpiryEnabled = value
                 if M.notifier and M.notifier.OnSettingChanged then
-                    pcall(M.notifier.OnSettingChanged, M.notifier,
+                    M.notifier.OnSettingChanged(M.notifier,
                         "leadsExpiryEnabled", value)
                 end
             end,
@@ -126,7 +124,7 @@ function Options.BuildPanel()
             setFunc = function(value)
                 M.settings.leadsExpiryScope = value
                 if M.notifier and M.notifier.OnSettingChanged then
-                    pcall(M.notifier.OnSettingChanged, M.notifier,
+                    M.notifier.OnSettingChanged(M.notifier,
                         "leadsExpiryScope", value)
                 end
             end,
@@ -160,7 +158,7 @@ function Options.BuildPanel()
             setFunc = function(value)
                 M.settings.leadsExpiryTier = value
                 if M.notifier and M.notifier.OnSettingChanged then
-                    pcall(M.notifier.OnSettingChanged, M.notifier,
+                    M.notifier.OnSettingChanged(M.notifier,
                         "leadsExpiryTier", value)
                 end
             end,

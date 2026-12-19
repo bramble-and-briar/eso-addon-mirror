@@ -1049,18 +1049,13 @@ function addon:Situation()
 		return nil
 	end
 
-	-- Score order, the way the scoreboard reads. With no scores to sort on, holdings decide.
-	-- In an Imperial City campaign there is neither, and sorting on two columns of zeroes would
-	-- shuffle the alliances from one refresh to the next; they stay in their own order there.
+	-- Always in the alliances' own order -- Aldmeri Dominion, Ebonheart Pact, Daggerfall
+	-- Covenant -- the order the campaign selection screen shows them in on the way in
+	-- (campaignbrowser_manager.lua:419-425 lays out alliance 1, 2, 3). The rows are built in
+	-- that order, so nothing is sorted. (The summary used to sort by score, as the campaign's
+	-- scoring page does; a line that changes place when the score changes has to be found again
+	-- before it can be read.)
 	local imperialCity = self:InImperialCityCampaign()
-	if not imperialCity then
-		table.sort(rows, function(a, b)
-			if (a.score or 0) ~= (b.score or 0) then
-				return (a.score or 0) > (b.score or 0)
-			end
-			return a.held > b.held
-		end)
-	end
 
 	local situation = { rows = rows, imperialCity = imperialCity }
 	if hasCampaign and GetCampaignName then

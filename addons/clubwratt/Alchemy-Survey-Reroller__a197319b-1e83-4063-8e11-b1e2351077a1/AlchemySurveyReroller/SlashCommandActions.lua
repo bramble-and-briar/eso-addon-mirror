@@ -8,7 +8,7 @@ function Slash.Status()
     A.Bag.Scan()
     Chat("v%s: %s", A.version, A.Survey.Describe())
     Chat("  %s; pins live %d, located %d%s; shared with [%s]", A.Bag.Describe(), D.liveCount, D.locatedCount, D.paused and " (resting)" or "", table.concat(D.chained, ", "))
-    Chat("  prices: %s; looted so far: %d site(s), %d item(s), %s gold", A.Value.Available() and "TSC Price Fetcher" or "none (TSC Price Fetcher not loaded)",
+    Chat("  prices: %s; looted so far: %d site(s), %d item(s), %s gold", A.Value.Source() or "none (neither Guild Market nor TSC Price Fetcher loaded)",
         totals.sites, totals.items, A.SiteUtils.Gold(totals.gold))
 end
 

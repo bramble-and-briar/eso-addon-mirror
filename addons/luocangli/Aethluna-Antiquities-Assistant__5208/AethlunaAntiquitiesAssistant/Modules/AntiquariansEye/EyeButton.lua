@@ -71,10 +71,7 @@ function EyeButton.Initialize()
 
             -- 延迟判定：事件触发时技能/地图数据可能还没就绪
             zo_callLater(function()
-                local ok = pcall(EyeButton.UpdatePollingState)
-                if not ok then
-                    d("|cff5555AAA eye polling update error|r")
-                end
+                EyeButton.UpdatePollingState()
             end, 500)
         end
     )
@@ -88,10 +85,7 @@ function EyeButton.Initialize()
         EVENT_ZONE_CHANGED,
         function()
             zo_callLater(function()
-                local ok = pcall(EyeButton.UpdatePollingState)
-                if not ok then
-                    d("|cff5555AAA eye polling update error|r")
-                end
+                EyeButton.UpdatePollingState()
             end, 500)
         end
     )
@@ -111,8 +105,8 @@ function EyeButton.GetEyeID()
     if EyeButton.eyeID then return EyeButton.eyeID end
 
     if type(GetAntiquityScryingToolCollectibleId) == "function" then
-        local ok, id = pcall(GetAntiquityScryingToolCollectibleId)
-        if ok and id and id ~= 0 then
+        local id = GetAntiquityScryingToolCollectibleId()
+        if id and id ~= 0 then
             EyeButton.eyeID = id
             return id
         end
@@ -131,14 +125,11 @@ function EyeButton.SetupIcon()
 
     -- 优先用游戏里鉴宝者之眼自带的图标，取不到就用备用
     local texture = nil
-    local manager = _G["ANTIQUITY_MANAGER"]
+    local manager = ANTIQUITY_MANAGER
     if manager then
-        local ok, data = pcall(function()
-            return manager:GetScryingToolCollectibleData()
-        end)
-        if ok and data and data.GetIcon then
-            local ok2, icon = pcall(function() return data:GetIcon() end)
-            if ok2 then texture = icon end
+local data = manager:GetScryingToolCollectibleData()
+        if data and data.GetIcon then
+            texture = data:GetIcon()
         end
     end
 
@@ -158,8 +149,7 @@ function EyeButton.IsInAntiquityMode()
     if not eyeID then return false end
     if type(IsCollectibleBlocked) ~= "function" then return false end
 
-    local ok, blocked = pcall(IsCollectibleBlocked, eyeID)
-    if not ok then return false end
+    local blocked = IsCollectibleBlocked(eyeID)
     return not blocked
 end
 
@@ -348,10 +338,7 @@ function EyeButton.StartUpdate()
         Addon.name .. "_EyeButtonUpdate",
         interval,
         function()
-            local ok, err = pcall(EyeButton.Update)
-            if not ok then
-                d("|cff5555AAE eye update error: " .. tostring(err) .. "|r")
-            end
+            EyeButton.Update()
         end
     )
 end
@@ -422,7 +409,7 @@ function EyeButton.UpdatePollingState()
         -- 撤掉对原生提示的屏蔽
         local prompt = M.nativePrompt
         if prompt and prompt.Restore then
-            pcall(prompt.Restore, prompt)
+            if prompt.Restore then prompt.Restore(prompt) end
         end
 
         return false
@@ -434,11 +421,11 @@ function EyeButton.UpdatePollingState()
     -- 重新应用对原生提示的屏蔽（从 A 切回来时需要）
     local prompt = M.nativePrompt
     if prompt and prompt.Apply then
-        pcall(prompt.Apply, prompt)
+        if prompt.Apply then prompt.Apply(prompt) end
     end
 
-    local ok, result = pcall(EyeButton.ShouldPoll)
-    local allowed = ok and result == true
+    local result = EyeButton.ShouldPoll()
+    local allowed = result == true
 
     EyeButton.conditionsOk = allowed
 
@@ -482,6 +469,16 @@ function EyeButton.Update()
                 msg = msg .. " " .. Utils.GetString("EYE_ZONE_MAP_OFF")
             end
 
+            -- 进入发掘区域时，如果鉴宝者之眼没绑快捷键，
+            -- 补一句提醒。只在进入时提示，离开时不提示。
+            if EyeButton.state.isInZone then
+                local keybindText = Addon.Core and Addon.Core.keybindText
+                if keybindText and keybindText.Get
+                   and keybindText.Get("AAA_USE_EYE") == nil then
+                    msg = msg .. " " .. Utils.GetString("EYE_ZONE_KEYBIND_UNBOUND")
+                end
+            end
+
             Utils.Print(msg)
         end
         EyeButton.state.isLastInZone = EyeButton.state.isInZone
@@ -501,9 +498,9 @@ function EyeButton.UpdateCooldown()
     local eyeID = EyeButton.GetEyeID()
     if not eyeID then return end
 
-    local ok, remaining, duration = pcall(GetCollectibleCooldownAndDuration, eyeID)
+    local remaining, duration = GetCollectibleCooldownAndDuration(eyeID)
 
-    if not ok or not remaining or not duration or remaining <= 0 then
+    if not remaining or not duration or remaining <= 0 then
         EyeButton.timer:SetText("")
         EyeButton.icon:SetColor(1, 1, 1, 1)
         return
@@ -523,8 +520,7 @@ function EyeButton.CheckCooldownEnded()
     local eyeID = EyeButton.GetEyeID()
     if not eyeID then return end
 
-    local ok, remaining = pcall(GetCollectibleCooldownAndDuration, eyeID)
-    if not ok then return end
+    local remaining = GetCollectibleCooldownAndDuration(eyeID)
 
     if remaining and remaining <= 0 then
         if EyeButton.state.isLastInZone and not EyeButton.state.isCooldownEnded then

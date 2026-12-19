@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026.12.18.03
+- **New names:** Texts now say Fury's Armory Toolset (Fury's Armory's new name).
+
+## 2026.12.18.02
+- **Same game settings on all this account's characters** (new switch in Account Sync settings > 1. Main account, starts turned off). The game keeps its settings per character, so a setting changed on your main character (Loot History, for one) stayed as it was on your other characters. With this on, every other character on the main account takes the main character's game settings and chat colors, text size and fade at login. It follows the pages ticked under 3. What to copy. No reload needed. Also a "Copy settings here" button and /fas game.
+
+## 2026.12.18.01
+- **Start here guide rewritten.** Plain words, 10 steps: make this your main, keys and chat layout from the main, your other accounts, what to copy, which addons, copy it, if something goes wrong, the Windows tool. Try-it button opens the window.
+- README rewritten as a full plain-language guide.
+
+## 2026.12.17.04
+- **Review fixes (ESOUI addon check):** Account Sync now asks for LibFury 2026.12.17.06 or newer (the one on ESOUI now). Nothing changes in what the addon does.
+
 ## 2026.12.17.02
 - **Builds: a moving notice.** The builds section in /fas and its settings box say that character builds are moving to Fury's Armory, which has better build features (full skills, attributes and champion points, gear from the bank, more builds than armory slots). Shown to everyone, with or without Fury's Armory.
 

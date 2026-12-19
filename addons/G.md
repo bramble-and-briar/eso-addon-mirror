@@ -65,7 +65,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Go Fast Don't Die](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Drezzek/Go-Fast-Don-t-Die__3332) | Drezzek | PC / Mac | 1.4 |
 | [Go Home](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Go-Home__1604) | static_recharge | PC / Mac | 8.0.0 |
 | [GoA_DolgubonsLazyWritCreatorUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_DolgubonsLazyWritCreatorUAPatch__4703) | Iriya_Altmer | PC / Mac | 1.77 |
-| [GoA_ESO_UA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_ESO_UA__4702) | Iriya_Altmer | PC / Mac | 1.48.40 |
+| [GoA_ESO_UA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_ESO_UA__4702) | Iriya_Altmer | PC / Mac | 1.48.44 |
 | [GoA_FCOLockpickerUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_FCOLockpickerUAPatch__4733) | Iriya_Altmer | PC / Mac | 1.0 |
 | [GoA_HarvestMapUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_HarvestMapUAPatch__4707) | Iriya_Altmer | PC / Mac | 1.1 |
 | [GoA_TamrielTradeCentreUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_TamrielTradeCentreUAPatch__4705) | Iriya_Altmer | PC / Mac | 1.4 |
@@ -113,7 +113,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [GrimSuite](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/GrimGrin/GrimSuite__4848) | GrimGrin | PC / Mac | 1.3.0 |
 | [GrimUi](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/GrimGrin/GrimUi__4841) | GrimGrin | PC / Mac | 2.1 |
 | [Grind Timer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tirilance/Grind-Timer__1651) | Tirilance | PC / Mac | 1.13.8 |
-| [Ground Healing Markers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Ground-Healing-Markers__5233) | dragonskaterxx | PC / Mac | 1.7.4 |
+| [Ground Healing Markers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Ground-Healing-Markers__5233) | dragonskaterxx | PC / Mac | 1.8.1 |
 | [GroundPaint](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HeiKyoma/GroundPaint__4632) | HeiKyoma | PC / Mac | 1.3 |
 | [Group & Activity Finder Extensions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Panicida/Group-Activity-Finder-Extensions__2800) | Panicida | PC / Mac | 6.2.0 |
 | [Group Bearings](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/absolventR3M/Group-Bearings__e67de641-75bf-4db4-a98c-86b854bc23f6) | absolventR3M | Console | — |
@@ -150,7 +150,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Groupbound – All-in-One Group Finder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/brianmit/Groupbound-All-in-One-Group-Finder__4951) | brianmit | PC / Mac | 1.0.0 |
 | [GroupBuffTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tenshiraito/GroupBuffTracker__4120) | Tenshiraito | PC / Mac | 2.8 |
 | [GroupEncore](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/SugaComa/GroupEncore__6a072e95-965d-4368-9c0f-196d198ad5dd) | SugaComa | Console | — |
-| [GroupFinder+](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/GroupFinder__4338) | atharti | PC / Mac | 7.1 |
+| [GroupFinder+](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/atharti/GroupFinder__4338) | atharti | PC / Mac | 7.2 |
 | [GroupHealth](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ckau/GroupHealth__2527) | Ckau | PC / Mac | 1.2 |
 | [GroupRegenTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/2ch/GroupRegenTracker__1422) | 2ch | PC / Mac | 6.2 |
 | [GroupResources](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/GroupResources__1338) | sirinsidiator | PC / Mac | 0.10.0 |

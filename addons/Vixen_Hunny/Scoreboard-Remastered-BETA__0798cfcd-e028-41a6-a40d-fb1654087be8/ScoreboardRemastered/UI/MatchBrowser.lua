@@ -24,7 +24,7 @@ SBR.MatchBrowser = MB
 
 local WM = WINDOW_MANAGER
 local VISIBLE_ROWS = 7 -- keeps the dialog above the gamepad keybind strip (128 px)
-local ROWS_TOP = 200
+local ROWS_TOP = 208
 local DESIGN_W, DESIGN_H = 1920, 1080
 local ROW_H = 86
 local LIST_W = 760
@@ -40,21 +40,15 @@ local ICONS = {
     damage = "EsoUI/Art/Battlegrounds/Gamepad/gp_battlegrounds_tabIcon_competitive.dds",
     healing = "EsoUI/Art/Champion/champion_points_health_icon.dds",
     score = "EsoUI/Art/Campaign/overview_indexIcon_scoring_up.dds",
-    highlight = "EsoUI/Art/Miscellaneous/listItem_highlight.dds",
-    divider = "EsoUI/Art/Miscellaneous/horizontalDivider.dds",
 }
 
-local RESULT = {
-    won = { text = "Victory", rgb = { 0.42, 0.86, 0.45 } },
-    lost = { text = "Defeat", rgb = { 0.92, 0.38, 0.35 } },
-    tie = { text = "Draw", rgb = { 0.85, 0.80, 0.55 } },
-    left = { text = "Left early", rgb = { 0.62, 0.62, 0.62 } },
-    unknown = { text = "Unfinished", rgb = { 0.62, 0.62, 0.62 } },
-}
+local T = SBR.Theme
+local C = T.Colors()
+local RESULT = T.RESULT
 
+local function RGB(hex) return { SBR.HexToRGB(hex) } end
 local TILE_COLORS = {
-    kills = { 0.85, 0.45, 0.32 }, deaths = { 0.62, 0.62, 0.66 }, assists = { 0.48, 0.70, 0.88 },
-    damage = { 0.93, 0.63, 0.30 }, healing = { 0.45, 0.80, 0.52 }, score = { 0.90, 0.78, 0.45 },
+    kills = RGB("FFB3A0"), deaths = RGB("CDBEE6"), assists = C.vs, damage = C.fight, healing = C.mint, score = C.butter,
 }
 
 ---------------------------------------------------------------------------
@@ -96,11 +90,6 @@ local function Label(parent, font, rgb, align)
     return l
 end
 
-local function Upper(l)
-    if MODIFY_TEXT_TYPE_UPPERCASE and l.SetModifyTextType then l:SetModifyTextType(MODIFY_TEXT_TYPE_UPPERCASE) end
-    return l
-end
-
 local function Tex(parent, r, g, b, a, path)
     local t = WM:CreateControl(Name("T"), parent, CT_TEXTURE)
     if path then t:SetTexture(path) end
@@ -108,26 +97,12 @@ local function Tex(parent, r, g, b, a, path)
     return t
 end
 
-local function Backdrop(parent)
-    for _, v in ipairs({ "ZO_DefaultBackdrop_Gamepad", "ZO_DefaultBackdrop" }) do
-        local ok, bd = pcall(WM.CreateControlFromVirtual, WM, Name("BG"), parent, v)
-        if ok and bd then
-            bd:SetAnchorFill(parent)
-            return bd
-        end
-    end
-    local t = Tex(parent, 0.04, 0.05, 0.06, 0.94)
-    t:SetAnchorFill(parent)
-    return t
-end
-
+-- a line that fades out to the right
 local function Divider(parent, anchorTo, offsetY, width)
-    local line = Tex(parent, 1, 1, 1, 0.12)
-    line:SetDimensions(width, 1)
+    local line = Tex(parent, 1, 1, 1, 1)
+    line:SetDimensions(width, 2)
     line:SetAnchor(TOPLEFT, anchorTo, BOTTOMLEFT, 0, offsetY)
-    local art = Tex(parent, 1, 1, 1, 0.9, ICONS.divider)
-    art:SetDimensions(width + 40, 4)
-    art:SetAnchor(CENTER, line, CENTER, 0, 0)
+    SBR.Gradient(line, T.Alpha(C.pink, 0.7), T.Alpha(C.lavender, 0), true)
     return line
 end
 
@@ -136,12 +111,9 @@ local function Icon(path, size)
     return zo_iconFormat(path, size, size)
 end
 
-local function Paint(c, rgb, a) c:SetColor(rgb[1], rgb[2], rgb[3], a or 1) end
-
-local DIM = { 0.66, 0.66, 0.66 }
-local WHITE = { 1, 1, 1 }
-local GOLD = { 0.90, 0.78, 0.45 }
-local NORMAL = { 0.77, 0.76, 0.62 }
+local Paint = T.Paint
+local DIM, WHITE, GOLD, NORMAL = C.dim, C.selected, C.butter, C.normal
+local HEART = 20 -- the heart on the selected row
 
 ---------------------------------------------------------------------------
 -- construction
@@ -156,8 +128,7 @@ function MB:Create()
     tlw:SetDrawLayer(DL_OVERLAY)
     tlw:SetDrawTier(DT_HIGH)
 
-    local dim = Tex(tlw, 0, 0, 0, 0.6)
-    dim:SetAnchorFill(tlw)
+    T.CreateDim(tlw)
 
     -- laid out for a 1920 x 1080 canvas; scaled down to fit smaller ones (see FitToScreen)
     local frame = WM:CreateControl(Name("Frame"), tlw, CT_CONTROL)
@@ -175,7 +146,8 @@ function MB:FitToScreen()
     if not self.frame then return end
     local w = GuiRoot and GuiRoot:GetWidth() or DESIGN_W
     local h = GuiRoot and GuiRoot:GetHeight() or DESIGN_H
-    self.frame:SetScale(math.min(1, w / DESIGN_W, h / DESIGN_H))
+    self.frameScale = math.min(1, w / DESIGN_W, h / DESIGN_H)
+    self.frame:SetScale(self.frameScale)
 end
 
 function MB:CreateList(tlw)
@@ -184,10 +156,14 @@ function MB:CreateList(tlw)
     list:SetDimensions(LIST_W, ROWS_TOP + VISIBLE_ROWS * ROW_H + 70)
     list:SetMouseEnabled(true)
     list:SetHandler("OnMouseWheel", function(_, delta) MB:Move(delta > 0 and -1 or 1) end)
-    Backdrop(list)
+    T.CreatePanel(list):Paint(list:GetHeight())
+    T.CreateSparkles(list, {
+        { 420, 40, 15, "sparkle", "butter" }, { 470, 26, 11, "star", "pink" }, { 515, 46, 20, "heart" },
+        { 568, 28, 14, "sparkle", "lavender" }, { 620, 48, 12, "star", "butter" }, { 668, 30, 16, "sparkle", "title" },
+    })
     self.list = list
 
-    self.listTitle = Upper(Label(list, F.title, WHITE))
+    self.listTitle = Label(list, F.title, C.title)
     self.listTitle:SetAnchor(TOPLEFT, list, TOPLEFT, 28, 22)
     self.listTitle:SetDimensions(LIST_W - 56, 40)
     self.listTitle:SetText("Battleground records")
@@ -195,7 +171,7 @@ function MB:CreateList(tlw)
     -- tabs
     self.tabs = {}
     for i, def in ipairs({ { "matches", "Matches" }, { "players", "Players" } }) do
-        local tab = Upper(Label(list, F.big, WHITE))
+        local tab = Label(list, F.big, WHITE)
         tab:SetDimensions(150, 34)
         tab:SetAnchor(TOPLEFT, self.listTitle, BOTTOMLEFT, (i - 1) * 160, 4)
         tab:SetText(def[2])
@@ -223,12 +199,11 @@ function MB:CreateList(tlw)
         local chip = WM:CreateControl(Name("Chip"), list, CT_CONTROL)
         chip:SetDimensions((LIST_W - 56 - 20) / 3, 52)
         chip:SetAnchor(TOPLEFT, self.listSub, BOTTOMLEFT, (i - 1) * ((LIST_W - 56 - 20) / 3 + 10), 10)
-        local bg = Tex(chip, 1, 1, 1, 0.06)
-        bg:SetAnchorFill(chip)
+        T.CreateRound(chip):Paint(chip:GetWidth(), 52, 16, T.Alpha(C.pink, 0.24), T.Alpha(C.lavender, 0.12), true)
         chip.value = Label(chip, F.big, WHITE, TEXT_ALIGN_CENTER)
         chip.value:SetAnchor(TOP, chip, TOP, 0, 2)
         chip.value:SetDimensions(chip:GetWidth(), 30)
-        chip.label = Upper(Label(chip, F.tiny, DIM, TEXT_ALIGN_CENTER))
+        chip.label = Label(chip, F.tiny, DIM, TEXT_ALIGN_CENTER)
         chip.label:SetAnchor(TOP, chip.value, BOTTOM, 0, -2)
         chip.label:SetDimensions(chip:GetWidth(), 20)
         self.chips[i] = chip
@@ -241,16 +216,13 @@ function MB:CreateList(tlw)
         local row = WM:CreateControl(Name("Row"), list, CT_CONTROL)
         row:SetDimensions(LIST_W - 40, ROW_H - 6)
         row:SetAnchor(TOPLEFT, list, TOPLEFT, 20, top + (i - 1) * ROW_H)
-        row.bg = Tex(row, 1, 1, 1, 0)
-        row.bg:SetAnchorFill(row)
-        row.glow = Tex(row, 1, 1, 1, 0.9, ICONS.highlight)
-        row.glow:SetAnchorFill(row)
-        row.bar = Tex(row, 1, 1, 1, 1)
-        row.bar:SetDimensions(6, ROW_H - 6)
-        row.bar:SetAnchor(LEFT, row, LEFT, 0, 0)
+        row.round = T.CreateRound(row)
         row.class = WM:CreateControl(Name("Cls"), row, CT_TEXTURE)
         row.class:SetDimensions(44, 44)
         row.class:SetAnchor(LEFT, row, LEFT, 20, 0)
+        row.heart = Tex(row, 1, 1, 1, 1, T.TEX.heart)
+        row.heart:SetDimensions(HEART, HEART)
+        row.heart:SetAnchor(CENTER, row.class, BOTTOMRIGHT, -4, -4)
         row.map = Label(row, F.big, WHITE)
         row.map:SetAnchor(TOPLEFT, row, TOPLEFT, 78, 8)
         row.map:SetDimensions(390, 34)
@@ -260,7 +232,7 @@ function MB:CreateList(tlw)
         row.kda = Label(row, F.big, WHITE, TEXT_ALIGN_RIGHT)
         row.kda:SetAnchor(TOPRIGHT, row, TOPRIGHT, -16, 8)
         row.kda:SetDimensions(220, 34)
-        row.result = Upper(Label(row, F.tiny, WHITE, TEXT_ALIGN_RIGHT))
+        row.result = Label(row, F.tiny, WHITE, TEXT_ALIGN_RIGHT)
         row.result:SetAnchor(TOPRIGHT, row.kda, BOTTOMRIGHT, 0, 0)
         row.result:SetDimensions(220, 26)
         row:SetMouseEnabled(true)
@@ -288,15 +260,14 @@ function MB:CreateCard(tlw)
     local card = WM:CreateControl(Name("Card"), tlw, CT_CONTROL)
     card:SetAnchor(TOPLEFT, self.list, TOPRIGHT, 30, 0)
     card:SetDimensions(CARD_W, self.list:GetHeight())
-    Backdrop(card)
+    self.cardPanel = T.CreatePanel(card)
+    T.CreateSparkles(card, {
+        { CARD_W - 40, 100, 14, "heart" }, { CARD_W - 72, 118, 12, "sparkle", "butter" }, { CARD_W - 106, 96, 10, "star", "lavender" },
+    })
     self.card = card
     local inner = CARD_W - 64
 
-    -- banner
-    self.banner = Tex(card, 1, 1, 1, 0.12)
-    self.banner:SetAnchor(TOPLEFT, card, TOPLEFT, 0, 0)
-    self.banner:SetDimensions(CARD_W, 8)
-    self.result = Upper(Label(card, F.huge, WHITE))
+    self.result = Label(card, F.huge, WHITE)
     self.result:SetAnchor(TOPLEFT, card, TOPLEFT, 32, 26)
     self.result:SetDimensions(inner, 60)
     self.title = Label(card, F.title, WHITE)
@@ -305,9 +276,9 @@ function MB:CreateCard(tlw)
     self.meta = Label(card, F.small, NORMAL)
     self.meta:SetAnchor(TOPLEFT, self.title, BOTTOMLEFT, 0, 2)
     self.meta:SetDimensions(inner, 30)
-    self.teams = Upper(Label(card, F.big, WHITE, TEXT_ALIGN_RIGHT))
+    self.teams = Label(card, F.big, WHITE, TEXT_ALIGN_RIGHT)
     self.teams:SetAnchor(TOPRIGHT, card, TOPRIGHT, -32, 34)
-    self.teams:SetDimensions(480, 36)
+    self.teams:SetDimensions(640, 36)
     local div = Divider(card, self.meta, 14, inner)
 
     -- six stat tiles, 3 x 2
@@ -318,24 +289,21 @@ function MB:CreateCard(tlw)
         local tile = WM:CreateControl(Name("Tile"), card, CT_CONTROL)
         tile:SetDimensions(tileW, tileH)
         tile:SetAnchor(TOPLEFT, div, BOTTOMLEFT, col * (tileW + 16), 18 + rowIdx * (tileH + 14))
-        tile.bg = Tex(tile, 1, 1, 1, 0.05)
-        tile.bg:SetAnchorFill(tile)
-        tile.accent = Tex(tile, 1, 1, 1, 1)
-        tile.accent:SetDimensions(4, tileH)
-        tile.accent:SetAnchor(LEFT, tile, LEFT, 0, 0)
-        tile.badge = Tex(tile, 1, 1, 1, 0.22)
-        tile.badge:SetDimensions(56, 56)
+        tile.round = T.CreateRound(tile)
+        tile.w, tile.h = tileW, tileH
+        tile.badge = Tex(tile, 1, 1, 1, 0.3, T.TEX.circle)
+        tile.badge:SetDimensions(62, 62)
         tile.badge:SetAnchor(LEFT, tile, LEFT, 18, 0)
-        tile.badgeText = Upper(Label(tile, F.small, WHITE, TEXT_ALIGN_CENTER))
+        tile.badgeText = Label(tile, F.small, WHITE, TEXT_ALIGN_CENTER)
         tile.badgeText:SetAnchor(CENTER, tile.badge, CENTER, 0, 0)
         tile.badgeText:SetDimensions(56, 56)
         tile.icon = WM:CreateControl(Name("Ico"), tile, CT_TEXTURE)
-        tile.icon:SetDimensions(48, 48)
+        tile.icon:SetDimensions(44, 44)
         tile.icon:SetAnchor(CENTER, tile.badge, CENTER, 0, 0)
         tile.value = Label(tile, F.title, WHITE)
         tile.value:SetAnchor(TOPLEFT, tile.badge, TOPRIGHT, 16, -6)
         tile.value:SetDimensions(tileW - 100, 40)
-        tile.label = Upper(Label(tile, F.tiny, DIM))
+        tile.label = Label(tile, F.tiny, DIM)
         tile.label:SetAnchor(TOPLEFT, tile.value, BOTTOMLEFT, 0, 0)
         tile.label:SetDimensions(tileW - 100, 22)
         self.tiles[i] = tile
@@ -347,11 +315,11 @@ function MB:CreateCard(tlw)
 
     -- two columns: medals (left), top abilities (right)
     local colW = (inner - 30) / 2
-    self.sectionA = Upper(Label(card, F.small, GOLD))
+    self.sectionA = Label(card, F.small, GOLD)
     self.sectionA:SetAnchor(TOPLEFT, self.rank, BOTTOMLEFT, 0, 18)
     self.sectionA:SetDimensions(colW, 28)
     local divA = Divider(card, self.sectionA, 2, colW)
-    self.sectionB = Upper(Label(card, F.small, GOLD))
+    self.sectionB = Label(card, F.small, GOLD)
     self.sectionB:SetAnchor(TOPLEFT, self.sectionA, TOPRIGHT, 30, 0)
     self.sectionB:SetDimensions(colW, 28)
     local divB = Divider(card, self.sectionB, 2, colW)
@@ -390,12 +358,8 @@ function MB:CreateCard(tlw)
         r.value = Label(r, F.tiny, WHITE, TEXT_ALIGN_RIGHT)
         r.value:SetAnchor(TOPRIGHT, r, TOPRIGHT, 0, -2)
         r.value:SetDimensions(100, 22)
-        r.track = Tex(r, 1, 1, 1, 0.08)
-        r.track:SetDimensions(colW - 46, 8)
-        r.track:SetAnchor(BOTTOMLEFT, r, BOTTOMLEFT, 46, -4)
-        r.fill = Tex(r, 1, 1, 1, 1)
-        r.fill:SetHeight(8)
-        r.fill:SetAnchor(LEFT, r.track, LEFT, 0, 0)
+        r.bar = T.CreateBar(r, colW - 46, 10)
+        r.bar:SetAnchor(BOTTOMLEFT, r, BOTTOMLEFT, 46, -3)
         self.bars[i] = r
     end
 
@@ -431,14 +395,28 @@ function MB:SetTab(tab)
     self.selected = zo_clamp(self.selected, 1, math.max(1, #self.items))
     self:ClampScroll()
     if SOUNDS and SOUNDS.GAMEPAD_MENU_FORWARD then PlaySound(SOUNDS.GAMEPAD_MENU_FORWARD) end
-    self:Render()
+    self:RenderFresh(true)
 end
 
 function MB:SelectVisible(i)
     if self.items[self.offset + i] then
         self.selected = self.offset + i
         self:Render()
+        self:BeatHeart()
     end
+end
+
+-- New content: numbers count up and bars grow; with rows, the list arrives row by row.
+function MB:RenderFresh(rows)
+    self.fresh = true
+    self:Render()
+    self.fresh = false
+    if rows then T.Cascade("recordRow", self.rows) end
+end
+
+function MB:BeatHeart()
+    local row = self.rows[self.selected - self.offset]
+    if row then T.Beat(row.heart, HEART) end
 end
 
 function MB:Reload()
@@ -473,7 +451,7 @@ function MB:RenderTabs()
         local on = tab.key == self.tab
         Paint(tab, on and WHITE or DIM)
         tab.underline:SetHidden(not on)
-        Paint(tab.underline, GOLD)
+        Paint(tab.underline, C.pink)
     end
 end
 
@@ -487,7 +465,7 @@ function MB:Render()
     self:RenderTabs()
     if self.tab == "players" then
         self:RenderPlayers()
-        if self.keybinds then KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybinds) end
+        SBR.Keys:Update(self.keybinds)
         return
     end
     for i = 1, 6 do self.medals[i].icon:SetDimensions(56, 56) end
@@ -497,7 +475,7 @@ function MB:Render()
     local filterLabel = DB.FILTER_LABELS[self:FilterKey()]
     if self:FilterKey() == "map" and self.ref then filterLabel = self.ref.map end
     if self:FilterKey() == "class" and self.ref then filterLabel = self.ref.className or filterLabel end
-    self.listSub:SetText(string.format("%s  |c999999•|r  Sorted by %s  |c999999•|r  %d of %d",
+    self.listSub:SetText(string.format("%s  |cFF9CCB•|r  Sorted by %s  |cFF9CCB•|r  %d of %d",
         filterLabel, DB.SORT_LABELS[self:SortKey()], #self.items, #all))
 
     local chipData = {
@@ -516,17 +494,15 @@ function MB:Render()
         if r then
             local selected = (self.offset + i) == self.selected
             local res = RESULT[r.result] or RESULT.unknown
-            Paint(row.bar, res.rgb)
-            row.bg:SetColor(1, 1, 1, selected and 0.10 or ((i % 2 == 0) and 0.03 or 0))
-            row.glow:SetHidden(not selected)
+            self:PaintRow(row, res.rgb, selected)
             if r.classIcon then row.class:SetTexture(r.classIcon) end
             row.class:SetHidden(r.classIcon == nil)
             row.class:SetAlpha(selected and 1 or 0.7)
             row.map:SetText(r.map)
-            Paint(row.map, selected and WHITE or { 0.85, 0.85, 0.85 })
+            Paint(row.map, selected and WHITE or NORMAL)
             row.meta:SetText(string.format("%s  •  %s  •  %s", r.gameType or "Battleground", ShortDate(r.at), SBR.FormatDuration(r.duration)))
             row.kda:SetText(KDAText(r))
-            Paint(row.kda, selected and WHITE or { 0.80, 0.80, 0.80 })
+            Paint(row.kda, selected and WHITE or NORMAL)
             row.result:SetText(res.text .. "  " .. SBR.FormatNumber(r.damage) .. " dmg")
             Paint(row.result, res.rgb)
         end
@@ -535,27 +511,42 @@ function MB:Render()
     local below = #self.items - self.offset - VISIBLE_ROWS
     self.moreBelow:SetText(below > 0 and string.format("%d more below", below) or "")
     self.empty:SetHidden(#self.items > 0)
-    self.empty:SetText(#all == 0 and "No matches yet.\nFinish a battleground and it shows up here."
-        or "No matches match this filter.\nPress Left or Right to change it.")
+    self.empty:SetText(#all == 0 and "Your story starts here!\nFinish a battleground and it shows up."
+        or "Nothing hiding in this filter.\nPress Left or Right to peek at another.")
 
     if self.card == "life" then
         self:RenderLifetime(life)
     else
         self:RenderMatch(self.items[self.selected])
     end
-    if self.keybinds then KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybinds) end
+    SBR.Keys:Update(self.keybinds)
+end
+
+-- each row in its result's colour; the selected one turns pink and gets a heart
+function MB:PaintRow(row, rgb, selected)
+    if selected then
+        row.round:Paint(LIST_W - 40, ROW_H - 6, 20, T.Alpha(C.pink, 0.55), T.Alpha(C.lavender, 0.28), true)
+    else
+        row.round:Paint(LIST_W - 40, ROW_H - 6, 20, T.Alpha(rgb, 0.20), T.Alpha(rgb, 0.05), true)
+    end
+    row.heart:SetHidden(not selected)
+end
+
+-- a card in this colour
+function MB:PaintCard(rgb)
+    self.cardPanel:Paint(self.list:GetHeight(), T.Mix(C.panelTop, rgb, 0.22))
 end
 
 function MB:SetTile(i, key, value, label, badge)
     local t = self.tiles[i]
     local rgb = TILE_COLORS[key] or GOLD
-    Paint(t.accent, rgb)
-    t.badge:SetColor(rgb[1], rgb[2], rgb[3], 0.22)
+    t.round:Paint(t.w, t.h, 22, T.Alpha(rgb, 0.22), T.Alpha(rgb, 0.07), true)
+    t.badge:SetColor(rgb[1], rgb[2], rgb[3], 0.3)
     -- the text badge is only a fallback for a missing icon
     t.badgeText:SetText(ICONS[key] and "" or (badge or ""))
     t.icon:SetTexture(ICONS[key] or "")
     t.icon:SetHidden(ICONS[key] == nil)
-    t.value:SetText(value)
+    if self.fresh then T.CountUp(t.value, value, i * 50) else T.SetText(t.value, value) end
     t.label:SetText(label)
 end
 
@@ -581,15 +572,14 @@ function MB:ShowBars(rows)
             b.icon:SetHidden(not d.icon or d.icon == "")
             b.name:SetText(d.name or "")
             b.value:SetText(d.value or "")
-            local w = (b.track:GetWidth() or 0) * zo_clamp(d.fraction or 0, 0.02, 1)
-            b.fill:SetWidth(w)
-            Paint(b.fill, d.rgb or GOLD)
+            b.bar:Set(zo_clamp(d.fraction or 0, 0.02, 1), d.rgb or GOLD, self.fresh, i * 80)
         end
     end
 end
 
 function MB:RenderMatch(r)
     if not r then
+        self:PaintCard(C.panelTop)
         self.result:SetText("")
         self.title:SetText("")
         self.meta:SetText("")
@@ -605,7 +595,7 @@ function MB:RenderMatch(r)
         return
     end
     local res = RESULT[r.result] or RESULT.unknown
-    Paint(self.banner, res.rgb, 0.85)
+    self:PaintCard(res.rgb)
     self.result:SetText(res.text)
     Paint(self.result, res.rgb)
     self.title:SetText(r.map)
@@ -615,10 +605,10 @@ function MB:RenderMatch(r)
 
     local parts = {}
     for _, t in ipairs(r.teams or {}) do
-        local marker = t.id == r.localTeam and "*" or ""
-        parts[#parts + 1] = SBR.Colorize(t.color, string.format("%s%s %s", marker, t.name or t.id, tostring(t.score or "-")))
+        local marker = t.id == r.localTeam and T.InlineIcon(T.TEX.heart, 20) .. " " or ""
+        parts[#parts + 1] = marker .. SBR.Colorize(T.PastelHex(t.color), string.format("%s %s", t.name or t.id, tostring(t.score or "-")))
     end
-    self.teams:SetText(table.concat(parts, "  |c777777vs|r  "))
+    self.teams:SetText(table.concat(parts, "  |cB7A4CEvs|r  "))
 
     self:SetTile(1, "kills", tostring(r.kills or "-"), "Kills", "K")
     self:SetTile(2, "deaths", tostring(r.deaths or "-"), "Deaths", "D")
@@ -631,10 +621,10 @@ function MB:RenderMatch(r)
     if r.teamRank then rank[#rank + 1] = string.format("|cFFFFFF#%d|r on your team", r.teamRank) end
     if r.rank then rank[#rank + 1] = string.format("|cFFFFFF#%d|r of %d overall", r.rank, r.players or 0) end
     if r.mvp then
-        rank[#rank + 1] = r.mvp.isYou and "|cE8C873Match MVP: you|r" or ("MVP: " .. (r.mvp.name or "?"))
+        rank[#rank + 1] = r.mvp.isYou and T.InlineIcon(T.TEX.crown, 24) .. " |cFFE39AMVP: you!|r" or ("MVP: " .. (r.mvp.name or "?"))
     end
     rank[#rank + 1] = string.format("K/D/A ratio |cFFFFFF%.2f|r", SBR.MatchDB.KDA(r))
-    self.rank:SetText(table.concat(rank, "   |c777777•|r   "))
+    self.rank:SetText(table.concat(rank, "   |cFF9CCB•|r   "))
 
     self.sectionA:SetText(string.format("Medals  (%d)", r.medalCount or 0))
     self:ShowMedals(r.medals or {})
@@ -655,16 +645,16 @@ function MB:RenderMatch(r)
     if r.fights then hl[#hl + 1] = string.format("|cFFFFFF%d|r fights", r.fights) end
     if r.recaps and r.recaps > 0 then hl[#hl + 1] = string.format("|cFFFFFF%d|r death recaps", r.recaps) end
     if r.flags and r.flags > 0 then hl[#hl + 1] = string.format("|cFFFFFF%d|r flags", r.flags) end
-    self.highlights:SetText(table.concat(hl, "   |c777777•|r   "))
+    self.highlights:SetText(table.concat(hl, "   |cFF9CCB•|r   "))
 
     local stored = SBR.MatchDB:FindMatch(r.id) ~= nil
-    self.footer:SetText(stored and "Full scoreboard, kill feed and recaps stored. Press A for the battle report."
+    self.footer:SetText(stored and "Every little detail is saved: open the battle report to see it all."
         or string.format("Summary only: full scoreboards are kept for the last %d matches.", SBR.sv.maxHistory or 20))
 end
 
 function MB:RenderLifetime(a)
-    Paint(self.banner, GOLD, 0.85)
-    self.result:SetText("Lifetime")
+    self:PaintCard(GOLD)
+    self.result:SetText("Your story so far")
     Paint(self.result, GOLD)
     self.title:SetText(string.format("%d matches  •  %d won  •  %d lost", a.matches, a.won, a.lost))
     local hours = a.seconds / 3600
@@ -681,7 +671,7 @@ function MB:RenderLifetime(a)
     self:SetTile(6, "kills", a.bestKills and tostring(a.bestKills.kills) or "-", "Most kills", "K")
 
     local fav = a.favoriteMap
-    self.rank:SetText(fav and string.format("Most played: |cFFFFFF%s|r (%d)   |c777777•|r   %d medals earned", fav.map, fav.played, a.medals) or "")
+    self.rank:SetText(fav and string.format("Most played: |cFFFFFF%s|r (%d)   |cFF9CCB•|r   %d medals earned", fav.map, fav.played, a.medals) or "")
 
     -- left column: classes as icon tiles; right column: maps as win-rate bars
     self.sectionA:SetText("By class")
@@ -707,7 +697,7 @@ function MB:RenderLifetime(a)
     end
     self:ShowBars(rows)
 
-    self.highlights:SetText(string.format("Damage |cFFFFFF%s|r   |c777777•|r   Healing |cFFFFFF%s|r   |c777777•|r   Medals |cFFFFFF%d|r",
+    self.highlights:SetText(string.format("Damage |cFFFFFF%s|r   |cFF9CCB•|r   Healing |cFFFFFF%s|r   |cFF9CCB•|r   Medals |cFFFFFF%d|r",
         SBR.FormatNumber(a.damage), SBR.FormatNumber(a.healing), a.medals))
     self.footer:SetText(string.format("Database: %d match records (keeps up to %d).", #SBR.MatchDB:GetRecords(), SBR.sv.maxRecords or 500))
 end
@@ -717,10 +707,10 @@ end
 -- Players tab
 ---------------------------------------------------------------------------
 local RELATION = {
-    you = { text = "You", rgb = { 0.55, 0.78, 0.93 } },
-    ally = { text = "Teammate", rgb = { 0.48, 0.70, 0.88 } },
-    foe = { text = "Opponent", rgb = { 0.92, 0.38, 0.35 } },
-    both = { text = "Both sides", rgb = { 0.90, 0.78, 0.45 } },
+    you = { text = "You!", rgb = C.pink },
+    ally = { text = "Teammate", rgb = C.vs },
+    foe = { text = "Opponent", rgb = C.rose },
+    both = { text = "Both sides", rgb = C.butter },
 }
 
 local function Avg(v) return v >= 10 and tostring(math.floor(v + 0.5)) or string.format("%.1f", v) end
@@ -733,7 +723,7 @@ function MB:RenderPlayers()
         if e.withMatches > 0 then allies = allies + 1 end
         if e.againstMatches > 0 then foes = foes + 1 end
     end
-    self.listSub:SetText(string.format("%s  |c999999•|r  Sorted by %s  |c999999•|r  %d of %d",
+    self.listSub:SetText(string.format("%s  |cFF9CCB•|r  Sorted by %s  |cFF9CCB•|r  %d of %d",
         DB.PLAYER_FILTER_LABELS[self:FilterKey()], DB.PLAYER_SORT_LABELS[self:SortKey()], #self.items, #all))
     local chipData = { { tostring(#all), "Players met" }, { tostring(allies), "Teammates" }, { tostring(foes), "Opponents" } }
     for i, chip in ipairs(self.chips) do
@@ -748,14 +738,12 @@ function MB:RenderPlayers()
             local selected = (self.offset + i) == self.selected
             local sum = DB:PlayerSummary(e)
             local rel = RELATION[sum.relation]
-            Paint(row.bar, rel.rgb)
-            row.bg:SetColor(1, 1, 1, selected and 0.10 or ((i % 2 == 0) and 0.03 or 0))
-            row.glow:SetHidden(not selected)
+            self:PaintRow(row, rel.rgb, selected)
             if e.lastClassIcon then row.class:SetTexture(e.lastClassIcon) end
             row.class:SetHidden(e.lastClassIcon == nil)
             row.class:SetAlpha(selected and 1 or 0.7)
             row.map:SetText(e.name or e.key)
-            Paint(row.map, selected and WHITE or { 0.85, 0.85, 0.85 })
+            Paint(row.map, selected and WHITE or NORMAL)
             row.meta:SetText(string.format("%s  •  seen %d×  •  %s", e.account or "", e.matches, ShortDate(e.lastSeen)))
             if e.isYou then
                 row.kda:SetText(string.format("%d / %d / %d", e.kills, e.deaths, e.assists))
@@ -765,7 +753,7 @@ function MB:RenderPlayers()
                 if e.againstMatches > 0 then parts[#parts + 1] = "Vs " .. e.againstMatches end
                 row.kda:SetText(table.concat(parts, "  •  "))
             end
-            Paint(row.kda, selected and WHITE or { 0.80, 0.80, 0.80 })
+            Paint(row.kda, selected and WHITE or NORMAL)
             local tail = e.killedYou > 0 and string.format("  •  killed you %d", e.killedYou) or ""
             row.result:SetText(rel.text .. tail)
             Paint(row.result, rel.rgb)
@@ -775,8 +763,8 @@ function MB:RenderPlayers()
     local below = #self.items - self.offset - VISIBLE_ROWS
     self.moreBelow:SetText(below > 0 and string.format("%d more below", below) or "")
     self.empty:SetHidden(#self.items > 0)
-    self.empty:SetText(#all == 0 and "No players yet.\nEveryone you meet in a battleground shows up here."
-        or "No players match this filter.\nPress Left or Right to change it.")
+    self.empty:SetText(#all == 0 and "No friends (or frenemies) yet.\nEveryone you meet in a battleground shows up here."
+        or "Nobody hiding in this filter.\nPress Left or Right to peek at another.")
     self:RenderPlayer(self.items[self.selected])
 end
 
@@ -788,7 +776,7 @@ function MB:RenderPlayer(e)
     local DB = SBR.MatchDB
     local sum = DB:PlayerSummary(e)
     local rel = RELATION[sum.relation]
-    Paint(self.banner, rel.rgb, 0.85)
+    self:PaintCard(rel.rgb)
     self.result:SetText(rel.text)
     Paint(self.result, rel.rgb)
     self.title:SetText(string.format("%s %s", Icon(e.lastClassIcon, 34), e.name or e.key))
@@ -799,8 +787,8 @@ function MB:RenderPlayer(e)
     else
         -- your win-loss record with them on your team, and against them
         local parts = {}
-        if e.withMatches > 0 then parts[#parts + 1] = string.format("|c7BB3E0With them|r %d-%d", e.withWon, e.withMatches - e.withWon) end
-        if e.againstMatches > 0 then parts[#parts + 1] = string.format("|cEB6159Against them|r %d-%d", e.againstWon, e.againstMatches - e.againstWon) end
+        if e.withMatches > 0 then parts[#parts + 1] = string.format("|cA8DEFFWith them|r %d-%d", e.withWon, e.withMatches - e.withWon) end
+        if e.againstMatches > 0 then parts[#parts + 1] = string.format("|cFF9DA8Against them|r %d-%d", e.againstWon, e.againstMatches - e.againstWon) end
         self.teams:SetText(table.concat(parts, "   "))
     end
 
@@ -825,7 +813,7 @@ function MB:RenderPlayer(e)
         end
         if e.healedYou > 0 then vs[#vs + 1] = string.format("Healed you |cFFFFFF%s|r", SBR.FormatNumber(e.healedYou)) end
         if e.healedByYou > 0 then vs[#vs + 1] = string.format("You healed them |cFFFFFF%s|r", SBR.FormatNumber(e.healedByYou)) end
-        self.rank:SetText(table.concat(vs, "   |c777777•|r   "))
+        self.rank:SetText(table.concat(vs, "   |cFF9CCB•|r   "))
     end
 
     self.sectionA:SetText("Classes played")
@@ -850,7 +838,7 @@ function MB:RenderPlayer(e)
     hl[#hl + 1] = string.format("|cFFFFFF%d|r medals", e.medals)
     if e.flags > 0 then hl[#hl + 1] = string.format("|cFFFFFF%d|r flags", e.flags) end
     if sum.maps[1] then hl[#hl + 1] = string.format("Most seen on |cFFFFFF%s|r (%d)", sum.maps[1].map, sum.maps[1].count) end
-    self.highlights:SetText(table.concat(hl, "   |c777777•|r   "))
+    self.highlights:SetText(table.concat(hl, "   |cFF9CCB•|r   "))
     self.footer:SetText(string.format("Characters: %s", table.concat(sum.characters, ", ")))
 end
 
@@ -863,6 +851,7 @@ function MB:Move(delta)
     self:ClampScroll()
     if SOUNDS and SOUNDS.GAMEPAD_MENU_DOWN then PlaySound(SOUNDS.GAMEPAD_MENU_DOWN) end
     self:Render()
+    self:BeatHeart()
 end
 
 function MB:CycleFilter(delta)
@@ -870,14 +859,14 @@ function MB:CycleFilter(delta)
     self.filter = ((self.filter - 1 + delta) % #self:Filters()) + 1
     self.items = self:Query()
     self.selected, self.offset = 1, 0
-    self:Render()
+    self:RenderFresh(true)
 end
 
 function MB:CycleSort()
     self.sort = (self.sort % #self:Sorts()) + 1
     self.items = self:Query()
     self.selected, self.offset = 1, 0
-    self:Render()
+    self:RenderFresh(true)
 end
 
 function MB:OpenSelected()
@@ -906,15 +895,15 @@ function MB:BuildKeybinds()
         { name = function() return MB.card == "life" and "Match details" or "Lifetime stats" end, keybind = "UI_SHORTCUT_TERTIARY",
           callback = function()
               MB.card = MB.card == "life" and "match" or "life"
-              MB:Render()
+              MB:RenderFresh()
           end, visible = function() return MB.tab == "matches" end },
-        { name = function() return MB.tab == "players" and "Matches" or "Players" end, keybind = "UI_SHORTCUT_LEFT_SHOULDER",
+        { name = function() return MB.tab == "players" and "Matches" or "Players" end, keybind = "SBR_KEY_PREVIOUS_TAB", controller = "UI_SHORTCUT_LEFT_SHOULDER",
           callback = function() MB:SetTab(MB.tab == "players" and "matches" or "players") end },
-        { name = function() return MB.tab == "players" and "Matches" or "Players" end, keybind = "UI_SHORTCUT_RIGHT_SHOULDER",
+        { name = function() return MB.tab == "players" and "Matches" or "Players" end, keybind = "SBR_KEY_NEXT_TAB", controller = "UI_SHORTCUT_RIGHT_SHOULDER",
           callback = function() MB:SetTab(MB.tab == "players" and "matches" or "players") end, ethereal = true },
-        { name = "Page up", keybind = "UI_SHORTCUT_LEFT_TRIGGER", callback = function() MB:Move(-VISIBLE_ROWS) end,
+        { name = "Page up", keybind = "SBR_KEY_PAGE_UP", controller = "UI_SHORTCUT_LEFT_TRIGGER", callback = function() MB:Move(-VISIBLE_ROWS) end,
           visible = function() return MB.selected > 1 end },
-        { name = "Page down", keybind = "UI_SHORTCUT_RIGHT_TRIGGER", callback = function() MB:Move(VISIBLE_ROWS) end,
+        { name = "Page down", keybind = "SBR_KEY_PAGE_DOWN", controller = "UI_SHORTCUT_RIGHT_TRIGGER", callback = function() MB:Move(VISIBLE_ROWS) end,
           visible = function() return MB.items and MB.selected < #MB.items end },
     }
     -- controller: D-pad through ESO's D-pad keybinds (hold to repeat); on PC the
@@ -1002,12 +991,13 @@ end
 function MB:OnShown()
     self:FitToScreen()
     self:Reload()
-    self:Render()
-    KEYBIND_STRIP:AddKeybindButtonGroup(self.keybinds)
+    self:RenderFresh(true)
+    T.PopIn("records", self.frame, self.frameScale)
+    SBR.Keys:Add(self.keybinds)
 end
 
 function MB:OnHiding()
     SBR.Gamepad.StopDPadRepeat()
-    KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keybinds)
+    SBR.Keys:Remove(self.keybinds)
 end
 ScoreboardRemastered.Mark("UI/MatchBrowser.lua")

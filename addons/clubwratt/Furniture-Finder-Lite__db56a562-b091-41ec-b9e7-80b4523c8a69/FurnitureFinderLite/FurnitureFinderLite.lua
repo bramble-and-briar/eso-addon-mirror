@@ -3,7 +3,7 @@
 FurnitureFinderLite = {
     name = "FurnitureFinderLite",
     displayName = "Furniture Finder Lite",
-    version = "1.0.2",
+    version = "1.0.3",
     savedVarsName = "FurnitureFinderLiteSavedVars",
     savedVarsVersion = 1,
     state = {

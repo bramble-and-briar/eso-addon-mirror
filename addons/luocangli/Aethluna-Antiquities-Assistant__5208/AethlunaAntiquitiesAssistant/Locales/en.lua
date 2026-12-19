@@ -125,7 +125,7 @@ AethlunaAA.Strings.en = {
     OPT_RESET_COMMON_WARNING = "Only resets this module. Data and other modules are not affected.",
     MAP_OPT_RESET = "Reset Antiquities Map Markers settings",
     MAP_OPT_RESET_WARNING = "Only resets this module. Data and other modules are not affected.",
-    MSG_MERGE_HINT = "|c8080ff[Upload your own records]|r\n\n  1. |cffcc66Log out to character select|r so the game saves your progress\n  2. Double-click |cffffffUploadMapData.bat|r in the add-on folder\n  3. Wait for the success message",
+    MSG_MERGE_HINT = "|c8080ff[Upload your own records]|r\n\n  1. |cffcc66Log out to character select|r so the game saves your progress\n     |c888888(Skip this step if you have not recorded any new sites this session)|r\n  2. Double-click |cffffffUploadMapData.bat|r in the add-on folder\n  3. Wait for the success message",
 
     ------------------------------------------------------------
     -- Position source
@@ -154,6 +154,7 @@ AethlunaAA.Strings.en = {
     EYE_ENTER_ZONE = "Entered an excavation area",
     EYE_EXIT_ZONE = "Left the excavation area",
     EYE_ZONE_MAP_OFF = "|cff9955 (map markers are off)|r",
+    EYE_ZONE_KEYBIND_UNBOUND = "|cff9955 (Your Antiquarian's Eye has no keybind; binding one is recommended)|r",
     EYE_READY = "Antiquarian's Eye is ready",
     EYE_BUTTON_RESET = "Button position reset",
     EYE_BIND_USE = "Use Antiquarian's Eye",

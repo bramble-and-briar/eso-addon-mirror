@@ -20,10 +20,10 @@
 
 local QOL = FurysQualityOfLife
 
--- 2026.12.16.05: Armory style has moved to Fury's Armory. While Fury's Armory is installed and
+-- 2026.12.16.05: Armory style has moved to Fury's Armory Toolset. While Fury's Armory Toolset is installed and
 -- turned on, it does this job (with a copy of these settings and saved looks), so everything here
 -- steps aside: every switch reads as off, and nothing is written. Quality of Life's own saved
--- settings and looks are never changed, so turning Fury's Armory off brings this back as it was.
+-- settings and looks are never changed, so turning Fury's Armory Toolset off brings this back as it was.
 function QOL.ArmoryMoved()
     local fa = FurysArmory
     return fa ~= nil and fa.SV ~= nil and fa.SV() ~= nil and fa.IsOn ~= nil and fa.IsOn()
@@ -1235,8 +1235,8 @@ function QOL.RefreshArmory()
     RefreshScreen()
 end
 
--- 2026.12.16.05: Fury's Armory calls QOL.RefreshArmory when it loads and when it is turned on or
--- off, so this steps aside (or comes back) whichever addon loads first. Fury's Armory's own pop-up
+-- 2026.12.16.05: Fury's Armory Toolset calls QOL.RefreshArmory when it loads and when it is turned on or
+-- off, so this steps aside (or comes back) whichever addon loads first. Fury's Armory Toolset's own pop-up
 -- says what was brought over the first time.
 function QOL.InitArmory()
     QOL.RefreshArmory()

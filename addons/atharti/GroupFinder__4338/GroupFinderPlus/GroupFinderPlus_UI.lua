@@ -279,7 +279,7 @@ function GF.OnListingEdited()
 	end, 500)
 end
 
-function GroupFinderPlus_RecreateListing()
+function GroupFinderPlus.RecreateListing()
 	GF.RestoreSavedListing()
 end
 

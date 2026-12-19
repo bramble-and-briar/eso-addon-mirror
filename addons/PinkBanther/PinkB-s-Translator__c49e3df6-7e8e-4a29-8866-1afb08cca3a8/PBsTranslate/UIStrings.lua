@@ -346,12 +346,73 @@ local vocabulary = {
 	materials = materials, units = units,
 }
 
-local function TranslateWords(words, context, ending, spans)
+local itemContexts = { tooltip=true, equipmentSlot=true, shop=true, crown=true }
+-- Retry independently only after the whole-item and effect readers have
+-- declined. Preserve an unresolved span verbatim. Splitting on arbitrary
+-- commas would detach adjectives, material lists or stack conditions.
+local bridges={but="しかし、",yet="それでも、",["and"]="また、",["while"]="一方、"}
+local function RecoverDescription(words,key)
+	if #words>480 or words:find("[^A-Za-z0-9 #',%-]") then return end
+	local parts,links={},{}
+	local start=1
+	for pos,word,after in key:gmatch("() (%a+)%f[ ]()") do
+		if bridges[word] and (key:sub(pos-1,pos-1)=="," or word=="but" or word=="yet") then
+			if #parts>=3 then return end
+			local finish=key:sub(pos-1,pos-1)=="," and pos-2 or pos-1
+			local part=words:sub(start,finish)
+			if not part:find(" ") then return end
+			parts[#parts+1],links[#links+1]=part,bridges[word]
+			start=after+1
+		end
+	end
+	if #parts==0 or not words:find(" ",start,true) then return end
+	if key:find(", and ",1,true) and not (key:find(" is ") or key:find(" are ") or key:find(" was ") or key:find(" were ")) then return end
+	parts[#parts+1]=words:sub(start)
+	local out,known={},false
+	for i,part in ipairs(parts) do
+		local entry=T.userLexicon[T.Lower(part)]
+		out[i]=entry and entry.ja or addon.ReadItemLore(part,vocabulary)
+		if out[i] then known=true end
+	end
+	if not known then return end
+	for i,part in ipairs(parts) do
+		if not out[i] then
+			out[i]=part
+			if not part:find("#",1,true) and not part:find("n't ") then
+				local ja,stats=T.Translate(part,"ui")
+				if stats.known>0 and stats.unknown==0 and not ja:find("[a-zA-Z]") then out[i]=ja end
+			end
+		end
+		if links[i] then out[i]=out[i].."。"..links[i] end
+	end
+	return table.concat(out)
+end
+
+local function TranslateWords(words, context, ending, spans, depth)
+	depth=depth or 0
 	local key = T.Lower(words)
 	if not T.userLexicon[key] and (words == "HUD" or words == "XP" or words == "CP") then return end
 	if context == "equipmentSlot" and not T.userLexicon[key] then
 		local part = addon.UIEquipmentSlot(key)
 		if part then return part end
+	end
+	if T.Syntax.enabled and itemContexts[context] and not T.userLexicon[key] and ending ~= "?" then
+		local count, effect = key:match("^%((#%d+#) items?%) (.+)$")
+		if depth==0 and count and not effect:find("^%(") then
+			local original=words:sub(-#effect)
+			local ja=TranslateWords(original,context,ending,spans,depth+1)
+			return "("..count.."アイテム) "..(ja or original)
+		end
+		local effectText = addon.ReadItemEffect(key,spans,vocabulary)
+		if effectText then return effectText end
+		-- A separate set bonus may precede a free-form trigger. Keep it
+		-- attached to its amount even if the trigger needs general grammar.
+		local bonus,tail=key:match("^(adds #%d+# [a-z ]+), (.+)$")
+		if bonus and depth<5 then
+			local value=addon.ReadItemEffect(bonus,spans,vocabulary)
+			local remaining=words:sub(-#tail)
+			if value then return value.."。"..(TranslateWords(remaining,context,ending,spans,depth+1) or remaining) end
+		end
 	end
 	local caption = Caption(key) or EquipmentName(key)
 	if caption then return caption end
@@ -364,6 +425,10 @@ local function TranslateWords(words, context, ending, spans)
 	if T.Syntax.enabled and context ~= "name" then
 		local structured = addon.ReadUIStructure(words, context, ending, spans, vocabulary)
 		if structured then return structured end
+		if depth==0 and itemContexts[context] and ending=="." and not T.userLexicon[key] then
+			local recovered=RecoverDescription(words,key)
+			if recovered then return recovered end
+		end
 	end
 	if context == "quest" or context == "story" or context == "book" or context == "subtitle" then
 		local location = words:match("^[Ww]here is (.+)$")
@@ -380,6 +445,15 @@ local function TranslateWords(words, context, ending, spans)
 	if words:find("#", 1, true) then
 		local effect = Trade(words, key) or Effect(key)
 		if effect then return effect end
+		-- Never give a numeric bonus the chat reading of "adds" (extra enemies).
+		if itemContexts[context] and T.Syntax.enabled and not T.userLexicon[key] then
+			local amount, stat = key:match("^adds (#%d+#) (.+)$")
+			if amount then
+				local label = NounPhrase(words:sub(-#stat))
+				if label then return label.."を"..amount.."追加" end
+				return
+			end
+		end
 		local head, tail = key:match("^(.-)(:.*)$")
 		if not head then head, tail = key:match("^(.-)( +%([#0-9/ ]+%))$") end
 		if not head then head, tail = key:match("^(.-)( +#%d+#)$") end
@@ -430,10 +504,17 @@ local function Sentence(sentence, context, spans)
 	if not words then words, ending = body:match("^(.-)(…)$") end
 	if not words then words, ending = body:match("^(.-)(:)$") end
 	words = (words or body):gsub("’", "'"):gsub(" +", " ")
-	if not words:find("[A-Za-z]") or words:find("[^A-Za-z0-9 #',:()/>+%-]") then return sentence end
+	if not words:find("[A-Za-z]") then return sentence end
 	local user = T.userLexicon[T.Lower(body)]
 	if user and addon.ContainsJapanese(user.ja) and not user.ja:find("[|#]") then return start .. user.ja .. finish end
-	local ja = TranslateWords(words, context, ending, spans)
+	local ja
+	if itemContexts[context] and T.Syntax.enabled and ending~="?" and not T.userLexicon[T.Lower(words)] then
+		ja=addon.ReadItemLore(words,vocabulary)
+	end
+	if not ja then
+		if words:find("[^A-Za-z0-9 #',:()/>+%-]") then return sentence end
+		ja=TranslateWords(words, context, ending, spans)
+	end
 	if not ja or ja:find("|", 1, true) or ja:find("@PBUI", 1, true) then return sentence end
 	local mark = punctuation[ending] or ending or ""
 	if mark ~= "" and ja:sub(-#mark) == mark then mark = "" end
@@ -441,6 +522,21 @@ local function Sentence(sentence, context, spans)
 end
 
 local function PlainText(text, context, spans)
+	if T.Syntax.enabled and itemContexts[context] and #text>=45 and #text<=1024 and not T.userLexicon[T.Lower(text)] then
+		local prose,suffix=text:match("^(.-%.)( This is a .+ house item%..*)$")
+		local src=prose or text
+		local translated=addon.ReadCollectedLore(src)
+		if translated then
+			if suffix then return translated..PlainText(suffix,context,spans) end
+			return (text:match("^%s*") or "")..translated..(text:match("%s*$") or "")
+		end
+	end
+	-- A quoted song title sometimes contains the final period.
+	if T.Syntax.enabled and itemContexts[context] and text:find('^[Ww]hen activated,') and text:find('%."$') then
+		local musical=text:gsub('%."$', '".')
+		local result=Sentence(musical,context,spans)
+		if result~=musical then return result end
+	end
 	-- Include punctuation in the source sentence. A failed clause leaves its original
 	-- bytes in place and does not force the whole paragraph back to English.
 	return (text:gsub("[^.!?]+[.!?]*", function(sentence)
@@ -534,23 +630,31 @@ local allowedContexts = {
 -- Only join plain continuation lines when a single complete parse accounts
 -- for all of them. Preserve unrelated rows, blank lines and mark-up.
 local continuation = {the=true, a=true, an=true, ["and"]=true, ["or"]=true,
-	from=true, during=true, ["for"]=true, ["in"]=true, by=true}
+	from=true, during=true, ["for"]=true, ["in"]=true, by=true, to=true, of=true,
+	with=true, was=true, is=true, once=true, belonged=true, its=true}
 function addon.UIBreak(source, first, context)
 	local at, after = source:find("[\r\n]+", first)
 	if not at or not T.Syntax.enabled or (context~="tooltip" and context~="shop" and context~="crown") then
 		return at, after
 	end
 	local pos, last = at, after
-	for _=1,3 do
+	-- A known paragraph may wrap even after punctuation. Only a whole
+	-- paragraph match can join arbitrary lines, never an isolated title.
+	local prose = source:sub(first, at-1):find("^[A-Za-z ,!?.'%-\"]+$")
+	local canJoin = true
+	for _=1,6 do
 		if pos-first>512 or last>pos and source:sub(pos,last)~="\r\n" then break end
 		local word = source:sub(first,pos-1):match("([A-Za-z]+) *$")
-		if not word or not continuation[T.Lower(word)] then break end
+		canJoin = canJoin and word and continuation[T.Lower(word)]
+		if not canJoin and not prose then break end
 		pos, last = source:find("[\r\n]+", last+1)
 		local finish = pos and pos-1 or #source
 		if finish-first>512 then break end
 		local candidate = source:sub(first,finish):gsub("%s+", " "):gsub("’", "'")
 		local body = candidate:match("^([A-Za-z ,'-]+)%. *$")
-		if body and addon.ReadUIStructure(body,context,".",{},vocabulary) then
+		if (canJoin and body and (addon.ReadItemLore(body,vocabulary)
+				or addon.ReadUIStructure(body,context,".",{},vocabulary)))
+			or (prose and addon.ReadCollectedLore(candidate)) then
 			return pos, last, candidate
 		end
 		if not pos then break end

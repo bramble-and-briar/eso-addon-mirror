@@ -2,6 +2,18 @@
     "Lua.diagnostics.globals": [
         "trialAlerts",
         "lucentCitadel",
-        "kynesAegis"
+        "kynesAegis",
+        "mawOfLorkhaj",
+        "sunspire",
+        "hallsOfFabrication",
+        "sanitysEdge",
+        "dreadsailReef",
+        "rockgrove",
+        "cloudrest",
+        "asylumSanctorium",
+        "osseinCage",
+        "sanctumOphidia",
+        "aetherianArchive",
+        "helRaCitadel"
     ]
 }

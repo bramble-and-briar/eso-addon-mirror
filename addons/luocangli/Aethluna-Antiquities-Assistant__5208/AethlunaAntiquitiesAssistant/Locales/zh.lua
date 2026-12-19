@@ -125,7 +125,7 @@ AethlunaAA.Strings.zh = {
     OPT_RESET_COMMON_WARNING = "只重置本模块的设置，不影响数据和其它模块的设置。",
     MAP_OPT_RESET = "重置地图标点设置",
     MAP_OPT_RESET_WARNING = "只重置本模块的设置，不影响数据和其它模块的设置。",
-    MSG_MERGE_HINT = "|c8080ff【上传自己的记录】|r\n\n  1. |cffcc66先退出到角色选择界面|r，让游戏保存进度\n  2. 双击插件目录下的 |cffffffUploadMapData.bat|r\n  3. 看到「上传成功」就可以了",
+    MSG_MERGE_HINT = "|c8080ff【上传自己的记录】|r\n\n  1. |cffcc66先退出到角色选择界面|r，让游戏保存进度\n     |c888888（如果这次登录后没记录过新点位，第 1 步可以跳过）|r\n  2. 双击插件目录下的 |cffffffUploadMapData.bat|r\n  3. 看到「上传成功」就可以了",
 
     ------------------------------------------------------------
     -- 坐标来源
@@ -154,6 +154,7 @@ AethlunaAA.Strings.zh = {
     EYE_ENTER_ZONE = "进入发掘区域",
     EYE_EXIT_ZONE = "离开发掘区域",
     EYE_ZONE_MAP_OFF = "|cff9955（地图标记已关闭）|r",
+    EYE_ZONE_KEYBIND_UNBOUND = "|cff9955（你的鉴宝者之眼工具没有绑定快捷键，建议绑定快捷键使用）|r",
     EYE_READY = "鉴宝者之眼已就绪",
     EYE_BUTTON_RESET = "按钮位置已重置",
     EYE_BIND_USE = "使用鉴宝者之眼",

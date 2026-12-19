@@ -59,6 +59,9 @@
 --   Own.Forget(item) -> n           takes every listing of an item out (it was folded into another: its number
 --                                   and its kinds are no longer its own). The lists it stood in read as not
 --                                   current until the game's list is read again. Returns how many left
+--   Own.Changes() -> n              a number that rises whenever a kept list changes, is made anew or reads as not
+--                                   current, and as a world is opened (not saved): a reader that keeps what it made
+--                                   of the lists asks it whether that still holds (features/journal/Reading)
 --   Own.NotCurrent()                every kept list, of every world, reads as not current (Own.At 0) until the
 --                                   game's list or a whole read makes it again: the UI load before ended with no
 --                                   write after its last change (save audit rule A: a posting or a take-down since
@@ -94,6 +97,7 @@ local saved = nil               -- the world, which holds ownRecognised beside o
 local buf = {}
 local writing, writingAt, written = nil, 0, 0     -- the guild whose list is being written, its time, its bytes
 local cursor = ""
+local changes = 0               -- Own.Changes
 -- The read under way: its guild, that guild's kept list as the read began (a list changed since is not the one it
 -- saw whole), and the listings of his it showed, by field; `met` marks the kept records a shown one matched.
 local look = { guildId = nil, kept = nil, n = 0 }
@@ -126,6 +130,7 @@ end, function(world)
   end
   own, saved = world.own, world
   writing = nil
+  changes = changes + 1
 end)
 
 -- The first field whose value has no place in a record, and that value; nothing where every one fits.
@@ -177,6 +182,7 @@ end
 function Own.End()
   if own and writing then
     own[writing] = { at = Saved.Minutes(writingAt), list = Digits.Text(buf, 1, written) }
+    changes = changes + 1
   end
   writing = nil
 end
@@ -189,6 +195,7 @@ function Own.Post(guildId, item, kind, stack, price, ends)
   end
   local n = Write(0, item, kind, stack, price, ends)
   own[guildId] = { at = kept and kept.at or 0, by = kept and kept.by, list = list .. Digits.Text(buf, 1, n) }
+  changes = changes + 1
   return true
 end
 
@@ -274,8 +281,10 @@ function Own.Looked(whole, now)
   local left = anew and #list / WIDTH - (look.n - new) or 0
   if anew then
     own[guildId] = { at = Saved.Minutes(now), by = Own.SCAN, list = Digits.Text(buf, 1, n) }
+    changes = changes + 1
   elseif new > 0 and #list + n <= Own.MOST * WIDTH then
     own[guildId] = { at = kept and kept.at or 0, by = kept and kept.by, list = list .. Digits.Text(buf, 1, n) }
+    changes = changes + 1
   end
   look.guildId, look.kept = nil, nil
   return look.n, new, left
@@ -299,6 +308,7 @@ function Own.Take(guildId, item, kind, stack, price, from, to)
     return nil
   end
   own[guildId] = { at = kept.at, by = kept.by, list = string.sub(list, 1, best - 1) .. string.sub(list, best + WIDTH) }
+  changes = changes + 1
   return Get2(list, best + 3)
 end
 
@@ -361,6 +371,7 @@ function Own.Forget(item)
     end
     if gone > 0 then
       own[guildId] = { at = 0, list = Digits.Text(buf, 1, n) }
+      changes = changes + 1
       left = left + gone
     end
   end
@@ -379,6 +390,11 @@ function Own.NotCurrent()
       end
     end
   end
+  changes = changes + 1
+end
+
+function Own.Changes()
+  return changes
 end
 
 GM.Own = Own

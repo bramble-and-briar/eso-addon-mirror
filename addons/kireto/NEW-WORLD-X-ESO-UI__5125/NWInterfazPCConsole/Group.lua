@@ -528,7 +528,47 @@ function GR.SetUnlocked()
     GR.Layout()
 end
 
+-- ---------------------------------------------------------------------
+-- Sonido cuando muere alguien del grupo (para el healer). Sonidos del
+-- propio juego; el juego no deja cambiar el volumen de un sonido suelto,
+-- así que la "intensidad" lo hace sonar 1, 2 o 3 veces a la vez (más
+-- fuerte). Funciona aunque los marcos de grupo del addon estén apagados.
+-- ---------------------------------------------------------------------
+GR.DEATH_SOUNDS = {
+    -- los mismos sonidos del juego que ofrece Bandits User Interface
+    "Lockpicking_unlocked",
+    "Telvar_Gained",
+    "Undaunted_Transact",
+    "Outfitting_WeaponAdd_Mace",
+    "Outfitting_ArmorAdd_Light",
+}
+local lastDeathSound = 0
+
+function GR.PlayDeathSound(force)
+    local s = NWUI.sv.group
+    local times = s.deathSound or 0
+    if times <= 0 and not force then return end
+    times = math.max(1, times)
+    local now = GetFrameTimeMilliseconds()
+    -- varias muertes a la vez: un aviso cada 0,3 s (no se amontonan)
+    if not force and now - lastDeathSound < 300 then return end
+    lastDeathSound = now
+    local snd = GR.DEATH_SOUNDS[s.deathSoundType or 1] or GR.DEATH_SOUNDS[1]
+    for _ = 1, times do PlaySound(snd) end
+    GR.deathSounds = (GR.deathSounds or 0) + 1
+end
+
+function GR.InitDeathSound()
+    NWUI.On("NWUIC_GroupDeath", "EVENT_UNIT_DEATH_STATE_CHANGED", function(_, unitTag, isDead)
+        -- tú no (ya lo ves): solo los demás miembros del grupo
+        if isDead and IsUnitGrouped("player") and not AreUnitsEqual(unitTag, "player") then
+            GR.PlayDeathSound()
+        end
+    end, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+end
+
 function GR.Init()
+    GR.InitDeathSound()
     local s = NWUI.sv.group
     if not s.enabled then return end
     local tlw = WM:CreateTopLevelWindow("NWUIC_Group")

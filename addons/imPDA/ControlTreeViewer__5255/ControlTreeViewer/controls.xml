@@ -1,0 +1,89 @@
+<GuiXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sir.insidi.at/or/schema/esoui.xsd">
+	<Controls>
+        <Label name="ControlTreeViewer_RowTemplate" inherits="ZO_SelectableLabel" virtual="true">
+            <Dimensions y="32" />
+            <Controls>
+                <Label name="$(parent)Label" font="ZoFontGamepadBold22" wrapMode="ELLIPSIS" verticalAlignment="CENTER">
+                    <Anchor point="LEFT" />
+                </Label>
+                <Label name="$(parent)Type" font="$(GAMEPAD_MEDIUM_FONT)|$(GP_20)|soft-shadow-thin" color="999999BB" text="Update: - ms" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)Label" relativePoint="RIGHT" offsetX="4" />
+                </Label>
+                <Texture name="$(parent)Navigation" mouseEnabled="true" tier="MEDIUM">  <!-- textureFile="ControlTreeViewer/nav2.dds" -->
+                    <Dimensions x="24" y="24" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)Label" relativePoint="LEFT" offsetX="-4" />
+                </Texture>
+            </Controls>
+        </Label>
+
+        <!-- TODO: do I need HIGH tier here? -->
+		<TopLevelControl name="ControlTreeViewer_TLC" excludeFromResizeToFitExtents="true" tier="HIGH" hidden="true" movable="true" mouseEnabled="true">
+            <Anchor point="TOPLEFT" offsetX="100" offsetY="200" />
+            <Dimensions x="400" y="600" />
+            <Controls>
+                <Label name="$(parent)ControlName" font="ZoFontGamepadBold22" color="FFFFFF" hidden="true" layer="TEXT">
+                    <Anchor point="BOTTOM" relativeTo="GuiRoot" relativePoint="TOPLEFT"/>
+                </Label>
+
+                <Control name="$(parent)Listing" resizeToFitDescendents="true">
+                    <Anchor point="TOPLEFT" />
+                    <Dimensions y="600" />
+                    <DimensionConstraints minX="400" />
+                    <Controls>
+                        <Backdrop name="$(parent)Background" inherits="ZO_DefaultBackdrop" excludeFromResizeToFitExtents="true" />
+                        <Control name="$(parent)Headers">
+							<Dimensions y="24" />
+							<Anchor point="TOPLEFT" />
+							<Anchor point="TOPRIGHT" />
+							<Controls>
+								<Label name="$(parent)Dummy" font="ZoFontWinH3" color="EEAA11" text="ControlTreeViewer">
+                                    <Anchor point="LEFT" />
+                                </Label>
+
+                                <Button name="$(parent)CloseButton" inherits="ZO_CloseButton">
+                                    <Anchor point="RIGHT" offsetX="-4" />
+                                    <OnClicked>
+                                        self:GetParent():GetParent():GetParent():SetHidden(true)
+                                    </OnClicked>
+                                </Button>
+							</Controls>
+						</Control>
+						<Control name="$(parent)ScrollableList" inherits="ZO_ScrollList">
+							<Anchor point="TOPLEFT" relativeTo="$(parent)Headers" relativePoint="BOTTOMLEFT" offsetY="6" />
+							<Anchor point="BOTTOMRIGHT" />
+						</Control>
+                    </Controls>
+                </Control>
+
+                <Control name="$(parent)Keybind" resizeToFitDescendents="true" hidden="true">
+                    <Dimensions x="100" y="36" />
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)Listing" relativePoint="TOPLEFT" offsetX="-8" offsetY="-12" />
+                    <Controls>
+                        <Label name="$(parent)KeyLabel" font="ZoFontKeybindStripKey" text="|cFF0000Ctrl|r + LMB" excludeFromFlexContainer="false">
+                            <Anchor point="CENTER" />
+                        </Label>
+                        <Backdrop name="$(parent)Background" inherits="ZO_LargeKeyBackdrop" excludeFromResizeToFitExtents="true">
+                            <AnchorFill />
+                        </Backdrop>
+                        <Label name="$(parent)Label" font="ZoFontGamepadBold20" color="INTERFACE_COLOR_TYPE_TEXT_COLORS:INTERFACE_TEXT_COLOR_NORMAL" text="-">
+                            <Anchor point="LEFT" relativePoint="RIGHT" offsetX="4" />
+                        </Label>
+                    </Controls>
+                </Control>
+            </Controls>
+        </TopLevelControl>
+
+        <Texture name="ControlTreeViewerHighlight" color="FFFFFF" alpha="0.15" excludeFromResizeToFitExtents="true" layer="OVERLAY">
+            <AnchorFill />
+        </Texture>
+
+        <Texture name="ControlTreeViewerControlHighlight" color="0000FF" alpha="0.15" excludeFromResizeToFitExtents="true" tier="HIGH" layer="OVERLAY">
+            <AnchorFill />
+            <Controls>
+                <Backdrop name="$(parent)Background" inherits="ZO_GamepadNormalOutlineThin" inheritAlpha="false" edgeColor="00FF00">
+                    <AnchorFill />
+                </Backdrop>
+            </Controls>
+        </Texture>
+	</Controls>
+</GuiXml>

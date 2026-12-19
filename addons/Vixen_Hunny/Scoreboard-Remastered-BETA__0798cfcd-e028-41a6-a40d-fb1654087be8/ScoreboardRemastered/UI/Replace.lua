@@ -1,4 +1,5 @@
--- Replaces the native in-game battleground scoreboard with Scoreboard Remastered.
+-- Replaces the native battleground scoreboards (in-game and end-of-match) with
+-- Scoreboard Remastered.
 --
 -- ESO's scoreboard toggle key shows one of two native scenes:
 --   battleground_scoreboard_in_game     a HUD scene (you can still move and fight)
@@ -17,14 +18,29 @@
 --   R3                  full screen (kill feed, history, records: UI/Gamepad.lua)
 --   Scoreboard key      close            Leave key   leave the battleground
 -- On PC the mouse works in UI mode; the same previous / next keys move the selection.
--- The end-of-game scoreboard stays native (it has the round summary and queue
--- options); there the panel opens over it as before.
+--
+-- When the match ends ESO shows a third scene, battleground_scoreboard_end_of_game. It
+-- is replaced the same way, with its own buttons:
+--   Y / Triangle (Y on a keyboard)  leave the battleground (no confirmation, like ESO's)
+--   D-pad, player options, R3       as above
+-- Three things differ from the in-game scenes:
+--   * it has no keybind strip of its own, so the strip's fragments are added to it
+--   * ESO sends the player keys to its own buttons there before the keybind strip, so
+--     those buttons are disabled while our board is up (the Leave key stays ESO's)
+--   * it can't be closed: ESO has no way to open it again
+-- Y only leaves here. During a match it stays the game's own button.
 local SBR = ScoreboardRemastered
 local R = { active = {}, installed = false }
 SBR.Replace = R
 
-local SCENE_NAMES = { "battleground_scoreboard_in_game", "battleground_scoreboard_in_game_ui" }
-local IS_REPLACED_SCENE = { battleground_scoreboard_in_game = true, battleground_scoreboard_in_game_ui = true }
+local END_SCENE = "battleground_scoreboard_end_of_game"
+local SCENE_NAMES = { "battleground_scoreboard_in_game", "battleground_scoreboard_in_game_ui", END_SCENE }
+local IS_REPLACED_SCENE = {}
+for _, name in ipairs(SCENE_NAMES) do IS_REPLACED_SCENE[name] = true end
+
+-- Y is also jump: ignore it for a moment after the match ends, like ESO does, so
+-- nobody leaves by accident.
+local LEAVE_DELAY_MS = 2000
 
 function R:IsEnabled()
     return SBR.sv.replaceNativeScoreboard ~= false
@@ -38,20 +54,53 @@ local function GetScene(name)
     return SCENE_MANAGER and SCENE_MANAGER.GetScene and SCENE_MANAGER:GetScene(name) or nil
 end
 
--- Take the native board out of (or put it back into) the two in-game scenes.
+local function SetFragmentInScene(scene, fragment, present)
+    if not (scene and scene.HasFragment and fragment) then return end
+    local has = scene:HasFragment(fragment)
+    if present and not has then
+        scene:AddFragment(fragment)
+    elseif has and not present then
+        scene:RemoveFragment(fragment)
+    end
+end
+
+-- Take the native board out of (or put it back into) its scenes.
 function R:Apply()
-    local board = BATTLEGROUND_SCOREBOARD_FRAGMENT
-    if not board then return end
+    local native = not self:IsEnabled()
     for _, name in ipairs(SCENE_NAMES) do
-        local scene = GetScene(name)
-        if scene and scene.HasFragment then
-            local has = scene:HasFragment(board)
-            if self:IsEnabled() and has then
-                scene:RemoveFragment(board)
-            elseif not self:IsEnabled() and not has then
-                scene:AddFragment(board)
-            end
-        end
+        SetFragmentInScene(GetScene(name), BATTLEGROUND_SCOREBOARD_FRAGMENT, native)
+    end
+    -- ESO's own button row and closing timer on the end-of-match board
+    SetFragmentInScene(GetScene(END_SCENE), BATTLEGROUND_SCOREBOARD_END_OF_GAME_OPTIONS, native)
+    if native then
+        self:SetNativeEndButtonsEnabled(true)
+        self:SetEndKeybindStrip(false)
+    end
+end
+
+-- ESO's end-of-match buttons get the previous / next / player options keys before the
+-- keybind strip does. A disabled button passes its key on to the strip.
+function R:SetNativeEndButtonsEnabled(enabled)
+    local native = BATTLEGROUND_SCOREBOARD_END_OF_GAME
+    if not native then return end
+    for _, key in ipairs({ "previousPlayerButton", "nextPlayerButton" }) do
+        if native[key] then native[key]:SetEnabled(enabled) end
+    end
+    if native.playerOptionsButton then native.playerOptionsButton:SetEnabled(enabled and SBR.IsGamepad()) end
+end
+
+-- The keybind strip for the current input mode on the end-of-match scene (ESO does the
+-- same for the in-game one).
+function R:SetEndKeybindStrip(shown)
+    local scene = GetScene(END_SCENE)
+    if not (scene and FRAGMENT_GROUP) then return end
+    local gamepad = SBR.IsGamepad()
+    local groups = {
+        { FRAGMENT_GROUP.GAMEPAD_KEYBIND_STRIP_GROUP, shown and gamepad },
+        { FRAGMENT_GROUP.KEYBOARD_KEYBIND_STRIP_GROUP, shown and not gamepad },
+    }
+    for _, g in ipairs(groups) do
+        for _, fragment in pairs(g[1] or {}) do SetFragmentInScene(scene, fragment, g[2]) end
     end
 end
 
@@ -79,6 +128,11 @@ function R:IsShowing()
     return next(self.active) ~= nil
 end
 
+-- Our board is up in place of ESO's end-of-match one.
+function R:IsEndShowing()
+    return self.active[END_SCENE] == true
+end
+
 -- Our callbacks run after the native scene's own (registered first), so at SHOWING
 -- the native buttons and the match-info side panel have just been added: swap them.
 function R:OnSceneState(name, newState)
@@ -90,6 +144,39 @@ function R:OnSceneState(name, newState)
         self.active[name] = nil
         if not self:IsShowing() then self:Hide() end
     end
+end
+
+-- EVENT_BATTLEGROUND_STATE_CHANGED -> finished, after the match log has the result.
+function R:OnMatchFinished()
+    if not (self.installed and self:IsEnabled()) then return end
+    self.leaveReadyAt = GetGameTimeMilliseconds() + LEAVE_DELAY_MS
+    zo_callLater(function() R:UpdateKeybinds() end, LEAVE_DELAY_MS + 50)
+    -- always start on the match that just ended, not one picked from the history
+    SBR.Window.viewIndex = nil
+    SBR.Window:OnDataChanged()
+    -- ESO's board plays these when it opens
+    local match = SBR.MatchLog:GetLive()
+    local won = match and (match.result == "won" or match.result == "tie")
+    local sound = SOUNDS and (won and SOUNDS.BATTLEGROUND_MATCH_WON or SOUNDS.BATTLEGROUND_MATCH_LOST)
+    if sound then PlaySound(sound) end
+    SBR.Window:Celebrate(match ~= nil and match.result == "won")
+end
+
+function R:CanLeave()
+    return GetGameTimeMilliseconds() >= (self.leaveReadyAt or 0)
+end
+
+function R:Leave()
+    if not (self:IsEndShowing() and self:CanLeave()) then return end
+    if SOUNDS and SOUNDS.BATTLEGROUND_LEAVE_MATCH then PlaySound(SOUNDS.BATTLEGROUND_LEAVE_MATCH) end
+    LeaveBattleground()
+end
+
+-- Seconds until the game closes the battleground by itself, or nil.
+function R:GetClosingSeconds()
+    if not self:IsEndShowing() then return nil end
+    local ms = SBR.API("GetCurrentBattlegroundStateTimeRemaining")
+    return type(ms) == "number" and ms > 0 and math.ceil(ms / 1000) or nil
 end
 
 local function NativeKeybindGroups()
@@ -108,32 +195,58 @@ function R:Show(scene)
     for _, group in ipairs(NativeKeybindGroups()) do
         if group then KEYBIND_STRIP:RemoveKeybindButtonGroup(group) end
     end
-    if not self.keybinds then self:BuildKeybinds() end
-    if not self.keybindsAdded then
-        KEYBIND_STRIP:AddKeybindButtonGroup(self.keybinds)
-        self.keybindsAdded = true
+    self:RemoveKeybinds()
+    local atEnd = self:IsEndShowing()
+    local ticker = SBR.name .. "_ClosingTimer"
+    EVENT_MANAGER:UnregisterForUpdate(ticker)
+    if atEnd then
+        self:SetNativeEndButtonsEnabled(false)
+        self:SetEndKeybindStrip(true)
+        KEYBIND_STRIP:RemoveDefaultExit()
+        self.exitRemoved = true
+        EVENT_MANAGER:RegisterForUpdate(ticker, 1000, function() SBR.Window:RefreshFooter() end)
     end
-    SBR.Window:ShowReplacement()
+    self.keybinds = self:BuildKeybinds(atEnd)
+    SBR.Keys:Add(self.keybinds)
+    self.keybindsAdded = true
+    SBR.Window:ShowReplacement(atEnd)
+end
+
+function R:RemoveKeybinds()
+    SBR.Gamepad.StopDPadRepeat()
+    if self.keybindsAdded then
+        SBR.Keys:Remove(self.keybinds)
+        self.keybindsAdded = false
+    end
+    if self.exitRemoved then
+        KEYBIND_STRIP:RestoreDefaultExit()
+        self.exitRemoved = false
+    end
 end
 
 function R:Hide()
-    SBR.Gamepad.StopDPadRepeat()
-    if self.keybindsAdded then
-        KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keybinds)
-        self.keybindsAdded = false
-    end
+    EVENT_MANAGER:UnregisterForUpdate(SBR.name .. "_ClosingTimer")
+    self:RemoveKeybinds()
     SBR.Window:HideReplacement()
 end
 
--- Same as the native close button.
+-- Switched between keyboard and gamepad on the end-of-match board, which stays open:
+-- ESO has just put its side panel back for the new mode, so set everything up again.
+function R:OnInputModeChanged()
+    zo_callLater(function()
+        if R:IsEndShowing() then R:Show(GetScene(END_SCENE)) end
+    end, 0)
+end
+
+-- Same as the native close button. The end-of-match board can't be closed.
 function R:Close()
-    if not self:IsShowing() then return end
+    if not self:IsShowing() or self:IsEndShowing() then return end
     SCENE_MANAGER:RestoreHUDScene()
     SCENE_MANAGER:RestoreHUDUIScene()
 end
 
 function R:UpdateKeybinds()
-    if self.keybindsAdded then KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybinds) end
+    if self.keybindsAdded then SBR.Keys:Update(self.keybinds) end
 end
 
 local function Repeating(fn)
@@ -146,27 +259,58 @@ local function Repeating(fn)
     end
 end
 
-function R:BuildKeybinds()
+-- End of match: Y on a keyboard (the controller has its own Y / Triangle action). The keyboard key is a default bind
+-- (SBR.RegisterDefaultKeys); if it couldn't be set, the button shows ESO's Leave key.
+local function LeaveKeybind()
+    return SBR.KeyFor("SBR_SCOREBOARD_LEAVE_KEY", false) and "SBR_SCOREBOARD_LEAVE_KEY" or "LEAVE_BATTLEGROUND"
+end
+
+function R:BuildKeybinds(atEnd)
     local W = SBR.Window
     local gamepad = function() return SBR.IsGamepad() end
-    self.keybinds = {
+    local detailsKey = "BATTLEGROUND_SCOREBOARD_PLAYER_OPTIONS"
+    local group = {
         alignment = KEYBIND_STRIP_ALIGN_LEFT,
-        {
+    }
+    if atEnd then
+        group[1] = {
+            name = GetString(SI_BATTLEGROUND_SCOREBOARD_LEAVE_BATTLEGROUND),
+            keybind = LeaveKeybind(), controller = "SBR_SCOREBOARD_LEAVE",
+            callback = function() R:Leave() end,
+            enabled = function() return R:CanLeave() end,
+        }
+        -- player options may itself be on Y: then that action leaves too (either one
+        -- can get the key) and details move to A / Cross
+        if SBR.IsGamepad() then
+            local optionsKey = SBR.KeyFor(detailsKey, true)
+            if optionsKey and optionsKey == SBR.KeyFor("UI_SHORTCUT_TERTIARY", true) then
+                group[#group + 1] = {
+                    keybind = detailsKey,
+                    ethereal = true,
+                    callback = function() R:Leave() end,
+                }
+                detailsKey = "SBR_SCOREBOARD_DETAILS"
+            end
+        end
+    else
+        group[1] = {
             name = GetString(SI_BATTLEGROUND_SCOREBOARD_CLOSE),
             keybind = "HIDE_BATTLEGROUND_SCOREBOARD",
             callback = function() R:Close() end,
-        },
-        {
+        }
+        group[2] = {
             name = GetString(SI_BATTLEGROUND_SCOREBOARD_LEAVE_BATTLEGROUND),
             keybind = "LEAVE_BATTLEGROUND",
             callback = function()
                 if SOUNDS and SOUNDS.BATTLEGROUND_LEAVE_MATCH then PlaySound(SOUNDS.BATTLEGROUND_LEAVE_MATCH) end
                 ZO_Dialogs_ShowPlatformDialog("CONFIRM_LEAVE_BATTLEGROUND")
             end,
-        },
+        }
+    end
+    for _, button in ipairs({
         {
             name = function() return W.detailsOpen and "Hide details" or "Details" end,
-            keybind = "BATTLEGROUND_SCOREBOARD_PLAYER_OPTIONS",
+            keybind = detailsKey,
             callback = function() W:ToggleDetails(); R:UpdateKeybinds() end,
             visible = gamepad,
         },
@@ -198,10 +342,13 @@ function R:BuildKeybinds()
         },
         {
             name = "Full screen",
-            keybind = "SBR_SCOREBOARD_OPEN_RIGHT_STICK",
+            keybind = "SBR_SCOREBOARD_FULL_KEY", controller = "SBR_SCOREBOARD_OPEN_RIGHT_STICK",
             callback = function() SBR.Gamepad:Open() end,
             visible = gamepad,
         },
-    }
+    }) do
+        group[#group + 1] = button
+    end
+    return group
 end
 ScoreboardRemastered.Mark("UI/Replace.lua")

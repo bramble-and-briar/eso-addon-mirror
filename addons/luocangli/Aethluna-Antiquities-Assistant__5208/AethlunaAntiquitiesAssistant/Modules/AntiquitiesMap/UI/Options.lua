@@ -97,11 +97,6 @@ function Addon.Core.utils.PrintDebug()
     local px, py, pz = Addon.Core.utils.GetPlayerWorldPosition()
     Line("playerPos", string.format("%s, %s, %s", tostring(px), tostring(py), tostring(pz)))
 
-    local digX, digY, digZ = M.digDetection.TryGetDigSitePosition()
-    Line("digSitePos", string.format("%s, %s, %s", tostring(digX), tostring(digY), tostring(digZ)))
-
-    Line("antiquityName", tostring(M.digDetection.GetAntiquityName()))
-
     local own, merged, maps = M.storage.GetStatistics()
     Line("records", string.format("own=%d merged=%d maps=%d", own, merged, maps))
 
@@ -143,7 +138,7 @@ function Addon.Core.utils.PrintRenderDebug()
     -- 罗盘：暴露底层原始量，而不是渲染时加工后的值
     if M.compassPins and not M.compassPins.disabled then
         local px2, py2 = Addon.Core.utils.GetPlayerWorldPosition()
-        local heading = GetPlayerCameraHeading and GetPlayerCameraHeading() or 0
+        local heading = GetPlayerCameraHeading() or 0
         if px2 then
             Line("heading",
                 string.format("deg=%.1f  raw=%.4f  /2pi=%.4f",
@@ -229,9 +224,9 @@ local function FormatKeybind(keycode, m1, m2, m3, m4)
         if type(ZO_Keybindings_DoesKeyMatchAnyModifiers) ~= "function" then
             return false
         end
-        local ok, v = pcall(ZO_Keybindings_DoesKeyMatchAnyModifiers,
+        local v = ZO_Keybindings_DoesKeyMatchAnyModifiers(
             which, m1, m2, m3, m4)
-        return ok and v == true
+        return v == true
     end
 
     if HasMod(KEY_CTRL)  then parts[#parts + 1] = "Ctrl"  end
@@ -240,11 +235,11 @@ local function FormatKeybind(keycode, m1, m2, m3, m4)
 
     local name
     if type(GetKeyName) == "function" then
-        local ok, keyNameId = pcall(GetKeyName, keycode)
-        if ok and keyNameId ~= nil then
+        local keyNameId = GetKeyName(keycode)
+        if keyNameId ~= nil then
             if type(GetString) == "function" then
-                local ok2, s = pcall(GetString, keyNameId)
-                if ok2 and type(s) == "string" and s ~= "" then
+                local s = GetString(keyNameId)
+                if type(s) == "string" and s ~= "" then
                     name = s
                 end
             end
@@ -278,18 +273,15 @@ function Options.GetMapKeybindText()
     if type(GetActionIndicesFromName) ~= "function" then return nil end
     if type(GetActionBindingInfo) ~= "function" then return nil end
 
-    local r = { pcall(GetActionIndicesFromName, "AAA_TOGGLE_MAP") }
-    if not r[1] then return nil end
-
-    local layerIndex, categoryIndex, actionIndex = r[2], r[3], r[4]
+    local layerIndex, categoryIndex, actionIndex = GetActionIndicesFromName("AAA_TOGGLE_MAP")
     if not layerIndex or not categoryIndex or not actionIndex then
         return nil
     end
 
     for keyIndex = 1, 4 do
-        local ok2, keycode, m1, m2, m3, m4 =
-            pcall(GetActionBindingInfo, layerIndex, categoryIndex, actionIndex, keyIndex)
-        if ok2 and keycode and keycode ~= 0 then
+local keycode, m1, m2, m3, m4 =
+    GetActionBindingInfo(layerIndex, categoryIndex, actionIndex, keyIndex)
+        if keycode and keycode ~= 0 then
             local text = FormatKeybind(keycode, m1, m2, m3, m4)
             if text ~= "" then return text end
         end
@@ -363,21 +355,19 @@ function Options.BuildPanel()
 
             -- 重置后让驱动重新判定（比如 mapEnabled 变回 true）
             if M.pinsDriver and M.pinsDriver.UpdatePollingState then
-                pcall(M.pinsDriver.UpdatePollingState, M.pinsDriver)
+                M.pinsDriver.UpdatePollingState(M.pinsDriver)
             end
             -- 标记外观变了，释放已有 pin 让它按新设置重建
             if M.compassPins and M.compassPins.ReleaseAll then
-                pcall(M.compassPins.ReleaseAll, M.compassPins)
+                M.compassPins.ReleaseAll(M.compassPins)
             end
             if M.worldPins and M.worldPins.ReleaseAll then
-                pcall(M.worldPins.ReleaseAll, M.worldPins)
+                M.worldPins.ReleaseAll(M.worldPins)
             end
 
             local LAM = LibAddonMenu2
             if LAM and LAM.RefreshPanel and Addon.Core.options.PANEL_ID then
-                pcall(function()
-                    LAM:RefreshPanel(Addon.Core.options.PANEL_ID)
-                end)
+LAM:RefreshPanel(Addon.Core.options.PANEL_ID)
             end
 
             Addon.Core.utils.Print(Addon.Core.utils.GetString("MSG_RESET_DONE"))
@@ -414,7 +404,7 @@ function Options.BuildPanel()
                 if #M.GetCharacterList() > 0 then
                     Options.BuildPanel()
                     if Addon.Core.options and Addon.Core.options.Refresh then
-                        pcall(Addon.Core.options.Refresh, Addon.Core.options)
+                        Addon.Core.options.Refresh(Addon.Core.options)
                     end
                 end
             end, 3000)
@@ -617,9 +607,9 @@ function Options.BuildPanel()
         if not panelId then return end
 
         if type(lam.RefreshPanel) == "function" then
-            pcall(lam.RefreshPanel, lam, panelId)
+            lam.RefreshPanel(lam, panelId)
         elseif coreOptions.Refresh then
-            pcall(coreOptions.Refresh, coreOptions)
+            coreOptions.Refresh(coreOptions)
         end
     end
 
@@ -832,8 +822,8 @@ function Options.BuildPanel()
         table.insert(sub, {
             type = "description",
             text = function()
-                local ok, key = pcall(Options.GetMapKeybindText)
-                if ok and key then
+                local key = Options.GetMapKeybindText()
+                if key then
                     return Utils.GetString("MAP_KEYBIND_CURRENT", key)
                 end
                 return Utils.GetString("MAP_KEYBIND_CURRENT", S("MAP_KEYBIND_UNBOUND"))

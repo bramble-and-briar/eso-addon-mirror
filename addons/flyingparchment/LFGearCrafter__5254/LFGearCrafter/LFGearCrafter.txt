@@ -1,0 +1,19 @@
+## License: BSD Zero Clause License
+## Copyright: 2026 flyingparchment
+## Title: LFGearCrafter
+## Description: Craft, refine, deconstruct, improve and research equipment at smithing stations.
+## Author: @flyingparchment
+## Version: 0.1.0
+## AddOnVersion: 1
+## APIVersion: 101051 101052
+## SavedVariables: LFGearCrafterSavedVariables
+## DependsOn: LibLFCrafting>=1
+## OptionalDependsOn: FCOItemSaver LibAddonMenu-2.0
+
+Catalogue.lua
+Smithing.lua
+Writs.lua
+Inventory.lua
+Queue.lua
+LFGearCrafter.xml
+LFGearCrafter.lua

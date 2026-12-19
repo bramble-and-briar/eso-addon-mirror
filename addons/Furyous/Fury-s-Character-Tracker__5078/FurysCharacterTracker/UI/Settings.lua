@@ -197,7 +197,7 @@ function Settings:Build()
           tooltip = "Moves every window of the addon back to the middle of the screen.",
           func = ResetWindows },
         { type = "description",
-          text = "Key bindings for the board, the brag card and research timers: Controls > Keybindings > Fury's Character Tracker." },
+          text = "Key bindings for the board, the brag card and research timers: Controls > Fury's Addons > Fury's Character Tracker." },
 
         { type = "header", name = "Windows tools", tip = "The offline viewer and the export to Excel, a separate free download." },
         { type = "description",

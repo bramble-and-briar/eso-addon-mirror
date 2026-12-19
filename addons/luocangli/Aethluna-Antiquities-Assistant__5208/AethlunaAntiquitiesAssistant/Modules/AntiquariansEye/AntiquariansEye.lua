@@ -128,7 +128,7 @@ end
 -- 按键绑定入口
 --
 -- Bindings.xml 实际调用的是 Core/Init.lua 里的
--- AethlunaAntiquitiesAssistant_UseEye，它再转到这里。
+-- Addon.UseEye，它再转到这里。
 -- 这个方法保留下来，方便斜杠命令和其他模块调用。
 ------------------------------------------------------------
 function M.KeybindUseEye()
@@ -161,7 +161,7 @@ function M.PrintDiagnostics()
     U.Print(S("DBG_USE_API"),
         type(UseCollectible) == "function" and S("DBG_EXISTS") or S("DBG_MISSING"))
     U.Print(S("DBG_GLOBAL_BIND"),
-        type(AethlunaAntiquitiesAssistant_UseEye) == "function" and S("DBG_EXISTS") or S("DBG_ABSENT"))
+        type(AethlunaAA.UseEye) == "function" and S("DBG_EXISTS") or S("DBG_ABSENT"))
 
     U.Print(S("DBG_LAST_ERROR"),
         tostring(M.lastUseEyeError or M.lastKeybindError or S("DBG_NONE")))

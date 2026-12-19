@@ -19,7 +19,7 @@ PB's KillLog
 効果音を鳴らすこともできます。自分のキル数と死亡数を日毎に記録し（直近60日分）、合計バトル数と勝率から
 軍隊の階級を出します。
 殺したスキル・殺されたスキル・殺したプレイヤー・殺されたプレイヤーを、日毎・月毎・直近60日の
-ランキングで見られます。
+ランキングで見られます。キルした時には、相手の同盟の色とエンブレムで飾ったキルバナーを表示します。
 
 ## Overview (EN)
 
@@ -29,7 +29,8 @@ filling the chat. Move and resize the window, change its text size and where it 
 other UI, and have the Tales of Tribute "card knocked out" sound play when the kill is yours. It also
 counts your kills and deaths per day (keeping the last 60 days) and gives you an army rank from your battles and win rate, and a ranking window lists the
 skills you killed with, the skills that killed you, the players you killed and the players who killed
-you, for a day, a month or the last 60 days.
+you, for a day, a month or the last 60 days. Each of your kills can also bring up a kill banner in the
+colour and emblem of the victim's alliance.
 
 ---
 
@@ -83,6 +84,17 @@ PvPで近くのプレイヤーが倒されると、ゲーム本体はそのキ�
 ・設定画面から表示でき、設定画面の上にも重ねて表示します。HUD上では /pbkl ranking で出し入れします。
 　入力は受け取らないため、ゲームのボタン操作を邪魔しません。
 
+■ キルバナー（設定でオン／オフ）
+
+・自分がキルするたびに、画面上部にバナーを数秒間表示します。
+　倒した相手のオンラインID、キャラクター名、キルに使った攻撃、その相手を倒したのが何回目か
+　（初めてなら「初KB」）、連続キル数（STREAK）を表示します。
+・枠や文字の色は倒した相手の同盟の色で、エンブレムにはゲーム本体のその同盟の紋章を表示します。
+・見出しは、キルフィードで自分のキルが続いている間 KILLING BLOW → DOUBLE KILL → TRIPLE KILL…
+　と数え上がり、他のプレイヤーのキルが間に入ると KILLING BLOW に戻ります。
+・位置・大きさ・表示秒数を設定でき、調整中はその場に見本を表示します。
+・板や枠の絵はこのアドオン独自のものです。
+
 ■ 位置と大きさ
 
 ・位置 X / Y（画面の左上からの距離）
@@ -126,6 +138,7 @@ PvPで近くのプレイヤーが倒されると、ゲーム本体はそのキ�
 /pbkl reset　ウィンドウの位置・大きさ・文字・レイヤーを初期値に戻す
 /pbkl preview　プレビュー枠の表示／非表示（HUD上でも使えます）
 /pbkl ranking [day|month|all]　ランキングウィンドウの表示／非表示。day=今日、month=今月、all=直近60日
+/pbkl banner　キルバナーの見本を表示
 /pbkl stats　今日のキル・死亡と、階級、合計バトル数・勝率をチャットに表示
 /pbkl sound [on|off]　キル効果音のオン／オフ（引数なしで切り替え）
 /pbkl unlock　/pbkl lock　マウスでの移動・サイズ変更（マウスが使える環境のみ）
@@ -187,6 +200,17 @@ own kills and deaths day by day, and lets you look back on them as ranks and ran
 - Open it from the settings panel, where it is drawn over the panel too, or with /pbkl ranking on
   the HUD. It takes no input, so it never gets in the way of the game's buttons.
 
+■ Kill banner (can be switched off)
+
+- Each of your kills brings up a banner at the top of the screen for a few seconds: the online ID
+  and character name of the player you killed, the skill you did it with, how many times you have
+  now killed them ("FIRST KB" the first time) and your streak.
+- It is drawn in the colour of the victim's alliance, with that alliance's own emblem from the game.
+- The header counts up -- KILLING BLOW, DOUBLE KILL, TRIPLE KILL ... -- while your kills follow one
+  another in the kill feed, and goes back to KILLING BLOW when anyone else's kill comes in between.
+- Its position, size and the seconds it stays are adjustable, with a sample shown while you adjust.
+- The banner's artwork is the add-on's own.
+
 ■ Position and size
 
 - Position X / Y: distance from the top left of the screen.
@@ -225,6 +249,7 @@ own kills and deaths day by day, and lets you look back on them as ranks and ran
 /pbkl reset — put the window's place, size, text and layer back to the defaults
 /pbkl preview — show or hide the preview frame (works on the HUD too)
 /pbkl ranking [day|month|all] — show or hide the ranking window; day = today, month = this month, all = the last 60 days
+/pbkl banner — show a sample kill banner
 /pbkl stats — print today's kills and deaths, your rank, and the battles and win rate behind it in the chat
 /pbkl sound [on|off] — kill sound on or off (no argument flips it)
 /pbkl unlock, /pbkl lock — move and resize with the mouse (only where a mouse is available)

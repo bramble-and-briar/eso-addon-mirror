@@ -260,7 +260,8 @@ function Recruit:AppResponse(guildId, account, result)
     elseif result == GUILD_PROCESS_APP_RESPONSE_APPLICANT_IN_MAX_GUILDS then self:AppFiveGuilds(guildId, account) end
     if st then
         local key = Key(guildId, account)
-        local by = st ~= "w" and GetDisplayName() or nil
+        local by
+        if st ~= "w" then by = GetDisplayName() end   -- a withdrawn one has nobody who acted
         self.appResult = self.appResult or {}
         self.appResult[key] = { st = st, by = by }
         local r = self.sv.apps[key]
@@ -502,7 +503,7 @@ function Recruit:AppSummary()
         if counts[st] then parts[#parts + 1] = string.format("%d %s", counts[st], zo_strlower(STATUS[st].word)) end
     end
     local where = GT.Report.GuildsText(self.sv.appGuild, "all your guilds")
-    return string.format("Applications, %s: |cFFC857%d pending|r. %d in the log (last %d days)%s. Right-click a row for options.",
+    return string.format("Applications, %s: |cFFC857%d pending|r. %d in the log (last %d days)%s.",
         where, counts.p or 0, total, self.sv.appKeepDays, #parts > 0 and (": " .. table.concat(parts, ", ")) or "")
 end
 

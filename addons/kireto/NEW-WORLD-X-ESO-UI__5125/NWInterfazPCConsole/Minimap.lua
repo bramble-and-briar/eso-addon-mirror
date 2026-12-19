@@ -74,7 +74,7 @@ local IVORY = { 0.953, 0.925, 0.847, 1 }
 local DARK = { 0.055, 0.055, 0.063, 1 }
 local WHITE = { 1, 1, 1, 1 }
 
-local st = { W = 0, targetW = 0, x = 0.5, y = 0.5, fade = 1 }
+local st = { W = 0, targetW = 0, x = 0.5, y = 0.5, cx = 0.5, cy = 0.5, fade = 1 }
 local tiles, staticPins, dynPins, rimPins = {}, {}, {}, {}
 -- Cyrodiil: fortalezas y demás (avaPins), pergaminos que se mueven
 -- (avaObj) y caminos del transitus (avaLines)
@@ -82,6 +82,9 @@ local avaPins, avaObj, avaKill, avaLines = {}, {}, {}, {}
 -- iconos que otros addons ponen en el mapa del juego, los de HarvestMap y
 -- las zonas de los yacimientos de antigüedades
 local extraPins, harvestPins, digPolys = {}, {}, {}
+-- área de búsqueda de la misión que sigues (el círculo azul del mapa)
+local questAreas = {}
+local AREA_MIN_SIZE = 18   -- el mínimo del juego (QUEST_AREA_MIN_SIZE)
 local questTasks, questPins = {}, {}
 
 local function S() return NWUI.sv.minimap end
@@ -175,7 +178,15 @@ local function LayoutTiles()
         end
     end
     MM.map:SetDimensions(W, W)
-    for _, pool in ipairs({ staticPins, avaPins, avaObj, avaKill, extraPins }) do
+    for _, a in ipairs(questAreas) do
+        if not a:IsHidden() and a.nx then
+            a:ClearAnchors()
+            a:SetAnchor(CENTER, MM.map, TOPLEFT, a.nx * W, a.ny * W)
+            local d = math.max(AREA_MIN_SIZE, a.nr * 2 * W)
+            a:SetDimensions(d, d)
+        end
+    end
+    for _, pool in ipairs({ staticPins, avaPins, avaObj, avaKill, extraPins, harvestPins }) do
         for _, p in ipairs(pool) do
             if not p:IsHidden() and p.nx then
                 p.cW = W
@@ -641,10 +652,13 @@ local function RefreshStatic()
         end
     end
     local zone = GetCurrentMapZoneIndex()
-    if zone then
+    -- lugares de interés con las mismas condiciones que el mapa del juego
+    -- (esoui/ingame/map/worldmap.lua, CreateSinglePOIPin): su filtro
+    -- "Objetivos" activo, y solo los ya descubiertos o los que tienes al lado
+    if zone and ZO_WorldMap_IsPinGroupShown(MAP_FILTER_OBJECTIVES) then
         for i = 1, GetNumPOIs(zone) do
-            local x, y, poiType, icon, shown = GetPOIMapInfo(zone, i)
-            if shown and icon and icon ~= "" then
+            local x, y, poiType, icon, shown, _, discovered, nearby = GetPOIMapInfo(zone, i)
+            if shown and (discovered or nearby) and icon and icon ~= "" then
                 -- evento de mundo activo: su icono (remolino, dolmen...) con
                 -- las espadas animadas encima, como en el mapa del juego.
                 -- Los dos se dibujan con los iconos que se mueven: así, si
@@ -676,37 +690,82 @@ end
 -- ---------------------------------------------------------------------
 -- Misiones: se piden las posiciones al juego como hace su mapa
 -- ---------------------------------------------------------------------
+-- Una misión que se puede hacer en varios sitios recibe la posición del más
+-- cercano en el momento de pedirla: la que sigues se vuelve a pedir mientras
+-- te mueves (como hace la brújula), sin quitar su icono hasta que llega la
+-- nueva posición (cada vez que se pide es una "tanda")
+local questGen, taskGen = {}, {}
+local FOLLOW_EVERY_MS = 2000   -- como mucho cada 2 s, y solo si te moviste
+local FOLLOW_MOVE = 0.003      -- lo que hay que moverse en el mapa (0,3 %)
+
 local function CancelQuests()
     for taskId in pairs(questTasks) do CancelRequestJournalQuestConditionAssistance(taskId) end
     questTasks, questPins = {}, {}
+    questGen, taskGen = {}, {}
 end
 
-function MM.RefreshQuests()
-    CancelQuests()
-    for q = 1, MAX_JOURNAL_QUESTS do
-        if IsValidQuestIndex(q) then
-            if GetJournalQuestIsComplete(q) then
-                local id = RequestJournalQuestConditionAssistance(q, QUEST_MAIN_STEP_INDEX, 1)
-                if id then questTasks[id] = q end
-            else
-                for s = QUEST_MAIN_STEP_INDEX, GetJournalQuestNumSteps(q) do
-                    for c = 1, GetJournalQuestNumConditions(q, s) do
-                        local _, _, fail, done, _, visible = GetJournalQuestConditionValues(q, s, c)
-                        if visible and not (fail or done) then
-                            local id = RequestJournalQuestConditionAssistance(q, s, c)
-                            if id then questTasks[id] = q end
-                        end
-                    end
-                end
+local function RequestQuest(q, gen)
+    local function Ask(step, cond)
+        local id = RequestJournalQuestConditionAssistance(q, step, cond)
+        if id then
+            questTasks[id] = q
+            taskGen[id] = gen
+        end
+    end
+    if GetJournalQuestIsComplete(q) then
+        Ask(QUEST_MAIN_STEP_INDEX, 1)
+    else
+        for s = QUEST_MAIN_STEP_INDEX, GetJournalQuestNumSteps(q) do
+            for c = 1, GetJournalQuestNumConditions(q, s) do
+                local _, _, fail, done, _, visible = GetJournalQuestConditionValues(q, s, c)
+                if visible and not (fail or done) then Ask(s, c) end
             end
         end
     end
 end
 
-local function OnQuestPosition(_, taskId, pinType, x, y, _, inside, isBreadcrumb)
+function MM.RefreshFollowed()
+    MM.followAt = GetFrameTimeMilliseconds()
+    MM.followX, MM.followY = GetMapPlayerPosition("player")
+    for q = 1, MAX_JOURNAL_QUESTS do
+        if IsValidQuestIndex(q) and GetTrackedIsAssisted(TRACK_TYPE_QUEST, q) then
+            -- lo que aún esté pendiente de esta misión se cancela y se pide de nuevo
+            for taskId, tq in pairs(questTasks) do
+                if tq == q then
+                    CancelRequestJournalQuestConditionAssistance(taskId)
+                    questTasks[taskId], taskGen[taskId] = nil, nil
+                end
+            end
+            RequestQuest(q, (questGen[q] or 0) + 1)
+            MM.followCount = (MM.followCount or 0) + 1
+            return
+        end
+    end
+end
+
+function MM.RefreshQuests()
+    CancelQuests()
+    for q = 1, MAX_JOURNAL_QUESTS do
+        if IsValidQuestIndex(q) then RequestQuest(q) end
+    end
+    -- si una misión ya no tiene área (terminada o quitada) no llega respuesta:
+    -- se repasan las áreas un momento después
+    zo_callLater(function() if MM.RefreshQuestAreas then MM.RefreshQuestAreas() end end, 1500)
+end
+
+local function OnQuestPosition(_, taskId, pinType, x, y, radius, inside, isBreadcrumb)
     local q = questTasks[taskId]
     if not q then return end
     questTasks[taskId] = nil
+    -- primera respuesta de una tanda nueva: fuera la posición anterior
+    local gen = taskGen[taskId]
+    taskGen[taskId] = nil
+    if gen and gen ~= questGen[q] then
+        questGen[q] = gen
+        for i = #questPins, 1, -1 do
+            if questPins[i].q == q then table.remove(questPins, i) end
+        end
+    end
     MM.questAnswers = (MM.questAnswers or 0) + 1
     local tex = QUEST_TEX[pinType]
     if not (tex and inside) then return end
@@ -721,8 +780,41 @@ local function OnQuestPosition(_, taskId, pinType, x, y, _, inside, isBreadcrumb
     end
     -- solo la misión que sigues (las demás misiones no se dibujan)
     if not assisted then return end
-    questPins[#questPins + 1] = { x = x, y = y, tex = tex, assisted = true, edge = true, kind = "active", extra = 3 }
+    -- con área de búsqueda: como en el mapa del juego se ve el círculo azul y
+    -- no el icono; el icono solo sale en el borde, apuntando hacia el área,
+    -- cuando el área queda fuera de la vista
+    local area = (radius or 0) > 0 and not isBreadcrumb
+    questPins[#questPins + 1] = { x = x, y = y, tex = tex, assisted = true, edge = true, kind = "active", extra = 3,
+        radius = area and radius or nil, rimOnly = area or nil, q = q }
 end
+
+-- Círculos de las áreas de búsqueda: la misma pieza del mapa del juego
+-- (plantilla ZO_PinBlob: círculo suave) con su color de misión seguida y el
+-- radio que el juego da con la posición de la misión (no se calcula nada)
+local function RefreshQuestAreas()
+    local n = 0
+    for _, q in ipairs(questPins) do
+        if q.radius then
+            n = n + 1
+            local a = questAreas[n]
+            if not a then
+                a = WM:CreateControlFromVirtual(NWUI.UID("NWUIC_MM_Area"), MM.map, "ZO_PinBlob")
+                -- con el resto del minimapa (la plantilla va en otra capa)
+                a:SetDrawTier(MM.map:GetDrawTier())
+                a:SetDrawLayer(DL_BACKGROUND)
+                a:SetDrawLevel(3)
+                questAreas[n] = a
+            end
+            a:SetColor(ZO_MAP_PIN_ASSISTED_COLOR:UnpackRGBA())
+            a.nx, a.ny, a.nr = q.x, q.y, q.radius
+            a:SetHidden(false)
+        end
+    end
+    for i = n + 1, #questAreas do questAreas[i]:SetHidden(true) end
+    MM.areaCount = n
+    if n > 0 then LayoutTiles() end
+end
+MM.RefreshQuestAreas, MM.questAreas = RefreshQuestAreas, questAreas
 
 -- ---------------------------------------------------------------------
 -- Iconos que se mueven o se quedan en el borde (grupo, misiones, marca)
@@ -844,7 +936,7 @@ local function PlaceDyn()
             if shown then x, y = ux, uy else x = nil end
         end
         if x then
-            local dx, dy = (x - st.x) * W, (y - st.y) * W
+            local dx, dy = (x - st.cx) * W, (y - st.cy) * W
             local dist = math.sqrt(dx * dx + dy * dy)
             local s = d.small and math.floor(size * 0.7 + 0.5) or (d.scale and math.floor(size * d.scale + 0.5)) or size
             -- la que sigues, 3 píxeles más grande para que destaque
@@ -853,6 +945,8 @@ local function PlaceDyn()
             if (d.assisted or d.rim) and dist > R - IconSize() * 0.5 then
                 rim = rim + 1
                 PlaceRim(rim, d, dx, dy, R)
+            elseif d.rimOnly and dist <= lim then
+                -- área de búsqueda a la vista: se ve el círculo, no el icono
             elseif dist <= lim or d.edge then
                 if dist > lim then
                     dx, dy = dx * lim / dist, dy * lim / dist
@@ -908,8 +1002,26 @@ local function Update()
     end
     if shown and (x ~= 0 or y ~= 0) then
         st.x, st.y = x, y
+        -- el centro de la vista sigue al jugador, pero se detiene en el borde
+        -- del mapa: así nunca se ve lo que queda fuera (oscuro) y es la
+        -- flecha la que se acerca al borde (mazmorras, cuevas, casas...)
+        local r = (D() / 2) / st.W
+        local cx, cy = x, y
+        if r >= 0.5 then
+            cx, cy = 0.5, 0.5
+        else
+            cx = math.max(r, math.min(1 - r, x))
+            cy = math.max(r, math.min(1 - r, y))
+        end
+        st.cx, st.cy = cx, cy
         MM.map:ClearAnchors()
-        MM.map:SetAnchor(TOPLEFT, MM.clip, CENTER, -x * st.W, -y * st.W)
+        MM.map:SetAnchor(TOPLEFT, MM.clip, CENTER, -cx * st.W, -cy * st.W)
+        local ax, ay = (x - cx) * st.W, (y - cy) * st.W
+        if ax ~= st.ax or ay ~= st.ay then
+            st.ax, st.ay = ax, ay
+            MM.arrow:ClearAnchors()
+            MM.arrow:SetAnchor(CENTER, MM.top, CENTER, ax, ay)
+        end
         MM.arrow:SetHidden(false)
         -- como el mapa del juego: la flecha mira hacia donde mira la cámara
         MM.arrow:SetTextureRotation(symbolic and 0 or GetPlayerCameraHeading())
@@ -936,6 +1048,8 @@ local function Rebuild()
     st.fade = 0
     MM.map:SetAlpha(0)
     RefreshStatic()
+    -- otro mapa: las áreas del anterior no valen (llegan de nuevo enseguida)
+    for _, a in ipairs(questAreas) do a:SetHidden(true) end
     MM.RefreshQuests()
     MM.dyn = DynList()
     st.key = MapKey()
@@ -1085,6 +1199,11 @@ local function SlowTick()
         MM.CheckMap()
     end
     MM.slowAt = GetFrameTimeMilliseconds()
+    -- la misión que sigues: su posición se vuelve a pedir si te moviste
+    if shown and MM.slowAt - (MM.followAt or 0) >= FOLLOW_EVERY_MS
+        and math.abs(x - (MM.followX or -1)) + math.abs(y - (MM.followY or -1)) > FOLLOW_MOVE then
+        MM.RefreshFollowed()
+    end
     MM.dyn = DynList()
     if MM.avaMoving then RefreshAvAObjectives() end
     if GetFrameTimeMilliseconds() - (MM.extraAt or 0) >= EXTRA_EVERY_MS then
@@ -1158,7 +1277,7 @@ function MM.Diag()
     local lines = {
         string.format("mapa=%s tipo=%s piezas=%dx%d ancho=%d", tostring(GetMapName()), tostring(GetMapType()), st.nh or 0, st.nv or 0, math.floor(st.W)),
         string.format("tú=%.3f,%.3f visible=%s pausa=%s últimoCambio=%s", x or 0, y or 0, tostring(shown), tostring(MM.paused), tostring(MM.lastSetMap)),
-        string.format("misiones: pedidas=%d respuestas=%d iconos=%d seguida=%d", pending, MM.questAnswers or 0, #questPins, assisted),
+        string.format("misiones: pedidas=%d respuestas=%d iconos=%d seguida=%d áreas=%d repedida=%d veces", pending, MM.questAnswers or 0, #questPins, assisted, MM.areaCount or 0, MM.followCount or 0),
     }
     -- iconos que se ven ahora mismo en el minimapa, por textura
     local function Count(pool, label)
@@ -1239,7 +1358,8 @@ function MM.Init()
     MM.ring = NWUI.Tex(top, nil, 1)
     MM.ring:SetTexture(TEX .. "nw_mm_ring.dds")
     MM.ring:SetAnchorFill(top)
-    -- flecha del jugador (icono del mapa del juego), siempre en el centro
+    -- flecha del jugador (icono del mapa del juego): en el centro, salvo
+    -- junto al borde del mapa (ahí el mapa se detiene y se mueve la flecha)
     MM.arrow = NWUI.Tex(top, nil, 2)
     MM.arrow:SetTexture(PLAYER_TEX)
     MM.arrow:SetAnchor(CENTER, top, CENTER, 0, 0)
@@ -1298,6 +1418,7 @@ function MM.Init()
     NWUI.On("NWUIC_MM_QuestPos", "EVENT_QUEST_POSITION_REQUEST_COMPLETE", function(...)
         OnQuestPosition(...)
         MM.dyn = DynList()
+        RefreshQuestAreas()
     end)
     local function Quests()
         NWUI.Throttle("NWUIC_MM_Quests", 400, MM.RefreshQuests)

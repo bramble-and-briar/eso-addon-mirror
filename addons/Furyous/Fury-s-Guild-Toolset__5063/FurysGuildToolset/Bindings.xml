@@ -31,6 +31,12 @@
             <Action name="FURYGMT_RESTACK">
                 <Down>FurysGuildToolset.Restack.KeyPressed()</Down>
             </Action>
+            <Action name="FURYGMT_BANKJUNK">
+                <Down>FurysGuildToolset.BankJunk.KeyPressed()</Down>
+            </Action>
+            <Action name="FURYGMT_DECONJUNK">
+                <Down>FurysGuildToolset.BankJunk.KeyDecon()</Down>
+            </Action>
         </Category>
     </Layer>
 </Bindings>

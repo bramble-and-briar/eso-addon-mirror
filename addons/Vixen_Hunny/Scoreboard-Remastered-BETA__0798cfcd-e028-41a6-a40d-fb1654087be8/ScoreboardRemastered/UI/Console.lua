@@ -19,7 +19,7 @@ local Console = {}
 SBR.Console = Console
 
 local RESULT_TEXT = { won = "Victory", lost = "Defeat", tie = "Draw", left = "Left early", unknown = "Unfinished" }
-local RESULT_COLOR = { won = "6BDC73", lost = "EB6159", tie = "D9CC8C", left = "9E9E9E", unknown = "9E9E9E" }
+local RESULT_COLOR = { won = "A8F0C0", lost = "FF9DA8", tie = "FFE39A", left = "B7A4CE", unknown = "B7A4CE" } -- as in UI/Theme.lua
 
 local function Num(v) return type(v) == "number" and v or 0 end
 local function N(v) return v == nil and "-" or SBR.FormatNumber(v) end
@@ -185,7 +185,7 @@ function ZO_Tooltip:LayoutScoreboardRemasteredMatchPart(part, match)
         for i, fl in ipairs(match.lf and match.lf.fightList or {}) do
             rows[#rows + 1] = { Fit(string.format("%d. %s", i, fl.title or "?"), 16) .. " · " .. SBR.FormatDuration(fl.durationSec), N(fl.dps) .. " DPS" }
         end
-        if #rows > 0 then Pairs(self, nil, rows, true) else Lines(self, nil, { "No fights recorded yet." }) end
+        if #rows > 0 then Pairs(self, nil, rows, true) else Lines(self, nil, { "All peaceful so far: no fights yet." }) end
     elseif part == "deaths" then
         Title(self, "Your deaths", "LibFights death recap")
         for _, d in ipairs(match.lf and match.lf.deaths or {}) do
@@ -426,7 +426,7 @@ function Scoreboard:PerformUpdate()
     self.match = match
     self:RefreshHeader(match)
     if not match then
-        list:AddEntry("ZO_GamepadMenuEntryTemplate", Entry("No battleground data yet"))
+        list:AddEntry("ZO_GamepadMenuEntryTemplate", Entry("Nothing here yet"))
         list:Commit()
         return
     end
@@ -462,7 +462,7 @@ function Scoreboard:PerformUpdate()
         end
     elseif self.tab == "kills" then
         local feed = match.killFeed or {}
-        if #feed == 0 then list:AddEntry("ZO_GamepadMenuEntryTemplate", Entry("No kills yet")) end
+        if #feed == 0 then list:AddEntry("ZO_GamepadMenuEntryTemplate", Entry("Nobody got bonked yet")) end
         for i = #feed, 1, -1 do
             local k = feed[i]
             local killer = k.killer ~= "" and k.killer or "?"

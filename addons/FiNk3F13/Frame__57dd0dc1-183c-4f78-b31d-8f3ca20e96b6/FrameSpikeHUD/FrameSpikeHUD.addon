@@ -1,0 +1,14 @@
+## Title: Frame Spike HUD
+## Author: FiNk3--F13--
+## Version: 1.0.1-test
+## AddOnVersion: 10001
+## APIVersion: 101051 101052
+## Description: Live UI frame intervals, spike graph and bounded event list for controllers.
+## DependsOn: LibHarvensAddonSettings
+## SavedVariables: FrameSpikeHUDSavedVariables
+
+Model.lua
+FrameSpikeHUD.lua
+Settings.lua
+MoveUI.lua
+Bindings.xml

@@ -35,7 +35,15 @@ local U     = Addon.Core.utils
 local PinsDriver = {}
 M.RegisterModule("pinsDriver", PinsDriver)
 
-local UPDATE_INTERVAL_MS = 30
+-- 刷新间隔（毫秒）。
+--
+-- 罗盘标记跟随视角旋转，采样率直接决定跟手程度：
+--   66ms (15fps) → 明显拖影
+--   30ms (33fps) → 配合平滑后仍略滞后
+--   16ms (62fps) → 与游戏帧率对齐，最跟手
+--
+-- 开销主要由 pin 数量决定，正常几十个 pin 完全吃得下。
+local UPDATE_INTERVAL_MS = 16
 
 -- 定时器注册名
 local TIMER_NAME = Addon.name .. "_PinsDriver"
@@ -50,11 +58,9 @@ end
 
 ------------------------------------------------------------
 -- 事件注册
---
 -- 只在两个时机重新判定条件：
 --   玩家激活（登录 / 切换角色）
 --   切换地图（含进出地牢、进出 AVA）
---
 -- 注意：ESO 的 EVENT_PLAYER_ACTIVATED 之后通常还会触发
 -- EVENT_ZONE_CHANGED，所以这里两者都注册，UpdatePollingState
 -- 自身是幂等的，重复调用没有副作用。
@@ -64,10 +70,7 @@ function PinsDriver.RegisterEvents()
         -- 稍等一下再判定：这两个事件触发时，
         -- 地图信息和技能数据可能还没完全就绪。
         zo_callLater(function()
-            local ok, err = pcall(PinsDriver.UpdatePollingState)
-            if not ok then
-                d("|cff5555AAA pins driver update error: " .. tostring(err) .. "|r")
-            end
+            PinsDriver.UpdatePollingState()
         end, 500)
     end
 
@@ -93,7 +96,7 @@ function PinsDriver.RegisterEvents()
                 or setting == "compassEnabled"
                 or setting == "worldEnabled" then
                 zo_callLater(function()
-                    pcall(PinsDriver.UpdatePollingState)
+                    PinsDriver.UpdatePollingState()
                 end, 20)
             end
         end)
@@ -179,7 +182,7 @@ function PinsDriver.StartPolling()
     -- 否则刚开启、或刚换到满足条件的地图时，
     -- 标记会先出现在上一轮的旧锚点上，30ms 后才跳到正确位置，
     -- 视觉上就是"闪一下"。
-    pcall(PinsDriver.Tick)
+    PinsDriver.Tick()
 end
 
 --- 停止定时器，并释放已创建的标记。
@@ -192,12 +195,12 @@ function PinsDriver.StopPolling()
     -- 清掉残留标记，避免停止后还挂在罗盘/世界上
     if M.compassPins and M.compassPins.activePins
         and next(M.compassPins.activePins) then
-        pcall(M.compassPins.ReleaseAll, M.compassPins)
+        M.compassPins.ReleaseAll()
     end
 
     if M.worldPins and M.worldPins.activePins
         and next(M.worldPins.activePins) then
-        pcall(M.worldPins.ReleaseAll, M.worldPins)
+        M.worldPins.ReleaseAll()
     end
 end
 
@@ -219,23 +222,17 @@ function PinsDriver.Tick()
 
     if M.compassPins then
         if showCompass and not M.compassPins.disabled then
-            local ok, err = pcall(M.compassPins.Refresh, M.compassPins)
-            if not ok then
-                d("|cff5555AAA compass error: " .. tostring(err) .. "|r")
-            end
+            M.compassPins.Refresh()
         elseif M.compassPins.activePins and next(M.compassPins.activePins) then
-            pcall(M.compassPins.ReleaseAll, M.compassPins)
+            M.compassPins.ReleaseAll()
         end
     end
 
     if M.worldPins then
         if showWorld and not M.worldPins.disabled then
-            local ok, err = pcall(M.worldPins.Update, M.worldPins)
-            if not ok then
-                d("|cff5555AAA world pin error: " .. tostring(err) .. "|r")
-            end
+            M.worldPins.Update()
         elseif M.worldPins.activePins and next(M.worldPins.activePins) then
-            pcall(M.worldPins.ReleaseAll, M.worldPins)
+            M.worldPins.ReleaseAll()
         end
     end
 end

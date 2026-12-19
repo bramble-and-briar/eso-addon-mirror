@@ -52,6 +52,8 @@ local defaults = {
     group = {
         enabled = true,
         perGroup = 6,
+        deathSound = 1,       -- 0 = apagado, 1..3 = intensidad
+        deathSoundType = 1,
     },
     inv = {
         enabled = true,

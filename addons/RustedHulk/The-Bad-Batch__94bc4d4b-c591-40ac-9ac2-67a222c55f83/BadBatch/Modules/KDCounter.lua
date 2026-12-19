@@ -1,11 +1,25 @@
 --[[
-    K:D Counter
+    War Analytics (was K:D Counter until 1.2.1)
     Part of "The Bad Batch" PvP suite for The Elder Scrolls Online (PS5 / console), by RustedHulk.
 
-    Counts your group's kills and deaths in PvP and shows them in a small
-    "chip" on screen: crossed swords, kills, deaths and the K:D ratio, with
-    an optional FPS and ping line under it.
-    Reset from the Bad Batch menu (press twice to confirm).
+    One panel on screen:
+      * WAR list: every keep, outpost, town, resource and Imperial City
+        district that is under attack right now, from any alliance. Each row:
+        the game's own map icon (in the owner's colour), the name, how many
+        siege weapons each alliance has on it (fixed AD / EP / DC columns)
+        and how long it has been under attack. Rows are tinted in the owner's
+        colour; attacks that just ended stay faded for a minute.
+      * Score line: campaign score per alliance and time to the next score.
+      * Team K:D: swords + kills, skull + deaths, ratio. FPS and PING under it.
+    Reset the K:D from the Bad Batch menu (press twice to confirm).
+
+    War data (esoui source, Dec 2026): GetNumKeeps / GetKeepKeysByIndex,
+    GetKeepUnderAttack, GetKeepAlliance, GetKeepType, GetKeepResourceType,
+    GetNumSieges(keepId, bgContext, alliance) work for the whole map (the
+    world map uses them). The game has NO capture countdown. The flag capture
+    meter (EVENT_CAPTURE_AREA_STATUS) only reaches us while YOU stand at the
+    flags, so the row then fills with the attacker's progress. Elsewhere the
+    time shown is how long the place has been under attack since we saw it.
 
     What the game lets add-ons see (Dec 2026, not yet confirmed in game):
       * Deaths: EVENT_UNIT_DEATH_STATE_CHANGED fires for you and for every
@@ -28,12 +42,14 @@ KDCounter = KDCounter or {}
 local KD = KDCounter
 
 KD.name        = ADDON_NAME
-KD.displayName = "K:D Counter"
-KD.version     = "1.2.0"
+KD.displayName = "War Analytics"
+KD.version     = "1.4.2"
 
 local SV_VERSION = 1
 
 local TEX_ICON   = "BadBatch/textures/bb_kd.dds"
+local TEX_SKULL  = "BadBatch/textures/bb_skull.dds"   -- 1.2.1: deaths (RustedHulk)
+local TEX_WHITE  = "BadBatch/textures/bb_white.dds"
 local TEX_CIRCLE = "BadBatch/textures/bb_circle.dds"
 
 local DEDUPE_SECONDS = 4   -- one death can arrive from two events (death state + kill feed)
@@ -42,15 +58,30 @@ local CONFIRM_MS     = 3000
 
 KD.defaults = {
     enabled   = true,
-    countMode = "group",   -- "group" or "me"
+    countMode = "group",   -- 1.2.1: always "group" (Team K:D only, RustedHulk)
     autoReset = "never",   -- "never", "leave" (leaving Cyrodiil / Imperial City) or "login"
     pops      = true,      -- "+1 KILL" / "+1 DEATH" under the chip
     pvpOnly   = true,      -- count and show only in Cyrodiil, Imperial City and battlegrounds
-    align     = "center",  -- how the two pills line up: "left", "center" or "right" (0.4.5, RustedHulk)
-    posX      = 50,        -- % of screen width: where the aligned edge (or centre) sits
-    posY      = 9,         -- % of screen height: top of the counter (9 = just under the compass)
+    align     = "left",   -- which panel edge sits at the position: "left", "center" or "right"
+    posX      = 1,         -- % of screen width: where the aligned edge (or centre) sits
+    posY      = 24,        -- % of screen height: top of the panel
     scale     = 100,       -- %
-    showPerf  = true,      -- FPS and ping line under the chip
+    showPerf  = true,      -- FPS and PING line under the K:D
+
+    -- 1.2.1 War Analytics
+    warOn         = true,  -- the war list
+    showKeeps     = true,
+    showOutposts  = true,
+    showTowns     = true,
+    showResources = true,
+    showDistricts = true,  -- Imperial City districts
+    rows          = 6,     -- 4, 6 or 8
+    showScore     = true,  -- campaign score line
+    keepEnded     = true,  -- attacks that just ended stay faded for a minute
+    showKD        = true,
+    width         = 100,   -- 1.3.3: % of the normal panel width (longer names fit)
+    kdAnchor      = true,  -- 1.3.1: K:D stays put, the war list grows upward (RustedHulk)
+    warLayout     = 0,     -- 2 once the 1.2.9 panel position (left side) has been applied
 
     -- The counts live in saved variables so a reload or crash doesn't wipe them.
     kills     = 0,
@@ -73,15 +104,40 @@ local ALIGN_ORDER = { "left", "center", "right" }
 local function Hex(hex, a)
     return { tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255, a or 1 }
 end
-local C_BG    = Hex("0B0706", 0.80)
-local C_RUST  = Hex("700500")
+local C_BG    = Hex("0B0706", 0.82)
 local C_GOLD  = Hex("FFDF6E")
-local C_GREEN = Hex("7BC47F") -- 0.8.1 style guide: brand green / red, no neon
+local C_TEXT  = Hex("F4EFEA")
+local C_MUTED = Hex("B39C90")
+local C_FAINT = Hex("8A766C")
+local C_GREEN = Hex("7BC47F") -- ping dot only
 local C_RED   = Hex("E0675C")
 
-local FONT_NUM   = "ZoFontGamepad34"
-local FONT_POP   = "ZoFontGamepad27"
-local FONT_PERF  = "ZoFontGamepad22"
+-- PS5 draws add-on colours ~1.47x brighter than the hex (Bars, 1.1.x photos),
+-- so coloured fills are divided down to land on the intended shade.
+local BRIGHTEN = 1.47
+local function Dim(c, a)
+    return { c[1] / BRIGHTEN, c[2] / BRIGHTEN, c[3] / BRIGHTEN, a or c[4] }
+end
+
+-- Alliances, always in this column order: AD, EP, DC.
+local AD = ALLIANCE_ALDMERI_DOMINION or 1
+local EP = ALLIANCE_EBONHEART_PACT or 2
+local DC = ALLIANCE_DAGGERFALL_COVENANT or 3
+local ALLIANCES = { AD, EP, DC }
+local ALLY = {
+    [AD] = { short = "AD", fill = Hex("C9A23F"), text = "E3C060", art = "Aldmeri",    low = "aldmeri" },
+    [EP] = { short = "EP", fill = Hex("C2453A"), text = "E07A6E", art = "Ebonheart",  low = "ebonheart" },
+    [DC] = { short = "DC", fill = Hex("4A7FC0"), text = "7FA8DD", art = "Daggerfall", low = "daggerfall" },
+}
+
+-- 1.2.1 font mix (RustedHulk): names regular, numbers bold.
+local FONT_NAME  = "ZoFontGamepad22"
+local FONT_NUMB  = "ZoFontGamepadBold22"
+local FONT_SMALL = "ZoFontGamepad18"
+local FONT_HEAD  = "ZoFontGamepadBold18"
+local FONT_KD    = "ZoFontGamepadBold27"
+local FONT_POP   = "ZoFontGamepadBold22"
+local FONT_PERF  = "ZoFontGamepad20"
 local FALLBACK   = "ZoFontWinH2"
 local function Font(name) return _G[name] and name or FALLBACK end
 
@@ -96,9 +152,6 @@ local function HudUp()
     end
     return false
 end
-
-local CHIP_H = 48
-local PERF_H = 34
 
 -- Ping dot colours (ms): green under 100, gold up to 200, red above.
 local function PingColor(ms)
@@ -152,7 +205,7 @@ function KD:AddKill(killerName)
     sv.kills = sv.kills + 1
     if killerName == GetDisplayName() then sv.myKills = sv.myKills + 1 end
     if sv.since == 0 then sv.since = GetTimeStamp() end
-    self:Pop("+1 KILL", C_GREEN)
+    self:Pop("+1 KILL", C_GOLD)
     self:Render()
 end
 
@@ -162,7 +215,7 @@ function KD:AddDeath(victimName)
     sv.deaths = sv.deaths + 1
     if victimName == GetDisplayName() then sv.myDeaths = sv.myDeaths + 1 end
     if sv.since == 0 then sv.since = GetTimeStamp() end
-    self:Pop("+1 DEATH", C_RED)
+    self:Pop("+1 DEATH", C_TEXT)
     self:Render()
 end
 
@@ -214,233 +267,525 @@ function KD:Ratio()
 end
 
 ---------------------------------------------------------------------------
--- Display: the chip
+-- War data: which places are under attack
 ---------------------------------------------------------------------------
--- [ (swords) 14 K  5 D (2.80) ]
--- Pill ends are the two halves of bb_circle.dds (the menu's corner disc).
+
+local ENDED_SECONDS = 60   -- a finished attack stays (faded) this long
+local FLAG_SECONDS  = 6    -- flag meter data older than this is dropped
+
+-- Place kinds we list, and the setting that switches each one.
+local KIND_SETTING = {
+    keep     = "showKeeps",
+    outpost  = "showOutposts",
+    town     = "showTowns",
+    resource = "showResources",
+    district = "showDistricts",
+}
+
+local function KeepKind(keepId)
+    local t = GetKeepType(keepId)
+    if t == KEEPTYPE_KEEP then return "keep" end
+    if t == KEEPTYPE_OUTPOST then return "outpost" end
+    if KEEPTYPE_TOWN and t == KEEPTYPE_TOWN then return "town" end
+    if t == KEEPTYPE_RESOURCE then return "resource" end
+    if t == KEEPTYPE_IMPERIAL_CITY_DISTRICT then return "district" end
+    return nil -- border keeps, scroll temples, gates, bridges, milegates: not listed
+end
+
+-- The game's own map icon for a place, in the owner's colour.
+-- Paths from the esoui UI source (EsoUI/Art/MapPins). GUESS: they load on PS5.
+local function IconFor(kind, keepId, owner)
+    local a = ALLY[owner]
+    local cap = a and a.art or "Neutral"
+    if kind == "keep" then
+        return "EsoUI/Art/MapPins/AvA_largeKeep_" .. (a and a.art or "neutral") .. ".dds"
+    elseif kind == "outpost" then
+        return "EsoUI/Art/MapPins/AvA_outpost_" .. (a and a.low or "neutral") .. ".dds"
+    elseif kind == "town" then
+        return "EsoUI/Art/MapPins/AvA_town_" .. cap .. ".dds"
+    elseif kind == "district" then
+        return "EsoUI/Art/MapPins/AvA_imperialDistrict_" .. cap .. ".dds"
+    elseif kind == "resource" then
+        local r = GetKeepResourceType and GetKeepResourceType(keepId)
+        local what = "farm"
+        if r == RESOURCETYPE_ORE then what = "mine" elseif r == RESOURCETYPE_WOOD then what = "lumbermill" end
+        return "EsoUI/Art/MapPins/AvA_" .. what .. "_" .. cap .. ".dds"
+    end
+    return TEX_WHITE
+end
+
+local function CleanName(keepId)
+    local n = GetKeepName(keepId) or ""
+    if zo_strformat then n = zo_strformat("<<1>>", n) end
+    return n
+end
+
+-- Walks every keep once. Fills self.war = { rows..., hidden = n }.
+function KD:ScanWar()
+    local sv = self.sv
+    self.attackStart = self.attackStart or {}
+    self.endedAt = self.endedAt or {}
+    self.flags = self.flags or {}
+    local now = Now()
+    local list, tracked = {}, 0
+    local numKeeps = GetNumKeeps and GetNumKeeps() or 0
+    -- 1.4.1: the game lists each keep once per battleground context (three
+    -- times in Cyrodiil), so only the first entry for a keep is used.
+    local seen = {}
+    for i = 1, numKeeps do
+        local keepId, bg = GetKeepKeysByIndex(i)
+        if keepId and seen[keepId] then keepId = nil end
+        if keepId then seen[keepId] = true end
+        local kind = keepId and KeepKind(keepId)
+        if kind then
+            tracked = tracked + 1
+            local attacked = GetKeepUnderAttack(keepId, bg)
+            if attacked then
+                self.attackStart[keepId] = self.attackStart[keepId] or now
+                self.endedAt[keepId] = nil
+            elseif self.attackStart[keepId] then
+                self.attackStart[keepId] = nil
+                self.endedAt[keepId] = now
+            end
+            local ended = self.endedAt[keepId]
+            if ended and now - ended > ENDED_SECONDS then self.endedAt[keepId] = nil; ended = nil end
+            local show = attacked or (ended and sv.keepEnded)
+            if show and sv[KIND_SETTING[kind]] then
+                local owner = GetKeepAlliance(keepId, bg)
+                local sieges, total = {}, 0
+                for _, al in ipairs(ALLIANCES) do
+                    local n = (al ~= owner and GetNumSieges) and GetNumSieges(keepId, bg, al) or 0
+                    sieges[al] = n
+                    total = total + n
+                end
+                list[#list + 1] = {
+                    keepId = keepId, kind = kind, owner = owner, name = CleanName(keepId),
+                    sieges = sieges, total = total, ended = not attacked,
+                    since = attacked and (now - self.attackStart[keepId]) or 0,
+                    flag = self:FlagFor(keepId, owner, sieges, now),
+                }
+            end
+        end
+    end
+    -- Live attacks first, most siege first, then the longest-running; ended ones last.
+    table.sort(list, function(a, b)
+        if a.ended ~= b.ended then return not a.ended end
+        if a.total ~= b.total then return a.total > b.total end
+        return a.since > b.since
+    end)
+    local maxRows = sv.rows or 6
+    local hidden = 0
+    while #list > maxRows do table.remove(list); hidden = hidden + 1 end
+    list.hidden = hidden
+    self.war = list
+    self.keepsTracked = tracked
+end
+
+-- Flag meter for a place, only while you stand at its flags.
+-- Returns { pct = 0..1 attackers' progress, color = fill colour } or nil.
+function KD:FlagFor(keepId, owner, sieges, now)
+    local f = self.flags and self.flags[keepId]
+    if not f or now - f.t > FLAG_SECONDS then return nil end
+    local pct = f.size > 0 and (f.value / f.size) or 0
+    if f.alliance ~= 0 and f.alliance ~= owner and ALLY[f.alliance] then
+        -- The flag already belongs to the attacker and is filling up.
+        return { pct = pct, color = ALLY[f.alliance].fill }
+    end
+    if pct >= 1 then return nil end
+    -- Still the owner's flag, being pulled down by the biggest attacker.
+    local top, best = nil, -1
+    for _, al in ipairs(ALLIANCES) do
+        if al ~= owner and (sieges[al] or 0) > best then top, best = al, sieges[al] end
+    end
+    local col = (top and ALLY[top]) and ALLY[top].fill or C_GOLD
+    return { pct = 1 - pct, color = col }
+end
+
+-- EVENT_CAPTURE_AREA_STATUS (keepId, objectiveId, bgContext, value, size, capturing, contesting, owningAlliance)
+function KD:OnCaptureStatus(keepId, _, _, value, size, _, _, owning)
+    if not keepId then return end
+    self.flags = self.flags or {}
+    self.flags[keepId] = { value = value or 0, size = size or 0, alliance = owning or 0, t = Now() }
+end
+
+local function Short(n)
+    if n >= 1000000 then return string.format("%.1fM", n / 1000000) end
+    if n >= 1000 then return string.format("%.1fK", n / 1000) end
+    return tostring(n)
+end
+
+local function Clock(sec)
+    sec = math.max(0, math.floor(sec))
+    local f = math.floor
+    if sec >= 3600 then return string.format("%d:%02d:%02d", f(sec / 3600), f((sec % 3600) / 60), sec % 60) end
+    return string.format("%d:%02d", f(sec / 60), sec % 60)
+end
+
+-- "AD 31.7K  EP 33.3K  DC 37.7K", "Next 17:55" and the three score shares.
+function KD:Scores()
+    local id = GetCurrentCampaignId and GetCurrentCampaignId() or 0
+    if not id or id == 0 or not GetCampaignAllianceScore then return nil end
+    local parts, shares, sum = {}, {}, 0
+    for _, al in ipairs(ALLIANCES) do
+        local s = GetCampaignAllianceScore(id, al) or 0
+        shares[al] = s
+        sum = sum + s
+    end
+    -- 1.3.1: highest score on the left (RustedHulk).
+    local order = { ALLIANCES[1], ALLIANCES[2], ALLIANCES[3] }
+    table.sort(order, function(a, b)
+        if shares[a] ~= shares[b] then return shares[a] > shares[b] end
+        return a < b
+    end)
+    for _, al in ipairs(order) do
+        parts[#parts + 1] = string.format("|c%s%s|r %s", ALLY[al].text, ALLY[al].short, Short(shares[al]))
+    end
+    local nextIn = GetSecondsUntilCampaignScoreReevaluation and GetSecondsUntilCampaignScoreReevaluation(id) or 0
+    return { text = table.concat(parts, "   "), nextText = "Next " .. Clock(nextIn), shares = shares, sum = sum, order = order }
+end
+
+---------------------------------------------------------------------------
+-- Display: one panel (war list, score line, K:D, FPS / PING)
+---------------------------------------------------------------------------
+-- Square Solid style like Bars: flat rectangles, dark backing, no rounding.
 
 local wm = WINDOW_MANAGER
 
+local BASE_W  = 440   -- panel width at Width 100% (UI units, before Size)
+local PW      = BASE_W -- current width: BASE_W x sv.width (1.3.3, RustedHulk)
+
+local ROW_H   = 32
+local ROW_GAP = 3
+local KD_H    = 40
+local COL_W   = 34    -- each alliance siege column
+local TIME_W  = 62
+local ICON    = 26
+local function NameW() return PW - (8 + ICON + 8) - 3 * COL_W - TIME_W - 14 end
+
 local function Paint(c, col) c:SetColor(col[1], col[2], col[3], col[4]) end
 
-local function Pill(name, parent, color, level)
-    local p = wm:CreateControl(name, parent, CT_CONTROL)
-    local function Piece(suffix)
-        local t = wm:CreateControl(name .. suffix, p, CT_TEXTURE)
-        Paint(t, color)
-        t:SetDrawLevel(level)
-        return t
-    end
-    p.left, p.mid, p.right = Piece("L"), Piece("M"), Piece("R")
-    p.left:SetTexture(TEX_CIRCLE)
-    p.left:SetTextureCoords(0, 0.5, 0, 1)
-    p.right:SetTexture(TEX_CIRCLE)
-    p.right:SetTextureCoords(0.5, 1, 0, 1)
-    function p:Layout(w, h)
-        local r = h / 2
-        self:SetDimensions(w, h)
-        self.left:ClearAnchors();  self.left:SetAnchor(TOPLEFT, self, TOPLEFT, 0, 0);   self.left:SetDimensions(r, h)
-        self.right:ClearAnchors(); self.right:SetAnchor(TOPRIGHT, self, TOPRIGHT, 0, 0); self.right:SetDimensions(r, h)
-        self.mid:ClearAnchors()
-        self.mid:SetAnchor(TOPLEFT, self, TOPLEFT, r, 0)
-        self.mid:SetAnchor(BOTTOMRIGHT, self, BOTTOMRIGHT, -r, 0)
-    end
-    return p
+local function Tex(name, parent, file, level)
+    local t = wm:CreateControl(name, parent, CT_TEXTURE)
+    t:SetTexture(file or TEX_WHITE)
+    t:SetDrawLevel(level or 1)
+    return t
 end
 
--- 0.6.7: widths come from a hidden "ruler" label that is never given a size.
--- Before, each label was measured after we had sized it for the last text, so
--- when a number grew (9 deaths -> 14) the game reported the old, narrower
--- width and "14 D" was cut down to "1" until a /reloadui.
-local function TextWidth(tlw, font, markup, plain)
-    local ruler = tlw.ruler
-    local w
-    if ruler and ruler.GetTextWidth then
-        ruler:SetFont(Font(font))
-        ruler:SetText(markup)
-        w = ruler:GetTextWidth()
-    end
-    local guess = #plain * 16 -- GUESS: rough width if the game can't tell us
-    if not w or w <= 0 then return guess end
-    return math.max(w, guess * 0.6)
+local function Label(name, parent, font, level)
+    local l = wm:CreateControl(name, parent, CT_LABEL)
+    l:SetFont(Font(font))
+    l:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    l:SetDrawLevel(level or 3)
+    if l.SetMaxLineCount then l:SetMaxLineCount(1) end
+    if l.SetWrapMode and TEXT_WRAP_MODE_ELLIPSIS then l:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS) end
+    return l
 end
 
-local function MakeChip(name)
+-- Owner tint that fades out across the row (left = colour, right = clear).
+local function Tint(t, col, alpha)
+    local c = Dim(col)
+    if t.SetVertexColors and VERTEX_POINTS_TOPLEFT then
+        t:SetColor(1, 1, 1, 1)
+        t:SetVertexColors(VERTEX_POINTS_TOPLEFT, c[1], c[2], c[3], alpha)
+        t:SetVertexColors(VERTEX_POINTS_BOTTOMLEFT, c[1], c[2], c[3], alpha)
+        t:SetVertexColors(VERTEX_POINTS_TOPRIGHT, c[1], c[2], c[3], 0)
+        t:SetVertexColors(VERTEX_POINTS_BOTTOMRIGHT, c[1], c[2], c[3], 0)
+    else
+        t:SetColor(c[1], c[2], c[3], alpha * 0.5)
+    end
+end
+
+local function MakeRow(name, parent)
+    local r = wm:CreateControl(name, parent, CT_CONTROL)
+    r:SetDimensions(PW, ROW_H)
+    r.back = Tex(name .. "Back", r, TEX_WHITE, 1); r.back:SetAnchorFill(r); Paint(r.back, C_BG)
+    r.tint = Tex(name .. "Tint", r, TEX_WHITE, 2); r.tint:SetAnchorFill(r)
+    r.fill = Tex(name .. "Fill", r, TEX_WHITE, 2)
+    r.edge = Tex(name .. "Edge", r, TEX_WHITE, 3); Paint(r.edge, { 1, 1, 1, 1 })
+    r.icon = Tex(name .. "Icon", r, TEX_WHITE, 4)
+    r.icon:SetDimensions(ICON, ICON)
+    r.icon:SetAnchor(LEFT, r, LEFT, 8, 0)
+    r.name = Label(name .. "Name", r, FONT_NAME, 4)
+    r.name:SetAnchor(LEFT, r, LEFT, 8 + ICON + 8, 0)
+    r.name:SetDimensions(NameW(), ROW_H)
+    Paint(r.name, C_TEXT)
+    r.cols = {}
+    for i, al in ipairs(ALLIANCES) do
+        local c = Label(name .. "Col" .. i, r, FONT_NUMB, 4)
+        c:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+        c:SetDimensions(COL_W, ROW_H)
+        c:SetAnchor(RIGHT, r, RIGHT, -(TIME_W + 10 + (3 - i) * COL_W), 0)
+        Paint(c, Hex(ALLY[al].text))
+        r.cols[al] = c
+    end
+    r.time = Label(name .. "Time", r, FONT_NUMB, 4)
+    r.time:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    r.time:SetDimensions(TIME_W, ROW_H)
+    r.time:SetAnchor(RIGHT, r, RIGHT, -10, 0)
+    Paint(r.time, C_TEXT)
+    return r
+end
+
+local function MakePanel(name)
     local tlw = wm:CreateTopLevelWindow(name)
     tlw:SetMouseEnabled(false)
     tlw:SetMovable(false)
     tlw:SetDrawTier(DT_HIGH)
-    -- Everything sits on one child so we can hide it without fighting the
-    -- HUD fragment, which animates the window's own alpha and hidden state.
+    tlw:SetDimensions(PW, 100)
     local root = wm:CreateControl(name .. "Root", tlw, CT_CONTROL)
     root:SetAnchorFill(tlw)
     tlw.root = root
 
-    tlw.bg = Pill(name .. "Bg", root, C_BG, 1)
-    tlw.bg:SetAnchor(TOPLEFT, tlw, TOPLEFT, 0, 0)
+    -- War header + score line
+    tlw.head = Label(name .. "Head", root, FONT_HEAD)
+    tlw.head:SetText("WAR"); Paint(tlw.head, C_GOLD); tlw.head:SetDimensions(120, 20)
+    tlw.segs = {}
+    for i = 1, 3 do tlw.segs[i] = Tex(name .. "Seg" .. i, root, TEX_WHITE, 2) end
+    tlw.score = Label(name .. "Score", root, FONT_SMALL)
+    Paint(tlw.score, C_MUTED); tlw.score:SetDimensions(PW - 110, 20)
+    tlw.nextIn = Label(name .. "Next", root, FONT_SMALL)
+    Paint(tlw.nextIn, C_MUTED); tlw.nextIn:SetHorizontalAlignment(TEXT_ALIGN_RIGHT); tlw.nextIn:SetDimensions(110, 20)
 
-    tlw.icon = wm:CreateControl(name .. "Icon", root, CT_TEXTURE)
-    tlw.icon:SetTexture(TEX_ICON)
-    tlw.icon:SetDimensions(28, 28)
-    Paint(tlw.icon, C_GOLD)
-    tlw.icon:SetDrawLevel(3)
+    -- Column header: SIEGE ON IT   AD  EP  DC
+    tlw.colHead = Label(name .. "ColHead", root, FONT_HEAD)
+    tlw.colHead:SetText("SIEGE ON IT"); Paint(tlw.colHead, C_FAINT); tlw.colHead:SetDimensions(160, 18)
+    tlw.colLabels = {}
+    for i, al in ipairs(ALLIANCES) do
+        local c = Label(name .. "ColL" .. i, root, FONT_HEAD)
+        c:SetText(ALLY[al].short); c:SetHorizontalAlignment(TEXT_ALIGN_CENTER); c:SetDimensions(COL_W, 18)
+        Paint(c, Hex(ALLY[al].text))
+        tlw.colLabels[i] = c
+    end
 
-    tlw.text = wm:CreateControl(name .. "Text", root, CT_LABEL)
-    tlw.text:SetFont(Font(FONT_NUM))
-    tlw.text:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    tlw.text:SetDrawLevel(3)
+    tlw.rows = {}
+    for i = 1, 8 do tlw.rows[i] = MakeRow(name .. "Row" .. i, root) end
+    tlw.more = Label(name .. "More", root, FONT_SMALL)
+    Paint(tlw.more, C_FAINT); tlw.more:SetDimensions(PW, 20)
 
-    tlw.badge = Pill(name .. "Badge", root, C_RUST, 2)
-    tlw.ratio = wm:CreateControl(name .. "Ratio", root, CT_LABEL)
-    tlw.ratio:SetFont(Font(FONT_NUM))
-    tlw.ratio:SetColor(1, 1, 1, 1)
-    tlw.ratio:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    tlw.ratio:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    tlw.ratio:SetDrawLevel(3)
+    -- Team K:D bar: swords + kills, skull + deaths, ratio on the right.
+    tlw.kd = wm:CreateControl(name .. "KD", root, CT_CONTROL)
+    tlw.kd:SetDimensions(PW, KD_H)
+    tlw.kdBack = Tex(name .. "KDBack", tlw.kd, TEX_WHITE, 1); tlw.kdBack:SetAnchorFill(tlw.kd); Paint(tlw.kdBack, C_BG)
+    tlw.swords = Tex(name .. "Swords", tlw.kd, TEX_ICON, 3); tlw.swords:SetDimensions(26, 26); Paint(tlw.swords, C_GOLD)
+    tlw.swords:SetAnchor(LEFT, tlw.kd, LEFT, 10, 0)
+    tlw.kills = Label(name .. "Kills", tlw.kd, FONT_KD); Paint(tlw.kills, C_GOLD)
+    tlw.kills:SetAnchor(LEFT, tlw.swords, RIGHT, 8, 0); tlw.kills:SetDimensions(90, KD_H)
+    tlw.skull = Tex(name .. "Skull", tlw.kd, TEX_SKULL, 3); tlw.skull:SetDimensions(24, 24); Paint(tlw.skull, C_TEXT)
+    tlw.skull:SetAnchor(LEFT, tlw.kd, LEFT, 140, 0)
+    tlw.deaths = Label(name .. "Deaths", tlw.kd, FONT_KD); Paint(tlw.deaths, C_TEXT)
+    tlw.deaths:SetAnchor(LEFT, tlw.skull, RIGHT, 8, 0); tlw.deaths:SetDimensions(90, KD_H)
+    tlw.ratio = Label(name .. "Ratio", tlw.kd, FONT_KD); Paint(tlw.ratio, C_GOLD)
+    tlw.ratio:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    tlw.ratio:SetAnchor(RIGHT, tlw.kd, RIGHT, -12, 0); tlw.ratio:SetDimensions(110, KD_H)
 
-    -- FPS and ping line: a slimmer pill under the chip.
-    tlw.perf = Pill(name .. "Perf", root, C_BG, 1)
-    tlw.fps = wm:CreateControl(name .. "Fps", root, CT_LABEL)
-    tlw.fps:SetFont(Font(FONT_PERF))
-    tlw.fps:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    tlw.fps:SetDrawLevel(3)
-    tlw.dot = wm:CreateControl(name .. "Dot", root, CT_TEXTURE)
-    tlw.dot:SetTexture(TEX_CIRCLE)
-    tlw.dot:SetDimensions(10, 10)
-    tlw.dot:SetDrawLevel(3)
-    tlw.ping = wm:CreateControl(name .. "Ping", root, CT_LABEL)
-    tlw.ping:SetFont(Font(FONT_PERF))
-    tlw.ping:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    tlw.ping:SetDrawLevel(3)
+    -- FPS and PING: plain text under the K:D, left-aligned, no backing.
+    tlw.perf = Label(name .. "Perf", root, FONT_PERF); tlw.perf:SetDimensions(PW - 20, 22)
+    tlw.dot = Tex(name .. "Dot", root, TEX_CIRCLE, 3); tlw.dot:SetDimensions(9, 9)
 
-    tlw.pop = wm:CreateControl(name .. "Pop", root, CT_LABEL)
-    tlw.pop:SetFont(Font(FONT_POP))
-    tlw.pop:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    tlw.pop:SetDrawLevel(3)
+    tlw.pop = Label(name .. "Pop", root, FONT_POP)
+    tlw.pop:SetDimensions(PW, 26)
     tlw.pop:SetHidden(true)
-
-    -- Hidden label used only to measure text (see TextWidth).
-    tlw.ruler = wm:CreateControl(name .. "Ruler", tlw, CT_LABEL)
-    tlw.ruler:SetAnchor(TOPLEFT, tlw, TOPLEFT, 0, 0)
-    tlw.ruler:SetHidden(true)
     return tlw
 end
 
 function KD:CreateDisplay()
-    -- In game (HUD) ...
-    -- 0.5.7: no HUD scene fragment any more; KD:UpdateHud() shows and hides
-    -- it from the scene on top (a fragment left it showing over the main menu).
-    self.tlw = MakeChip(ADDON_NAME .. "_TLW")
+    self.tlw = MakePanel(ADDON_NAME .. "_TLW")
     self.tlw:SetHidden(not HudUp())
-    -- ... and a twin over the Bad Batch menu, so position and size changes
-    -- show while you make them (same trick as Alerts' previews).
-    self.menuTlw = MakeChip(ADDON_NAME .. "_MenuTLW")
-    if BadBatch and BadBatch.scene then
-        BadBatch.scene:AddFragment(ZO_SimpleSceneFragment:New(self.menuTlw))
-    else
-        self.menuTlw:SetHidden(true)
-    end
     self:ApplyLayout()
+end
+
+-- 1.3.3: Width setting. Resizes the pieces whose width was set when made;
+-- the rest is sized from PW on every draw.
+function KD:ApplyWidth()
+    PW = math.floor(BASE_W * zo_clamp(tonumber(self.sv.width) or 100, 100, 200) / 100)
+    local tlw = self.tlw
+    for _, r in ipairs(tlw.rows) do
+        r:SetDimensions(PW, ROW_H)
+        r.name:SetDimensions(NameW(), ROW_H)
+    end
+    tlw.score:SetDimensions(PW - 110, 20)
+    tlw.more:SetDimensions(PW, 20)
+    tlw.kd:SetDimensions(PW, KD_H)
+    tlw.perf:SetDimensions(PW - 20, 22)
+    tlw.pop:SetDimensions(PW, 26)
 end
 
 function KD:ApplyLayout()
     local sv = self.sv
-    local a = ALIGN[sv.align] or ALIGN.center
+    self:ApplyWidth()
+    local a = ALIGN[sv.align] or ALIGN.right
     local scale = (sv.scale or 100) / 100
-    local sw, sh = GuiRoot:GetWidth(), GuiRoot:GetHeight()
-    local x = sw * (sv.posX or 50) / 100
-    local y = sh * (sv.posY or 9) / 100
-    for _, tlw in ipairs({ self.tlw, self.menuTlw }) do
-        tlw:SetScale(scale)
-        tlw:ClearAnchors()
-        -- GUESS: anchor offsets are multiplied by the control's own scale,
-        -- so divide them back out to land on the same screen spot at any size.
-        tlw:SetAnchor(a.top, GuiRoot, TOPLEFT, x / scale, y / scale)
-    end
+    local x = GuiRoot:GetWidth() * (sv.posX or 99) / 100
+    local y = GuiRoot:GetHeight() * (sv.posY or 24) / 100
+    local tlw = self.tlw
+    tlw:SetScale(scale)
+    self.anchorAt = { point = a, x = x / scale, y = y / scale }
+    self:PlacePanel()
     self:Render()
 end
 
--- Lays out the FPS / ping pill under (or, above the skill bar, over) the chip.
--- Returns the control the pop-up should sit under.
-local function DrawPerf(tlw, show, fps, ping, align, chipW)
-    for _, c in ipairs({ tlw.perf, tlw.fps, tlw.dot, tlw.ping }) do c:SetHidden(not show) end
-    if not show then return tlw end
-
-    tlw.fps:SetText(string.format("%d |cB39C90FPS|r", fps))
-    tlw.ping:SetText(string.format("%d |cB39C90MS|r", ping))
-    Paint(tlw.dot, PingColor(ping))
-
-    local pad, gap = 14, 10
-    local fpsW  = TextWidth(tlw, FONT_PERF, string.format("%d |cB39C90FPS|r", fps), string.format("%d FPS", fps))
-    local pingW = TextWidth(tlw, FONT_PERF, string.format("%d |cB39C90MS|r", ping), string.format("%d MS", ping))
-    local w = pad + fpsW + gap + 10 + gap + pingW + pad
-    tlw.perf:Layout(w, PERF_H)
-
-    -- Line it up under the chip: left edges, centres or right edges.
-    local a = ALIGN[align] or ALIGN.center
-    tlw.perf:ClearAnchors()
-    tlw.perf:SetAnchor(a.top, tlw, a.bottom, 0, 6)
-
-    local cy = PERF_H / 2
-    tlw.fps:ClearAnchors();  tlw.fps:SetAnchor(LEFT, tlw.perf, TOPLEFT, pad, cy); tlw.fps:SetDimensions(fpsW + 4, PERF_H)
-    tlw.dot:ClearAnchors();  tlw.dot:SetAnchor(LEFT, tlw.perf, TOPLEFT, pad + fpsW + gap, cy)
-    tlw.ping:ClearAnchors(); tlw.ping:SetAnchor(LEFT, tlw.perf, TOPLEFT, pad + fpsW + gap + 10 + gap, cy); tlw.ping:SetDimensions(pingW + 4, PERF_H)
-
-    return tlw.perf
+-- Anchors the panel. With "K:D stays put" (sv.kdAnchor) the Vertical
+-- position is where the top of the K:D bar sits, and the war list grows
+-- upward from it; otherwise it is the top of the panel and the list grows
+-- down. GUESS: anchor offsets are multiplied by the control's own scale,
+-- so they are divided back out (anchorAt) to land on the same spot at any size.
+function KD:PlacePanel()
+    local at, tlw = self.anchorAt, self.tlw
+    if not at or not tlw then return end
+    local dy = 0
+    if self.sv.kdAnchor then dy = -(self.kdTop or 0) end
+    if self.placedDy == dy and self.placedAt == at then return end
+    self.placedDy, self.placedAt = dy, at
+    tlw:ClearAnchors()
+    tlw:SetAnchor(at.point.top, GuiRoot, TOPLEFT, at.x, at.y + dy)
 end
 
-local function DrawChip(tlw, kills, deaths, ratio)
-    local text = string.format("|cFFDF6E%d|r |cB39C90K|r   %d |cB39C90D|r", kills, deaths)
-    tlw.text:SetText(text)
-    tlw.ratio:SetText(ratio)
-
-    local pad, gap = 16, 10
-    local textW = TextWidth(tlw, FONT_NUM, text, string.format("%d K   %d D", kills, deaths))
-    local ratioW = TextWidth(tlw, FONT_NUM, ratio, ratio) + 24
-    local badgeH = CHIP_H - 10
-
-    local x = pad
-    tlw.icon:ClearAnchors();  tlw.icon:SetAnchor(LEFT, tlw, TOPLEFT, x, CHIP_H / 2);  x = x + 28 + gap
-    tlw.text:ClearAnchors();  tlw.text:SetAnchor(LEFT, tlw, TOPLEFT, x, CHIP_H / 2);  tlw.text:SetDimensions(textW + 4, CHIP_H); x = x + textW + gap
-    tlw.badge:ClearAnchors(); tlw.badge:SetAnchor(LEFT, tlw, TOPLEFT, x, CHIP_H / 2); tlw.badge:Layout(ratioW, badgeH)
-    tlw.ratio:ClearAnchors(); tlw.ratio:SetAnchorFill(tlw.badge)
-    x = x + ratioW + 5
-
-    tlw:SetDimensions(x, CHIP_H)
-    tlw.bg:Layout(x, CHIP_H)
-    return x
+local function Place(c, parent, y, x)
+    c:ClearAnchors()
+    c:SetAnchor(TOPLEFT, parent, TOPLEFT, x or 0, y)
 end
 
-local function PlacePop(tlw, under, width)
-    tlw.pop:ClearAnchors()
-    tlw.pop:SetAnchor(TOP, under, BOTTOM, 0, 4)
-    tlw.pop:SetDimensions(math.max(width, 200), 34)
+function KD:DrawRow(r, row)
+    r:SetHidden(false)
+    local ownerAlly = ALLY[row.owner]
+    if ownerAlly then Tint(r.tint, ownerAlly.fill, 0.40) else Tint(r.tint, C_MUTED, 0.25) end
+    r.icon:SetTexture(IconFor(row.kind, row.keepId, row.owner))
+    r.icon:SetColor(1, 1, 1, 1)
+    r.name:SetText(row.name)
+    for _, al in ipairs(ALLIANCES) do
+        local n = row.sieges[al] or 0
+        r.cols[al]:SetText((n > 0 and not row.ended) and tostring(n) or "")
+    end
+    r.time:SetText(row.ended and "ended" or Clock(row.since))
+    Paint(r.time, row.ended and C_FAINT or C_TEXT)
+    local f = row.flag
+    r.fill:SetHidden(not f); r.edge:SetHidden(not f)
+    if f then
+        local w = math.max(2, math.floor(PW * zo_clamp(f.pct, 0, 1)))
+        local c = Dim(f.color, 0.55)
+        Paint(r.fill, c)
+        r.fill:ClearAnchors(); r.fill:SetAnchor(TOPLEFT, r, TOPLEFT, 0, 0); r.fill:SetDimensions(w, ROW_H)
+        r.edge:ClearAnchors(); r.edge:SetAnchor(TOPLEFT, r, TOPLEFT, w - 2, 0); r.edge:SetDimensions(2, ROW_H)
+    end
+    r:SetAlpha(row.ended and 0.45 or 1)
 end
 
 function KD:Visible()
     if BadBatch and BadBatch.IsEnabled and not BadBatch:IsEnabled() then return false end
     if not self.sv.enabled then return false end
+    if not self.sv.warOn and not self.sv.showKD then return false end
     return (not self.sv.pvpOnly) or self:InPvPZone()
 end
 
+-- 1.2.9: why the panel is hidden, for the bug-report footer.
+function KD:HiddenReason()
+    if BadBatch and BadBatch.IsEnabled and not BadBatch:IsEnabled() then return "hidden: All Tools off" end
+    if not self.sv.enabled then return "hidden: tool off" end
+    if not self.sv.warOn and not self.sv.showKD then return "hidden: war list and K:D both off" end
+    if self.sv.pvpOnly and not self:InPvPZone() then return "hidden: not in a PvP zone" end
+    return "hidden"
+end
+
 function KD:Render()
-    if not self.tlw then return end
+    local tlw = self.tlw
+    if not tlw then return end
     local sv = self.sv
-    local ratio = self:Ratio()
-    local masterOn = not (BadBatch and BadBatch.IsEnabled) or BadBatch:IsEnabled()
-    -- In game: only where it counts.
-    local showHud = self:Visible()
-    -- 0.6.1 (RustedHulk): hidden in every menu, The Bad Batch menu included.
-    local showMenu = false
-    local fps  = zo_round(GetFramerate and GetFramerate() or 0)
-    local ping = zo_round(GetLatency and GetLatency() or 0)
-    for _, tlw in ipairs({ self.tlw, self.menuTlw }) do
-        local w = DrawChip(tlw, sv.kills, sv.deaths, ratio)
-        local under = DrawPerf(tlw, sv.showPerf, fps, ping, sv.align, w)
-        PlacePop(tlw, under, w)
+    local show = self:Visible()
+    tlw.root:SetHidden(not show)
+    self.panelState = show and "drawn" or self:HiddenReason()
+    if not show then return end
+
+    local y = 0
+    -- War list only where the map has keeps (Cyrodiil, Imperial City).
+    local warOn = sv.warOn and ((not IsPlayerInAvAWorld) or IsPlayerInAvAWorld())
+    -- WAR header and score line
+    tlw.head:SetHidden(not warOn)
+    local sc = (warOn and sv.showScore) and self:Scores() or nil
+    for i = 1, 3 do tlw.segs[i]:SetHidden(not sc) end
+    tlw.score:SetHidden(not sc); tlw.nextIn:SetHidden(not sc)
+    if warOn then
+        Place(tlw.head, tlw, y); y = y + 22
+        if sc then
+            local x, gap = 0, 2
+            local usable = PW - 2 * gap
+            for i, al in ipairs(sc.order) do
+                local share = sc.sum > 0 and sc.shares[al] / sc.sum or 1 / 3
+                local w = (i == 3) and (PW - x) or math.floor(usable * share)
+                local s = tlw.segs[i]
+                Paint(s, Dim(ALLY[al].fill))
+                s:SetDimensions(math.max(w, 1), 4)
+                Place(s, tlw, y, x)
+                x = x + w + gap
+            end
+            y = y + 8
+            tlw.score:SetText(sc.text); Place(tlw.score, tlw, y)
+            tlw.nextIn:SetText(sc.nextText); Place(tlw.nextIn, tlw, y, PW - 110)
+            y = y + 24
+        end
     end
-    self.tlw.root:SetHidden(not showHud)
-    self.menuTlw.root:SetHidden(not showMenu)
+
+    -- Column header + rows
+    local rows = (warOn and self.war) or {}
+    local any = #rows > 0
+    tlw.colHead:SetHidden(not (warOn and any))
+    for i = 1, 3 do tlw.colLabels[i]:SetHidden(not (warOn and any)) end
+    if warOn and any then
+        Place(tlw.colHead, tlw, y, 8)
+        for i = 1, 3 do
+            Place(tlw.colLabels[i], tlw, y, PW - (TIME_W + 10 + (4 - i) * COL_W))
+        end
+        y = y + 20
+    end
+    for i, r in ipairs(tlw.rows) do
+        local row = rows[i]
+        if row then
+            self:DrawRow(r, row)
+            Place(r, tlw, y)
+            y = y + ROW_H + ROW_GAP
+        else
+            r:SetHidden(true)
+        end
+    end
+    local moreText
+    if warOn and not any then
+        moreText = "No attacks right now"
+    elseif warOn and (rows.hidden or 0) > 0 then
+        moreText = string.format("+%d more", rows.hidden)
+    end
+    tlw.more:SetHidden(not moreText)
+    if moreText then
+        tlw.more:SetText(moreText); Place(tlw.more, tlw, y, 2); y = y + 22
+    end
+    if warOn then y = y + 8 end
+
+    -- Team K:D
+    self.kdTop = y
+    tlw.kd:SetHidden(not sv.showKD)
+    if sv.showKD then
+        tlw.kills:SetText(tostring(sv.kills))
+        tlw.deaths:SetText(tostring(sv.deaths))
+        tlw.ratio:SetText(self:Ratio())
+        Place(tlw.kd, tlw, y)
+        y = y + KD_H + 4
+    end
+
+    -- FPS and PING
+    local perfOn = sv.showPerf
+    tlw.perf:SetHidden(not perfOn); tlw.dot:SetHidden(not perfOn)
+    if perfOn then
+        local fps  = zo_round(GetFramerate and GetFramerate() or 0)
+        local ping = zo_round(GetLatency and GetLatency() or 0)
+        Place(tlw.dot, tlw, y + 7, 2)
+        Paint(tlw.dot, PingColor(ping))
+        tlw.perf:SetText(string.format("%d |cB39C90FPS|r   %d |cB39C90PING|r", fps, ping))
+        Paint(tlw.perf, C_TEXT)
+        Place(tlw.perf, tlw, y - 1, 16)
+        y = y + 24
+    end
+
+    Place(tlw.pop, tlw, y, 2)
+    tlw:SetDimensions(PW, y + 28)
+    self:PlacePanel()
 end
 
 function KD:UpdateHud()
@@ -450,19 +795,46 @@ function KD:UpdateHud()
 end
 
 function KD:Pop(text, color)
-    if not self.sv.pops then return end
-    for _, tlw in ipairs({ self.tlw, self.menuTlw }) do
-        tlw.pop:SetText(text)
-        Paint(tlw.pop, color)
-        tlw.pop:SetHidden(false)
-    end
+    if not self.sv.pops or not self.tlw then return end
+    local pop = self.tlw.pop
+    pop:SetText(text)
+    Paint(pop, color)
+    pop:SetHidden(false)
     self.popId = (self.popId or 0) + 1
     local id = self.popId
     zo_callLater(function()
         if self.popId ~= id then return end
-        self.tlw.pop:SetHidden(true)
-        self.menuTlw.pop:SetHidden(true)
+        pop:SetHidden(true)
     end, POP_SECONDS * 1000)
+end
+
+-- Once a second: rescan the map and redraw (timers, FPS, ping).
+-- 1.2.9: errors are caught and shown in the bug-report footer.
+function KD:Tick()
+    local ok, err = pcall(self.TickInner, self)
+    if not ok then
+        self.lastError = tostring(err)
+        self.errorCount = (self.errorCount or 0) + 1
+    end
+end
+
+function KD:TickInner()
+    if not self:Visible() then
+        if self.tlw then self.tlw.root:SetHidden(true) end
+        return
+    end
+    if self.sv.warOn and ((not IsPlayerInAvAWorld) or IsPlayerInAvAWorld()) then
+        -- A map read that fails must not take the K:D down with it.
+        local ok, err = pcall(self.ScanWar, self)
+        if not ok then
+            self.war = nil
+            self.lastError = "war list: " .. tostring(err)
+            self.errorCount = (self.errorCount or 0) + 1
+        end
+    else
+        self.war = nil
+    end
+    self:Render()
 end
 
 ---------------------------------------------------------------------------
@@ -478,12 +850,14 @@ function KD:OnPlayerActivated()
     end
     self.loginDone = true
     self.wasInPvP = inPvP
-    self:Render()
+    -- New zone: forget attack timers and flag data from the old one.
+    self.attackStart, self.endedAt, self.flags = {}, {}, {}
+    self:Tick()
 end
 
 function KD:RegisterEvents()
     local em = EVENT_MANAGER
-    if BadBatch and BadBatch.OnEnabledChanged then BadBatch:OnEnabledChanged(function() self:Render() end) end
+    if BadBatch and BadBatch.OnEnabledChanged then BadBatch:OnEnabledChanged(function() self:Tick() end) end
 
     em:RegisterForEvent(ADDON_NAME, EVENT_PLAYER_ACTIVATED, function() self:OnPlayerActivated() end)
 
@@ -501,16 +875,26 @@ function KD:RegisterEvents()
         self.feedRegistered = true
     end
 
+    -- War: attack changes redraw at once; the 1 s tick does the rest.
+    if EVENT_KEEP_UNDER_ATTACK_CHANGED then
+        em:RegisterForEvent(ADDON_NAME .. "_Attack", EVENT_KEEP_UNDER_ATTACK_CHANGED, function() self:Tick() end)
+    end
+    if EVENT_CAPTURE_AREA_STATUS then
+        em:RegisterForEvent(ADDON_NAME .. "_Flag", EVENT_CAPTURE_AREA_STATUS, function(_, ...)
+            self:OnCaptureStatus(...)
+            self.flagSeen = (self.flagSeen or 0) + 1
+        end)
+    end
+    if EVENT_HIDE_OBJECTIVE_STATUS then
+        em:RegisterForEvent(ADDON_NAME .. "_FlagHide", EVENT_HIDE_OBJECTIVE_STATUS, function() self.flags = {} end)
+    end
+
     -- Hide in menus: on every scene change, and a quick check as a backup.
     if SCENE_MANAGER and SCENE_MANAGER.RegisterCallback then
         SCENE_MANAGER:RegisterCallback("SceneStateChanged", function() self:UpdateHud() end)
     end
     em:RegisterForUpdate(ADDON_NAME .. "_Hud", 200, function() self:UpdateHud() end)
-
-    -- FPS and ping: refresh once a second while the counter can be seen.
-    em:RegisterForUpdate(ADDON_NAME .. "_Perf", 1000, function()
-        if self.sv.showPerf and self.sv.enabled then self:Render() end
-    end)
+    em:RegisterForUpdate(ADDON_NAME .. "_Tick", 1000, function() self:Tick() end)
 
     -- Your own killing blows (diagnostic count only).
     if ACTION_RESULT_KILLING_BLOW then
@@ -530,24 +914,19 @@ local function SinceText(stamp)
     return string.format("%d h %d min ago", math.floor(mins / 60), mins % 60)
 end
 
--- Short form for the menu tile: "42 min", "1 h 23 min".
-local function SinceShort(stamp)
-    if not stamp or stamp == 0 then return "-" end
-    local mins = math.floor(GetDiffBetweenTimeStamps(GetTimeStamp(), stamp) / 60)
-    if mins < 60 then return string.format("%d min", mins) end
-    return string.format("%d h %d m", math.floor(mins / 60), mins % 60)
-end
-
 function KD:RegisterBadBatchMenu()
     if not (BadBatch and BadBatch.RegisterTool) then return end
     local sv, def = self.sv, self.defaults
     local function Off() return not sv.enabled end
+    local function WarOff() return not sv.enabled or not sv.warOn end
+    local function KDOff() return not sv.enabled or not sv.showKD end
+    local function Redraw() self:Tick() end
 
     -- Reset asks for a second press within 3 seconds.
     local resetOpt
     resetOpt = {
-        type = "button", label = "Reset counts", buttonText = "RESET",
-        tooltip = "Sets kills and deaths back to 0 and restarts the timer. Press once, then again within 3 seconds to confirm.",
+        type = "button", label = "Reset K:D", buttonText = "RESET",
+        tooltip = "Sets team kills and deaths back to 0. Press once, then again within 3 seconds to confirm.",
         onClick = function()
             if self.confirmUntil and GetFrameTimeMilliseconds() < self.confirmUntil then
                 self.confirmUntil = nil
@@ -566,6 +945,7 @@ function KD:RegisterBadBatchMenu()
                 end
             end, CONFIRM_MS + 50)
         end,
+        disabled = KDOff,
     }
 
     local alignChoices = {}
@@ -573,31 +953,72 @@ function KD:RegisterBadBatchMenu()
         alignChoices[#alignChoices + 1] = { name = ALIGN[key].name, data = key }
     end
 
+    local function PlaceToggle(key, label, tip)
+        return { type = "toggle", label = label, default = def[key], tooltip = tip,
+                 get = function() return sv[key] end,
+                 set = function(v) sv[key] = v; Redraw() end,
+                 disabled = WarOff }
+    end
+
     BadBatch:RegisterTool({
         id = "kdcounter",
         icon = TEX_ICON,
-        name = "K:D Counter",
+        name = "War Analytics",
         order = 40,
         isOn = function() return sv.enabled end,
-        description = "Counts your group's kills and deaths in PvP and shows them on screen, with the K:D ratio.",
+        description = "Shows every keep, outpost, town and resource under attack, who is sieging it and for how long, plus the campaign score and your team's K:D.",
         pages = {
             {
-                name = "Counter",
-                description = "What gets counted, and resetting it.",
+                name = "War list",
+                description = "Places under attack anywhere on the map, from every alliance.",
                 options = {
                     { type = "toggle", label = "Enabled", default = def.enabled,
-                      tooltip = "Counts kills and deaths and shows the counter.",
+                      tooltip = "Shows the War Analytics panel.",
                       get = function() return sv.enabled end,
-                      set = function(v) sv.enabled = v; self:Render() end },
-                    resetOpt,
-                    { type = "choice", label = "Count", default = def.countMode,
-                      tooltip = "Whole group counts every group member's kills and deaths. Just me counts only yours.",
-                      choices = { { name = "Whole group", data = "group" }, { name = "Just me", data = "me" } },
-                      get = function() return sv.countMode end,
-                      set = function(v) sv.countMode = v end,
+                      set = function(v) sv.enabled = v; Redraw() end },
+                    { type = "toggle", label = "Show war list", default = def.warOn,
+                      tooltip = "Lists places under attack, with siege per alliance and time under attack.",
+                      get = function() return sv.warOn end,
+                      set = function(v) sv.warOn = v; Redraw() end,
                       disabled = Off },
+                    PlaceToggle("showKeeps", "Keeps", "Lists keeps under attack."),
+                    PlaceToggle("showOutposts", "Outposts", "Lists outposts under attack."),
+                    PlaceToggle("showTowns", "Towns", "Lists towns under attack."),
+                    PlaceToggle("showResources", "Resources", "Lists farms, mines and lumber mills under attack."),
+                    PlaceToggle("showDistricts", "Imperial City districts", "Lists Imperial City districts under attack."),
+                    { type = "choice", label = "Rows", default = def.rows,
+                      tooltip = "How many places to show. The rest are counted in a +N more line.",
+                      choices = { { name = "4", data = 4 }, { name = "6", data = 6 }, { name = "8", data = 8 } },
+                      get = function() return sv.rows end,
+                      set = function(v) sv.rows = v; Redraw() end,
+                      disabled = WarOff },
+                    PlaceToggle("showScore", "Score line", "Shows each alliance's campaign score and the time to the next score."),
+                    PlaceToggle("keepEnded", "Keep ended attacks for a minute", "A place that is no longer under attack stays on the list, faded, for one minute."),
+                    { type = "info", label = "Places tracked", diag = true, value = function()
+                        return string.format("%d, %d listed", self.keepsTracked or 0, self.war and #self.war or 0) end },
+                    { type = "info", label = "Flag updates seen", diag = true, value = function()
+                        return tostring(self.flagSeen or 0) end },
+                    { type = "info", label = "Panel", diag = true, value = function()
+                        local t = self.tlw
+                        local onScreen = t and not t:IsHidden() and "on" or "off"
+                        return string.format("%s, HUD %s, at %d%% / %d%%", self.panelState or "not drawn yet", onScreen, sv.posX or 0, sv.posY or 0) end },
+                    { type = "info", label = "Problems", diag = true, value = function()
+                        if not self.lastError then return "none" end
+                        return string.format("%d: %s", self.errorCount or 0, self.lastError) end },
+                },
+            },
+            {
+                name = "K:D",
+                description = "Your team's kills and deaths, with the ratio.",
+                options = {
+                    { type = "toggle", label = "Show K:D", default = def.showKD,
+                      tooltip = "Shows team kills, deaths and the K:D ratio under the war list.",
+                      get = function() return sv.showKD end,
+                      set = function(v) sv.showKD = v; Redraw() end,
+                      disabled = Off },
+                    resetOpt,
                     { type = "choice", label = "Auto reset", default = def.autoReset,
-                      tooltip = "Resets the counts for you. Never keeps them until you press Reset.",
+                      tooltip = "Resets the K:D for you. Never keeps it until you press Reset.",
                       choices = {
                           { name = "Never", data = "never" },
                           { name = "On leaving Cyrodiil", data = "leave" },
@@ -605,29 +1026,31 @@ function KD:RegisterBadBatchMenu()
                       },
                       get = function() return sv.autoReset end,
                       set = function(v) sv.autoReset = v end,
-                      disabled = Off },
+                      disabled = KDOff },
                     { type = "toggle", label = "Kill and death pop-ups", default = def.pops,
-                      tooltip = "Shows +1 KILL or +1 DEATH under the counter for 2 seconds.",
+                      tooltip = "Shows +1 KILL or +1 DEATH under the panel for 2 seconds.",
                       get = function() return sv.pops end,
                       set = function(v) sv.pops = v end,
+                      disabled = KDOff },
+                    { type = "toggle", label = "Show FPS and PING", default = def.showPerf,
+                      tooltip = "Shows your frame rate and ping under the K:D. The dot is green under 100 ms, gold up to 200 ms, red above.",
+                      get = function() return sv.showPerf end,
+                      set = function(v) sv.showPerf = v; Redraw() end,
                       disabled = Off },
-                    -- Info footer
                     { type = "info", label = "Counting since", diag = true, value = function() return SinceText(sv.since) end },
                     { type = "info", label = "Mine", diag = true, value = function()
                         return string.format("%d kills, %d deaths", sv.myKills, sv.myDeaths) end },
                     { type = "info", label = "Kill feed events seen", diag = true, value = function()
                         if not self.feedRegistered then return "not available" end
                         return tostring(self.feedSeen or 0) end },
-                    { type = "info", label = "My killing blows (any target)", diag = true, value = function()
-                        return tostring(self.combatKBs or 0) end },
                 },
             },
             {
                 name = "Display",
-                description = "Where the counter sits and how big it is. It shows over this menu while you change it, so you can line it up.",
+                description = "Where the panel sits and how big it is.",
                 options = {
                     { type = "choice", label = "Alignment", default = def.align,
-                      tooltip = "How the counter and the FPS and ping line line up: left edges, centres or right edges. The aligned edge sits at the horizontal position.",
+                      tooltip = "Which edge of the panel sits at the horizontal position: left edge, centre or right edge.",
                       choices = alignChoices,
                       get = function() return sv.align end,
                       set = function(v) sv.align = v; self:ApplyLayout() end,
@@ -638,24 +1061,29 @@ function KD:RegisterBadBatchMenu()
                       set = function(v) sv.posX = v; self:ApplyLayout() end,
                       disabled = Off },
                     { type = "slider", label = "Vertical position", default = def.posY, min = 0, max = 95, step = 1, unit = "%",
-                      tooltip = "Top to bottom. 0 is the top edge. 9 sits just under the compass.",
+                      tooltip = "Top to bottom. 0 is the top edge. With K:D stays put on, this is where the K:D sits; otherwise it is the top of the panel.",
                       get = function() return sv.posY end,
                       set = function(v) sv.posY = v; self:ApplyLayout() end,
                       disabled = Off },
+                    { type = "toggle", label = "K:D stays put", default = def.kdAnchor,
+                      tooltip = "On: the K:D never moves and new war list rows push the list up. Vertical position then sets where the K:D sits. Off: the list grows down and pushes the K:D down.",
+                      get = function() return sv.kdAnchor end,
+                      set = function(v) sv.kdAnchor = v; self:ApplyLayout() end,
+                      disabled = Off },
+                    { type = "slider", label = "Width", default = def.width, min = 100, max = 200, step = 10, unit = "%",
+                      tooltip = "Makes the panel wider without making the text bigger, so long place names fit.",
+                      get = function() return sv.width end,
+                      set = function(v) sv.width = v; self:ApplyLayout() end,
+                      disabled = Off },
                     { type = "slider", label = "Size", default = def.scale, min = 60, max = 150, step = 10, unit = "%",
-                      tooltip = "How big the counter is.",
+                      tooltip = "How big the panel is.",
                       get = function() return sv.scale end,
                       set = function(v) sv.scale = v; self:ApplyLayout() end,
                       disabled = Off },
-                    { type = "toggle", label = "Show FPS and ping", default = def.showPerf,
-                      tooltip = "Shows your frame rate and ping under the counter. The dot is green under 100 ms, gold up to 200 ms, red above.",
-                      get = function() return sv.showPerf end,
-                      set = function(v) sv.showPerf = v; self:Render() end,
-                      disabled = Off },
                     { type = "toggle", label = "Only in PvP zones", default = def.pvpOnly,
-                      tooltip = "Counts and shows only in Cyrodiil, Imperial City and battlegrounds.",
+                      tooltip = "Shows only in Cyrodiil, Imperial City and battlegrounds.",
                       get = function() return sv.pvpOnly end,
-                      set = function(v) sv.pvpOnly = v; self:Render() end,
+                      set = function(v) sv.pvpOnly = v; Redraw() end,
                       disabled = Off },
                 },
             },
@@ -670,21 +1098,25 @@ end
 function KD:Initialize()
     self.sv = ZO_SavedVars:NewAccountWide("KDCounter_SV", SV_VERSION, nil, self.defaults)
     local sv = self.sv
-    -- 0.4.5: the four fixed spots became Alignment + Horizontal / Vertical
-    -- position. Carry an old choice over once.
-    if sv.position then
-        local old = {
-            topleft  = { "left",   3, 6 },
-            topright = { "right", 97, 6 },
-            skills   = { "center", 50, 74 },
-        }
-        local o = old[sv.position]
-        if o then sv.align, sv.posX, sv.posY = o[1], o[2], o[3] end
-        sv.position = nil
+    sv.position = nil
+    sv.countMode = "group" -- 1.2.1: Team K:D only
+    -- 1.2.1: the small chip became a taller panel. Move it once to the
+    -- new spot (right side, under the minimap area); the sliders still work.
+    -- 1.2.9: default moved to the left side (RustedHulk); applied once.
+    if (sv.warLayout or 0) < 2 then
+        sv.align, sv.posX, sv.posY = self.defaults.align, self.defaults.posX, self.defaults.posY
+        sv.warLayout = 2
+    end
+    -- 1.3.1: Vertical position now marks the K:D (the list grows up from it).
+    -- Keep the K:D roughly where it sat under a full list: move it down once.
+    if sv.warLayout < 3 then
+        if sv.kdAnchor then sv.posY = zo_clamp((sv.posY or 24) + 30, 0, 95) end
+        sv.warLayout = 3
     end
     if not ALIGN[sv.align] then sv.align = self.defaults.align end
     sv.posX = zo_clamp(tonumber(sv.posX) or self.defaults.posX, 0, 100)
     sv.posY = zo_clamp(tonumber(sv.posY) or self.defaults.posY, 0, 95)
+    if sv.rows ~= 4 and sv.rows ~= 6 and sv.rows ~= 8 then sv.rows = 6 end
 
     self:CreateDisplay()
     self:RegisterBadBatchMenu()

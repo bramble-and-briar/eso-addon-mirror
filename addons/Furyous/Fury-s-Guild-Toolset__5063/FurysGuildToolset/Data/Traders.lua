@@ -3,6 +3,8 @@
 -- stands. Only places, nothing about who holds them or what they sell.
 -- A trader that isn't here (a zone added later) is learned the first time you talk to it.
 
+local FurysGuildToolset = FurysGuildToolset
+
 FurysGuildToolset.TRADER_LIST = {
     { "Panersewen", "Auridon", "Firsthold Wayshrine" },
     { "Cerweriell", "Auridon", "Skywatch" },

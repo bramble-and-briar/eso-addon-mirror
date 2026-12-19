@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.17.13"
+GT.version = "2026.12.18.03"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -206,6 +206,7 @@ local function OnAddOnLoaded(_, addonName)
         GT.sv[key] = nil
     end
     GT.sv.mailQueue = nil -- v0.2.3: automatic mail removed; drop anything left queued
+    GT.Actions.WatchMailbox()
     GT.Report:Initialize()
     GT.RegisterSlashCommands()
     EVENT_MANAGER:RegisterForEvent(GT.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)

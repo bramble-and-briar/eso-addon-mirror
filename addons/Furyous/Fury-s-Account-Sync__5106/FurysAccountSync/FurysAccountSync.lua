@@ -10,7 +10,7 @@
 FurysAccountSync = {
     name        = "FurysAccountSync",
     title       = "Fury's Account Sync",
-    version     = "2026.12.17.02",
+    version     = "2026.12.18.03",
     toolUrl     = "https://github.com/AlbertHoffpauir/FurysAccountSync",
     SCENE       = "FurysAccountSync_Scene",
 }
@@ -69,6 +69,7 @@ local function Defaults()
         mainCharName = nil,
         mainKeys     = false,   -- the main account's other characters take the main character's keybinds at login
         mainLayout   = false,   -- ... and its chat window, frame rate meter and quest tracker (2026.12.12.03)
+        mainSettings = false,   -- ... and its game Settings pages and chat look (2026.12.18.02)
         builds_on    = false,   -- Character builds section
         buildParts   = { skills = true, cp = true, quick = true, gear = false },   -- what Load build puts on the character
     }
@@ -434,7 +435,8 @@ end
 -- snapshot that hold a key the main uses for something else, cleared so the key can move.
 -- addons and layout: see AddonCopy.lua. gameOnly leaves those two out.
 -- keysOnly: just the keybinds (the main account's other characters, 0.5.7).
-function AS.Plan(gameOnly, skipAddons, keysOnly)
+-- settingsOnly: just the ticked Settings pages and chat look (the main account's other characters, 2026.12.18.02).
+function AS.Plan(gameOnly, skipAddons, keysOnly, settingsOnly)
     local snap = SV.snapshot
     local plan = { settings = {}, unbind = {}, bind = {}, steal = {}, keysMissing = 0, chat = false, addons = {}, layout = {} }
     if not snap then return plan end
@@ -442,6 +444,9 @@ function AS.Plan(gameOnly, skipAddons, keysOnly)
     if keysOnly then
         gameOnly = true
         what = { keybinds = true, chat = false, panels = {} }
+    elseif settingsOnly then
+        gameOnly = true
+        what = { keybinds = false, chat = SV.what.chat, panels = SV.what.panels }
     end
     if not gameOnly then
         if what.addons and not skipAddons then plan.addons = AS.AddonPlan() end
@@ -675,6 +680,24 @@ local function ReloadSoon(rec, auto)
         function() AS.Msg("The copied addon settings load at your next /reloadui or login.") end)
 end
 
+-- Puts a plan's game settings and chat look on this character.
+local function SetSettingsAndChat(plan)
+    for _, e in ipairs(plan.settings) do
+        SetSetting(e.s, e.i, e.v)
+    end
+    -- The game holds many settings (Auto Loot among them) until its Settings menu closes, and only
+    -- then sends them to the server. Without this they looked set but were gone at the next login.
+    if #plan.settings > 0 then SendAllCachedSettingMessages() end
+    if plan.chat then
+        local c = plan.chatData
+        for category, rgb in pairs(c.colors or {}) do
+            SetChatCategoryColor(category, rgb[1], rgb[2], rgb[3])
+        end
+        if c.fontSize then KEYBOARD_CHAT_SYSTEM:SetFontSize(c.fontSize) end
+        if c.minAlpha then KEYBOARD_CHAT_SYSTEM:SetMinAlpha(c.minAlpha) end
+    end
+end
+
 local function FinishApply(snap, plan, finished, secondTry, auto)
     local after = AS.Plan(true)
     -- Anything that didn't land gets one more go before it is reported.
@@ -786,20 +809,7 @@ function AS.Apply(auto)
     end
 
     AS.busy = true
-    for _, e in ipairs(plan.settings) do
-        SetSetting(e.s, e.i, e.v)
-    end
-    -- The game holds many settings (Auto Loot among them) until its Settings menu closes, and only
-    -- then sends them to the server. Without this they looked set but were gone at the next login.
-    if #plan.settings > 0 then SendAllCachedSettingMessages() end
-    if plan.chat then
-        local c = plan.chatData
-        for category, rgb in pairs(c.colors or {}) do
-            SetChatCategoryColor(category, rgb[1], rgb[2], rgb[3])
-        end
-        if c.fontSize then KEYBOARD_CHAT_SYSTEM:SetFontSize(c.fontSize) end
-        if c.minAlpha then KEYBOARD_CHAT_SYSTEM:SetMinAlpha(c.minAlpha) end
-    end
+    SetSettingsAndChat(plan)
 
     if keys == 0 then
         FinishApply(snap, plan, true, false, auto)
@@ -883,6 +893,43 @@ function AS.CopyKeysNow(auto, whenDone)
         whenDone()
     end
     SendKeybinds(KeyCalls(plan), function(finished) finish(finished, false) end)
+    return true
+end
+
+-- 2026.12.18.02: the main account's other characters take the main character's game settings (the
+-- Settings pages ticked under What to copy) and chat colors and text size. The game keeps these per
+-- character. No reload needed. auto: called at login, quiet when nothing differs.
+function AS.CopySettingsHere(auto)
+    local snap = SV.snapshot
+    if not AS.IsMain() then
+        if not auto then AS.Msg("This works on the main account's characters. Other accounts copy with Apply.") end
+        return false
+    end
+    if not snap then
+        if not auto then AS.Msg("There is no snapshot yet. Log in on your main character and press Take snapshot.") end
+        return false
+    end
+    if AS.IsMainChar() then
+        if not auto then AS.Msg("This is the main character. The others copy its game settings.") end
+        return false
+    end
+    if AS.busy then
+        if not auto then AS.Msg("Still copying. Give it a moment.") end
+        return false
+    end
+    local plan = AS.Plan(true, true, false, true)
+    local from = AS.MainCharName() or "the main character"
+    local count = #plan.settings
+    if count == 0 and not plan.chat then
+        if not auto then AS.Msg("This character's game settings already match " .. from .. ".") end
+        return true
+    end
+    SetSettingsAndChat(plan)
+    local parts = {}
+    if count > 0 then parts[#parts + 1] = string.format("%d game %s", count, count == 1 and "setting" or "settings") end
+    if plan.chat then parts[#parts + 1] = "chat look" end
+    AS.Msg("Copied " .. table.concat(parts, " and ") .. " from " .. from .. ".", nil, auto and "minor" or nil)
+    AS.RefreshWindow()
     return true
 end
 
@@ -1313,10 +1360,12 @@ local function OnFirstActivation()
 
     -- Older installs knew the main character only by name: remember its id once it logs in.
     if AS.IsMain() and not SV.mainChar and snap and snap.char == GetUnitName("player") then SetMainChar() end
-    -- The main account's other characters take the main character's keybinds (0.5.7) and chat window
-    -- and meters (2026.12.12.03), both off by default. Keybinds first: the window copy may reload.
-    if AS.IsMain() and (SV.mainKeys or SV.mainLayout) and snap and not AS.IsMainChar() then
+    -- The main account's other characters take the main character's game settings and chat look
+    -- (2026.12.18.02), keybinds (0.5.7) and chat window and meters (2026.12.12.03), all off by default.
+    -- Settings first (no reload), then keybinds; the window copy last because it may reload.
+    if AS.IsMain() and (SV.mainKeys or SV.mainLayout or SV.mainSettings) and snap and not AS.IsMainChar() then
         if AS.OtherSyncActive() then return end
+        if SV.mainSettings then AS.CopySettingsHere(true) end
         local function layout() if SV.mainLayout then AS.CopyLayoutHere(true) end end
         if SV.mainKeys then AS.CopyKeysHere(true, layout) else layout() end
         return
@@ -1358,6 +1407,8 @@ local function Slash(arg)
         AS.TakeSnapshot()
     elseif arg == "apply" then
         AS.Apply()
+    elseif arg == "game" then
+        AS.CopySettingsHere()
     elseif arg == "keys" then
         AS.CopyKeysHere()
     elseif arg == "windows" then
@@ -1380,6 +1431,7 @@ local function Slash(arg)
         AS.Msg("/fas guide  how it works, in one page")
         AS.Msg("/fas snapshot  take a snapshot on the main account")
         AS.Msg("/fas apply  copy the main's snapshot to this character")
+        AS.Msg("/fas game  on the main account: give this character the main character's game settings and chat look")
         AS.Msg("/fas keys  on the main account: give this character the main character's keybinds")
         AS.Msg("/fas windows  on the main account: give this character the main character's chat window and meters")
         AS.Msg("/fas undo  put back this account's own addon settings; /fas undo NAME just one addon's")

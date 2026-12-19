@@ -65,7 +65,7 @@ BB.name        = "BadBatch"          -- folder / manifest name, do not change
 BB.displayName = "The Bad Batch"
 BB.tagline     = "Cyrodiil PvP Tools"
 BB.author      = "RustedHulk"
-BB.version     = "1.2.0"
+BB.version     = "1.4.2"
 BB.icon        = "BadBatch/textures/badbatch_icon_64.dds"
 BB.tools       = BB.tools or {}
 
@@ -278,7 +278,11 @@ local SIDE, TOP, BOTTOM, GAP = 60, 150, -110, 28
 local LEFT_W, RIGHT_W = 380, 460
 local CARD_H, CARD_GAP, CARD_R, CARD_SHIFT = 76, 12, 16, 0 -- 0.9.1: selected card no longer shifts right (RustedHulk)
 local CARDS_TOP = TOP + 40
-local MAX_TOOLS = 8
+local MAX_TOOLS = 12
+-- 1.2.3: the list fits the height of 8 full-size cards (All Tools + 7). With
+-- more tools the cards get shorter so every tool still shows (War Analytics
+-- was off the bottom in 1.2.2, RustedHulk).
+local LIST_SLOTS = 8
 local PANEL_R = 22
 local TABS_Y, TAB_H, TAB_GAP, MAX_TABS = 28, 42, 10, 8
 -- 0.8.1 style guide: tool name heading, status tiles, accent line
@@ -302,6 +306,7 @@ local STORE_PICTURES = {
     sensitivity = "BadBatch/textures/bb_pic_sensitivity.dds",
     ulttracker  = "BadBatch/textures/bb_pic_ulttracker.dds",
     autoaccept  = "BadBatch/textures/bb_pic_autoaccept.dds",
+    build       = "BadBatch/textures/bb_pic_build.dds", -- 1.3.5
 }
 local PIC_TOP, PIC_GAP = 32, 22
 
@@ -894,14 +899,23 @@ end
 function BB:DrawToolCards()
     local s = self.state
     local inOptions = s.focus == "options"
+    local n = math.max(#self.tools, 1)
+    local slot = math.min(CARD_H + CARD_GAP, math.floor(LIST_SLOTS * (CARD_H + CARD_GAP) / n))
+    local gap = (slot < CARD_H + CARD_GAP) and 8 or CARD_GAP
+    local cardH = slot - gap
+    local nameY = (cardH >= CARD_H) and 8 or math.max(2, math.floor((cardH - 62) / 2))
     for i, c in ipairs(self.cards) do
         local tool = self.tools[i]
         if tool then
             local selected = i == s.tool
             local on = self:ToolIsOn(tool)
             c:SetHidden(false)
+            c:SetHeight(cardH)
+            c.name:ClearAnchors()
+            c.name:SetAnchor(TOPLEFT, c, TOPLEFT, 76, nameY)
+            c.name:SetAnchor(TOPRIGHT, c, TOPRIGHT, -16, nameY)
             c:ClearAnchors()
-            c:SetAnchor(TOPLEFT, self.tlw, TOPLEFT, SIDE + (selected and CARD_SHIFT or 0), CARDS_TOP + (i - 1) * (CARD_H + CARD_GAP))
+            c:SetAnchor(TOPLEFT, self.tlw, TOPLEFT, SIDE + (selected and CARD_SHIFT or 0), CARDS_TOP + (i - 1) * slot)
             self:SetIcon(c.icon, tool.icon)
             c.name:SetText(tool.name)
             c.sub:SetText(self:ToolSubtitle(tool))
@@ -1471,7 +1485,7 @@ function BB:RegisterMasterSwitch()
                       set = function(value) self:SetEnabled(value) end },
                     -- Info footer (grey text under the rows, not settings)
                     { type = "info", label = "Version", diag = true, value = function() return self.version end },
-                    { type = "info", label = "Tools loaded", diag = true, value = function() return tostring(#self.tools - 1) .. " of 7" end },
+                    { type = "info", label = "Tools loaded", diag = true, value = function() return tostring(#self.tools - 1) .. " of 8" end },
                     { type = "info", label = "Menu pictures", diag = true, value = function() return self:TextureStatus() end },
                 },
             },

@@ -27,8 +27,21 @@ tbug.tdBuildChildControls = nil
 local customKeysForInspectorRows = tbug.customKeysForInspectorRows
 local customKey__Object = customKeysForInspectorRows.object
 
+local controlTreeViewer--, controlTreeViewerTLC
+local controlOutline, controlOutline_IsControlOutlined, controlOutline_ToggleOutline
 
+local updateOptionalToolsDone = false
+function tbug.UpdateInspectorOptionalTools()
+    if updateOptionalToolsDone then return end
+    --ControlTreeViewer
+    controlTreeViewer = controlTreeViewer or ControlTreeViewer
+    --ControlOutline
+    controlOutline    = controlOutline or ControlOutline
+    controlOutline_IsControlOutlined = controlOutline_IsControlOutlined or ControlOutline_IsControlOutlined
+    controlOutline_ToggleOutline = controlOutline_ToggleOutline or ControlOutline_ToggleOutline
 
+    updateOptionalToolsDone = true
+end
 
 ------------------------------------------------------------------------------------------------------------------------
 -- Class locals for later usage below
@@ -248,9 +261,6 @@ end
 
 
 
-
-
-
 ------------------------------------------------------------------------------------------------------------------------
 -- The normal (td) and header (th) row definitions for the insepctors
 --> name: the shown string in the inspector
@@ -295,13 +305,59 @@ local controlAndHeaderRowSetupData = {
             { rowType = "td", name = "parent", get = "GetParent", set = "SetParent", enum = "CT_names" },
             { rowType = "td", name = "owningWindow", get = "GetOwningWindow", enum = "CT_names" },
             { rowType = "td", name = "hidden", checkFunc = function(control) return isControl(control) end, get = "IsHidden", set = "SetHidden" },
-            { rowType = "td", name = "outline", checkFunc = function(control) return ControlOutline ~= nil and isControl(control) end,
+            { rowType = "td", name = "outline", checkFunc = function(control) return controlOutline ~= nil and isControl(control) end,
                 get = function(data, control)
-                    return ControlOutline_IsControlOutlined(control)
+                    return controlOutline_IsControlOutlined(control)
                 end,
                 set = function(data, control)
-                    ControlOutline_ToggleOutline(control)
+                    controlOutline_ToggleOutline(control)
                 end
+            },
+            { rowType = "td", name = "tree view", checkFunc = function(control) return controlTreeViewer ~= nil and isControl(control) end,
+              get = function(data, control)
+                  if controlTreeViewer.IsInView then
+                      return ((controlTreeViewer.IsInView(control) or false) and not controlTreeViewer.IsHidden()) or false
+                  end
+                  if controlTreeViewer.GetLastRequestedControl then
+                      local lastRequestedControlAtControlTreeviewer = controlTreeViewer.GetLastRequestedControl()
+                      if lastRequestedControlAtControlTreeviewer == control then
+                          return not controlTreeViewer.IsHidden()
+                      end
+                      return false
+                  end
+                  return not controlTreeViewer.IsHidden()
+              end,
+              set = function(data, control)
+                  local funcNotFound = 0
+                  if controlTreeViewer.IsHidden then
+                      if controlTreeViewer.IsHidden() then
+                          controlTreeViewer.ShowInTree(control)
+                          return
+                      end
+                  else funcNotFound = funcNotFound + 1
+                  end
+
+                  if controlTreeViewer.IsInView then
+                      if not controlTreeViewer.IsInView(control) then
+                          controlTreeViewer.ShowInTree(control)
+                          return
+                      end
+                  else funcNotFound = funcNotFound + 1
+                  end
+                  if controlTreeViewer.GetLastRequestedControl then
+                      if controlTreeViewer.GetLastRequestedControl() ~= control then
+                          controlTreeViewer.ShowInTree(control)
+                          return
+                      end
+                  else funcNotFound = funcNotFound + 1
+                  end
+                  --First version of ControlTreeViewer without the needed API functions?
+                  if funcNotFound == 3 then
+                      controlTreeViewer.ShowInTree(control)
+                      return
+                  end
+                  controlTreeViewer.Hide()
+              end
             },
         },
     },

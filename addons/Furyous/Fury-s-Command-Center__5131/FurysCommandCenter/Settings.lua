@@ -110,7 +110,7 @@ local function Options()
               text = "For classes, streams and screen sharing. One switch hides your private things in every Fury addon at once, and a small \"Stealth on\" badge shows on screen while it is on. Starts turned off." },
             { type = "header", name = "What it hides", tooltip = "What reads differently while Stealth mode is on." },
             { type = "checkbox", name = "Stealth mode",
-              tooltip = "Hide everything below right now. Its key (Controls > Keybindings > Fury's Addons), /fury stealth and /fstealth do the same.",
+              tooltip = "Hide everything below right now. Its key (Controls > Fury's Addons), /fury stealth and /fstealth do the same.",
               getFunc = function() return LibFury:IsStealth() end,
               setFunc = function(on) LibFury:SetStealth(on) end,
               default = false },
@@ -199,52 +199,119 @@ end
 -- It opens with the window the first time on a new install; the Start here button on the window,
 -- the settings page and /fury start bring it back. Built when first shown, so every Fury addon
 -- and its tiles are known.
+-- 2026.12.18.01: rewritten in plain words, one idea per step, every feature covered; the real
+-- switches and buttons stay in the steps so you try things while you read.
 ------------------------------------------------------------------------------
-local NOTE_FIRST = "This is a short guide to get you started. Every choice here is also in Command Center settings, where you'll find all the details."
-local NOTE_TILES = "Only the built-in tiles are here. Each Fury addon you have has its own box of tiles in Command Center settings, under the addon's name."
-local NOTE_LAST = "This guide only covered the basics. Everything else is in Command Center settings."
+local NOTE_FIRST = "This guide takes about two minutes. You can go Back, Next or Skip at any time. Every switch here is the real one, and every one is also in Command Center settings."
+local NOTE_MIDDLE = "Halfway there. The strip already works. Everything from here on is extra."
+local NOTE_LAST = "That's the whole tour. Everything you saw is also in Command Center settings, each part in its own box."
 local walk
 
-local function StepStrip()
+local function Lines(list, more)
+    local controls = {}
+    for _, line in ipairs(list) do controls[#controls + 1] = { type = "description", text = line } end
+    for _, c in ipairs(more or {}) do controls[#controls + 1] = c end
+    return controls
+end
+
+local function StepWelcome()
     return { title = "Welcome to Fury's Command Center", note = NOTE_FIRST,
-        intro = "One small strip that tells you what needs you, across all of Fury's addons. The strip is a small bar where each addon's tiles count what needs you: left-click a tile to open it, right-click for that addon's settings. The strip and its most useful tiles are on from the start.",
+        intro = "The Command Center is the home base for all of Fury's addons. It has two parts: a small strip of icons on your screen, and a big window.",
+        controls = Lines({
+            "Here is the whole idea:",
+            "1. The strip shows a small icon for each thing that needs you, with a number. Like 2 guild applications, or a bag that is almost full.",
+            "2. Click an icon and the right addon opens, right at that thing.",
+            "3. Type /fury to open the big window. It shows everything that needs you, from every Fury addon, in one list.",
+            "The strip and its most useful icons are already on. You don't have to turn anything on.",
+        }) }
+end
+
+local function StepStrip()
+    return { title = "The strip",
+        intro = "The strip is the small bar of icons. You may already see it at the top of your screen. These switches decide when it shows.",
         controls = {
-            { type = "header", name = "The strip" },
             Option("shown", "Show the strip", "The small bar with your Fury addons and their tiles. /fury strip and its key do the same as this box."),
             Option("always", "Show the strip without the cursor too", "With this on, the strip stays on screen while you play. Off: it shows only while your cursor is out, which is when you can click it."),
             Option("combat", "Hide the strip in combat", "With this on, the strip is hidden while you are in combat and comes back afterwards."),
-            Option("across", "A row of icons (off: a column)", "With this on, the icons sit side by side. Off: they are stacked."),
-            Option("big", "Bigger icons", "With this on, the strip's icons are bigger."),
-            Option("locked", "Lock the strip in place", "With this on, the strip can't be dragged. Off: drag its violet line to move it."),
+            { type = "description", text = "Tip: while you run around, your mouse cursor is hidden, and so is the strip (unless the second switch is on). It shows as soon as your cursor is out, for example when you open a menu or this guide." },
         } }
 end
 
 local function StepTiles()
-    local controls = {
-        Option("grouped", "One icon per addon", "With this on, the strip shows one icon for each Fury addon, with the number of its lines that need you, in place of one icon per tile."),
-        Option("quiet", "Hide tiles with nothing to show", "With this on, a tile whose number is 0 leaves the strip until it has something. Off: it stays, dimmed."),
-        { type = "header", name = "Built-in tiles (no other addon needed)" },
-    }
+    return { title = "How to use the strip",
+        intro = "Each icon on the strip is called a tile. A tile counts one thing that needs you.",
+        controls = Lines({
+            "1. Rest your mouse on a tile. A box pops up and says what it counts.",
+            "2. Left-click a tile. Its addon opens, right at that thing.",
+            "3. Right-click a tile. That addon's settings open.",
+            "4. Shift+click a tile for a small menu: take it off the strip, and more.",
+            "A tile with nothing to do is dimmed. A tile with a number wants you.",
+        }, {
+            Option("quiet", "Hide tiles with nothing to show", "With this on, a tile whose number is 0 leaves the strip until it has something. Off: it stays, dimmed."),
+            Option("grouped", "One icon per addon", "With this on, the strip shows one icon for each Fury addon, with the number of its lines that need you, in place of one icon per tile. An addon with something urgent gets a ring and a \"!\"."),
+            Option("stripWords", "Name the top item in words", "With \"One icon per addon\" on and the strip as a row, the most urgent line is written out at the end of the strip."),
+            Option("launchers", "A button for addons with no tile showing", "With this on, a Fury addon with no tile on the strip gets a plain button instead, so you can still open it from the strip."),
+        }) }
+end
+
+local function StepLook()
+    return { title = "Make it look right",
+        intro = "Put the strip where you like it. Drag it by its violet line. When it sits right, lock it so it can't move by accident.",
+        controls = {
+            Option("across", "A row of icons (off: a column)", "With this on, the icons sit side by side. Off: they are stacked."),
+            Option("big", "Bigger icons", "With this on, the strip's icons are bigger."),
+            Option("locked", "Lock the strip in place", "With this on, the strip can't be dragged. Off: drag its violet line to move it."),
+            { type = "button", name = "Reset place", tooltip = "Puts the strip back at the top of the screen, in the middle.",
+              func = CC.ResetStripPlace },
+        } }
+end
+
+local function StepBuiltin()
+    local controls = {}
     for _, entry in ipairs(CC.AddonList()) do
         if entry.builtin then
             for _, tile in ipairs(CC.TileList(entry.name)) do controls[#controls + 1] = TileBox(tile) end
         end
     end
-    controls[#controls + 1] = { type = "header", name = "Inbox" }
-    controls[#controls + 1] = { type = "checkbox", name = "Keep messages from your Fury addons",
-        tooltip = "With this on, your Fury addons leave a line in the Inbox tab when something happens. Off: nothing is kept.",
-        getFunc = function() return CC.saved.inboxOn == true end,
-        setFunc = function(on) CC.saved.inboxOn = on; CC.Rebuild() end }
-    return { title = "Tiles and the inbox", note = NOTE_TILES,
-        intro = "A tile is one number on the strip: something that needs you. Hover a tile here to see what it counts.", controls = controls }
+    controls[#controls + 1] = { type = "description", text = "Every Fury addon you have adds its own tiles too. Turn them on or off in Command Center settings, in the box with that addon's name." }
+    return { title = "Tiles that need no other addon", note = NOTE_MIDDLE,
+        intro = "The Command Center has a few tiles of its own. They work even if you have no other Fury addon. They start off. Turn on the ones you want.",
+        controls = controls }
+end
+
+local function StepWindow()
+    return { title = "The big window",
+        intro = "Type /fury to open it, or click the Command Center's own icon on the strip. It has three tabs.",
+        controls = Lines({
+            "Bridge: everything that needs you, from every Fury addon, most urgent first. Each line has a button that takes you there. Beside it: what's coming up in the next 7 days, like resets and research. On top: your gold, bag, bank and reset timers.",
+            "Addons: a card for each Fury addon you have, with what it watches. Under them, the Fury addons you don't have yet.",
+            "Inbox: things that happened while you weren't looking (next step).",
+            "Try it: click the button. The window opens next to this guide. Close it with the X to come back.",
+        }, {
+            { type = "button", name = "Open the window", tooltip = "Opens the Command Center window.\n(also /fury)",
+              func = function() CC.OpenView("bridge") end },
+        }) }
+end
+
+local function StepInbox()
+    return { title = "The inbox (optional)",
+        intro = "Tiles count what needs you right now. The inbox keeps a list of what happened while you weren't looking. Like research that finished, or a watched player joining your guild. The Command Center's icon on the strip shows how many are unread.",
+        controls = {
+            { type = "checkbox", name = "Keep messages from your Fury addons",
+              tooltip = "With this on, your Fury addons leave a line in the Inbox tab when something happens. Off: nothing is kept. Lines are kept for 14 days, at most 100.",
+              getFunc = function() return CC.saved.inboxOn == true end,
+              setFunc = function(on) CC.saved.inboxOn = on; CC.Rebuild() end },
+            { type = "button", name = "Open the inbox", tooltip = "Opens the Inbox tab of the Command Center window.\n(also /fury inbox)",
+              func = function() CC.OpenView("inbox") end },
+        } }
 end
 
 local function StepStealth()
     return { title = "Stealth mode (optional)",
-        intro = "For classes, streams and screen sharing. One switch hides your private things in every Fury addon at once, and a small Stealth on badge shows on screen while it is on.",
+        intro = "Sharing your screen, teaching a class or streaming? Stealth mode hides your private things in every Fury addon at once. Names you list show as Hidden, and gold can show as dots. A small Stealth on badge reminds you it's on.",
         controls = {
             { type = "checkbox", name = "Stealth mode",
-              tooltip = "Hide your private things right now. Its key (Controls > Keybindings > Fury's Addons), /fury stealth and /fstealth do the same.",
+              tooltip = "Hide your private things right now. Its key (Controls > Fury's Addons), /fury stealth and /fstealth do the same.",
               getFunc = function() return LibFury:IsStealth() end,
               setFunc = function(on) LibFury:SetStealth(on) end },
             { type = "checkbox", name = "Hide gold amounts",
@@ -255,37 +322,36 @@ local function StepStealth()
               tooltip = "A button right after the Command Center's icon on the strip: left-click turns Stealth mode on or off.",
               getFunc = function() return CC.saved.stealthButton == true end,
               setFunc = function(on) CC.saved.stealthButton = on; CC.Rebuild() end },
-            { type = "description", text = "The accounts and characters to hide are a list in Command Center settings > Stealth mode. It can't hide the game's own screens, other authors' addons or your chat." },
+            { type = "description", text = "Type the names to hide in Command Center settings > Stealth mode, one per line. It can't hide the game's own screens, other authors' addons or your chat, so check those yourself." },
         } }
 end
 
--- 1.0.32: how to use it.
-local function StepUse()
-    local lines = {
-        "1. A number on a tile means something is waiting. Hover the tile to see what.",
-        "2. Left-click a tile: its addon opens right at that thing. Right-click: that addon's settings.",
-        "3. /fury opens the window with a card for each of your Fury addons.",
-        "4. Drag the strip by its violet line. Lock it when it sits right.",
-    }
-    local controls = {}
-    for _, line in ipairs(lines) do controls[#controls + 1] = { type = "description", text = line } end
-    return { title = "How to use it", intro = "The strip is the whole idea.", controls = controls }
+local function StepClock()
+    return { title = "One more: the clock",
+        intro = "How should Fury's addons write times? This one switch is for all of them.",
+        controls = {
+            { type = "checkbox", name = "24-hour clock",
+              tooltip = "With this on, every Fury addon writes times as 15:05. Off: 3:05 PM.",
+              getFunc = function() return CC.saved.clock24 == true end,
+              setFunc = function(on) CC.saved.clock24 = on; CC.Rebuild() end },
+        } }
 end
 
 local function StepDone()
-    return { title = "You're set", note = NOTE_LAST,
+    return { title = "You're all set", note = NOTE_LAST,
         controls = {
             { type = "description", text = function()
                 return string.format("The strip is %s. The inbox is %s. Stealth mode is %s. Nothing here needs a reload.",
                     CC.saved.shown == true and "on" or "off", CC.saved.inboxOn == true and "on" or "off", LibFury:IsStealth() and "on" or "off")
               end },
+            { type = "description", text = "Next: play as usual. When a tile shows a number, click it." },
             { type = "button", name = "Open the Command Center", width = "half",
               tooltip = "Opens the Command Center window: what needs you, a card for each of your Fury addons, and the inbox.\n(also /fury)",
               func = function() walk:Hide() CC.OpenView() end },
             { type = "button", name = "Open settings", width = "half",
-              tooltip = "Opens Command Center settings, where the strip, the inbox, Stealth mode and every addon's tiles have their own box.",
+              tooltip = "Opens Command Center settings, where the strip, the inbox, Stealth mode and every addon's tiles have their own box.\n(also /fury settings)",
               func = function() walk:Hide() CC.OpenSettings() end },
-            { type = "description", text = "Start here, in the window's title bar, brings this guide back at any time (also /fury start)." },
+            { type = "description", text = "Want this guide again later? Click Start here in the window's title bar, or type /fury start." },
         } }
 end
 
@@ -294,7 +360,8 @@ function CC.ShowWalkthrough()
     if not walk then
         walk = T.SettingsWindow(nil, {
             title = "Fury's Command Center: Start here", version = CC.version,
-            steps = { StepStrip(), StepTiles(), StepStealth(), StepUse(), StepDone() },
+            steps = { StepWelcome(), StepStrip(), StepTiles(), StepLook(), StepBuiltin(), StepWindow(),
+                      StepInbox(), StepStealth(), StepClock(), StepDone() },
         })
     end
     walk:Show(1)

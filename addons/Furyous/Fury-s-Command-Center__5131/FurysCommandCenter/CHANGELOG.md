@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026.12.18.01
+- **Start here guide rewritten.** Plain words, 10 steps: the strip and how to use it, its look, the built-in tiles, the window, the inbox, stealth mode and the clock. Try-it buttons open the window and the inbox.
+- **Keys:** texts now say Controls > Fury's Addons.
+- **Review fix:** a leftover weak table in the tile counter is now a plain table.
+- README rewritten as a full plain-language guide, with every tile from every Fury addon.
+
+## 2026.12.17.02
+- **Review fixes (ESOUI addon check):** Command Center now asks for LibFury 2026.12.17.06 or newer (the one on ESOUI now). Nothing changes in what the addon does.
+
 ## 2026.12.15.01
 - **Review fixes (ESOUI addon check):** small code tidy-ups the ESOUI checker asks for (no needless fallbacks after game calls, no checks for game parts that always exist, slash commands and long table fields set up the standard way). Nothing changes in what the addon does.
 

@@ -2,12 +2,17 @@
 --
 -- L3 on the Browse tab and on the search results: Shopping Lists, a prompt with every list (the
 -- active one first) and its items under the list's name, as Furnishing Catalog's was. In it, A
--- searches this trader for the item under the cursor by its exact name; X searches each item of
--- that item's list in turn and stops at the first this trader has (ShoppingListSearchActions.lua);
+-- searches this trader for the item under the cursor by its exact name; X searches every item of
+-- that item's list in turn, every page of each, to the list's end (ShoppingListSearchActions.lua),
+-- and reads Resume List where a search of that list stopped short at this trader;
 -- Triangle, on a furnishing or a furnishing plan only, searches its counterpart: Search Plan, or
--- Search Furnishing.
+-- Search Furnishing. A list holds saved searches beside its items (words, a category and its
+-- filters): searched the same way, each by itself or in its list's turn. The prompt's first row,
+-- where the Browse tab's search narrows the store, is "Add this search: <words, category>": A puts
+-- that search on the active list, or takes it off where the list holds it already.
 -- While a search runs, L3 reads Stop Search and stops it. Search results: Add to List / Remove
--- from List for the listing under the cursor.
+-- from List for the listing under the cursor. The game's Search History: Add to List / Remove from
+-- List for the search under the cursor.
 --
 -- Each button is appended to the screen's own keybind group the first time a trader opens (the
 -- game makes those screens then): the first keybind of a short list that no button in the group
@@ -21,6 +26,11 @@ Trader.PICKER_DIALOG = "SHOPPING_LIST_PICKER"
 Trader.BROWSE_KEYS = { "UI_SHORTCUT_LEFT_STICK", "UI_SHORTCUT_QUATERNARY" }
 Trader.RESULTS_PICKER_KEYS = { "UI_SHORTCUT_LEFT_STICK" }
 Trader.RESULTS_LIST_KEYS = { "UI_SHORTCUT_RIGHT_STICK", "UI_SHORTCUT_TERTIARY" }
+-- The game's Search History holds Search (A), Delete (right stick), the guild (Triangle, with
+-- more than one guild) and Back (gamepad/tradinghousesearchhistory_gamepad.lua:25-71, and
+-- tradinghouse_templates_gamepad.lua:45-57).
+Trader.HISTORY_KEYS = { "UI_SHORTCUT_SECONDARY", "UI_SHORTCUT_LEFT_STICK", "UI_SHORTCUT_QUATERNARY" }
+local SEARCH_ICON = "EsoUI/Art/Miscellaneous/Gamepad/gp_icon_search_64.dds"   -- the game's own search icon
 -- The picker's button for an item's counterpart: Triangle, pressed. A held button cannot fire in a
 -- gamepad dialog, whose layer holds only the DIALOG_* presses (bindings.xml:744-767).
 Trader.COUNTERPART_KEY = "DIALOG_TERTIARY"
@@ -101,16 +111,61 @@ local function ListsInOrder()
     return out
 end
 
+---The Browse tab's search as it stands, where the player set it up and it narrows the store; nil
+---where it lists everything or is the add-on's own search still standing.
+---@return table|nil search the game's own form (CreateSearchTable)
+local function CurrentSearch()
+    local search = rawget(_G, "TRADING_HOUSE_SEARCH")
+    if not (search and search.features and search.CreateSearchTable) then
+        return nil
+    end
+    local ok, searchTable = pcall(search.CreateSearchTable, search)
+    if ok and SL.StoreUtils.Narrows(searchTable) and not SL.Search.IsOwn(searchTable) then
+        return searchTable
+    end
+    return nil
+end
+
+---Put a search on the active list, or take it off where the list holds it; told by an alert.
+---@param searchTable table
+local function ToggleSearch(searchTable)
+    local label = SL.DescribeSearch(searchTable)
+    local held = SL.FindSearch(searchTable)
+    if held then
+        SL.RemoveSearch(held)
+        SL.Alert(SL.Fmt("search taken off the list: %s", label))
+    else
+        local added, reason = SL.AddSearch(searchTable, nil, { label = label })
+        SL.Alert(added and SL.Fmt("search added to the list: %s", label) or SL.Fmt("search not added: %s", tostring(reason)))
+    end
+end
+
 local function SetupPicker(dialog)
     local rows = dialog.info.parametricList
     ZO_ClearNumericallyIndexedTable(rows)
     local numRows, selectIndex = 0, nil
     local activeId = SL.GetActiveListId()
+    local current = CurrentSearch()
+    if current then
+        -- The search set up on the Browse tab, to put on the active list (or take off).
+        local held = SL.FindSearch(current) ~= nil
+        local text = SL.Fmt("%s this search: %s", held and "Remove" or "Add", SL.DescribeSearch(current))
+        local entryData = ZO_GamepadEntryData:New(text, SEARCH_ICON)
+        entryData.addSearch = current
+        entryData.setup = ZO_SharedGamepadEntry_OnSetup
+        numRows = numRows + 1
+        rows[numRows] = { template = "ZO_GamepadItemEntryTemplate", entryData = entryData, header = "The Browse tab's search" }
+    end
     for _, list in ipairs(ListsInOrder()) do
         for index, entry in ipairs(list.entries) do
-            local entryData = ZO_GamepadEntryData:New(NameOf(entry.itemLink), GetItemLinkIcon(entry.itemLink))
+            local entryData
+            if entry.query then
+                entryData = ZO_GamepadEntryData:New(tostring(entry.label), SEARCH_ICON)
+            else
+                entryData = ZO_GamepadEntryData:New(NameOf(entry.itemLink), GetItemLinkIcon(entry.itemLink))
+                entryData:SetNameColors(entryData:GetColorsBasedOnQuality(entry.quality or 0))
+            end
             entryData.itemLink, entryData.listId, entryData.entry = entry.itemLink, list.id, entry
-            entryData:SetNameColors(entryData:GetColorsBasedOnQuality(entry.quality or 0))
             entryData.setup = ZO_SharedGamepadEntry_OnSetup
             numRows = numRows + 1
             if entry == lastPicked then
@@ -125,6 +180,10 @@ local function SetupPicker(dialog)
         end
     end
     dialog:setupFunc()
+    if current and not SL.FindSearch(current) then
+        -- A search set up on the Browse tab and not on the list yet: the prompt opens on it.
+        selectIndex = nil
+    end
     if selectIndex and selectIndex > 1 then
         -- Open where the last search left off; a list that refuses stays on its first row.
         pcall(function()
@@ -135,13 +194,40 @@ local function SetupPicker(dialog)
 end
 
 ---A button of the prompt: what it chose is kept, and run once the prompt has closed.
-local function Choose(untilFound)
-    return SL.Guard(untilFound and "PickerUntilFound" or "PickerSearch", function(dialog)
+local function Choose(wholeList)
+    return SL.Guard(wholeList and "PickerList" or "PickerSearch", function(dialog)
         local target = dialog.entryList:GetTargetData()
-        if target and target.entry then
-            pending = untilFound and { listId = target.listId } or { entry = target.entry }
+        if target and target.addSearch and not wholeList then
+            pending = { addSearch = target.addSearch }
+        elseif target and target.entry then
+            pending = wholeList and { listId = target.listId } or { entry = target.entry }
         end
     end)
+end
+
+---A's label on the row under the cursor: Search, or Add / Remove on the Browse tab's search.
+local function PrimaryLabel(dialog)
+    local target = dialog.entryList:GetTargetData()
+    if target and target.addSearch then
+        return SL.FindSearch(target.addSearch) and "Remove from List" or "Add to List"
+    end
+    return "Search"
+end
+
+---Whether the row under the cursor is an entry of a list (X and Triangle act on one).
+local function OnEntry(dialog)
+    local target = dialog.entryList:GetTargetData()
+    return target ~= nil and target.entry ~= nil
+end
+
+---X's label on the row under the cursor: Resume List where a search of its list stopped short here.
+local function ListLabel(dialog)
+    local target = dialog.entryList:GetTargetData()
+    local index, total = nil, nil
+    if target and target.listId then
+        index, total = SL.Search.Resumable(target.listId)
+    end
+    return index and SL.Fmt("Resume List (%d of %d)", index, total) or "Search List"
 end
 
 ---The counterpart button's label on the row under the cursor; nil where the item has none.
@@ -167,8 +253,8 @@ local function RegisterPicker()
     end
     local buttons = {
         { keybind = "DIALOG_NEGATIVE", text = GetString(SI_DIALOG_CANCEL) },
-        { keybind = "DIALOG_PRIMARY", text = "Search", callback = Choose(false) },
-        { keybind = "DIALOG_SECONDARY", text = "Search Until Found", callback = Choose(true) },
+        { keybind = "DIALOG_PRIMARY", text = PrimaryLabel, callback = Choose(false) },
+        { keybind = "DIALOG_SECONDARY", text = ListLabel, callback = Choose(true), visible = OnEntry },
     }
     -- Shown and named by the row under the cursor: the dialog asks both at every move.
     if FreeKey(buttons, { Trader.COUNTERPART_KEY }) then
@@ -181,21 +267,23 @@ local function RegisterPicker()
         gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
         setup = function(dialog) SL.SafeCall("PickerSetup", SetupPicker, dialog) end,
         title = { text = "Shopping Lists" },
-        mainText = { text = "Search: this trader, for the item. Search Until Found: each item of its list in turn, until this trader has one. Search Plan or Search Furnishing: a furnishing's plan, or the furnishing a plan makes. Back or L3 stops it." },
+        mainText = { text = "Search: this trader, for the item. Search List: every item and saved search of its list in turn, each page of each; stopped, it resumes where it left off. The first row puts the Browse tab's search on your active list. Search Plan or Search Furnishing: a furnishing's plan, or the furnishing a plan makes. Back or L3 stops it." },
         parametricList = {}, -- filled on setup
         -- Once the prompt has closed and the trader's screen has its buttons back: a search swaps
         -- the Browse tab's buttons for the results', which must not happen under the prompt.
         finishedCallback = SL.Guard("PickerFinished", function()
             local chosen = pending
             pending = nil
-            if chosen and chosen.entry then
+            if chosen and chosen.addSearch then
+                ToggleSearch(chosen.addSearch)
+            elseif chosen and chosen.entry then
                 lastPicked = chosen.entry
                 SL.Search.Pick(chosen.entry)
             elseif chosen and chosen.counterpart then
                 lastPicked = chosen.counterpart
                 SL.Search.Counterpart(chosen.counterpart.itemLink)
             elseif chosen then
-                SL.Search.UntilFound(chosen.listId)
+                SL.Search.List(chosen.listId)
             end
         end),
         buttons = buttons,
@@ -215,8 +303,8 @@ local function PressShoppingLists()
     for _, list in ipairs(SL.Store.Book().lists) do
         listed = listed + #list.entries
     end
-    if listed == 0 then
-        SL.Alert("your lists are empty: Add to List on a trader's search results puts an item on")
+    if listed == 0 and not CurrentSearch() then
+        SL.Alert("your lists are empty: Add to List on a trader's search results puts an item on, and L3 after setting up a search puts that search on")
         return
     end
     if RegisterPicker() then
@@ -266,6 +354,36 @@ local function ToggleSelected()
     Trader.Refresh()
 end
 
+-- ---------------------------------------------------------------- Add to List on the Search History
+
+local function HistoryTarget()
+    local history = rawget(_G, "GAMEPAD_TRADING_HOUSE_SEARCH_HISTORY")
+    local list = history and history.itemList
+    local data = list and list.GetTargetData and list:GetTargetData()
+    local searchTable = data and data.searchTable
+    if type(searchTable) == "table" and SL.StoreUtils.Narrows(searchTable) then
+        return searchTable
+    end
+    return nil
+end
+
+local function HistoryButtonName()
+    local searchTable = HistoryTarget()
+    return searchTable and SL.FindSearch(searchTable) and "Remove from List" or "Add to List"
+end
+
+local function ToggleHistory()
+    local searchTable = HistoryTarget()
+    if not searchTable then
+        return
+    end
+    ToggleSearch(searchTable)
+    local history = rawget(_G, "GAMEPAD_TRADING_HOUSE_SEARCH_HISTORY")
+    if history and history.keybindStripDescriptor and KEYBIND_STRIP:HasKeybindButtonGroup(history.keybindStripDescriptor) then
+        KEYBIND_STRIP:UpdateKeybindButtonGroup(history.keybindStripDescriptor)
+    end
+end
+
 -- ---------------------------------------------------------------- putting the buttons on
 
 ---Put the buttons on the trader's screens, once.
@@ -302,6 +420,17 @@ local function Hook()
         visible = function() return SelectedListing() ~= nil end,
         callback = SL.Guard("ListButton", ToggleSelected),
     })
+    local history = rawget(_G, "GAMEPAD_TRADING_HOUSE_SEARCH_HISTORY")
+    local historyGroup = type(history) == "table" and history.keybindStripDescriptor
+    if type(historyGroup) == "table" then
+        Put(historyGroup, Trader.HISTORY_KEYS, "Add to List (Search History)", {
+            name = HistoryButtonName,
+            visible = function() return HistoryTarget() ~= nil end,
+            callback = SL.Guard("HistoryButton", ToggleHistory),
+        })
+    else
+        notes[#notes + 1] = "no Search History screen"
+    end
     -- The player's Back on the results stops a search under way (the list's Deactivate, a parent
     -- class's method on the game's object).
     local owner = Owner(results, "Deactivate")

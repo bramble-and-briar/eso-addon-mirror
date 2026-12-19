@@ -9,34 +9,52 @@ local notifyingLoud = false
 local isBoxActive = false
 local flagForMenu = false
 local activeNotifyToken = nil
-local notifyBoxTokens = {}
-
+local notifyBoxTokens = {}--[boxNumber] = token
+local groupNameTable = {}--[characterName] = psnName
+local zone
 --to use
 --trialAlerts.savedVariables.notificationType
 --trialAlerts.savedVariables.RoleType
+
+-- obnoxious and normal notifications for main health based mechanics, health based mechanics in a health countdown for trial lead
+--role dd, healer, tank, trial lead for specific box notifications
+
+--zo_strformat("<<1>>", str)
+--TODO: isBoxActive needs to be set
 
 trialAlerts = trialAlerts or {}
 
 trialAlerts.appName = "trialAlerts"
 
-lucentCitadel = lucentCitadel or {}
 kynesAegis = kynesAegis or {}
+lucentCitadel = lucentCitadel or {}
+mawOfLorkhaj = mawOfLorkhaj or {}
+sunspire = sunspire or {}
+hallsOfFabrication = hallsOfFabrication or {}
+sanitysEdge = sanitysEdge or {}
+sanctumOphidia = sanctumOphidia or {}
+rockgrove = rockgrove or {}
+osseinCage = osseinCage or {}
+helRaCitadel = helRaCitadel or {}
+dreadsailReef = dreadsailReef or {}
+cloudrest = cloudrest or {}
+asylumSanctorium = asylumSanctorium or {}
+aetherianArchive = aetherianArchive or {}
 
 trialAlerts.zoneDifficulty = "Unknown"
 
 trialAlerts.activeZoneId = nil --current active zone id
 trialAlerts.isTrackingZone = false --is zone being tracked
-
+trialAlerts.isTracking = false --tracking for each trials health tracking
+trialAlerts.resetToken = nil --for each trials reset of tracking
 
 trialAlerts.defaults = {
-    xAxisTextNorm = 0,
-    yAxisTextNorm = 180,
     xAxisTextBox = 400,
     yAxisTextBox = 400,
     uiSizeNorm = 4,
     uiSizeBox = 2,
     lastSeenVersion = 0,
-    notificationType = "Obnoxious",
+    notificationType = "Normal",
     textColor = { 1, 1, 1, 1 },
     roleType = "dd",
     shouldPlaySound = true,
@@ -53,17 +71,16 @@ trialAlerts.sizeStages = {
 
 trialAlerts.notificationType = {
     "Obnoxious",
-    "Normal",
-    "Trial Lead"
+    "Normal"
 }
 
 trialAlerts.roleType = {
     "dd",
     "healer",
-    "tank"
+    "tank",
+    "trial lead"
 }
 
---TODO: add trials here
 trialAlerts.zones = {
     [1478] = {
         enabled = true,
@@ -73,7 +90,113 @@ trialAlerts.zones = {
         enabled = true,
         name = kynesAegis,
     },
+    [725] = {
+        enabled = true,
+        name = mawOfLorkhaj,
+    },
+    [1121] = {
+        enabled = true,
+        name = sunspire,
+    },
+    [975] = {
+        enabled = true,
+        name = hallsOfFabrication,
+    },
+    [1427] = {
+        enabled = true,
+        name = sanitysEdge,
+    },
+    [1344] = {
+        enabled = true,
+        name = dreadsailReef,
+    },
+    [1263] = {
+        enabled = true,
+        name = rockgrove,
+    },
+    [1051] = {
+        enabled = true,
+        name = cloudrest,
+    },
+    [1000] = {
+        enabled = true,
+        name = asylumSanctorium,
+    },
+    [638] = {
+        enabled = true,
+        name = aetherianArchive,
+    },
+    [636] = {
+        enabled = true,
+        name = helRaCitadel,
+    },
+    [639] = {
+        enabled = true,
+        name = sanctumOphidia,
+    },
+    [1548] = {
+        enabled = true,
+        name = osseinCage,
+    },
 }
+
+--remove trailing gender tags
+local function CleanName(name)
+    if not name or name == "" then return "" end
+    return zo_strformat("<<1>>", name)
+end
+
+--remove @ from psn names
+local function FormatPsn(displayName)
+    if not displayName or displayName == "" then return "" end
+    return ZO_FormatUserFacingDisplayName(displayName)
+end
+
+--track group members actual psn ids for use with notifications later
+local function UpdateGroupNameTable()
+    ZO_ClearTable(groupNameTable)
+
+    local groupSize = GetGroupSize()
+
+    if groupSize == 0 then
+        local charName = CleanName(GetUnitName("player"))
+        local psnName = FormatPsn(GetUnitDisplayName("player"))
+        if charName ~= "" and psnName ~= "" then
+            groupNameTable[charName] = psnName
+        end
+        return groupNameTable
+    end
+
+    for i = 1, groupSize do
+        local unitTag = GetGroupUnitTagByIndex(i)
+        if unitTag and DoesUnitExist(unitTag) then
+            local charName = CleanName(GetUnitName(unitTag))
+            local psnName = FormatPsn(GetUnitDisplayName(unitTag))
+            if charName ~= "" and psnName ~= "" then
+                groupNameTable[charName] = psnName
+            end
+        end
+    end
+
+    return groupNameTable
+end
+
+--OnCombatEvent: local psnName = GetPsnName(targetName)
+--OnEffectChanged: local psnName = GetPsnName(unitName, unitTag)
+--return players character name as their psn id
+function trialAlerts.GetPsnName(rawName, unitTag)
+    --try direct unitTag lookup first if provided (used by EVENT_EFFECT_CHANGED)
+    if unitTag and unitTag ~= "" then
+        local psnName = FormatPsn(GetUnitDisplayName(unitTag))
+        if psnName ~= "" then
+            return psnName
+        end
+    end
+
+    --otherwise fall back to the character name lookup table (used by EVENT_COMBAT_EVENT)
+    local cleaned = CleanName(rawName)
+    return groupNameTable[cleaned] or cleaned
+end
 
 --print message to games chat box
 function trialAlerts.printMessage(msg)
@@ -174,8 +297,7 @@ function trialAlerts.updateBox(boxNumber, text, hasTimer, time)
     if hasTimer then
         zo_callLater(function()
             if notifyBoxTokens[boxNumber] == token then
-                box:SetText("")
-                notifyBoxTokens[boxNumber] = nil
+                trialAlerts.clearBoxEntry(boxNumber)
             end
         end, time)
     end
@@ -195,45 +317,37 @@ function trialAlerts.clearBoxEntry(boxNumber)
     trialAlerts.clearAllBox()
 end
 
---gamepad positioning mode for the normal notification.
-local normalNotifyMover = {
-    control = trialTrackNorm,
-    active = false,
-}
-function normalNotifyMover:UpdateDirectionalInput(deltaS)
-    if not self.active or not DIRECTIONAL_INPUT then return end
-
-    --read the left analog stick and D-pad through ESO's directional input system.
-    local x, y = DIRECTIONAL_INPUT:GetXY(ZO_DI_RIGHT_STICK)
-    if x == 0 and y == 0 then return end
-
-    --movement is in UI anchor offset units per second.
-    local moveSpeed = 300
-    trialAlerts.savedVariables.xAxisTextNorm =
-        trialAlerts.savedVariables.xAxisTextNorm + x * deltaS * moveSpeed
-    trialAlerts.savedVariables.yAxisTextNorm =
-        trialAlerts.savedVariables.yAxisTextNorm - y * deltaS * moveSpeed
-
-    trialTrackNormNotify:ClearAnchors()
-    trialTrackNormNotify:SetAnchor(TOP, trialTrackNorm, TOP, trialAlerts.savedVariables.xAxisTextNorm, trialAlerts.savedVariables.yAxisTextNorm)
-end
-local function toggleNormalNotifyMover()
-    if not DIRECTIONAL_INPUT or not DIRECTIONAL_INPUT.GetXY
-        or not DIRECTIONAL_INPUT.Activate or not DIRECTIONAL_INPUT.Deactivate
-        or not ZO_DI_RIGHT_STICK then
-        --trialAlerts.printMessage("Gamepad directional input API is unavailable.")
-        return
+--helper function to clear all text fields in box
+function trialAlerts.clearAllBox()
+    for i = 1, 10 do
+        local label = _G["trialTrackBoxNotify" .. i]
+        if label then
+            label:SetText("")
+        end
+        notifyBoxTokens[i] = nil
     end
+    isBoxActive = false
+    trialTrackBox:SetHidden(true)
+end
 
-    if normalNotifyMover.active then
-        DIRECTIONAL_INPUT:Deactivate(normalNotifyMover)
-        normalNotifyMover.active = false
-        --trialAlerts.printMessage("Normal notification positioning saved.")
-    else
-        normalNotifyMover.active = true
-        trialTrackNormNotify:SetHidden(false)
-        DIRECTIONAL_INPUT:Activate(normalNotifyMover, normalNotifyMover.control)
-        --trialAlerts.printMessage("Move normal notification with left stick or D-pad. Type /ta move to finish.")
+--helper function to populate the box with example text
+local function populateAllBox()
+    for i = 1, 10 do
+        local label = _G["trialTrackBoxNotify" .. i]
+        if label then
+            label:SetText("Hello from box " .. i)
+        end
+    end
+end
+
+--helper function to set colour of box text fields
+local function setBoxColour(colour)
+    local r, g, b, a = colour:UnpackRGBA()
+    for i = 1, 10 do
+        local label = _G["trialTrackBoxNotify" .. i]
+        if label then
+            label:SetColor(r, g, b, a)
+        end
     end
 end
 
@@ -279,40 +393,6 @@ local function toggleBoxNotifyMover()
     end
 end
 
---helper function to clear all text fields in box
-function trialAlerts.clearAllBox()
-    for i = 1, 10 do
-        local label = _G["trialTrackBoxNotify" .. i]
-        if label then
-            label:SetText("")
-        end
-        notifyBoxTokens[i] = nil
-    end
-    isBoxActive = false
-    trialTrackBox:SetHidden(true)
-end
-
---helper function to populate the box with example text
-local function populateAllBox()
-    for i = 1, 10 do
-        local label = _G["trialTrackBoxNotify" .. i]
-        if label then
-            label:SetText("Hello from box " .. i)
-        end
-    end
-end
-
---helper function to set colour of box text fields
-local function setBoxColour(colour)
-    local r, g, b, a = colour:UnpackRGBA()
-    for i = 1, 10 do
-        local label = _G["trialTrackBoxNotify" .. i]
-        if label then
-            label:SetColor(r, g, b, a)
-        end
-    end
-end
-
 --when UI opens
 local function onMenuOpened()
     trialTrackLoudNotify:SetHidden(true)
@@ -341,11 +421,6 @@ local function onSceneStateChange(scene, oldState, newState)
         elseif sceneName == "playerSubmenu" and newState == SCENE_SHOWN then
             if flagForMenu then
                 --here is where this addons options menu is closed and returns to the main addon screen
-                --deactivate the right stick movement from normal adjustment
-                if normalNotifyMover.active then
-                    DIRECTIONAL_INPUT:Deactivate(normalNotifyMover)
-                    normalNotifyMover.active = false
-                end
                 --deactivate the right stick movement from box adjustment
                 if boxNotifyMover.active then
                     DIRECTIONAL_INPUT:Deactivate(boxNotifyMover)
@@ -360,13 +435,6 @@ local function onSceneStateChange(scene, oldState, newState)
             end
         end
     end
-end
-
---set normal notification area screen position in options
-local function setAnchorNorm()
-    trialTrackNormNotify:SetHidden(false)
-    trialTrackNormNotify:ClearAnchors()
-    trialTrackNormNotify:SetAnchor(TOP, trialTrackNorm, TOP, trialAlerts.savedVariables.xAxisTextNorm, trialAlerts.savedVariables.yAxisTextNorm)
 end
 
 --set text area screen position in options
@@ -387,6 +455,174 @@ local function setFontSizeBox(stage)
     for i = 1, 10 do
         local label = GetControl(trialTrackBox, "Notify" .. i)
         setFontSize(label, stage)
+    end
+end
+
+--checks health threshold crossings independently for each boss
+local function onBossHealthUpdate(unitTag, bossName, mode, healthPercent)
+    local tracking = zone.name.bossTracking[unitTag]
+
+    --first health reading establishes the baseline; already-passed thresholds are skipped
+    if not tracking or tracking.bossName ~= bossName then
+        tracking = {
+            bossName = bossName,
+            lastPercent = healthPercent,
+        }
+        zone.name.bossTracking[unitTag] = tracking
+
+        return
+    end
+
+    local bossNotifications = zone.name.healthNotifications[bossName]
+    local sortedThresholds = bossNotifications and bossNotifications[mode]
+    if not sortedThresholds then
+        tracking.lastPercent = healthPercent
+        return
+    end
+
+    --fire only when health crosses a threshold downward after its baseline
+    for _, entry in ipairs(sortedThresholds) do
+        if tracking.lastPercent > entry.hp and healthPercent <= entry.hp then
+            entry.fn()
+        end
+    end
+
+    tracking.lastPercent = healthPercent
+end
+
+--detects boss1 difficulty from max health; other bosses use boss1's current mode
+function trialAlerts.onPowerUpdate(eventCode, unitTag, powerIndex, powerType, powerValue, powerMax)
+    if powerType ~= POWERTYPE_HEALTH then return end
+    if not unitTag or not string.match(unitTag, "^boss%d+$") then return end
+    if not zone or not zone.name then return end
+
+    local bossNumber = tonumber(string.match(unitTag, "^boss(%d+)$"))
+    if not bossNumber or bossNumber > 10 then return end
+    if powerValue == nil or powerMax == nil or powerMax <= 0 then return end
+
+    local bossName = zo_strformat("<<1>>", GetUnitName(unitTag))
+    if not bossName or bossName == "" then return end
+
+    local healthPercent = (powerValue / powerMax) * 100
+    local mode = zone.name.currentMode
+
+    if unitTag == "boss1" then
+        local bossData = zone.name.bossHealth[bossName]
+        local tracking = zone.name.bossTracking[unitTag]
+        local isNewBoss1 = not tracking or tracking.bossName ~= bossName
+        local detectedMode
+
+        --only look up max health if this boss1 name exists in bossHealth
+        if bossData and (isNewBoss1 or healthPercent > 99) then
+            for difficulty, referenceHealth in pairs(bossData) do
+                if powerMax == referenceHealth then
+                    detectedMode = difficulty
+                    break
+                end
+            end
+        end
+
+        --fall back to already-established fight mode if boss1 swapped mid-fight
+        detectedMode = detectedMode or (tracking and tracking.mode) or zone.name.currentMode
+
+        --initially identify boss1 (or handle a mid-fight boss1 swap)
+        if isNewBoss1 then
+            tracking = {
+                bossName = bossName,
+                maxHealth = powerMax,
+                mode = detectedMode,
+                lastPercent = healthPercent,
+            }
+            zone.name.bossTracking[unitTag] = tracking
+            zone.name.currentMode = detectedMode
+            return
+        end
+
+        --difficulty/max-health changes are only checked while boss1 remains above 99%
+        if healthPercent > 99 and detectedMode and
+            (tracking.mode ~= detectedMode or tracking.maxHealth ~= powerMax) then
+
+            tracking.mode = detectedMode
+            tracking.maxHealth = powerMax
+            tracking.lastPercent = healthPercent
+            zone.name.currentMode = detectedMode
+            return
+        end
+
+        --once boss1 reaches 99%, retain its established mode for the rest of the fight
+        mode = tracking.mode or zone.name.currentMode
+        zone.name.currentMode = mode
+    end
+
+    --boss2-boss10 only track name and health percentage; difficulty comes from boss1
+    onBossHealthUpdate(unitTag, bossName, mode, healthPercent)
+end
+
+--detect bosses on arena entry and when the boss list changes
+function trialAlerts.onBossesChanged()
+    for i = 1, 10 do
+        local unitTag = "boss" .. i
+        if DoesUnitExist(unitTag) then
+            local powerValue, powerMax = GetUnitPower(unitTag, POWERTYPE_HEALTH)
+            trialAlerts.onPowerUpdate(nil, unitTag, nil, POWERTYPE_HEALTH, powerValue, powerMax)
+        end
+    end
+end
+
+--check whether the player, any group member, or any active boss is still in combat
+local function isGroupOrBossInCombat()
+    if IsUnitInCombat("player") then
+        return true
+    end
+
+    for i = 1, GetGroupSize() do
+        local unitTag = GetGroupUnitTagByIndex(i)
+        if unitTag and DoesUnitExist(unitTag) and IsUnitInCombat(unitTag) then
+            return true
+        end
+    end
+
+    for i = 1, 10 do
+        local bossTag = "boss" .. i
+        if DoesUnitExist(bossTag) and IsUnitInCombat(bossTag) then
+            return true
+        end
+    end
+
+    return false
+end
+
+--schedule a raid-wide wipe/encounter-end reset check after a 5-second delay
+local function scheduleCombatResetCheck()
+    local myToken = {}
+    trialAlerts.resetToken = myToken
+
+    zo_callLater(function()
+        if trialAlerts.resetToken == myToken and not isGroupOrBossInCombat() then
+            trialAlerts.clearAllBox()
+            trialAlerts.resetToken = nil
+            if not zone or not zone.name then return end
+            zone.name.bossTracking = {}
+            zone.name.currentMode = nil
+        end
+    end, 5000)
+end
+
+--reset boss tracking 5 seconds after the entire raid/boss drops combat
+function trialAlerts.onCombatStateChanged(eventCode, inCombat)
+    if inCombat then
+        --cancel a pending reset if combat resumes during the delay
+        trialAlerts.resetToken = nil
+        return
+    end
+
+    scheduleCombatResetCheck()
+end
+
+--re-trigger the wipe reset check whenever a group member dies (catches last-man-standing wipes while you are already dead)
+function trialAlerts.onGroupDeathStateChanged(eventCode, unitTag, isDead)
+    if isDead and not IsUnitInCombat("player") then
+        scheduleCombatResetCheck()
     end
 end
 
@@ -417,8 +653,8 @@ local function createOptions()
         },
         {
             type = "dropdown",
-            name = "Notification Type",
-            tooltip = "Choose between different types of notifications.\n\nOBNOXIOUS notifications are loud and proud, you cannot miss it, it will tell you exactly when to do a mechanic and how to do it.\n\nNORMAL notifications just tell you that a mechanic is happening without guiding you to take a specific action.\n\nTRIAL LEAD is a smaller box type panel, you get the same notifications as normal but in a much more discreet way that takes up less screen space plus you get extra information.",
+            name = "Health Based Notification Type",
+            tooltip = "Choose between different types of notifications. The health based notifications appear in the middle of the screen near the top.\n\nOBNOXIOUS notifications are loud and proud, you cannot miss it, it will tell you exactly when to do a health based mechanic and how to do it. As well as provide tips throughout a fight.\n\nNORMAL notifications just tell you that a health based mechanic is happening without guiding you to take a specific action.",
             choices = trialAlerts.notificationType,
             getFunc = function() flagForMenu = true return trialAlerts.savedVariables.notificationType end,
             setFunc = function(var) trialAlerts.savedVariables.notificationType = var end,
@@ -426,7 +662,7 @@ local function createOptions()
         {
             type = "dropdown",
             name = "Role Type",
-            tooltip = "Choose between DD, HEALER and TANK.\n\nYou will be given notifications that are best suited to your role, sometimes only certain roles need to complete certain mechanics.\n\nNOTE: If you choose TRIAL LEAD notification type then this role selection doesn't matter, you will be given all useful info regardless.",
+            tooltip = "Choose between DD, HEALER, TANK and TRIAL LEAD.\n\nYou will be given notifications that are best suited to your role, sometimes only certain roles need to complete certain mechanics.\n\nNOTE: If you choose TRIAL LEAD Role Type then you will be given all useful info regardless of which role you are playing.",
             choices = trialAlerts.roleType,
             getFunc = function() return trialAlerts.savedVariables.roleType end,
             setFunc = function(var) trialAlerts.savedVariables.roleType = var end,
@@ -434,7 +670,7 @@ local function createOptions()
         {
             type = "slider",
             name = "Text Size Normal",
-            tooltip = "Adjust the size of the NORMAL notification text.",
+            tooltip = "Adjust the size of the NORMAL health based notification text that appears in the top centre of the screen.\nNOTE: The Obnoxious notification text size cannot be adjusted.",
             min = 1, max = 5, step = 1,
             getFunc = function()
                 return trialAlerts.savedVariables.uiSizeNorm
@@ -444,33 +680,13 @@ local function createOptions()
                 trialTrackNormNotify:SetHidden(false)
                 trialAlerts.savedVariables.uiSizeNorm = value
                 setFontSize(trialTrackNormNotify, value)
-                setAnchorNorm()
             end,
             default = trialAlerts.defaults.uiSizeNorm,
         },
         {
-            type = "checkbox",
-            name = "Text Position Normal",
-            tooltip = "Use the Right-Stick movement to adjust the screen position of the NORMAL notification text.\nToggle ON to use the stick to move the text and toggle OFF when you are finished.",
-            getFunc = function()
-                return normalNotifyMover.active
-            end,
-            setFunc = function(value)
-            trialTrackNormNotify:SetText("Hello from NORMAL notify")
-            trialTrackNormNotify:SetHidden(false)
-                if value then
-                    toggleNormalNotifyMover()
-                elseif normalNotifyMover.active then
-                    toggleNormalNotifyMover()
-                end
-            end,
-            default = false,
-            width = "full",
-        },
-        {
             type = "slider",
-            name = "Text Size Trial Lead",
-            tooltip = "Adjust the text size of the TRIAL LEAD notification box.",
+            name = "Text Size Box",
+            tooltip = "Adjust the text size of the notification box.",
             min = 1, max = 5, step = 1,
             getFunc = function()
                 return trialAlerts.savedVariables.uiSizeBox
@@ -486,8 +702,8 @@ local function createOptions()
         },
         {
             type = "checkbox",
-            name = "Text Position Trial Lead",
-            tooltip = "Use the Right-Stick movement to adjust the screen position of the TRIAL LEAD notification box.\nToggle ON to use the stick to move the box and toggle OFF when you are finished.",
+            name = "Text Position Box",
+            tooltip = "Use the Right-Stick to adjust the screen position of the notification box.\nToggle ON to use the stick to move the box and toggle OFF when you are finished.",
             getFunc = function()
                 return boxNotifyMover.active
             end,
@@ -531,10 +747,13 @@ local function createOptions()
                 --if box if active do not show example box
                 if isBoxActive then return end
 
-                trialTrackNormNotify:SetText("Hello from NORMAL notify")
-                trialTrackNormNotify:SetHidden(false)
-                trialTrackLoudNotify:SetText("Hello from Loud Obnoxious")
-                trialTrackLoudNotify:SetHidden(false)
+                if trialAlerts.savedVariables.notificationType == "Normal" then
+                    trialTrackNormNotify:SetText("Hello from NORMAL notify")
+                    trialTrackNormNotify:SetHidden(false)
+                elseif trialAlerts.savedVariables.notificationType == "Obnoxious" then
+                    trialTrackLoudNotify:SetText("Hello from Loud Obnoxious")
+                    trialTrackLoudNotify:SetHidden(false)
+                end
                 populateAllBox()
                 trialTrackBox:SetHidden(false)
 
@@ -551,7 +770,7 @@ local function createOptions()
         {
             type = "checkbox",
             name = "Play Sound",
-            tooltip = "Plays audio when the notification starts. NOTE: No sound will be played while using TRIAL LEAD notification type.",
+            tooltip = "Plays audio when a notification starts. NOTE: No sound will be played while using TRIAL LEAD role type.",
             getFunc = function()
                 return trialAlerts.savedVariables.shouldPlaySound
             end,
@@ -580,7 +799,7 @@ local function createOptions()
 end
 
 --start tracking a trial
-local function startZoneTracking(zoneId)
+local function startZoneTracking()
 
     local difficulty = GetCurrentZoneDungeonDifficulty()
     if difficulty == DUNGEON_DIFFICULTY_VETERAN then
@@ -590,17 +809,13 @@ local function startZoneTracking(zoneId)
     else trialAlerts.zoneDifficulty = "Unknown"
     end
 
-    local zone = trialAlerts.zones[zoneId]
-    if not zone then return end
     trialAlerts.isTrackingZone = true
     zone.name.startTracking()
 end
 
 --stop tracking a trial
-local function stopZoneTracking(zoneId)
+local function stopZoneTracking()
 
-    if not trialAlerts.isTrackingZone then return end
-    local zone = trialAlerts.zones[zoneId]
     trialAlerts.isTrackingZone = false
     if zone and zone.name and zone.name.stopTracking then
         zone.name.stopTracking()
@@ -612,23 +827,22 @@ local function checkCurrentZone()
     local zoneIndex = GetUnitZoneIndex("player")
     local zoneId = GetZoneId(zoneIndex)
 
-    local zone = trialAlerts.zones[zoneId]
-
     --already tracking this zone
     if trialAlerts.activeZoneId == zoneId then
         return
     end
 
-    --stop tracking the previous zone
+    --stop tracking the previous zone while `zone` still points to it
     if trialAlerts.isTrackingZone then
-        stopZoneTracking(trialAlerts.activeZoneId)
+        stopZoneTracking()
     end
 
     trialAlerts.activeZoneId = zoneId
+    zone = trialAlerts.zones[zoneId]
 
     --only start tracking if this zone is enabled
     if zone and zone.enabled then
-        startZoneTracking(zoneId)
+        startZoneTracking()
     end
 end
 
@@ -642,6 +856,9 @@ local function activated()
 
     --run zone check function
     checkCurrentZone()
+
+    --run group check
+    UpdateGroupNameTable()
 end
 
 --an addon has loaded
@@ -653,7 +870,7 @@ local function onAddOnLoaded(event, name)
     end
 
     --unregister for notifications of add-on loaded
-    EVENT_MANAGER:UnregisterForEvent(trialAlerts.appName, EVENT_ADD_ON_LOADED)
+    EVENT_MANAGER:UnregisterForEvent(trialAlerts.appName  .. "_loaded", EVENT_ADD_ON_LOADED)
 
     --load saved variables
     trialAlerts.savedVariables = ZO_SavedVars:NewCharacterIdSettings("trialAlertsAddonVars", 1, "Settings", trialAlerts.defaults, GetUnitName("player"))
@@ -674,7 +891,6 @@ local function onAddOnLoaded(event, name)
     colourStartup = ZO_ColorDef:New(unpack(trialAlerts.savedVariables.textColor))
 
     --setup normal notification area
-    trialTrackNormNotify:SetMovable(true)
     setFontSize(trialTrackNormNotify, trialAlerts.savedVariables.uiSizeNorm)
     trialTrackNormNotify:SetText("")
     trialTrackNormNotify:SetColor(colourStartup:UnpackRGBA())
@@ -693,10 +909,6 @@ local function onAddOnLoaded(event, name)
     setBoxColour(colourStartup)
     trialTrackBox:SetHidden(true)
 
-    --setup normal notification area position on screen from saved variables
-    trialTrackNormNotify:ClearAnchors()
-    trialTrackNormNotify:SetAnchor(TOP, trialTrackNorm, TOP, trialAlerts.savedVariables.xAxisTextNorm, trialAlerts.savedVariables.yAxisTextNorm)
-
     --setup box panel notification area position on screen from saved variables
     trialTrackBox:ClearAnchors()
     trialTrackBox:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, trialAlerts.savedVariables.xAxisTextBox, trialAlerts.savedVariables.yAxisTextBox)
@@ -705,11 +917,17 @@ local function onAddOnLoaded(event, name)
     SCENE_MANAGER:RegisterCallback("SceneStateChanged", onSceneStateChange)
 
     --register for activation notifications, leaving this always active
-    EVENT_MANAGER:RegisterForEvent(trialAlerts.appName, EVENT_PLAYER_ACTIVATED, activated)
+    EVENT_MANAGER:RegisterForEvent(trialAlerts.appName .. "_activated", EVENT_PLAYER_ACTIVATED, activated)
+
+    --register for group activity notifications
+    EVENT_MANAGER:RegisterForEvent(trialAlerts.appName  .. "_group", EVENT_GROUP_UPDATE, UpdateGroupNameTable)
+    EVENT_MANAGER:RegisterForEvent(trialAlerts.appName  .. "_groupJoin", EVENT_GROUP_MEMBER_JOINED, UpdateGroupNameTable)
+    EVENT_MANAGER:RegisterForEvent(trialAlerts.appName  .. "_groupLeft", EVENT_GROUP_MEMBER_LEFT, UpdateGroupNameTable)
+    EVENT_MANAGER:RegisterForEvent(trialAlerts.appName  .. "_groupStatus", EVENT_GROUP_MEMBER_CONNECTED_STATUS, UpdateGroupNameTable)
 
     --set is loaded boolean for use later, to stop scene change hiding anything at first load in
     zo_callLater(function () isLoaded = true end, 2000)
 end
 
 --register for notification that an addon has been loaded
-EVENT_MANAGER:RegisterForEvent(trialAlerts.appName, EVENT_ADD_ON_LOADED, onAddOnLoaded)
+EVENT_MANAGER:RegisterForEvent(trialAlerts.appName  .. "_loaded", EVENT_ADD_ON_LOADED, onAddOnLoaded)

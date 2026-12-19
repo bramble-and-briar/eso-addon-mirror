@@ -461,6 +461,7 @@ end
 function records:ResetAll()
     self:ClearDays()
     sv.totals = { kills = 0, deaths = 0 }
+    self.streak = 0
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -573,17 +574,46 @@ end
 function records:AttributeKill(pending, blow)
     self:AddAbility(self:Day(pending.day, true).killedWith, blow.id, blow.name)
     pending.done = true
+    pending.abilityName = blow.name
     RefreshRanking()
+    -- the kill banner may already be up for this kill, waiting for its skill
+    if ADDON.banner then
+        ADDON.banner:OnKillAttributed(pending)
+    end
+end
+
+-- The player's kills since they last died, this session.
+function records:Streak()
+    return self.streak or 0
+end
+
+-- How many times this player has been killed by the player in the days that are kept, this kill
+-- included once it is counted. The same key as AddPlayer: the account name, or the character name
+-- when there is none.
+function records:KillCountOf(displayName, characterName)
+    displayName = displayName or ""
+    characterName = characterName or ""
+    local key = displayName ~= "" and displayName or ("c:" .. characterName)
+    local count = 0
+    for _, day in pairs(sv.records) do
+        local entry = day.killedPlayers[key]
+        if entry then
+            count = count + entry.count
+        end
+    end
+    return count
 end
 
 -- The player got a kill (the kill feed's victim is somebody else). The names are the victim's, as
--- the feed gives them.
+-- the feed gives them. Returns the record of the kill, which learns its skill when the killing blow
+-- is paired with it.
 function records:OnKill(victimDisplayName, victimCharacterName)
     self:Prune()
     local dayKey = self:DayKey()
     local day = self:Day(dayKey, true)
     day.kills = day.kills + 1
     sv.totals.kills = sv.totals.kills + 1
+    self.streak = (self.streak or 0) + 1
     self:AddPlayer(day.killedPlayers, victimDisplayName, victimCharacterName)
 
     local now = GetFrameTimeMilliseconds()
@@ -597,6 +627,7 @@ function records:OnKill(victimDisplayName, victimCharacterName)
         self.lastBlow = nil
     end
     RefreshRanking()
+    return pending
 end
 
 -- The player was killed, by the player with these names.
@@ -606,6 +637,7 @@ function records:OnDeath(killerDisplayName, killerCharacterName)
     local day = self:Day(dayKey, true)
     day.deaths = day.deaths + 1
     sv.totals.deaths = sv.totals.deaths + 1
+    self.streak = 0
     self:AddPlayer(day.diedToPlayers, killerDisplayName, killerCharacterName)
     self.pendingDeath = { day = dayKey, time = GetFrameTimeMilliseconds(), done = false }
     RefreshRanking()

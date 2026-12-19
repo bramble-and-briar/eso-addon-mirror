@@ -157,16 +157,13 @@ end
 --- 连续切图时取消上一次，只保留最后一次。
 local function ScheduleCheck()
     if pendingHandle then
-        pcall(zo_cancelTimer, pendingHandle)
+        zo_removeCallLater(pendingHandle)
         pendingHandle = nil
     end
 
     pendingHandle = zo_callLater(function()
         pendingHandle = nil
-        local ok, err = pcall(Notifier.Check)
-        if not ok then
-            d("|cff5555AAA notifier error: " .. tostring(err) .. "|r")
-        end
+        Notifier.Check()
     end, 1000)
 end
 
@@ -207,7 +204,7 @@ function Notifier.OnSettingChanged(setting, value)
             Notifier.Initialize()
         else
             if pendingHandle then
-                pcall(zo_cancelTimer, pendingHandle)
+                zo_removeCallLater(pendingHandle)
                 pendingHandle = nil
             end
             notifiedZones = {}

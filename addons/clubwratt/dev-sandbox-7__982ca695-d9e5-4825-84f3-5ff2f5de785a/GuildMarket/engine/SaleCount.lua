@@ -35,6 +35,14 @@
 --             listing-hours there in the span (standing listings and goings, each from its put-up or the span's
 --             start to its end, its going or now), vanished listings and confirmed sales; and vanished by price band.
 --             Then lines of each trader's youngest-band went/before from its banded lines in the span
+--   sale V05  his traders' FREE goings a read found gone, sold/removed/unknown by what became of their cheaper
+--             copies (same kind, less for one, at another trader, up before it was found gone and not ended or gone
+--             before it was last seen), in its district (TraderTable.DistrictAt at its gap's middle) and elsewhere
+--             apart: none; stood (one was still there when it was found gone: still standing and seen at or after
+--             then, Still.SeenAt, or found gone itself only after it); unseen (none stood, and one still standing
+--             was not seen since); gone (every one found gone too, its gap overlapping this one's). James,
+--             2026-12-18: "listings with more expensive copies nearby that were deemed to not sell, versus if that
+--             cheaper copy was actually missing"
 local GM = GuildMarket
 local Log = GM.Log
 local Clock = GM.Clock
@@ -45,6 +53,7 @@ local Goings = GM.Goings
 local Traders = GM.Traders
 local TraderTable = GM.TraderTable
 local ItemFates = GM.ItemFates
+local Still = GM.Still
 
 local SaleCount = {}
 
@@ -54,7 +63,7 @@ local WINDOW_H = { 4, 8, 14, 21 }   -- the window bands' upper edges, hours (the
 local CLASS = { 0, 3, 20 }      -- an item's class by its confirmed sales: 0, 1 to 3, 4 to 20, over 20 (doubt (e))
 local LINE_MOST = 1600          -- a line stops here (the library keeps a line of at most 1,900 bytes)
 local OWN_MOST = 8              -- his traders given a V04 line each; past it they are pooled with the others
-SaleCount.LINES_MOST = 1 + 2 + 1 + (OWN_MOST + 1) + 4
+SaleCount.LINES_MOST = 1 + 2 + 1 + (OWN_MOST + 1) + 4 + 1
 local RATE_LINES = 4            -- of those, the lines of the traders' young-band rates
 
 local SOLD, REMOVED = ItemFates.SOLD, ItemFates.REMOVED
@@ -68,12 +77,17 @@ local CHEAPER = { "nocheaper", "cheaper", "cheapernotkept" }
 local COMPANY = { "alone", "sameseller", "otherseller", "notknown" }
 local WINDOWS = { "<=4h", "5-8h", "9-14h", "15-21h", ">21h" }
 local CLASSES = { "0", "1-3", "4-20", ">20" }
+local SHADES = { "none", "stood", "unseen", "gone" }
+local NONE, STOOD, UNSEEN, GONE = 1, 2, 3, 4
+local OVER = { [NONE] = 0, [GONE] = 1, [UNSEEN] = 2, [STOOD] = 3 }   -- of two copies' shades, the one a going takes
 
 local fates = ItemFates.New()
 -- One item's sales and goings, as ItemFates reads them, by slot (made once, filled again for each item).
 local S = { n = 0, order = {}, guild = {}, kind = {}, quantity = {}, total = {}, time = {}, own = {}, summed = {} }
 local G = { n = 0, order = {}, how = {}, trader = {}, kind = {}, stack = {}, total = {}, time = {}, window = {},
   left = {}, clear = {}, found = {}, seller = {}, band = {}, cheaper = {}, verdict = {} }
+-- The item's standing listings for V05 (`item`: whose they are; filled at the item's first FREE going of his).
+local L = { item = 0, n = 0, kind = {}, trader = {}, each = {}, put = {}, ends = {}, seen = {} }
 
 local function Zeros(n)
   local t = {}
@@ -86,7 +100,7 @@ end
 function SaleCount.New(now, covers)
   local c = { now = now, from = now - SPAN_S, covers = covers, item = 1, phase = 1, t = 1, out = {}, lines = 0, size = 0,
     slots = {}, own = {}, nOwn = 0,
-    m1 = Zeros(45), rule = Zeros(5), free = Zeros(5), m2 = Zeros(2 * 18 * 3),
+    m1 = Zeros(45), rule = Zeros(5), free = Zeros(5), m2 = Zeros(2 * 18 * 3), m5 = Zeros(2 * 4 * 3),
     m3 = Zeros(7 * 5), watch = Zeros(3), m4 = Zeros((OWN_MOST + 1) * 18), wFrom = {}, wTo = {}, wN = {} }
   TraderTable.At(now)                 -- (made where it is stale, as every reader of it does)
   local own = select(6, TraderTable.Arrays())
@@ -189,6 +203,49 @@ local function Add(t, i, by)
   t[i] = t[i] + by
 end
 
+local function FillListings(item)
+  local n = 0
+  for i = 1, Listings.Open(item) do
+    local kind, at, stack, price, ends = Listings.Read(i)
+    n = n + 1
+    L.kind[n], L.trader[n], L.each[n], L.put[n], L.ends[n] = kind, at, price / stack, ends - RUN_S, ends
+    L.seen[n] = Still.SeenAt(at, ends - RUN_S, 0, 0)
+  end
+  L.n, L.item = n, item
+end
+
+-- V05: the shade of going g's cheaper copies in its district and elsewhere (NONE, STOOD, UNSEEN, GONE).
+local function Shades(g)
+  local kind, trader, each = G.kind[g], G.trader[g], G.total[g] / G.stack[g]
+  local to = G.time[g]
+  local from = to - G.window[g]
+  local mid = to - G.window[g] / 2
+  local home = TraderTable.DistrictAt(trader, mid)
+  local near, far = NONE, NONE
+  for i = 1, L.n + G.n do
+    local at, shade
+    if i <= L.n then
+      if L.kind[i] == kind and L.trader[i] ~= trader and L.each[i] < each and L.put[i] <= to and L.ends[i] >= to then
+        at, shade = L.trader[i], L.seen[i] >= to and STOOD or UNSEEN
+      end
+    else
+      local j = i - L.n
+      if j ~= g and G.kind[j] == kind and G.trader[j] ~= trader and G.total[j] / G.stack[j] < each
+          and G.time[j] + G.left[j] * 3600 - RUN_S <= to and G.time[j] > from then
+        at, shade = G.trader[j], G.time[j] - G.window[j] >= to and STOOD or GONE
+      end
+    end
+    if at then
+      if home ~= 0 and TraderTable.DistrictAt(at, mid) == home then
+        near = OVER[shade] > OVER[near] and shade or near
+      else
+        far = OVER[shade] > OVER[far] and shade or far
+      end
+    end
+  end
+  return near, far
+end
+
 -- V01 and V02: one going of his traders in the span.
 local function CountOwn(c, g)
   local fate = ItemFates.Of(fates, g) or 3
@@ -198,6 +255,12 @@ local function CountOwn(c, g)
   if found == 1 and G.how[g] == FREE then
     Add(c.rule, age, G.clear[g] / 9)
     Add(c.free, age, 1)
+    if L.item ~= c.item then
+      FillListings(c.item)
+    end
+    local near, far = Shades(g)
+    Add(c.m5, (near - 1) * 3 + fate, 1)
+    Add(c.m5, (4 + far - 1) * 3 + fate, 1)
   end
   if found == 3 then
     return
@@ -289,7 +352,8 @@ local function Write(code, head)
   if code == 1 then Log.Add("sale V01", "%s", text)
   elseif code == 2 then Log.Add("sale V02", "%s", text)
   elseif code == 3 then Log.Add("sale V03", "%s", text)
-  else Log.Add("sale V04", "%s", text) end
+  elseif code == 4 then Log.Add("sale V04", "%s", text)
+  else Log.Add("sale V05", "%s", text) end
 end
 
 local function Triple(t, i)
@@ -322,6 +386,18 @@ local function V02(c)
     Write(2, (found == 1 and "found gone by a read" or "ended by his guild's sale") .. " at his traders, 28 days, "
       .. "sold/removed/unknown: ")
   end
+end
+
+local function V05(c)
+  for side = 1, 2 do
+    Put(side == 1 and "in its district:" or "elsewhere:")
+    for k = 1, 4 do
+      Put(SHADES[k] .. "=" .. Triple(c.m5, ((side - 1) * 4 + k - 1) * 3 + 1) .. (k == 4 and side == 1 and ";" or ""))
+    end
+  end
+  Write(5, "his traders' free goings found gone by a read, 28 days, by their cheaper copies (stood: one still there "
+    .. "when it was found gone; unseen: one not seen since; gone: every one found gone too, in a gap overlapping its "
+    .. "own), sold/removed/unknown: ")
 end
 
 -- V03's count of one trader's whole reads' lines in the span (trader c.t); true once every trader is counted.
@@ -420,7 +496,7 @@ end
 
 -- The pieces past the last item, in order, each run until it says it is done: a line written, or one trader's lines
 -- counted, so a step looks at its deadline between any two of them.
-local ENDS = { Once(V01), Once(V02), CountLines, V03, Once(V04), Rates }
+local ENDS = { Once(V01), Once(V02), Once(V05), CountLines, V03, Once(V04), Rates }
 
 function SaleCount.Step(c, deadlineMs)
   local count = Items.Count()

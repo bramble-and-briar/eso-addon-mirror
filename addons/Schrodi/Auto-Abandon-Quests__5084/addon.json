@@ -8,6 +8,10 @@
   "category_id": "159",
   "compatibility": [
     {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
       "name": "Season One",
       "version": "12.1.0"
     }
@@ -18,7 +22,7 @@
     "AutoAbandonQuests"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5084/",
-  "fingerprint": "6eac329c36f4d01876809b22df6fb5a7bb91b6c01b7d6cb9b0c00ef46cd9889e",
+  "fingerprint": "23131b78e44072b29b0a2738332b8be5358ba78a5550f406676671a0ff98ce5f",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18679.png"
   ],
@@ -28,11 +32,11 @@
   "source_id": "5084",
   "source_url": "https://www.esoui.com/downloads/info5084-AutoAbandonQuests.html",
   "stats": {
-    "downloads": 50,
+    "downloads": 74,
     "favorites": 0,
-    "monthly_downloads": 47
+    "monthly_downloads": 71
   },
   "title": "Auto Abandon Quests",
-  "updated_at": 1796832002000,
-  "version": "1.5.1"
+  "updated_at": 1797637533000,
+  "version": "1.6.0"
 }

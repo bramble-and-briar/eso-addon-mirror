@@ -1,0 +1,27 @@
+; Tech
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax
+; Media Inc. or its affiliates. The Elder Scrolls and related logos are
+; registered trademarks or trademarks of ZeniMax Media Inc. in the United
+; States and/or other countries. All rights reserved.
+;
+; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
+;
+; Console rules: the folder (Tech), this manifest (Tech.addon) and every file
+; below must match exactly, including upper / lower case, because the PS5
+; file system is case-sensitive.
+
+## Title: Tech
+## Description: PvP danger alerts (Negate, enemy DK Standard, siege, Eye of the Storm, Corrosive Armor, Northern Storm / Permafrost) and compact group burst timers (Deep Fissure, Proximity Detonation, Incinerate, Deep Breath). Gamepad and PS5 / Xbox ready.
+## Author: runthasht
+## Version: 1.1.0
+## AddOnVersion: 10100
+## APIVersion: 101051
+## SavedVariables: TechSavedVars
+## DependsOn: LibHarvensAddonSettings
+## OptionalDependsOn: LibGroupBroadcast
+
+Core.lua
+AbilityData.lua
+GroupSync.lua
+UI.lua
+Settings.lua

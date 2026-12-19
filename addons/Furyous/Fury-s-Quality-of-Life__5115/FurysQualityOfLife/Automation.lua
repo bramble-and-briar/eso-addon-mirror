@@ -12,6 +12,7 @@
 --   Close books                     books, notes and letters you find in the world close at once
 --   Close motif books               the book page of a crafting motif you learn closes at once
 --   Open all and Fillet all         two buttons on the inventory screen; Auto fillet (1.0.53)
+--   Destroy event writs             a third button there (2026.12.18.08)
 --
 -- Off means off: nothing is hooked or registered until a switch is first turned on. The game's
 -- dialog functions can't be unhooked again, so the one shared hook only looks the dialog's name up
@@ -364,7 +365,8 @@ local function Step()
             LootAll()
             return
         end
-        local left = Wanted(run.kind, run.slot) and GetSlotStackSize(BAG_BACKPACK, run.slot) or 0
+        local left = 0   -- 2026.12.17.07: plain if (checker)
+        if Wanted(run.kind, run.slot) then left = GetSlotStackSize(BAG_BACKPACK, run.slot) end
         if left < run.count then
             run.done = run.done + run.count - left
             run.slot = nil
@@ -492,14 +494,87 @@ function QOL.OpenBonusNow()
     Start("bonus")
 end
 
--- The two buttons on the inventory screen, on a small window of their own like the lock buttons,
--- under them so both pairs fit.
-local holder, fragment, openButton, filletButton
+------------------------------------------------------------------------------
+-- Destroy event writs (2026.12.18.08, Albert's ask): one press destroys every holiday charity writ
+-- in your bag (Deep Winter, Imperial, New Life, Witches Festival). Known by item id (the ids as
+-- WritWorthy lists them, credited on the ESOUI page only); a master writ whose English name says
+-- "Charity Writ" counts too, for new ones. Locked items are left alone. Bag only, never the bank.
+------------------------------------------------------------------------------
+local EVENT_WRIT_IDS = {
+    [145531] = true, [145545] = true, [145569] = true, [145570] = true, [145572] = true, [145574] = true,   -- New Life
+    [153482] = true, [153510] = true, [153748] = true, [153749] = true,                                    -- Witches Festival
+    [156731] = true, [156732] = true, [156733] = true, [156735] = true, [156736] = true,                   -- Deep Winter
+    [167169] = true, [167170] = true, [167171] = true, [167172] = true,                                    -- Imperial
+}
+local DESTROY_NAME = EVENT_NAME .. "DestroyWrits"
+local DESTROY_STEP_MS = 150
+local destroying   -- { done, tried }
+
+local function IsEventWrit(slot)
+    if IsItemPlayerLocked(BAG_BACKPACK, slot) then return false end
+    if EVENT_WRIT_IDS[GetItemId(BAG_BACKPACK, slot)] then return true end
+    if GetItemType(BAG_BACKPACK, slot) ~= ITEMTYPE_MASTER_WRIT then return false end
+    return zo_strlower(GetItemName(BAG_BACKPACK, slot)):find("charity writ", 1, true) ~= nil
+end
+
+local function CountEventWrits()
+    local n = 0
+    for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
+        if IsEventWrit(slot) then n = n + GetSlotStackSize(BAG_BACKPACK, slot) end
+    end
+    return n
+end
+
+local function WritWords(n)
+    if n == 1 then return "1 event writ" end
+    return n .. " event writs"
+end
+
+local function DestroyDone()
+    local done = destroying.done
+    destroying = nil
+    -- a moment for the server to answer, then say what went and anything that stayed
+    zo_callLater(function()
+        local left = CountEventWrits()
+        local text = "Destroyed " .. WritWords(done) .. "."
+        if left > 0 then text = text .. " Still in your bag: " .. WritWords(left) .. " (press the button again)." end
+        QOL.Msg(text)
+        QOL.RefreshOpenAllButtons()
+    end, 1000)
+end
+
+local function DestroyStep()
+    if not destroying then return end
+    for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
+        if not destroying.tried[slot] and IsEventWrit(slot) then
+            destroying.tried[slot] = true
+            destroying.done = destroying.done + GetSlotStackSize(BAG_BACKPACK, slot)
+            DestroyItem(BAG_BACKPACK, slot)
+            return
+        end
+    end
+    EVENT_MANAGER:UnregisterForUpdate(DESTROY_NAME)
+    DestroyDone()
+end
+
+function QOL.DestroyEventWrits()
+    if destroying then return end
+    if CountEventWrits() == 0 then QOL.Msg("No event writs in your bag.") return end
+    destroying = { done = 0, tried = {} }
+    EVENT_MANAGER:RegisterForUpdate(DESTROY_NAME, DESTROY_STEP_MS, DestroyStep)
+    DestroyStep()
+end
+
+-- The buttons on the inventory screen, on a small window of their own like the lock buttons,
+-- under them so both pairs fit. 2026.12.18.08: Destroy event writs is the third; they stack in
+-- order, the ones switched off leave no gap.
+local holder, fragment, openButton, filletButton, writButton
+local BUTTON_WIDTH = 200   -- 2026.12.18.08: 172 -> 200 so "Destroy event writs (99)" fits
 local INVENTORY_SCENE_NAME = "inventory"
 
 local function MakeButton(name, onClick, tip)
     local button = WINDOW_MANAGER:CreateControlFromVirtual(name, holder, "ZO_DefaultButton")
-    button:SetDimensions(172, 28)
+    button:SetDimensions(BUTTON_WIDTH, 28)
     button:SetHandler("OnClicked", onClick)
     QOL.Theme.SkinButton(button)
     QOL.Theme.Tip(button, tip)
@@ -513,9 +588,13 @@ local function ButtonText(kind)
     return "Fillet all (" .. n .. ")"
 end
 
+local function WritButtonText()
+    return "Destroy event writs (" .. CountEventWrits() .. ")"
+end
+
 local function Build()
     holder = WINDOW_MANAGER:CreateTopLevelWindow("FurysQualityOfLife_OpenAllButtons")
-    holder:SetDimensions(172, 62)
+    holder:SetDimensions(BUTTON_WIDTH, 96)
     holder:SetAnchor(TOPLEFT, ZO_CharacterEquipmentSlotsBackupMain, BOTTOMLEFT, 0, 84)
     holder:SetHidden(true)
     openButton = MakeButton("FurysQualityOfLife_OpenAll", QOL.OpenAll,
@@ -524,6 +603,8 @@ local function Build()
     filletButton = MakeButton("FurysQualityOfLife_FilletAll", QOL.FilletAll,
         "Fury's Quality of Life: fillets every fish in your bag, one after another. Locked items are skipped. Stops in combat, when your bag is nearly full, or when you press it again.")
     filletButton:SetAnchor(TOPLEFT, openButton, BOTTOMLEFT, 0, 6)
+    writButton = MakeButton("FurysQualityOfLife_DestroyWrits", QOL.DestroyEventWrits,
+        "Fury's Quality of Life: destroys every event writ in your bag at once, with no pop-up: Deep Winter, Imperial, New Life and Witches Festival charity writs. Locked items are left alone. Destroyed is gone for good.")
     fragment = ZO_SimpleSceneFragment:New(holder)
     fragment:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_FRAGMENT_SHOWING then QOL.RefreshOpenAllButtons() end
@@ -535,12 +616,14 @@ local function OnBagChanged()
     if holder and not holder:IsHidden() then
         openButton:SetText(ButtonText("open"))
         filletButton:SetText(ButtonText("fillet"))
+        writButton:SetText(WritButtonText())
     end
 end
 
 function QOL.RefreshOpenAllButtons()
-    local openOn, filletOn = QOL.SV().openAll, QOL.SV().filletButton   -- 2026.12.12.11: a switch each
-    local on = openOn or filletOn
+    local sv = QOL.SV()
+    local openOn, filletOn, writOn = sv.openAll, sv.filletButton, sv.destroyWrits   -- a switch each
+    local on = openOn or filletOn or writOn
     if not holder then
         if not on then return end
         Build()
@@ -555,13 +638,21 @@ function QOL.RefreshOpenAllButtons()
         end
         openButton:SetText(ButtonText("open"))
         filletButton:SetText(ButtonText("fillet"))
-        openButton:SetHidden(not openOn)
-        filletButton:SetHidden(not filletOn)
-        filletButton:ClearAnchors()
-        if openOn then
-            filletButton:SetAnchor(TOPLEFT, openButton, BOTTOMLEFT, 0, 6)
-        else
-            filletButton:SetAnchor(TOPLEFT, holder, TOPLEFT, 0, 0)
+        writButton:SetText(WritButtonText())
+        -- stack the switched-on buttons from the top, no gaps
+        local above
+        for _, pair in ipairs({ { openButton, openOn }, { filletButton, filletOn }, { writButton, writOn } }) do
+            local button, shown = pair[1], pair[2]
+            button:SetHidden(not shown)
+            button:ClearAnchors()
+            if shown then
+                if above then
+                    button:SetAnchor(TOPLEFT, above, BOTTOMLEFT, 0, 6)
+                else
+                    button:SetAnchor(TOPLEFT, holder, TOPLEFT, 0, 0)
+                end
+                above = button
+            end
         end
     elseif fragment.furyAdded then
         scene:RemoveFragment(fragment)
@@ -662,39 +753,78 @@ local QUEST_CHATTER = {
 }
 
 -- Which switched-on services this person offers, as switch -> option number.
--- A fence is a store whose list also has a Launder option (the game's own word, any language);
--- there the Merchant switch stays out, the Fence switch takes the store and Launder the launder.
+-- 2026.12.18.07: a fence (the assistant too) has ONE store option, "Store (Fence)", that opens the
+-- fence window with Sell and Launder tabs (option type 600 = shop, caption "Fence", seen in game).
+-- A store whose text or the person's caption names a fence (word per game language), or that sits
+-- next to a Launder option, is a fence: the Merchant switch stays out, Fence opens it on Sell, Launder opens it on the Launder tab (or picks a separate Launder option where there is one).
+local FENCE_WORDS = { "fence", "hehler", "perista", "receleu", "купщик", "盗品商", "销赃" }
+local function NamesFence(lowerText)
+    for _, word in ipairs(FENCE_WORDS) do
+        if lowerText:find(word, 1, true) then return true end
+    end
+    return false
+end
+
 local function Offered(optionCount)
     local launderWord = zo_strlower(GetString(SI_FENCE_LAUNDER_TAB))
     local deconText = GetString(SI_INTERACT_OPTION_UNIVERSAL_DECONSTRUCTION)
-    local found, shop, launder = {}, nil, nil
+    local found, shop, fenceShop, launder = {}, nil, nil, nil
+    local fenceCaption = NamesFence(zo_strlower(GetUnitCaption("interact")))   -- the game titles them "Fence"
     for index = 1, optionCount do
         local optionText, optionType, _, isImportant = GetChatterOption(index)
+        local lowerText = zo_strlower(optionText or "")
         if isImportant or QUEST_CHATTER[optionType] then return nil end   -- a quest: show the dialog
         if optionType == CHATTER_START_BANK then found.skipBank = found.skipBank or index
         elseif optionType == CHATTER_START_ARMORY then found.skipArmory = found.skipArmory or index
         elseif optionType == CHATTER_START_STABLE then found.skipStable = found.skipStable or index
         elseif optionText == deconText then found.skipDecon = found.skipDecon or index
-        elseif zo_strlower(optionText):find(launderWord, 1, true) then launder = launder or index
-        elseif optionType == CHATTER_START_SHOP then shop = shop or index
+        elseif lowerText:find(launderWord, 1, true) then launder = launder or index
+        elseif optionType == CHATTER_START_SHOP then
+            if fenceCaption or NamesFence(lowerText) then fenceShop = fenceShop or index else shop = shop or index end
         end
     end
-    if launder then
-        found.skipLaunder, found.skipFence = launder, shop
+    if fenceShop or launder then
+        found.skipFence = fenceShop or shop
+        found.skipLaunder = launder or found.skipFence
+        found.launderTab = not launder   -- one store option: switch to its Launder tab once it opens
     else
         found.skipMerchant = shop
     end
     return found
 end
 
+-- Launder via the fence store: once the fence window shows, pick its Launder tab (keyboard UI).
+local launderTabPending, launderHooked = false, false
+local function OpenLaunderTab()
+    launderTabPending = true
+    if launderHooked then return end
+    launderHooked = true
+    FENCE_SCENE:RegisterCallback("StateChange", function(_, newState)
+        if newState ~= SCENE_SHOWN then return end
+        if launderTabPending and FENCE_KEYBOARD.modeBar then
+            FENCE_KEYBOARD.modeBar:SelectFragment(SI_FENCE_LAUNDER_TAB)
+        end
+        launderTabPending = false
+    end)
+end
+
 local function OnChatterBegin(_, optionCount)
+    launderTabPending = false
     if IsShiftKeyDown() then return end
     local found = Offered(optionCount)
     if not found then return end
     local sv = QOL.SV()
     for _, key in ipairs(QOL.SKIP_DIALOG) do
         if sv[key] and found[key] then
-            SelectChatterOption(found[key])
+            local index = found[key]
+            if key == "skipArmory" then
+                -- 2026.12.17.10: picked at once, the first Armory of a session answered "You are busy";
+                -- a short wait lets the game finish starting the talk first
+                zo_callLater(function() SelectChatterOption(index) end, 250)
+            else
+                if key == "skipLaunder" and found.launderTab then OpenLaunderTab() end
+                SelectChatterOption(index)
+            end
             return
         end
     end

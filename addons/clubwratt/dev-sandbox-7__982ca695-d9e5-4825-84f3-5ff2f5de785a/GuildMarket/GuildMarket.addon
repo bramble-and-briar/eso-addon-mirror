@@ -1,7 +1,7 @@
 ## Title: Guild Market
 ## Author: clubwratt
-## Version: 1.0.63
-## AddOnVersion: 282
+## Version: 1.0.73
+## AddOnVersion: 292
 ## APIVersion: 101051 101052
 ## Description: Guild trader prices for gamepad: scans traders, reads your guilds' sales, prices every item.
 ## SavedVariables: GuildMarketSavedVars
@@ -42,6 +42,7 @@ game/History.lua
 game/Input.lua
 game/ItemInfo.lua
 game/Logger.lua
+game/Mail.lua
 game/Memory.lua
 game/Parts.lua
 game/Loop.lua
@@ -91,10 +92,12 @@ facts/SellRate.lua
 facts/Upkeep.lua
 engine/ItemFates.lua
 engine/NameOrder.lua
+engine/ReadWalk.lua
 engine/Relevance.lua
 engine/Rows.lua
 engine/SaleCount.lua
 engine/rule/Evidence.lua
+engine/rule/Chance.lua
 engine/rule/Deal.lua
 engine/rule/Pace.lua
 engine/rule/Depth.lua
@@ -107,6 +110,7 @@ engine/Readings.lua
 engine/GuildItems.lua
 engine/GuildSales.lua
 engine/ItemReadings.lua
+engine/SaleRates.lua
 capture/Answers.lua
 capture/Outside.lua
 capture/Own.lua
@@ -118,6 +122,7 @@ capture/HistoryReader.lua
 capture/HistoryWake.lua
 capture/Purchases.lua
 capture/Rule.lua
+capture/SaleMail.lua
 capture/SaveError.lua
 capture/Standing.lua
 capture/Stands.lua
@@ -206,5 +211,6 @@ features/trader/Marks.lua
 features/trader/FindDeals.lua
 features/trader/Detours.lua
 features/trader/ScanButton.lua
+features/wiring/SaleMeasure.lua
 features/wiring/Wiring.lua
 Main.lua

@@ -1,7 +1,9 @@
 -- AlchemySurveyRerollerValueActions.lua: what a set of nodes is worth, and what was looted
 --
--- Price: TSC Price Fetcher's average sale price (TSCPriceDataAPI:GetPrice(itemLink)), if that add-on is loaded.
--- Without it nothing here has a price and the gold line stays hidden.
+-- Price: from Guild Market where it is loaded (GuildMarket.ItemPrice(itemLink), its interface 1: the Fair Price, else
+--   the TSC figure it keeps, which outlives TSC Price Fetcher being switched off); else TSC Price Fetcher's average
+--   sale price (TSCPriceDataAPI:GetPrice(itemLink)). With neither nothing here has a price and the gold line stays
+--   hidden. Guild Market comes first: its player switches TSC off once Guild Market has scanned TSC's table.
 -- Item: a node gives the item of its own name (a Columbine node gives Columbine). The link of each reagent is made
 --   from its item id and kept only if the game gives that link the node's name; any other node's link is learned
 --   the first time its item is looted at a site (SavedVars `links`).
@@ -57,20 +59,40 @@ local function Seed()
 end
 
 ---@return table|nil TSC Price Fetcher's API
+---@return table|nil Guild Market, where it is loaded with the interface this add-on reads (API 1)
+local function Market()
+    local gm = _G["GuildMarket"]
+    if type(gm) == "table" and gm.API == 1 and type(gm.ItemPrice) == "function" then return gm end
+    return nil
+end
+
 local function Api()
     local api = _G["TSCPriceDataAPI"]
     if type(api) == "table" and type(api.GetPrice) == "function" then return api end
     return nil
 end
 
+---@return string|nil the price source's name: "Guild Market", "TSC Price Fetcher", or nil with neither
+function Value.Source()
+    if Market() then return "Guild Market" end
+    if Api() then return "TSC Price Fetcher" end
+    return nil
+end
+
 ---Is there a price source?
 function Value.Available()
-    return Api() ~= nil
+    return Value.Source() ~= nil
 end
 
 ---@param link string
----@return number|nil price of one, boolean loading the price list is still being read
+---@return number|nil price of one, boolean loading the price list is still being read (TSC only)
 function Value.PriceOfLink(link)
+    local gm = Market()
+    if gm then
+        local ok, each = pcall(gm.ItemPrice, link)
+        if ok and type(each) == "number" and each > 0 then return each, false end
+        return nil, false
+    end
     local api = Api()
     if not api then return nil, false end
     local ok, price = pcall(api.GetPrice, api, link)

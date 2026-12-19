@@ -111,8 +111,8 @@ Matches are saved in `SavedVariables/ScoreboardRemastered.lua`
 
 ### PC with mouse and keyboard
 
-- The scoreboard key opens the panel in place of ESO's board (see above). On the
-  end-of-match board, or with the replacement turned off, it opens **over** ESO's board
+- The scoreboard key opens the panel in place of ESO's board (see above). It also
+  opens by itself when the match ends. With the replacement turned off, it opens **over** ESO's board
   on a dimmed backdrop. `/sbr attach right|left|below` places it next to the board
   instead (kept on screen). Drag it to give it a fixed position (`/sbr reset` undoes this).
 - **Click a row** to open its details beside the panel: medals, every fight stat, top
@@ -126,7 +126,31 @@ Matches are saved in `SavedVariables/ScoreboardRemastered.lua`
   details pane opens over the panel. The records window scales down to fit.
 - `<` `Live` `>` browse saved matches. **Export** gives a CSV and **Kill feed** gives
   the kill log, both in a pre-selected box ready for Ctrl+C.
-- Keybinds: *Controls → Scoreboard Remastered*.
+- Keybinds: *Controls → Scoreboard Remastered*. No number pad keys are used:
+
+  | Key | What it does |
+  |---|---|
+  | Home / End | previous / next tab, or older / newer match |
+  | Page Up / Page Down | page through the list |
+  | Insert | group by team |
+  | Delete | battleground records |
+  | \\ | battle report |
+  | F8 | full screen, from the scoreboard |
+  | Y | leave the battleground, once the match is over |
+
+  A key you already use for something else is skipped for a fallback (except Y, which
+  only counts on the end-of-match board). All can be rebound.
+  With the gamepad UI on, these keys show while you're using the mouse and keyboard, and
+  the controller buttons come back when you pick up the controller.
+- **Upload to the ranked ladder:** log in at https://poc.demoness.site, type `/sbr key` and
+  the key it shows you once, then press **Upload to ladder** in a battle report (or
+  `/sbr upload`, or **Upload latest BG** at the top of the add-on's settings). ESO asks before opening your browser. The full scoreboard (every
+  column of the CSV export) takes a few links: press Upload once for each. Turn off **Send the
+  full scoreboard** to send only names and scores in one. The address holds the map, the
+  scores and every player's account name, team and score, signed with your key.
+  `/sbr ladder` opens the battleground ladder. The website needs `server/bg_full.py` for the full scoreboard.
+- **Cute animations** (setting, on by default): windows spring open, lists fade in row by
+  row, numbers count up, bars grow, and hearts fall when you win. Off means a still screen.
 
 ### Round-based modes (Elimination)
 
@@ -139,14 +163,15 @@ past round 1, which is what broke before 1.9.1.
 
 ### The look
 
-The scoreboard uses the game's own battleground art, like the battle report:
+A rounded plum panel in pastels, with hearts and stars (`art/`) next to the game's own
+battleground art:
 
-- **Header:** your team's emblem on a glow, and your team's banner across the top (win
-  or loss once the match ends, the team scoreboard background while it runs).
-- **Teams:** each team is shown as its emblem and score, in team colour.
+- **Header:** your team's emblem on a glow, and twinkling sparkles. The panel turns
+  rosy once you've won.
+- **Teams:** each team is shown as its emblem and score, in pastel team colour.
 - **Column headers:** icons for score, kills, deaths, assists, damage, healing and medals.
-- **Rows:** every row sits on its team's scoreboard background with a team-coloured
-  edge. Your row gets the team's highlight strip, and the top scorer gets a medal.
+- **Rows:** every row is a pill in its team's pastel colour. Your row has a heart and is
+  brighter, the top scorer wears a crown, and the selected row turns pink.
 - **Details:** the pane leads with the player's team emblem and class icon.
 
 ### It replaces the native scoreboard
@@ -166,12 +191,16 @@ fight while it's up, and the same key closes it. Buttons on the bar while it's u
 
 Only keys the native board already uses are taken, plus D-pad left / right and R3, so
 attacks, block and abilities keep working with the board up. On PC, in UI mode (cursor),
-the mouse works as below. The **end-of-match** scoreboard stays ESO's, because it has the
-round summary and the queue options. There the panel opens over it (PC), or **Open
-Remastered** (R3) is on its button bar (gamepad). Turn **Settings → Replace the native
+the mouse works as below. 
+
+When the **match ends**, the same board opens by itself with the result as its title and a
+countdown until the battleground closes. **Y / Triangle** (Y on a keyboard) leaves the
+battleground straight away. It's ignored for the first 2 seconds, because Y is also jump.
+During a match Y stays the game's own button. ESO's round-by-round view and player
+options menu aren't on this board. Turn **Settings → Replace the native
 scoreboard** off to get ESO's board back.
 
-How it's done: ESO's two in-game scoreboard scenes stay ESO's. The add-on only takes
+How it's done: ESO's scoreboard scenes stay ESO's. The add-on only takes
 the native board fragment and its match-info panel out of them, shows the table in
 their place, and swaps the native buttons for its own. Nothing of ESO's is wrapped and
 no key layer is pushed (see [The "insecure code" error](#the-insecure-code-error)).
@@ -225,9 +254,9 @@ after each match**). It also opens with A / double-click on a match in the recor
 - **Overview:** the result, a **match balance** from 0 to 100 (red for a stomp, green for an
   even fight: how close the final scores were, plus how often the lead changed hands),
   team totals, the MVP, and every player's **title** for the match. A title is the stat
-  where that player came closest to the best in the match: Slayer, Vanguard (damage),
-  Lifeline (healing), Wingman (assists), Objective runner, Medalist, or Unbreakable (no
-  deaths).
+  where that player came closest to the best in the match: Fierce Kitten (kills),
+  Little Firecracker (damage), Guardian Angel (healing), Best Buddy (assists), Busy Bee
+  (objectives), Shiny Collector (medals), or Tough Cookie (no deaths).
 - **Timeline:** score over time, the damage race (team damage done) and momentum (kills
   per minute, one team above the line, the others below), in team colours.
 - **Your match:** what it earned you (Alliance Points, experience including champion

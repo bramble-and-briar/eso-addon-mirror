@@ -1,15 +1,11 @@
 local ST = {
     name = "SkyshardTracker",
     displayName = "Skyshard Tracker",
-    version = "0.51.48",
+    version = "0.51.49",
     author = "AI / PE Cepheus74",
     dbVersion = 1,
     hasPrintedOnLoad = false,
     rescanAfterReset = false,
-    collectUpdateDelayMs = 1500, -- 1 to 2 second delay (1000ms - 2000ms)
-    pendingCollectionTimerActive = false,
-    pendingPrevSnapshot = nil,
-    pendingPrevTotalCollected = 0,
 }
 
 local defaults = {
@@ -33,29 +29,6 @@ local function DeepCopy(orig)
         copy[DeepCopy(k)] = DeepCopy(v)
     end
     return copy
-end
-
-local function ClampCollectDelayMs(delayMs)
-    local num = tonumber(delayMs) or 1500
-    if num < 1000 then
-        return 1000
-    end
-    if num > 2000 then
-        return 2000
-    end
-    return math.floor(num)
-end
-
-local function ScheduleLater(fn, delayMs)
-    if type(fn) ~= "function" then
-        return
-    end
-    local delay = math.max(0, tonumber(delayMs) or 0)
-    if type(zo_callLater) == "function" then
-        zo_callLater(fn, delay)
-    else
-        fn()
-    end
 end
 
 local function IsPvpZone(zoneId)
@@ -414,20 +387,13 @@ local function GetTopLeastRemainingZones(charRecord, maxCount, ignorePvp)
     return top
 end
 
-function ST:PrintSkyshardCollectedReport(previousRecord, currentRecord, isManualTest)
-    if type(currentRecord) ~= "table" then
-        return
-    end
-
-    local db = EnsureDB()
-    local ignorePvp = db.ignorePvpZones and true or false
-    local charLabel = FormatCharLabel(currentRecord, currentRecord.charKey)
+local function GetGainedZones(previousRecord, currentRecord, ignorePvp)
     local prevByZone = (type(previousRecord) == "table" and type(previousRecord.byZone) == "table")
         and previousRecord.byZone
         or {}
 
     local gainedZones = {}
-    for zoneName, currStats in pairs(currentRecord.byZone or {}) do
+    for zoneName, currStats in pairs((currentRecord and currentRecord.byZone) or {}) do
         if ShouldIncludeZone(currStats, ignorePvp) then
             local prevStats = prevByZone[zoneName]
             local prevCol = (type(prevStats) == "table" and prevStats.collected) or 0
@@ -449,6 +415,24 @@ function ST:PrintSkyshardCollectedReport(previousRecord, currentRecord, isManual
         return a.name < b.name
     end)
 
+    return gainedZones
+end
+
+function ST:PrintSkyshardCollectedReport(previousRecord, currentRecord, isManualTest)
+    if type(currentRecord) ~= "table" then
+        return
+    end
+
+    local db = EnsureDB()
+    local ignorePvp = db.ignorePvpZones and true or false
+    local charLabel = FormatCharLabel(currentRecord, currentRecord.charKey)
+    local gainedZones = GetGainedZones(previousRecord, currentRecord, ignorePvp)
+
+    -- Only display updates when a skyshard was actually collected (unless explicitly running /shardtracker test)
+    if #gainedZones == 0 and not isManualTest then
+        return
+    end
+
     local totalCol = currentRecord.totalCollected or 0
     local totalShards = currentRecord.totalSkyshards or 0
     local totalRem = currentRecord.totalRemaining or math.max(0, totalShards - totalCol)
@@ -464,14 +448,9 @@ function ST:PrintSkyshardCollectedReport(previousRecord, currentRecord, isManual
                 charLabel, z.name, z.gained, col, tot, rem, completeTag
             ))
         end
-    elseif isManualTest then
-        d(string.format(
-            "|c00FF88[SkyshardTracker]|r Test report for |cFFFFFF%s|r (no new shard delta since last scan).",
-            charLabel
-        ))
     else
         d(string.format(
-            "|c00FF88[SkyshardTracker]|r Skyshard collected for |cFFFFFF%s|r.",
+            "|c00FF88[SkyshardTracker]|r Test report for |cFFFFFF%s|r (no new shard delta since last scan).",
             charLabel
         ))
     end
@@ -679,90 +658,6 @@ local function InitAddonMenu()
     LAM:RegisterOptionControls(panelName, optionsData)
 end
 
-local function RunDelayedCollectionUpdate(hasRetried)
-    local prevSnapshot = ST.pendingPrevSnapshot
-    local prevTotalCollected = ST.pendingPrevTotalCollected or 0
-
-    local updatedRecord = ST:SaveByCharacterAndZone()
-    if not updatedRecord then
-        ST.pendingCollectionTimerActive = false
-        ST.pendingPrevSnapshot = nil
-        ST.pendingPrevTotalCollected = 0
-        return
-    end
-
-    local updatedTotal = updatedRecord.totalCollected or 0
-    if updatedTotal <= prevTotalCollected and not hasRetried then
-        ScheduleLater(function()
-            RunDelayedCollectionUpdate(true)
-        end, 500)
-        return
-    end
-
-    ST.pendingCollectionTimerActive = false
-    ST.pendingPrevSnapshot = nil
-    ST.pendingPrevTotalCollected = 0
-
-    ST:PrintSkyshardCollectedReport(prevSnapshot, updatedRecord, false)
-end
-
-local function TriggerSkyshardCollectionUpdate()
-    if ST.pendingCollectionTimerActive then
-        return
-    end
-
-    local db = EnsureDB()
-    local charKey = GetCurrentCharKey()
-    local existingRecord = (charKey and db.characters[charKey]) or ST:SaveByCharacterAndZone()
-    local prevSnapshot = existingRecord and DeepCopy(existingRecord) or nil
-    local prevTotalCollected = (prevSnapshot and prevSnapshot.totalCollected) or 0
-    local delayMs = ClampCollectDelayMs(ST.collectUpdateDelayMs)
-
-    ST.pendingCollectionTimerActive = true
-    ST.pendingPrevSnapshot = prevSnapshot
-    ST.pendingPrevTotalCollected = prevTotalCollected
-
-    ScheduleLater(function()
-        RunDelayedCollectionUpdate(false)
-    end, delayMs)
-end
-
-local function OnZoneCompletionUpdated(eventCode, zoneId, completionType)
-    if completionType and completionType ~= ZONE_COMPLETION_TYPE_SKYSHARDS then
-        return
-    end
-    TriggerSkyshardCollectionUpdate()
-end
-
-local function OnSkyshardRelatedEvent()
-    TriggerSkyshardCollectionUpdate()
-end
-
-local function RegisterSkyshardEvents()
-    if not EVENT_MANAGER or type(EVENT_MANAGER.RegisterForEvent) ~= "function" then
-        return
-    end
-
-    if EVENT_ZONE_COMPLETION_TYPE_COMPLETED then
-        EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_ZONE_COMPLETION_TYPE_COMPLETED, OnZoneCompletionUpdated)
-    end
-    if EVENT_ZONE_COMPLETION_ACTIVITY_COMPLETED then
-        EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_ZONE_COMPLETION_ACTIVITY_COMPLETED, OnZoneCompletionUpdated)
-    end
-    if EVENT_ACHIEVEMENT_UPDATED then
-        EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_ACHIEVEMENT_UPDATED, OnSkyshardRelatedEvent)
-    end
-    if EVENT_ACHIEVEMENT_AWARDED then
-        EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_ACHIEVEMENT_AWARDED, OnSkyshardRelatedEvent)
-    end
-    if EVENT_SKILL_POINTS_CHANGED then
-        EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_SKILL_POINTS_CHANGED, OnSkyshardRelatedEvent)
-    end
-    if EVENT_SKYSHARD_USE_SUCCESS then
-        EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_SKYSHARD_USE_SUCCESS, OnSkyshardRelatedEvent)
-    end
-end
-
 local function RegisterSlashCommands()
     if type(SLASH_COMMANDS) ~= "table" then
         return
@@ -833,7 +728,6 @@ local function OnAddOnLoaded(event, addonName)
     if EVENT_MANAGER and type(EVENT_MANAGER.RegisterForEvent) == "function" and EVENT_PLAYER_ACTIVATED then
         EVENT_MANAGER:RegisterForEvent(ST.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
     end
-    RegisterSkyshardEvents()
 end
 
 if EVENT_MANAGER and type(EVENT_MANAGER.RegisterForEvent) == "function" and EVENT_ADD_ON_LOADED then

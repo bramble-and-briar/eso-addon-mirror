@@ -59,6 +59,7 @@
 --   listingTrader[i]    its trader's number
 --   listingEnds[i]      when it runs out
 --   listingAge[i]       the age it had when it was last seen standing, seconds
+--   listingKind[i]      its kind's number (facts/Items): which copies are of one kind (engine/rule/Chance)
 --   SALES the guilds saw, the player's own purchases left out (sales = how many records)
 --   saleEach[i]         paid for one, gold (a day's sum: its gold over its units)
 --   saleUnits[i]        units sold
@@ -87,6 +88,15 @@
 --                       guild's newest sale read: TraderTable.Cut); 0 for any other. A going of 1 weighs nothing:
 --                       its sale, if it was one, is among the sales seen
 --   goingLevel[i], goingQuality[i]   its kind
+--   goingKind[i]        its kind's number (facts/Items), as listingKind
+--   goingPut[i]         when it was put up (its hours left as it went, and the 30 days a listing runs)
+--   THE SALE CHANCE (engine/rule/Chance)
+--   districtAt(trader, time)   the district a trader stood in at a time, numbered as traderPlace
+--                       (TraderTable.DistrictAt); by default its traderPlace
+--   weekAt(time) -> k, from, to   the trader week a time falls in (TraderTable.WeekAt); by default one week always
+--   chanceSold[c], chanceKnown[c]   by Chance.Cell, the 60 cells this UI load prices with: of his own traders'
+--                       goings with a known fate, the sold and the known, each going by its situation's share
+--                       (engine/SaleRates, read from the saved tree as the load opens; 0 with none)
 --   THE OUTSIDE FIGURES, one for each kind it is known for (outsides = how many)
 --   outsideEach[i]      the figure for one, gold
 --   outsideFits[i]      1 where it is of this item and this quality; 0 where it is of another quality or of a mixed
@@ -120,13 +130,23 @@ local In = {
   traderRank = {}, traderTurn = {}, traderPlace = {}, traderWatch3 = {}, traderWatch28 = {}, traderOwn = {},
   turnMid = 0.08, watched = 0, recent = 0, ownGuilds = 1,
   listings = 0, listingEach = {}, listingStack = {}, listingLevel = {}, listingQuality = {}, listingTrader = {},
-  listingEnds = {}, listingAge = {},
+  listingEnds = {}, listingAge = {}, listingKind = {},
   sales = 0, saleEach = {}, saleUnits = {}, saleCount = {}, saleTime = {}, saleGuild = {}, saleLevel = {},
   saleQuality = {},
   goings = 0, goingEach = {}, goingStack = {}, goingTime = {}, goingWindow = {}, goingHow = {}, goingClear = {},
-  goingTrader = {}, goingPlace = {}, goingOwn = {}, goingLevel = {}, goingQuality = {},
+  goingTrader = {}, goingPlace = {}, goingOwn = {}, goingLevel = {}, goingQuality = {}, goingKind = {}, goingPut = {},
+  chanceSold = {}, chanceKnown = {},
   outsides = 0, outsideEach = {}, outsideFits = {}, outsideLevel = {}, outsideQuality = {},
 }
+for c = 1, 60 do                -- (Chance.CELLS: 4 hows, 3 situations, 5 bands)
+  In.chanceSold[c], In.chanceKnown[c] = 0, 0
+end
+In.districtAt = function(trader)
+  return In.traderPlace[trader] or 0
+end
+In.weekAt = function()
+  return 0, -math.huge, math.huge
+end
 
 local Out = {
   groups = 0, group = 0,
@@ -164,11 +184,11 @@ function Evidence.Begin(now)
   In.listings, In.sales, In.goings, In.outsides = 0, 0, 0, 0
 end
 
-function Evidence.Listing(each, stack, level, quality, trader, ends, age)
+function Evidence.Listing(each, stack, level, quality, trader, ends, age, kind)
   local i = In.listings + 1
   In.listings = i
   In.listingEach[i], In.listingStack[i], In.listingLevel[i], In.listingQuality[i] = each, stack, level, quality
-  In.listingTrader[i], In.listingEnds[i], In.listingAge[i] = trader, ends, age
+  In.listingTrader[i], In.listingEnds[i], In.listingAge[i], In.listingKind[i] = trader, ends, age, kind or 0
 end
 
 function Evidence.Sale(each, units, count, time, guild, level, quality)
@@ -179,14 +199,16 @@ function Evidence.Sale(each, units, count, time, guild, level, quality)
 end
 
 -- `place`: goingPlace; nothing hands in its trader's district this week. `own`: goingOwn; nothing hands in its
--- trader's traderOwn.
-function Evidence.Going(each, stack, time, window, how, clear, trader, level, quality, place, own)
+-- trader's traderOwn. `kind`: goingKind, 0 where none is handed in. `put`: goingPut; nothing hands in its time less
+-- the 30 days a listing runs (the earliest it can have been put up).
+function Evidence.Going(each, stack, time, window, how, clear, trader, level, quality, place, own, kind, put)
   local i = In.goings + 1
   In.goings = i
   In.goingEach[i], In.goingStack[i], In.goingTime[i], In.goingWindow[i] = each, stack, time, window
   In.goingHow[i], In.goingClear[i], In.goingTrader[i] = how, clear, trader
   In.goingPlace[i], In.goingOwn[i] = place or In.traderPlace[trader] or 0, own or In.traderOwn[trader] or 0
-  In.goingLevel[i], In.goingQuality[i] = level, quality
+  In.goingLevel[i], In.goingQuality[i], In.goingKind[i] = level, quality, kind or 0
+  In.goingPut[i] = put or time - Evidence.LISTING_S
 end
 
 function Evidence.Outside(each, fits, level, quality)

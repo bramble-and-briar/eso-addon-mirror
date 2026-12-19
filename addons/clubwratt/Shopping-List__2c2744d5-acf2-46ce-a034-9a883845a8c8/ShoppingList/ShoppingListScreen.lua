@@ -2,8 +2,9 @@
 --
 -- The stock gamepad list screen (ZO_Gamepad_ParametricList_Screen), as Furnishing Catalog builds
 -- its catalog. Two lists on one screen: the lists by name (the main list), and one list's entries.
--- Typing is slow on a gamepad, so entries come in through the API and the trader's Add to List;
--- here the player picks the active list, makes and deletes lists, and removes entries.
+-- Typing is slow on a gamepad, so entries come in through the API, the trader's Add to List and
+-- the Shopping Lists prompt's Add this search; here the player picks the active list, makes and
+-- deletes lists, and removes entries, items and saved searches alike.
 local SL = ShoppingList
 local Store = SL.Store
 local Screen = {}
@@ -11,6 +12,7 @@ local Screen = {}
 Screen.SCENE_NAME = "shoppingListGamepad"
 Screen.CONTROL_NAME = "ShoppingList_GamepadTopLevel"
 local TEMPLATE = "ZO_GamepadMenuEntryTemplate"
+local SEARCH_ICON = "EsoUI/Art/Miscellaneous/Gamepad/gp_icon_search_64.dds"   -- the game's own search icon
 
 local ListScreen = ZO_Gamepad_ParametricList_Screen:Subclass()
 
@@ -64,7 +66,9 @@ function ListScreen:InitializeKeybindStripDescriptors()
             end,
             callback = SL.Guard("ScreenSecondary", function()
                 local target = self:Target()
-                if self:InEntries() then
+                if self:InEntries() and target.searchId then
+                    SL.RemoveSearch(target.searchId, self.viewingListId)
+                elseif self:InEntries() then
                     SL.RemoveItem(target.itemLink, self.viewingListId)
                 else
                     SL.SetActiveList(target.listId)
@@ -115,9 +119,10 @@ function ListScreen:BuildLists()
     local list = self:GetMainList()
     list:Clear()
     for _, info in ipairs(SL.GetLists()) do
-        local text = SL.Fmt("%s (%d)%s", info.name, info.count, info.isActive and " - active" or "")
+        local total = info.count + info.searchCount
+        local text = SL.Fmt("%s (%d)%s", info.name, total, info.isActive and " - active" or "")
         local entry = ZO_GamepadEntryData:New(text)
-        entry.listId, entry.count = info.id, info.count
+        entry.listId, entry.count = info.id, total
         list:AddEntry(TEMPLATE, entry)
     end
     list:SetNoItemText("No lists yet: New List makes one.")
@@ -127,15 +132,22 @@ end
 function ListScreen:BuildEntries()
     local list = self.entriesList
     list:Clear()
-    for _, entry in ipairs(SL.GetEntries(self.viewingListId)) do
-        local name = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(entry.itemLink))
-        local text = entry.maxPrice and SL.Fmt("%s (at most %s)", name, ZO_CommaDelimitNumber(entry.maxPrice)) or name
-        local data = ZO_GamepadEntryData:New(text, GetItemLinkIcon(entry.itemLink))
-        data.itemLink = entry.itemLink
-        data:SetNameColors(data:GetColorsBasedOnQuality(GetItemLinkDisplayQuality(entry.itemLink) or 0))
+    local held = Store.List(self.viewingListId)
+    for _, entry in ipairs(held and held.entries or {}) do
+        local data
+        if entry.query then
+            data = ZO_GamepadEntryData:New(SL.Fmt("Search: %s", tostring(entry.label)), SEARCH_ICON)
+            data.searchId = entry.queryId
+        else
+            local name = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(entry.itemLink))
+            local text = entry.maxPrice and SL.Fmt("%s (at most %s)", name, ZO_CommaDelimitNumber(entry.maxPrice)) or name
+            data = ZO_GamepadEntryData:New(text, GetItemLinkIcon(entry.itemLink))
+            data.itemLink = entry.itemLink
+            data:SetNameColors(data:GetColorsBasedOnQuality(GetItemLinkDisplayQuality(entry.itemLink) or 0))
+        end
         list:AddEntry(TEMPLATE, data)
     end
-    list:SetNoItemText("This list is empty: add items at a guild trader's search results.")
+    list:SetNoItemText("This list is empty: add items at a guild trader's search results, or a search with L3 at a trader.")
     list:Commit()
 end
 

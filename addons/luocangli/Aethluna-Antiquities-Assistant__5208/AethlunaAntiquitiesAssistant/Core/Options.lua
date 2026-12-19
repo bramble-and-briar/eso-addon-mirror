@@ -158,9 +158,7 @@ function Options.Build()
 
             local LAM = LibAddonMenu2
             if LAM and LAM.RefreshPanel and Options.PANEL_ID then
-                pcall(function()
-                    LAM:RefreshPanel(Options.PANEL_ID)
-                end)
+LAM:RefreshPanel(Options.PANEL_ID)
             end
 
             Utils.Print(Utils.GetString("MSG_RESET_DONE"))
@@ -309,7 +307,7 @@ function Options.Build()
                     -- 附带金币（0 = 不附带）
                     local amount = tonumber(donate.amount) or 0
                     if amount > 0 and type(QueueMoneyAttachment) == "function" then
-                        pcall(QueueMoneyAttachment, amount)
+                        QueueMoneyAttachment(amount)
                     end
                 end, 200)
             end,
@@ -385,9 +383,7 @@ function Options.Build()
             func  = function()
                 local link = string.format("|H1:guild:%s|h%s|h",
                     tostring(guild.guildId or ""), tostring(guild.guildName or ""))
-                pcall(function()
-                    ZO_LinkHandler_OnLinkClicked(link, MOUSE_BUTTON_INDEX_LEFT)
-                end)
+                ZO_LinkHandler_OnLinkClicked(link, MOUSE_BUTTON_INDEX_LEFT)
             end,
             width = "full",
         })
@@ -435,13 +431,9 @@ end
 function Options.Open()
     Options.Build()
     if LibAddonMenu2 and LibAddonMenu2.OpenToPanel then
-        pcall(function()
-            LibAddonMenu2:OpenToPanel(Options.PANEL_ID)
-        end)
-    elseif SCENE_MANAGER and SCENE_MANAGER.Show then
-        pcall(function()
-            SCENE_MANAGER:Show("settings")
-        end)
+LibAddonMenu2:OpenToPanel(Options.PANEL_ID)
+    else
+        SCENE_MANAGER:Show("settings")
     end
 end
 

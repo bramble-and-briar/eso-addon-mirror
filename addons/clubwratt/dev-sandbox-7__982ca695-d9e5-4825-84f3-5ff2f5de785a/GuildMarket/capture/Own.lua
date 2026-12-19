@@ -11,7 +11,8 @@
 --                                            a listing he posted was added to the guild's list
 --   "own listing sold" (guildId, item, kind, stack, price)
 --                                            a listing of his left his list as his sale of it was read from the
---                                            guild's history (capture/Journal's "trade kept", told once a sale):
+--                                            guild's history or from its mail (capture/Journal's "trade kept",
+--                                            told anew once a sale):
 --                                            the listing of that item, units and price that was up at the sale,
 --                                            the earliest of several alike, with one line in the `capture` area.
 --                                            Only a sale later than the list was last made whole: a list the game
@@ -104,14 +105,14 @@ local END_MARGIN_S = 3600
 -- is taken on that sale.
 local MINUTE_S = 60
 
-local function Kept(sort, guildId, item, kind, units, price, time)
-  if sort ~= Journal.SOLD or Own.At(guildId) + MINUTE_S > time then
+local function Kept(sort, guildId, item, kind, units, price, time, eventId, anew)
+  if sort ~= Journal.SOLD or not anew or Own.At(guildId) + MINUTE_S > time then
     return
   end
   kind = Own.Take(guildId, item, kind, units, price, time, time + Listed.RUN_S + END_MARGIN_S)
   if kind then
-    Log.Add("capture C07", "a sale of his caught: %s x%s for %s at guild %s (the guild's history): the listing leaves his list",
-      Items.Name(item) or "an item", units, Text.Count(price), guildId)
+    Log.Add("capture C07", "a sale of his caught: %s x%s for %s at guild %s (%s): the listing leaves his list",
+      Items.Name(item) or "an item", units, Text.Count(price), guildId, eventId == 0 and "its mail" or "the guild's history")
     Signal.Emit("own listing sold", guildId, item, kind, units, price)
   end
 end

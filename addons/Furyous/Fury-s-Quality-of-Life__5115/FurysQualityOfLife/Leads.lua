@@ -132,8 +132,8 @@ local function ReadLeads()
                 where = QOL.LeadSource(id) or "",
                 repeatable = IsAntiquityRepeatable(id),
                 have = have,
-                left = have and GetAntiquityLeadTimeRemainingSeconds(id) or nil,
             }
+            if have then lead.left = GetAntiquityLeadTimeRemainingSeconds(id) end   -- 2026.12.17.07: plain if (checker)
             leads[#leads + 1] = lead
             zones[zone] = true
             types[typeName] = true
@@ -415,7 +415,8 @@ end
 local function RewardLink(lead)
     if lead.link == nil then
         local setId = GetAntiquitySetId(lead.id)
-        local rewardId = (setId and setId > 0) and GetAntiquitySetRewardId(setId) or GetAntiquityRewardId(lead.id)
+        local rewardId   -- 2026.12.17.07: plain if (checker)
+        if setId > 0 then rewardId = GetAntiquitySetRewardId(setId) else rewardId = GetAntiquityRewardId(lead.id) end
         lead.link = false
         if rewardId and rewardId > 0 and GetRewardType(rewardId) == REWARD_ENTRY_TYPE_ITEM then
             local link = GetItemRewardItemLink(rewardId, 1, 0, LINK_STYLE_DEFAULT)

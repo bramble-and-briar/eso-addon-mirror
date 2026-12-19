@@ -610,6 +610,17 @@ end
 -- the call that changes it is watched (once, the first time this turns on; it does nothing while off).
 local roleHooked = false
 
+-- 2026.12.17.07: the unit events, each with the tags it is filtered to
+local UNIT_EVENTS = {
+    { event = EVENT_GROUP_SUPPORT_RANGE_UPDATE,       suffix = "Range",   callback = OnRange,       tags = { "group" } },
+    { event = EVENT_GROUP_MEMBER_CONNECTED_STATUS,    suffix = "Online",  callback = OnUnitChanged, tags = { "group" } },
+    { event = EVENT_GROUP_MEMBER_ACCOUNT_NAME_UPDATED, suffix = "Account", callback = OnUnitChanged, tags = { "group" } },
+    { event = EVENT_LEVEL_UPDATE,          suffix = "Level", callback = OnUnitChanged, tags = { "group", "player", "companion" } },
+    { event = EVENT_CHAMPION_POINT_UPDATE, suffix = "CP",    callback = OnUnitChanged, tags = { "group", "player" } },
+    { event = EVENT_UNIT_CREATED,   suffix = "Created",   callback = OnUnitCreatedOrDestroyed, tags = { "group", "companion" } },
+    { event = EVENT_UNIT_DESTROYED, suffix = "Destroyed", callback = OnUnitCreatedOrDestroyed, tags = { "group", "companion" } },
+}
+
 local function Listen(on)
     if on == listening then return end
     listening = on
@@ -637,11 +648,19 @@ local function Listen(on)
         E:AddFilterForEvent(NAME .. "Death", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
         E:RegisterForEvent(NAME .. "DeathC", EVENT_UNIT_DEATH_STATE_CHANGED, OnDeath)
         E:AddFilterForEvent(NAME .. "DeathC", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "companion")
-        E:RegisterForEvent(NAME, EVENT_GROUP_SUPPORT_RANGE_UPDATE, OnRange)
-        E:RegisterForEvent(NAME, EVENT_GROUP_MEMBER_CONNECTED_STATUS, OnUnitChanged)
-        E:RegisterForEvent(NAME, EVENT_LEVEL_UPDATE, OnUnitChanged)
-        E:RegisterForEvent(NAME, EVENT_CHAMPION_POINT_UPDATE, OnUnitChanged)
-        E:RegisterForEvent(NAME, EVENT_GROUP_MEMBER_ACCOUNT_NAME_UPDATED, OnUnitChanged)
+        -- 2026.12.17.07: unit-tag filters (Baertram checker); "player" and "companion" get their own
+        -- registrations where a solo row or a companion row can use the event
+        for _, entry in ipairs(UNIT_EVENTS) do
+            for _, tag in ipairs(entry.tags) do
+                local name = NAME .. entry.suffix .. tag
+                E:RegisterForEvent(name, entry.event, entry.callback)
+                if tag == "group" then
+                    E:AddFilterForEvent(name, entry.event, REGISTER_FILTER_UNIT_TAG_PREFIX, "group")
+                else
+                    E:AddFilterForEvent(name, entry.event, REGISTER_FILTER_UNIT_TAG, tag)
+                end
+            end
+        end
         E:RegisterForEvent(NAME, EVENT_GROUP_MEMBER_ROLE_CHANGED, LayoutLater)
         E:RegisterForEvent(NAME, EVENT_GROUP_UPDATE, LayoutLater)
         E:RegisterForEvent(NAME, EVENT_LEADER_UPDATE, LayoutLater)
@@ -655,11 +674,12 @@ local function Listen(on)
         end
         E:RegisterForEvent(NAME, EVENT_GROUP_MEMBER_JOINED, LayoutLater)
         E:RegisterForEvent(NAME, EVENT_GROUP_MEMBER_LEFT, LayoutLater)
-        E:RegisterForEvent(NAME, EVENT_UNIT_CREATED, OnUnitCreatedOrDestroyed)
-        E:RegisterForEvent(NAME, EVENT_UNIT_DESTROYED, OnUnitCreatedOrDestroyed)
         E:RegisterForEvent(NAME, EVENT_ACTIVE_COMPANION_STATE_CHANGED, LayoutLater)
         E:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, LayoutLater)
     else
+        for _, entry in ipairs(UNIT_EVENTS) do
+            for _, tag in ipairs(entry.tags) do E:UnregisterForEvent(NAME .. entry.suffix .. tag, entry.event) end
+        end
         E:UnregisterForEvent(NAME .. "Power", EVENT_POWER_UPDATE)
         E:UnregisterForEvent(NAME .. "PowerC", EVENT_POWER_UPDATE)
         E:UnregisterForEvent(NAME .. "PowerP", EVENT_POWER_UPDATE)

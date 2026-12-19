@@ -1,8 +1,12 @@
 local GF = GroupFinderPlus
+local LAM = LibAddonMenu2
+
+function GF.RefreshBlacklistDropdown()
+	GF_BLACKLIST_DROPDOWN:UpdateChoices(GF.GetBlacklistChoices())
+	GF_BLACKLIST_DROPDOWN:UpdateValue()
+end
 
 function GF.RegisterLAMPanel()
-	local LAM = LibAddonMenu2
-
 	local function Iconize(name, iconPath, size)
 		size = size or 20
 		return string.format("|t%d:%d:%s|t %s", size, size, iconPath, name)
@@ -245,9 +249,4 @@ function GF.RegisterLAMPanel()
 		if panel ~= myPanel then return end
 		GF.RefreshBlacklistDropdown()
 	end)
-end
-
-function GF.RefreshBlacklistDropdown()
-	GF_BLACKLIST_DROPDOWN:UpdateChoices(GF.GetBlacklistChoices())
-	GF_BLACKLIST_DROPDOWN:UpdateValue()
 end

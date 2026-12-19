@@ -16,6 +16,10 @@ local function Options()
     return {
         { type = "button", name = "Open Scoreboard Remastered", func = function() SBR.Window:Show(true) end },
         { type = "button", name = "Open battleground records", func = function() SBR.MatchBrowser:Open() end },
+        { type = "button", name = "Upload latest BG",
+          tooltip = "Sends your most recent finished battleground to the ranked website. ESO asks before opening your browser.",
+          func = function() SBR.Website:Upload(SBR.Website:LatestMatch()) end },
+        { type = "text", text = function() return SBR.Website:LatestText() end },
         { type = "header", name = "Inventory" },
         { type = "checkbox", name = "Battleground records in the inventory",
           tooltip = "A button on the PC inventory window, and an entry on the gamepad inventory's button bar. Takes effect after /reloadui.",
@@ -32,8 +36,8 @@ local function Options()
           choices = openKeyChoices, values = openKeyValues,
           get = function() return sv.gamepadOpenKey end,
           set = function(v) sv.gamepadOpenKey = v; SBR.Gamepad:RemoveOpenKeybind() end },
-        { type = "checkbox", name = "Replace the native scoreboard",
-          tooltip = "The scoreboard key opens Scoreboard Remastered instead of ESO's in-game scoreboard. The end-of-match scoreboard stays ESO's.",
+        { type = "checkbox", name = "Replace the native scoreboards",
+          tooltip = "The scoreboard key opens Scoreboard Remastered instead of ESO's, and it also opens when the match ends, where Y / Triangle leaves the battleground.",
           get = function() return SBR.Replace:IsEnabled() end, set = function(v) SBR.Replace:SetEnabled(v) end },
         { type = "dropdown", name = "Gamepad: scoreboard layout",
           tooltip = "Table: the same table as on PC, with the selected player's details beside it. List: ESO's gamepad list screen with tabs.",
@@ -52,6 +56,9 @@ local function Options()
               sv.scale = v / 100
               if SBR.Window.control and SBR.Window.mode == "keyboard" then SBR.Window.control:SetScale(sv.scale) end
           end },
+        { type = "checkbox", name = "Cute animations",
+          tooltip = "Windows spring open, lists fade in, numbers count up, and hearts fall when you win. Turn off for a still screen.",
+          get = function() return sv.cuteAnimations ~= false end, set = function(v) sv.cuteAnimations = v end },
         { type = "checkbox", name = "Group rows by team",
           get = function() return sv.groupByTeam end, set = function(v) sv.groupByTeam = v; refresh() end },
         { type = "checkbox", name = "Hide columns that are all zero",
@@ -61,6 +68,18 @@ local function Options()
         { type = "checkbox", name = "Show 'you vs them' columns (mouse UI)", pcOnly = true,
           tooltip = "In gamepad mode these are in the details pane.",
           get = function() return sv.showVsColumns end, set = function(v) sv.showVsColumns = v; refresh() end },
+        { type = "header", name = "Ranked website" },
+        { type = "edit", name = "Website key",
+          tooltip = "The key the website shows after you log in. It signs your results and is saved on this computer as plain text. Shared with the Ranked API add-on if you have it.",
+          get = function() return SBR.Website:GetCode() or "" end,
+          set = function(v) if not SBR.Website:SetCode(v) then SBR.Print("The website key has 16 letters and digits.") end end },
+        { type = "checkbox", name = "Offer to upload after each match",
+          tooltip = "When you leave a finished battleground, opens your browser to send the result to the ladder. ESO asks first.",
+          get = function() return sv.autoUpload end, set = function(v) sv.autoUpload = v end },
+        { type = "checkbox", name = "Send the full scoreboard",
+          tooltip = "Sends every stat: kills, damage, medals and fight data. It takes a few links, so you press Upload once for each. Off sends only names, teams and scores in one link.",
+          get = function() return sv.uploadFull end, set = function(v) sv.uploadFull = v end },
+        { type = "button", name = "Open the battleground ladder", func = function() SBR.Website:OpenLadder() end },
         { type = "header", name = "LibFights" },
         { type = "checkbox", name = "Use LibFights",
           tooltip = "Starts LibFights logging for each battleground (unless it's already running) and stops it again afterwards.",
@@ -108,6 +127,8 @@ local function CreateHarvens(LHAS)
             local s
             if o.type == "header" then
                 s = { type = LHAS.ST_SECTION, label = o.name }
+            elseif o.type == "text" then
+                s = { type = LHAS.ST_LABEL, label = o.text }
             elseif o.type == "checkbox" then
                 s = { type = LHAS.ST_CHECKBOX, label = o.name, tooltip = o.tooltip,
                       getFunction = o.get, setFunction = o.set }
@@ -120,8 +141,11 @@ local function CreateHarvens(LHAS)
                 s = { type = LHAS.ST_DROPDOWN, label = o.name, tooltip = o.tooltip, items = items,
                       getFunction = function() return o.choices[IndexOf(o.values, o.get())] end,
                       setFunction = function(_, _, item) o.set(item.data) end }
+            elseif o.type == "edit" then
+                s = { type = LHAS.ST_EDIT, label = o.name, tooltip = o.tooltip, maxChars = 16,
+                      textType = TEXT_TYPE_ALL, getFunction = o.get, setFunction = o.set }
             elseif o.type == "button" then
-                s = { type = LHAS.ST_BUTTON, label = o.name, buttonText = o.name, clickHandler = o.func }
+                s = { type = LHAS.ST_BUTTON, label = o.name, tooltip = o.tooltip, buttonText = o.name, clickHandler = o.func }
             end
             if s and s.type ~= nil then SBR.SafeCall(panel.AddSetting, panel, s) end
         end
@@ -142,14 +166,18 @@ local function CreateLAM(LAM)
         local c
         if o.type == "header" then
             c = { type = "header", name = o.name }
+        elseif o.type == "text" then
+            c = { type = "description", text = o.text }
         elseif o.type == "checkbox" or o.type == "slider" then
             c = { type = o.type, name = o.name, tooltip = o.tooltip, min = o.min, max = o.max, step = o.step,
                   getFunc = o.get, setFunc = o.set }
         elseif o.type == "dropdown" then
             c = { type = "dropdown", name = o.name, tooltip = o.tooltip, choices = o.choices, choicesValues = o.values,
                   getFunc = o.get, setFunc = o.set }
+        elseif o.type == "edit" then
+            c = { type = "editbox", name = o.name, tooltip = o.tooltip, maxChars = 16, getFunc = o.get, setFunc = o.set }
         elseif o.type == "button" then
-            c = { type = "button", name = o.name, func = o.func, isDangerous = o.dangerous,
+            c = { type = "button", name = o.name, tooltip = o.tooltip, func = o.func, isDangerous = o.dangerous,
                   warning = o.dangerous and "Deletes all saved matches." or nil }
         end
         controls[#controls + 1] = c
@@ -161,10 +189,9 @@ end
 function Settings:Create()
     local LHAS = _G.LibHarvensAddonSettings
     local LAM = _G.LibAddonMenu2 or (LibStub and LibStub("LibAddonMenu-2.0", true))
-    -- console / gamepad: LibHarvensAddonSettings first, like LibFights does
-    if LHAS and (SBR.IsGamepad() or not LAM) then
-        if SBR.SafeCall(CreateHarvens, LHAS) then return end
-    end
+    -- gamepad settings: LibHarvensAddonSettings. The keyboard settings menu always gets
+    -- LibAddonMenu's panel too, even when you log in with gamepad mode on.
+    if LHAS and (SBR.IsGamepad() or not LAM) then SBR.SafeCall(CreateHarvens, LHAS) end
     if LAM then SBR.SafeCall(CreateLAM, LAM) end
 end
 ScoreboardRemastered.Mark("UI/Settings.lua")

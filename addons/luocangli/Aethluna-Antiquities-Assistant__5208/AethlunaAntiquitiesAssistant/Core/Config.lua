@@ -17,7 +17,7 @@
 ------------------------------------------------------------------------
 local Config = {
     -- 插件版本号
-    version = "1.1.0",
+    version = "1.1.2",
 
     -- ── 插件主页 ──
     --
@@ -75,32 +75,16 @@ local Config = {
         buttonKey  = "DONATE_BUTTON",
         subjectKey = "DONATE_SUBJECT",
     },
-
-    -- ── 黑名单 ──
-    --
-    -- 在这个列表里的账户，插件完全不启用：
-    --   · 不初始化任何模块
-    --   · 不注册设置面板
-    --   · 不显示聊天消息
-    --
-    -- 账户名格式：@账号名（带 @ 前缀）
-    -- 例：{ "@TestName", "@AnotherUser" }
-    blacklist = {
-        "@pzpzpzpz",
-        "@cn.people",
-    },
 }
 
 ------------------------------------------------------------------------
 -- 导出
 --
 -- 挂到全局命名空间下（见 Core/Namespace.lua）。
--- 本文件在 manifest 里位于 Namespace.lua 之后，所以表一定存在；
--- 仍做一次判空，避免将来调整加载顺序时静默失败。
+-- 本文件在 manifest 里位于 Namespace.lua 之后，表一定存在；
+-- 仍做一次 or {} 兜底，避免将来调整加载顺序时静默失败。
 ------------------------------------------------------------------------
-if type(AethlunaAA) ~= "table" then
-    AethlunaAA = {}
-end
+AethlunaAA = AethlunaAA or {}
 AethlunaAA.Config = Config
 
 return Config

@@ -7,7 +7,7 @@ SBR.Launcher = L
 
 local ICON = "EsoUI/Art/Battlegrounds/battlegrounds_tabIcon_battlegrounds_up.dds"
 local ICON_OVER = "EsoUI/Art/Battlegrounds/battlegrounds_tabIcon_battlegrounds_over.dds"
-local SIZE = 48
+local SIZE, HEART = 52, 18
 
 function L:Create()
     if self.control then return end
@@ -18,17 +18,31 @@ function L:Create()
     tlw:SetMouseEnabled(true)
     tlw:SetMovable(true)
     tlw:SetHidden(true)
-    local icon = WM:CreateControl("ScoreboardRemasteredLauncherIcon", tlw, CT_TEXTURE)
-    icon:SetAnchorFill(tlw)
-    icon:SetTexture(ICON)
+    local T = SBR.Theme
+    local C = T.Colors()
+    local function layer(name, texture, size, rgb, x, y)
+        local t = WM:CreateControl("ScoreboardRemasteredLauncher" .. name, tlw, CT_TEXTURE)
+        t:SetTexture(texture)
+        t:SetDimensions(size, size)
+        t:SetAnchor(CENTER, tlw, CENTER, x or 0, y or 0)
+        if rgb then T.Paint(t, rgb) end
+        return t
+    end
+    local ring = layer("Ring", T.TEX.circle, SIZE, C.pink)
+    layer("Face", T.TEX.circle, SIZE - 5, C.panelTop)
+    local icon = layer("Icon", ICON, SIZE - 10)
+    local heart = layer("Heart", T.TEX.heart, HEART, nil, 16, 15)
     self.icon = icon
     tlw:SetHandler("OnMouseEnter", function(control)
         icon:SetTexture(ICON_OVER)
+        T.Paint(ring, C.butter)
+        T.Beat(heart, HEART)
         InitializeTooltip(InformationTooltip, control, BOTTOM, 0, -4)
         SetTooltipText(InformationTooltip, "Battleground records\n(click to open, drag to move)")
     end)
     tlw:SetHandler("OnMouseExit", function()
         icon:SetTexture(ICON)
+        T.Paint(ring, C.pink)
         ClearTooltip(InformationTooltip)
     end)
     tlw:SetHandler("OnMoveStop", function(control)

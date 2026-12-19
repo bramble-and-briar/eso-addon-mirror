@@ -72,7 +72,7 @@ function NativePrompt.Apply()
     if M.settings.eyeUseNative then return false end
 
     -- PLAYER_TO_PLAYER 可能还没初始化，交给下一次激活重试
-    local ptp = _G["PLAYER_TO_PLAYER"]
+    local ptp = PLAYER_TO_PLAYER
     if not ptp then
         return false
     end
@@ -117,18 +117,14 @@ end
 function NativePrompt.SuppressNow()
     if not NativePrompt.suppressed then return end
 
-    local ptp = _G["PLAYER_TO_PLAYER"]
+    local ptp = PLAYER_TO_PLAYER
     if not ptp then return end
 
-    pcall(function()
-        ptp.digSiteEyeDeclined = true
-    end)
+ptp.digSiteEyeDeclined = true
 
-    pcall(function()
-        if ZO_INTERACT_TYPE and ZO_INTERACT_TYPE.DIG_SITE_EYE then
-            ptp:RemoveFromIncomingQueue(ZO_INTERACT_TYPE.DIG_SITE_EYE)
-        end
-    end)
+if ZO_INTERACT_TYPE.DIG_SITE_EYE then
+    ptp:RemoveFromIncomingQueue(ZO_INTERACT_TYPE.DIG_SITE_EYE)
+end
 end
 
 ------------------------------------------------------------
@@ -148,11 +144,9 @@ function NativePrompt.Restore()
     EVENT_MANAGER:UnregisterForEvent(
         Addon.name .. "_NativePromptSuppress", EVENT_PLAYER_IN_PIN_AREA_CHANGED)
 
-    local ptp = _G["PLAYER_TO_PLAYER"]
+    local ptp = PLAYER_TO_PLAYER
     if ptp then
-        pcall(function()
-            ptp.digSiteEyeDeclined = false
-        end)
+ptp.digSiteEyeDeclined = false
     end
 
     NativePrompt.applied = false

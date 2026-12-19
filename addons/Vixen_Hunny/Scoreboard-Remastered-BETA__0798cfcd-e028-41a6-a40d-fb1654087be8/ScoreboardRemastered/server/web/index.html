@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoreboard · Ranked API</title>
+<style>
+  /* Colours and shapes from Scoreboard Remastered, UI/Theme.lua */
+  :root{
+    --normal:#E3D3F2; --white:#fff; --off:#7D6C93; --dim:#B7A4CE; --title:#FFD9EC;
+    --pink:#FF9CCB; --lav:#B9A2FF; --butter:#FFE39A; --mint:#A8F0C0; --rose:#FF9DA8;
+    --peach:#FFD9A8; --blue:#A8DEFF; --plum:#3A2358; --won:#6A3370; --indigo:#17122F;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--normal);background:#120821;
+    background:radial-gradient(1100px 600px at 85% -10%,#4b2560 0,transparent 60%),
+      radial-gradient(900px 600px at -5% 105%,#2c2260 0,transparent 60%),#120821;background-attachment:fixed;
+    font:17px/1.35 "Univers Next","Barlow Semi Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:var(--pink)}
+  :focus-visible{outline:2px solid var(--butter);outline-offset:2px}
+  .ic{width:1em;height:1em;flex:none;vertical-align:-.14em}
+  .wrap{max-width:1720px;margin:0 auto;padding:18px 18px 60px}
+  [hidden]{display:none!important}
+
+  .top{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;margin-bottom:16px}
+  .brand{font-size:24px;font-weight:700;color:var(--title);margin:0;display:flex;gap:8px;align-items:center}
+  .brand b{color:var(--pink)}
+  .top nav{display:flex;gap:6px;flex-wrap:wrap}
+  .who{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--dim)}
+
+  .panel{position:relative;border:2px solid transparent;border-radius:24px;padding:22px 26px;min-width:0;
+    background:linear-gradient(var(--tint,var(--plum)),var(--indigo)) padding-box,
+      linear-gradient(var(--pink),color-mix(in srgb,var(--lav) 60%,#17122F)) border-box;
+    box-shadow:0 18px 50px #0007}
+  .pill{border:0;border-radius:99px;padding:5px 16px;color:var(--title);white-space:nowrap;text-decoration:none;display:inline-block;
+    background:linear-gradient(#ff9ccb4d,#b9a2ff3d)}
+  .pill:hover,.pill[aria-current=page]{background:linear-gradient(#ff9ccb8c,#b9a2ff70);color:#fff}
+  .pill:active{background:linear-gradient(#ff9ccbbf,#b9a2ff99)}
+  .pill:disabled{opacity:.4;cursor:default}
+  .x{position:absolute;right:12px;top:12px;width:30px;height:30px;padding:0;font-size:19px;line-height:1}
+  h1,h2,h3{margin:0;color:var(--title);line-height:1.15}
+  .sect{color:var(--butter);font-size:19px;font-weight:600;padding-bottom:5px;margin:0 0 12px;
+    border-bottom:2px solid;border-image:linear-gradient(90deg,#ff9ccbb3,#b9a2ff00) 1}
+  .cap{color:var(--pink);font-size:19px;margin:0 0 10px;font-weight:500}
+  .dot{color:var(--pink);margin:0 .5em}
+  .line b{color:#fff;font-weight:600}
+  .small{font-size:15px}.dim{color:var(--dim)}
+  .note{padding:10px 16px;border-radius:16px;margin:0 0 16px}
+  .note.ok{background:#a8f0c029;color:var(--mint)} .note.err{background:#ff9da82e;color:var(--rose)}
+  .empty{text-align:center;color:var(--dim);padding:48px 16px;white-space:pre-line}
+  .sparkles{display:inline-flex;gap:14px;align-items:center;margin-left:16px;font-size:14px}
+  .sparkles .ic{animation:twinkle 1.1s ease-in-out infinite alternate}
+  .sparkles .ic:nth-child(2n){animation-duration:1.4s;transform:translateY(7px)}
+  .sparkles .ic:nth-child(3n){animation-duration:1.8s;font-size:19px}
+  .hex{width:var(--s,40px);height:var(--s,40px);flex:none;display:grid;place-items:center;font-weight:700;font-size:calc(var(--s,40px)*.42);
+    color:#1b1030;background:var(--c);clip-path:polygon(50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%)}
+  .emblem{width:var(--s,48px);height:var(--s,48px);color:var(--c);filter:drop-shadow(0 0 14px color-mix(in srgb,var(--c) 55%,transparent));flex:none}
+
+  /* records */
+  .records{display:grid;grid-template-columns:minmax(0,76fr) minmax(0,98fr);gap:24px;align-items:start}
+  .tabs{display:flex;gap:26px;margin:6px 0 8px;flex-wrap:wrap}
+  .tab{background:none;border:0;border-bottom:3px solid transparent;padding:4px 2px;color:var(--dim);font-size:21px;font-weight:600;display:flex;gap:9px;align-items:center}
+  .tab[aria-selected=true]{color:#fff;border-image:linear-gradient(90deg,var(--pink),#b9a2ff33) 1}
+  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  select{border:0;border-radius:99px;padding:5px 12px;background:#ff9ccb2e;color:var(--title)}
+  select option{background:#2a1a45}
+  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+  .chip{border-radius:16px;text-align:center;padding:5px;background:linear-gradient(90deg,#ff9ccb3d,#b9a2ff1f);color:var(--dim);font-size:15px}
+  .chip b{display:block;color:#fff;font-size:21px}
+  .list{display:grid;gap:6px;max-height:640px;overflow:auto;padding:2px}
+  .rec{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;align-items:center;width:100%;border:0;text-align:left;border-radius:20px;
+    padding:11px 18px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 20%,transparent),color-mix(in srgb,var(--c) 5%,transparent));animation:arrive .25s both;animation-delay:calc(var(--i)*40ms)}
+  .rec:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 34%,transparent),color-mix(in srgb,var(--c) 12%,transparent))}
+  .rec[aria-pressed=true]{background:linear-gradient(90deg,#ff9ccb8c,#b9a2ff47)}
+  .rec .face{position:relative}.rec .face .ic{position:absolute;right:-6px;bottom:-3px;font-size:19px;color:var(--pink)}
+  .rec strong{font-size:21px;font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rec[aria-pressed=true] strong{color:#fff}
+  .rec .meta{font-size:15px;color:var(--dim);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rec .r{text-align:right}.rec .r .meta{color:var(--c)}
+  .card-head{display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap}
+  .huge{font-size:46px;font-weight:700;color:var(--c,#fff);line-height:1.1}
+  .card-title{font-size:29px;font-weight:700;color:#fff;display:flex;gap:10px;align-items:center}
+  .teams{font-size:21px;font-weight:600;align-self:start;padding-top:8px}
+  .rule{height:2px;margin:14px 0 18px;background:linear-gradient(90deg,#ff9ccbb3,#b9a2ff00)}
+  .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .tile{border-radius:22px;padding:15px 16px;display:flex;gap:14px;align-items:center;min-width:0;
+    background:linear-gradient(90deg,color-mix(in srgb,var(--c) 24%,transparent),color-mix(in srgb,var(--c) 7%,transparent))}
+  .tile .badge{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:34px;color:var(--c);background:color-mix(in srgb,var(--c) 28%,transparent)}
+  .tile b{display:block;color:var(--v,#fff);font-size:29px;line-height:1.1}
+  .tile span{font-size:15px;color:var(--dim)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:18px 0}
+  .medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px;text-align:center;font-size:15px}
+  .medals .m{position:relative;display:grid;justify-items:center;gap:5px}
+  .medals .m .ic{font-size:52px}.medals b{color:var(--butter)}
+  .bar-row{display:grid;grid-template-columns:1fr auto;font-size:15px;color:#fff;gap:3px 10px;margin-bottom:11px}
+  .bar{grid-column:1/-1;height:10px;border-radius:9px;background:#0d0520a0;overflow:hidden}
+  .bar i{display:block;height:100%;width:var(--w);min-width:10px;border-radius:9px;animation:grow .6s both;
+    background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,var(--pink)),var(--c))}
+
+  /* scoreboard */
+  .board{display:grid;gap:10px;align-items:start}.board.open{grid-template-columns:minmax(0,1fr) 350px}
+  .bg-head{display:flex;gap:14px 18px;align-items:center;flex-wrap:wrap;padding-right:36px}
+  .bg-head h1{font-size:31px}
+  .blocks{margin-left:auto;display:flex;gap:26px}
+  .block{text-align:right;color:var(--c);font-size:15px}
+  .block>span{display:flex;justify-content:flex-end;align-items:center;gap:8px;color:#fff;font-size:31px;font-weight:700}
+  .hearts{display:flex;align-items:center;gap:10px;margin:12px 0 8px;color:var(--pink);font-size:14px}
+  .hearts:before,.hearts:after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#ff9ccb00,#ff9ccbcc)}
+  .hearts:after{transform:scaleX(-1)}
+  .scroll{overflow-x:auto}
+  table{border-collapse:separate;border-spacing:0 3px;width:100%;font-variant-numeric:tabular-nums}
+  th{padding:0;background:#ff9ccb30;font-weight:500}
+  th:first-child,td:first-child{border-radius:14px 0 0 14px}th:last-child,td:last-child{border-radius:0 14px 14px 0}
+  th button,th span{background:none;border:0;padding:5px 8px;width:100%;text-align:right;white-space:nowrap;font-size:15px;display:block}
+  th .ic{font-size:20px}
+  th[aria-sort] button{color:#fff;font-weight:700}
+  th.l button,th.l span,td.l{text-align:left}
+  td{padding:3px 8px;text-align:right;white-space:nowrap;height:30px;background:color-mix(in srgb,var(--c) var(--a,17%),transparent)}
+  tbody tr{cursor:pointer}tr.static{cursor:default}
+  tbody tr:nth-child(even){--a:24%}
+  tbody tr:hover{--a:36%;color:#fff}
+  tbody tr.me{--a:44%;color:#fff;font-weight:600}
+  tbody tr.sel td{background:#ff9ccb80;color:#fff}
+  td:first-child{border-left:12px solid var(--c)}
+  td.no{color:var(--off)}
+  .name{display:flex;align-items:center;gap:8px}
+  .gone{opacity:.55}
+  .foot{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:14px}.foot .push{margin-left:auto}
+  .details{font-size:15px;max-height:820px;overflow:auto;padding:16px 18px}
+  .details h2{font-size:21px;display:flex;gap:7px;align-items:center;padding-right:28px;margin-bottom:8px}
+  .details h3{color:var(--pink);font-size:16px;margin:14px 0 3px}
+  .details p{margin:1px 0 1px 10px;color:#fff}.details p span{color:var(--normal)}
+  .feed{max-height:560px;overflow:auto;font-size:16px}
+  .feed details,.feed .k{padding:5px 12px;border-radius:14px;margin-bottom:3px;background:#ff9ccb14}
+  .feed summary{cursor:pointer}.feed time{color:var(--dim);display:inline-block;width:52px}
+  .feed ul{margin:4px 0 4px 34px;padding:0;color:var(--normal);font-size:15px}
+
+  /* battle report */
+  .rep-head{display:flex;gap:20px 26px;align-items:center;flex-wrap:wrap}
+  .balance{margin-left:auto;width:min(430px,100%);text-align:center;color:var(--dim)}
+  .balance .mid{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .balance strong{display:block;font-size:46px;line-height:1;color:var(--c)}.balance em{font-style:normal;font-weight:700;font-size:21px;color:var(--c)}
+  .balance .bar{height:16px}
+  .over{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+  .team{display:flex;align-items:center;gap:18px;border-radius:28px;padding:18px 24px;margin-bottom:14px;
+    background:linear-gradient(90deg,color-mix(in srgb,var(--c) 42%,transparent),color-mix(in srgb,var(--c) 10%,transparent))}
+  .crowned{position:relative;display:inline-grid;place-items:center}.crowned>.ic{position:absolute;top:-20px;font-size:31px;color:var(--butter)}
+  .team h2{color:var(--c);font-size:27px}.team .pts{margin-left:auto;font-size:50px;font-weight:700;color:#fff}
+  .stats{display:flex;gap:8px 26px;flex-wrap:wrap;margin-top:8px}
+  .stat{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--dim)}.stat .ic{font-size:27px;color:var(--normal)}
+  .stat b{display:block;color:#fff;font-size:22px;line-height:1.05}
+  .glow{background:radial-gradient(closest-side,#ffe39a66,transparent)}
+  .mvp{display:flex;align-items:center;gap:22px}.mvp .glow{padding:34px}
+  .titles{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+  .ttl{display:flex;gap:11px;align-items:center;border-radius:16px;padding:5px 8px;border-left:6px solid var(--c);min-width:0}
+  .ttl>.ic{font-size:30px}.ttl strong{display:block;color:#fff;font-size:20px;line-height:1.1}
+  .ttl.me{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,transparent),transparent)}.ttl.me strong{color:var(--butter)}
+  .chart{margin-bottom:22px}
+  .plot{display:grid;grid-template-columns:70px 1fr;gap:0 10px;color:var(--dim);font-size:15px;text-align:right}
+  .area{height:132px;border-radius:14px;display:flex;overflow:hidden;background:repeating-linear-gradient(transparent 0 32px,#ffffff0f 32px 33px),linear-gradient(90deg,#b9a2ff1f,#ff9ccb12)}
+  .slot{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:1px;padding:0 1px;min-width:0}
+  .slot i{flex:1;max-width:56px;border-radius:4px 4px 0 0;background:linear-gradient(var(--c),color-mix(in srgb,var(--c) 55%,var(--plum)))}
+  .mirror{height:150px;position:relative}.mirror:after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#ff9ccbb3}
+  .mirror .slot{display:grid;grid-template:50% 50% / 100%;justify-items:center;gap:0}
+  .mirror .up,.mirror .down{display:flex;width:100%;height:100%;justify-content:center}.mirror .up{align-items:flex-end}.mirror .down i{border-radius:0 0 4px 4px;transform:none}
+  .axis{grid-column:2;display:flex;justify-content:space-between}
+  .legend{display:flex;gap:20px;justify-content:flex-end;font-size:18px;margin-bottom:-26px}
+  .legend span{color:var(--c);display:flex;gap:7px;align-items:center}
+  .haul{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .axisrow{display:grid;grid-template-columns:32px 120px 1fr 62px;gap:12px;align-items:center;color:#fff;margin-bottom:14px;font-size:20px}
+  .axisrow .ic{font-size:27px}.axisrow .bar{grid-column:auto;height:20px}.axisrow span:last-child{text-align:right}
+
+  /* account */
+  .home{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  .home h2{font-size:26px;margin-bottom:4px}
+  label{display:block;margin:14px 0 5px;color:var(--dim);font-size:15px}
+  input[type=text],input[type=password]{width:100%;border:2px solid #b9a2ff55;border-radius:16px;padding:10px 14px;background:#0d052080;color:#fff}
+  .go{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.go .pill{padding:9px 22px;font-weight:600}
+  .code{font-size:clamp(20px,6vw,28px);letter-spacing:2px;overflow-wrap:anywhere;user-select:all;color:var(--butter);font-weight:700;text-align:center;border-radius:20px;background:#ffe39a1a;padding:8px;margin:8px 0}
+  code{color:var(--butter);overflow-wrap:anywhere}
+  .drop{display:block;border:2px dashed #ff9ccb88;border-radius:22px;padding:30px 18px;text-align:center;cursor:pointer;color:var(--title);font-size:19px;margin:14px 0}
+  .drop.over-it,.drop:hover{background:#ff9ccb1f}.drop input{position:absolute;opacity:0;width:1px;height:1px}
+  .drop:focus-within{outline:2px solid var(--butter)}.drop .ic{font-size:34px;display:block;margin:0 auto 6px;color:var(--pink)}
+  .msg{min-height:22px;margin:12px 0 0}.msg.ok{color:var(--mint)}.msg.err{color:var(--rose)}
+
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+  .confetti .ic{position:absolute;top:-30px;left:var(--x);font-size:var(--z);animation:fall 2.8s var(--d) linear both}
+  .pop{animation:pop .28s cubic-bezier(.3,1.5,.6,1)}
+  @keyframes twinkle{from{opacity:.2}to{opacity:1}}
+  @keyframes arrive{from{opacity:0}}
+  @keyframes grow{from{width:0}}
+  @keyframes pop{from{opacity:0;transform:scale(.95)}}
+  @keyframes fall{0%{opacity:0}8%,75%{opacity:1}50%{transform:translate(18px,50vh) rotate(22deg)}100%{opacity:0;transform:translate(-8px,102vh) rotate(-20deg)}}
+  @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}.confetti{display:none}}
+  @media(max-width:1150px){.records,.over,.home,.board.open{grid-template-columns:minmax(0,1fr)}.haul{grid-template-columns:repeat(3,minmax(0,1fr))}.details{max-height:none}}
+  @media(max-width:700px){.tabs{gap:14px}.tab{font-size:17px;gap:6px}.wrap{padding:10px 10px 40px}.panel{padding:16px 14px}.tiles,.haul{grid-template-columns:1fr 1fr}.tile{padding:10px;gap:9px}.tile .badge{width:38px;height:38px;font-size:22px}.tile b{font-size:21px}
+    .two,.titles{grid-template-columns:minmax(0,1fr)}.huge{font-size:34px}.sparkles{display:none}.rec{padding:9px 11px;gap:2px 10px}.rec strong{font-size:18px}.blocks{margin-left:0;gap:14px}
+    .team{padding:14px;gap:10px}.team .pts{font-size:34px}.mvp .glow{padding:14px}.axisrow{grid-template-columns:26px 88px 1fr 50px;gap:7px;font-size:16px}.legend{margin-bottom:8px;justify-content:flex-start}.who{margin-left:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21C5 15.500 2 12 2 8a5.300 5.300 0 0 1 10-2.500A5.300 5.300 0 0 1 22 8c0 4-3 7.500-10 13z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="2" d="m12 3 2.700 5.800 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="1.500" d="M3 7l5 4 4-7 4 7 5-4-2 12H5z"/></symbol>
+  <symbol id="i-kills" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 4l13 13M20 4L7 17M14.500 19.500l5-5M4.500 14.500l5 5M17 17l3 3M7 17l-3 3"/></symbol>
+  <symbol id="i-deaths" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2a9 9 0 0 0-9 9c0 3.200 1.600 5.500 4 7v3h10v-3c2.400-1.500 4-3.800 4-7a9 9 0 0 0-9-9zM8.500 9.500a2.300 2.300 0 1 1 0 4.600 2.300 2.300 0 0 1 0-4.600zm7 0a2.300 2.300 0 1 1 0 4.600 2.300 2.300 0 0 1 0-4.600zM12 15l1.300 2.500h-2.600z"/></symbol>
+  <symbol id="i-assists" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.500"/><circle cx="17" cy="9" r="2.500"/><path d="M2.500 20c0-4 2.500-6.500 6.500-6.500s6.500 2.500 6.500 6.500M17 14c3 0 4.500 2 4.500 5"/></g></symbol>
+  <symbol id="i-damage" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M13 1c1 5 6 7 6 13a7 7 0 0 1-14 0c0-3 1.500-5 3-6.500 0 2 .8 3 2 3.500C9.500 7 11 4 13 1zm-.8 12c-1.600 1.500-2.700 2.500-2.700 4.200a2.600 2.600 0 0 0 5.200 0c0-1.700-1.200-2.700-2.500-4.200z"/></symbol>
+  <symbol id="i-healing" viewBox="0 0 24 24"><path fill="currentColor" d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol>
+  <symbol id="i-medals" viewBox="0 0 24 24"><path fill="#B9A2FF" d="M6 1h5l2 7H9zM18 1h-5l-2 7h4z"/><circle cx="12" cy="15" r="7.500" fill="#FFE39A" stroke="#e0a94f"/><path fill="#c98433" d="m12 10.500 1.400 2.900 3.100.4-2.300 2.100.6 3.100-2.800-1.500L9.200 19l.6-3.100-2.300-2.100 3.100-.4z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path fill="currentColor" d="M5 2h2v20H5zM8 3h12l-3 4.500L20 12H8z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l9 3v7c0 5-4 8.500-9 10-5-1.500-9-5-9-10V5z"/></symbol>
+  <symbol id="i-emblem" viewBox="0 0 24 24"><path fill="currentColor" stroke="#fff" stroke-opacity=".7" d="M12 1.500l9 3V12c0 5-4 8.700-9 10.300C7 20.700 3 17 3 12V4.500z"/><path fill="#1b1030" fill-opacity=".55" d="m12 6.500 1.800 3.700 4 .5-3 2.800.8 4L12 15.500l-3.600 2 .8-4-3-2.800 4-.5z"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+  <header class="top">
+    <p class="brand"><svg class="ic"><use href="#i-heart"/></svg><span><b>Scoreboard</b> Ranked</span></p>
+    <nav id="nav" aria-label="Pages"></nav>
+    <div class="who" id="who"></div>
+  </header>
+  <div id="notice" class="note" role="status" hidden></div>
+  <main id="view"></main>
+</div>
+
+<script>
+"use strict";
+/* ---------- helpers. Uploaded text only ever reaches the page as text nodes. ---------- */
+const $ = s => document.querySelector(s);
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  for(const [k,v] of Object.entries(props||{})){
+    if(v==null || v===false) continue;
+    if(k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if(k.startsWith("--")) e.style.setProperty(k, v);
+    else if(k==="style") e.style.cssText += ";"+v;
+    else e.setAttribute(k, v===true ? "" : v);
+  }
+  e.append(...kids.flat(9).filter(x => x!=null && x!==false));
+  return e;
+}
+function ic(name, color, cls){
+  const s = document.createElementNS("http://www.w3.org/2000/svg","svg"), u = document.createElementNS("http://www.w3.org/2000/svg","use");
+  s.setAttribute("class", cls||"ic"); s.setAttribute("aria-hidden","true");
+  if(color) s.style.setProperty(cls==="emblem" ? "--c" : "color", color);
+  u.setAttribute("href","#i-"+name); s.append(u); return s;
+}
+const obj = v => v && typeof v==="object" ? v : {};
+const arr = v => Array.isArray(v) ? v : Object.values(obj(v));
+const num = v => typeof v==="number" ? v : 0;
+const sum = (a,f) => a.reduce((t,x)=>t+num(f(x)),0);
+const dots = parts => parts.filter(p=>p!=null && p!=="").flatMap((p,i)=> i ? [h("span",{class:"dot"},"•"),p] : [p]);
+const B = v => h("b",{},String(v));
+const many = (n,w) => txt(B(n)," "+w+(n===1?"":"s"));
+const txt = (...k) => h("span",{},...k);
+function fmt(n){
+  if(typeof n!=="number") return n==null ? "-" : String(n);
+  const a = Math.abs(n);
+  if(a>=1e6) return (n/1e6).toFixed(2)+"M";
+  if(a>=1e4) return (n/1e3).toFixed(1)+"k";
+  if(!Number.isInteger(n)) return a>=100 ? String(Math.round(n)) : n.toFixed(1);
+  return String(n);
+}
+const dur = s => typeof s!=="number"||s<0 ? "-" : Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+function when(ts, time){
+  if(typeof ts!=="number") return "-";
+  const d = new Date(ts*1000), p = n => String(n).padStart(2,"0");
+  return isNaN(d) ? "-" : `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}` + (time ? ` ${p(d.getHours())}:${p(d.getMinutes())}` : "");
+}
+const avg = v => v>=10 ? String(Math.round(v)) : v.toFixed(1);
+// a team's colour, softened towards white (T.Pastel)
+function pastel(hex){
+  const m = /^[0-9a-f]{6}/i.exec(hex||""); if(!m) return "#d3d3d3";
+  return "rgb("+[0,2,4].map(i=>{const c=parseInt(m[0].slice(i,i+2),16); return Math.round(c+(255-c)*.35);}).join(",")+")";
+}
+const RESULT = { won:["Victory!","var(--mint)"], lost:["Defeat","var(--rose)"], tie:["It's a draw!","var(--butter)"], left:["Left early","var(--dim)"], unknown:["Unfinished","var(--dim)"] };
+const result = r => RESULT[r] || RESULT.unknown;
+const CLASS = { Dragonknight:"#f0884f", Sorcerer:"#a494ff", Nightblade:"#f0708a", Warden:"#7fd89a", Necromancer:"#b7c0d8", Templar:"#f3d873", Arcanist:"#63dccb" };
+const hex = (name,size) => h("span",{class:"hex",title:name||"Unknown class","--c":Object.hasOwn(CLASS,name||"")?CLASS[name]:"var(--lav)","--s":(size||40)+"px"},(name||"?")[0]);
+const TITLES = { Slayer:["Fierce Kitten","kills"], Vanguard:["Little Firecracker","damage"], Lifeline:["Guardian Angel","healing"], Wingman:["Best Buddy","assists"],
+  "Objective runner":["Busy Bee","flag"], Medalist:["Shiny Collector","medals"], Unbreakable:["Tough Cookie","shield"] };
+const title = t => Object.hasOwn(TITLES,t||"") ? TITLES[t] : [t||"-","star"];
+const CHEERS = {
+  won:["You were wonderful!","That was so pretty!","Cake for everyone!","Purrfect teamwork!","Absolutely sparkling!"],
+  lost:["Hugs! Next one's yours.","You tried so hard!","Shake it off, sweetie.","Still adorable.","Snack break, then revenge?"],
+  tie:["Best friends now?","Too evenly cute!","Cookies for everybody!"], left:["See you soon!"] };
+const cheer = (r,id) => { const l=CHEERS[r]; return l ? l[[...String(id)].reduce((s,c)=>s+c.charCodeAt(0),0)%l.length] : "Good game!"; };
+const sparkles = () => h("span",{class:"sparkles","aria-hidden":"true"}, ic("sparkle","var(--butter)"),ic("star","var(--pink)"),ic("heart","var(--pink)"),ic("sparkle","var(--lav)"),ic("star","var(--butter)"),ic("sparkle","var(--title)"));
+const bar = (share,color) => h("div",{class:"bar","--c":color}, share>0 && h("i",{"--w":Math.min(1,share)*100+"%"}));
+const pillBtn = (label,fn,extra) => h("button",{class:"pill",type:"button",onclick:fn,...extra},label);
+const tile = (icon,color,value,label,vColor) => h("div",{class:"tile","--c":color,"--v":vColor}, h("span",{class:"badge"},ic(icon)), h("div",{},h("b",{},String(value)),h("span",{},label)));
+const TC = { kills:"#FFB3A0", deaths:"#CDBEE6", assists:"var(--blue)", damage:"var(--peach)", healing:"var(--mint)", score:"var(--butter)" };
+const stile = (k,v,l) => tile(k==="score"?"star":k, TC[k], v, l);
+function confetti(){
+  const kinds=[["heart","var(--pink)"],["star","var(--butter)"],["sparkle","var(--lav)"],["heart","var(--pink)"],["sparkle","var(--title)"]];
+  const box=h("div",{class:"confetti","aria-hidden":"true"}, Array.from({length:24},(_,i)=>{ const s=ic(...kinds[i%5]);
+    s.style.setProperty("--x",((i*11)%24+.5)/24*100+"%"); s.style.setProperty("--z",12+(i*7)%13+"px"); s.style.setProperty("--d",((i*5)%12)/12*1.4+"s"); return s; }));
+  document.body.append(box); setTimeout(()=>box.remove(),4400);
+}
+
+/* ---------- session + API ---------- */
+const store = { get:k=>{try{return sessionStorage.getItem(k)}catch{return null}}, set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch{}} };
+const S = { token:store.get("token"), account:store.get("account"), code:null, data:null, full:new Map(), tab:"matches", sel:{}, filter:{matches:"all",players:"all"}, sort:{matches:"newest",players:"seen"},
+  table:{key:"SCORE",desc:true,group:true,open:null}, rep:"overview", feed:false, partied:null };
+function detail(d){
+  if(typeof d?.detail==="string") return d.detail;
+  if(Array.isArray(d?.detail)) return d.detail.map(e=>e.msg).join("; ");
+  return "";
+}
+function signOut(){ Object.assign(S,{token:null,account:null,code:null,data:null,sel:{}}); S.full.clear(); store.set("token",null); store.set("account",null); }
+async function api(path, opt={}){
+  const r = await fetch(path,{...opt, headers:{...opt.headers, ...(S.token?{Authorization:"Bearer "+S.token}:{})}});
+  const d = await r.json().catch(()=>({}));
+  if(r.status===401 && S.token){ signOut(); location.hash="#account"; throw new Error("Your session ended. Log in again."); }
+  if(!r.ok) throw new Error(detail(d) || "The server isn't answering properly. Try again shortly.");
+  return d;
+}
+// The save file as GET query strings: gzip, base64url, then pieces short enough for a URL.
+async function uploadSave(file, progress){
+  const zip = new Uint8Array(await new Response(file.stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+  let bin = ""; for(let i=0;i<zip.length;i+=32768) bin += String.fromCharCode(...zip.subarray(i,i+32768));
+  const text = btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""), size = 6000, parts = Math.ceil(text.length/size);
+  if(parts>2000) throw new Error("That file is too big to be the add-on's save.");
+  const upload = Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");
+  let next=1, sent=0, result=null;
+  const worker = async () => { while(next<=parts){ const part=next++;
+    const d = await api("/api/bg/upload?"+new URLSearchParams({upload,part,parts,data:text.slice((part-1)*size,part*size)}),{cache:"no-store"});
+    if(d.done) result=d; progress(++sent,parts); } };
+  await Promise.all([1,2,3,4].map(worker));
+  if(!result) throw new Error("The upload didn't finish. Try again.");
+  return result;
+}
+async function load(){
+  if(!S.data){ const d = await api("/api/bg"); S.data = { records:arr(d.records), players:Object.entries(obj(d.players)).map(([key,e])=>({key,...e})) }; }
+  return S.data;
+}
+async function fullMatch(id){
+  if(!S.full.has(id)) S.full.set(id, await api("/api/bg/match/"+encodeURIComponent(id)));
+  return S.full.get(id);
+}
+
+/* ---------- records: matches, players, lifetime (UI/MatchBrowser.lua) ---------- */
+const kda = r => (num(r.kills)+num(r.assists)*.5)/Math.max(1,num(r.deaths));
+const FILTERS = { matches:{all:"All matches",won:"Victories",lost:"Defeats",map:"This map",class:"This class"}, players:{all:"Everyone",allies:"Teammates",foes:"Opponents",nemesis:"Killed you",you:"You"} };
+const SORTS = {
+  matches:{ newest:["Newest",r=>num(r.at)], score:["Score",r=>num(r.score)], kills:["Kills",r=>num(r.kills)], kda:["K/D/A",kda], damage:["Damage",r=>num(r.damage)], healing:["Healing",r=>num(r.healing)], medals:["Medals",r=>num(r.medalCount)] },
+  players:{ seen:["Most seen",e=>num(e.matches)], recent:["Last seen",e=>num(e.lastSeen)], kills:["Kills",e=>num(e.kills)], damage:["Damage",e=>num(e.damage)], healing:["Healing",e=>num(e.healing)], killedYou:["Killed you",e=>num(e.killedYou)], name:["Name"] } };
+const REL = { you:["You!","var(--pink)"], ally:["Teammate","var(--blue)"], foe:["Opponent","var(--rose)"], both:["Both sides","var(--butter)"] };
+const relation = e => REL[e.isYou ? "you" : num(e.withMatches)>0 && num(e.againstMatches)>0 ? "both" : num(e.withMatches)>0 ? "ally" : "foe"];
+
+function query(tab){
+  const f=S.filter[tab], s=S.sort[tab], all = tab==="players" ? S.data.players : S.data.records;
+  const ref = S.data.records.find(r=>r.id===S.sel.matches) || S.data.records[0] || {};
+  const keep = { all:()=>1, won:r=>r.result==="won", lost:r=>r.result==="lost", map:r=>r.map===ref.map, class:r=>r.className===ref.className,
+    allies:e=>e.withMatches>0, foes:e=>e.againstMatches>0, nemesis:e=>e.killedYou>0, you:e=>e.isYou }[f];
+  const out = all.filter(keep), val = SORTS[tab][s][1], last = tab==="players" ? "lastSeen" : "at";
+  return out.sort(val ? (a,b)=>val(b)-val(a) || num(b[last])-num(a[last]) : (a,b)=>String(a.name||a.key).localeCompare(String(b.name||b.key)));
+}
+function lifetime(){
+  const l=S.data.records, a={ n:l.length, won:l.filter(r=>r.result==="won").length, lost:l.filter(r=>r.result==="lost").length, maps:new Map(), classes:new Map() };
+  for(const k of ["kills","deaths","assists","damage","healing","medalCount","duration"]) a[k]=sum(l,r=>r[k]);
+  a.mvps=l.filter(r=>r.mvp?.isYou).length;
+  for(const r of l) for(const [m,k] of [[a.maps,r.map],[a.classes,r.className]]) if(k){ const x=m.get(k)||{name:k,played:0,won:0}; x.played++; x.won+=r.result==="won"; m.set(k,x); }
+  a.maps=[...a.maps.values()].sort((x,y)=>y.played-x.played); a.classes=[...a.classes.values()].sort((x,y)=>y.played-x.played);
+  a.rate = a.won+a.lost ? Math.round(a.won/(a.won+a.lost)*100)+"%" : "-"; a.kd=(a.kills/Math.max(1,a.deaths)).toFixed(2);
+  const recent=[...l].sort((x,y)=>num(y.at)-num(x.at)), kind=recent[0]?.result; let n=0;
+  if(kind==="won"||kind==="lost") while(recent[n]?.result===kind) n++;
+  a.streak = n ? (kind==="won"?"W":"L")+n : "-"; a.best=k=>l.length?Math.max(...l.map(r=>num(r[k]))):null;
+  return a;
+}
+const abilityBars = (list,color) => { const max=Math.max(1,...list.map(a=>num(a.damage))); return list.map(a=>h("div",{class:"bar-row"},h("span",{},a.name||"?"),h("span",{},fmt(a.damage)),bar(num(a.damage)/max,color))); };
+const section = (t,...k) => h("section",{}, h("h3",{class:"sect"},t), ...k);
+const card = (tint,...k) => h("section",{class:"panel pop","--tint":`color-mix(in srgb,var(--plum) 78%,${tint})`},...k);
+
+function matchCard(r){
+  const [label,color]=result(r.result), top=arr(r.top), medals=arr(r.medals);
+  return card(color,
+    h("div",{class:"card-head"}, h("div",{},h("div",{class:"huge","--c":color},label),h("h2",{class:"card-title"},r.map||"Battleground")),
+      h("div",{class:"teams"}, arr(r.teams).flatMap((t,i)=>[i?h("span",{class:"dim"}," vs "):null, h("span",{style:"color:"+pastel(t.color)}, t.id===r.localTeam?[ic("heart","var(--pink)")," "]:null, `${t.name||t.id} ${t.score??"-"}`)]))),
+    h("div",{}, dots([(r.gameType||"Battleground")+(r.teamSize?` ${r.teamSize}v${r.teamSize}`:""), dur(r.duration), when(r.at,true), [r.className,r.character].filter(Boolean).join(" ")])),
+    h("div",{class:"rule"}),
+    h("div",{class:"tiles"}, stile("kills",r.kills??"-","Kills"),stile("deaths",r.deaths??"-","Deaths"),stile("assists",r.assists??"-","Assists"),stile("damage",fmt(r.damage),"Damage done"),stile("healing",fmt(r.healing),"Healing done"),stile("score",fmt(r.score),"Score")),
+    h("p",{class:"line"}, dots([r.teamRank&&txt(B("#"+r.teamRank)," on your team"), r.rank&&txt(B("#"+r.rank),` of ${r.players||0} overall`),
+      r.mvp&&(r.mvp.isYou?h("span",{style:"color:var(--butter)"},ic("crown")," MVP: you!"):"MVP: "+(r.mvp.name||"?")), txt("K/D/A ratio ",B(kda(r).toFixed(2)))])),
+    h("div",{class:"two"}, section(`Medals (${num(r.medalCount)})`, h("div",{class:"medals"},medals.map(m=>h("div",{class:"m"},ic("medals"),txt(m.name||"?",m.count>1?[" ",B("x"+m.count)]:null))))), section("Top abilities",abilityBars(top,"var(--peach)"))),
+    h("p",{class:"line"}, dots([r.dps!=null&&txt("DPS ",B(fmt(r.dps))), r.maxHit!=null&&txt("Max hit ",B(fmt(r.maxHit)),r.maxHitAbility?` (${r.maxHitAbility})`:""), r.critRate!=null&&txt("Crit ",B(Math.round(r.critRate)+"%")),
+      r.fights&&many(r.fights,"fight"), r.recaps&&many(r.recaps,"death recap"), r.flags&&many(r.flags,"flag")].filter(Boolean))),
+    r.hasFull ? h("div",{class:"foot"}, h("a",{class:"pill",href:"#report/"+encodeURIComponent(r.id)},"Battle report"), h("a",{class:"pill",href:"#match/"+encodeURIComponent(r.id)},"Scoreboard"))
+      : h("p",{class:"small dim"},"Summary only: the add-on had already dropped the full scoreboard when you uploaded."));
+}
+function playerCard(e){
+  const [label,color]=relation(e), n=Math.max(1,num(e.matches)), per=k=>num(e[k])/n, rec=(w,m)=>`${num(w)}-${num(m)-num(w)}`;
+  const abilities=Object.entries(obj(e.abilities)).map(([name,v])=>({name,damage:num(v?.damage??v)})).sort((a,b)=>b.damage-a.damage).slice(0,5);
+  const classes=Object.entries(obj(e.classes)).map(([name,v])=>[name,num(v?.matches??v)]).sort((a,b)=>b[1]-a[1]);
+  const maps=Object.entries(obj(e.maps)).sort((a,b)=>b[1]-a[1]), chars=Object.keys(obj(e.characters)).sort();
+  return card(color,
+    h("div",{class:"card-head"}, h("div",{},h("div",{class:"huge","--c":color},label),h("h2",{class:"card-title"},hex(e.lastClass,34),e.name||e.key)),
+      !e.isYou&&h("div",{class:"teams"}, e.withMatches>0&&txt(h("span",{style:"color:var(--blue)"},"With them "),rec(e.withWon,e.withMatches),"  "), e.againstMatches>0&&txt(h("span",{style:"color:var(--rose)"},"Against them "),rec(e.againstWon,e.againstMatches)))),
+    h("div",{}, dots([e.account,`${num(e.matches)} matches`,`last seen ${e.lastMap||"?"}, ${when(e.lastSeen)}`,`first seen ${when(e.firstSeen)}`])), h("div",{class:"rule"}),
+    h("div",{class:"tiles"}, stile("kills",num(e.kills),`Kills • ${avg(per("kills"))} a match`),stile("deaths",num(e.deaths),`Deaths • ${avg(per("deaths"))} a match`),stile("assists",num(e.assists),`Assists • ${avg(per("assists"))} a match`),
+      stile("damage",fmt(num(e.damage)),`Damage • ${fmt(per("damage"))} a match`),stile("healing",fmt(num(e.healing)),`Healing • ${fmt(per("healing"))} a match`),stile("score",fmt(num(e.score)),`Score • K/D ${(num(e.kills)/Math.max(1,num(e.deaths))).toFixed(2)}`)),
+    h("p",{class:"line"}, e.isYou ? [`Your profile across ${chars.length} character${chars.length===1?"":"s"}`] : dots([txt("Killed you ",B(num(e.killedYou))),txt("You killed them ",B(num(e.killedByYou))),
+      (e.damageToYou>0||e.damageFromYou>0)&&txt("Damage to you ",B(fmt(num(e.damageToYou))),", from you ",B(fmt(num(e.damageFromYou)))), e.healedYou>0&&txt("Healed you ",B(fmt(e.healedYou))), e.healedByYou>0&&txt("You healed them ",B(fmt(e.healedByYou)))].filter(Boolean))),
+    h("div",{class:"two"}, section("Classes played",h("div",{class:"medals"},classes.map(([c,k])=>h("div",{class:"m"},hex(c,50),txt(c," ",B("x"+k)))))), section("Top abilities",abilityBars(abilities,color))),
+    h("p",{class:"line"}, dots([txt("Best score ",B(fmt(num(e.bestScore))),` (${e.bestScoreMap||"?"})`),txt(B(num(e.medals))," medals"),e.flags>0&&txt(B(e.flags)," flags"),maps[0]&&txt("Most seen on ",B(maps[0][0]),` (${maps[0][1]})`)].filter(Boolean))),
+    h("p",{class:"small dim"},"Characters: "+chars.join(", ")));
+}
+function lifeCard(a){
+  const hrs=a.duration/3600;
+  return card("var(--butter)", h("div",{class:"huge","--c":"var(--butter)"},"Your story so far"), h("h2",{class:"card-title"},dots([`${a.n} matches`,`${a.won} won`,`${a.lost} lost`])),
+    h("div",{},dots([(hrs>=1?hrs.toFixed(1)+" hours":Math.floor(a.duration/60)+" minutes")+" in battlegrounds",`${a.kills} kills, ${a.deaths} deaths, ${a.assists} assists`])), h("div",{class:"rule"}),
+    h("div",{class:"tiles"}, stile("score",a.rate,"Win rate"),stile("kills",a.kd,"Kill / death"),stile("assists",a.mvps,"Times MVP"),stile("damage",fmt(a.best("damage")),"Best damage"),stile("healing",fmt(a.best("healing")),"Best healing"),stile("kills",fmt(a.best("kills")),"Most kills")),
+    h("p",{class:"line"}, a.maps[0]?dots([txt("Most played: ",B(a.maps[0].name),` (${a.maps[0].played})`),`${a.medalCount} medals earned`]):null),
+    h("div",{class:"two"}, section("By class",h("div",{class:"medals"},a.classes.map(c=>h("div",{class:"m"},hex(c.name,50),`${c.name} ${c.won}-${c.played-c.won}`)))),
+      section("By map (win rate)",a.maps.slice(0,12).map(m=>h("div",{class:"bar-row"},h("span",{},m.name),h("span",{},`${m.won}-${m.played-m.won}`),bar(Math.max(.02,m.won/m.played),m.won/m.played>=.5?"var(--mint)":"var(--rose)"))))),
+    h("p",{class:"line"},dots([txt("Damage ",B(fmt(a.damage))),txt("Healing ",B(fmt(a.healing))),txt("Medals ",B(a.medalCount))])));
+}
+function row(i,color,on,face,name,meta,right,sub,pick,open){
+  return h("button",{class:"rec",type:"button","--c":color,"--i":Math.min(i,12),"aria-pressed":String(on),onclick:pick,ondblclick:open},
+    h("span",{class:"face"},face,on&&ic("heart")), h("span",{style:"min-width:0"},h("strong",{},name),h("span",{class:"meta"},meta)), h("span",{class:"r"},h("strong",{},right),h("span",{class:"meta"},sub)));
+}
+async function recordsView(){
+  await load();
+  const root=h("div",{class:"records"});
+  function draw(scroll){
+    const tab=S.tab, kind=tab==="players"?"players":"matches", items=query(kind), all=kind==="players"?S.data.players:S.data.records, idKey=kind==="players"?"key":"id", life=lifetime();
+    let sel=items.find(x=>x[idKey]===S.sel[kind]) || items[0];
+    const pick=x=>()=>{ S.sel[kind]=x[idKey]; if(tab==="life") S.tab="matches"; draw(root.querySelector(".list")?.scrollTop); };
+    const picker=(what,opts)=>h("select",{"aria-label":what==="filter"?"Filter":"Sort by",onchange:e=>{S[what][kind]=e.target.value;draw();}},Object.entries(opts).map(([k,v])=>h("option",{value:k,selected:S[what][kind]===k},(what==="sort"?"Sorted by "+v[0]:v))));
+    const chips = kind==="players" ? [[all.length,"Players met"],[all.filter(e=>e.withMatches>0).length,"Teammates"],[all.filter(e=>e.againstMatches>0).length,"Opponents"]] : [[life.rate,"Win rate"],[life.kd,"K/D"],[life.streak,"Streak"]];
+    const list=h("div",{class:"list"}, items.map((x,i)=>{
+      const on=tab!=="life"&&x===sel;
+      if(kind==="players"){ const [t,c]=relation(x); return row(i,c,on,hex(x.lastClass,44),x.name||x.key,`${x.account||""} • seen ${num(x.matches)}× • ${when(x.lastSeen)}`,
+        x.isYou?`${num(x.kills)} / ${num(x.deaths)} / ${num(x.assists)}`:[x.withMatches>0&&"With "+x.withMatches,x.againstMatches>0&&"Vs "+x.againstMatches].filter(Boolean).join(" • "), t+(x.killedYou>0?` • killed you ${x.killedYou}`:""),pick(x)); }
+      const [t,c]=result(x.result);
+      return row(i,c,on,hex(x.className,44),x.map||"Battleground",`${x.gameType||"Battleground"} • ${when(x.at)} • ${dur(x.duration)}`,`${x.kills??"-"} / ${x.deaths??"-"} / ${x.assists??"-"}`,`${t} ${fmt(x.damage)} dmg`,pick(x),x.hasFull?()=>{location.hash="#report/"+encodeURIComponent(x.id)}:null);
+    }));
+    root.replaceChildren(
+      h("section",{class:"panel"}, h("h1",{style:"font-size:29px"},"Battleground records",sparkles()),
+        h("div",{class:"tabs",role:"tablist"},[["matches","Matches"],["players","Players"],["life","Lifetime"]].map(([k,l])=>h("button",{class:"tab",role:"tab",type:"button","aria-selected":String(tab===k),onclick:()=>{S.tab=k;draw();}},l))),
+        h("div",{class:"controls"},picker("filter",FILTERS[kind]),picker("sort",SORTS[kind]),h("span",{class:"dim"},`${items.length} of ${all.length}`)),
+        h("div",{class:"chips"},chips.map(([v,l])=>h("div",{class:"chip"},h("b",{},String(v)),l))),
+        items.length?list:h("div",{class:"empty"},all.length?"Nothing hiding in this filter.":kind==="players"?"No friends (or frenemies) yet.\nEveryone you meet in a battleground shows up here.":"Your story starts here!\nUpload the add-on's save file to fill this in."),
+        !all.length&&h("div",{style:"text-align:center"},h("a",{class:"pill",href:"#account"},"Upload battlegrounds"))),
+      tab==="life" ? lifeCard(life) : sel ? (kind==="players"?playerCard(sel):matchCard(sel)) : h("section",{class:"panel"},h("div",{class:"empty"},ic("heart","var(--pink)"))));
+    if(scroll) root.querySelector(".list").scrollTop=scroll;
+  }
+  draw(); return root;
+}
+
+/* ---------- scoreboard (UI/Window.lua) ---------- */
+const SCORES=[["SCORE","Score","star"],["KILL","Kills","kills"],["DEATH","Deaths","deaths"],["ASSISTS","Assists","assists"],["DAMAGE_DONE","Damage","damage"],["HEALING_DONE","Healing","healing"],
+  ["FLAG_CAPTURED","Flags"],["KILLED_FLAG_CARRIER","FC kills"],["FLAG_CARRIED_TIME","Carried"],["CAPTURE_DEFENSE_POINTS","Def pts"],["KILL_STREAK","Streak"],["DAMAGE_TAKEN","Dmg taken"],["DAMAGED_FLAG_CARRIER","FC dmg"],["HEALED_FLAG_CARRIER","FC heal"],
+  ["CAPTURE_KILLED_ATTACKER","Atk kills"],["CAPTURE_KILLED_DEFENDER","Def kills"],["HEALING_DEFENDERS","Def heal"],["DAMAGE_SHIELDS_GRANTED","Shields"],["BUFFS_GRANTED","Buffs"],["DEBUFFS_GRANTED","Debuffs"],["FLAG_RETURNED","Returns"],["RELIC_CAPTURED","Relics"],["CAPTURE_POINT","Captures"]];
+const FIGHT=[["dps","DPS","Damage per second in combat"],["hps","HPS","Healing per second in combat"],["damageTaken","Taken","Damage taken"],["healingTaken","Healed","Healing received"],["killingBlows","KBs","Killing blows"],["interrupts","Intr","Interrupts"],
+  ["ccApplied","CC","Crowd control applied"],["damageShielded","Shield","Damage absorbed by shields"],["critRate","Crit%","Critical hit rate"],["maxHit","Max hit","Biggest single hit"]];
+const pkey = p => p.displayName || p.characterName || "?";
+const teamOf = (m,id) => arr(m.teams).find(t=>t.id===id) || {};
+const tcolor = (m,id) => pastel(teamOf(m,id).color);
+const score = p => num(obj(p.scores).SCORE);
+const playersOf = m => arr(m.players);
+const mvpOf = m => playersOf(m).reduce((b,p)=>!b||score(p)>score(b)?p:b,null);
+function columns(m){
+  const ps=playersOf(m), cols=[], any=f=>ps.some(p=>num(f(p))!==0);
+  if(m.limitedLives) cols.push({key:"lives",label:"Lives",tip:"Lives left this round",get:p=>p.lives});
+  SCORES.forEach(([k,label,icon],i)=>{ const get=p=>obj(p.scores)[k]; if(i<6?ps.some(p=>get(p)!=null):any(get)) cols.push({key:k,label,icon,tip:label+" (native scoreboard)",get}); });
+  cols.push({key:"medals",label:"Medals",icon:"medals",tip:"Medals earned (open a row for the list)",get:p=>p.medalCount});
+  for(const [k,label,tip] of FIGHT){ const get=p=>obj(p.fight)[k]; if(any(get)) cols.push({key:"f:"+k,label,tip,get,fight:true,show:k==="critRate"?v=>Math.round(v)+"%":null}); }
+  return cols;
+}
+function detailsPane(m,p,close){
+  const out=[], f=obj(p.fight), s=obj(p.scores), head=t=>out.push(h("h3",{},ic("heart")," ",t)), line=(l,v)=>out.push(h("p",{},h("span",{},l+": "),v));
+  const stat=(l,v,o={})=>{ if(v!=null&&(o.zero||v!==0)) line(l,(o.f||fmt)(v)); };
+  out.push(h("p",{},`${p.displayName||""}  `,h("span",{},p.className||"")));
+  for(const [k,label] of SCORES) if(s[k]) line(label, k==="FLAG_CARRIED_TIME"?dur(s[k]):fmt(s[k]));
+  const medals=arr(p.medals); if(medals.length){ head("Medals"); medals.forEach(x=>out.push(h("p",{},ic("medals"),` ${x.name||"?"} x${x.count||1}`))); }
+  if(p.fight){
+    head("Fight data"+(f.source?` (${f.source})`:"")); const pct=v=>v.toFixed(1)+"%";
+    stat("Damage",f.damageDone,{zero:1}); stat("Healing",f.healingDone,{zero:1}); if(f.dps!=null) line("DPS / HPS",fmt(f.dps)+" / "+fmt(f.hps)); stat("Damage taken",f.damageTaken,{zero:1}); stat("Healing taken",f.healingTaken,{zero:1});
+    for(const [l,k,o] of [["Shielded","damageShielded"],["Blocked","damageBlocked"],["Killing blows","killingBlows"],["Deaths","deaths"],["Interrupts","interrupts"],["Interrupted","interrupted"],["CC applied","ccApplied"],["CC taken","ccTaken"],["Crit rate","critRate",{f:pct}],["Heal crit rate","healCritRate",{f:pct}]]) stat(l,f[k],o);
+    if(f.maxHit) line("Max hit",fmt(f.maxHit)+(f.maxHitAbility?` (${f.maxHitAbility})`:""));
+    stat("Mitigated",f.mitigated); stat("Overheal",f.overheal); stat("Enemy shields soaked",f.enemyShieldAbsorbed);
+    if(f.lightAttacks!=null||f.skillCasts!=null) line("LA/HA/skills/ults",`${num(f.lightAttacks)}/${num(f.heavyAttacks)}/${num(f.skillCasts)}/${num(f.ultimates)}, weaves ${num(f.weaves)}`);
+    stat("Fights",f.fights); stat("Combat time",f.activeTime,{f:dur});
+    for(const [l,list] of [["Top damage",f.topAbilities],["Top heals",f.topHeals]]) if(arr(list).length){ head(l); arr(list).forEach(a=>line(a.name||"?",fmt(a.damage))); }
+    if(String(f.source||"").includes("vs your team")) out.push(h("p",{class:"dim"},"Enemy: only what they did to and took from your team."));
+  }
+  if(p.vs){ const v=p.vs; head("You vs them"); out.push(h("p",{},`You dealt ${fmt(num(v.damageFromYou))}, took ${fmt(num(v.damageToYou))}`));
+    if(v.killedByYou||v.killedYou) out.push(h("p",{},`You killed them ${num(v.killedByYou)}, they killed you ${num(v.killedYou)}`));
+    if(v.healedByYou) line("You healed them",fmt(v.healedByYou)); if(v.healedYou) line("They healed you",fmt(v.healedYou)); }
+  return h("aside",{class:"panel details pop","aria-label":"Player details"}, pillBtn("×",close,{class:"pill x","aria-label":"Close details"}),
+    h("h2",{},ic("emblem",tcolor(m,p.team),"emblem"),txt(p.characterName||p.displayName||"?",p.isLocal?h("span",{class:"dim"}," (you)"):null)), out);
+}
+function recap(k){ return arr(k.recap).map(x=>{ if(typeof x!=="string") return obj(x); const [hit,crit,ability,...src]=x.split("\x1f"); return {hit:Number(hit)||0,crit:crit==="1",ability,source:src.join(" ")}; }); }
+function feedPanel(m){
+  const hits=l=>h("ul",{},l.map(x=>h("li",{},`${fmt(x.hit)}${x.crit?"*":""} ${x.ability||"?"} from ${x.source||"?"}${x.result?` (${x.result})`:""}`)));
+  const entry=(head,l)=>l.length?h("details",{},h("summary",{},head),hits(l)):h("div",{class:"k"},head);
+  const who=(n,t)=>h("b",{style:"color:"+tcolor(m,t)},n||"?"), lf=obj(m.lf), blocks=[];
+  const kills=arr(m.killFeed).map(k=>entry(txt(h("time",{},dur(k.t)),who(k.killer,k.killerTeam)," killed ",who(k.victim,k.victimTeam),k.ability?` with ${k.ability}`:""),recap(k)));
+  blocks.push(...(kills.length?kills:[h("p",{class:"dim"},"No kills recorded for this match.")]));
+  const deaths=arr(lf.deaths), fights=arr(lf.fightList), medals=arr(m.myMedals);
+  if(medals.length) blocks.push(h("h3",{class:"sect",style:"margin-top:16px"},"Your medals, in order earned"),h("p",{},dots(medals.map(x=>`${x.name||x.id} +${x.value??""}`))));
+  if(deaths.length) blocks.push(h("h3",{class:"sect",style:"margin-top:16px"},"Your deaths (last hits, oldest first)"),...deaths.map(d=>entry(txt(h("time",{},dur(d.t)),`killed by ${d.killer||"?"}${d.fight?` during ${d.fight}`:""}`),arr(d.hits))));
+  if(fights.length) blocks.push(h("h3",{class:"sect",style:"margin-top:16px"},"Your fights"),...fights.map((f,i)=>h("div",{class:"k"},dots([`${i+1}. ${f.title||"?"}`,dur(f.durationSec),"dps "+fmt(f.dps),"dmg "+fmt(f.damage),"heal "+fmt(f.healing),"KB "+num(f.killingBlows),"deaths "+num(f.deaths)]))));
+  return h("section",{class:"panel pop",style:"margin-top:12px"},h("h2",{style:"margin-bottom:12px"},"Kill feed"),h("div",{class:"feed"},blocks));
+}
+// the add-on's Export button (UI/Export.lua), as a file
+function exportCsv(m){
+  const FK="damageDone healingDone damageTaken healingTaken dps hps killingBlows deaths interrupts interrupted ccApplied ccTaken damageShielded damageBlocked mitigated overheal critRate healCritRate maxHit lightAttacks heavyAttacks skillCasts ultimates weaves fights activeTime".split(" "), VK="damageFromYou damageToYou healedByYou healedYou killedByYou killedYou".split(" ");
+  const cell=v=>{ if(v==null) return ""; if(typeof v==="number") return Number.isInteger(v)?String(v):v.toFixed(2); v=String(v); if(/^[=+\-@\t\r]/.test(v)) v="'"+v; return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }; // ' stops spreadsheets running names as formulas
+  const ps=[...playersOf(m)].sort((a,b)=>num(a.team)-num(b.team)||score(b)-score(a)), sc=SCORES.filter(([k])=>obj(m.columnsSeen)[k]||ps.some(p=>obj(p.scores)[k]!=null));
+  const rows=[["Match","Mode","Result","Duration","Started","Team","Team score","Character","Account","Class","Local","Left",...sc.map(s=>s[1]),"Medals","MedalList",...FK.map(k=>"fight."+k),...VK.map(k=>"vs."+k),"FightSource"],
+    ...ps.map(p=>[m.name,m.gameTypeName,m.result,dur(m.duration),when(m.startedAt,true),teamOf(m,p.team).name??p.team,teamOf(m,p.team).score,p.characterName,p.displayName,p.className,p.isLocal?1:0,p.left?1:0,...sc.map(([k])=>obj(p.scores)[k]),p.medalCount,arr(p.medals).map(x=>`${x.name||x.id} x${x.count||1}`).join("; "),...FK.map(k=>obj(p.fight)[k]),...VK.map(k=>obj(p.vs)[k]),obj(p.fight).source])];
+  const a=h("a",{href:URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\r\n")],{type:"text/csv"})),download:`battleground-${String(m.id).replace(/[^\w-]/g,"")}.csv`}); a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+async function boardView(id){
+  await load();
+  const saved=S.data.records.filter(r=>r.hasFull).sort((a,b)=>num(a.at)-num(b.at)), last=saved.at(-1);
+  if(!saved.length) return h("section",{class:"panel"},h("div",{class:"empty"},"Nothing here yet. Go make some memories in a battleground, then upload the add-on's save file."),h("div",{style:"text-align:center"},h("a",{class:"pill",href:"#account"},"Upload battlegrounds")));
+  id=id||last.id; const m=await fullMatch(id), idx=saved.findIndex(r=>r.id===id), root=h("div",{}), T=S.table, cols=columns(m), mvp=mvpOf(m);
+  if(!cols.some(c=>c.key===T.key)&&T.key!=="name") T.key="SCORE";
+  const go=r=>()=>{ location.hash="#match/"+encodeURIComponent(r.id); };
+  function draw(keep){
+    const x=keep&&root.querySelector(".scroll")?.scrollLeft, col=cols.find(c=>c.key===T.key), dir=T.desc?-1:1;
+    const ps=[...playersOf(m)].sort((a,b)=>(T.group&&num(a.team)-num(b.team))||(T.key==="name"?dir*String(a.characterName).localeCompare(String(b.characterName)):dir*((col.get(a)??-1)-(col.get(b)??-1)))||String(a.characterName).localeCompare(String(b.characterName)));
+    const sortBtn=(c,cls)=>h("th",{class:cls,scope:"col","aria-sort":T.key===c.key?(T.desc?"descending":"ascending"):null},h("button",{type:"button",title:c.tip,"aria-label":c.label,onclick:()=>{ if(T.key===c.key)T.desc=!T.desc; else{T.key=c.key;T.desc=c.key!=="name";} draw(true); }},c.icon?ic(c.icon,c.icon==="medals"?null:TC[c.icon==="star"?"score":c.icon]):h("span",{style:"display:inline;padding:0;"+(c.fight?"color:var(--peach)":"")},c.label),T.key===c.key?(T.desc?" ▾":" ▴"):""));
+    const sel=ps.find(p=>pkey(p)===T.open), toggle=p=>()=>{T.open=T.open===pkey(p)?null:pkey(p);draw(true);}, won=m.result==="won"||m.result==="tie", mine=m.localTeam;
+    const lf=m.lf?`LibFights (your fights: ${arr(obj(m.lf).fightList).length}) + combat log (everyone)`:playersOf(m).some(p=>p.fight)?"combat log (everyone)":"none";
+    root.replaceChildren(h("div",{class:"board"+(sel?" open":"")},
+      h("section",{class:"panel"+(keep?"":" pop"),"--tint":won?"var(--won)":null},
+        h("div",{class:"bg-head"}, mine!=null&&h("span",{"--s":"70px"},ic("emblem",tcolor(m,mine),"emblem")),
+          h("div",{},h("h1",{},m.name||m.zoneName||"Battleground",sparkles()),h("div",{},dots([m.gameTypeName,m.teamSize&&`${m.teamSize}v${m.teamSize}`,h("span",{style:"color:"+result(m.result)[1]},result(m.result)[0]),dur(m.duration),when(m.startedAt,true)])),h("div",{class:"small dim"},"Fight data: "+lf)),
+          h("div",{class:"blocks"},arr(m.teams).filter(t=>t.score!=null||playersOf(m).some(p=>p.team===t.id)).map(t=>{ const rounds=num(m.numRounds)>1&&t.roundsWon!=null; return h("div",{class:"block","--c":pastel(t.color)},h("span",{},String(rounds?t.roundsWon:t.score??"-"),ic("emblem",pastel(t.color),"emblem")),t.id===mine&&[ic("heart","var(--pink)")," "],t.name||"",rounds&&" · rounds"); }))),
+        h("div",{class:"hearts"},ic("heart")),
+        h("div",{class:"scroll"},h("table",{},h("thead",{},h("tr",{},sortBtn({key:"name",label:"Player"},"l"),cols.map(c=>sortBtn(c)))),
+          h("tbody",{},ps.map(p=>h("tr",{class:(p.isLocal?"me ":"")+(p===sel?"sel":""),"--c":tcolor(m,p.team),tabindex:"0","aria-label":"Details for "+(p.characterName||pkey(p)),onclick:toggle(p),onkeydown:e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(p)();}}},
+            h("td",{class:"l"},h("div",{class:"name"+(p.left||(m.limitedLives&&p.lives===0)?" gone":"")},hex(p.className,24),p.isLocal&&ic("heart","var(--pink)"),p.characterName||p.displayName||"?",p===mvp&&ic("crown","var(--butter)"),p.left?" (left)":m.limitedLives&&p.lives===0?" (out)":null)),
+            cols.map(c=>{const v=c.get(p);return h("td",{class:v==null?"no":null},v==null?"-":c.show?c.show(v):fmt(v));})))))),
+        h("div",{class:"foot"}, pillBtn("<",idx>0?go(saved[idx-1]):null,{"aria-label":"Older match",disabled:idx<=0}),pillBtn("Latest",go(last)),pillBtn(">",idx<saved.length-1?go(saved[idx+1]):null,{"aria-label":"Newer match",disabled:idx>=saved.length-1}),h("span",{class:"dim"},`Match ${idx+1} of ${saved.length}`),
+          pillBtn("By team: "+(T.group?"on":"off"),()=>{T.group=!T.group;draw(true);},{class:"pill push"}),h("a",{class:"pill",href:"#report/"+encodeURIComponent(id)},"Report"),pillBtn("Kill feed",()=>{S.feed=!S.feed;draw(true);},{"aria-expanded":String(S.feed)}),pillBtn("Export",()=>exportCsv(m)))),
+      sel&&detailsPane(m,sel,()=>{T.open=null;draw(true);})), S.feed?feedPanel(m):"");
+    if(x) root.querySelector(".scroll").scrollLeft=x;
+  }
+  draw(); return root;
+}
+
+/* ---------- battle report (UI/Report.lua) ---------- */
+function balance(v){
+  if(v==null) return ["-","var(--dim)"];
+  const x=Math.max(0,Math.min(100,v))/100, c=x<.5?[.9,.3+x*.9,.28]:[.9-(x-.5)*1.1,.75+(x-.5)*.2,.3];
+  return [v>=80?"Even fight":v>=55?"Contested":v>=30?"One-sided":"Stomp","rgb("+c.map(n=>Math.round(n*255)).join(",")+")"];
+}
+const stat=(icon,v,l,c)=>h("div",{class:"stat"},ic(icon),h("span",{},h("b",{style:c?"color:"+c:null},v),l));
+function chart(m,name,icon,teams,series,mirror){
+  const n=Math.max(0,...series.map(s=>s.length)), max=Math.max(0,...series.flat().map(p=>p[1])), step=Math.max(1,Math.ceil(n/48)), first=series[0]?.[0]?.[0], lastT=series[0]?.at(-1)?.[0];
+  const head=h("h3",{class:"cap"},ic(icon)," ",name);
+  if(!n||!max) return h("div",{class:"chart"},head,h("p",{class:"dim"},"No doodles for this one: it wasn't recorded."));
+  const barFor=(ti,i)=>{ const p=series[ti][i]; return p&&p[1]>0?h("i",{"--c":pastel(teams[ti].color),style:`height:${p[1]/max*(mirror?96:97)}%`}):h("i",{style:"height:0"}); };
+  const slots=[]; for(let b=0;b<n;b+=step){ const i=Math.min(n-1,b+step-1), tip=dur(series[0][i]?.[0])+"\n"+teams.map((t,ti)=>`${t.name||t.id}: ${fmt(series[ti][i]?.[1]??0)}`).join("\n");
+    slots.push(h("div",{class:"slot",title:tip},mirror?[h("div",{class:"up"},barFor(0,i)),h("div",{class:"down"},teams.slice(1).map((_,k)=>barFor(k+1,i)))]:teams.map((_,ti)=>barFor(ti,i)))); }
+  return h("div",{class:"chart"},head,h("div",{class:"plot"},h("span",{},fmt(max)),h("div",{class:"area"+(mirror?" mirror":""),role:"img","aria-label":`${name}. Final: `+teams.map((t,i)=>`${t.name||t.id} ${fmt(series[i].at(-1)?.[1]??0)}`).join(", ")},slots),h("div",{class:"axis"},h("span",{},dur(first)),h("span",{},dur(lastT)))));
+}
+async function reportView(id){
+  const m=await fullMatch(id), root=h("div",{}), teams=[...arr(m.teams)].sort((a,b)=>num(b.score)-num(a.score)), ps=[...playersOf(m)].sort((a,b)=>score(b)-score(a)), me=ps.find(p=>p.isLocal), mvp=mvpOf(m), mine=m.localTeam??teams[0]?.id, [label,color]=result(m.result), [bt,bc]=balance(m.balance), titles=obj(m.titles);
+  const bodies={
+    overview:()=>h("div",{class:"over"},h("div",{},
+      teams.map((t,i)=>{ const tp=ps.filter(p=>p.team===t.id), s=k=>sum(tp,p=>obj(p.scores)[k]); return h("div",{class:"team","--c":pastel(t.color)},h("span",{class:"crowned","--s":"78px"},ic("emblem",pastel(t.color),"emblem"),i===0&&ic("crown")),h("div",{},h("h2",{},t.name||"?",t.id===m.localTeam&&[" ",ic("heart","var(--pink)")]),h("div",{class:"stats"},stat("kills",s("KILL"),"kills"),stat("damage",fmt(s("DAMAGE_DONE")),"damage"),stat("healing",fmt(s("HEALING_DONE")),"healing"))),h("span",{class:"pts"},String(t.score??"-"))); }),
+      mvp&&h("div",{},h("h3",{class:"cap",style:"margin-top:22px"},"Star of the match"),h("div",{class:"mvp"},h("span",{class:"glow"},h("span",{class:"crowned"},hex(mvp.className,70),ic("crown"))),h("div",{},h("div",{class:"huge","--c":"var(--butter)"},mvp.characterName||"?"),h("div",{class:"stats"},stat("star",fmt(score(mvp)),"score","var(--butter)"),stat("kills",num(obj(mvp.scores).KILL),"kills"),stat("deaths",num(obj(mvp.scores).DEATH),"deaths"),stat("assists",num(obj(mvp.scores).ASSISTS),"assists")))))),
+      h("div",{},h("h3",{class:"cap"},"Titles earned"),h("div",{class:"titles"},ps.map(p=>{const [t,i]=title(titles[pkey(p)]);return h("div",{class:"ttl"+(p.isLocal?" me":""),"--c":tcolor(m,p.team)},ic(i),h("span",{},h("strong",{},p.characterName||"?"),h("span",{style:p===mvp?"color:var(--butter)":null},t,p===mvp&&[" ",ic("crown")," MVP"])));})))),
+    timeline:()=>{
+      const tl=obj(m.timeline), ids=arr(tl.teams), samples=arr(tl.samples).map(arr), ser=f=>teams.map(t=>{const i=ids.indexOf(t.id);return i<0?[]:samples.map(s=>[num(s[0]),num(s[i*4+f])]);});
+      const kills=arr(m.killFeed).filter(k=>k.t!=null&&k.killerTeam), mins=Math.min(240,Math.max(0,...kills.map(k=>Math.floor(num(k.t)/60)+1))), mom=teams.map(t=>{const a=Array.from({length:mins},(_,i)=>[i*60,0]);kills.forEach(k=>{const x=a[Math.floor(num(k.t)/60)];if(k.killerTeam===t.id&&x)x[1]++;});return a;});
+      return h("div",{},h("div",{class:"legend"},teams.map(t=>h("span",{"--c":pastel(t.color),"--s":"26px"},ic("emblem",pastel(t.color),"emblem"),t.name||"?"))),chart(m,"Score over time","star",teams,ser(1)),chart(m,"Damage race (team damage done)","damage",teams,ser(2)),chart(m,"Healing over time (team healing done)","healing",teams,ser(3)),chart(m,"Momentum (kills per minute)","kills",teams,mom,true)); },
+    you:()=>{
+      const u=obj(m.haul), plus=v=>v==null?"-":(v>=0?"+":"")+fmt(v), medals=new Map(); arr(m.myMedals).forEach(x=>{const k=x.name||x.id;medals.set(k,(medals.get(k)||0)+1);});
+      const [t,i]=title(me&&titles[pkey(me)]), AX={kills:"Kills",damage:"Damage",healing:"Healing",assists:"Assists",objectives:"Objectives",medals:"Medals",survival:"Survival"}, AI={objectives:"flag",survival:"shield"};
+      return h("div",{},h("div",{class:"tiles haul"},tile("shield","var(--blue)",plus(u.ap),"Alliance points","var(--blue)"),tile("sparkle","var(--mint)",plus(u.xp),"Experience","var(--mint)"),tile("star","var(--peach)",plus(u.cp),"Champion points","var(--peach)"),tile("medals","var(--butter)",u.medals??arr(m.myMedals).length,"Medals","var(--butter)"),tile("crown","var(--title)",u.rank??"-",u.rankUp?"Rank up!":"Alliance rank")),
+        h("div",{class:"over",style:"margin-top:26px"},h("div",{},h("h3",{class:"cap"},"Your title this match"),h("div",{class:"mvp"},h("span",{class:"glow",style:"font-size:60px;color:var(--butter)"},ic(i)),h("div",{},h("div",{class:"huge","--c":"var(--butter)"},t),"Earned for the stat where you came closest to the best in the match.")),
+          h("h3",{class:"cap",style:"margin-top:20px"},"Your medals"),medals.size?h("div",{class:"medals"},[...medals].map(([n,c])=>h("div",{class:"m"},ic("medals"),txt(String(n),c>1?[" ",B("x"+c)]:null)))):h("p",{class:"dim"},"No medals this time. You're still a gem!")),
+          h("div",{},h("h3",{class:"cap"},"Your profile (against the best in the match)"),arr(m.profile).map(a=>{const s=Math.max(0,Math.min(1,num(a.share))),best=s>=.999;return h("div",{class:"axisrow"},ic(Object.hasOwn(AI,a.key)?AI[a.key]:Object.hasOwn(AX,a.key)?a.key:"star"),AX[a.key]||a.label||"?",bar(s,best?"var(--butter)":tcolor(m,me?.team)),h("span",{style:best?"color:var(--butter);font-weight:700":null},best?"Best!":Math.round(s*100)+"%"));})))); } };
+  function draw(){
+    root.replaceChildren(h("section",{class:"panel pop","--tint":m.result==="won"?"var(--won)":`color-mix(in srgb,var(--plum) 88%,${color})`},
+      h("div",{class:"rep-head"},h("span",{"--s":"104px"},ic("emblem",tcolor(m,mine),"emblem")),h("div",{},h("div",{class:"huge","--c":color},label,sparkles()),h("h1",{class:"card-title"},m.name||m.zoneName||"Battleground"),h("div",{},dots([m.gameTypeName||"Battleground",dur(m.duration),when(m.startedAt,true),h("span",{style:"color:var(--title)"},cheer(m.result,m.id))]))),
+        h("div",{class:"balance","--c":bc},h("div",{class:"mid"},teams[0]?ic("emblem",pastel(teams[0].color),"emblem"):"",h("div",{},"Match balance",h("strong",{},String(m.balance??"-")),h("em",{},bt)),teams[1]?ic("emblem",pastel(teams[1].color),"emblem"):""),bar(num(m.balance)/100,bc))),
+      h("div",{class:"tabs",role:"tablist",style:"margin-top:22px"},[["overview","Overview","star"],["timeline","Timeline","damage"],["you","Your match","heart"]].map(([k,l,i])=>h("button",{class:"tab",type:"button",role:"tab","aria-selected":String(S.rep===k),onclick:()=>{S.rep=k;draw();}},ic(i),l))),h("div",{class:"rule",style:"margin-top:0"}),bodies[S.rep](),
+      h("div",{class:"foot"},h("a",{class:"pill",href:"#match/"+encodeURIComponent(id)},"Full scoreboard"),h("a",{class:"pill",href:"#records"},"Records"))));
+  }
+  draw(); if(m.result==="won"&&S.partied!==id){ S.partied=id; confetti(); } return root;
+}
+
+/* ---------- duel ladder ---------- */
+async function ladderTable(limit){
+  let rows; try{ rows=arr((await api("/api/ladder")).players).slice(0,limit); }catch{ return h("p",{class:"empty"},"Ladder offline."); }
+  if(!rows.length) return h("p",{class:"empty"},"No duels recorded yet.");
+  return h("div",{class:"scroll"},h("table",{},h("thead",{},h("tr",{},["#","Account","Wins","Losses","Games","Win rate"].map((t,i)=>h("th",{class:i<2?"l":null,scope:"col"},h("span",{},t))))),
+    h("tbody",{},rows.map((p,i)=>{const me=S.account&&p.account.toLowerCase()===S.account.toLowerCase();return h("tr",{class:"static"+(me?" me":""),"--c":["var(--butter)","var(--lav)","var(--peach)"][i]||"var(--pink)"},h("td",{class:"l"},String(i+1)),h("td",{class:"l"},h("div",{class:"name"},me&&ic("heart","var(--pink)"),p.account,i===0&&ic("crown","var(--butter)"))),h("td",{style:"color:var(--mint)"},String(p.wins||0)),h("td",{style:"color:var(--rose)"},String(p.losses||0)),h("td",{},String(p.games||0)),h("td",{},p.games?Math.round(p.wins/p.games*100)+"%":"-"));}))));
+}
+async function ladderView(){
+  return h("section",{class:"panel pop"},h("h1",{style:"font-size:31px"},"1v1 duel ladder",sparkles()),h("p",{class:"dim",style:"margin:4px 0 0"},"Top duelists by wins."),h("div",{class:"hearts"},ic("heart")),await ladderTable(100),
+    h("div",{class:"foot"},pillBtn("Refresh",()=>render()),h("a",{class:"pill push",href:"/api/ladder.csv",download:true},"Standings CSV"),h("a",{class:"pill",href:"/api/matches.csv",download:true},"All duels CSV")));
+}
+
+/* ---------- account: log in, code, upload ---------- */
+async function accountView(){
+  const msg=h("p",{class:"msg",role:"status"}), say=(t,ok)=>{msg.textContent=t;msg.className="msg "+(ok?"ok":"err");};
+  let left;
+  if(!S.account){
+    const acct=h("input",{type:"text",id:"acct",placeholder:"@YourName",autocomplete:"username",maxlength:"30",required:true}), pw=h("input",{type:"password",id:"pw",autocomplete:"current-password",maxlength:"128",required:true});
+    const post=async path=>api(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({account:acct.value.trim(),password:pw.value})});
+    const login=async e=>{ e.preventDefault(); try{ const d=await post("/login"); Object.assign(S,{account:d.account,code:d.code,token:d.token||null,data:null}); S.full.clear(); store.set("account",d.account); store.set("token",S.token); if(location.hash==="#account") render(); else location.hash="#account"; }catch(x){say(x.message);} };
+    left=h("section",{class:"panel pop"},h("h2",{},"Log in",sparkles()),h("p",{class:"dim",style:"margin:0"},"For your add-on key and your battleground records."),h("form",{onsubmit:login},h("label",{for:"acct"},"ESO account"),acct,h("label",{for:"pw"},"Password"),pw,
+      h("div",{class:"go"},h("button",{class:"pill",type:"submit"},"Log in"),pillBtn("Create account",async()=>{try{await post("/account");say("Account created. Now log in.",true);}catch(x){say(x.message);}}))),msg);
+  }else left=h("section",{class:"panel pop"},h("h2",{},"Hello, "+S.account,sparkles()),
+    S.code?[h("p",{class:"dim",style:"margin:10px 0 0"},"Your key for both add-ons"),h("div",{class:"code"},S.code),pillBtn("Copy code",e=>{navigator.clipboard?.writeText(S.code).then(()=>{e.target.textContent="Copied";});}),
+      h("ol",{},h("li",{},"In ESO, run ",h("code",{},"/rankedkey "+S.code)," (Ranked API) or ",h("code",{},"/sbr key "+S.code)," (Scoreboard Remastered). One is enough if you have both."),h("li",{},"Duel. Results report themselves when the duel ends."),h("li",{},"The key stays the same, so you only do this once. Treat it like a password."))]
+    :h("p",{},"Log out and back in to see your key."),h("div",{class:"go"},pillBtn("Log out",()=>{signOut();render();})));
+  const umsg=h("p",{class:"msg",role:"status"}), note=(t,c)=>{umsg.textContent=t;umsg.className="msg "+(c||"");}; let busy=false;
+  async function send(file){
+    if(!file||busy) return; if(!S.token) return note(S.account?"Log out and back in, then try again.":"Log in first.","err");
+    busy=true; note("Reading your battlegrounds…");
+    try{ const d=await uploadSave(file,(n,of)=>note(`Sending your battlegrounds… ${Math.round(n/of*100)}%`)); S.data=null; S.full.clear();
+      note(`${d.new} new match${d.new===1?"":"es"} added. The file held ${d.matches} matches (${d.full} with full scoreboards) and ${d.players} players.`+(d.skipped?` ${d.skipped} damaged entries were skipped.`:""),"ok"); umsg.append(" ",h("a",{href:"#records"},"See your records")); }
+    catch(x){ note(x.message,"err"); } finally{ busy=false; input.value=""; }
+  }
+  const input=h("input",{type:"file",accept:".lua",onchange:e=>send(e.target.files[0])});
+  const drop=h("label",{class:"drop",ondragover:e=>{e.preventDefault();drop.classList.add("over-it");},ondragleave:()=>drop.classList.remove("over-it"),ondrop:e=>{e.preventDefault();drop.classList.remove("over-it");send(e.dataTransfer.files[0]);}},ic("heart"),"Drop ScoreboardRemastered.lua here, or choose it",input);
+  return h("div",{class:"home"},left,h("section",{class:"panel pop"},h("h2",{},"Upload battlegrounds"),h("p",{class:"dim",style:"margin:0"},"Everything the Scoreboard Remastered add-on logged: scoreboards, medals, fight data, kill feed, timeline and players met. Only you can see it."),drop,umsg,
+    h("ol",{},h("li",{},"In ESO, type ",h("code",{},"/reloadui")," or log out, so the game saves the file."),h("li",{},"Find it in ",h("code",{},"Documents/Elder Scrolls Online/live/SavedVariables/")),h("li",{},"Upload it again whenever you like. Matches are never counted twice."))));
+}
+
+/* ---------- pages ---------- */
+const VIEWS={account:accountView,records:recordsView,match:boardView,report:reportView,ladder:ladderView};
+let turn=0;
+async function render(){
+  const [page,raw]=location.hash.slice(1).split("/"), name=Object.hasOwn(VIEWS,page)?page:(S.token?"records":"account"), t=++turn; let id; try{id=raw&&decodeURIComponent(raw);}catch{}
+  $("#nav").replaceChildren(...[["records","Records"],["match","Scoreboard"],["ladder","Ladder"],["bg","BG ladder"],["account",S.account?"Upload":"Log in"]].map(([k,l])=>h("a",{class:"pill",href:k==="bg"?"/bg":"#"+k,"aria-current":name===k||(name==="report"&&k==="match")?"page":null},l)));
+  $("#who").replaceChildren(S.account||"");
+  let el;
+  if(["records","match","report"].includes(name)&&!S.token) el=h("section",{class:"panel pop"},h("div",{class:"empty"},"Log in to see your battlegrounds."),h("div",{style:"text-align:center"},h("a",{class:"pill",href:"#account"},"Log in")));
+  else try{ el=await VIEWS[name](id); }catch(e){ console.error(e); el=h("section",{class:"panel"},h("div",{class:"empty"},e.message||"Something went wrong."),h("div",{style:"text-align:center"},pillBtn("Try again",()=>render()))); }
+  if(t===turn) $("#view").replaceChildren(el);
+}
+// Status passed from /submit's redirect (?status=...). Fixed lookup: never echo the raw param.
+const STATUS={ recorded:["Match recorded. Return to ESO.","ok"], duplicate:["Already recorded.","ok"], throttled:["Too many attempts. Try again shortly.","err"], nosession:["No active session for that account. Log in again.","err"],
+  badsig:["Could not verify that result.","err"], malformed:["Malformed result.","err"], offline:["Ladder storage is offline, so your match was not saved. Try again shortly.","err"] };
+const st=new URLSearchParams(location.search).get("status");
+if(Object.hasOwn(STATUS,st||"")){ const n=$("#notice"); n.textContent=STATUS[st][0]; n.className="note "+STATUS[st][1]; n.hidden=false; history.replaceState(null,"",location.pathname+location.hash); }
+addEventListener("hashchange",()=>{ $("#notice").hidden=true; render();scrollTo(0,0);});
+render();
+</script>
+</body>
+</html>

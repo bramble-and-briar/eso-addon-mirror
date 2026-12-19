@@ -37,8 +37,8 @@ function Quality.GetHex(quality)
 
     -- 方式一：GetAntiquityQualityColor 返回 ZO_ColorDef
     if type(GetAntiquityQualityColor) == "function" then
-        local ok, color = pcall(GetAntiquityQualityColor, quality)
-        if ok and color then
+        local color = GetAntiquityQualityColor(quality)
+        if color then
             -- ZO_ColorDef 有 r/g/b 字段
             local r = color.r or color[1]
             local g = color.g or color[2]
@@ -57,9 +57,9 @@ function Quality.GetHex(quality)
     -- 方式二：GetInterfaceColor
     if type(GetInterfaceColor) == "function"
        and type(INTERFACE_COLOR_TYPE_ANTIQUITY_QUALITY_COLORS) == "number" then
-        local ok, r, g, b = pcall(GetInterfaceColor,
+        local r, g, b = GetInterfaceColor(
             INTERFACE_COLOR_TYPE_ANTIQUITY_QUALITY_COLORS, quality)
-        if ok and type(r) == "number" then
+        if type(r) == "number" then
             local hex = string.format("%02X%02X%02X",
                 math.floor(r * 255 + 0.5),
                 math.floor(g * 255 + 0.5),

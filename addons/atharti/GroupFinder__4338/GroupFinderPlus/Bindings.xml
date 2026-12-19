@@ -2,18 +2,18 @@
 	<Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
 		<Category name="|cFFD700GroupFinder+|r">
 			<Action name="GROUPFINDERPLUS_TOGGLE_WINDOW">
-				<Down>GroupFinderPlus_ToggleWindow()</Down>
+				<Down>GroupFinderPlus.ToggleWindow()</Down>
 			</Action>
 
 			<Action name="GROUPFINDERPLUS_CYCLE_CATEGORY">
-				<Down>GroupFinderPlus_CycleCategory()</Down>
+				<Down>GroupFinderPlus.CycleCategory()</Down>
 			</Action>
 
 			<Action name="GROUPFINDERPLUS_SWITCH_MODE">
-				<Down>GroupFinderPlus_SwitchMode()</Down>
+				<Down>GroupFinderPlus.SwitchMode()</Down>
 			</Action>
 			<Action name="GROUPFINDERPLUS_RECREATE_LISTING">
-				<Down>GroupFinderPlus_RecreateListing()</Down>
+				<Down>GroupFinderPlus.RecreateListing()</Down>
 			</Action>
 		</Category>
 	</Layer>

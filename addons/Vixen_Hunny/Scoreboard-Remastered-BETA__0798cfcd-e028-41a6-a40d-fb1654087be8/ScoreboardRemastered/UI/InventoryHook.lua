@@ -22,17 +22,15 @@ function Inv:CreateKeyboardButton()
     if self.button or not SBR.sv.inventoryButton then return end
     local parent = _G.ZO_PlayerInventory
     if not parent then return end
-    local ok, button = pcall(WINDOW_MANAGER.CreateControlFromVirtual, WINDOW_MANAGER, "ScoreboardRemasteredInventoryButton", parent, "ZO_DefaultButton")
-    if not ok or not button then return end
-    button:SetText("Battleground records")
-    button:SetDimensions(230, 30)
+    local T = SBR.Theme
+    local button = T.CreateButton(parent, T.InlineIcon(T.TEX.heart, 18) .. " Battleground records", 230, function() Inv:Open() end, 30)
     button:SetAnchor(BOTTOMRIGHT, parent, TOPRIGHT, -10, -6)
-    button:SetHandler("OnClicked", function() Inv:Open() end)
+    -- named handlers: added to the button's own, which change its colours
     button:SetHandler("OnMouseEnter", function(control)
         InitializeTooltip(InformationTooltip, control, BOTTOM, 0, -4)
         SetTooltipText(InformationTooltip, "Scoreboard Remastered: every player you've met in battlegrounds, and every match you've played.")
-    end)
-    button:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
+    end, "SBR_Tooltip")
+    button:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end, "SBR_Tooltip")
     self.button = button
 end
 
@@ -43,13 +41,13 @@ function Inv:GamepadKeybind()
             alignment = KEYBIND_STRIP_ALIGN_RIGHT,
             {
                 name = "Battleground records",
-                keybind = "UI_SHORTCUT_RIGHT_STICK",
+                keybind = "SBR_KEY_RECORDS",
                 callback = function() Inv:Open() end,
             },
         }
     end
     local key = SBR.Gamepad.OPEN_KEYS[SBR.sv.inventoryKey] or SBR.Gamepad.OPEN_KEYS.right_stick
-    self.keybind[1].keybind = key.keybind
+    self.keybind[1].controller = key.keybind
     return self.keybind
 end
 
@@ -60,10 +58,10 @@ function Inv:HookScene(name, scene, gamepad)
         if not SBR.sv.inventoryButton then return end
         if gamepad then
             if newState == SCENE_SHOWN then
-                KEYBIND_STRIP:AddKeybindButtonGroup(Inv:GamepadKeybind())
+                SBR.Keys:Add(Inv:GamepadKeybind())
                 Inv.keybindAdded = true
             elseif newState == SCENE_HIDING and Inv.keybindAdded then
-                KEYBIND_STRIP:RemoveKeybindButtonGroup(Inv.keybind)
+                SBR.Keys:Remove(Inv.keybind)
                 Inv.keybindAdded = false
             end
         elseif newState == SCENE_SHOWING then

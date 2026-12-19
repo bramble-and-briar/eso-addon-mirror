@@ -93,8 +93,8 @@ local STORAGE_OVERWRITE_DUPLICATE = false
 --- 当前登录账号名（形如 "@Aethluna"）。
 --- 未登录/取不到时返回 "unknown"，保证不会崩。
 function Storage.GetAccountName()
-    local ok, name = pcall(GetDisplayName)
-    if ok and type(name) == "string" and name ~= "" then
+    local name = GetDisplayName()
+    if type(name) == "string" and name ~= "" then
         return name
     end
     return "unknown"
@@ -102,8 +102,8 @@ end
 
 --- 当前服务器名（"NA Megaserver" / "EU Megaserver" 等）。
 function Storage.GetServerName()
-    local ok, name = pcall(GetWorldName)
-    if ok and type(name) == "string" and name ~= "" then
+    local name = GetWorldName()
+    if type(name) == "string" and name ~= "" then
         return name
     end
     return "unknown"

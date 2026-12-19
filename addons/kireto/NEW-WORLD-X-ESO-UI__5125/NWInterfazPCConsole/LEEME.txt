@@ -1,4 +1,4 @@
-NEW WORLD x ESO UI P/C  v1.4.23  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
+NEW WORLD x ESO UI P/C  v1.4.25  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
 =====================================================================================
 
 NEW WORLD x ESO UI para teclado, mando y consola: el mismo HUD, inventario, vista de
@@ -87,7 +87,7 @@ DIVULGACIÓN DE IA / AI DISCLOSURE
   (Claude by Anthropic), following the author's designs; every release is
   tested in game before upload.
 
-NOVEDADES 1.4.23
+NOVEDADES 1.4.25
 - Minimapa compatible con HarvestMap: muestra sus puntos de recolección cercanos
   (minerales, madera, plantas, runas, telas, agua, cofres, sacos...) con el
   mismo icono, color y tamaño que en el mapa grande. Respeta los filtros y
@@ -100,6 +100,33 @@ NOVEDADES 1.4.23
   se ve la franja oscura; pasa al mapa de la zona que la contiene y vuelve al de
   la ciudad cuando estás bien dentro (con margen para que no salte). El cambio
   es suave: el mapa nuevo empieza a la misma escala, sin fundido a oscuro.
+- Minimapa en mazmorras, cuevas, casas y cualquier borde de mapa: el mapa se
+  detiene en su borde y es la flecha la que se acerca al borde del círculo, así
+  nunca se ve la zona oscura de fuera del mapa.
+- Minimapa: área de búsqueda de la misión que sigues (el círculo azul del mapa
+  del juego), con la misma pieza, color y tamaño que en el mapa. Con el área a
+  la vista no se dibuja el icono encima (como en el juego); si queda lejos, el
+  icono sigue en el borde del círculo apuntando hacia ella.
+- Minimapa: la misión que sigues se actualiza mientras te mueves. Las misiones
+  que se pueden hacer en varios sitios marcan el más cercano, como la brújula
+  (antes se quedaba el sitio que estaba más cerca al pedirla). Se vuelve a
+  pedir como mucho cada 2 s y solo si te moviste; el icono no parpadea.
+- Grupo: suena un aviso cuando muere otro miembro del grupo (útil para el
+  healer). Sonidos del propio juego: los mismos que ofrece Bandits User
+  Interface (por defecto, el de cerradura abierta). En Ajustes >
+  Grupo se elige el sonido (se
+  oye al elegirlo) y su intensidad: 0 = apagado, 1 a 3 = más fuerte (el juego
+  no deja a los addons cambiar el volumen de un sonido, así que 2 y 3 lo hacen
+  sonar varias veces a la vez). Funciona aunque los marcos de grupo del addon
+  estén apagados.
+- Mando/consola: el recuadro "se puede aprender" / "pieza sin vincular" ya no
+  se queda fijo en pantalla. Se quita al cambiar de casilla, al aprender o
+  vincular el objeto, al cerrar el inventario o el banco y al salir del modo
+  mando, aunque el ratón hubiera pasado antes por un icono.
+- Minimapa (Cyrodiil y todas las zonas): los lugares de interés (ruinas,
+  campamentos, cuevas...) salen solo como en el mapa del juego: los ya
+  descubiertos o los que tienes al lado, y solo si su filtro "Objetivos" del
+  mapa está activo. Antes salían también los no descubiertos.
 - /nwuic minimapa también dice si HarvestMap está y cuántos iconos y zonas hay.
 
 NOVEDADES 1.4.22

@@ -1,7 +1,14 @@
 -- ShoppingListSearchActions.lua: the searches the player starts at a guild trader from the
--- Shopping Lists picker (ShoppingListTraderActions.lua): one item (Search), each item of a list
--- in turn until the first this trader has (Search Until Found), or an item's counterpart until
+-- Shopping Lists picker (ShoppingListTraderActions.lua): one entry (Search), every entry of a list
+-- in turn, each through every page of its search (Search List), or an item's counterpart until
 -- found (Search Plan on a furnishing, Search Furnishing on a furnishing plan). Never by itself.
+-- An entry is an item, searched by its exact name and nothing else, or a saved search (words, a
+-- category and its filters, in the game's own form), loaded whole as the game's Search History
+-- loads one (TRADING_HOUSE_SEARCH:LoadSearchTable); every listing a saved search shows is a find.
+-- Search List goes on to the list's end whatever it finds: each page stays on show through the
+-- trader's ~3 s between requests, and every add-on watching the trader's results sees every page.
+-- Stopped short, it keeps its place for that list at that trader (the guild), for the UI load:
+-- Search List on the same list there again resumes at the item it stopped on.
 --
 -- Each item in turn: the Browse tab's filters are reset (the game's own Reset Search) and the
 -- item's exact name is loaded into the gamepad name search (the game's own feature, the half of
@@ -41,11 +48,19 @@ local MAX_PAGES = 20            -- pages for one item: 2,000 listings of one nam
 local PLAN_CATEGORY_FORMAT = "ConsumableRecipe%d"
 local ALL_SUBCATEGORIES = "AllSubcategories"
 
--- The search under way: { untilFound, listName, entries, index, current, setting, entering, ready, found }.
--- untilFound false: one item chosen in the picker, done once its first page is on show. found: the
--- link of the listing that ended it. An entry with planOf (a furnishing's item id) seeks that
--- furnishing's plan.
+-- The search under way: { mode, listId, listName, guildId, entries, index, current, setting,
+-- entering, ready, found, foundCount }. mode: "pick", one item chosen in the picker, done once
+-- its first page is on show; "list", every item of a list, every page of each, to the list's end;
+-- "seek", an item's counterpart, page by page until found (found: the link of the listing that
+-- ended it). An entry with planOf (a furnishing's item id) seeks that furnishing's plan.
 local run = nil
+-- Where a Search List stopped short, by list id and then the trader's guild id: { entry, index,
+-- foundCount }. Kept for the UI load (not saved): the same list searched again at the same trader
+-- resumes there; another trader's place is its own.
+local paused = {}
+-- The Browse search as this file last set it (CreateSearchTable after the load): the prompt offers
+-- to save only a search the player set up himself, not one of its own searches still standing.
+local lastSet = nil
 
 ---The name an item is listed under at a trader, in lower case: every listing a name search
 ---finds carries the name searched for.
@@ -58,6 +73,11 @@ end
 ---The item's name for the player.
 local function NameOf(itemLink)
     return zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(itemLink))
+end
+
+---What an entry is called for the player: a saved search's label, else its item's name.
+local function EntryName(entry)
+    return entry.query and tostring(entry.label) or NameOf(entry.itemLink)
 end
 
 local function GameSearch() return rawget(_G, "TRADING_HOUSE_SEARCH") end
@@ -93,15 +113,20 @@ end
 
 ---What the player is told as a run ends, by why it ended.
 ---@param ended table the run
----@param outcome string "found", "none", "picked", "no name", "failed", or why it was stopped
+---@param outcome string "found", "none", "done", "picked", "no name", "failed", or why it was stopped
 local function Tell(ended, outcome)
     local entry = ended.entries[ended.index]
     if outcome == "found" then
-        SL.Alert(SL.Fmt("found here: %s", NameOf(ended.found or entry.itemLink)))
-    elseif outcome == "none" then
+        SL.Alert(SL.Fmt("found here: %s", ended.found and NameOf(ended.found) or EntryName(entry)))
+    elseif outcome == "none" or (outcome == "done" and ended.foundCount == 0) then
         SL.Alert(SL.Fmt("%s: none here", tostring(ended.listName)))
+    elseif outcome == "done" then
+        SL.Alert(SL.Fmt("%s: searched all %d, %d here", tostring(ended.listName), #ended.entries, ended.foundCount))
+    elseif ended.mode == "list" and outcome ~= "another search was asked for" then
+        -- Its place is kept (Keep, below): told so, whatever stopped it.
+        SL.Alert(SL.Fmt("search stopped at %d of %d: Search List resumes it here", ended.index, #ended.entries))
     elseif outcome == "no name" then
-        SL.Alert(SL.Fmt("%s cannot be searched by name", NameOf(entry.itemLink)))
+        SL.Alert(SL.Fmt("%s cannot be searched by name", EntryName(entry)))
     elseif outcome == "failed" then
         SL.Alert("the trader did not answer")
     elseif outcome ~= "picked" and outcome ~= "the trader was closed" then
@@ -110,17 +135,35 @@ local function Tell(ended, outcome)
     end
 end
 
+---A Search List's place as it ends: kept where it stopped short, let go where it ran its course.
+---@param ended table the run
+---@param stopped boolean
+local function Keep(ended, stopped)
+    if ended.mode ~= "list" or not ended.listId then
+        return
+    end
+    local entry = ended.entries[ended.index]
+    local byGuild = paused[ended.listId] or {}
+    paused[ended.listId] = byGuild
+    if stopped and entry then
+        byGuild[ended.guildId] = { entry = entry, index = ended.index, foundCount = ended.foundCount }
+    else
+        byGuild[ended.guildId] = nil
+    end
+end
+
 ---End the search under way.
----@param outcome string "found", "none" or "picked" when it ran its course; else why it stopped
+---@param outcome string "found", "none", "done" or "picked" when it ran its course; else why it stopped
 local function Finish(outcome)
     local ended = run
     if not ended then
         return
     end
-    local stopped = outcome ~= "found" and outcome ~= "none" and outcome ~= "picked"
+    local stopped = outcome ~= "found" and outcome ~= "none" and outcome ~= "done" and outcome ~= "picked"
     if stopped then
         CancelHeldRequest()
     end
+    Keep(ended, stopped)
     run = nil
     EVENT_MANAGER:UnregisterForUpdate(WATCH_NAME)
     EVENT_MANAGER:UnregisterForUpdate(READY_NAME)
@@ -133,8 +176,8 @@ end
 
 local NextEntry -- defined below; EndEntry moves on to it
 
----One item is done and not found here: the next item, from a zo_callLater; a single item
----chosen in the picker ends the run.
+---One item is done (every page read, or given up): the next item, from a zo_callLater; a single
+---item chosen in the picker ends the run.
 ---@param status string "searched", "no name" or "failed"
 local function EndEntry(status)
     local tally = run and run.current
@@ -142,7 +185,7 @@ local function EndEntry(status)
         return
     end
     run.current = nil
-    if not run.untilFound then
+    if run.mode == "pick" then
         Finish(status == "searched" and "picked" or status)
         return
     end
@@ -189,9 +232,10 @@ end
 
 ---Set the Browse tab to the entry's search: the item's exact name and nothing else; for a plan
 ---sought (entry.planOf) the furnishing's name, not exact, since a plan's name holds it, in the
----furnishing plans' category.
+---furnishing plans' category; for a saved search, the search whole.
 ---@param entry table
----@return boolean named false when the item has no name a trader searches by
+---@return boolean named false when the search would list the whole store: an item with no name a
+---trader searches by, or a saved search with no words and no category
 local function SetNameOnly(entry)
     local itemLink = entry.itemLink
     local feature = NameFeature()
@@ -205,7 +249,15 @@ local function SetNameOnly(entry)
             other:ResetSearch()
         end
     end
-    if entry.planOf then
+    if entry.query then
+        -- ZO_TradingHouseSearch:LoadSearchTable (tradinghouse_shared.lua:338-342): every feature
+        -- loads its part, as the game's Search History does (gamepad/tradinghousesearchhistory_gamepad.lua:38).
+        -- Words not in exact delimiters start the client's name match; DoSearch waits for it.
+        GameSearch():LoadSearchTable(entry.query)
+        run.setting = false
+        lastSet = GameSearch():CreateSearchTable()
+        return StoreUtils.Narrows(entry.query)
+    elseif entry.planOf then
         local planCategory = string.format(PLAN_CATEGORY_FORMAT, PROVISIONER_SPECIAL_INGREDIENT_TYPE_FURNISHING)
         GameSearch().features.searchCategoryFeature:SelectCategory(planCategory, ALL_SUBCATEGORIES)
         feature:SetSearchText(GetItemLinkTradingHouseItemSearchName(itemLink) or "")
@@ -215,6 +267,7 @@ local function SetNameOnly(entry)
         feature:LoadFromItem(itemLink)
     end
     run.setting = false
+    lastSet = GameSearch():CreateSearchTable()
     -- An item with no trader name leaves the name empty, and a search with an empty name lists the
     -- whole store: never sent.
     return feature:GetSearchText() ~= ""
@@ -301,22 +354,27 @@ end
 
 ---Whether a listing answers the entry's search, and whether it is the item sought. A name search
 ---finds only listings of the name searched; a search for a plan finds only furnishing plans, and
----the plan sought is the one whose result is the entry's furnishing.
+---the plan sought is the one whose result is the entry's furnishing. A saved search's every
+---listing is its own and a find: its words match names the add-on cannot read back, so a late
+---answer of another entry is not told apart there (ARCHITECTURE.md, "Late answers").
 ---@return boolean ours, boolean found
 local function Judge(entry, wanted, itemLink)
-    if entry.planOf then
+    if entry.query then
+        return true, true
+    elseif entry.planOf then
         local made = GetItemLinkRecipeResultItemLink(itemLink) or ""
         return made ~= "", made ~= "" and GetItemLinkItemId(made) == entry.planOf
     end
     return TraderName(itemLink) == wanted, StoreUtils.Matches(entry, itemLink)
 end
 
----A page has arrived: the item found on it ends the run; else the next page or the next item.
+---A page has arrived. Search: it ends the run. Search Plan or Furnishing: the item found ends it.
+---Search List: an item found is told once, and the item's next page or the next item follows.
 local function TakePage()
     local tally = run.current
     local search = GameSearch()
     local linkStyle = rawget(_G, "LINK_STYLE_DEFAULT")
-    local wanted = TraderName(tally.entry.itemLink)
+    local wanted = tally.entry.query and "" or TraderName(tally.entry.itemLink)
     local listed, ours, found = false, false, nil
     for slot = 1, search:GetNumItemsOnPage() do
         local _icon, name, _quality, stack = GetTradingHouseSearchResultItemInfo(slot)
@@ -339,11 +397,16 @@ local function TakePage()
     end
     tally.pages = tally.pages + 1
     tally.tries, tally.askedMs = 0, nil
-    if found or not run.untilFound then
+    if run.mode == "list" and found and not tally.found then
+        tally.found = true
+        run.foundCount = run.foundCount + 1
+        SL.Alert(SL.Fmt("found here: %s (%d of %d)", tally.entry.query and EntryName(tally.entry) or NameOf(found), run.index, #run.entries))
+    end
+    if run.mode == "pick" or (run.mode == "seek" and found) then
         -- The page stays on show: the item found, or the one item the player chose.
         run.current = nil
         run.found = found
-        Finish(run.untilFound and "found" or "picked")
+        Finish(run.mode == "seek" and "found" or "picked")
     elseif not search:HasNextPage() or tally.pages >= MAX_PAGES then
         EndEntry("searched")
     else
@@ -361,7 +424,7 @@ NextEntry = function()
     run.index = run.index + 1
     local entry = run.entries[run.index]
     if not entry then
-        Finish("none")
+        Finish(run.mode == "list" and "done" or "none")
         return
     end
     run.current = { entry = entry, wanted = 0, pages = 0, tries = 0, asks = 0, askedMs = nil }
@@ -454,7 +517,9 @@ end
 
 ---Start a run over entries (the list's own entry tables, copied into a new array: an add or
 ---remove meanwhile changes the next run, not this one).
-local function Start(entries, untilFound, listName)
+---@param mode string "pick", "list" or "seek"
+---@param from table|nil a Search List's start: { listId, index (the first entry searched), foundCount }
+local function Start(entries, mode, listName, from)
     if run then
         Finish("another search was asked for")
     end
@@ -464,7 +529,8 @@ local function Start(entries, untilFound, listName)
         SL.Alert(SL.Fmt("no search: %s", reason))
         return false, reason
     end
-    run = { untilFound = untilFound, listName = listName, entries = entries, index = 0,
+    run = { mode = mode, listName = listName, entries = entries, index = from and from.index - 1 or 0,
+        listId = from and from.listId, guildId = GetSelectedTradingHouseGuildId(), foundCount = from and from.foundCount or 0,
         current = nil, setting = false, entering = false }
     EVENT_MANAGER:RegisterForUpdate(WATCH_NAME, WATCH_MS, SL.Guard("SearchWatch", Watch))
     local ok, err = pcall(NextEntry)
@@ -482,27 +548,69 @@ end
 ---@param entry table the list's entry
 ---@return boolean started
 function Search.Pick(entry)
-    return Start({ entry }, false, nil)
+    return Start({ entry }, "pick", nil)
 end
 
----Search the open guild trader for each item of a list in turn, stopping at the first it has.
+---Where a Search List of this list stopped short at the open trader: the entry it stopped on, by
+---its place in the list as the list stands now. nil where none stopped here, or its entry is gone
+---and its place is past the list's end.
+---@param listId integer
+---@param entries table the list's entries
+---@return integer|nil index, table|nil held
+local function PausedAt(listId, entries)
+    local held = paused[listId] and paused[listId][GetSelectedTradingHouseGuildId()]
+    if not held then
+        return nil, nil
+    end
+    for index, entry in ipairs(entries) do
+        if entry == held.entry then
+            return index, held
+        end
+    end
+    -- Its entry was taken off the list meanwhile: the entry now in its place.
+    if held.index <= #entries then
+        return held.index, held
+    end
+    return nil, nil
+end
+
+---Search the open guild trader for every item of a list in turn, every page of each, to the
+---list's end; where a Search List of it stopped short at this trader, from the item it stopped on.
 ---@param listId integer
 ---@return boolean started
-function Search.UntilFound(listId)
+function Search.List(listId)
     local list = SL.Store.List(listId)
     local entries = {}
     for index, entry in ipairs(list and list.entries or entries) do
         entries[index] = entry
     end
-    return Start(entries, true, list and list.name)
+    local at, held = PausedAt(listId, entries)
+    local from = { listId = listId, index = at or 1, foundCount = held and held.foundCount or 0 }
+    return Start(entries, "list", list and list.name, from)
+end
+
+---Where a Search List of this list would resume at the open trader, and of how many.
+---@param listId integer
+---@return integer|nil index, integer|nil total
+function Search.Resumable(listId)
+    local list = SL.Store.List(listId)
+    local entries = list and list.entries or {}
+    local at = list and PausedAt(listId, entries)
+    if at then
+        return at, #entries
+    end
+    return nil, nil
 end
 
 ---What an item's counterpart at a trader is: "plan" for a furnishing (whether it has one is
----known only by searching), "furnishing" for a furnishing plan, nil for any other item.
----@param itemLink string
+---known only by searching), "furnishing" for a furnishing plan, nil for any other item and for a
+---saved search (no link).
+---@param itemLink string|nil
 ---@return string|nil
 function Search.CounterpartOf(itemLink)
-    if IsItemLinkFurnitureRecipe(itemLink) then
+    if type(itemLink) ~= "string" then
+        return nil
+    elseif IsItemLinkFurnitureRecipe(itemLink) then
         return "furnishing"
     elseif IsItemLinkPlaceableFurniture(itemLink) then
         return "plan"
@@ -510,9 +618,9 @@ function Search.CounterpartOf(itemLink)
     return nil
 end
 
----Search the open guild trader for an item's counterpart, page by page until found, as Search
----Until Found does for one item: a furnishing's plan (its name in the furnishing plans' category,
----the listing whose result is this furnishing), or a plan's furnishing (its exact name). Never buys.
+---Search the open guild trader for an item's counterpart, page by page until found: a
+---furnishing's plan (its name in the furnishing plans' category, the listing whose result is this
+---furnishing), or a plan's furnishing (its exact name). Never buys.
 ---@param itemLink string a furnishing or a furnishing plan
 ---@return boolean started
 function Search.Counterpart(itemLink)
@@ -527,7 +635,14 @@ function Search.Counterpart(itemLink)
     else
         return false, "no counterpart"
     end
-    return Start({ sought }, true, label)
+    return Start({ sought }, "seek", label)
+end
+
+---Whether a search is the one this file last set on the Browse tab (an item's, a plan's, a saved one).
+---@param searchTable table
+---@return boolean
+function Search.IsOwn(searchTable)
+    return lastSet ~= nil and StoreUtils.SameSearch(lastSet, searchTable)
 end
 
 ---@return boolean a search is under way
@@ -535,10 +650,10 @@ function Search.IsRunning()
     return run ~= nil
 end
 
----How far Search Until Found has got: the item under way and how many there are; nil for none.
+---How far Search List has got: the item under way and how many there are; nil for none.
 ---@return integer|nil index, integer|nil total
 function Search.Progress()
-    if run and run.untilFound then
+    if run and run.mode == "list" then
         return run.index, #run.entries
     end
     return nil, nil

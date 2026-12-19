@@ -205,6 +205,30 @@ function ST.Init()
             end,
             default = 6,
         },
+        {
+            type = "dropdown", name = NWUI.T("o_dsnd"), tooltip = NWUI.T("o_dsnd_tip"),
+            choices = { NWUI.T("o_dsnd1"), NWUI.T("o_dsnd2"), NWUI.T("o_dsnd3"), NWUI.T("o_dsnd4"), NWUI.T("o_dsnd5") },
+            choicesValues = { 1, 2, 3, 4, 5 },
+            getFunc = function()
+                local v = NWUI.sv.group.deathSoundType or 1
+                return (v >= 1 and v <= 5) and v or 1
+            end,
+            setFunc = function(v)
+                NWUI.sv.group.deathSoundType = v
+                if NWUI.Group then NWUI.Group.PlayDeathSound(true) end   -- se oye para elegir
+            end,
+            default = 1,
+        },
+        {
+            type = "slider", name = NWUI.T("o_dvol"), tooltip = NWUI.T("o_dvol_tip"),
+            min = 0, max = 3, step = 1,
+            getFunc = function() return NWUI.sv.group.deathSound or 1 end,
+            setFunc = function(v)
+                NWUI.sv.group.deathSound = v
+                if v > 0 and NWUI.Group then NWUI.Group.PlayDeathSound() end   -- prueba
+            end,
+            default = 1,
+        },
 
         { type = "header", name = NWUI.T("h_inv") },
         check(NWUI.T("o_inv"), "inv", "enabled", nil, true),

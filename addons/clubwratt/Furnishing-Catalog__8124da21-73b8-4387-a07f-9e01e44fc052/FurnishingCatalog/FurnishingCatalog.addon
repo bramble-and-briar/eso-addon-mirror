@@ -1,7 +1,7 @@
 ## Title: Furnishing Catalog
 ## Author: clubwratt
-## Version: 1.9.1
-## AddOnVersion: 10901
+## Version: 1.9.2
+## AddOnVersion: 10902
 ## APIVersion: 101051 101052
 ## Description: Browse the game's furnishings by category and see each one in 3D as you scroll, the way a trader previews it. /furn opens the catalog; search by name from the box above the list; keep shopping lists (in the Shopping List add-on) and show one list alone on the housing editor's Place tab; see which furnishings have a plan and read the plan's tooltip; link a furnishing or its plan in chat; look a furnishing up online. Gamepad UI.
 ## SavedVariables: FurnishingCatalogSavedVars

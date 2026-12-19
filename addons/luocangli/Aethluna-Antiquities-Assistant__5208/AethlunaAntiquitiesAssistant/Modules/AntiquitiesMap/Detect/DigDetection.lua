@@ -49,69 +49,35 @@ local Events          = Addon.Core.events
 local RECORD_DEBOUNCE_MS = 2000
 
 ------------------------------------------------------------
--- 安全探测（不遍历 _G）
-------------------------------------------------------------
-local function TryGlobal(name)
-    local ok, value = pcall(function() return _G[name] end)
-    if ok then return value end
-    return nil
-end
+-- 交互常量直接引用（实测确认当前版本存在）。
+--
+-- 不再用 _G["名字"] 动态查：那需要 pcall 兜住 protected 函数，
+-- 而 ESO 若移除某个常量，直接访问会明确报错，比静默降级更好排查。
+local INTERACTION_NONE_VAL               = INTERACTION_NONE
+local INTERACTION_ANTIQUITY_DIG_SPOT_VAL = INTERACTION_ANTIQUITY_DIG_SPOT
+local INTERACTION_ANTIQUITY_SCRYING_VAL  = INTERACTION_ANTIQUITY_SCRYING
 
-local function TryGlobalNumber(name)
-    local value = TryGlobal(name)
-    if type(value) == "number" then return value end
-    return nil
-end
-
-local function HasFunction(fnName)
-    return type(TryGlobal(fnName)) == "function"
-end
-
-local function SafeCall(fnName, ...)
-    local fn = TryGlobal(fnName)
-    if type(fn) ~= "function" then return nil end
-    local ok, a, b, c = pcall(fn, ...)
-    if not ok then return nil end
-    return a, b, c
-end
-
-------------------------------------------------------------
--- 交互常量（Wiki 实测确认存在）
-------------------------------------------------------------
-local DIG_INTERACTION_CONSTANTS = {
-    "INTERACTION_ANTIQUITY_DIG_SPOT",
-}
-
-local SCRYING_INTERACTION_CONSTANTS = {
-    "INTERACTION_ANTIQUITY_SCRYING",
-}
-
-local KNOWN_INTERACTION_CONSTANTS = {
-    "INTERACTION_NONE",
-    "INTERACTION_HARVEST",
-    "INTERACTION_FISH",
-    "INTERACTION_LOOT",
-    "INTERACTION_LOCKPICK",
-    "INTERACTION_ANTIQUITY_DIG_SPOT",
-    "INTERACTION_ANTIQUITY_SCRYING",
+-- 名字 -> 数值，用于反查当前交互类型
+local INTERACTION_NAMES = {
+    [INTERACTION_NONE_VAL]               = "INTERACTION_NONE",
+    [INTERACTION_HARVEST]                = "INTERACTION_HARVEST",
+    [INTERACTION_FISH]                   = "INTERACTION_FISH",
+    [INTERACTION_LOOT]                   = "INTERACTION_LOOT",
+    [INTERACTION_LOCKPICK]               = "INTERACTION_LOCKPICK",
+    [INTERACTION_ANTIQUITY_DIG_SPOT_VAL] = "INTERACTION_ANTIQUITY_DIG_SPOT",
+    [INTERACTION_ANTIQUITY_SCRYING_VAL]  = "INTERACTION_ANTIQUITY_SCRYING",
 }
 
 local digTypeCache = nil
 
---- 返回 { [interactionValue] = constantName }，只含真正存在的常量
+--- 返回 { [interactionValue] = constantName }，只含挖掘/探知两类
 function DigDetection.GetDigInteractionTypes()
     if digTypeCache then return digTypeCache end
 
-    digTypeCache = {}
-    for _, name in ipairs(DIG_INTERACTION_CONSTANTS) do
-        local value = TryGlobalNumber(name)
-        if value then digTypeCache[value] = name end
-    end
-    for _, name in ipairs(SCRYING_INTERACTION_CONSTANTS) do
-        local value = TryGlobalNumber(name)
-        if value then digTypeCache[value] = name end
-    end
-
+    digTypeCache = {
+        [INTERACTION_ANTIQUITY_DIG_SPOT_VAL] = "INTERACTION_ANTIQUITY_DIG_SPOT",
+        [INTERACTION_ANTIQUITY_SCRYING_VAL]  = "INTERACTION_ANTIQUITY_SCRYING",
+    }
     return digTypeCache
 end
 
@@ -120,7 +86,7 @@ function DigDetection.HasDigConstants()
 end
 
 function DigDetection.GetInteractionType()
-    local current = SafeCall("GetInteractionType")
+    local current = GetInteractionType()
     if type(current) == "number" then return current end
     return 0
 end
@@ -132,11 +98,7 @@ function DigDetection.GetInteractionName()
     local digName = DigDetection.GetDigInteractionTypes()[current]
     if digName then return digName end
 
-    for _, name in ipairs(KNOWN_INTERACTION_CONSTANTS) do
-        if TryGlobalNumber(name) == current then return name end
-    end
-
-    return tostring(current)
+    return INTERACTION_NAMES[current] or tostring(current)
 end
 
 --- 当前交互是否是古物挖掘
@@ -159,9 +121,9 @@ function DigDetection.RegisterInteractionHook()
 
     local function Capture()
         DigDetection.lastInteractionType = DigDetection.GetInteractionType()
-        local ok, action, name = pcall(GetGameCameraInteractableActionInfo)
-        DigDetection.lastInteractionAction = ok and action or nil
-        DigDetection.lastInteractionName = ok and name or nil
+        local action, name = GetGameCameraInteractableActionInfo()
+        DigDetection.lastInteractionAction = action
+        DigDetection.lastInteractionName = name
     end
 
     local installed = 0
@@ -205,10 +167,7 @@ function DigDetection.CheckInteraction()
 
     if not M.settings.autoRecord then return end
 
-    local ok, err = pcall(DigDetection.Record, nil, false)
-    if not ok then
-        d("|cff5555AAA record error: " .. tostring(err) .. "|r")
-    end
+    DigDetection.Record(nil, false)
 end
 
 function DigDetection.HasDigEvent()
@@ -266,10 +225,9 @@ local digScenes = nil
 -- 只认下面这些真正代表"进入挖掘小游戏"的场景。
 ------------------------------------------------------------
 local DIG_SCENE_NAMES = {
-    ["antiquitydig"]        = true,   -- 挖掘小游戏
-    ["antiquitydiggame"]    = true,
-    ["antiquitydigging"]    = true,
-    ["antiquitiesdig"]      = true,
+    -- 实测（2026-12）：当前版本的真实场景名是 "antiquityDigging"。
+    -- 白名单统一用【小写】形式，因为 IsDigSceneName 会先 string.lower。
+    ["antiquitydigging"] = true,
 }
 
 --- 判断某个场景名是否为挖掘场景。
@@ -299,7 +257,7 @@ local function CollectDigScenes()
 
     digScenes = {}
 
-    local ok, scenes = pcall(function() return SCENE_MANAGER and SCENE_MANAGER.scenes end)
+    local ok, scenes = pcall(function() return SCENE_MANAGER.scenes end)
     if not ok or type(scenes) ~= "table" then return digScenes end
 
     -- 用 pcall 包住整个遍历：不仅是 pairs()，迭代本身也可能抛错
@@ -367,42 +325,14 @@ function DigDetection.OnSceneStateChange(sceneName, oldState, newState)
 
     if not M.settings.autoRecord then return end
 
-    local ok, err = pcall(DigDetection.Record, nil, false)
-    if not ok then
-        d("|cff5555AAA record error: " .. tostring(err) .. "|r")
-    end
+    DigDetection.Record(nil, false)
 end
 
-------------------------------------------------------------
--- 挖掘点坐标（游戏直给，当前版本没有）
-------------------------------------------------------------
-function DigDetection.TryGetDigSitePosition()
-    if HasFunction("GetAntiquityDigSiteWorldPosition") then
-        local x, z, y = SafeCall("GetAntiquityDigSiteWorldPosition")
-        if x and y then return x, y, z or 0 end
-    end
-
-    local manager = TryGlobal("ANTIQUITY_MANAGER")
-    if manager then
-        local ok, method = pcall(function() return manager.GetDigSiteWorldPosition end)
-        if ok and type(method) == "function" then
-            local ok2, x, z, y = pcall(method, manager)
-            if ok2 and x and y then return x, y, z or 0 end
-        end
-    end
-
-    return nil
-end
-
-------------------------------------------------------------
--- 坐标解析
-------------------------------------------------------------
+--- 取本次挖掘的坐标。
+---
+--- 玩家按下挖掘时角色就站在挖掘点上，所以直接用玩家自身位置。
+--- 相机位置作为兜底（极少数交互时玩家位置取不到）。
 function DigDetection.ResolvePosition()
-    local digX, digY, digZ = DigDetection.TryGetDigSitePosition()
-    if digX and digY then
-        return { x = digX, y = digY, z = digZ or 0, source = Addon.SOURCE.DIGSITE }
-    end
-
     local px, py, pz = Addon.Core.utils.GetPlayerWorldPosition()
     if px and py then
         return { x = px, y = py, z = pz or 0, source = Addon.SOURCE.PLAYER }
@@ -411,26 +341,6 @@ function DigDetection.ResolvePosition()
     local camX, camY, camZ = Addon.Core.utils.GetCameraWorldPosition()
     if camX and camY then
         return { x = camX, y = camY, z = camZ or 0, source = Addon.SOURCE.CAMERA }
-    end
-
-    return nil
-end
-
-------------------------------------------------------------
--- 古物名称
-------------------------------------------------------------
-function DigDetection.GetAntiquityName()
-    local manager = TryGlobal("ANTIQUITY_MANAGER")
-    if not manager then return nil end
-
-    for _, methodName in ipairs({
-        "GetCurrentAntiquityName", "GetActiveAntiquityName", "GetTrackedAntiquityName",
-    }) do
-        local ok, method = pcall(function() return manager[methodName] end)
-        if ok and type(method) == "function" then
-            local ok2, name = pcall(method, manager)
-            if ok2 and type(name) == "string" and name ~= "" then return name end
-        end
     end
 
     return nil
@@ -551,8 +461,8 @@ end
 function DigDetection.GetNumSkillLinesSafe(skillType)
     if type(GetNumSkillLines) ~= "function" then return 0 end
 
-    local ok, n = pcall(GetNumSkillLines, skillType)
-    if ok and type(n) == "number" then return n end
+    local n = GetNumSkillLines(skillType)
+    if type(n) == "number" then return n end
     return 0
 end
 
@@ -613,20 +523,18 @@ function DigDetection.IsAntiquitySkillUnlocked()
         local WORLD = rawget(_G, "SKILL_TYPE_WORLD") or 4
         local num   = DigDetection.GetNumSkillLinesSafe(WORLD)
 
-        for i = 1, num do
-            -- 返回: name, rank, discovered, skillLineId, ...
-            local r = { pcall(GetSkillLineInfo, WORLD, i) }
+        for idx = 1, num do
+            -- GetSkillLineInfo 的返回顺序：
+            --   name, rank, discovered, skillLineId, ...
+            --
+            -- 必须直接接多返回值。用 { pcall(...) } 包装会让
+            -- 所有字段右移一位（r[1] 变成 name 而不是 true），
+            -- 导致 discovered 读到 id、id 读到 nil，技能永远判为未学。
+            local _, rank, discovered, skillLineId = GetSkillLineInfo(WORLD, idx)
 
-            if r[1] then
-                local rank       = r[3]
-                local discovered = r[4]
-                local id         = r[5]
-
-                -- discovered 才是「是否已学」，rank 单独不可靠
-                if discovered == true and type(rank) == "number" and rank > 0 then
-                    if id == 155 then hasScrying    = true end
-                    if id == 157 then hasExcavation = true end
-                end
+            if discovered == true and type(rank) == "number" and rank > 0 then
+                if skillLineId == 155 then hasScrying    = true end
+                if skillLineId == 157 then hasExcavation = true end
             end
         end
     end
@@ -641,13 +549,13 @@ function DigDetection.GetCharacterKey()
     local name, account = "?", "?"
 
     if type(GetUnitName) == "function" then
-        local ok, n = pcall(GetUnitName, "player")
-        if ok and type(n) == "string" then name = n end
+        local n = GetUnitName("player")
+        if type(n) == "string" then name = n end
     end
 
     if type(GetDisplayName) == "function" then
-        local ok, a = pcall(GetDisplayName)
-        if ok and type(a) == "string" then account = a end
+        local a = GetDisplayName()
+        if type(a) == "string" then account = a end
     end
 
     return account .. "/" .. name
@@ -659,8 +567,8 @@ function DigDetection.GetMapContentTypeSafe()
         return rawget(_G, "MAP_CONTENT_NONE") or 0
     end
 
-    local ok, v = pcall(GetMapContentType)
-    if ok and type(v) == "number" then return v end
+    local v = GetMapContentType()
+    if type(v) == "number" then return v end
     return rawget(_G, "MAP_CONTENT_NONE") or 0
 end
 
@@ -694,8 +602,8 @@ function DigDetection.IsInPvP()
     if BATTLE and t == BATTLE then return true end
 
     if type(IsPlayerInAvAWorld) == "function" then
-        local ok, v = pcall(IsPlayerInAvAWorld)
-        if ok and v then return true end
+        local v = IsPlayerInAvAWorld()
+        if v then return true end
     end
 
     return false

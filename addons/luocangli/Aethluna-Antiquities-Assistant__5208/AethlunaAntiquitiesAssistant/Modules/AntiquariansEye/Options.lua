@@ -52,9 +52,9 @@ local function FormatKeybind(keycode, m1, m2, m3, m4)
         if type(ZO_Keybindings_DoesKeyMatchAnyModifiers) ~= "function" then
             return false
         end
-        local ok, v = pcall(ZO_Keybindings_DoesKeyMatchAnyModifiers,
+        local v = ZO_Keybindings_DoesKeyMatchAnyModifiers(
             which, m1, m2, m3, m4)
-        return ok and v == true
+        return v == true
     end
 
     if HasMod(KEY_CTRL)  then parts[#parts + 1] = "Ctrl"  end
@@ -66,11 +66,11 @@ local function FormatKeybind(keycode, m1, m2, m3, m4)
     -- GetKeyName 返回的是 SI_ 常量 id，要用 GetString 转成文本。
     local name
     if type(GetKeyName) == "function" then
-        local ok, keyNameId = pcall(GetKeyName, keycode)
-        if ok and keyNameId ~= nil then
+        local keyNameId = GetKeyName(keycode)
+        if keyNameId ~= nil then
             if type(GetString) == "function" then
-                local ok2, s = pcall(GetString, keyNameId)
-                if ok2 and type(s) == "string" and s ~= "" then
+                local s = GetString(keyNameId)
+                if type(s) == "string" and s ~= "" then
                     name = s
                 end
             end
@@ -114,20 +114,17 @@ function Options.GetEyeKeybindText()
     if type(GetActionBindingInfo) ~= "function" then return nil end
 
     -- 返回 3 个值：layerIndex, categoryIndex, actionIndex
-    local r = { pcall(GetActionIndicesFromName, "AAA_USE_EYE") }
-    if not r[1] then return nil end
-
-    local layerIndex, categoryIndex, actionIndex = r[2], r[3], r[4]
+    local layerIndex, categoryIndex, actionIndex = GetActionIndicesFromName("AAA_USE_EYE")
     if not layerIndex or not categoryIndex or not actionIndex then
         return nil
     end
 
     -- 一个动作可以有多个键位，取第一个非空的
     for keyIndex = 1, 4 do
-        local ok2, keycode, m1, m2, m3, m4 =
-            pcall(GetActionBindingInfo, layerIndex, categoryIndex, actionIndex, keyIndex)
+local keycode, m1, m2, m3, m4 =
+    GetActionBindingInfo(layerIndex, categoryIndex, actionIndex, keyIndex)
 
-        if ok2 and keycode and keycode ~= 0 then
+        if keycode and keycode ~= 0 then
             local text = FormatKeybind(keycode, m1, m2, m3, m4)
             if text ~= "" then return text end
         end
@@ -174,17 +171,15 @@ function Options.RegisterSection()
 
             -- 有些设置改动后需要主动应用
             if btn then
-                if btn.ApplyDragState then pcall(btn.ApplyDragState, btn) end
-                if btn.ResetPosition then pcall(btn.ResetPosition, btn) end
-                if btn.UpdatePollingState then pcall(btn.UpdatePollingState, btn) end
+                btn.ApplyDragState(btn)
+                btn.ResetPosition(btn)
+                btn.UpdatePollingState(btn)
             end
 
             local LAM = LibAddonMenu2
             local coreOptions = Addon.Core and Addon.Core.options
             if LAM and LAM.RefreshPanel and coreOptions and coreOptions.PANEL_ID then
-                pcall(function()
-                    LAM:RefreshPanel(coreOptions.PANEL_ID)
-                end)
+LAM:RefreshPanel(coreOptions.PANEL_ID)
             end
 
             Utils.Print(Utils.GetString("MSG_RESET_DONE"))
@@ -209,7 +204,7 @@ function Options.RegisterSection()
                 M.settings.eyeUseNative = value
                 -- 交给统一的轮询状态更新函数处理启停
                 if btn and btn.UpdatePollingState then
-                    pcall(btn.UpdatePollingState, btn)
+                    btn.UpdatePollingState(btn)
                 end
             end,
             default = false,
@@ -311,7 +306,7 @@ function Options.RegisterSection()
         table.insert(sub, {
             type = "description",
             text = function()
-                local ok, key = pcall(Options.GetEyeKeybindText)
+                local key = Options.GetEyeKeybindText()
 
                 -- 两种状态共用同一句式："使用鉴宝者之眼：<按键>"
                 -- 未绑定时把"<按键>"换成灰色"未绑定"。

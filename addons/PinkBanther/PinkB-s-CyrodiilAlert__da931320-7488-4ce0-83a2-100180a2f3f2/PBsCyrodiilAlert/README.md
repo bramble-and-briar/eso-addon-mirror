@@ -129,7 +129,8 @@ Volendrung: Aldmeri Dominion
 Emperor: someone_psn (Aldmeri Dominion)
 ```
 
-Each line is in its alliance's own colour, yours is marked, and they are in score order. The
+Each line is in its alliance's own colour, yours is marked, and they are in the campaign selection screen's order — Aldmeri Dominion,
+Ebonheart Pact, Daggerfall Covenant — whatever the scores. The
 emperor is named by account name — the PSN ID on a console — or, if you prefer, by character name
 (`/pbalert board emperor account | character`).
 `/pbalert board` prints the same thing into chat without switching the screen one on.
@@ -528,4 +529,4 @@ cannot be arranged on demand in a real campaign (a siege lasting past the repeat
 that flips while it is being hit) are played out in milliseconds. It also stubs the window
 manager, so what reaches the screen — which lines, in what colours, in what font, anchored
 where, and when they expire — and the campaign APIs, so the summary's numbers, ordering,
-colours and every way it degrades are checked too. 499 checks.
+colours and every way it degrades are checked too. 501 checks.

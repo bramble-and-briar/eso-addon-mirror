@@ -12,14 +12,16 @@
 -- written so marked where none is). Whether a listing sold or ran out is never written, nor a cancel the add-on did
 -- not see: the Trades page derives them.
 --
---   Trades.KEPT    "trade kept" (sort, guildId, item, kind, units, price, time, eventId): a trade was written, or
---                  took its event id or its booking; whoever knows its Fair Price sets it with SetFair
+--   Trades.KEPT    "trade kept" (sort, guildId, item, kind, units, price, time, eventId, anew): a trade was written
+--                  (anew true), or took its event id or its booking (false); whoever knows its Fair Price sets it
+--                  with SetFair
 --   Trades.FromHistory(sort, guildId, eventId, item, kind, units, price, time) -> "written", "again", "matched"
 --                  or "refused"
 --                  a purchase (Journal.BOUGHT) or an own sale (Journal.SOLD) the history holds. "again": a trade of
 --                  that guild and sort holds the event id. "matched": a purchase booked live with no event id yet,
 --                  of that guild, item, units and price within MATCH_S of the event, took the id (the nearest in
---                  time). "written": a new trade. A trade older than Journal.DAYS is refused. The caller ends
+--                  time); so did an own sale booked from its mail with no event id yet, which is then no longer
+--                  booked live (Pending no more on Trades). "written": a new trade. A trade older than Journal.DAYS is refused. The caller ends
 --                  its step with Saved.Flush
 --   Trades.Booked(trader, item, kind, stack, price, time)
 --                  the listener of "purchase booked": a trade of that guild read from the history, not yet booked,
@@ -33,6 +35,11 @@
 --                  history gives a link and no name. An item met nameless is placed as if new and folds into the
 --                  named one (Items.Resolve), so a piece of gear joins the item of its name that scans fill.
 --                  `named`: the game's name was taken. Nothing where Resolve keeps nothing
+--   Trades.FromMail(guildId, item, kind, units, price, time, k) -> "written", "again" or "refused"
+--                  an own sale its mail tells of (capture/SaleMail): the k-th sale of that guild, item, units and
+--                  price within MATCH_S of `time`. "again": k such sales are kept there already (the history's, or
+--                  this mail's read before). "written": a sale with no event id, booked live: Trades shows it
+--                  Pending until the history's sale takes it (FromHistory)
 --   Trades.MATCH_S 600: a booking and its history event lie within ten minutes of each other
 --   Trades.LIST_MATCH_S 7200: a listing's record and its sighting on a list lie within two hours of each other
 --   Trades.Remember(guildId) -> written   the listings facts/Own holds for the guild, each given its record
@@ -66,7 +73,7 @@ Trades.LIST_MATCH_S = 7200
 Signal.Declare(Trades.KEPT)
 
 local MATCH_S, LIST_MATCH_S = Trades.MATCH_S, Trades.LIST_MATCH_S
-local BOUGHT, LISTED = Journal.BOUGHT, Journal.LISTED
+local BOUGHT, SOLD, LISTED = Journal.BOUGHT, Journal.SOLD, Journal.LISTED
 local floor, abs = math.floor, math.abs
 
 -- The records of the window [time - window, time + window] that `test` takes: the nearest in time (its day and
@@ -111,6 +118,19 @@ local function Twin(i, time, guildId, item, units, price, booked)
   return Gap(t, time)
 end
 
+-- An own sale of the same guild, item, units and price: booked from its mail with no event id yet (`booked` true),
+-- or any (false).
+local function SaleTwin(i, time, guildId, item, units, price, booked)
+  local s, g, it, _, u, p, t, id, _, live = Journal.Read(i)
+  if s ~= SOLD or g ~= guildId or u ~= units or p ~= price or Items.Into(it) ~= Items.Into(item) then
+    return nil
+  end
+  if booked and (id ~= 0 or not live) then
+    return nil
+  end
+  return Gap(t, time)
+end
+
 -- A listing of his of the same guild, item, units and price put up within `within` (LIST_MATCH_S).
 local function SameListing(i, put, guildId, item, units, price, within)
   local s, g, it, _, u, p, t = Journal.Read(i)
@@ -127,9 +147,9 @@ local function OpenListing(i, put, guildId, item, units, price, within)
   return taken == 0 and SameListing(i, put, guildId, item, units, price, within) or nil
 end
 
-local function Tell(i)
+local function Tell(i, anew)
   local sort, guildId, item, kind, units, price, time, eventId = Journal.Read(i)
-  Signal.Emit(Trades.KEPT, sort, guildId, item, kind, units, price, time, eventId)
+  Signal.Emit(Trades.KEPT, sort, guildId, item, kind, units, price, time, eventId, anew)
 end
 
 -- Sets a found trade's event id and booking, keeps its Fair Price, and tells it.
@@ -140,7 +160,7 @@ local function Take(day, i, eventId, live)
   for j = 1, Journal.Open(day) do
     local _, _, _, _, _, _, t, id, _, l = Journal.Read(j)
     if t == time and id == eventId and l == live then
-      return Tell(j)
+      return Tell(j, false)
     end
   end
 end
@@ -153,7 +173,7 @@ local function Written(sort, guildId, item, kind, units, price, time, eventId, l
   for j = 1, Journal.Open(Saved.Days(time)) do
     local _, _, _, _, _, _, t, id, _, l = Journal.Read(j)
     if t == minute and id == eventId and l == live then
-      Tell(j)
+      Tell(j, true)
       break
     end
   end
@@ -183,8 +203,25 @@ function Trades.FromHistory(sort, guildId, eventId, item, kind, units, price, ti
       Take(day, i, eventId, true)
       return "matched"
     end
+  elseif sort == SOLD then
+    local day, i = Seek(time, SaleTwin, guildId, item, units, price, true)
+    if day then
+      Take(day, i, eventId, false)
+      return "matched"
+    end
   end
   return Written(sort, guildId, item, kind, units, price, time, eventId, false)
+end
+
+function Trades.FromMail(guildId, item, kind, units, price, time, k)
+  if time < Clock.Seconds() - Journal.DAYS * 86400 then
+    return "refused"
+  end
+  local _, _, n = Seek(time, SaleTwin, guildId, item, units, price, false)
+  if n >= k then
+    return "again"
+  end
+  return Written(SOLD, guildId, item, kind, units, price, time, 0, true)
 end
 
 function Trades.Booked(trader, item, kind, stack, price, time)

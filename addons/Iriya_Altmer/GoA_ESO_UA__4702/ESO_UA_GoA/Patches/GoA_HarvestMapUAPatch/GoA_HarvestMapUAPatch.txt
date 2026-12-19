@@ -1,0 +1,10 @@
+## Title: GoA UA Patch for HarvestMap
+## Description: Ukrainian localization patch for HarvestMap
+## Author: GoA
+## APIVersion: 101051 101052
+## Version: 1.1.1ua
+## AddOnVersion: 111
+## DependsOn: ESO_UA_GoA>=107 HarvestMap>=315999
+
+Localization/ua.lua
+PreLoad.lua

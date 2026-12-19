@@ -199,8 +199,11 @@ function Pages.Brag()
     local n = s.characters
     local account = CT.Data().account or {}
     -- Your own account, in game: asked from the game. Otherwise what was saved (nil: not saved yet).
-    local cp = CT.IsHome() and GetPlayerChampionPointsEarned() or account.championPoints
-    local achTotal = CT.IsHome() and GetTotalAchievementPoints() or account.achievementTotal
+    local cp, achTotal = account.championPoints, account.achievementTotal
+    if CT.IsHome() then
+        cp = GetPlayerChampionPointsEarned()
+        achTotal = GetTotalAchievementPoints()
+    end
     local years = s.hours / 24 / 365.25
     local timeNote = years >= 1 and string.format("%.1f years, nonstop", years) or string.format("%s days, nonstop", U.Comma(s.hours / 24))
     local function OfAll(count) return string.format("%d / %d", count, n) end

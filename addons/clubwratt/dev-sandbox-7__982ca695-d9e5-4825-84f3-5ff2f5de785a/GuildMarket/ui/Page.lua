@@ -31,6 +31,9 @@
 --                              default). Returns into
 --   Page.Keep(place, values)   keeps values[id] for each filter of the place's view as if he had chosen it there
 --                              (nil takes the choice back); the place's next opening shows them
+--   Page.Set(values)           on the place on show: each filter values names set to it as if he had chosen it
+--                              (a panel's own filters, the words, the ticks: the Market's Filters), kept, and
+--                              one reading asked, the table at its top
 --   Page.Vertical(n)           the pad, down for n over 0, one stop at a time: the rows, above them the headers,
 --   Page.Side(n)               above those the filters; down from the filters lands on the headers however the
 --                              cursor came there, and the next down on the row the table kept. Aside, a header or
@@ -71,6 +74,7 @@ local Tooltips = GM.Tooltips
 local Choices = GM.Choices
 local Views = GM.Views
 local Actions = GM.Actions
+local Nav = GM.Nav
 local Table = GM.Table
 local Filters = GM.Filters
 local Events = GM.Events
@@ -197,6 +201,11 @@ local function Sort(id)
   end
 end
 
+-- The press for a row: its kind's where the place names one (Nav: kinds), else the place's.
+local function Press(row)
+  return Nav.Press(now.place, row, now.view)
+end
+
 local function Primary()
   if band == "filters" then
     filters:Press()
@@ -208,7 +217,7 @@ local function Primary()
     return
   end
   local row = Page.Row()
-  if row ~= nil and now.place.press then
+  if row ~= nil and Press(row) then
     now.pressed(row)
   end
 end
@@ -219,14 +228,16 @@ local function PrimaryName()
   elseif tbl:Header() then
     return "Sort"
   end
-  return now.place.press and now.place.press.label or "Open"
+  local press = Press(Page.Row())
+  return press and press.label or "Open"
 end
 
 local function PrimaryShown()
   if band == "filters" then
     return filters:Count() > 0
   end
-  return tbl:Header() ~= nil or (Page.Row() ~= nil and now.place.press ~= nil)
+  local row = Page.Row()
+  return tbl:Header() ~= nil or (row ~= nil and Press(row) ~= nil)
 end
 
 local Reset, Resorts, SetBand
@@ -400,13 +411,18 @@ local function Said(how)
   Log.Add("ui U15", "the filters at %s %s: %s", now.place.name, how, filters:Said())
 end
 
-local function OnFilter(id, value, off)
-  Said("changed (" .. id .. ")")
+-- A filter's value kept as his choice at the place on show: the words for the session, any other in Choices.
+local function KeepOne(id, value)
   if id == now.words then
     typed[now.place.name] = value
   else
     Choices.Set(now.place.name, "filter " .. id, value)
   end
+end
+
+local function OnFilter(id, value, off)
+  Said("changed (" .. id .. ")")
+  KeepOne(id, value)
   if off then
     Choices.Set(now.place.name, "filter " .. off, false)   -- a tick alone this one turned off (Filters: alone)
   end
@@ -468,7 +484,7 @@ function Reset()
   local from = band == "filters" and "a filter" or tbl:Header() and "a header" or "a row"
   local list, reset, left = now.view.filters or {}, {}, {}
   for i = 1, #list do
-    local ids = list[i].stays and left or reset
+    local ids = list[i].stays and left or list[i].kind ~= "open" and reset or {}   -- (an opener holds no value)
     ids[#ids + 1] = list[i].id
   end
   local changed = filters:Reset()
@@ -721,6 +737,16 @@ function Page.Keep(place, values)
       Choices.Set(place.name, "filter " .. id, values[id])
     end
   end
+end
+
+function Page.Set(values)
+  if not now then return end
+  for id, value in pairs(values) do
+    filters:Set(id, value)
+    KeepOne(id, value)
+  end
+  Said("set")
+  Ask("top")
 end
 
 function Page.Vertical(n)

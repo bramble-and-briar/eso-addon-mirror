@@ -1,5 +1,36 @@
 # LibFury changelog
 
+## 2026.12.19.09
+- ESO theme: the chosen settings menu entry is a plain light grey (the game textures in .08 showed teal).
+
+## 2026.12.19.08
+- ESO theme: the chosen and hovered entries in a settings menu use the game's own list highlights (the chosen entry still showed as a solid white bar in .07).
+- ESO theme: striped rows are easier to see, and the window fill under the game's backdrop is as solid as Fury's theme.
+
+## 2026.12.19.07
+- ESO theme: windows get a dark fill under the game's backdrop, so windows behind them no longer show through.
+- ESO theme: the chosen entry in a settings menu no longer shows as a solid white bar until the mouse passes over it.
+
+## 2026.12.19.06
+- **German texts reviewed.** German wording corrected after a review, so terms match the game's own German. Every English text now carries a short note for translators. English is unchanged.
+
+## 2026.12.19.05
+- **New: pick your theme.** Every Fury addon now has a Theme box in its settings: "Fury's theme" (navy and violet, as before) or the "ESO theme" (the game's own look: its window backdrop, tan text, the game's fonts and the game's stone buttons and text boxes). One drop-down sets it for all Fury addons at once, a second one for just that addon ("Same as all addons" by default). A new theme shows after a reload of the UI, and you are asked first. Nothing changes until you pick: everyone starts on Fury's theme.
+- The sliders on the settings pages are now the game's own slider in both themes.
+- For addon authors (only added, nothing changed): T.THEME / T.ESO, T.HEX (each color as RRGGBB), T.Font(font), T.Restyle(parent, styles), T.ThemeOptions(), and LibFury:GetAllTheme / SetAllTheme / GetOwnTheme / SetOwnTheme / ThemeFor.
+
+## 2026.12.19.04
+- **Button words always fit.** When a button's words are wider than the button (longer words in other languages), they now get a smaller size of the same font instead of being cut off. Words that fit look exactly as before, so English is unchanged. For addon authors: new T.FitFont(control, font, room) does the same for any label; nothing that was here changed (only added).
+
+## 2026.12.19.03
+- **Now in German, French, Spanish, Russian, Japanese and Chinese.** On a game client in one of those languages, every text the library shows (pop-ups, settings, Start here, Auto invite, More from Fury, Stealth mode) is in that language. The translations are new and machine-made: better wording is welcome. English is unchanged. For addon authors: nothing that was here changed (only added).
+
+## 2026.12.19.02
+- **Ready for other languages (nothing changes in English).** Every text the library shows (pop-ups, settings, Start here, Auto invite, More from Fury, Stealth mode) now lives in one file, lang/en.lua, instead of being spread through the code. A translation can later be added as lang/de.lua, lang/fr.lua and so on, without touching the code. All the English texts are exactly the same as before. For addon authors: nothing that was here changed (only added).
+
+## 2026.12.19.01
+- **Auto invite: only "The event's group" uses the event.** With an event pasted in Guild Toolset, Dynamic group, IA, Group and Trial used to borrow its group size and CP limit (people under the event's CP were not invited, even for a Group of 4). Now those picks ignore the event completely: Dynamic group fills to a full group, the others to 2, 4 or 12, and nobody is turned away for CP. The event's group still fills the event's size and checks its CP. With nothing picked yet, Fill to starts on Dynamic group.
+
 ## 2026.12.18.03
 - **New names:** Fury's Armory and Fury's Tank Tools are now called Fury's Armory Toolset and Fury's Tank Toolset in the More from Fury lists and Command Center cards.
 

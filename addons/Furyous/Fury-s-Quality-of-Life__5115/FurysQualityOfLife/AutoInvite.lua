@@ -34,7 +34,7 @@ local function Build()
     win = FurysQualityOfLifeAutoInvite
     win:SetDimensions(WIDTH, HEIGHT)
     T.Window(win)
-    T.SetTitle(win, "Auto invite", QOL.version)
+    T.SetTitle(win, GetString(FURYSQUALITYOFLIFE_AUTO_INVITE), QOL.version)
     T.CloseTip(win:GetNamedChild("Close"))
     panel = Invite:Panel(T, win, "FurysQualityOfLifeAutoInvitePanel", { buttons = true })
     panel.root:SetAnchor(TOPLEFT, win, TOPLEFT, 20, 62)
@@ -55,7 +55,7 @@ local function Build()
 end
 
 local function Off()
-    QOL.Msg("Auto invite is turned off: Quality of Life settings > Auto invite.")
+    QOL.Msg(GetString(FURYSQUALITYOFLIFE_AUTO_INVITE_IS_TURNED_OFF_QUALITY))
 end
 
 function QOL.ToggleAutoInvite()
@@ -88,7 +88,7 @@ local function Slash(args)
     if cmd == "on" then
         if not Invite:IsOn() then Invite:TurnOn() end
     elseif cmd == "off" then
-        if Invite:IsOn() then Invite:TurnOff() else QOL.Msg("Auto invite is already off.") end
+        if Invite:IsOn() then Invite:TurnOff() else QOL.Msg(GetString(FURYSQUALITYOFLIFE_AUTO_INVITE_IS_ALREADY_OFF)) end
     else
         QOL.ToggleAutoInvite()
     end
@@ -102,5 +102,4 @@ function QOL.InitAutoInvite()
         open = function() if not (built and SCENE_MANAGER:IsShowing(SCENE)) then QOL.ToggleAutoInvite() end end,
     })
     QOL.Theme.Slash(Slash, "/fautoinvite")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_AUTO_INVITE", "Open/close Auto invite")
 end

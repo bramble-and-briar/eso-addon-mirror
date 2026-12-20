@@ -93,6 +93,7 @@ local objects={
 	sun="太陽",moon="月",stars="星々",sea="海",tree="木",forest="森",mountains="山々",river="川",
 	ruins="遺跡",city="都市",village="村",desert="砂漠",sand="砂",sands="砂",tower="塔",temple="神殿",
 	promise="約束",oath="誓い",memory="記憶",age="時代",time="時",sheath="鞘",year="年",wave="波",tip="先端",day="日",hour="時間",floor="床",floorboard="床板",wall="壁",ground="地面",soil="土",ceiling="天井",siege="包囲戦",
+	charm="魅力",reflection="映る姿",test="試練",room="部屋",binding="綴じ目",weather="風雨",sunshine="日差し",heat="熱",cold="寒さ",century="世紀",decade="10年",
 	corner="隅",tide="潮",tomb="墓",grave="墓",vault="地下室",shore="岸",
 	gate="門",bridge="橋",battle="戦い",war="戦争",guild="ギルド",empire="帝国",victory="勝利",
 	["good luck"]="幸運",luck="幸運",fortune="幸運",power="力",magic="魔力",light="光",glow="光",
@@ -387,8 +388,9 @@ end
 -- has no such event. Preserve that distinction when choosing particles.
 local depicting = {statue=true,statuette=true,portrait=true,figurine=true,painting=true,
 	sketch=true,drawing=true,carving=true,bust=true,tapestry=true,mural=true,image=true}
-local bearing = {crest="描かれている",emblem="描かれている",image="描かれている",portrait="描かれている",
+local bearing = {scar="残っている",scars="残っている",crack="入っている",cracks="入っている",crest="描かれている",emblem="描かれている",image="描かれている",portrait="描かれている",
 	name="刻まれている",initials="刻まれている",runes="刻まれている",inscription="刻まれている"}
+reading.bearing=bearing
 local incised = {scratched="刻まれ",etched="刻まれ",cut="刻まれ",carved="彫られ",engraved="刻まれ",
 	inscribed="刻まれ",written="記され",painted="描かれ",drawn="描かれ",inlaid="はめ込まれ"}
 local imposed = {shaken="振って",struck="叩いて",touched="触れて",played="演奏して",moved="動かして",
@@ -408,11 +410,15 @@ local function degree(head,adj,action,complement)
 	elseif adj=="faint" and (head=="name" or head=="initials" or head=="signature" or head=="mark" or head=="markings" or head=="marking") then cause="かすれていて"
 	elseif adj=="faint" and texts[head] then cause="薄すぎて"
 	elseif adj=="fragile" then cause="もろすぎて"
-	elseif adj=="dull" and (head=="blade" or head=="knife" or head=="sword") then cause="鈍すぎて"
+	elseif adj=="dull" and reading.kind(head)=="weapon" then cause="鈍すぎて"
 	elseif adjective and adjective.class=="i" then cause=adjective.ja:sub(1,-4).."すぎて"
 	elseif adjective and adjective.class=="na" then cause=adjective.ja.."すぎて" end
 	if cause and entry and not user(base) and not user(adj) and not user(action) then
 		local result=T.PotentialStem(entry.ja,entry.class).."ない"
+		if base=="wear" then
+			local action=A.ItemVerbs.sense(base,{head=head})
+			result=T.PotentialStem(action[1],action[2]).."ない"
+		end
 		if base=="cut" then result="切れない" end
 		if base=="fit" and complement:find("に$") then result="入らない" end
 		return cause..complement..result
@@ -767,9 +773,9 @@ local function circumstance(s,v)
 	if body then return loc.."も"..(lead==left and "、" or "")..body end
 end
 
-local negatives={["can't"]="can not",["couldn't"]="could not",["hasn't"]="has not",["haven't"]="have not",["hadn't"]="had not",
+local negatives={["won't"]="will not",["can't"]="can not",["couldn't"]="could not",["hasn't"]="has not",["haven't"]="have not",["hadn't"]="had not",
 	["don't"]="do not",["doesn't"]="does not",["didn't"]="did not",["isn't"]="is not",["aren't"]="are not",["wasn't"]="was not",["weren't"]="were not"}
-function A.ReadItemLore(raw,v)
+function A.ReadItemLore(raw,v,discourse)
 	if #raw>480 or raw:find("[^A-Za-z0-9 #',:%-\" ]") then return end
 	if raw:find("n't",1,true) then
 		raw=raw:gsub("%a+n't%f[%A]",function(word)
@@ -780,7 +786,13 @@ function A.ReadItemLore(raw,v)
 	local result=collection(v,raw,key) or history(v,raw,key)
 	if not result and key:find(", and ",1,true) then result=inventory(v,raw) end
 	if not result and key:find("even ",1,true) then result=circumstance(raw,v) end
-	if not result and not raw:find('"',1,true) then result=readContext(v,raw,key) end
+	if not result and not raw:find('"',1,true) then
+		local subject
+		result,subject=readContext(v,raw,key,discourse and discourse.previous)
+		if discourse and result and subject and subject.head and subject.ja and not subject.ja:find("#",1,true) then
+			discourse.current={head=subject.head,kind=subject.kind,ja=subject.ja}
+		end
+	end
 	if result then return result end
 	if raw:find('"',1,true) or not raw:find(" ",1,true) then return end
 	if not (key:match("^an? ") or key:match("^the ") or key:match("^this ") or key:match("^these ")

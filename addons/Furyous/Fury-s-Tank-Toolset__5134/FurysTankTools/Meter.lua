@@ -107,7 +107,7 @@ local function RegenRow(key, label, stat, powerType, now)
     local statZero = value <= 0
     local barStopped = TT.SV().meterWatchBar and BarStopped(powerType, now)
     if statZero or barStopped then
-        SetRow(key, "Stopped", T.BAD)
+        SetRow(key, GetString(FURYSTANKTOOLS_STOPPED), T.BAD)
     else
         SetRow(key, Fmt(value), T.TEXT)
     end
@@ -161,18 +161,18 @@ end
 
 -- Every line, with the part switch it belongs to, for the per-line switches in the settings.
 TT.METER_LINES = {
-    { key = "physical",   label = "Physical resist",   part = "meterResist" },
-    { key = "spell",      label = "Spell resist",      part = "meterResist" },
-    { key = "health",     label = "Max health",        part = "meterExtra" },
-    { key = "critresist", label = "Crit resistance",   part = "meterExtra" },
-    { key = "mitigation", label = "Block mitigation",  part = "meterBlock" },
-    { key = "cost",       label = "Block cost",        part = "meterBlock" },
-    { key = "physStop",   label = "Physical stopped",  part = "meterMitigation" },
-    { key = "spellStop",  label = "Spell stopped",     part = "meterMitigation" },
-    { key = "physHit",    label = "100k physical hit", part = "meterMitigation" },
-    { key = "spellHit",   label = "100k spell hit",    part = "meterMitigation" },
-    { key = "stamina",    label = "Stamina regen",     part = "meterRegen" },
-    { key = "magicka",    label = "Magicka regen",     part = "meterRegen" },
+    { key = "physical",   label = GetString(FURYSTANKTOOLS_PHYSICAL_RESIST),   part = "meterResist" },
+    { key = "spell",      label = GetString(FURYSTANKTOOLS_SPELL_RESIST),      part = "meterResist" },
+    { key = "health",     label = GetString(FURYSTANKTOOLS_MAX_HEALTH),        part = "meterExtra" },
+    { key = "critresist", label = GetString(FURYSTANKTOOLS_CRIT_RESISTANCE),   part = "meterExtra" },
+    { key = "mitigation", label = GetString(FURYSTANKTOOLS_BLOCK_MITIGATION),  part = "meterBlock" },
+    { key = "cost",       label = GetString(FURYSTANKTOOLS_BLOCK_COST),        part = "meterBlock" },
+    { key = "physStop",   label = GetString(FURYSTANKTOOLS_PHYSICAL_STOPPED),  part = "meterMitigation" },
+    { key = "spellStop",  label = GetString(FURYSTANKTOOLS_SPELL_STOPPED),     part = "meterMitigation" },
+    { key = "physHit",    label = GetString(FURYSTANKTOOLS_N100K_PHYSICAL_HIT), part = "meterMitigation" },
+    { key = "spellHit",   label = GetString(FURYSTANKTOOLS_N100K_SPELL_HIT),    part = "meterMitigation" },
+    { key = "stamina",    label = GetString(FURYSTANKTOOLS_STAMINA_REGEN),     part = "meterRegen" },
+    { key = "magicka",    label = GetString(FURYSTANKTOOLS_MAGICKA_REGEN),     part = "meterRegen" },
 }
 
 local function Row(key, text, tip)
@@ -183,10 +183,10 @@ local function Row(key, text, tip)
         local T = TT.Theme
         row = {}
         row.name = WINDOW_MANAGER:CreateControl("FurysTankTools_Meter" .. key .. "Name", box, CT_LABEL)
-        row.name:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
+        row.name:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
         T.Paint(row.name, T.SUB)
         row.value = WINDOW_MANAGER:CreateControl("FurysTankTools_Meter" .. key .. "Value", box, CT_LABEL)
-        row.value:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thick")
+        row.value:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"))
         row.value:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
         T.Paint(row.value, T.TEXT)
         rows[key] = row
@@ -212,27 +212,27 @@ local function Layout()
         return
     end
     if sv.meterResist then
-        Row("physical", "Physical resist", "Your physical resistance. The cap is 33,100 (50% less damage). White: under the cap. Green: at the cap. Yellow: over it. Red: far over it, so those stats are wasted.")
-        Row("spell", "Spell resist", "Your spell resistance. The cap is 33,100 (50% less damage). White: under the cap. Green: at the cap. Yellow: over it. Red: far over it, so those stats are wasted.")
+        Row("physical", GetString(FURYSTANKTOOLS_PHYSICAL_RESIST), GetString(FURYSTANKTOOLS_YOUR_PHYSICAL_RESISTANCE_THE_CAP_IS))
+        Row("spell", GetString(FURYSTANKTOOLS_SPELL_RESIST), GetString(FURYSTANKTOOLS_YOUR_SPELL_RESISTANCE_THE_CAP_IS))
     end
     if sv.meterExtra then
-        Row("health", "Max health", "Your maximum health right now, with all buffs.")
-        Row("critresist", "Crit resistance", "Your critical resistance: it lowers the extra damage you take from critical hits.")
+        Row("health", GetString(FURYSTANKTOOLS_MAX_HEALTH), GetString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_WITH))
+        Row("critresist", GetString(FURYSTANKTOOLS_CRIT_RESISTANCE), GetString(FURYSTANKTOOLS_YOUR_CRITICAL_RESISTANCE_IT_LOWERS_THE))
     end
     if sv.meterBlock then
-        Row("mitigation", "Block mitigation", "How much of a hit your block stops, as the game's advanced stats show it. The cap is 90%. White: under the cap. Green: at the cap. Red: over it, so those stats are wasted.")
-        Row("cost", "Block cost", "What one blocked hit costs you.")
+        Row("mitigation", GetString(FURYSTANKTOOLS_BLOCK_MITIGATION), GetString(FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR))
+        Row("cost", GetString(FURYSTANKTOOLS_BLOCK_COST), GetString(FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU))
     end
     if sv.meterMitigation then
-        local both = " First number: not blocking. Second: blocking. Counts resistance, block, Major/Minor Protection and your defensive champion stars, like the tank page (/ftank)."
-        Row("physStop", "Physical stopped", "How much of a physical, bleed, poison or disease hit you don't take." .. both)
-        Row("spellStop", "Spell stopped", "How much of a flame, frost, shock or magic hit you don't take." .. both)
-        Row("physHit", "100k physical hit", "What is left of a 100,000 physical hit." .. both)
-        Row("spellHit", "100k spell hit", "What is left of a 100,000 spell hit." .. both)
+        local both = GetString(FURYSTANKTOOLS_FIRST_NUMBER_NOT_BLOCKING_SECOND_BLOCKING)
+        Row("physStop", GetString(FURYSTANKTOOLS_PHYSICAL_STOPPED), GetString(FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_BLEED) .. both)
+        Row("spellStop", GetString(FURYSTANKTOOLS_SPELL_STOPPED), GetString(FURYSTANKTOOLS_HOW_MUCH_OF_A_FLAME_FROST) .. both)
+        Row("physHit", GetString(FURYSTANKTOOLS_N100K_PHYSICAL_HIT), GetString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100) .. both)
+        Row("spellHit", GetString(FURYSTANKTOOLS_N100K_SPELL_HIT), GetString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_2) .. both)
     end
     if sv.meterRegen then
-        Row("stamina", "Stamina regen", "Your stamina regen in combat. Red and Stopped when it is 0, for example while you block with stamina.")
-        Row("magicka", "Magicka regen", "Your magicka regen in combat. Red and Stopped when it is 0, for example while you block with a destruction staff and Tri Focus.")
+        Row("stamina", GetString(FURYSTANKTOOLS_STAMINA_REGEN), GetString(FURYSTANKTOOLS_YOUR_STAMINA_REGEN_IN_COMBAT_RED))
+        Row("magicka", GetString(FURYSTANKTOOLS_MAGICKA_REGEN), GetString(FURYSTANKTOOLS_YOUR_MAGICKA_REGEN_IN_COMBAT_RED))
     end
     for index, key in ipairs(order) do
         local row = rows[key]
@@ -336,12 +336,12 @@ function TT.MeterDebug()
     debugOn = not debugOn
     lastZero = {}
     if debugOn then
-        TT.Msg("Debug on: regen changes are printed to chat. Turn on Regen in the meter first. Type /ftank debug again to stop.")
+        TT.Msg(GetString(FURYSTANKTOOLS_DEBUG_ON_REGEN_CHANGES_ARE_PRINTED))
         TT.Msg(string.format("Now: stamina regen %s (idle %s), magicka regen %s (idle %s).",
             Fmt(GetPlayerStat(STAT_STAMINA_REGEN_COMBAT)), Fmt(GetPlayerStat(STAT_STAMINA_REGEN_IDLE)),
             Fmt(GetPlayerStat(STAT_MAGICKA_REGEN_COMBAT)), Fmt(GetPlayerStat(STAT_MAGICKA_REGEN_IDLE))))
     else
-        TT.Msg("Debug off.")
+        TT.Msg(GetString(FURYSTANKTOOLS_DEBUG_OFF))
     end
 end
 

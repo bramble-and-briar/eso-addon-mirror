@@ -33,11 +33,11 @@ local function Claim()
     local count, points = Claimable()
     ClaimAllTimedActivityRewards()
     if count == 0 then return end
-    local what = count == 1 and "1 Tome challenge" or string.format("%d Tome challenges", count)
+    local what = count == 1 and (GetString(FURYSQUALITYOFLIFE_N1_TOME_CHALLENGE)) or string.format(GetString(FURYSQUALITYOFLIFE_TOME_CHALLENGES_2), count)
     if points > 0 then
-        QOL.Msg(string.format("Claimed %s: %s Tome Points.", what, ZO_CommaDelimitNumber(points)), "tome", "on")
+        QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_CLAIMED_TOME_POINTS), what, ZO_CommaDelimitNumber(points)), "tome", "on")
     else
-        QOL.Msg(string.format("Claimed %s.", what), "tome", "on")
+        QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_CLAIMED), what), "tome", "on")
     end
 end
 

@@ -5,8 +5,10 @@
 --   { layout = "harvest", keep = {} }  HarvestMap's own layout, see AddonCopy.lua
 --   "data"            never copied (inventories, knowledge, history, guild data)
 --   "own"             this addon, the base game, or an addon this one replaces
+--   A kept part can be a path into the settings, "modules.bank.ledger", and "*" stands for any key
+--   at that step ("modules.*.settingsVersion"). Only the in-game copy reads paths (2026.12.19.04).
 -- An addon that isn't listed is left alone. The Windows tool uses the same list.
--- Fury's own addons are never copied: see AS.Rule below.
+-- Fury's own addons are not copied (see AS.Rule below), except Guild Toolset's settings.
 
 local AS = FurysAccountSync
 
@@ -89,6 +91,42 @@ AS.RULES = {
     WizardsWardrobeSV                 = { keep = { "accountWideStorage" } },
     XLGearBankerSavedVariables        = { keep = { "gearSetList", "pages", "displayingSet", "displayingPage" } },
 
+    -- 2026.12.19.04 (Albert): Guild Toolset keeps its settings per account, in one table with the
+    -- account's guild records. Its settings are copied; the records stay as each account has them.
+    -- So does everything that acts or sends mail by itself: auto-demote, raffle confirmation mails
+    -- sent without a click, welcome mails sent without a click. Each account turns those on itself.
+    FuryGMT_SV = { keep = {
+        "historyCursor", "historyCursorTime", "historyBackfill", "historyBackfillOld", "gapChecked",
+        "firstRunLookbackDays", "welcomeShown", "mailQueue", "version",
+        "modules.*.settingsVersion",
+        "modules.auto.entries", "modules.auto.nextId",
+        "modules.bank.ledger", "modules.bank.cases", "modules.bank.oldAlertsSeen",
+        "modules.bank.autoDemote", "modules.bank.autoDemoteSince", "modules.bank.autoDemoteMail", "modules.bank.autoDemoteNote",
+        "modules.bank.guilds.*.autoDemote", "modules.bank.guilds.*.autoDemoteSince",
+        "modules.bank.guilds.*.autoDemoteMail", "modules.bank.guilds.*.autoDemoteNote",
+        "modules.bankjunk.decon",
+        "modules.blacklistby",
+        "modules.capacity.snapshots", "modules.capacity.alerted",
+        "modules.crier.round", "modules.crier.timerLastAt", "modules.crier.lastPosted",
+        "modules.crier.importedFromStandalone", "modules.crier.tipsRenamed",
+        "modules.events.event", "modules.events.mail",
+        "modules.fgh",
+        "modules.hoppers.joins", "modules.hoppers.records", "modules.hoppers.rejoins", "modules.hoppers.watchlist",
+        "modules.hoppers.hopperFix", "modules.hoppers.watchFix",
+        "modules.log.packed", "modules.log.entries", "modules.log.oldLogSince",
+        "modules.members.dismissed", "modules.members.rankInfo", "modules.members.oldest",
+        "modules.milestones.done", "modules.milestones.waiting",
+        "modules.raffle.deposits", "modules.raffle.raffles", "modules.raffle.current", "modules.raffle.nextId",
+        "modules.raffle.assign", "modules.raffle.locked", "modules.raffle.mailCheckedAt", "modules.raffle.past",
+        "modules.raffle.confirmMode", "modules.raffle.confirmSince",
+        "modules.recruit.adPosts", "modules.recruit.adJoins", "modules.recruit.adNames", "modules.recruit.posted",
+        "modules.recruit.leadList", "modules.recruit.invited", "modules.recruit.contactAt", "modules.recruit.mailWaiting",
+        "modules.recruit.apps", "modules.recruit.welcomeMailAuto",
+        "modules.restack.last",
+        "modules.trader.bankGold", "modules.trader.flipAnchor", "modules.trader.weeks", "modules.trader.days",
+        "modules.trader.detailsDone",
+    } },
+
     ArmoryStyleManagerData              = "data",
     AutomateSavedVars                   = "data",
     AwesomeGuildStore_Data              = "data",
@@ -129,7 +167,7 @@ AS.RULES = {
 
 -- 1.0.4: the rule for one saved-data name. Fury's own addons keep their data and their settings in one
 -- place, so every saved-data name that starts with "Fury" counts as data and is never copied. They
--- are no longer listed one by one above.
+-- are no longer listed one by one above. Guild Toolset (FuryGMT_SV) is listed, so its rule wins.
 function AS.Rule(name)
     local rule = AS.RULES[name]
     if rule == nil and string.sub(name, 1, 4) == "Fury" then return "data" end
@@ -143,9 +181,25 @@ function AS.CopyRule(name)
     if rule == nil and AS.SV().extra[name] then return true, {} end
     if rule == "settings" then return true, {} end
     if type(rule) == "table" then
-        local keep = {}
-        for _, key in ipairs(rule.keep) do keep[key] = true end
-        return true, keep
+        -- The kept parts as a tree: { key = true } keeps that part, { key = { ... } } goes one step
+        -- in. Worked out once per rule.
+        if not rule.tree then
+            local tree = {}
+            for _, path in ipairs(rule.keep) do
+                local node, steps = tree, {}
+                for step in string.gmatch(path, "[^%.]+") do steps[#steps + 1] = step end
+                for i, step in ipairs(steps) do
+                    if i == #steps then
+                        node[step] = true
+                    else
+                        if type(node[step]) ~= "table" then node[step] = {} end
+                        node = node[step]
+                    end
+                end
+            end
+            rule.tree = tree
+        end
+        return true, rule.tree
     end
     return false, {}
 end
@@ -186,12 +240,12 @@ end
 -- Adds a saved-data name to the player's own list. Returns true, or false and why not.
 function AS.AddExtra(name)
     name = zo_strtrim(name or "")
-    if name == "" then return false, "Type the saved-data name first." end
+    if name == "" then return false, GetString(FURYSACCOUNTSYNC_TYPE_THE_SAVED_DATA_NAME_FIRST) end
     local rule = AS.Rule(name)
-    if rule == "data" or rule == "own" then return false, name .. " only holds data, so it is never copied." end
-    if rule ~= nil then return false, name .. " is already on the built-in list." end
+    if rule == "data" or rule == "own" then return false, name .. GetString(FURYSACCOUNTSYNC_ONLY_HOLDS_DATA_SO_IT_IS) end
+    if rule ~= nil then return false, name .. GetString(FURYSACCOUNTSYNC_IS_ALREADY_ON_THE_BUILT_IN) end
     if type(_G[name]) ~= "table" then
-        return false, "No addon that is running here saves its data as \"" .. name .. "\". Check the spelling, capitals included."
+        return false, GetString(FURYSACCOUNTSYNC_NO_ADDON_THAT_IS_RUNNING_HERE) .. name .. GetString(FURYSACCOUNTSYNC_CHECK_THE_SPELLING_CAPITALS_INCLUDED)
     end
     AS.SV().extra[name] = true
     return true
@@ -210,6 +264,7 @@ AS.STARTER = {
     PersonalAssistantConsume_SavedVariables = true, PersonalAssistantIntegration_SavedVariables = true,
     PersonalAssistantJunk_SavedVariables = true, PersonalAssistantLoot_SavedVariables = true,
     PersonalAssistantRepair_SavedVariables = true, PersonalAssistantWorker_SavedVariables = true,
+    FuryGMT_SV = true,   -- 2026.12.19.04: Guild Toolset's settings
 }
 
 -- Is this addon ticked? The player's own choice wins; without one, the starter set and the
@@ -223,6 +278,13 @@ end
 
 function AS.SetPicked(name, on)
     AS.SV().pick[name] = on
+end
+
+-- The hover tip of an addon's tick box: the usual one, plus what stays per account where that
+-- isn't the whole addon (2026.12.19.04).
+function AS.PickTip(name, tip)
+    if name == "FuryGMT_SV" then return tip .. "\n\n" .. GetString(FURYSACCOUNTSYNC_GUILD_TOOLSET_COPY_TIP) end
+    return tip
 end
 
 -- Every copied name, sorted, for the tick list in the settings.

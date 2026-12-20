@@ -12,36 +12,63 @@ end
 function LeoTrainer.SettingsMenu:Initialize()
 end
 
-function LeoTrainer.SettingsMenu:SelectAll(craftSkill)
-    for _, char in ipairs(LeoAltholic.GetCharacters()) do
-        local charId = LeoTrainer.GetCharacterId(char)
-        if craftSkill ~= nil then
-            LeoTrainer.setTrackingSkill(charId, craftSkill, true)
-            LeoTrainer.setFillSlotWithSkill(charId, craftSkill, true)
-        else
-            for _, skill in ipairs({ CRAFTING_TYPE_BLACKSMITHING, CRAFTING_TYPE_CLOTHIER, CRAFTING_TYPE_WOODWORKING, CRAFTING_TYPE_JEWELRYCRAFTING }) do
-                LeoTrainer.setTrackingSkill(charId, skill, true)
-                LeoTrainer.setFillSlotWithSkill(charId, skill, true)
+function LeoTrainer.SettingsMenu:RefreshCharacters()
+    local container = self.container or (LeoTrainerOptionsCharactersSection and LeoTrainerOptionsCharactersSection:GetNamedChild("Container"))
+    if not container then return end
+
+    for i, char in ipairs(LeoAltholic.GetCharacters()) do
+        local control = container:GetNamedChild(i)
+        if control then
+            local charId = LeoTrainer.GetCharacterId(char)
+            for _, craftId in pairs(LeoAltholic.craftResearch) do
+                local stCheckbox = control:GetNamedChild("ST_" .. craftId)
+                if stCheckbox then
+                    ZO_CheckButton_SetCheckState(stCheckbox, LeoTrainer.isTrackingSkill(charId, craftId))
+                end
+
+                local fsCheckbox = control:GetNamedChild("FS_" .. craftId)
+                if fsCheckbox then
+                    ZO_CheckButton_SetCheckState(fsCheckbox, LeoTrainer.canFillSlotWithSkill(charId, craftId))
+                end
             end
         end
     end
-    ReloadUI()
+end
+
+function LeoTrainer.SettingsMenu:SelectAll(craftSkill)
+    for _, char in ipairs(LeoAltholic.GetCharacters()) do
+        local charId = LeoTrainer.GetCharacterId(char)
+        if charId then
+            if craftSkill ~= nil then
+                LeoTrainer.setTrackingSkill(charId, craftSkill, true)
+                LeoTrainer.setFillSlotWithSkill(charId, craftSkill, true)
+            else
+                for _, skill in ipairs({ CRAFTING_TYPE_BLACKSMITHING, CRAFTING_TYPE_CLOTHIER, CRAFTING_TYPE_WOODWORKING, CRAFTING_TYPE_JEWELRYCRAFTING }) do
+                    LeoTrainer.setTrackingSkill(charId, skill, true)
+                    LeoTrainer.setFillSlotWithSkill(charId, skill, true)
+                end
+            end
+        end
+    end
+    self:RefreshCharacters()
 end
 
 function LeoTrainer.SettingsMenu:DeselectAll(craftSkill)
     for _, char in ipairs(LeoAltholic.GetCharacters()) do
         local charId = LeoTrainer.GetCharacterId(char)
-        if craftSkill ~= nil then
-            LeoTrainer.setTrackingSkill(charId, craftSkill, false)
-            LeoTrainer.setFillSlotWithSkill(charId, craftSkill, false)
-        else
-            for _, skill in ipairs({ CRAFTING_TYPE_BLACKSMITHING, CRAFTING_TYPE_CLOTHIER, CRAFTING_TYPE_WOODWORKING, CRAFTING_TYPE_JEWELRYCRAFTING }) do
-                LeoTrainer.setTrackingSkill(charId, skill, false)
-                LeoTrainer.setFillSlotWithSkill(charId, skill, false)
+        if charId then
+            if craftSkill ~= nil then
+                LeoTrainer.setTrackingSkill(charId, craftSkill, false)
+                LeoTrainer.setFillSlotWithSkill(charId, craftSkill, false)
+            else
+                for _, skill in ipairs({ CRAFTING_TYPE_BLACKSMITHING, CRAFTING_TYPE_CLOTHIER, CRAFTING_TYPE_WOODWORKING, CRAFTING_TYPE_JEWELRYCRAFTING }) do
+                    LeoTrainer.setTrackingSkill(charId, skill, false)
+                    LeoTrainer.setFillSlotWithSkill(charId, skill, false)
+                end
             end
         end
     end
-    ReloadUI()
+    self:RefreshCharacters()
 end
 
 local qualityChoices = {}
@@ -141,6 +168,14 @@ function LeoTrainer.SettingsMenu:CreatePanel()
         },
         {
             type = "checkbox",
+            name = "Auto-exit station when finished",
+            tooltip = "Automatically close the crafting station after LeoTrainer finishes its queued research, deconstruction, or crafting.",
+            default = false,
+            getFunc = function() return LeoTrainer.settings.autoExit end,
+            setFunc = function(value) LeoTrainer.settings.autoExit = value end,
+        },
+        {
+            type = "checkbox",
             name = "Account-wide settings",
             tooltip = "Share settings across all characters on this server. Disable to use per-character settings.",
             default = true,
@@ -155,7 +190,7 @@ function LeoTrainer.SettingsMenu:CreatePanel()
             type = "submenu",
             name = GetString(SI_SMITHING_TAB_RESEARCH),
             controls = {
-{
+                    {
                     type = "description",
                     text = "Auto research works automatically with items crafted by LeoTrainer (no FCOItemSaver required). If FCOItemSaver is installed, items marked with its research icon are also included."
                 }, {
@@ -265,14 +300,12 @@ function LeoTrainer.SettingsMenu:CreatePanel()
         }, {
             type = "button",
             name = "Select all",
-            func = function() LeoTrainer.SettingsMenu:SelectAll() end,
-            warning = "Will need to reload the UI.",
+            func = function() self:SelectAll() end,
             width = "half",
         }, {
             type = "button",
             name = "Deselect all",
-            func = function() LeoTrainer.SettingsMenu:DeselectAll() end,
-            warning = "Will need to reload the UI.",
+            func = function() self:DeselectAll() end,
             width = "half",
         }, {
             type = "custom",

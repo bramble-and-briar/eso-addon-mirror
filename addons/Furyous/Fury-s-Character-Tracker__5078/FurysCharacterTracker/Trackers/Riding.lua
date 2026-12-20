@@ -19,30 +19,30 @@ CT.Track({
     end,
     events = { EVENT_RIDING_SKILL_IMPROVEMENT },
     columns = {
-        { key = "riding", title = "Riding", width = 72, max = function(e) return e.c.ridingMax or CT.RIDING_MAX end,
-          value = function(e) return e.c.riding or 0 end, tip = "Speed + stamina + carry capacity",
-          head = "Riding: speed + stamina + carry capacity, out of " .. CT.RIDING_MAX .. " (60 each)." },
-        { key = "ridingLesson", title = "Riding lesson", width = 110,
-          head = "Riding lesson: time until this character can buy its next lesson at a stable.\nReady = it can buy one now. Maxed = nothing left to learn.",
+        { key = "riding", title = GetString(FURYSCHARACTERTRACKER_RIDING_2), width = 72, max = function(e) return e.c.ridingMax or CT.RIDING_MAX end,
+          value = function(e) return e.c.riding or 0 end, tip = GetString(FURYSCHARACTERTRACKER_SPEED_STAMINA_CARRY_CAPACITY),
+          head = GetString(FURYSCHARACTERTRACKER_RIDING_SPEED_STAMINA_CARRY_CAPACITY_OUT) .. CT.RIDING_MAX .. GetString(FURYSCHARACTERTRACKER_N60_EACH) },
+        { key = "ridingLesson", title = GetString(FURYSCHARACTERTRACKER_RIDING_LESSON), width = 110,
+          head = GetString(FURYSCHARACTERTRACKER_RIDING_LESSON_TIME_UNTIL_THIS_CHARACTER),
           value = function(e)
               if not e.c.ridingReadyAt then return -1 end
               return math.max(0, e.c.ridingReadyAt - GetTimeStamp())
           end,
-          display = function(v) return v < 0 and "Maxed" or (v == 0 and "Ready" or U.Duration(v)) end,
+          display = function(v) return v < 0 and (GetString(FURYSCHARACTERTRACKER_MAXED)) or (v == 0 and (GetString(FURYSCHARACTERTRACKER_READY_2)) or U.Duration(v)) end,
           gold = function(v) return v < 0 end,
           tip = function(e)
               local c = e.c
-              if not c.ridingReadyAt then return "Riding maxed (" .. (c.riding or 0) .. " / " .. (c.ridingMax or CT.RIDING_MAX) .. ")" end
-              if c.ridingReadyAt <= GetTimeStamp() then return "A riding lesson is ready: visit a stablemaster." end
-              return "Next riding lesson at " .. U.DayTime(c.ridingReadyAt)
+              if not c.ridingReadyAt then return GetString(FURYSCHARACTERTRACKER_RIDING_MAXED_2) .. (c.riding or 0) .. " / " .. (c.ridingMax or CT.RIDING_MAX) .. ")" end
+              if c.ridingReadyAt <= GetTimeStamp() then return GetString(FURYSCHARACTERTRACKER_A_RIDING_LESSON_IS_READY_VISIT) end
+              return GetString(FURYSCHARACTERTRACKER_NEXT_RIDING_LESSON_AT) .. U.DayTime(c.ridingReadyAt)
           end },
     },
-    summary = function(e) return { CT.Trackers.Progress("Riding", e.c.riding, e.c.ridingMax or CT.RIDING_MAX) } end,
+    summary = function(e) return { CT.Trackers.Progress(GetString(FURYSCHARACTERTRACKER_RIDING_2), e.c.riding, e.c.ridingMax or CT.RIDING_MAX) } end,
     sections = function(e)
         local readyAt = e.c.ridingReadyAt
         if not readyAt then return {} end
         local ready = readyAt <= GetTimeStamp()
-        return { { title = "Daily", id = "daily", items = { { "Riding lesson", ready and "Ready" or "at " .. U.DayTime(readyAt), done = not ready } } } }
+        return { { title = GetString(FURYSCHARACTERTRACKER_DAILY), id = "daily", items = { { GetString(FURYSCHARACTERTRACKER_RIDING_LESSON), ready and (GetString(FURYSCHARACTERTRACKER_READY_2)) or GetString(FURYSCHARACTERTRACKER_AT) .. U.DayTime(readyAt), done = not ready } } } }
     end,
     export = { { "Riding", function(e) return e.c.riding end } },
 })

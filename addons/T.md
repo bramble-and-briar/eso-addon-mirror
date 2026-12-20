@@ -232,7 +232,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Trial Completion Counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/MrPikPik/Trial-Completion-Counter__3186) | MrPikPik | PC / Mac | 1.5 |
 | [Trial Finder Scanner](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Cepheus74/Trial-Finder-Scanner__5241) | Cepheus74 | PC / Mac | 0.51.49 |
 | [Trial Recorder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BMGxSancho/Trial-Recorder__62be4a00-fcc8-465b-a269-616f2b5c1134) | BMGxSancho | Console | — |
-| [TrialPositions (Use, Create, Manage & Share Trial Assignments)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AlexMoin/TrialPositions-Use-Create-Manage-Share-Trial-Assignments__5252) | AlexMoin | PC / Mac | 1.0.2 |
+| [TrialPositions – Create, Assign & Share Your Positions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/AlexMoin/TrialPositions-Create-Assign-Share-Your-Positions__5252) | AlexMoin | PC / Mac | 2.0 |
 | [Trials & Arenas Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Trials-Arenas-Tracker__49b41fa8-a5b3-4249-ae8d-44d7381651f4) | Eldibabalo | Console | — |
 | [Trials Weekly Reset Tracker Extended](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/simarsenault/Trials-Weekly-Reset-Tracker-Extended__1826) | simarsenault | PC / Mac | 1.9.0 |
 | [Tribute Improved Leaderboard](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Tribute-Improved-Leaderboard__3413) | andy.s | PC / Mac | 1.0 |

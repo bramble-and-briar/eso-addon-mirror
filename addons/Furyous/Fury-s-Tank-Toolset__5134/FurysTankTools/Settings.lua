@@ -41,7 +41,7 @@ local function LineSwitches(lines, field, refresh, partOf, tipOf, pick)
         if not pick or pick(line) then
             local key = line.key
             controls[#controls + 1] = {
-                type = "checkbox", name = "      " .. line.label .. " line", tooltip = tipOf(line),
+                type = "checkbox", name = "      " .. line.label .. GetString(FURYSTANKTOOLS_LINE), tooltip = tipOf(line),
                 getFunc = function() return not TT.SV()[field][key] end,
                 setFunc = function(value)
                     TT.SV()[field][key] = (not value) or nil
@@ -70,9 +70,9 @@ local function Box(name, tip, groups, state)
     end
     -- 1.0.18: the boxes are sorted A to Z by the shared file; Characters stays first.
     -- 1.0.41: state (a saved field) adds "on" or "off" to the name of a box with a main switch.
-    return { type = "submenu", name = name, controls = controls, fixed = (name == "Characters"),
+    return { type = "submenu", name = name, controls = controls, fixed = (name == GetString(FURYSTANKTOOLS_CHARACTERS)),
              state = state and function() return TT.SV()[state] == true end or nil,
-             tooltip = "Click to show or hide the " .. name .. " settings. " .. tip }
+             tooltip = GetString(FURYSTANKTOOLS_CLICK_TO_SHOW_OR_HIDE_THE) .. name .. GetString(FURYSTANKTOOLS_SETTINGS) .. tip }
 end
 
 -- Adds a list of controls to a group.
@@ -99,7 +99,7 @@ function TT.InitSettings()
     panel = LAM:RegisterAddonPanel("FurysTankTools_Settings", {
         type = "panel",
         name = TT.title,
-        displayName = "|cA08CFF" .. TT.title .. "|r",
+        displayName = "|c" .. TT.Theme.HEX.VIOLET .. TT.title .. "|r",
         author = "Furyous",
         version = TT.version,
         registerForRefresh = true,
@@ -125,69 +125,69 @@ function TT.InitSettings()
     local function MeterLines(part)
         return LineSwitches(TT.METER_LINES, "meterHide", TT.RefreshMeter,
             function(line) return TT.SV().meterOn and TT.SV()[line.part] end,
-            function(line) return "Shows the " .. line.label .. " line on the meter. Greyed out while its part above is off." end,
+            function(line) return GetString(FURYSTANKTOOLS_SHOWS_THE) .. line.label .. GetString(FURYSTANKTOOLS_LINE_ON_THE_METER_GREYED_OUT) end,
             function(line) return line.part == part end)
     end
     local function MiniLines(debuff)
         return LineSwitches(TT.MINI_LINES, "miniHide", TT.RefreshMini,
             function(line) return TT.SV().miniOn and (not line.debuff or TT.SV().miniDebuffs) end,
-            function(line) return type(line.tip) == "string" and ("Shows this line. " .. line.tip) or "Shows this line." end,
+            function(line) return type(line.tip) == "string" and (GetString(FURYSTANKTOOLS_SHOWS_THIS_LINE) .. line.tip) or GetString(FURYSTANKTOOLS_SHOWS_THIS_LINE_2) end,
             function(line) return (line.debuff or false) == debuff end)
     end
 
-    local meterShows = { heading = "What it shows",
-        tip = "The parts of the meter. Each part has its lines right under it, so you can turn single lines off." }
+    local meterShows = { heading = GetString(FURYSTANKTOOLS_WHAT_IT_SHOWS),
+        tip = GetString(FURYSTANKTOOLS_THE_PARTS_OF_THE_METER_EACH) }
     -- 1.0.29 (Albert): one switch for the whole meter; the parts keep their choices while it is off.
-    Add(meterShows, { Switch("meterOn", "Show the Tank meter",
-        "Turns the whole meter on or off. The parts below keep their choices while it is off, so you can put it away and bring it back as it was. Starts turned off.",
+    Add(meterShows, { Switch("meterOn", GetString(FURYSTANKTOOLS_SHOW_THE_TANK_METER),
+        GetString(FURYSTANKTOOLS_TURNS_THE_WHOLE_METER_ON_OR),
         function() TT.RefreshMissed(); TT.RefreshMeter() end) })
     local function MeterOff() return not TT.SV().meterOn end
     local function Off(control) control.disabled = MeterOff return control end
-    Add(meterShows, { Off(Switch("meterResist", "Resistances",
-        "Physical and spell resistance. The cap is 33,100 (50% less damage): white under the cap, green at it, yellow over it, red far over it (wasted stats). Starts turned off.", TT.RefreshMeter)) })
+    Add(meterShows, { Off(Switch("meterResist", GetString(FURYSTANKTOOLS_RESISTANCES),
+        GetString(FURYSTANKTOOLS_PHYSICAL_AND_SPELL_RESISTANCE_THE_CAP), TT.RefreshMeter)) })
     Add(meterShows, MeterLines("meterResist"))
-    Add(meterShows, { Off(Switch("meterExtra", "Health and crit resistance",
-        "Your maximum health and your critical resistance. Starts turned off.", TT.RefreshMeter)) })
+    Add(meterShows, { Off(Switch("meterExtra", GetString(FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE),
+        GetString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_AND_YOUR_CRITICAL), TT.RefreshMeter)) })
     Add(meterShows, MeterLines("meterExtra"))
-    Add(meterShows, { Off(Switch("meterBlock", "Block",
-        "Block mitigation (how much of a hit your block stops; green at the 90% cap, red past it) and block cost. Starts turned off.", TT.RefreshMeter)) })
+    Add(meterShows, { Off(Switch("meterBlock", GetString(FURYSTANKTOOLS_BLOCK),
+        GetString(FURYSTANKTOOLS_BLOCK_MITIGATION_HOW_MUCH_OF_A), TT.RefreshMeter)) })
     Add(meterShows, MeterLines("meterBlock"))
-    Add(meterShows, { Off(Switch("meterMitigation", "Mitigation",
-        "How much of a physical and of a spell hit you stop, and what a 100k hit becomes: not blocking / blocking. The same numbers as the tank page. Starts turned off.", TT.RefreshMeter)) })
+    Add(meterShows, { Off(Switch("meterMitigation", GetString(FURYSTANKTOOLS_MITIGATION),
+        GetString(FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_AND), TT.RefreshMeter)) })
     Add(meterShows, MeterLines("meterMitigation"))
-    Add(meterShows, { Off(Switch("meterRegen", "Regen",
-        "Stamina and magicka regen in combat. A line turns red and says Stopped when that regen is 0, for example the resource you block with. Starts turned off.", TT.RefreshMeter)) })
+    Add(meterShows, { Off(Switch("meterRegen", GetString(FURYSTANKTOOLS_REGEN),
+        GetString(FURYSTANKTOOLS_STAMINA_AND_MAGICKA_REGEN_IN_COMBAT), TT.RefreshMeter)) })
     Add(meterShows, MeterLines("meterRegen"))
-    Add(meterShows, { Off(Switch("meterWatchBar", "      Also watch the bar",
-        "Regen also counts as stopped when that bar is not full and has not gone up for about two seconds, for example while sprinting, sneaking or rolling. Starts turned off.", TT.RefreshMeter)) })
+    Add(meterShows, { Off(Switch("meterWatchBar", GetString(FURYSTANKTOOLS_ALSO_WATCH_THE_BAR),
+        GetString(FURYSTANKTOOLS_REGEN_ALSO_COUNTS_AS_STOPPED_WHEN), TT.RefreshMeter)) })
 
-    local miniShows = { heading = "What it shows",
-        tip = "The Battle Box itself and the lines it shows." }
-    Add(miniShows, { Switch("miniOn", "Show the Battle Box",
-        "A small box of its own with live numbers about the fight: fight time, taunt uptime, block uptime, average health/stamina/magicka, damage taken and healing in (total and per second), shielded, hits blocked and the biggest hit. It starts over each fight. Place it with Tank Toolset settings > Place on screen > Move my windows. Starts turned off.", TT.RefreshMiniAll) })
+    local miniShows = { heading = GetString(FURYSTANKTOOLS_WHAT_IT_SHOWS),
+        tip = GetString(FURYSTANKTOOLS_THE_BATTLE_BOX_ITSELF_AND_THE) }
+    Add(miniShows, { Switch("miniOn", GetString(FURYSTANKTOOLS_SHOW_THE_BATTLE_BOX),
+        GetString(FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN_2), TT.RefreshMiniAll) })
     Add(miniShows, MiniLines(false))
-    Add(miniShows, { Switch("miniMissed", "Missed blocks in the Battle Box",
-        "Adds the missed-blocks line to the Battle Box: the big hits you took without blocking in this fight. What counts as big is set in Tank Toolset settings > Missed blocks. Starts turned off.", function() TT.RefreshMissed(); TT.RefreshMini() end) })
-    Add(miniShows, { Switch("miniDebuffs", "Debuff uptime in the Battle Box",
-        "Adds how much of the fight Major Breach, Minor Breach, Minor Vulnerability and Off Balance were on your target (the boss, or the enemy under your crosshair), from anyone in your group. Starts turned off.", TT.RefreshMini) })
+    Add(miniShows, { Switch("miniMissed", GetString(FURYSTANKTOOLS_MISSED_BLOCKS_IN_THE_BATTLE_BOX),
+        GetString(FURYSTANKTOOLS_ADDS_THE_MISSED_BLOCKS_LINE_TO), function() TT.RefreshMissed(); TT.RefreshMini() end) })
+    Add(miniShows, { Switch("miniDebuffs", GetString(FURYSTANKTOOLS_DEBUFF_UPTIME_IN_THE_BATTLE_BOX),
+        GetString(FURYSTANKTOOLS_ADDS_HOW_MUCH_OF_THE_FIGHT), TT.RefreshMini) })
     Add(miniShows, MiniLines(true))
 
     local options = {
         { type = "description",
-          text = "Tools for tanks. /ftank opens the tank page. Everything starts turned off: turn on what you want below. " ..
-                 "Each feature has its own box: click its name to open it. " ..
-                 "New here? Start here walks you through the first setup, one step at a time." },
-        { type = "button", name = "Start here", width = "half",
-          tooltip = "A step-by-step guide through every part of Tank Toolset, with the real switches in it.\n(also /ftank start)",
+          text = GetString(FURYSTANKTOOLS_TOOLS_FOR_TANKS_FTANK_OPENS_THE) ..
+                 GetString(FURYSTANKTOOLS_EACH_FEATURE_HAS_ITS_OWN_BOX_2) ..
+                 GetString(FURYSTANKTOOLS_NEW_HERE_START_HERE_WALKS_YOU) },
+        { type = "button", name = GetString(FURYSTANKTOOLS_START_HERE), width = "half",
+          tooltip = GetString(FURYSTANKTOOLS_A_STEP_BY_STEP_GUIDE_THROUGH),
           func = function() TT.ShowWalkthrough() end },
-        { type = "button", name = "Open the tank page", width = "half",
-          tooltip = "Opens the tank page (/ftank): your mitigation blocking and not blocking, what a 100,000 hit becomes, the caps, buffs and more.",
+        { type = "button", name = GetString(FURYSTANKTOOLS_OPEN_THE_TANK_PAGE), width = "half",
+          tooltip = GetString(FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_FTANK_YOUR),
           func = TT.ShowPage },
 
-        Box("Characters", "Whether this character shares its settings with your other characters.", {
-            { { type = "dropdown", name = "Settings for",
-              tooltip = "All characters: this character uses the settings your characters share (how it has always worked). This character only: this character gets its own settings, starting as a copy of the shared ones, so changes here don't touch your other characters. Each character picks for itself. Switching asks first, then reloads the UI.",
-              choices = { "All characters", "This character only" }, choicesValues = { "all", "char" },
+        Box(GetString(FURYSTANKTOOLS_CHARACTERS), GetString(FURYSTANKTOOLS_WHETHER_THIS_CHARACTER_SHARES_ITS_SETTINGS), {
+            { { type = "dropdown", name = GetString(FURYSTANKTOOLS_SETTINGS_FOR),
+              tooltip = GetString(FURYSTANKTOOLS_ALL_CHARACTERS_THIS_CHARACTER_USES_THE),
+              choices = { GetString(FURYSTANKTOOLS_ALL_CHARACTERS), GetString(FURYSTANKTOOLS_THIS_CHARACTER_ONLY) }, choicesValues = { "all", "char" },
               getFunc = function()
                   if TT.IsPerCharacter() then return "char" end
                   return "all"
@@ -197,235 +197,236 @@ function TT.InitSettings()
                   elseif value == "all" then TT.SetPerCharacter(false)
                   else TT.SetPerCharacter(nil) end
               end },
-            { type = "button", name = "Copy to all characters",
-              tooltip = "Only when this character has its own settings: copies them (places, switches and saved fights) to the shared settings, so your characters on the shared settings get them at their next login or reload. Characters with their own settings keep theirs. Asks first.",
+            { type = "button", name = GetString(FURYSTANKTOOLS_COPY_TO_ALL_CHARACTERS),
+              tooltip = GetString(FURYSTANKTOOLS_ONLY_WHEN_THIS_CHARACTER_HAS_ITS),
               func = TT.CopyToAllCharacters,
               disabled = function() return not TT.IsPerCharacter() end } },
         }),
 
         -- 1.0.41: two groups. What you watch in real time, then what the fight is measured by.
-        { type = "header", name = "On screen while you play", group = true },
+        { type = "header", name = GetString(FURYSTANKTOOLS_ON_SCREEN_WHILE_YOU_PLAY), group = true },
 
-        Box("Crosshair warning", "An icon near the crosshair when your target isn't taunted.", {
-            { heading = "What it shows", tip = "Turn the warning on.",
-              Switch("crossOn", "Warn when my target isn't taunted",
-                "An icon shows near the crosshair when the enemy you are looking at is in the fight (aggroed on anyone, also a healer) but not taunted. A mob another tank has taunted counts as taunted, and a taunt-immune mob shows nothing. Starts turned off.", TT.RefreshCrosshair) },
-            { heading = "When it shows", tip = "Limits on when the warning can show.",
-              Switch("crossTankOnly", "Only when my group role is Tank",
-                "Shows the warning only while the role you picked in the group finder is Tank, so it stays quiet when you play damage or healer. Starts turned off.", TT.RefreshCrosshair) },
-            { heading = "Look", tip = "Shape, size and color of the warning icon.",
-              { type = "dropdown", name = "Shape",
-                tooltip = "What the warning looks like.",
+        Box(GetString(FURYSTANKTOOLS_CROSSHAIR_WARNING), GetString(FURYSTANKTOOLS_AN_ICON_NEAR_THE_CROSSHAIR_WHEN), {
+            { heading = GetString(FURYSTANKTOOLS_WHAT_IT_SHOWS), tip = GetString(FURYSTANKTOOLS_TURN_THE_WARNING_ON),
+              Switch("crossOn", GetString(FURYSTANKTOOLS_WARN_WHEN_MY_TARGET_ISN_T),
+                GetString(FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_THE_CROSSHAIR), TT.RefreshCrosshair) },
+            { heading = GetString(FURYSTANKTOOLS_WHEN_IT_SHOWS), tip = GetString(FURYSTANKTOOLS_LIMITS_ON_WHEN_THE_WARNING_CAN),
+              Switch("crossTankOnly", GetString(FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS),
+                GetString(FURYSTANKTOOLS_SHOWS_THE_WARNING_ONLY_WHILE_THE), TT.RefreshCrosshair) },
+            { heading = GetString(FURYSTANKTOOLS_LOOK), tip = GetString(FURYSTANKTOOLS_SHAPE_SIZE_AND_COLOR_OF_THE),
+              { type = "dropdown", name = GetString(FURYSTANKTOOLS_SHAPE),
+                tooltip = GetString(FURYSTANKTOOLS_WHAT_THE_WARNING_LOOKS_LIKE),
                 choices = shapeNames, choicesValues = shapeKeys,
                 getFunc = GetShape, setFunc = SetShape, default = "shield" },
-              Slider("crossSize", "Size", "How big the warning icon is.", 16, 128, 2, TT.RefreshCrosshair, 40),
-              { type = "colorpicker", name = "Color",
-                tooltip = "The color of the warning icon.",
+              Slider("crossSize", GetString(FURYSTANKTOOLS_SIZE), GetString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_ICON_IS), 16, 128, 2, TT.RefreshCrosshair, 40),
+              { type = "colorpicker", name = GetString(FURYSTANKTOOLS_COLOR),
+                tooltip = GetString(FURYSTANKTOOLS_THE_COLOR_OF_THE_WARNING_ICON),
                 getFunc = GetColor, setFunc = SetColor, default = { r = 1, g = 0.25, b = 0.3, a = 1 } } },
         }, "crossOn"),
 
-        Box("Place on screen", "Move the crosshair icon, the meter, the Battle Box, the taunt list, the Timers box and the combat warning.", {
-            { { type = "button", name = "Move my windows", width = "half",
-              tooltip = "Closes the settings and shows the crosshair icon, the meter, the Battle Box, the taunt list, the Timers box and the combat warning, unlocked, so you can drag them where you want them. Windows of your other Fury addons unlock with them. Click Done or press Esc when you are done: they lock where they are and these settings open again. Also /ftank move.",
+        Box(GetString(FURYSTANKTOOLS_PLACE_ON_SCREEN), GetString(FURYSTANKTOOLS_MOVE_THE_CROSSHAIR_ICON_THE_METER), {
+            { { type = "button", name = GetString(FURYSTANKTOOLS_MOVE_MY_WINDOWS), width = "half",
+              tooltip = GetString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE),
               func = function() TT.StartMoving(TT.OpenSettings) end },
-            { type = "button", name = "Reset places", width = "half",
-              tooltip = "Puts the crosshair icon, the meter, the Battle Box, the taunt list, the Timers box and the combat warning back where they first were.",
+            { type = "button", name = GetString(FURYSTANKTOOLS_RESET_PLACES), width = "half",
+              tooltip = GetString(FURYSTANKTOOLS_PUTS_THE_CROSSHAIR_ICON_THE_METER),
               func = TT.ResetPlaces } },
         }),
 
-        Box("Tank meter", "A small box with your resistances, block, mitigation and regen.", {
+        Box(GetString(FURYSTANKTOOLS_TANK_METER), GetString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_RESISTANCES), {
             { { type = "description",
-                text = "A small box with the numbers a tank cares about. Turn it on with Show the Tank meter, then pick its parts." } },
+                text = GetString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS_2) } },
             meterShows,
-            { heading = "When it shows", tip = "Where and when the meter shows. Keeping it up after a fight is in Tank Toolset settings > After a fight.",
-              Switch("meterInventory", "Show it in the inventory too",
-                "The meter also shows while your inventory is open, so you see the numbers change as you swap gear. Starts turned off.", TT.RefreshMeter),
-              Switch("meterCombatOnly", "Only in combat",
-                "Hides the meter outside combat. Starts turned off.", TT.RefreshMeter),
-              Switch("meterTankOnly", "Only when my group role is Tank",
-                "Shows the meter only while the role you picked in the group finder is Tank, so it stays out of the way when you play damage or healer. Starts turned off.", TT.RefreshMeter) },
-            { heading = "Look", tip = "Background and size of the meter.",
-              Switch("meterBg", "Dark background",
-                "A dark box behind the numbers so they are easy to read.", TT.RefreshMeter, true),
-              Slider("meterScale", "Size (%)", "How big the meter is.", 60, 200, 5, TT.RefreshMeter, 100) },
+            { heading = GetString(FURYSTANKTOOLS_WHEN_IT_SHOWS), tip = GetString(FURYSTANKTOOLS_WHERE_AND_WHEN_THE_METER_SHOWS),
+              Switch("meterInventory", GetString(FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO_2),
+                GetString(FURYSTANKTOOLS_THE_METER_ALSO_SHOWS_WHILE_YOUR), TT.RefreshMeter),
+              Switch("meterCombatOnly", GetString(FURYSTANKTOOLS_ONLY_IN_COMBAT),
+                GetString(FURYSTANKTOOLS_HIDES_THE_METER_OUTSIDE_COMBAT_STARTS), TT.RefreshMeter),
+              Switch("meterTankOnly", GetString(FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS),
+                GetString(FURYSTANKTOOLS_SHOWS_THE_METER_ONLY_WHILE_THE), TT.RefreshMeter) },
+            { heading = GetString(FURYSTANKTOOLS_LOOK), tip = GetString(FURYSTANKTOOLS_BACKGROUND_AND_SIZE_OF_THE_METER),
+              Switch("meterBg", GetString(FURYSTANKTOOLS_DARK_BACKGROUND),
+                GetString(FURYSTANKTOOLS_A_DARK_BOX_BEHIND_THE_NUMBERS), TT.RefreshMeter, true),
+              Slider("meterScale", GetString(FURYSTANKTOOLS_SIZE_2), GetString(FURYSTANKTOOLS_HOW_BIG_THE_METER_IS), 60, 200, 5, TT.RefreshMeter, 100) },
         }, "meterOn"),
 
-        Box("Taunt list", "The mobs you taunted, with the time left on each taunt, and a sound before a taunt runs out.", {
-            { heading = "What it shows", tip = "Turn the list on and pick how many rows it shows.",
-              Switch("listOn", "Show the mobs I taunted",
-                "One row per mob you taunted: a bar with the time left on your taunt (orange in the last 5 seconds), its taunt counter, and Immune with the time when it can't be taunted. A dropped taunt flashes red for 3 seconds. Starts turned off.", TT.RefreshTaunts),
-              Switch("tauntStolenBlue", "Flash blue when my taunt is taken",
-                "When another tank (or anyone) taunts a mob off you, its row flashes blue and says Taken instead of flashing red and saying Lost, so you can tell a stolen taunt from one that ran out or a mechanic removed. It is read from the mob's taunt counter going up as your taunt ends. Starts turned off.", TT.RefreshTaunts),
-              Switch("listAreaReady", "Count mobs ready for an area taunt",
-                "Update 52 area taunts (Unstoppable and its morphs, Tormentor) take up to 6 mobs that have no taunt or 5 seconds or less left. With this on, the list's title says how many of your mobs that is right now, for example \"Taunts   4 ready for area taunt\". Mobs that are taunt immune are not counted. The game doesn't tell addons about mobs nobody has taunted yet, so only the mobs on your list count. Starts turned off.", TT.RefreshTaunts),
-              Slider("listMax", "Most rows", "How many mobs the list shows at once, most urgent first.", 1, 12, 1, TT.RefreshTaunts, 6) },
-            { heading = "Which mobs", tip = "Which mobs the list and the sound care about.",
-              Switch("listPriority", "Only bosses and big adds",
-                "Leaves small trash mobs out of the list. A mob's size is read when you taunt it while looking at it, or from the boss bar. Starts turned off.", TT.RefreshTaunts) },
-            { heading = "Sound", tip = "A sound before one of your taunts runs out. Works with the list hidden too.",
-              Switch("tauntSoundOn", "Sound when a taunt has 5 seconds left",
-                "Plays a sound once when one of your taunts on a living mob gets to 5 seconds left, so you can taunt it again in time. Works even when the taunt list is hidden. \"Only bosses and big adds\" applies to it too. The volume is the game's Interface sound volume (Settings > Audio). Starts turned off.", TT.RefreshTaunts),
-              { type = "dropdown", name = "Sound",
-                tooltip = "Which game sound plays. Picking one plays it so you can hear it.",
+        Box(GetString(FURYSTANKTOOLS_TAUNT_LIST), GetString(FURYSTANKTOOLS_THE_MOBS_YOU_TAUNTED_WITH_THE), {
+            { heading = GetString(FURYSTANKTOOLS_WHAT_IT_SHOWS), tip = GetString(FURYSTANKTOOLS_TURN_THE_LIST_ON_AND_PICK),
+              Switch("listOn", GetString(FURYSTANKTOOLS_SHOW_THE_MOBS_I_TAUNTED),
+                GetString(FURYSTANKTOOLS_ONE_ROW_PER_MOB_YOU_TAUNTED), TT.RefreshTaunts),
+              Switch("tauntStolenBlue", GetString(FURYSTANKTOOLS_FLASH_BLUE_WHEN_MY_TAUNT_IS),
+                GetString(FURYSTANKTOOLS_WHEN_ANOTHER_TANK_OR_ANYONE_TAUNTS), TT.RefreshTaunts),
+              Switch("listAreaReady", GetString(FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA_2),
+                GetString(FURYSTANKTOOLS_UPDATE_52_AREA_TAUNTS_UNSTOPPABLE_AND), TT.RefreshTaunts),
+              Slider("listMax", GetString(FURYSTANKTOOLS_MOST_ROWS), GetString(FURYSTANKTOOLS_HOW_MANY_MOBS_THE_LIST_SHOWS), 1, 12, 1, TT.RefreshTaunts, 6) },
+            { heading = GetString(FURYSTANKTOOLS_WHICH_MOBS), tip = GetString(FURYSTANKTOOLS_WHICH_MOBS_THE_LIST_AND_THE),
+              Switch("listPriority", GetString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS),
+                GetString(FURYSTANKTOOLS_LEAVES_SMALL_TRASH_MOBS_OUT_OF), TT.RefreshTaunts) },
+            { heading = GetString(FURYSTANKTOOLS_SOUND), tip = GetString(FURYSTANKTOOLS_A_SOUND_BEFORE_ONE_OF_YOUR),
+              Switch("tauntSoundOn", GetString(FURYSTANKTOOLS_SOUND_WHEN_A_TAUNT_HAS_5),
+                GetString(FURYSTANKTOOLS_PLAYS_A_SOUND_ONCE_WHEN_ONE), TT.RefreshTaunts),
+              { type = "dropdown", name = GetString(FURYSTANKTOOLS_SOUND),
+                tooltip = GetString(FURYSTANKTOOLS_WHICH_GAME_SOUND_PLAYS_PICKING_ONE),
                 choices = soundNames, choicesValues = soundKeys,
                 getFunc = GetSound, setFunc = SetSound, default = TT.DEFAULT_TAUNT_SOUND,
                 disabled = function() return not TT.SV().tauntSoundOn end },
-              { type = "button", name = "Play sound",
-                tooltip = "Plays the chosen sound once, so you can hear it.",
+              { type = "button", name = GetString(FURYSTANKTOOLS_PLAY_SOUND),
+                tooltip = GetString(FURYSTANKTOOLS_PLAYS_THE_CHOSEN_SOUND_ONCE_SO),
                 func = function() TT.PlayTauntSound() end, width = "half" } },
         }, "listOn"),
 
         -- 2026.12.17.01: the Timers box (idea from Hyper Tanking Tools) and the combat warning
         -- (idea from TankHelper).
-        Box("Timers", "Time left on your debuffs on the boss, and your proc sets' cooldowns.", {
-            { heading = "What it shows", tip = "Turn the box on and pick its parts.",
-              Switch("timersOn", "Show the Timers box",
-                "A small box with live timers. Pick its parts below. Place it with Move my windows, size it below. Starts turned off.", TT.RefreshTimers),
-              Switch("timersBoss", "      On the boss",
-                "One bar per debuff you put on the boss (Major and Minor debuffs, Crusher, and the debuffs of the sets you wear) with the time left; it turns orange in the last 3 seconds. A debuff you put up earlier in this fight that has dropped shows a red \"off\". Off Balance (from anyone) and its immunity share one bar: violet while it is up, grey while the boss is immune. The boss is the first boss, or your target when there is no boss.", TT.RefreshTimers, true),
-              Switch("timersSets", "      Your sets",
-                "One row per proc set you wear: \"ready\" in green, or the seconds until it can proc again. The cooldown comes from the set's own text (\"once every 10 seconds\"); a set whose text gives none shows up once it has procced twice, with the shortest gap seen.", TT.RefreshTimers, true) },
-            { heading = "When it shows", tip = "When the Timers box shows.",
-              Switch("timersCombatOnly", "Only in combat",
-                "Hides the Timers box outside combat. Ticked to begin with.", TT.RefreshTimers, true),
-              Switch("timersTankOnly", "Only when my group role is Tank",
-                "Shows the Timers box only while the role you picked in the group finder is Tank. Starts turned off.", TT.RefreshTimers) },
-            { heading = "Look", tip = "Place and size of the Timers box.",
-              Slider("timersScale", "Size (%)", "How big the Timers box is.", 60, 250, 5, TT.RefreshTimers, 100),
-              { type = "button", name = "Move my windows", width = "half",
-                tooltip = "Closes the settings and unlocks your Tank Toolset windows (this box too) so you can drag them. Click Done or press Esc when you are done. Also /ftank move.",
+        Box(GetString(FURYSTANKTOOLS_TIMERS), GetString(FURYSTANKTOOLS_TIME_LEFT_ON_YOUR_DEBUFFS_ON), {
+            { heading = GetString(FURYSTANKTOOLS_WHAT_IT_SHOWS), tip = GetString(FURYSTANKTOOLS_TURN_THE_BOX_ON_AND_PICK),
+              Switch("timersOn", GetString(FURYSTANKTOOLS_SHOW_THE_TIMERS_BOX),
+                GetString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_TIMERS), TT.RefreshTimers),
+              Switch("timersBoss", GetString(FURYSTANKTOOLS_ON_THE_BOSS),
+                GetString(FURYSTANKTOOLS_ONE_BAR_PER_DEBUFF_YOU_PUT), TT.RefreshTimers, true),
+              Switch("timersSets", GetString(FURYSTANKTOOLS_YOUR_SETS_2),
+                GetString(FURYSTANKTOOLS_ONE_ROW_PER_PROC_SET_YOU), TT.RefreshTimers, true) },
+            { heading = GetString(FURYSTANKTOOLS_WHEN_IT_SHOWS), tip = GetString(FURYSTANKTOOLS_WHEN_THE_TIMERS_BOX_SHOWS),
+              Switch("timersCombatOnly", GetString(FURYSTANKTOOLS_ONLY_IN_COMBAT),
+                GetString(FURYSTANKTOOLS_HIDES_THE_TIMERS_BOX_OUTSIDE_COMBAT), TT.RefreshTimers, true),
+              Switch("timersTankOnly", GetString(FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS),
+                GetString(FURYSTANKTOOLS_SHOWS_THE_TIMERS_BOX_ONLY_WHILE), TT.RefreshTimers) },
+            { heading = GetString(FURYSTANKTOOLS_LOOK), tip = GetString(FURYSTANKTOOLS_PLACE_AND_SIZE_OF_THE_TIMERS),
+              Slider("timersScale", GetString(FURYSTANKTOOLS_SIZE_2), GetString(FURYSTANKTOOLS_HOW_BIG_THE_TIMERS_BOX_IS), 60, 250, 5, TT.RefreshTimers, 100),
+              { type = "button", name = GetString(FURYSTANKTOOLS_MOVE_MY_WINDOWS), width = "half",
+                tooltip = GetString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR),
                 func = function() TT.StartMoving(TT.OpenSettings) end } },
         }, "timersOn"),
 
-        Box("Combat warning", "A big Block, Dodge or Interrupt word when the game gives that combat tip.", {
-            { heading = "What it shows", tip = "Turn the warning on.",
+        Box(GetString(FURYSTANKTOOLS_COMBAT_WARNING), GetString(FURYSTANKTOOLS_A_BIG_BLOCK_DODGE_OR_INTERRUPT), {
+            { heading = GetString(FURYSTANKTOOLS_WHAT_IT_SHOWS), tip = GetString(FURYSTANKTOOLS_TURN_THE_WARNING_ON),
               { type = "description",
                 text = function()
-                    local text = "A big word in the middle of the screen (Block, Dodge, Interrupt and the like) whenever the game gives that combat tip. While it is on, the game's own small tip is not shown, so you see only this one. The game sends tips only with its own setting on: Settings > Combat > Active Combat Tips (Always is best)."
+                    local text = GetString(FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE)
                     if not TT.GameTipsOn() then
-                        text = text .. "\n|cFF6B86The game's Active Combat Tips setting is Off right now, so no warning can show.|r"
+                        text = text .. GetString(FURYSTANKTOOLS_THE_GAME_S_ACTIVE_COMBAT_TIPS)
                     end
                     return text
                 end },
-              Switch("warnOn", "Show the combat warning",
-                "Shows a big word when the game gives a combat tip, in place of the game's own small tip. Needs the game's Active Combat Tips setting (Settings > Combat) on. Starts turned off.", TT.RefreshWarn) },
-            { heading = "Look", tip = "How big the warning is, and where.",
-              Slider("warnSize", "Size (%)", "How big the warning word is. Click Test to see it.", 50, 300, 10, TT.RefreshWarn, 100),
-              { type = "button", name = "Move my windows", width = "half",
-                tooltip = "Closes the settings and unlocks your Tank Toolset windows (this warning too) so you can drag them. Click Done or press Esc when you are done. Also /ftank move.",
+              Switch("warnOn", GetString(FURYSTANKTOOLS_SHOW_THE_COMBAT_WARNING),
+                GetString(FURYSTANKTOOLS_SHOWS_A_BIG_WORD_WHEN_THE), TT.RefreshWarn) },
+            { heading = GetString(FURYSTANKTOOLS_LOOK), tip = GetString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_IS_AND),
+              Slider("warnSize", GetString(FURYSTANKTOOLS_SIZE_2), GetString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_WORD_IS), 50, 300, 10, TT.RefreshWarn, 100),
+              { type = "button", name = GetString(FURYSTANKTOOLS_MOVE_MY_WINDOWS), width = "half",
+                tooltip = GetString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR_2),
                 func = function() TT.StartMoving(TT.OpenSettings) end } },
-            { heading = "Sound", tip = "The sound that plays with the warning.",
-              { type = "dropdown", name = "Sound",
-                tooltip = "Which sound plays with the warning. The game's tip sound is the one the game's own tip plays. Picking one plays it so you can hear it.",
+            { heading = GetString(FURYSTANKTOOLS_SOUND), tip = GetString(FURYSTANKTOOLS_THE_SOUND_THAT_PLAYS_WITH_THE),
+              { type = "dropdown", name = GetString(FURYSTANKTOOLS_SOUND),
+                tooltip = GetString(FURYSTANKTOOLS_WHICH_SOUND_PLAYS_WITH_THE_WARNING),
                 choices = warnNames, choicesValues = warnKeys,
                 getFunc = function() return TT.SV().warnSound end,
                 setFunc = function(value) TT.SV().warnSound = value; TT.PlayWarnSound() end,
                 default = TT.WARN_GAME_SOUND },
-              Slider("warnTimes", "Times it plays (louder)",
-                "Addons can't set the volume (it is the game's Interface volume, Settings > Audio). Playing the sound 2 or 3 times in a row makes it stand out more.",
+              Slider("warnTimes", GetString(FURYSTANKTOOLS_TIMES_IT_PLAYS_LOUDER),
+                GetString(FURYSTANKTOOLS_ADDONS_CAN_T_SET_THE_VOLUME),
                 1, 3, 1, function() TT.PlayWarnSound() end, 1),
-              { type = "button", name = "Test", width = "half",
-                tooltip = "Closes the settings and shows the warning with its sound for a moment, as a combat tip would.",
+              { type = "button", name = GetString(FURYSTANKTOOLS_TEST), width = "half",
+                tooltip = GetString(FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_SHOWS_THE_2),
                 func = function() TT.TestWarn() end } },
         }, "warnOn"),
 
-        { type = "header", name = "Numbers about the fight", group = true },
+        { type = "header", name = GetString(FURYSTANKTOOLS_NUMBERS_ABOUT_THE_FIGHT), group = true },
 
-        Box("After a fight", "Keep the meter and the Battle Box up for a while after a fight.", {
+        Box(GetString(FURYSTANKTOOLS_AFTER_A_FIGHT), GetString(FURYSTANKTOOLS_KEEP_THE_METER_AND_THE_BATTLE), {
             { { type = "description",
-                text = "For the meter and the Battle Box when they show only in combat. A new fight always brings them back." },
-              { type = "dropdown", name = "After a fight, keep the boxes up",
-                tooltip = "Hide right away: they go away when the fight ends. For a few minutes: they stay up for the minutes below, so you can read the numbers. Until I close them: they stay up until you click the small X above them (press the mouse-cursor key first), type /ftank close or press its key (Controls > Fury's Addons).",
-                choices = { "Hide right away", "For a few minutes", "Until I close them" },
+                text = GetString(FURYSTANKTOOLS_FOR_THE_METER_AND_THE_BATTLE) },
+              { type = "dropdown", name = GetString(FURYSTANKTOOLS_AFTER_A_FIGHT_KEEP_THE_BOXES),
+                tooltip = GetString(FURYSTANKTOOLS_HIDE_RIGHT_AWAY_THEY_GO_AWAY),
+                choices = { GetString(FURYSTANKTOOLS_HIDE_RIGHT_AWAY), GetString(FURYSTANKTOOLS_FOR_A_FEW_MINUTES), GetString(FURYSTANKTOOLS_UNTIL_I_CLOSE_THEM) },
                 choicesValues = { "hide", "minutes", "click" },
                 getFunc = function() return TT.SV().afterFight end,
                 setFunc = function(value) TT.SV().afterFight = value end, default = "hide",
                 disabled = function() return not (TT.SV().meterCombatOnly or TT.SV().miniCombatOnly) end },
               (function()
-                  local slider = Slider("afterMinutes", "Minutes to keep them up",
-                  "How many minutes the boxes stay up after a fight with \"For a few minutes\". The X above them, /ftank close or its key puts them away sooner.",
+                  local slider = Slider("afterMinutes", GetString(FURYSTANKTOOLS_MINUTES_TO_KEEP_THEM_UP),
+                  GetString(FURYSTANKTOOLS_HOW_MANY_MINUTES_THE_BOXES_STAY),
                   1, 10, 1, function() end, 3)
                   slider.disabled = function() return TT.SV().afterFight ~= "minutes" end
                   return slider
               end)() },
         }),
 
-        Box("Battle Box", "A small box with live numbers about the fight you are in.", {
+        Box(GetString(FURYSTANKTOOLS_BATTLE_BOX), GetString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_LIVE_NUMBERS), {
             miniShows,
-            { heading = "When it shows", tip = "When the Battle Box shows. Keeping it up after a fight is in Tank Toolset settings > After a fight.",
+            { heading = GetString(FURYSTANKTOOLS_WHEN_IT_SHOWS), tip = GetString(FURYSTANKTOOLS_WHEN_THE_BATTLE_BOX_SHOWS_KEEPING),
               -- 1.0.41: these three start ticked on a new install (FurysTankTools.lua).
-              Switch("miniCombatOnly", "Only in combat",
-                "Hides the Battle Box outside combat. Ticked to begin with on a new install.", TT.RefreshMini, true),
-              { type = "checkbox", name = "      ... only in boss fights",
-                tooltip = "With \"Only in combat\" on: the Battle Box pops up only in a boss fight, that is while the game shows a boss health bar at the top of the screen. Trash fights leave it hidden. Ticked to begin with on a new install.",
+              Switch("miniCombatOnly", GetString(FURYSTANKTOOLS_ONLY_IN_COMBAT),
+                GetString(FURYSTANKTOOLS_HIDES_THE_BATTLE_BOX_OUTSIDE_COMBAT), TT.RefreshMini, true),
+              { type = "checkbox", name = GetString(FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS),
+                tooltip = GetString(FURYSTANKTOOLS_WITH_ONLY_IN_COMBAT_ON_THE),
                 getFunc = function() return TT.SV().miniBossOnly end,
                 setFunc = function(value) TT.SV().miniBossOnly = value; TT.RefreshMini() end,
                 default = true,
                 disabled = function() return not TT.SV().miniCombatOnly end },
-              Switch("miniTankOnly", "Only when my group role is Tank",
-                "Shows the Battle Box only while the role you picked in the group finder is Tank, so it stays out of the way when you play damage or healer. Ticked to begin with on a new install.", TT.RefreshMini, true) },
-            { heading = "Look", tip = "Size of the Battle Box.",
-              Slider("miniScale", "Size (%)", "How big the Battle Box is.", 60, 200, 5, TT.RefreshMini, 100) },
+              Switch("miniTankOnly", GetString(FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS),
+                GetString(FURYSTANKTOOLS_SHOWS_THE_BATTLE_BOX_ONLY_WHILE), TT.RefreshMini, true) },
+            { heading = GetString(FURYSTANKTOOLS_LOOK), tip = GetString(FURYSTANKTOOLS_SIZE_OF_THE_BATTLE_BOX),
+              Slider("miniScale", GetString(FURYSTANKTOOLS_SIZE_2), GetString(FURYSTANKTOOLS_HOW_BIG_THE_BATTLE_BOX_IS), 60, 200, 5, TT.RefreshMini, 100) },
         }, "miniOn"),
 
-        Box("Qualification test", "A 10-minute solo tank test in veteran Asylum Sanctorium, and a card to show for it.", {
+        Box(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST), GetString(FURYSTANKTOOLS_A_10_MINUTE_SOLO_TANK_TEST), {
             { { type = "description",
-                text = "Hold the boss in veteran Asylum Sanctorium for 10 minutes, alone, with your taunt up the whole time and without dying, and get a Qualification Card (Basic, Advanced or Expert) to screenshot and paste in Discord. Nothing runs until you press Start qualification test in its window. Also /ftank test; /ftank card shows your last card, /ftank cards the list of your cards; /ftank verify CODE @account checks someone's card." },
-              { type = "button", name = "Open the test",
-                tooltip = "Opens the Qualification test window: what it checks before you start, the rules, and the Start button.\n(also /ftank test)",
+                text = GetString(FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM_2) },
+              { type = "button", name = GetString(FURYSTANKTOOLS_OPEN_THE_TEST),
+                tooltip = GetString(FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_WINDOW_WHAT),
                 func = function() TT.Qualify.ShowTest() end, width = "half" },
-              { type = "button", name = "My cards",
-                tooltip = "The list of your Qualification Cards: the ones you keep, then your newest. Click one to open it.\n(also /ftank cards)",
+              { type = "button", name = GetString(FURYSTANKTOOLS_MY_CARDS),
+                tooltip = GetString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_2),
                 func = function() TT.Qualify.ShowCards() end, width = "half" } },
         }),
 
-        Box("Missed blocks", "What counts as a big hit for the missed-blocks line in the Battle Box.", {
+        Box(GetString(FURYSTANKTOOLS_MISSED_BLOCKS), GetString(FURYSTANKTOOLS_WHAT_COUNTS_AS_A_BIG_HIT), {
             { { type = "description",
-                text = "The game doesn't mark which attacks are heavy, so you pick the size as a share of your max health: a hit counts as a missed block when you took more than that from it while not blocking. It is worked out when a fight starts and stays the same for the whole fight. Turn the line on in Tank Toolset settings > Battle Box. Use /ftank missdebug to see the big hits in chat." },
-              Slider("missPercent", "Big hit: more than (% of max health)",
-                "A hit counts when the damage you took from it (after your resistances) is more than this share of your max health. With 40,000 health, 30% means 12,000. Set when each fight starts, so buffs mid-fight don't change it. A change during a fight applies from the next one.",
+                text = GetString(FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH_2) },
+              Slider("missPercent", GetString(FURYSTANKTOOLS_BIG_HIT_MORE_THAN_OF_MAX),
+                GetString(FURYSTANKTOOLS_A_HIT_COUNTS_WHEN_THE_DAMAGE),
                 5, 100, 1, TT.RefreshMissed, 30) },
         }),
 
-        Box("Tank page and fights", "Fight numbers on the tank page, and the fights it keeps for you.", {
-            { heading = "Fight tracking", tip = "Turn fight numbers on, and when fights are tracked.",
-              Switch("fightOn", "Track fights for the page",
-                "Adds fight numbers to the tank page: how much of the fight your buffs and the debuffs on your target were up, and everything about your last fight: every number the Battle Box can show (also with the Battle Box off or lines turned off), missed blocks, and for each mob you taunted how much of the time your taunt was up, how often it dropped, how often it went immune. Starts turned off.",
+        Box(GetString(FURYSTANKTOOLS_TANK_PAGE_AND_FIGHTS), GetString(FURYSTANKTOOLS_FIGHT_NUMBERS_ON_THE_TANK_PAGE), {
+            { heading = GetString(FURYSTANKTOOLS_FIGHT_TRACKING), tip = GetString(FURYSTANKTOOLS_TURN_FIGHT_NUMBERS_ON_AND_WHEN),
+              Switch("fightOn", GetString(FURYSTANKTOOLS_TRACK_FIGHTS_FOR_THE_PAGE),
+                GetString(FURYSTANKTOOLS_ADDS_FIGHT_NUMBERS_TO_THE_TANK),
                 function() TT.RefreshTaunts(); TT.RefreshPageTracking(); TT.RefreshMissed(); TT.RefreshMini(); TT.RefreshDetails() end),
-              Switch("fightTankOnly", "Only track fights when my role is Tank",
-                "Fights are tracked for the page and the Battle Box only while the role you picked in the group finder is Tank. Fights you play as damage or healer are left out, so your last tank fight stays. Starts turned off.",
+              Switch("fightTankOnly", GetString(FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE_2),
+                GetString(FURYSTANKTOOLS_FIGHTS_ARE_TRACKED_FOR_THE_PAGE),
                 nil, false),
-              Switch("fightOffPvP", "No fight tracking in PvP",
-                "Turns all fight tracking (the tank page, the Battle Box, saved fights) off in Cyrodil, Imperial City and battlegrounds. Starts turned off.", nil, false),
-              { type = "dropdown", name = "Show players as",
-                tooltip = "How the tank page names the people in your group under Who healed you and in the Who column of Major and Minor on your group. Character: the name of the character they play. Account: their @account name. For fights saved before Tank Toolset 1.0.21, names are looked up in your group, guilds and friends list. Pets, companions and anyone not found keep their own name. Starts on Account.",
-                choices = { "Character", "Account" },
+              Switch("fightOffPvP", GetString(FURYSTANKTOOLS_NO_FIGHT_TRACKING_IN_PVP),
+                GetString(FURYSTANKTOOLS_TURNS_ALL_FIGHT_TRACKING_THE_TANK), nil, false),
+              { type = "dropdown", name = GetString(FURYSTANKTOOLS_SHOW_PLAYERS_AS),
+                tooltip = GetString(FURYSTANKTOOLS_HOW_THE_TANK_PAGE_NAMES_THE),
+                choices = { GetString(FURYSTANKTOOLS_CHARACTER), GetString(FURYSTANKTOOLS_ACCOUNT) },
                 choicesValues = { "character", "account" },
                 getFunc = function() return TT.SV().namesAs end,
                 setFunc = function(value) TT.SV().namesAs = value end, default = "account" } },
-            { heading = "Saved fights", tip = "Fights kept for you to look at later on the tank page.",
+            { heading = GetString(FURYSTANKTOOLS_SAVED_FIGHTS), tip = GetString(FURYSTANKTOOLS_FIGHTS_KEPT_FOR_YOU_TO_LOOK),
               { type = "description",
-                text = "Saving a fight is by hand: the Save button under Your last fight on the tank page. These keep some fights for you on their own:" },
-              Switch("holdBoss", "Hold my last boss fight",
-                "Your last boss fight (one with a boss health bar) is held for you to look at later; the next boss fight takes its place. Find it on the tank page in the Fight drop-down. Starts turned off.", nil, false),
-              Switch("autoOn", "Keep my last fights",
-                "Also keeps your last few fights (how many and which below); the oldest drops off when a new one comes in. Save on the tank page keeps one for good. Starts turned off.", nil, false),
-              { type = "dropdown", name = "Which fights",
-                tooltip = "Boss fights only, or all fights (fights shorter than the time below are left out, so trash pulls don't push out the rest).",
-                choices = { "Boss fights only", "All fights" }, choicesValues = { true, false },
+                text = GetString(FURYSTANKTOOLS_SAVING_A_FIGHT_IS_BY_HAND) },
+              Switch("holdBoss", GetString(FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT),
+                GetString(FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_ONE_WITH), nil, false),
+              Switch("autoOn", GetString(FURYSTANKTOOLS_KEEP_MY_LAST_FIGHTS),
+                GetString(FURYSTANKTOOLS_ALSO_KEEPS_YOUR_LAST_FEW_FIGHTS), nil, false),
+              { type = "dropdown", name = GetString(FURYSTANKTOOLS_WHICH_FIGHTS),
+                tooltip = GetString(FURYSTANKTOOLS_BOSS_FIGHTS_ONLY_OR_ALL_FIGHTS),
+                choices = { GetString(FURYSTANKTOOLS_BOSS_FIGHTS_ONLY), GetString(FURYSTANKTOOLS_ALL_FIGHTS) }, choicesValues = { true, false },
                 getFunc = function() return TT.SV().autoBossOnly end,
                 setFunc = function(value) TT.SV().autoBossOnly = value end, default = true,
                 disabled = function() return not TT.SV().autoOn end },
-              Slider("autoMax", "How many fights", "How many of your last fights are kept.", 1, 30, 1, function() end, 10),
-              Slider("autoMinSeconds", "Shortest fight to keep (seconds)",
-                "With All fights, fights shorter than this are not kept.", 5, 120, 5, function() end, 15),
-              { type = "button", name = "Delete all fights",
-                tooltip = "Deletes every saved, held and kept fight. Asks first; it can't be undone.",
-                isDangerous = true, warning = "Deletes every saved, held and kept fight. This can't be undone.",
+              Slider("autoMax", GetString(FURYSTANKTOOLS_HOW_MANY_FIGHTS), GetString(FURYSTANKTOOLS_HOW_MANY_OF_YOUR_LAST_FIGHTS), 1, 30, 1, function() end, 10),
+              Slider("autoMinSeconds", GetString(FURYSTANKTOOLS_SHORTEST_FIGHT_TO_KEEP_SECONDS),
+                GetString(FURYSTANKTOOLS_WITH_ALL_FIGHTS_FIGHTS_SHORTER_THAN), 5, 120, 5, function() end, 15),
+              { type = "button", name = GetString(FURYSTANKTOOLS_DELETE_ALL_FIGHTS),
+                tooltip = GetString(FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT),
+                isDangerous = true, warning = GetString(FURYSTANKTOOLS_DELETES_EVERY_SAVED_HELD_AND_KEPT_2),
                 func = function() TT.DeleteAllFights() end, width = "half" } },
         }, "fightOn"),
     }
     for _, o in ipairs(TT.Theme.ChatOptions()) do options[#options + 1] = o end   -- 2026.12.11: Chat messages
+    for _, o in ipairs(TT.Theme.ThemeOptions()) do options[#options + 1] = o end   -- 2026.12.19: Theme (Fury's theme / ESO theme)
     options = TT.Theme.Boxes(options)   -- 1.0.18: sorts the boxes A to Z
     TT.Theme.MoreOptions(options)
     LAM:RegisterOptionControls("FurysTankTools_Settings", options)

@@ -136,19 +136,17 @@ Matches are saved in `SavedVariables/ScoreboardRemastered.lua`
   | Delete | battleground records |
   | \\ | battle report |
   | F8 | full screen, from the scoreboard |
-  | Y | leave the battleground, once the match is over |
+  | Y | leave the battleground, with the scoreboard open (asks first during a match) |
 
   A key you already use for something else is skipped for a fallback (except Y, which
-  only counts on the end-of-match board). All can be rebound.
+  only counts while the scoreboard is open). All can be rebound.
   With the gamepad UI on, these keys show while you're using the mouse and keyboard, and
   the controller buttons come back when you pick up the controller.
-- **Upload to the ranked ladder:** log in at https://poc.demoness.site, type `/sbr key` and
-  the key it shows you once, then press **Upload to ladder** in a battle report (or
-  `/sbr upload`, or **Upload latest BG** at the top of the add-on's settings). ESO asks before opening your browser. The full scoreboard (every
-  column of the CSV export) takes a few links: press Upload once for each. Turn off **Send the
-  full scoreboard** to send only names and scores in one. The address holds the map, the
-  scores and every player's account name, team and score, signed with your key.
-  `/sbr ladder` opens the battleground ladder. The website needs `server/bg_full.py` for the full scoreboard.
+- **Upload to the ranked ladder:** done by the Ranked API add-on (0.9.0 or newer, which records
+  battlegrounds by itself and works without this add-on). With it
+  installed, battle reports have an **Upload to ladder** button, and it can send each
+  match when you leave. See its settings, `/rankedkey` and `/rankedbg`. Other add-ons can
+  listen too: `CALLBACK_MANAGER` fires `ScoreboardRemastered_MatchLeft` with the match.
 - **Cute animations** (setting, on by default): windows spring open, lists fade in row by
   row, numbers count up, bars grow, and hearts fall when you win. Off means a still screen.
 
@@ -183,7 +181,7 @@ fight while it's up, and the same key closes it. Buttons on the bar while it's u
 | Button | Action |
 |---|---|
 | Scoreboard key | close |
-| Leave key | leave the battleground (ESO's own confirmation) |
+| Leave key, or Y on a keyboard | leave the battleground (ESO's own confirmation) |
 | Previous / next player keys (D-pad up / down) | move the selection (hold to repeat) |
 | D-pad left / right | sort by the previous / next column (gamepad) |
 | Player options key | show / hide the selected player's details (gamepad) |
@@ -196,7 +194,8 @@ the mouse works as below.
 When the **match ends**, the same board opens by itself with the result as its title and a
 countdown until the battleground closes. **Y / Triangle** (Y on a keyboard) leaves the
 battleground straight away. It's ignored for the first 2 seconds, because Y is also jump.
-During a match Y stays the game's own button. ESO's round-by-round view and player
+During a match, Y on a keyboard asks first, and Y / Triangle on a
+controller stays the game's own button. ESO's round-by-round view and player
 options menu aren't on this board. Turn **Settings → Replace the native
 scoreboard** off to get ESO's board back.
 
@@ -495,8 +494,10 @@ and field costs time there, while a long string costs almost nothing. So:
   older match is still in Battleground records as a summary. A setting you changed
   yourself is kept. The player index keeps 1000 players on PC (was 2000) and 400 on
   console.
-- **No load-time work:** the windows are built the first time they open, and nothing
-  scans the global table.
+- **No load-time work:** only the saved variables are set up during the load. The rest
+  runs after the loading screen in small steps (`STEPS` in `Core.lua`), 0.1 s apart, or
+  at once if you open the scoreboard or are in a battleground. The windows are built the
+  first time they open, and nothing scans the global table.
 - **Older saves** convert in the background after login, one small step every 200 ms
   (about a minute for 30 old matches): history trimmed, matches, records and players
   packed, forgotten match ids and extra players dropped. Then the next save is small.
@@ -516,7 +517,7 @@ example:
 
 ```
 Scoreboard Remastered: load: our files 40 ms, setup 12 ms, after login 9 ms
-(slowest: UI/Window.lua 11 ms). Slowest loads overall: LibFights 310 ms, ...
+(slowest: UI/Window.lua 11 ms, UI/MatchBrowser.lua 6 ms, UI/Report.lua 5 ms). Slowest loads overall: LibFights 310 ms, ...
 ```
 
 "Not ours" is the time between our steps that the game and the other add-ons spend:
@@ -526,7 +527,8 @@ That's mostly that add-on's saved variables and setup, so it shows when another 
 is the one using the budget. The last 5 reports are kept in `sv.loadReports`. **Show
 load timing** in settings prints the report on every load, and `/sbr load` (PC) prints
 the saved ones. The settings panel is built 1.5 s after login, and the console list
-screens are set up the first time they open, so neither is part of the load.
+screens are created the first time they open (`UI/Console.xml` only has a template), so
+neither is part of the load.
 
 ### In battle
 

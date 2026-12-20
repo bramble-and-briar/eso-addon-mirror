@@ -257,7 +257,8 @@ function E.GetColumns(tableName)
     return out
 end
 
--- Drop cached rows so the next query rebuilds them (nil = every table).
+-- Drop cached rows, saved ones too, so the next query reads them from the game
+-- again (nil = every table).
 -- Returns the number of tables cleared, or nil + error text.
 function E.Refresh(tableName)
     local ok, res = pcall(E.RefreshTables, tableName and tableName:lower() or nil)
@@ -281,7 +282,8 @@ end
 --     with its id list, cached rows and lookup index
 --   * the saved id index (LibESQL_SV ... scans) for every account and profile
 --     in the SavedVariables file, not only the current one
--- then forces a full garbage collection so the memory is given back now.
+-- then, if anything was removed, forces a full garbage collection so the
+-- memory is given back now (skipped otherwise: it walks every add-on's memory).
 -- Your own tables are never touched, even one you named "abilities".
 -- Saved data is rewritten on the next /reloadui or logout.
 -- Returns removedTables, removedSavedIndexes, freedKB.
@@ -327,7 +329,7 @@ function E.PurgeScanData()
 
     -- give the memory back now instead of whenever the collector gets to it
     local freed = 0
-    if type(collectgarbage) == "function" then
+    if removedTables + removedSaved > 0 and type(collectgarbage) == "function" then
         local ok, before = pcall(collectgarbage, "count")
         pcall(collectgarbage, "collect")
         pcall(collectgarbage, "collect")
@@ -347,7 +349,8 @@ local function onLoaded(_, addonName)
     if addonName ~= E.name then return end
     EVENT_MANAGER:UnregisterForEvent(E.name, EVENT_ADD_ON_LOADED)
 
-    E.sv = ZO_SavedVars:NewAccountWide("LibESQL_SV", 1, nil, DEFAULTS)
+    -- Version 2 (1.1.1): the game clears saved data from older versions, once.
+    E.sv = ZO_SavedVars:NewAccountWide("LibESQL_SV", 2, nil, DEFAULTS)
     for k, v in pairs(DEFAULTS) do
         if E.sv[k] == nil then E.sv[k] = type(v) == "table" and {} or v end
     end
@@ -362,6 +365,7 @@ local function onLoaded(_, addonName)
     for _ in pairs(E.sv.effectsSeen) do n = n + 1 end
     E.effectsSeenCount = n
     E.LoadUserTables()
+    E.PulledTables() -- drops rows saved by another game version or language
     E.SetEffectTracking(E.sv.trackEffects)
     E.loaded = true
     E.FireCallbacks("Loaded")

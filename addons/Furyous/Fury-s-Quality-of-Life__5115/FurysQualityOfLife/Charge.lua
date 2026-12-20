@@ -100,14 +100,14 @@ local function PickGem(crown, plain, slot)
 end
 
 function QOL.OutOfGemsAlert()
-    QOL.Alert("Out of soul gems!", QOL.SV().chargeSound, 1000, "bad")
+    QOL.Alert(GetString(FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS), QOL.SV().chargeSound, 1000, "bad")
 end
 
 local function WarnOut(lowest)
     if warnedOut or not QOL.SV().chargeWarn then return end
     warnedOut = true
     QOL.OutOfGemsAlert()
-    QOL.Msg("A weapon is down to " .. lowest .. "% charge and you have no filled soul gems left.", "charge", "imp")
+    QOL.Msg(GetString(FURYSQUALITYOFLIFE_A_WEAPON_IS_DOWN_TO) .. lowest .. GetString(FURYSQUALITYOFLIFE_CHARGE_AND_YOU_HAVE_NO_FILLED), "charge", "imp")
 end
 
 local function Run()
@@ -134,9 +134,9 @@ local function Run()
     end
     busyUntil = GetGameTimeMilliseconds() + BUSY_MS
     if charged > 0 then
-        local what = charged == 1 and "1 weapon" or (charged .. " weapons")
-        local with = usedCrown == charged and "Crown soul gems" or (usedCrown > 0 and "soul gems (Crown ones too)" or "soul gems")
-        QOL.Msg("Charged " .. what .. " with " .. with .. " (" .. CountGems(plain) .. " soul gems and " .. CountGems(crown) .. " Crown soul gems left).", "charge", "minor")
+        local what = charged == 1 and (GetString(FURYSQUALITYOFLIFE_N1_WEAPON)) or (charged .. GetString(FURYSQUALITYOFLIFE_WEAPONS))
+        local with = usedCrown == charged and (GetString(FURYSQUALITYOFLIFE_CROWN_SOUL_GEMS)) or (usedCrown > 0 and (GetString(FURYSQUALITYOFLIFE_SOUL_GEMS_CROWN_ONES_TOO)) or GetString(FURYSQUALITYOFLIFE_SOUL_GEMS))
+        QOL.Msg(GetString(FURYSQUALITYOFLIFE_CHARGED) .. what .. GetString(FURYSQUALITYOFLIFE_WITH) .. with .. " (" .. CountGems(plain) .. GetString(FURYSQUALITYOFLIFE_SOUL_GEMS_AND) .. CountGems(crown) .. GetString(FURYSQUALITYOFLIFE_CROWN_SOUL_GEMS_LEFT), "charge", "minor")
     end
     if charged < #weapons then WarnOut(lowest) end
 end
@@ -146,7 +146,7 @@ function QOL.ChargeSwitched()
     QOL.RefreshCharge()
     local sv = QOL.SV()
     if sv.chargeWeapons and not WhereOk() then
-        QOL.Msg("Auto charge is on, for instances only: dungeons, trials, arenas, the Endless Archive and battlegrounds. To charge here too, pick Everywhere under Where to charge.")
+        QOL.Msg(GetString(FURYSQUALITYOFLIFE_AUTO_CHARGE_IS_ON_FOR_INSTANCES))
     end
 end
 
@@ -241,7 +241,7 @@ local function OnActivated()
         if hasEnchant and #crown == 0 and #plain == 0 then
             zo_callLater(function()
                 QOL.OutOfGemsAlert()
-                QOL.Msg("You have no filled soul gems in your bag.")
+                QOL.Msg(GetString(FURYSQUALITYOFLIFE_YOU_HAVE_NO_FILLED_SOUL_GEMS))
             end, 6500)   -- after the out of kits warning, so the two don't overlap
         end
     end

@@ -151,13 +151,13 @@ local function RowControls(index)
     row.fill:SetHeight(BAR_H)
     row.fill:SetAnchor(TOPLEFT, row.back, TOPLEFT, 0, 0)
     row.name = WINDOW_MANAGER:CreateControl(prefix .. "Name", box, CT_LABEL)
-    row.name:SetFont("$(ANTIQUE_FONT)|15|soft-shadow-thin")
+    row.name:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|15|soft-shadow-thin"))
     row.name:SetDrawLayer(DL_TEXT)
     row.name:SetAnchor(LEFT, row.back, LEFT, 5, 0)
     row.name:SetDimensionConstraints(0, 0, WIDTH - 2 * PAD - 62, 0)
     row.name:SetMaxLineCount(1)
     row.info = WINDOW_MANAGER:CreateControl(prefix .. "Info", box, CT_LABEL)
-    row.info:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thick")
+    row.info:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thick"))
     row.info:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     row.info:SetDrawLayer(DL_TEXT)
     row.info:SetAnchor(RIGHT, box, TOPRIGHT, -PAD, 0)
@@ -261,12 +261,12 @@ local function BossRows(sv, now, index, y)
         if d then
             local left, total = math.max(d[1], 0), d[2]
             if total <= 0 then
-                ShowRow(index, y, name, "on", 1, T.SELECT)
+                ShowRow(index, y, name, GetString(FURYSTANKTOOLS_ON), 1, T.SELECT)
             else
                 ShowRow(index, y, name, Seconds(left), left / total, left <= LOW_AT and T.ORANGE or T.SELECT)
             end
         else
-            ShowRow(index, y, name, "off", 0, T.STRIPE, T.BAD)
+            ShowRow(index, y, name, GetString(FURYSTANKTOOLS_OFF), 0, T.STRIPE, T.BAD)
         end
         index, y = index + 1, y + ROW_H
     end
@@ -276,7 +276,7 @@ local function BossRows(sv, now, index, y)
             ShowRow(index, y, OFF_BALANCE, Seconds(left), left / total, T.SELECT)
         elseif immune then
             local left, total = math.max(immune[1], 0), math.max(immune[2], 0.1)
-            ShowRow(index, y, OFF_BALANCE .. ": immune", Seconds(left), left / total, T.EDGE, T.MUTED)
+            ShowRow(index, y, OFF_BALANCE .. GetString(FURYSTANKTOOLS_IMMUNE_2), Seconds(left), left / total, T.EDGE, T.MUTED)
         end
         index, y = index + 1, y + ROW_H
     end
@@ -297,7 +297,7 @@ local function SetRows(now, index, y)
         if cd then
             local left = set.readyAt - now
             if left <= 0 then
-                ShowRow(index, y, name, "ready", 1, T.STRIPE, T.GOOD)
+                ShowRow(index, y, name, GetString(FURYSTANKTOOLS_READY_2), 1, T.STRIPE, T.GOOD)
             else
                 ShowRow(index, y, name, Seconds(left), 1 - left / cd, T.SELECT)
             end
@@ -313,13 +313,13 @@ local function Example(index, y)
     bossHead:ClearAnchors()
     bossHead:SetAnchor(TOPLEFT, box, TOPLEFT, PAD + 2, y)
     y = y + HEAD_H
-    ShowRow(index, y, "Major Breach", "14.3", 0.7, T.SELECT); index, y = index + 1, y + ROW_H
-    ShowRow(index, y, "Off Balance: immune", "6.0", 0.4, T.EDGE, T.MUTED); index, y = index + 1, y + ROW_H
+    ShowRow(index, y, GetString(FURYSTANKTOOLS_MAJOR_BREACH), "14.3", 0.7, T.SELECT); index, y = index + 1, y + ROW_H
+    ShowRow(index, y, GetString(FURYSTANKTOOLS_OFF_BALANCE_IMMUNE), "6.0", 0.4, T.EDGE, T.MUTED); index, y = index + 1, y + ROW_H
     setsHead:SetHidden(false)
     setsHead:ClearAnchors()
     setsHead:SetAnchor(TOPLEFT, box, TOPLEFT, PAD + 2, y)
     y = y + HEAD_H
-    ShowRow(index, y, "Example set", "ready", 1, T.STRIPE, T.GOOD); index, y = index + 1, y + ROW_H
+    ShowRow(index, y, GetString(FURYSTANKTOOLS_EXAMPLE_SET), GetString(FURYSTANKTOOLS_READY_2), 1, T.STRIPE, T.GOOD); index, y = index + 1, y + ROW_H
     return index, y
 end
 
@@ -419,16 +419,16 @@ local function Build()
     title = WINDOW_MANAGER:CreateControl(NAME .. "Title", box, CT_LABEL)
     title:SetFont(T.FONT_HEADER)
     T.Paint(title, T.VIOLET)
-    title:SetText("Timers")
+    title:SetText(GetString(FURYSTANKTOOLS_TIMERS))
     title:SetAnchor(TOPLEFT, box, TOPLEFT, PAD + 2, PAD)
     bossHead = WINDOW_MANAGER:CreateControl(NAME .. "BossHead", box, CT_LABEL)
-    bossHead:SetFont("$(ANTIQUE_FONT)|14|soft-shadow-thin")
+    bossHead:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|14|soft-shadow-thin"))
     T.Paint(bossHead, T.MUTED)
-    bossHead:SetText("On the boss")
+    bossHead:SetText(GetString(FURYSTANKTOOLS_ON_THE_BOSS_2))
     setsHead = WINDOW_MANAGER:CreateControl(NAME .. "SetsHead", box, CT_LABEL)
-    setsHead:SetFont("$(ANTIQUE_FONT)|14|soft-shadow-thin")
+    setsHead:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|14|soft-shadow-thin"))
     T.Paint(setsHead, T.MUTED)
-    setsHead:SetText("Your sets")
+    setsHead:SetText(GetString(FURYSTANKTOOLS_YOUR_SETS))
     box:SetHidden(true)
     local fragment = ZO_HUDFadeSceneFragment:New(win)
     HUD_SCENE:AddFragment(fragment)

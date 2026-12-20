@@ -112,8 +112,8 @@ end
 -- "3m", "2h", "Tue 8:15 PM"
 function CC.WhenText(at)
     local ago = GetTimeStamp() - at
-    if ago < 60 then return "now" end
-    if ago < 3600 then return math.floor(ago / 60) .. "m ago" end
-    if ago < 86400 then return math.floor(ago / 3600) .. "h ago" end
+    if ago < 60 then return GetString(FURYSCOMMANDCENTER_NOW) end
+    if ago < 3600 then return math.floor(ago / 60) .. GetString(FURYSCOMMANDCENTER_M_AGO) end
+    if ago < 86400 then return math.floor(ago / 3600) .. GetString(FURYSCOMMANDCENTER_H_AGO) end
     return os.date("%a ", at) .. CC.Theme.Time(at)   -- 1.0.12: 12 or 24 hour clock
 end

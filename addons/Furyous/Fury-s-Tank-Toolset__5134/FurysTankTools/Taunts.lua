@@ -441,7 +441,7 @@ end
 local MobLooksDeadCheck   -- set below, once MobLooksDead exists
 function TT.TauntDebug()
     debugOn = not debugOn
-    TT.Msg(debugOn and "Taunt debug on: a line shows each time one of your taunts ends. Type /ftank tauntdebug again to stop." or "Taunt debug off.")
+    TT.Msg(debugOn and (GetString(FURYSTANKTOOLS_TAUNT_DEBUG_ON_A_LINE_SHOWS)) or GetString(FURYSTANKTOOLS_TAUNT_DEBUG_OFF))
 end
 
 local function Debug(mob, now, verdict)
@@ -584,10 +584,10 @@ local function RowControls(index)
     row.fill = T.Rect(prefix .. "Fill", box, T.SELECT, DL_BACKGROUND, 3)
     row.fill:SetHeight(BAR_H)
     row.name = WINDOW_MANAGER:CreateControl(prefix .. "Name", box, CT_LABEL)
-    row.name:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
+    row.name:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
     row.name:SetDrawLayer(DL_TEXT)
     row.info = WINDOW_MANAGER:CreateControl(prefix .. "Info", box, CT_LABEL)
-    row.info:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thick")
+    row.info:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"))
     row.info:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
     row.info:SetDrawLayer(DL_TEXT)
     local y = PAD + 22 + (index - 1) * ROW_H
@@ -735,27 +735,27 @@ end
 -- the game's own; the list keeps only the ones this game version has.
 ------------------------------------------------------------------------------
 local SOUND_CHOICES = {
-    { "DUEL_BOUNDARY_WARNING",      "Duel boundary warning" },
-    { "GENERAL_ALERT_ERROR",        "Error alert" },
-    { "ABILITY_ULTIMATE_READY",     "Ultimate ready" },
-    { "DUEL_START",                 "Duel start" },
-    { "NEW_NOTIFICATION",           "New notification" },
-    { "NEW_MAIL",                   "New mail" },
-    { "CHAMPION_POINTS_COMMITTED",  "Champion points committed" },
-    { "LEVEL_UP",                   "Level up" },
-    { "QUEST_COMPLETED",            "Quest completed" },
-    { "QUEST_ABANDONED",            "Quest abandoned" },
-    { "ACHIEVEMENT_AWARDED",        "Achievement" },
-    { "BOOK_ACQUIRED",              "Book found" },
-    { "SKILL_GAINED",               "Skill gained" },
-    { "LOCKPICKING_BREAK",          "Lockpick breaks" },
-    { "LOCKPICKING_SUCCESS",        "Lockpick opens" },
-    { "JUSTICE_STATE_CHANGED",      "Bounty" },
-    { "ENLIGHTENED_STATE_GAINED",   "Enlightened" },
-    { "RAID_TRIAL_COUNTER_UPDATE",  "Trial score" },
-    { "BATTLEGROUND_COUNTDOWN_FINISH", "Battleground countdown" },
-    { "COUNTDOWN_TICK",             "Countdown tick" },
-    { "DEFAULT_CLICK",              "Click" },
+    { "DUEL_BOUNDARY_WARNING",      GetString(FURYSTANKTOOLS_DUEL_BOUNDARY_WARNING) },
+    { "GENERAL_ALERT_ERROR",        GetString(FURYSTANKTOOLS_ERROR_ALERT) },
+    { "ABILITY_ULTIMATE_READY",     GetString(FURYSTANKTOOLS_ULTIMATE_READY) },
+    { "DUEL_START",                 GetString(FURYSTANKTOOLS_DUEL_START) },
+    { "NEW_NOTIFICATION",           GetString(FURYSTANKTOOLS_NEW_NOTIFICATION) },
+    { "NEW_MAIL",                   GetString(FURYSTANKTOOLS_NEW_MAIL) },
+    { "CHAMPION_POINTS_COMMITTED",  GetString(FURYSTANKTOOLS_CHAMPION_POINTS_COMMITTED) },
+    { "LEVEL_UP",                   GetString(FURYSTANKTOOLS_LEVEL_UP) },
+    { "QUEST_COMPLETED",            GetString(FURYSTANKTOOLS_QUEST_COMPLETED) },
+    { "QUEST_ABANDONED",            GetString(FURYSTANKTOOLS_QUEST_ABANDONED) },
+    { "ACHIEVEMENT_AWARDED",        GetString(FURYSTANKTOOLS_ACHIEVEMENT) },
+    { "BOOK_ACQUIRED",              GetString(FURYSTANKTOOLS_BOOK_FOUND) },
+    { "SKILL_GAINED",               GetString(FURYSTANKTOOLS_SKILL_GAINED) },
+    { "LOCKPICKING_BREAK",          GetString(FURYSTANKTOOLS_LOCKPICK_BREAKS) },
+    { "LOCKPICKING_SUCCESS",        GetString(FURYSTANKTOOLS_LOCKPICK_OPENS) },
+    { "JUSTICE_STATE_CHANGED",      GetString(FURYSTANKTOOLS_BOUNTY) },
+    { "ENLIGHTENED_STATE_GAINED",   GetString(FURYSTANKTOOLS_ENLIGHTENED) },
+    { "RAID_TRIAL_COUNTER_UPDATE",  GetString(FURYSTANKTOOLS_TRIAL_SCORE) },
+    { "BATTLEGROUND_COUNTDOWN_FINISH", GetString(FURYSTANKTOOLS_BATTLEGROUND_COUNTDOWN) },
+    { "COUNTDOWN_TICK",             GetString(FURYSTANKTOOLS_COUNTDOWN_TICK) },
+    { "DEFAULT_CLICK",              GetString(FURYSTANKTOOLS_CLICK) },
 }
 TT.DEFAULT_TAUNT_SOUND = "DUEL_BOUNDARY_WARNING"
 
@@ -793,7 +793,7 @@ local function CheckSound(sv, now)
     if play then TT.PlayTauntSound() end
 end
 
-local shownTitle = "Taunts"
+local shownTitle = GetString(FURYSTANKTOOLS_TAUNTS_2)
 
 local function Update()
     local sv = TT.SV()
@@ -802,8 +802,8 @@ local function Update()
 
     if sv.moving then
         title:SetHidden(false)
-        ShowRow(1, "Example mob", "x3  9s", 0.6, T.SELECT)
-        ShowRow(2, "Taunt dropped", "Lost", 1, T.BAD)
+        ShowRow(1, GetString(FURYSTANKTOOLS_EXAMPLE_MOB), GetString(FURYSTANKTOOLS_X3_9S), 0.6, T.SELECT)
+        ShowRow(2, GetString(FURYSTANKTOOLS_TAUNT_DROPPED), GetString(FURYSTANKTOOLS_LOST), 1, T.BAD)
         HideRows(3)
         win:SetHeight(PAD * 2 + 22 + 2 * ROW_H)
         box:SetHidden(false)
@@ -827,17 +827,17 @@ local function Update()
         local stacks = mob.stacks > 0 and string.format("x%d  ", mob.stacks) or ""
         if mob.immuneEnd > now then
             local left = (mob.immuneEnd - now) / 1000
-            ShowRow(index, mob.name, string.format("Immune %ds", zo_ceil(left)), 1, T.EDGE, T.BLUE)
+            ShowRow(index, mob.name, string.format(GetString(FURYSTANKTOOLS_IMMUNE_S), zo_ceil(left)), 1, T.EDGE, T.BLUE)
         elseif mob.noTauntAt and now - mob.noTauntAt <= LOST_SHOW then
             -- 1.0.37: your taunt skill hit it and no taunt followed.
             local on = math.floor((now - mob.noTauntAt) / 250) % 2 == 0
-            ShowRow(index, mob.name, stacks .. "No taunt", 1, on and T.ORANGE or T.STRIPE, on and T.TEXT or T.ORANGE)
+            ShowRow(index, mob.name, stacks .. GetString(FURYSTANKTOOLS_NO_TAUNT), 1, on and T.ORANGE or T.STRIPE, on and T.TEXT or T.ORANGE)
         elseif mob.lostAt then
             -- Flash: the red bar pulses on and off. 1.0.15: blue and "Taken" when another taunt
             -- took it (with "Flash blue when my taunt is taken" on).
             local on = math.floor((now - mob.lostAt) / 250) % 2 == 0
-            local color, word = T.BAD, "Lost"
-            if mob.stolen and sv.tauntStolenBlue then color, word = T.BLUE, "Taken" end
+            local color, word = T.BAD, GetString(FURYSTANKTOOLS_LOST)
+            if mob.stolen and sv.tauntStolenBlue then color, word = T.BLUE, GetString(FURYSTANKTOOLS_TAKEN) end
             ShowRow(index, mob.name, stacks .. word, 1, on and color or T.STRIPE, on and T.TEXT or color)
         else
             local left = math.max(mob.endMs - now, 0)
@@ -850,7 +850,7 @@ local function Update()
     -- 2026.12.17.02: how many of your mobs an area taunt would take now (Update 52: a mob with no
     -- taunt or 5 seconds or less left on it, and not taunt immune). Their rows are the orange,
     -- red and blue ones.
-    local titleText = "Taunts"
+    local titleText = GetString(FURYSTANKTOOLS_TAUNTS_2)
     if sv.listAreaReady then
         local ready = 0
         for _, mob in pairs(mobs) do
@@ -858,7 +858,7 @@ local function Update()
                 ready = ready + 1
             end
         end
-        if ready > 0 then titleText = string.format("Taunts   %d ready for area taunt", ready) end
+        if ready > 0 then titleText = string.format(GetString(FURYSTANKTOOLS_TAUNTS_READY_FOR_AREA_TAUNT), ready) end
     end
     if titleText ~= shownTitle then
         shownTitle = titleText
@@ -1034,7 +1034,7 @@ Build = function()
     title = WINDOW_MANAGER:CreateControl(NAME .. "Title", box, CT_LABEL)
     title:SetFont(T.FONT_HEADER)
     T.Paint(title, T.VIOLET)
-    title:SetText("Taunts")
+    title:SetText(GetString(FURYSTANKTOOLS_TAUNTS_2))
     title:SetAnchor(TOPLEFT, box, TOPLEFT, PAD + 2, PAD)
     box:SetHidden(true)
 

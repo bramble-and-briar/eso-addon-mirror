@@ -16,10 +16,17 @@
 --                 fresh       true: only an item whose listing that stands for it is likely still there at the
 --                             reading's clock (engine/Relevance's Relevant: Still.There)
 --                 categories  a list of names of Figures.CATEGORIES: only those
+--                 filed       a table by facts/Answers' filing code, true for each taken: only items a trader's
+--                             Browse tab files so (Figures' `filed`); an item whose filing was never asked is held
+--                             to `categories` instead, as the nearest the facts can say
+--                 takes       takes(item, F): false leaves out an item whose figures the rest passed (a trader's
+--                             search's quality, level and price, features/market): asked of a candidate's record
+--                             alone, never in the pass
 --                 words       text: only items whose names hold every word (Names.Match)
 --                 bare        a number: the pass also lists, in R.bare[1..R.bareCount], up to so many items that
 --                             pass the ticks, the time and the words and whose category the game was never
---                             asked (whatever the categories named): what a screen may ask about
+--                             asked (whatever the categories named), or, with `filed`, whose filing was never
+--                             asked: what a screen may ask about
 --       changed   the taker, changed(R, from, to) (Rows)
 --       quiet     true: the reading's job has no label, so it never takes the bar (a place read again behind the
 --                 rows it shows; James, 2026-12-17: "it kind of flashes and overwrites the blue bar temporarily for
@@ -169,8 +176,8 @@ end
 -- One stretch of the pass: `n` items whose three numbers lie at 1..n of the arrays; item i is items[i], or
 -- first + i where no list is given. From M.passI on, looking at the clock after each item: true once the stretch is
 -- passed, false where the deadline came first (M.passI is then the next item's place).
-local function PassOver(M, page1, page2, page3, n, first, items, deadline, page4)
-  local ok, catOk, seenFrom, epoch = M.ok, M.slotOk, M.seenFrom, M.epoch
+local function PassOver(M, page1, page2, page3, n, first, items, deadline, page4, filing)
+  local ok, catOk, seenFrom, epoch, fileOk = M.ok, M.slotOk, M.seenFrom, M.epoch, M.fileOk
   local codes = M.page == 1 and page1 or M.page == 2 and page2 or M.page == 3 and page3 or page4
   local div, mod, turned = M.div, M.mod, M.turned
   local boundKey, boundItem, hKey, hItem = M.boundKey, M.boundItem, M.hKey, M.hItem
@@ -180,7 +187,9 @@ local function PassOver(M, page1, page2, page3, n, first, items, deadline, page4
     local n1 = page1[i]
     local flags = n1 % 256
     local item = items and items[i] or first + i
-    if bareLeft > 0 and n1 >= BARE_AT and ok[flags] and (seenFrom == 0 or page3[i] % MINUTES >= seenFrom) then
+    local filed = fileOk and filing and filing[i] or 0       -- (the filing + 1; 0 not made, 1 never asked)
+    if bareLeft > 0 and (n1 >= BARE_AT or fileOk and filed == 1) and ok[flags]
+        and (seenFrom == 0 or page3[i] % MINUTES >= seenFrom) then
       bareLeft, R.bareCount = bareLeft - 1, R.bareCount + 1
       R.bare[R.bareCount] = item
     end
@@ -188,7 +197,13 @@ local function PassOver(M, page1, page2, page3, n, first, items, deadline, page4
     if stale and firstPass then
       Stale(M, item)
     end
-    if ok[flags] and (not catOk or catOk[floor(n1 / 256) % 16]) and (seenFrom == 0 or page3[i] % MINUTES >= seenFrom) then
+    local placed
+    if filed > 1 then
+      placed = fileOk[filed - 1] == true
+    else
+      placed = not catOk or catOk[floor(n1 / 256) % 16]
+    end
+    if ok[flags] and placed and (seenFrom == 0 or page3[i] % MINUTES >= seenFrom) then
       local key = floor((codes[i] or 0) / div) % mod
       if turned then
         key = mod - 1 - key
@@ -220,16 +235,18 @@ local function Pass(M, deadline)
     M.passP, M.passI, M.size, M.matched = 1, 1, 0, 0
     M.epoch = Index.Epoch()
     if M.words then
-      local w1, w2, w3, w4 = M.w1, M.w2, M.w3, M.w4
+      local w1, w2, w3, w4, w5 = M.w1, M.w2, M.w3, M.w4, M.w5
+      local _, _, _, P4 = Index.Pages()
       for i = 1, M.wordCount do
         w1[i], w2[i], w3[i] = Index.Get(M.wordItems[i])
         w4[i] = M.page == 4 and NameOrder.Rank(M.wordItems[i]) or 0
+        w5[i] = Pages.Get(P4, M.wordItems[i]) or 0
       end
     end
   end
-  local P1, P2, P3 = Index.Pages()
+  local P1, P2, P3, P4 = Index.Pages()
   if M.words then
-    if not PassOver(M, M.w1, M.w2, M.w3, M.wordCount, 0, M.wordItems, deadline, M.page == 4 and M.w4) then
+    if not PassOver(M, M.w1, M.w2, M.w3, M.wordCount, 0, M.wordItems, deadline, M.page == 4 and M.w4, M.w5) then
       return false
     end
   else
@@ -237,7 +254,9 @@ local function Pass(M, deadline)
       local p = M.passP
       local page1, n = Pages.Page(P1, p)
       local page4 = M.page == 4 and (Pages.Page(NameOrder.Pages(), p) or NONE)
-      if not PassOver(M, page1, Pages.Page(P2, p), Pages.Page(P3, p), n, (p - 1) * Pages.SIZE, nil, deadline, page4) then
+      local filing = M.fileOk and (Pages.Page(P4, p) or NONE)
+      if not PassOver(M, page1, Pages.Page(P2, p), Pages.Page(P3, p), n, (p - 1) * Pages.SIZE, nil, deadline, page4,
+          filing) then
         return false
       end
       M.passP = p + 1
@@ -269,10 +288,19 @@ local function Pass(M, deadline)
   return true
 end
 
-local function Passes(M, F)
+-- Whether the item's category passes: its filing where it was asked and a filing is asked for, else its category.
+local function Placed(M, F)
+  if M.fileOk and F.filed > 0 then
+    return M.fileOk[F.filed] == true
+  end
+  return not M.catOk or M.catOk[F.category] == true
+end
+
+local function Passes(M, F, item)
   return F.has == 1 and (not M.deal or F.deal == 1) and (not M.fast or F.fast == 1) and (not M.scalp or F.scalp == 1)
-    and (M.seenAfter == 0 or F.seenAt >= M.seenAfter) and (not M.catOk or M.catOk[F.category] == true)
+    and (M.seenAfter == 0 or F.seenAt >= M.seenAfter) and Placed(M, F)
     and (not M.fresh or Relevance.Listing(M.fresh, F.put, F.seenAt, M.R.now, F.repTrader, false))
+    and (not M.takes or M.takes(item, F) == true)
 end
 
 local function ValueOf(sort, F)
@@ -326,7 +354,7 @@ local function Row(M, item, key, now)
   end
   M.doneRun[item] = M.run
   local F = Figures.Of(item, now)
-  if not Passes(M, F) then
+  if not Passes(M, F, item) then
     return
   end
   local slot = Rows.Slot(M.R)
@@ -415,7 +443,7 @@ end
 
 local function New(caller)
   local M = { R = Rows.New(COLUMNS), hKey = {}, hItem = {}, stale = {}, ok = {}, cats = {}, slots = {}, doneRun = {}, run = 0,
-    w1 = {}, w2 = {}, w3 = {}, w4 = {}, wordItems = {} }
+    w1 = {}, w2 = {}, w3 = {}, w4 = {}, w5 = {}, wordItems = {} }
   M.job = { name = "reading: the market", rank = Work.SCREEN, step = Step, done = Ended, reading = M }
   M.R.job = M.job
   held[caller] = M
@@ -450,6 +478,7 @@ local function Filters(M, spec, now)
     end
     M.catOk, M.slotOk = M.cats, M.slots
   end
+  M.fileOk, M.takes = spec.filed, spec.takes
   M.fresh = spec.fresh and FRESH or nil
   M.seenAfter = spec.seenWithin and now - spec.seenWithin or 0
   M.seenFrom = spec.seenWithin and Saved.Minutes(now - spec.seenWithin) or 0
@@ -511,7 +540,7 @@ function Readings.Replace(caller, item)
   M.doneRun[item] = M.run
   local F = Figures.Of(item, Clock.Seconds())
   local placed = nil
-  if Passes(M, F) and (not M.words or Worded(M, item)) then
+  if Passes(M, F, item) and (not M.words or Worded(M, item)) then
     slot = slot or Rows.Slot(R)
     Fill(M, slot, F, item, key)
     Rows.Place(R, slot, M.limit)

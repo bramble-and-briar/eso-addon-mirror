@@ -1,7 +1,7 @@
 ## Title: Guild Market
 ## Author: clubwratt
-## Version: 1.0.73
-## AddOnVersion: 292
+## Version: 1.0.81
+## AddOnVersion: 300
 ## APIVersion: 101051 101052
 ## Description: Guild trader prices for gamepad: scans traders, reads your guilds' sales, prices every item.
 ## SavedVariables: GuildMarketSavedVars
@@ -55,6 +55,7 @@ game/SettingsLib.lua
 game/ShoppingList.lua
 game/SmartTrader.lua
 game/Tooltips.lua
+game/TradeSearch.lua
 game/TradingHouse.lua
 game/Dealings.lua
 game/Tsc.lua
@@ -95,7 +96,6 @@ engine/NameOrder.lua
 engine/ReadWalk.lua
 engine/Relevance.lua
 engine/Rows.lua
-engine/SaleCount.lua
 engine/rule/Evidence.lua
 engine/rule/Chance.lua
 engine/rule/Deal.lua
@@ -158,9 +158,9 @@ features/buy/Question.lua
 features/buy/Buy.lua
 features/buylist/BuyRound.lua
 features/diag/Census.lua
+features/diag/ListingAges.lua
 features/diag/Meter.lua
 features/diag/Hitches.lua
-features/diag/SaleChecks.lua
 features/diag/SaveFrame.lua
 features/diag/Trail.lua
 features/diag/Steps.lua
@@ -178,11 +178,16 @@ features/journal/View.lua
 features/lookup/Bank.lua
 features/lookup/Inventory.lua
 features/lookup/Lookup.lua
+features/market/ByFigure.lua
 features/market/ByName.lua
 features/market/Join.lua
 features/market/List.lua
+features/market/Searches.lua
 features/market/ShoppingAction.lua
 features/market/ShoppingRows.lua
+features/market/Tree.lua
+features/market/Search.lua
+features/market/Panel.lua
 features/market/Words.lua
 features/market/View.lua
 features/menu/Menu.lua

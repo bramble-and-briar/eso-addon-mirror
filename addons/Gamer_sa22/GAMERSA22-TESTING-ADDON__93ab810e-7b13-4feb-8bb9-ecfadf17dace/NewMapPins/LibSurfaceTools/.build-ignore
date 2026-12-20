@@ -1,0 +1,12 @@
+.build-ignore
+.git
+.github
+.gitignore
+.vscode
+.luarc.jsonc
+changelog.txt
+description.txt
+test
+docs
+README.md
+media

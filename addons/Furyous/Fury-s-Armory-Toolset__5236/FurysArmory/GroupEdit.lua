@@ -15,7 +15,7 @@ local nameCap, tagCap
 local tagButtons, rows = {}, {}
 local st   -- { mode = "group" or "var", id, tags, list = { set id, ... } }
 
-local TAGS = { { key = "dps", text = "DPS" }, { key = "heal", text = "Heal" }, { key = "tank", text = "Tank" } }
+local TAGS = { { key = "dps", text = "DPS" }, { key = "heal", text = GetString(FURYSARMORY_HEAL) }, { key = "tank", text = GetString(FURYSARMORY_TANK) } }
 
 local function T() return A.Theme end
 
@@ -42,12 +42,12 @@ local function Draw()
         row.label:SetAnchor(TOPLEFT, win, TOPLEFT, 18, y + 4)
         if show then
             local set = all[id]
-            row.label:SetText(zo_strformat("Set <<1>>", i))
+            row.label:SetText(zo_strformat(GetString(FURYSARMORY_SET_5), i))
             if set then
-                row.name:SetText(set.name .. "  |c8A86B0" .. A.KindName(set.kind) .. "|r")
+                row.name:SetText(set.name .. "  |c" .. A.Theme.HEX.MUTED .. A.KindName(set.kind) .. "|r")
                 row.where:SetText((A.SetWhere(set, items)))
             else
-                row.name:SetText("|cFF6B86set deleted|r")
+                row.name:SetText(GetString(FURYSARMORY_SET_DELETED))
                 row.where:SetText("")
             end
         end
@@ -60,11 +60,11 @@ local function Draw()
     note:ClearAnchors()
     note:SetAnchor(TOPLEFT, win, TOPLEFT, 18, y + 40)
     if #st.list == 0 then
-        note:SetText("No gear sets yet. Add set picks a saved set, New set makes one, From what I wear finds the sets you have on.")
+        note:SetText(GetString(FURYSARMORY_NO_GEAR_SETS_YET_ADD_SET))
     else
         note:SetText(st.mode == "var"
-            and "On load, these sets go on over the variation's saved gear; the slots no set has keep the saved gear. A set can't take a slot an earlier set has, and only one set may hold a mythic."
-            or "Wear puts every set on in one go. A set can't take a slot an earlier set has, and only one set may hold a mythic.")
+            and (GetString(FURYSARMORY_ON_LOAD_THESE_SETS_GO_ON))
+            or GetString(FURYSARMORY_WEAR_PUTS_EVERY_SET_ON_IN))
     end
     win:SetHeight(y + 40 + zo_max(40, note:GetTextHeight()) + 62)
     -- 2026.12.15.49 (Albert: "fill in the name with abbr of the sets in the group ... let the user
@@ -94,8 +94,8 @@ end
 local function Add(id)
     local problem = A.StackProblem(st.list, id)
     if problem then
-        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, A.Sets()[id].name .. " can't be added: " .. problem .. " Nothing was added.")
-        A.Msg(A.Sets()[id].name .. " can't be added: " .. problem .. " Nothing was added.")
+        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, A.Sets()[id].name .. GetString(FURYSARMORY_CAN_T_BE_ADDED) .. problem .. GetString(FURYSARMORY_NOTHING_WAS_ADDED))
+        A.Msg(A.Sets()[id].name .. GetString(FURYSARMORY_CAN_T_BE_ADDED) .. problem .. GetString(FURYSARMORY_NOTHING_WAS_ADDED))
         return
     end
     st.list[#st.list + 1] = id
@@ -116,13 +116,13 @@ local function ShowAdd()
         local set = choices[i]
         local problem = A.StackProblem(st.list, set.id)
         local text = set.name .. "  (" .. A.KindName(set.kind) .. ")"
-        if problem then text = "|c8A86B0" .. text .. "  " .. problem .. "|r" end
+        if problem then text = "|c" .. A.Theme.HEX.MUTED .. text .. "  " .. problem .. "|r" end
         AddMenuItem(text, function() Add(set.id) end)
     end
     if #choices > MAX_MENU then
-        AddMenuItem(zo_strformat("<<1>> more. Type part of the name in the search box.", #choices - MAX_MENU), function() addSearch.edit:TakeFocus() end)
+        AddMenuItem(zo_strformat(GetString(FURYSARMORY_MORE_TYPE_PART_OF_THE_NAME_2), #choices - MAX_MENU), function() addSearch.edit:TakeFocus() end)
     elseif #choices == 0 then
-        AddMenuItem(filter ~= "" and "No gear set with that in its name" or "No gear sets yet: press New set", function() end)
+        AddMenuItem(filter ~= "" and (GetString(FURYSARMORY_NO_GEAR_SET_WITH_THAT_IN)) or GetString(FURYSARMORY_NO_GEAR_SETS_YET_PRESS_NEW), function() end)
     end
     ShowMenu(addButton)
 end
@@ -133,7 +133,7 @@ local function NewSet()
     local all = A.Sets()
     for i, id in ipairs(st.list) do
         local set = all[id]
-        for _, e in ipairs(set and A.SetSlots(set) or {}) do taken[e] = zo_strformat("Set <<1>>: <<2>>", i, set.name) end
+        for _, e in ipairs(set and A.SetSlots(set) or {}) do taken[e] = zo_strformat(GetString(FURYSARMORY_SET_6), i, set.name) end
     end
     local free = {}
     for _, e in ipairs(A.KIND_SLOTS.armor) do
@@ -150,11 +150,11 @@ end
 local function FromWorn()
     local list, made, found = A.SetsFromWorn()
     if #list == 0 then
-        A.Msg("None of the gear you have on belongs to a set.")
+        A.Msg(GetString(FURYSARMORY_NONE_OF_THE_GEAR_YOU_HAVE))
         return
     end
     st.list = list
-    A.Msg(zo_strformat("From what you wear: <<1>> <<2>> (<<3>> made new, <<4>> already saved).", #list, #list == 1 and "set" or "sets", made, found))
+    A.Msg(zo_strformat(GetString(FURYSARMORY_FROM_WHAT_YOU_WEAR_MADE_NEW), #list, #list == 1 and (GetString(FURYSARMORY_SET_4)) or GetString(FURYSARMORY_SETS), made, found))
     A.RefreshSets()
     Draw()
 end
@@ -166,29 +166,29 @@ local function Save()
         local var = A.Var(st.id)
         if not var then A.HideGroupEdit() return end
         var.sets = #list > 0 and list or nil
-        A.Msg(zo_strformat("<<1>>: <<2>> gear <<3>>.", var.name, #list, #list == 1 and "set" or "sets"))
+        A.Msg(zo_strformat(GetString(FURYSARMORY_GEAR_3), var.name, #list, #list == 1 and (GetString(FURYSARMORY_SET_4)) or GetString(FURYSARMORY_SETS)))
         A.HideGroupEdit()
         A.LockSaved(true)
         A.RefreshMarks()
         A.RefreshPicked()
         return
     end
-    if #list == 0 then A.Msg("Pick at least one gear set first.") return end
+    if #list == 0 then A.Msg(GetString(FURYSARMORY_PICK_AT_LEAST_ONE_GEAR_SET)) return end
     local name = zo_strtrim(nameBox.edit:GetText())
     local groups = A.Groups()
     local id = st.id or A.NewGroupId()
-    if name == "" then name = zo_strformat("Group <<1>>", id) end
+    if name == "" then name = zo_strformat(GetString(FURYSARMORY_GROUP), id) end
     local low = zo_strlower(name)
     for otherId, other in pairs(groups) do
         if otherId ~= id and zo_strlower(other.name) == low then
-            A.Msg("There is already a group called " .. name .. ". Type another name.")
+            A.Msg(GetString(FURYSARMORY_THERE_IS_ALREADY_A_GROUP_CALLED) .. name .. GetString(FURYSARMORY_TYPE_ANOTHER_NAME))
             nameBox.edit:TakeFocus()
             return
         end
     end
     groups[id] = { id = id, name = name, list = list, at = os.time(),
                    tags = { dps = st.tags.dps == true, heal = st.tags.heal == true, tank = st.tags.tank == true } }
-    A.Msg("Saved the group " .. name .. ".")
+    A.Msg(GetString(FURYSARMORY_SAVED_THE_GROUP) .. name .. ".")
     A.HideGroupEdit()
     A.GroupSaved(id)
 end
@@ -215,14 +215,14 @@ local function MakeNameBox()
     nameHint = WINDOW_MANAGER:CreateControl("FurysArmoryGroupEditNameHint", back, CT_LABEL)
     nameHint:SetFont(T().FONT_BODY)
     nameHint:SetColor(T().MUTED:UnpackRGBA())
-    nameHint:SetText("Fills in when you add a set")
+    nameHint:SetText(GetString(FURYSARMORY_FILLS_IN_WHEN_YOU_ADD_A))
     nameHint:SetAnchor(LEFT, back, LEFT, 10, 0)
     nameHint:SetDrawLayer(DL_CONTROLS)
     nameHint:SetDrawLevel(10)
     edit:SetHandler("OnTextChanged", function(self) nameHint:SetHidden(self:GetText() ~= "") end)
     edit:SetHandler("OnEnter", function(self) self:LoseFocus() end)
     edit:SetHandler("OnEscape", function(self) self:LoseFocus() end)
-    T().Tip(back, "The group's name.")
+    T().Tip(back, GetString(FURYSARMORY_THE_GROUP_S_NAME))
     back.edit = edit
     nameBox = back
 end
@@ -241,8 +241,8 @@ local function MakeRow(i)
     row.where:SetDimensions(150, 24)
     row.where:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     row.where:SetAnchor(LEFT, row.name, RIGHT, 8, 0)
-    row.remove = T().Button("FurysArmoryGroupEditSetRemove" .. i, win, "Remove", function() Remove(i) end,
-        "Takes this set out of the list (the set itself stays saved). Its slots are free again for the sets after it.")
+    row.remove = T().Button("FurysArmoryGroupEditSetRemove" .. i, win, GetString(FURYSARMORY_REMOVE), function() Remove(i) end,
+        GetString(FURYSARMORY_TAKES_THIS_SET_OUT_OF_THE))
     row.remove:SetDimensions(90, 26)
     row.remove:SetAnchor(LEFT, row.where, RIGHT, 6, 0)
     rows[i] = row
@@ -255,15 +255,15 @@ local function Build()
     win:SetWidth(620)
     T().Window(win)
     T().CloseTip(win:GetNamedChild("Close"))
-    nameCap = Caption("FurysArmoryGroupEditCapName", "Name", 58)
+    nameCap = Caption("FurysArmoryGroupEditCapName", GetString(FURYSARMORY_NAME), 58)
     MakeNameBox()
-    tagCap = Caption("FurysArmoryGroupEditCapTags", "Tags", 92)
+    tagCap = Caption("FurysArmoryGroupEditCapTags", GetString(FURYSARMORY_TAGS_2), 92)
     local prev
     for _, tag in ipairs(TAGS) do
         local b = T().Button("FurysArmoryGroupEditTag" .. tag.key, win, tag.text, function()
             st.tags[tag.key] = not st.tags[tag.key]
             Draw()
-        end, "Lists the group under " .. tag.text .. " on the Groups tab. Only a tag to keep the list in order.")
+        end, GetString(FURYSARMORY_LISTS_THE_GROUP_UNDER) .. tag.text .. GetString(FURYSARMORY_ON_THE_GROUPS_TAB_ONLY_A))
         b:SetDimensions(100, 28)
         if prev then b:SetAnchor(LEFT, prev, RIGHT, 6, 0) else b:SetAnchor(TOPLEFT, win, TOPLEFT, 150, 89) end
         prev = b
@@ -274,16 +274,16 @@ local function Build()
     intro:SetColor(T().MUTED:UnpackRGBA())
     intro:SetWidth(584)
     intro:SetAnchor(TOPLEFT, win, TOPLEFT, 18, 54)
-    intro:SetText("Gear sets are one list for all your characters. Each one uses this character's own copies of the pieces.")
+    intro:SetText(GetString(FURYSARMORY_GEAR_SETS_ARE_ONE_LIST_FOR))
     for i = 1, MAX_ROWS do MakeRow(i) end
-    addSearch = T().SearchBox("FurysArmoryGroupEditFind", win, 220, "Search sets", function() end,
-        "Type part of a set's name to narrow the Add set list.")
-    addButton = T().Button("FurysArmoryGroupEditAdd", win, "Add set", ShowAdd,
-        "Lists every gear set A to Z (narrowed by the search box). Greyed out: it needs a slot an earlier set has, or it holds a second mythic.")
+    addSearch = T().SearchBox("FurysArmoryGroupEditFind", win, 220, GetString(FURYSARMORY_SEARCH_SETS), function() end,
+        GetString(FURYSARMORY_TYPE_PART_OF_A_SET_S_2))
+    addButton = T().Button("FurysArmoryGroupEditAdd", win, GetString(FURYSARMORY_ADD_SET), ShowAdd,
+        GetString(FURYSARMORY_LISTS_EVERY_GEAR_SET_A_TO))
     addButton:SetDimensions(130, 30)
     addButton:SetAnchor(LEFT, addSearch, RIGHT, 8, 0)
-    newButton = T().Button("FurysArmoryGroupEditNew", win, "New set", NewSet,
-        "Makes a new gear set. The slots the sets above use are greyed out in the editor, and the set joins this list when you save it.")
+    newButton = T().Button("FurysArmoryGroupEditNew", win, GetString(FURYSARMORY_NEW_SET), NewSet,
+        GetString(FURYSARMORY_MAKES_A_NEW_GEAR_SET_THE))
     newButton:SetDimensions(110, 30)
     newButton:SetAnchor(LEFT, addButton, RIGHT, 8, 0)
     note = WINDOW_MANAGER:CreateControl("FurysArmoryGroupEditNote", win, CT_LABEL)
@@ -291,14 +291,14 @@ local function Build()
     note:SetColor(T().MUTED:UnpackRGBA())
     note:SetWidth(584)
 
-    local worn = T().Button("FurysArmoryGroupEditWorn", win, "From what I wear", FromWorn,
-        "Finds the sets you have on: your worn pieces by the game set they belong to (a mythic is its own set). A saved set with the same pieces is used; the others are made and saved for you. The list becomes those sets, most pieces first.")
+    local worn = T().Button("FurysArmoryGroupEditWorn", win, GetString(FURYSARMORY_FROM_WHAT_I_WEAR), FromWorn,
+        GetString(FURYSARMORY_FINDS_THE_SETS_YOU_HAVE_ON))
     worn:SetDimensions(190, 30)
     worn:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)
-    local cancel = T().Button("FurysArmoryGroupEditCancel", win, "Cancel", function() A.HideGroupEdit() end, "Closes without saving the list. Sets made here stay saved.")
+    local cancel = T().Button("FurysArmoryGroupEditCancel", win, GetString(FURYSARMORY_CANCEL), function() A.HideGroupEdit() end, GetString(FURYSARMORY_CLOSES_WITHOUT_SAVING_THE_LIST_SETS))
     cancel:SetDimensions(100, 30)
     cancel:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
-    local save = T().Button("FurysArmoryGroupEditSave", win, "Save", Save, "Saves the list. Nothing is put on now.", "main")
+    local save = T().Button("FurysArmoryGroupEditSave", win, GetString(FURYSARMORY_SAVE), Save, GetString(FURYSARMORY_SAVES_THE_LIST_NOTHING_IS_PUT), "main")
     save:SetDimensions(100, 30)
     save:SetAnchor(RIGHT, cancel, LEFT, -8, 0)
     T().SkinAll(win)
@@ -322,10 +322,10 @@ function A.ShowGroupEdit(id)
         st.tags = { dps = group.tags and group.tags.dps, heal = group.tags and group.tags.heal, tank = group.tags and group.tags.tank }
         st.list = A.LiveList(group.list)   -- a set deleted since drops out here
         nameBox.edit:SetText(group.name)
-        win:GetNamedChild("Title"):SetText("Edit group")
+        win:GetNamedChild("Title"):SetText(GetString(FURYSARMORY_EDIT_GROUP))
     else
         nameBox.edit:SetText("")
-        win:GetNamedChild("Title"):SetText("New group")
+        win:GetNamedChild("Title"):SetText(GetString(FURYSARMORY_NEW_GROUP))
     end
     Open()
 end
@@ -337,7 +337,7 @@ function A.ShowVarSets(id)
     Build()
     A.HideSetEdit()
     st = { mode = "var", id = id, tags = {}, list = A.LiveList(var.sets) }
-    win:GetNamedChild("Title"):SetText("Gear sets: " .. var.name)
+    win:GetNamedChild("Title"):SetText(GetString(FURYSARMORY_GEAR_SETS_5) .. var.name)
     Open()
 end
 

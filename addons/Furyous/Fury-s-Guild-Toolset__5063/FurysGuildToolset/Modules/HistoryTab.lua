@@ -30,36 +30,36 @@ GT.HistoryTab = HT
 local MAX_ROWS_SHOWN = 2000
 local LIVE_MAX_AGE = 120   -- seconds a category read from LibHistoire is reused before it's read again
 
-local COLOR_OUT = "|cFFC857"
-local COLOR_IN = "|c5EE6A0"
-local COLOR_BAD = "|cFF6B86"
-local COLOR_SUB = "|cB4B0D8"
-local COLOR_DIM = "|c8A86B0"
+local COLOR_OUT = "|c" .. GT.Theme.HEX.WARN
+local COLOR_IN = "|c" .. GT.Theme.HEX.GOOD
+local COLOR_BAD = "|c" .. GT.Theme.HEX.BAD
+local COLOR_SUB = "|c" .. GT.Theme.HEX.SUB
+local COLOR_DIM = "|c" .. GT.Theme.HEX.MUTED
 
 -- Categories -------------------------------------------------------------------
 
 -- 2026.12.11.08 (Albert): All first, then A to Z (was the game's order). One Category drop-down.
 local CATS = {
-    { id = "all", label = "All",
-      tip = "Everything the Toolset watches in one list, newest first: roster, bank items and bank gold (with hired trader bids and heraldry).\nUnlocks, Customization, Alliance War and Trader have their own categories, so LibHistoire only downloads those when you ask for them." },
-    { id = "ava", label = "Alliance War",
-      tip = "Keeps the guild claimed and released in Cyrodiil (the game's Alliance War list).\nRead from LibHistoire's saved history when you open it." },
+    { id = "all", label = GetString(FURYSGUILDTOOLSET_ALL),
+      tip = GetString(FURYSGUILDTOOLSET_EVERYTHING_THE_TOOLSET_WATCHES_IN_ONE) },
+    { id = "ava", label = GetString(FURYSGUILDTOOLSET_ALLIANCE_WAR),
+      tip = GetString(FURYSGUILDTOOLSET_KEEPS_THE_GUILD_CLAIMED_AND_RELEASED) },
     -- 2026.12.11.05 (Albert): the Auto tab is this category now. Its rows, columns and buttons
     -- come from Modules/AutoLog.lua; the Type, When, Guild and View buttons don't apply to it.
-    { id = "auto", label = "Auto",
-      tip = "Everything the Toolset did by itself, with the reason: auto-demotes with the withdrawals behind them, whether the demotion mail was sent, and hoppers added to the watchlist.\nNEW = not reviewed yet." },
-    { id = "gold", label = "Bank gold",
-      tip = "Gold deposited and withdrawn, plus hired trader bids, hires and refunds and heraldry.\nDeposits and withdrawals come from the Toolset's History log; hired trader and heraldry are read from LibHistoire." },
-    { id = "items", label = "Bank items",
-      tip = "Items deposited in and withdrawn from the guild bank.\nEvery withdrawal is matched with what the same member put back, so you see what was really kept.\nFrom the Toolset's History log." },
-    { id = "activity", label = "Customization",
-      tip = "Changes to the guild itself, like heraldry, ranks and the guild's texts (the game's Customization list).\nRead from LibHistoire's saved history when you open it." },
-    { id = "roster", label = "Roster",
-      tip = "Joins, leaves, kicks, invites, applications, promotions, demotions and the blacklist.\nFrom the Toolset's History log, kept for as many days as you set." },
-    { id = "trader", label = "Trader",
-      tip = "Every sale at the guild's trader: seller, buyer, item, price and tax.\nRead from LibHistoire's saved history when you open it. Weekly totals are on the Trader tab." },
-    { id = "milestone", label = "Unlocks",
-      tip = "What the guild has unlocked as it grew (the game's Unlocks list).\nRead from LibHistoire's saved history when you open it." },
+    { id = "auto", label = GetString(FURYSGUILDTOOLSET_AUTO),
+      tip = GetString(FURYSGUILDTOOLSET_EVERYTHING_THE_TOOLSET_DID_BY_ITSELF) },
+    { id = "gold", label = GetString(FURYSGUILDTOOLSET_BANK_GOLD_2),
+      tip = GetString(FURYSGUILDTOOLSET_GOLD_DEPOSITED_AND_WITHDRAWN_PLUS_HIRED) },
+    { id = "items", label = GetString(FURYSGUILDTOOLSET_BANK_ITEMS_2),
+      tip = GetString(FURYSGUILDTOOLSET_ITEMS_DEPOSITED_IN_AND_WITHDRAWN_FROM) },
+    { id = "activity", label = GetString(FURYSGUILDTOOLSET_CUSTOMIZATION),
+      tip = GetString(FURYSGUILDTOOLSET_CHANGES_TO_THE_GUILD_ITSELF_LIKE) },
+    { id = "roster", label = GetString(FURYSGUILDTOOLSET_ROSTER_2),
+      tip = GetString(FURYSGUILDTOOLSET_JOINS_LEAVES_KICKS_INVITES_APPLICATIONS_PROMOTIO) },
+    { id = "trader", label = GetString(FURYSGUILDTOOLSET_TRADER_3),
+      tip = GetString(FURYSGUILDTOOLSET_EVERY_SALE_AT_THE_GUILD_S) },
+    { id = "milestone", label = GetString(FURYSGUILDTOOLSET_UNLOCKS),
+      tip = GetString(FURYSGUILDTOOLSET_WHAT_THE_GUILD_HAS_UNLOCKED_AS) },
 }
 local CAT_BY_ID = {}
 for _, cat in ipairs(CATS) do CAT_BY_ID[cat.id] = cat end
@@ -78,62 +78,62 @@ local function ReturnStateOf(e, returns)
 end
 
 local TYPE_CHOICES = {
-    all = { { id = "all", label = "Everything" } },
+    all = { { id = "all", label = GetString(FURYSGUILDTOOLSET_EVERYTHING) } },
     roster = {
-        { id = "all", label = "All roster events" },
-        { id = "join", label = "Joined", types = Set("join") },
-        { id = "leave", label = "Left", types = Set("leave") },
-        { id = "kick", label = "Kicked", types = Set("kick") },
-        { id = "invite", label = "Invited", types = Set("invite") },
-        { id = "apps", label = "Applications", types = Set("app_ok", "app_no") },
-        { id = "ranks", label = "Promotions and demotions", types = Set("promote", "demote") },
-        { id = "promote", label = "Promoted", types = Set("promote") },
-        { id = "demote", label = "Demoted", types = Set("demote") },
-        { id = "kickbl", label = "Kicks and blacklist", types = Set("kick", "bl_add", "bl_remove") },
-        { id = "blacklist", label = "Blacklist", types = Set("bl_add", "bl_remove") },
+        { id = "all", label = GetString(FURYSGUILDTOOLSET_ALL_ROSTER_EVENTS) },
+        { id = "join", label = GetString(FURYSGUILDTOOLSET_JOINED), types = Set("join") },
+        { id = "leave", label = GetString(FURYSGUILDTOOLSET_LEFT_2), types = Set("leave") },
+        { id = "kick", label = GetString(FURYSGUILDTOOLSET_KICKED), types = Set("kick") },
+        { id = "invite", label = GetString(FURYSGUILDTOOLSET_INVITED), types = Set("invite") },
+        { id = "apps", label = GetString(FURYSGUILDTOOLSET_APPLICATIONS_2), types = Set("app_ok", "app_no") },
+        { id = "ranks", label = GetString(FURYSGUILDTOOLSET_PROMOTIONS_AND_DEMOTIONS), types = Set("promote", "demote") },
+        { id = "promote", label = GetString(FURYSGUILDTOOLSET_PROMOTED), types = Set("promote") },
+        { id = "demote", label = GetString(FURYSGUILDTOOLSET_DEMOTED), types = Set("demote") },
+        { id = "kickbl", label = GetString(FURYSGUILDTOOLSET_KICKS_AND_BLACKLIST), types = Set("kick", "bl_add", "bl_remove") },
+        { id = "blacklist", label = GetString(FURYSGUILDTOOLSET_BLACKLIST), types = Set("bl_add", "bl_remove") },
     },
     items = {
-        { id = "all", label = "Deposits and withdrawals" },
-        { id = "in", label = "Deposits", types = Set("item_in") },
-        { id = "out", label = "Withdrawals", types = Set("item_out") },
-        { id = "notback", label = "Withdrawals not put back", types = Set("item_out"),
+        { id = "all", label = GetString(FURYSGUILDTOOLSET_DEPOSITS_AND_WITHDRAWALS) },
+        { id = "in", label = GetString(FURYSGUILDTOOLSET_DEPOSITS), types = Set("item_in") },
+        { id = "out", label = GetString(FURYSGUILDTOOLSET_WITHDRAWALS_2), types = Set("item_out") },
+        { id = "notback", label = GetString(FURYSGUILDTOOLSET_WITHDRAWALS_NOT_PUT_BACK), types = Set("item_out"),
           test = function(e, returns) return ReturnStateOf(e, returns) == "none" end },
-        { id = "back", label = "Withdrawals put back", types = Set("item_out"),
+        { id = "back", label = GetString(FURYSGUILDTOOLSET_WITHDRAWALS_PUT_BACK), types = Set("item_out"),
           test = function(e, returns) return ReturnStateOf(e, returns) ~= "none" end },
     },
     gold = {
-        { id = "all", label = "Everything" },
-        { id = "in", label = "Deposits", types = Set("gold_in") },
-        { id = "out", label = "Withdrawals", types = Set("gold_out") },
-        { id = "trader", label = "Hired trader: bids, hires, refunds", types = Set("kiosk_bid", "kiosk_buy", "kiosk_refund") },
-        { id = "heraldry", label = "Heraldry", types = Set("heraldry") },
+        { id = "all", label = GetString(FURYSGUILDTOOLSET_EVERYTHING) },
+        { id = "in", label = GetString(FURYSGUILDTOOLSET_DEPOSITS), types = Set("gold_in") },
+        { id = "out", label = GetString(FURYSGUILDTOOLSET_WITHDRAWALS_2), types = Set("gold_out") },
+        { id = "trader", label = GetString(FURYSGUILDTOOLSET_HIRED_TRADER_BIDS_HIRES_REFUNDS), types = Set("kiosk_bid", "kiosk_buy", "kiosk_refund") },
+        { id = "heraldry", label = GetString(FURYSGUILDTOOLSET_HERALDRY), types = Set("heraldry") },
     },
-    activity = { { id = "all", label = "Everything" } },
-    milestone = { { id = "all", label = "Everything" } },
-    trader = { { id = "all", label = "All sales" } },
-    ava = { { id = "all", label = "Everything" } },
-    auto = { { id = "all", label = "Everything" } },
+    activity = { { id = "all", label = GetString(FURYSGUILDTOOLSET_EVERYTHING) } },
+    milestone = { { id = "all", label = GetString(FURYSGUILDTOOLSET_EVERYTHING) } },
+    trader = { { id = "all", label = GetString(FURYSGUILDTOOLSET_ALL_SALES) } },
+    ava = { { id = "all", label = GetString(FURYSGUILDTOOLSET_EVERYTHING) } },
+    auto = { { id = "all", label = GetString(FURYSGUILDTOOLSET_EVERYTHING) } },
 }
 
 local WHEN = {
-    { id = "today", label = "Today" },
-    { id = "1", label = "Last 24 hours", days = 1 },
-    { id = "7", label = "Last 7 days", days = 7 },
-    { id = "30", label = "Last 30 days", days = 30 },
-    { id = "90", label = "Last 90 days", days = 90 },
-    { id = "all", label = "Everything kept" },
-    { id = "custom", label = "Pick dates..." },
+    { id = "today", label = GetString(FURYSGUILDTOOLSET_TODAY) },
+    { id = "1", label = GetString(FURYSGUILDTOOLSET_LAST_24_HOURS), days = 1 },
+    { id = "7", label = GetString(FURYSGUILDTOOLSET_LAST_7_DAYS), days = 7 },
+    { id = "30", label = GetString(FURYSGUILDTOOLSET_LAST_30_DAYS), days = 30 },
+    { id = "90", label = GetString(FURYSGUILDTOOLSET_LAST_90_DAYS), days = 90 },
+    { id = "all", label = GetString(FURYSGUILDTOOLSET_EVERYTHING_KEPT) },
+    { id = "custom", label = GetString(FURYSGUILDTOOLSET_PICK_DATES) },
 }
 
 local VIEWS = {
-    { id = "events", label = "Events", tip = "One row per event, newest first." },
-    { id = "taken", label = "Taken / put back",
-      tip = "Bank items summed up per member and item: how many they took, how many they put back, and how many they kept. The quickest way to see who really took what." },
-    { id = "members", label = "By member", tip = "Totals per member for everything the filters show." },
-    { id = "days", label = "By day", tip = "One row per day: events, items taken and given, gold in and out, joins and leaves." },
+    { id = "events", label = GetString(FURYSGUILDTOOLSET_EVENTS_2), tip = GetString(FURYSGUILDTOOLSET_ONE_ROW_PER_EVENT_NEWEST_FIRST) },
+    { id = "taken", label = GetString(FURYSGUILDTOOLSET_TAKEN_PUT_BACK),
+      tip = GetString(FURYSGUILDTOOLSET_BANK_ITEMS_SUMMED_UP_PER_MEMBER) },
+    { id = "members", label = GetString(FURYSGUILDTOOLSET_BY_MEMBER), tip = GetString(FURYSGUILDTOOLSET_TOTALS_PER_MEMBER_FOR_EVERYTHING_THE) },
+    { id = "days", label = GetString(FURYSGUILDTOOLSET_BY_DAY), tip = GetString(FURYSGUILDTOOLSET_ONE_ROW_PER_DAY_EVENTS_ITEMS) },
 }
 
-VIEWS[#VIEWS + 1] = { id = "sellers", label = "By seller", tip = "Trader sales per seller: how many sales, items, gold and tax." }
+VIEWS[#VIEWS + 1] = { id = "sellers", label = GetString(FURYSGUILDTOOLSET_BY_SELLER), tip = GetString(FURYSGUILDTOOLSET_TRADER_SALES_PER_SELLER_HOW_MANY) }
 
 -- 1.34.23 (Albert): each category only offers the views that mean something for it. Bank totals
 -- on Customization or Trader were all zeros.
@@ -225,7 +225,7 @@ function HT:Register(log)
     -- multi-line table fields (the checker reads `UpperCaseName = function(` lines as globals).
     local function TabOffText()
         if self:IsAuto() then return nil end
-        return GT:FeatureOffText(self.sv.enabled, "The history log")
+        return GT:FeatureOffText(self.sv.enabled, GetString(FURYSGUILDTOOLSET_THE_HISTORY_LOG))
     end
     local function TabSummary()
         if self:IsAuto() then return GT.AutoLog:TabSummary() end
@@ -241,20 +241,20 @@ function HT:Register(log)
     GT.Report:RegisterTab({
         id = "log",
         GetOffText = TabOffText,
-        tip = "The guild history of your ticked guilds in one place: roster, activity, milestones, bank items, bank gold, trader sales and Alliance War, like the game's guild history, with search, dates and the put back matching.",
+        tip = GetString(FURYSGUILDTOOLSET_THE_GUILD_HISTORY_OF_YOUR_TICKED),
         title = function()
             local n = GT.AutoLog:CountNew()
-            return n > 0 and string.format("History (%d new)", n) or "History"
+            return n > 0 and string.format(GetString(FURYSGUILDTOOLSET_HISTORY_NEW), n) or GetString(FURYSGUILDTOOLSET_HISTORY)
         end,
         about = {
-            "The guild history of the guilds you ticked under Guilds to get alerts from, like the game's: pick a category with the Category drop-down at the bottom.",
-            "The drop-downs next to it pick the type of event, when, which guild, and how to show it. Quick views has ready-made setups.",
-            "Bank items match every withdrawal with what the same member put back. View: Taken / put back sums it up per member and item.",
-            "Export / copy gives you the same rows as text for Excel, Google Sheets or Discord.",
+            GetString(FURYSGUILDTOOLSET_THE_GUILD_HISTORY_OF_THE_GUILDS),
+            GetString(FURYSGUILDTOOLSET_THE_DROP_DOWNS_NEXT_TO_IT),
+            GetString(FURYSGUILDTOOLSET_BANK_ITEMS_MATCH_EVERY_WITHDRAWAL_WITH),
+            GetString(FURYSGUILDTOOLSET_EXPORT_COPY_GIVES_YOU_THE_SAME),
         },
         emptyText = function()
-            if self:IsAuto() and #GT.AutoLog.sv.entries > 0 then return "Nothing here matches Show, Guild and the search box." end
-            if self:IsAuto() then return "Nothing has been done automatically. Auto-demote and the automatic watchlist are turned on for each guild on the Guild rules settings page." end
+            if self:IsAuto() and #GT.AutoLog.sv.entries > 0 then return GetString(FURYSGUILDTOOLSET_NOTHING_HERE_MATCHES_SHOW_GUILD_AND) end
+            if self:IsAuto() then return GetString(FURYSGUILDTOOLSET_NOTHING_HAS_BEEN_DONE_AUTOMATICALLY_AUTO) end
             return self:EmptyText()
         end,
         searchable = true,
@@ -265,7 +265,7 @@ function HT:Register(log)
         OnSummaryClicked = TabSummaryClicked,
         summaryClickTip = function()
             if self:IsAuto() or GT.AutoLog:CountNew() == 0 then return nil end
-            return "Click to show the automatic actions you haven't reviewed yet (Category: Auto, Show: New)."
+            return GetString(FURYSGUILDTOOLSET_CLICK_TO_SHOW_THE_AUTOMATIC_ACTIONS)
         end,
         GetRows = function() return self:IsAuto() and GT.AutoLog:TabRows() or self:Rows() end,
         columns = function() return self:IsAuto() and GT.AutoLog:TabColumns() or self:Columns() end,
@@ -291,11 +291,11 @@ function HT:NewHint()
     local newest = GT.AutoLog:NewestNewText() or ""
     local text
     if n == 1 then
-        text = string.format("1 automatic action to review: %s.", newest)
+        text = string.format(GetString(FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_TO_REVIEW), newest)
     else
-        text = string.format("%d automatic actions to review, newest: %s.", n, newest)
+        text = string.format(GetString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW_NEWEST), n, newest)
     end
-    return "|c5CC2FFNEW|r  " .. text .. "  |c9FDCFFClick here to show it.|r"
+    return GetString(FURYSGUILDTOOLSET_NEW_3) .. text .. GetString(FURYSGUILDTOOLSET_CLICK_HERE_TO_SHOW_IT)
 end
 
 function HT:IsAuto()
@@ -415,10 +415,10 @@ end
 function HT:TimeRange()
     local f, now = self.filter, GetTimeStamp()
     if f.when == "today" then return DayStart(now), now + 1, "today" end
-    if f.when == "all" then return self:KeptSince(), now + 1, "everything kept" end
+    if f.when == "all" then return self:KeptSince(), now + 1, GetString(FURYSGUILDTOOLSET_EVERYTHING_KEPT_2) end
     if f.when == "custom" then
         local from, to = f.from or (now - 7 * 86400), f.to or now
-        return from, to, string.format("%s to %s", U.FormatDate(from), U.FormatDate(to))
+        return from, to, string.format(GetString(FURYSGUILDTOOLSET_TO_3), U.FormatDate(from), U.FormatDate(to))
     end
     local choice = FindChoice(WHEN, f.when)
     return now - choice.days * 86400, now + 1, zo_strlower(choice.label)
@@ -428,25 +428,25 @@ function HT:PickDates()
     local now = GetTimeStamp()
     local f = self.filter
     GT.DatePicker:Open({
-        title = "History: show events from",
-        what = "From",
+        title = GetString(FURYSGUILDTOOLSET_HISTORY_SHOW_EVENTS_FROM),
+        what = GetString(FURYSGUILDTOOLSET_FROM),
         value = f.from or DayStart(now - 7 * 86400),
         check = function(ts)
-            if ts > now then return "That's in the future. Pick an earlier start." end
+            if ts > now then return GetString(FURYSGUILDTOOLSET_THAT_S_IN_THE_FUTURE_PICK) end
         end,
-        okText = "Next",
-        okTip = "Events from this date and time on. Next you pick where the list ends.",
+        okText = GetString(FURYSGUILDTOOLSET_NEXT),
+        okTip = GetString(FURYSGUILDTOOLSET_EVENTS_FROM_THIS_DATE_AND_TIME),
         onPick = function(from)
             GT.DatePicker:Open({
-                title = "History: show events until",
-                what = "Until",
+                title = GetString(FURYSGUILDTOOLSET_HISTORY_SHOW_EVENTS_UNTIL),
+                what = GetString(FURYSGUILDTOOLSET_UNTIL),
                 value = math.max(f.to or now, from + 3600),
                 min = from,
                 check = function(ts)
-                    if ts <= from then return "That's before the start you picked. Pick a later time." end
+                    if ts <= from then return GetString(FURYSGUILDTOOLSET_THAT_S_BEFORE_THE_START_YOU) end
                 end,
-                okText = "Show",
-                okTip = "Shows the events between the two times you picked (your local time).",
+                okText = GetString(FURYSGUILDTOOLSET_SHOW_2),
+                okTip = GetString(FURYSGUILDTOOLSET_SHOWS_THE_EVENTS_BETWEEN_THE_TWO),
                 onPick = function(to)
                     f.from, f.to, f.when = from, to, "custom"
                     GT.Report:Show("log")
@@ -476,14 +476,14 @@ local CATEGORY_NAME
 local function CategoryName(category)
     if not CATEGORY_NAME then
         CATEGORY_NAME = {
-            [GUILD_HISTORY_EVENT_CATEGORY_ACTIVITY] = "Customization",
-            [GUILD_HISTORY_EVENT_CATEGORY_MILESTONE] = "Unlocks",
-            [GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY] = "hired trader and heraldry",
-            [GUILD_HISTORY_EVENT_CATEGORY_TRADER] = "Trader sales",
-            [GUILD_HISTORY_EVENT_CATEGORY_AVA_ACTIVITY] = "Alliance War",
+            [GUILD_HISTORY_EVENT_CATEGORY_ACTIVITY] = GetString(FURYSGUILDTOOLSET_CUSTOMIZATION),
+            [GUILD_HISTORY_EVENT_CATEGORY_MILESTONE] = GetString(FURYSGUILDTOOLSET_UNLOCKS),
+            [GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY] = GetString(FURYSGUILDTOOLSET_HIRED_TRADER_AND_HERALDRY),
+            [GUILD_HISTORY_EVENT_CATEGORY_TRADER] = GetString(FURYSGUILDTOOLSET_TRADER_SALES_2),
+            [GUILD_HISTORY_EVENT_CATEGORY_AVA_ACTIVITY] = GetString(FURYSGUILDTOOLSET_ALLIANCE_WAR),
         }
     end
-    return CATEGORY_NAME[category] or "history"
+    return CATEGORY_NAME[category] or GetString(FURYSGUILDTOOLSET_HISTORY_2)
 end
 
 -- The categories this filter reads from LibHistoire (the rest come from the History log).
@@ -555,17 +555,17 @@ function HT:LoadLive(guildId, category, since, old)
     local rec = { since = since, loading = true, loadedAt = now, list = old and old.list or {} }
     self.live[guildId .. ":" .. category] = rec
     if not LibHistoire:IsReady() then
-        rec.loading, rec.note = false, "LibHistoire is still starting"
+        rec.loading, rec.note = false, GetString(FURYSGUILDTOOLSET_LIBHISTOIRE_IS_STILL_STARTING)
         rec.loadedAt = now - LIVE_MAX_AGE + 10   -- try again soon
         return
     end
     if LibHistoire:IsGuildHistorySystemDisabled() then
-        rec.loading, rec.note = false, "the game has guild history turned off right now"
+        rec.loading, rec.note = false, GetString(FURYSGUILDTOOLSET_THE_GAME_HAS_GUILD_HISTORY_TURNED)
         return
     end
     local processor = LibHistoire:CreateGuildHistoryProcessor(guildId, category, GT.name)
     if not processor then
-        rec.loading, rec.note = false, "LibHistoire has nothing saved yet"
+        rec.loading, rec.note = false, GetString(FURYSGUILDTOOLSET_LIBHISTOIRE_HAS_NOTHING_SAVED_YET)
         return
     end
     local found = {}
@@ -576,11 +576,11 @@ function HT:LoadLive(guildId, category, since, old)
         rec.list, rec.loading, rec.loadedAt = found, false, GetTimeStamp()
         -- Reaching the newest saved event is the normal end of the range (it ends at "now").
         rec.complete = (reason == LibHistoire.StopReason.ITERATION_COMPLETED or reason == LibHistoire.StopReason.LAST_CACHED_EVENT_REACHED)
-        if not rec.complete then rec.note = "LibHistoire lost its saved range; Quick views > Reload" end
+        if not rec.complete then rec.note = GetString(FURYSGUILDTOOLSET_LIBHISTOIRE_LOST_ITS_SAVED_RANGE_QUICK) end
         self:Changed()
     end)
     if not started then
-        rec.loading, rec.note = false, "LibHistoire is busy; click Reload"
+        rec.loading, rec.note = false, GetString(FURYSGUILDTOOLSET_LIBHISTOIRE_IS_BUSY_CLICK_RELOAD)
     end
 end
 
@@ -598,7 +598,7 @@ function HT:LiveNote(guildIds, categories)
             if rec and rec.loading then
                 loading[CategoryName(category)] = true
             elseif rec and rec.note then
-                missing[#missing + 1] = string.format("%s in %s: %s", CategoryName(category), U.GuildName(guildId), rec.note)
+                missing[#missing + 1] = string.format(GetString(FURYSGUILDTOOLSET_IN_4), CategoryName(category), U.GuildName(guildId), rec.note)
             end
         end
     end
@@ -606,9 +606,9 @@ function HT:LiveNote(guildIds, categories)
     local names = {}
     for name in pairs(loading) do names[#names + 1] = name end
     table.sort(names)
-    if #names > 0 then parts[#parts + 1] = "|cFFC857Reading " .. table.concat(names, ", ") .. " from LibHistoire...|r" end
+    if #names > 0 then parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_READING) .. table.concat(names, ", ") .. GetString(FURYSGUILDTOOLSET_FROM_LIBHISTOIRE) end
     if #missing > 0 then
-        parts[#parts + 1] = COLOR_DIM .. missing[1] .. (#missing > 1 and string.format(" (and %d more, hover for all)", #missing - 1) or "") .. "|r"
+        parts[#parts + 1] = COLOR_DIM .. missing[1] .. (#missing > 1 and string.format(GetString(FURYSGUILDTOOLSET_AND_MORE_HOVER_FOR_ALL), #missing - 1) or "") .. "|r"
     end
     return table.concat(parts, "  "), missing
 end
@@ -713,9 +713,9 @@ local function Details(e)
         if e.kiosk and e.kiosk ~= "" then return string.format("%s, %s", U.FormatGold(e.amount), e.kiosk) end
         return U.FormatGold(e.amount)
     elseif t == "sale" then
-        return string.format("%dx %s to %s for %s", e.qty or 1, ColoredItem(e.link), e.target or "?", U.FormatGold(e.amount))
+        return string.format(GetString(FURYSGUILDTOOLSET_X_TO_FOR), e.qty or 1, ColoredItem(e.link), e.target or "?", U.FormatGold(e.amount))
     elseif t == "promote" or t == "demote" then
-        return string.format("%s to %s|r", e.target or "?", e.rank or "?")
+        return string.format(GetString(FURYSGUILDTOOLSET_TO_5), e.target or "?", e.rank or "?")
     elseif e.text then
         return e.text
     elseif e.target and e.target ~= e.who then
@@ -726,11 +726,11 @@ end
 
 -- Full sentence, for the hover text.
 local function Sentence(e)
-    local who = (e.who and e.who ~= "") and e.who or "The guild"
+    local who = (e.who and e.who ~= "") and e.who or GetString(FURYSGUILDTOOLSET_THE_GUILD)
     if e.text then return Plain(e.text) end
     local details = Plain(Details(e))
     if e.t == "sale" then
-        return string.format("%s sold %s", who, details)
+        return string.format(GetString(FURYSGUILDTOOLSET_SOLD_2), who, details)
     end
     if details ~= "" then return string.format("%s: %s %s", who, zo_strlower(TypeLabel(e)), details) end
     return string.format("%s: %s", who, zo_strlower(TypeLabel(e)))
@@ -744,9 +744,9 @@ function HT:Notes(e, returns)
         local note = EventLog.ReturnNote(r, e.ts, self.filter.cat == "items")
         if note then parts[#parts + 1] = note end
     elseif e.t == "item_in" and r then
-        parts[#parts + 1] = string.format("%sput back %d|r", COLOR_SUB, r.returnQty)
+        parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_PUT_BACK_4), COLOR_SUB, r.returnQty)
     elseif e.t == "sale" and e.tax then
-        parts[#parts + 1] = COLOR_SUB .. "tax " .. U.FormatGold(e.tax) .. "|r"
+        parts[#parts + 1] = COLOR_SUB .. GetString(FURYSGUILDTOOLSET_TAX) .. U.FormatGold(e.tax) .. "|r"
     end
     return table.concat(parts, "  ")
 end
@@ -757,19 +757,19 @@ function HT:Tooltip(e, returns)
     if e.t == "item_out" then
         local state = EventLog.ReturnState(r)
         if state == "whole" then
-            lines[#lines + 1] = string.format("%sPut back whole (%d) by %s|r", COLOR_IN, r.returned, U.FormatDate(r.lastTs))
+            lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_PUT_BACK_WHOLE_BY), COLOR_IN, r.returned, U.FormatDate(r.lastTs))
         elseif state == "partial" then
-            lines[#lines + 1] = string.format("%sPut back %d of %d by %s, %d used or kept|r", COLOR_OUT, r.returned, r.taken,
+            lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_PUT_BACK_OF_BY_USED_OR), COLOR_OUT, r.returned, r.taken,
                 U.FormatDate(r.lastTs), r.taken - r.returned)
         else
-            lines[#lines + 1] = string.format("Not put back within %dh", GT:GuildSettings(self.log, e.g).returnHours)
+            lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_NOT_PUT_BACK_WITHIN_H), GT:GuildSettings(self.log, e.g).returnHours)
         end
     elseif e.t == "item_in" and r then
-        lines[#lines + 1] = string.format("Put back %d of an earlier withdrawal", r.returnQty)
+        lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_PUT_BACK_OF_AN_EARLIER_WITHDRAWAL), r.returnQty)
     elseif e.t == "sale" then
-        lines[#lines + 1] = string.format("Seller %s, buyer %s, tax %s", e.who ~= "" and e.who or "?", e.target or "?", U.FormatGold(e.tax))
+        lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_SELLER_BUYER_TAX), e.who ~= "" and e.who or "?", e.target or "?", U.FormatGold(e.tax))
     end
-    if e.live then lines[#lines + 1] = COLOR_DIM .. "Read from LibHistoire's saved history.|r" end
+    if e.live then lines[#lines + 1] = COLOR_DIM .. GetString(FURYSGUILDTOOLSET_READ_FROM_LIBHISTOIRE_S_SAVED_HISTORY) end
     return table.concat(lines, "\n")
 end
 
@@ -781,21 +781,21 @@ function HT:MenuItems(e)
     if e.target and e.target ~= "" and e.target ~= e.who then names[#names + 1] = e.target end
     for _, name in ipairs(names) do
         for _, item in ipairs(GT.Report.ContactItems(name, { guildId = e.g })) do items[#items + 1] = item end
-        items[#items + 1] = { label = "Show all history of " .. name,
-            tip = "Sets this tab to All, last 90 days (or longer if you picked longer), searching for " .. name .. ".",
+        items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_SHOW_ALL_HISTORY_OF) .. name,
+            tip = GetString(FURYSGUILDTOOLSET_SETS_THIS_TAB_TO_ALL_LAST) .. name .. ".",
             fn = function() self:ShowMember(name) end }
         local hoppers = GT:GetModule("hoppers")
         if not hoppers:GetWatch(name) then
-            items[#items + 1] = { label = "Add " .. name .. " to the watchlist",
-                tip = "Puts them on your watchlist (shown on the Bad Guys tab), with this event as the note.",
+            items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_ADD_2) .. name .. GetString(FURYSGUILDTOOLSET_TO_THE_WATCHLIST),
+                tip = GetString(FURYSGUILDTOOLSET_PUTS_THEM_ON_YOUR_WATCHLIST_SHOWN),
                 fn = function()
                     hoppers:AddWatch(name, Plain(Sentence(e)) .. " (" .. U.FormatDate(e.ts) .. ")")
-                    U.Print("%s is on the watchlist now.", name)
+                    U.Print(GetString(FURYSGUILDTOOLSET_IS_ON_THE_WATCHLIST_NOW), name)
                 end }
         end
     end
     if e.t == "item_out" or e.t == "item_in" or e.t == "gold_out" or e.t == "gold_in" then
-        items[#items + 1] = { label = "Open Bank tab", tip = "Switches to the Bank tab.",
+        items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_OPEN_BANK_TAB), tip = GetString(FURYSGUILDTOOLSET_SWITCHES_TO_THE_BANK_TAB),
             fn = function() GT.Report:SelectTab("bank") end }
     end
     return items
@@ -804,75 +804,75 @@ end
 -- Views --------------------------------------------------------------------------------
 
 local EVENT_COLUMNS = {
-    { title = "Date", width = 112, sort = "date", tip = "Your local time. Hover a row for the full date." },
-    { title = "Guild", width = 128, sort = "guild" },
-    { title = "Member", width = 150, sort = "member", tip = "Who did it (the seller, for trader sales)." },
-    { title = "What", width = 150, sort = "what" },
-    { title = "Details", width = 380, sort = "item", tip = "The item, the gold, the member it was done to, or the game's own text." },
-    { title = "Put back / notes", width = 170, tip = "Bank items: whether a withdrawal was put back, whole or partly, within the guild's put back time." },
+    { title = GetString(FURYSGUILDTOOLSET_DATE), width = 112, sort = "date", tip = GetString(FURYSGUILDTOOLSET_YOUR_LOCAL_TIME_HOVER_A_ROW) },
+    { title = GetString(FURYSGUILDTOOLSET_GUILD_2), width = 128, sort = "guild" },
+    { title = GetString(FURYSGUILDTOOLSET_MEMBER), width = 150, sort = "member", tip = GetString(FURYSGUILDTOOLSET_WHO_DID_IT_THE_SELLER_FOR) },
+    { title = GetString(FURYSGUILDTOOLSET_WHAT), width = 150, sort = "what" },
+    { title = GetString(FURYSGUILDTOOLSET_DETAILS), width = 380, sort = "item", tip = GetString(FURYSGUILDTOOLSET_THE_ITEM_THE_GOLD_THE_MEMBER) },
+    { title = GetString(FURYSGUILDTOOLSET_PUT_BACK_NOTES), width = 170, tip = GetString(FURYSGUILDTOOLSET_BANK_ITEMS_WHETHER_A_WITHDRAWAL_WAS) },
 }
 
 local TAKEN_COLUMNS = {
-    { title = "Member", width = 150, sort = "member" },
-    { title = "Guild", width = 128, sort = "guild" },
-    { title = "Item", width = 290, sort = "item" },
-    { title = "Taken", width = 90, sort = "taken", tip = "Items withdrawn (stacks in brackets)." },
-    { title = "Put back", width = 90, sort = "back", tip = "Of those, how many the same member deposited again within the guild's put back time." },
-    { title = "Kept", width = 90, sort = "kept", tip = "Taken minus put back: what they really took out of the bank." },
-    { title = "Gave", width = 90, sort = "gave", tip = "Other deposits of this item by them (not counted as putting something back)." },
-    { title = "Last", width = 112, sort = "date" },
+    { title = GetString(FURYSGUILDTOOLSET_MEMBER), width = 150, sort = "member" },
+    { title = GetString(FURYSGUILDTOOLSET_GUILD_2), width = 128, sort = "guild" },
+    { title = GetString(FURYSGUILDTOOLSET_ITEM_2), width = 290, sort = "item" },
+    { title = GetString(FURYSGUILDTOOLSET_TAKEN), width = 90, sort = "taken", tip = GetString(FURYSGUILDTOOLSET_ITEMS_WITHDRAWN_STACKS_IN_BRACKETS) },
+    { title = GetString(FURYSGUILDTOOLSET_PUT_BACK_3), width = 90, sort = "back", tip = GetString(FURYSGUILDTOOLSET_OF_THOSE_HOW_MANY_THE_SAME) },
+    { title = GetString(FURYSGUILDTOOLSET_KEPT), width = 90, sort = "kept", tip = GetString(FURYSGUILDTOOLSET_TAKEN_MINUS_PUT_BACK_WHAT_THEY) },
+    { title = GetString(FURYSGUILDTOOLSET_GAVE), width = 90, sort = "gave", tip = GetString(FURYSGUILDTOOLSET_OTHER_DEPOSITS_OF_THIS_ITEM_BY) },
+    { title = GetString(FURYSGUILDTOOLSET_LAST), width = 112, sort = "date" },
 }
 
 local MEMBER_COLUMNS = {
-    { title = "Member", width = 150, sort = "member" },
-    { title = "Guild", width = 128, sort = "guild" },
-    { title = "Stacks taken", width = 100, sort = "stacks" },
-    { title = "Put back", width = 130, sort = "back", tip = "Withdrawals put back whole, and partly." },
-    { title = "Items taken / given", width = 150, sort = "items" },
-    { title = "Gold out", width = 120, sort = "goldOut" },
-    { title = "Gold in", width = 120, sort = "goldIn" },
-    { title = "Events", width = 80, sort = "count", tip = "Everything they did that the filters show. Hover a row for the last time." },
+    { title = GetString(FURYSGUILDTOOLSET_MEMBER), width = 150, sort = "member" },
+    { title = GetString(FURYSGUILDTOOLSET_GUILD_2), width = 128, sort = "guild" },
+    { title = GetString(FURYSGUILDTOOLSET_STACKS_TAKEN), width = 100, sort = "stacks" },
+    { title = GetString(FURYSGUILDTOOLSET_PUT_BACK_3), width = 130, sort = "back", tip = GetString(FURYSGUILDTOOLSET_WITHDRAWALS_PUT_BACK_WHOLE_AND_PARTLY) },
+    { title = GetString(FURYSGUILDTOOLSET_ITEMS_TAKEN_GIVEN), width = 150, sort = "items" },
+    { title = GetString(FURYSGUILDTOOLSET_GOLD_OUT), width = 120, sort = "goldOut" },
+    { title = GetString(FURYSGUILDTOOLSET_GOLD_IN), width = 120, sort = "goldIn" },
+    { title = GetString(FURYSGUILDTOOLSET_EVENTS_2), width = 80, sort = "count", tip = GetString(FURYSGUILDTOOLSET_EVERYTHING_THEY_DID_THAT_THE_FILTERS) },
 }
 
 local DAY_COLUMNS = {
-    { title = "Day", width = 112, sort = "day" },
-    { title = "Events", width = 80, sort = "count" },
-    { title = "Items taken", width = 110, sort = "itemsOut" },
-    { title = "Kept", width = 90, sort = "kept", tip = "Items taken that day and not put back." },
-    { title = "Items given", width = 110, sort = "itemsIn" },
-    { title = "Gold in", width = 120, sort = "goldIn" },
-    { title = "Gold out", width = 120, sort = "goldOut" },
-    { title = "Joined / left", width = 130, sort = "joined", tip = "Joins (and accepted applications) / leaves and kicks." },
+    { title = GetString(FURYSGUILDTOOLSET_DAY_2), width = 112, sort = "day" },
+    { title = GetString(FURYSGUILDTOOLSET_EVENTS_2), width = 80, sort = "count" },
+    { title = GetString(FURYSGUILDTOOLSET_ITEMS_TAKEN), width = 110, sort = "itemsOut" },
+    { title = GetString(FURYSGUILDTOOLSET_KEPT), width = 90, sort = "kept", tip = GetString(FURYSGUILDTOOLSET_ITEMS_TAKEN_THAT_DAY_AND_NOT) },
+    { title = GetString(FURYSGUILDTOOLSET_ITEMS_GIVEN), width = 110, sort = "itemsIn" },
+    { title = GetString(FURYSGUILDTOOLSET_GOLD_IN), width = 120, sort = "goldIn" },
+    { title = GetString(FURYSGUILDTOOLSET_GOLD_OUT), width = 120, sort = "goldOut" },
+    { title = GetString(FURYSGUILDTOOLSET_JOINED_LEFT), width = 130, sort = "joined", tip = GetString(FURYSGUILDTOOLSET_JOINS_AND_ACCEPTED_APPLICATIONS_LEAVES_AND) },
 }
 
 -- Trader sales and the text-only categories get columns of their own, like the game shows them.
 local TEXT_CATS = { milestone = true, activity = true, ava = true }
 
 local TRADER_COLUMNS = {
-    { title = "Date", width = 112, sort = "date" },
-    { title = "Guild", width = 128, sort = "guild" },
-    { title = "Seller", width = 150, sort = "member" },
-    { title = "Buyer", width = 150, sort = "buyer" },
-    { title = "Item", width = 340, sort = "item" },
-    { title = "Price", width = 110, sort = "price" },
-    { title = "Tax", width = 90, sort = "tax", tip = "The guild's share of the sale." },
+    { title = GetString(FURYSGUILDTOOLSET_DATE), width = 112, sort = "date" },
+    { title = GetString(FURYSGUILDTOOLSET_GUILD_2), width = 128, sort = "guild" },
+    { title = GetString(FURYSGUILDTOOLSET_SELLER), width = 150, sort = "member" },
+    { title = GetString(FURYSGUILDTOOLSET_BUYER), width = 150, sort = "buyer" },
+    { title = GetString(FURYSGUILDTOOLSET_ITEM_2), width = 340, sort = "item" },
+    { title = GetString(FURYSGUILDTOOLSET_PRICE), width = 110, sort = "price" },
+    { title = GetString(FURYSGUILDTOOLSET_TAX_2), width = 90, sort = "tax", tip = GetString(FURYSGUILDTOOLSET_THE_GUILD_S_SHARE_OF_THE) },
 }
 
 local TEXT_COLUMNS = {
-    { title = "Date", width = 112, sort = "date" },
-    { title = "Guild", width = 128, sort = "guild" },
-    { title = "Member", width = 150, sort = "member" },
-    { title = "What happened", width = 700, sort = "item", tip = "The game's own words for it." },
+    { title = GetString(FURYSGUILDTOOLSET_DATE), width = 112, sort = "date" },
+    { title = GetString(FURYSGUILDTOOLSET_GUILD_2), width = 128, sort = "guild" },
+    { title = GetString(FURYSGUILDTOOLSET_MEMBER), width = 150, sort = "member" },
+    { title = GetString(FURYSGUILDTOOLSET_WHAT_HAPPENED), width = 700, sort = "item", tip = GetString(FURYSGUILDTOOLSET_THE_GAME_S_OWN_WORDS_FOR) },
 }
 
 local SELLER_COLUMNS = {
-    { title = "Seller", width = 150, sort = "member" },
-    { title = "Guild", width = 128, sort = "guild" },
-    { title = "Sales", width = 90, sort = "count" },
-    { title = "Items sold", width = 100, sort = "items" },
-    { title = "Gold", width = 140, sort = "gold", tip = "What buyers paid in total." },
-    { title = "Tax", width = 110, sort = "tax", tip = "The guild's share." },
-    { title = "Last sale", width = 112, sort = "date" },
+    { title = GetString(FURYSGUILDTOOLSET_SELLER), width = 150, sort = "member" },
+    { title = GetString(FURYSGUILDTOOLSET_GUILD_2), width = 128, sort = "guild" },
+    { title = GetString(FURYSGUILDTOOLSET_SALES), width = 90, sort = "count" },
+    { title = GetString(FURYSGUILDTOOLSET_ITEMS_SOLD), width = 100, sort = "items" },
+    { title = GetString(FURYSGUILDTOOLSET_GOLD), width = 140, sort = "gold", tip = GetString(FURYSGUILDTOOLSET_WHAT_BUYERS_PAID_IN_TOTAL) },
+    { title = GetString(FURYSGUILDTOOLSET_TAX_2), width = 110, sort = "tax", tip = GetString(FURYSGUILDTOOLSET_THE_GUILD_S_SHARE) },
+    { title = GetString(FURYSGUILDTOOLSET_LAST_SALE), width = 112, sort = "date" },
 }
 
 function HT:Columns()
@@ -1094,8 +1094,8 @@ function HT:Rows()
                 cells = { m.who, COLOR_SUB .. U.GuildName(m.g) .. "|r", ColoredItem(m.link),
                     string.format("%s (%d)", Number(m.taken), m.stacks), Number(m.back), keptColor .. Number(m.kept) .. "|r",
                     Number(m.gave), COLOR_SUB .. ShortDate(m.last) .. "|r" },
-                tooltip = string.format("%s, %s\n%s\nTook %s in %d %s, put back %s, kept %s.\nOther deposits of it: %s\nLast: %s\nPut back counts within %dh of the withdrawal.",
-                    m.who, U.GuildName(m.g), ItemName(m.link), Number(m.taken), m.stacks, m.stacks == 1 and "stack" or "stacks",
+                tooltip = string.format(GetString(FURYSGUILDTOOLSET_TOOK_IN_PUT_BACK_KEPT_OTHER),
+                    m.who, U.GuildName(m.g), ItemName(m.link), Number(m.taken), m.stacks, m.stacks == 1 and (GetString(FURYSGUILDTOOLSET_STACK)) or GetString(FURYSGUILDTOOLSET_STACKS),
                     Number(m.back), Number(m.kept), Number(m.gave), U.FormatDate(m.last), GT:GuildSettings(self.log, m.g).returnHours),
             }, self:MenuItems({ who = m.who, g = m.g, t = "item_out" }))
         end
@@ -1104,10 +1104,10 @@ function HT:Rows()
             if #rows >= MAX_ROWS_SHOWN then break end
             rows[#rows + 1] = GT.Report.AddMenu({
                 cells = { m.who, COLOR_SUB .. U.GuildName(m.g) .. "|r", Number(m.stacks),
-                    (m.whole + m.part > 0) and string.format("%s%d whole|r, %d partly", COLOR_IN, m.whole, m.part) or "",
+                    (m.whole + m.part > 0) and string.format(GetString(FURYSGUILDTOOLSET_WHOLE_PARTLY_2), COLOR_IN, m.whole, m.part) or "",
                     string.format("%s / %s", Number(m.itemsOut), Number(m.itemsIn)),
                     U.FormatGold(m.goldOut), U.FormatGold(m.goldIn), Number(m.count) },
-                tooltip = string.format("%s, %s\nStacks put back whole: %d\nStacks put back partly used: %d\nLast activity: %s",
+                tooltip = string.format(GetString(FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_STACKS_PUT),
                     m.who, U.GuildName(m.g), m.whole, m.part, U.FormatDate(m.last)),
             }, self:MenuItems({ who = m.who, g = m.g, t = "member" }))
         end
@@ -1128,7 +1128,7 @@ function HT:Rows()
             rows[#rows + 1] = GT.Report.AddMenu({
                 cells = { m.who, COLOR_SUB .. U.GuildName(m.g) .. "|r", Number(m.count), Number(m.items),
                     U.FormatGold(m.gold), U.FormatGold(m.tax), COLOR_SUB .. ShortDate(m.last) .. "|r" },
-                tooltip = string.format("%s, %s\n%d sales, %s items, %s paid, %s tax\nLast sale: %s", m.who, U.GuildName(m.g),
+                tooltip = string.format(GetString(FURYSGUILDTOOLSET_SALES_ITEMS_PAID_TAX_LAST_SALE), m.who, U.GuildName(m.g),
                     m.count, Number(m.items), U.FormatGold(m.gold), U.FormatGold(m.tax), U.FormatDate(m.last)),
             }, self:MenuItems({ who = m.who, g = m.g, t = "sale" }))
         end
@@ -1137,7 +1137,7 @@ function HT:Rows()
         for _, e in ipairs(self:EventList()) do
             if #rows >= MAX_ROWS_SHOWN then break end
             local date, guild = COLOR_SUB .. ShortDate(e.ts) .. "|r", COLOR_SUB .. U.GuildName(e.g) .. "|r"
-            local who = (e.who and e.who ~= "") and e.who or (COLOR_DIM .. "the guild|r")
+            local who = (e.who and e.who ~= "") and e.who or (COLOR_DIM .. GetString(FURYSGUILDTOOLSET_THE_GUILD_2))
             local cells
             if cat == "trader" then
                 cells = { date, guild, who, e.target or "", string.format("%dx %s", e.qty or 1, ColoredItem(e.link)),
@@ -1165,7 +1165,7 @@ function HT:FilterWords()
     local _, _, when = self:TimeRange()
     local what = cat.label
     if choice.id ~= "all" then what = what .. ": " .. choice.label end
-    return string.format("%s, %s, %s", what, when, GT.Report.GuildsText(self.filter.guildId, "all guilds"))
+    return string.format("%s, %s, %s", what, when, GT.Report.GuildsText(self.filter.guildId, GetString(FURYSGUILDTOOLSET_ALL_GUILDS_2)))
 end
 
 -- The oldest event in the History log, for "Log goes back to".
@@ -1186,21 +1186,21 @@ function HT:Summary()
     if view == "taken" then
         local taken, back = 0, 0
         for _, m in ipairs(self:TakenList()) do taken = taken + m.taken; back = back + m.back end
-        count = string.format("%s items taken, %s put back, %s%s kept|r (%d member and item pairs)",
+        count = string.format(GetString(FURYSGUILDTOOLSET_ITEMS_TAKEN_PUT_BACK_KEPT_MEMBER),
             Number(taken), Number(back), COLOR_OUT, Number(taken - back), #self:TakenList())
     elseif view == "members" then
-        count = string.format("%d members", #self:MemberList())
+        count = string.format(GetString(FURYSGUILDTOOLSET_MEMBERS_2), #self:MemberList())
     elseif view == "days" then
-        count = string.format("%d days", #self:DayList())
+        count = string.format(GetString(FURYSGUILDTOOLSET_DAYS), #self:DayList())
     elseif view == "sellers" then
-        count = string.format("%d sellers", #self:SellerList())
+        count = string.format(GetString(FURYSGUILDTOOLSET_SELLERS), #self:SellerList())
     elseif f.cat == "trader" then
         local list, gold, tax = self:Filtered(), 0, 0
         for _, e in ipairs(list) do gold = gold + (e.amount or 0); tax = tax + (e.tax or 0) end
-        count = string.format("%s %s, %s paid, %s tax", Number(#list), #list == 1 and "sale" or "sales", U.FormatGold(gold), U.FormatGold(tax))
+        count = string.format(GetString(FURYSGUILDTOOLSET_PAID_TAX), Number(#list), #list == 1 and (GetString(FURYSGUILDTOOLSET_SALE)) or GetString(FURYSGUILDTOOLSET_SALES_2), U.FormatGold(gold), U.FormatGold(tax))
     else
         local list = self:Filtered()
-        count = string.format("%s %s", Number(#list), #list == 1 and "event" or "events")
+        count = string.format("%s %s", Number(#list), #list == 1 and (GetString(FURYSGUILDTOOLSET_EVENT)) or GetString(FURYSGUILDTOOLSET_EVENTS))
         if f.cat == "items" and f.type ~= "notback" and f.type ~= "back" then
             local returns, taken, whole, part = self.log:GetReturns(), 0, 0, 0
             for _, e in ipairs(list) do
@@ -1211,16 +1211,16 @@ function HT:Summary()
                 end
             end
             if taken > 0 then
-                count = string.format("%s (%d stacks taken: %d put back whole, %d partly, %d not)", count, taken, whole, part, taken - whole - part)
+                count = string.format(GetString(FURYSGUILDTOOLSET_STACKS_TAKEN_PUT_BACK_WHOLE_PARTLY), count, taken, whole, part, taken - whole - part)
             end
         end
-        if #list > MAX_ROWS_SHOWN then count = count .. string.format(", newest %s shown", Number(MAX_ROWS_SHOWN)) end
+        if #list > MAX_ROWS_SHOWN then count = count .. string.format(GetString(FURYSGUILDTOOLSET_NEWEST_SHOWN), Number(MAX_ROWS_SHOWN)) end
     end
     local text = string.format("%s: %s.", self:FilterWords(), count)
     -- 1.34.41: a search left in the box filters every category, so say so up front.
     local search = zo_strtrim(f.search or "")
     if search ~= "" then
-        text = string.format("%sOnly events matching \"%s\" (the search box; its X clears it).|r  %s", COLOR_OUT, search, text)
+        text = string.format(GetString(FURYSGUILDTOOLSET_ONLY_EVENTS_MATCHING_THE_SEARCH_BOX), COLOR_OUT, search, text)
     end
     local categories = self:LiveCategories()
     if #categories > 0 then
@@ -1229,20 +1229,20 @@ function HT:Summary()
     end
     if f.cat == "all" or f.cat == "roster" or f.cat == "items" or f.cat == "gold" then
         local oldest = self:OldestLogged()
-        if oldest then text = text .. string.format("  %sLog goes back to %s.|r", COLOR_DIM, os.date("%Y-%m-%d", oldest)) end
+        if oldest then text = text .. string.format(GetString(FURYSGUILDTOOLSET_LOG_GOES_BACK_TO), COLOR_DIM, os.date("%Y-%m-%d", oldest)) end
     end
     return text
 end
 
 function HT:EmptyText()
     if not GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_BANKED_ITEM) then
-        return "Guild history is still loading. Events appear here as LibHistoire delivers them."
+        return GetString(FURYSGUILDTOOLSET_GUILD_HISTORY_IS_STILL_LOADING_EVENTS)
     end
     local search = zo_strtrim(self.filter.search or "")
     if search ~= "" then
-        return string.format("Nothing here matches the search \"%s\". Click the X in the search box at the top to see everything.", search)
+        return string.format(GetString(FURYSGUILDTOOLSET_NOTHING_HERE_MATCHES_THE_SEARCH_CLICK), search)
     end
-    return "No events match. Try another category, a longer time, another guild, or clear the search."
+    return GetString(FURYSGUILDTOOLSET_NO_EVENTS_MATCH_TRY_ANOTHER_CATEGORY)
 end
 
 -- Category row and drop-downs ---------------------------------------------------------------
@@ -1262,12 +1262,12 @@ function HT:CategoryButton()
     local choices = {}
     for _, cat in ipairs(CATS) do
         local c = { id = cat.id, label = cat.label }
-        if cat.id == "auto" and n > 0 then c.label = string.format("Auto (%d new)", n) end
+        if cat.id == "auto" and n > 0 then c.label = string.format(GetString(FURYSGUILDTOOLSET_AUTO_NEW), n) end
         choices[#choices + 1] = c
     end
-    return GT.Report.ChoiceButton("Category: ", choices, self.filter.cat,
+    return GT.Report.ChoiceButton(GetString(FURYSGUILDTOOLSET_CATEGORY), choices, self.filter.cat,
         function()
-            local lines = { "Which part of the guild history to show. Click to pick:" }
+            local lines = { GetString(FURYSGUILDTOOLSET_WHICH_PART_OF_THE_GUILD_HISTORY) }
             for _, cat in ipairs(CATS) do lines[#lines + 1] = cat.label .. ": " .. cat.tip end
             return table.concat(lines, "\n\n")
         end,
@@ -1276,36 +1276,36 @@ end
 
 -- Quick views: one click sets every filter for a common question.
 local QUICK = {
-    { label = "Withdrawals not put back (7 days)", tip = "Bank items taken and never put back, last 7 days.",
+    { label = GetString(FURYSGUILDTOOLSET_WITHDRAWALS_NOT_PUT_BACK_7_DAYS), tip = GetString(FURYSGUILDTOOLSET_BANK_ITEMS_TAKEN_AND_NEVER_PUT),
       set = { cat = "items", type = "notback", when = "7", view = "events" } },
-    { label = "Taken / put back summary (7 days)", tip = "Per member and item: taken, put back, kept. Biggest keepers first.",
+    { label = GetString(FURYSGUILDTOOLSET_TAKEN_PUT_BACK_SUMMARY_7_DAYS), tip = GetString(FURYSGUILDTOOLSET_PER_MEMBER_AND_ITEM_TAKEN_PUT),
       set = { cat = "items", type = "all", when = "7", view = "taken" } },
-    { label = "Taken / put back summary (30 days)", tip = "The same over 30 days.",
+    { label = GetString(FURYSGUILDTOOLSET_TAKEN_PUT_BACK_SUMMARY_30_DAYS), tip = GetString(FURYSGUILDTOOLSET_THE_SAME_OVER_30_DAYS),
       set = { cat = "items", type = "all", when = "30", view = "taken" } },
-    { label = "Gold deposits (7 days)", tip = "Who put gold in the bank this week (dues, raffle tickets, donations).",
+    { label = GetString(FURYSGUILDTOOLSET_GOLD_DEPOSITS_7_DAYS), tip = GetString(FURYSGUILDTOOLSET_WHO_PUT_GOLD_IN_THE_BANK),
       set = { cat = "gold", type = "in", when = "7", view = "events" } },
-    { label = "Gold deposits per member (30 days)", tip = "Gold in and out per member over 30 days.",
+    { label = GetString(FURYSGUILDTOOLSET_GOLD_DEPOSITS_PER_MEMBER_30_DAYS), tip = GetString(FURYSGUILDTOOLSET_GOLD_IN_AND_OUT_PER_MEMBER),
       set = { cat = "gold", type = "in", when = "30", view = "members" } },
-    { label = "Joined (7 days)", tip = "Everyone who joined in the last 7 days.",
+    { label = GetString(FURYSGUILDTOOLSET_JOINED_7_DAYS), tip = GetString(FURYSGUILDTOOLSET_EVERYONE_WHO_JOINED_IN_THE_LAST),
       set = { cat = "roster", type = "join", when = "7", view = "events" } },
-    { label = "Left and kicked (30 days)", tip = "Leaves and kicks, last 30 days.",
+    { label = GetString(FURYSGUILDTOOLSET_LEFT_AND_KICKED_30_DAYS), tip = GetString(FURYSGUILDTOOLSET_LEAVES_AND_KICKS_LAST_30_DAYS),
       set = { cat = "roster", type = "all", when = "30", view = "days" } },
-    { label = "Promotions and demotions (30 days)", tip = "Rank changes, last 30 days.",
+    { label = GetString(FURYSGUILDTOOLSET_PROMOTIONS_AND_DEMOTIONS_30_DAYS), tip = GetString(FURYSGUILDTOOLSET_RANK_CHANGES_LAST_30_DAYS),
       set = { cat = "roster", type = "ranks", when = "30", view = "events" } },
-    { label = "Kicks and blacklist (90 days)", tip = "Kicks and blacklist changes, last 90 days.",
+    { label = GetString(FURYSGUILDTOOLSET_KICKS_AND_BLACKLIST_90_DAYS), tip = GetString(FURYSGUILDTOOLSET_KICKS_AND_BLACKLIST_CHANGES_LAST_90),
       set = { cat = "roster", type = "kickbl", when = "90", view = "events" } },
-    { label = "Trader bids and hires (90 days)", tip = "The guild's hired trader bids, hires and refunds.",
+    { label = GetString(FURYSGUILDTOOLSET_TRADER_BIDS_AND_HIRES_90_DAYS), tip = GetString(FURYSGUILDTOOLSET_THE_GUILD_S_HIRED_TRADER_BIDS),
       set = { cat = "gold", type = "trader", when = "90", view = "events" } },
-    { label = "Trader sales today", tip = "Every sale at the guild's trader today.",
+    { label = GetString(FURYSGUILDTOOLSET_TRADER_SALES_TODAY), tip = GetString(FURYSGUILDTOOLSET_EVERY_SALE_AT_THE_GUILD_S_2),
       set = { cat = "trader", type = "all", when = "today", view = "events" } },
-    { label = "Bank activity per day (30 days)", tip = "Items and gold in and out, day by day.",
+    { label = GetString(FURYSGUILDTOOLSET_BANK_ACTIVITY_PER_DAY_30_DAYS), tip = GetString(FURYSGUILDTOOLSET_ITEMS_AND_GOLD_IN_AND_OUT),
       set = { cat = "all", type = "all", when = "30", view = "days" } },
 }
 
 function HT:QuickTip()
-    local lines = { "Ready-made setups for common questions. Click to pick one:" }
+    local lines = { GetString(FURYSGUILDTOOLSET_READY_MADE_SETUPS_FOR_COMMON_QUESTIONS) }
     for i, q in ipairs(QUICK) do lines[#lines + 1] = string.format("%d. %s", i, q.label) end
-    lines[#lines + 1] = "At the bottom: Clear filters (back to All, last 7 days) and Reload from LibHistoire."
+    lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_AT_THE_BOTTOM_CLEAR_FILTERS_BACK)
     return table.concat(lines, "\n")
 end
 
@@ -1316,12 +1316,12 @@ function HT:ShowQuickViews(button)
     end
     -- 2026.12.11.08: what the More button had, so the footer keeps room for the drop-downs.
     AddCustomMenuItem("-", function() end)
-    AddCustomMenuItem("Clear filters", function()
+    AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_CLEAR_FILTERS), function()
         self:ResetFilters()
         self:Redraw()
     end)
     if #self:LiveCategories() > 0 then
-        AddCustomMenuItem("Reload from LibHistoire", function() self:ReloadLive() end)
+        AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_RELOAD_FROM_LIBHISTOIRE), function() self:ReloadLive() end)
     end
     ShowMenu(button)
 end
@@ -1339,7 +1339,7 @@ function HT:WhenLabel()
     local f = self.filter
     if f.when == "custom" then
         local from, to = self:TimeRange()
-        return os.date("%m-%d", from) .. " to " .. os.date("%m-%d", to)
+        return os.date("%m-%d", from) .. GetString(FURYSGUILDTOOLSET_TO_6) .. os.date("%m-%d", to)
     end
     return FindChoice(WHEN, f.when).label
 end
@@ -1347,17 +1347,17 @@ end
 function HT:Footer()
     local f = self.filter
     return {
-        { label = "Type: " .. FindChoice(TYPE_CHOICES[f.cat], f.type).label, width = 250,
+        { label = GetString(FURYSGUILDTOOLSET_TYPE) .. FindChoice(TYPE_CHOICES[f.cat], f.type).label, width = 250,
           filter = true,
-          tip = "Which events of " .. CAT_BY_ID[f.cat].label .. " to show. Click to pick.\nThese are the game's own subcategories, plus finer ones (like Withdrawals not put back).",
+          tip = GetString(FURYSGUILDTOOLSET_WHICH_EVENTS_OF) .. CAT_BY_ID[f.cat].label .. GetString(FURYSGUILDTOOLSET_TO_SHOW_CLICK_TO_PICK_THESE),
           fn = function(button)
               Menu(button, TYPE_CHOICES[f.cat], f.type, function(choice)
                   f.type = choice.id
                   self:Redraw()
               end)
           end },
-        { label = "When: " .. self:WhenLabel(), width = 180, filter = true,
-          tip = "How far back to look. Click to pick, or Pick dates... for exact dates on a calendar.\nEverything kept = as many days as the History log keeps (settings).",
+        { label = GetString(FURYSGUILDTOOLSET_WHEN_2) .. self:WhenLabel(), width = 180, filter = true,
+          tip = GetString(FURYSGUILDTOOLSET_HOW_FAR_BACK_TO_LOOK_CLICK),
           fn = function(button)
               Menu(button, WHEN, f.when, function(choice)
                   if choice.id == "custom" then
@@ -1368,15 +1368,15 @@ function HT:Footer()
                   end
               end)
           end },
-        GT.Report.GuildChoiceButton(f.guildId, "Which guilds to show.", function(value) f.guildId = value end, true),
-        { label = "View: " .. FindChoice(VIEWS, self:View()).label, width = 180, filter = true,
+        GT.Report.GuildChoiceButton(f.guildId, GetString(FURYSGUILDTOOLSET_WHICH_GUILDS_TO_SHOW), function(value) f.guildId = value end, true),
+        { label = GetString(FURYSGUILDTOOLSET_VIEW_2) .. FindChoice(VIEWS, self:View()).label, width = 180, filter = true,
           tip = function()
-              local lines = { "How to show " .. CAT_BY_ID[f.cat].label .. ". Click to pick:" }
+              local lines = { GetString(FURYSGUILDTOOLSET_HOW_TO_SHOW) .. CAT_BY_ID[f.cat].label .. GetString(FURYSGUILDTOOLSET_CLICK_TO_PICK) }
               for _, v in ipairs(self:ViewChoices()) do lines[#lines + 1] = v.label .. ": " .. v.tip end
               return table.concat(lines, "\n")
           end,
           fn = function(button) Menu(button, self:ViewChoices(), self:View(), function(v) self:SetView(v.id) end) end },
-        { label = "Quick views", width = 130, menu = true, tip = function() return self:QuickTip() end,
+        { label = GetString(FURYSGUILDTOOLSET_QUICK_VIEWS), width = 130, menu = true, tip = function() return self:QuickTip() end,
           fn = function(button) self:ShowQuickViews(button) end },
     }
 end

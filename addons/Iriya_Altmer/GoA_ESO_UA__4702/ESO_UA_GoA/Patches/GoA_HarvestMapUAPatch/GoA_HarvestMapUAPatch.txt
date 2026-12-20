@@ -1,6 +1,6 @@
 ## Title: GoA UA Patch for HarvestMap
 ## Description: Ukrainian localization patch for HarvestMap
-## Author: GoA
+## Author: GoA (Guards of Amber)
 ## APIVersion: 101051 101052
 ## Version: 1.1.1ua
 ## AddOnVersion: 111

@@ -65,18 +65,18 @@ end
 CC:RegisterTile({
     id = "FurysGuildToolset.applications",
     addon = ADDON,
-    name = "Pending applications",
+    name = GetString(FURYSGUILDTOOLSET_PENDING_APPLICATIONS_2),
     glyph = "EsoUI/Art/MainMenu/menuBar_guilds_up.dds",
     essential = true,
     order = 10,
-    action = { name = "Review", tip = "Opens the game's Applications page for the guild with the most waiting, where you accept or decline them." },
+    action = { name = GetString(FURYSGUILDTOOLSET_REVIEW), tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_APPLICATIONS_PAGE) },
     count = function() return (Applications()), "warn" end,
     line = function()
         local total, counts = Applications()
-        if total == 0 then return "No pending applications" end
-        return string.format("%d pending %s (%s)", total, Plural(total, "application", "applications"), PerGuild(counts))
+        if total == 0 then return GetString(FURYSGUILDTOOLSET_NO_PENDING_APPLICATIONS) end
+        return string.format(GetString(FURYSGUILDTOOLSET_PENDING_3), total, Plural(total, GetString(FURYSGUILDTOOLSET_APPLICATION), GetString(FURYSGUILDTOOLSET_APPLICATIONS)), PerGuild(counts))
     end,
-    tip = "Players waiting for an answer to their application to one of your guilds. Click to open the game's Applications page for the guild with the most, where you accept or decline them; with none waiting, a click opens Fury's Guild Toolset. Shift+click to pick another guild.",
+    tip = GetString(FURYSGUILDTOOLSET_PLAYERS_WAITING_FOR_AN_ANSWER_TO),
     open = function()
         -- with applications waiting, the game's Applications page; with none, this addon's window
         local total = Applications()
@@ -92,7 +92,7 @@ CC:RegisterTile({
         for _, guildId in ipairs(U.GetGuildIds()) do
             if DoesPlayerHaveGuildPermission(guildId, GUILD_PERMISSION_MANAGE_APPLICATIONS) then
                 local n = GetGuildFinderNumGuildApplications(guildId)
-                items[#items + 1] = { string.format("Applications: %s (%d)", U.GuildName(guildId), n), function() OpenApplications(guildId) end }
+                items[#items + 1] = { string.format(GetString(FURYSGUILDTOOLSET_APPLICATIONS_4), U.GuildName(guildId), n), function() OpenApplications(guildId) end }
             end
         end
         return items
@@ -126,46 +126,46 @@ end
 CC:RegisterTile({
     id = "FurysGuildToolset.bankAlerts",
     addon = ADDON,
-    name = "New bank alerts",
+    name = GetString(FURYSGUILDTOOLSET_NEW_BANK_ALERTS),
     glyph = "EsoUI/Art/Icons/servicemappins/servicepin_bank.dds",
     essential = true,
     order = 20,
-    action = { name = "Review", tip = "Opens the Bank tab." },
+    action = { name = GetString(FURYSGUILDTOOLSET_REVIEW), tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_BANK_TAB) },
     count = function() return NewAlerts(), "bad" end,
     line = function()
         local bank = Bank()
-        if not (bank.sv and bank.sv.enabled) then return "Bank alerts are turned off" end
+        if not (bank.sv and bank.sv.enabled) then return GetString(FURYSGUILDTOOLSET_BANK_ALERTS_ARE_TURNED_OFF) end
         local n = NewAlerts()
-        if n == 0 then return "No new bank alerts" end
-        return string.format("%d new bank %s", n, Plural(n, "alert", "alerts"))
+        if n == 0 then return GetString(FURYSGUILDTOOLSET_NO_NEW_BANK_ALERTS) end
+        return string.format(GetString(FURYSGUILDTOOLSET_NEW_BANK), n, Plural(n, GetString(FURYSGUILDTOOLSET_ALERT), GetString(FURYSGUILDTOOLSET_ALERTS)))
     end,
-    tip = "Members who took more from a guild bank than your limits allow, that you haven't seen yet. Click to open the Bank tab.",
+    tip = GetString(FURYSGUILDTOOLSET_MEMBERS_WHO_TOOK_MORE_FROM_A),
     open = function() GT.Report:Show("bank") end,
 })
 
 CC:RegisterTile({
     id = "FurysGuildToolset.actionDue",
     addon = ADDON,
-    name = "Warn or demote due",
+    name = GetString(FURYSGUILDTOOLSET_WARN_OR_DEMOTE_DUE),
     glyph = "EsoUI/Art/Guild/tabIcon_ranks_up.dds",
     essential = true,
     order = 30,
-    action = { name = "Review", tip = "Opens the Bank tab, where you right-click a row to warn, demote or dismiss." },
+    action = { name = GetString(FURYSGUILDTOOLSET_REVIEW), tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_BANK_TAB_WHERE_YOU) },
     count = function() return #(OpenCases()), "warn" end,
     line = function()
         local list, counts = OpenCases()
-        if #list == 0 then return "No warn or demote waiting" end
-        return string.format("%d %s waiting for a warn or demote (%s)", #list, Plural(#list, "member", "members"), PerGuild(counts))
+        if #list == 0 then return GetString(FURYSGUILDTOOLSET_NO_WARN_OR_DEMOTE_WAITING) end
+        return string.format(GetString(FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE), #list, Plural(#list, GetString(FURYSGUILDTOOLSET_MEMBER_3), GetString(FURYSGUILDTOOLSET_MEMBERS)), PerGuild(counts))
     end,
     tip = function()
         local list = OpenCases()
-        if #list == 0 then return "Bank alerts you haven't warned, demoted, kicked or dismissed yet. None right now." end
-        local lines = { "Bank alerts you haven't dealt with yet:" }
+        if #list == 0 then return GetString(FURYSGUILDTOOLSET_BANK_ALERTS_YOU_HAVEN_T_WARNED) end
+        local lines = { GetString(FURYSGUILDTOOLSET_BANK_ALERTS_YOU_HAVEN_T_DEALT) }
         for i, case in ipairs(list) do
-            if i > 8 then lines[#lines + 1] = string.format("...and %d more", #list - 8); break end
+            if i > 8 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_AND_MORE_2), #list - 8); break end
             lines[#lines + 1] = string.format("%s (%s): %s", case.name, case.guildName or U.GuildName(case.guildId), SEVERITY_WORD[case.severity] or "warn")
         end
-        lines[#lines + 1] = "Click to open the Bank tab, then right-click a row."
+        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BANK_TAB)
         return table.concat(lines, "\n")
     end,
     open = function() GT.Report:Show("bank") end,
@@ -185,37 +185,37 @@ end
 CC:RegisterTile({
     id = "FurysGuildToolset.newHoppers",
     addon = ADDON,
-    name = "New bank hoppers",
+    name = GetString(FURYSGUILDTOOLSET_NEW_BANK_HOPPERS),
     glyph = "EsoUI/Art/Contacts/tabIcon_ignored_up.dds",
     essential = true,
     order = 22,
-    action = { name = "Review", tip = "Opens the Bad Guys tab, where you blacklist or dismiss them." },
+    action = { name = GetString(FURYSGUILDTOOLSET_REVIEW), tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_BAD_GUYS_TAB_WHERE) },
     count = function()
         local list = NewHoppers()
         return list and #list or 0, "bad"
     end,
     line = function()
         local list = NewHoppers()
-        if not list then return "Bank hopper report is turned off" end
-        if #list == 0 then return "No new bank hoppers" end
+        if not list then return GetString(FURYSGUILDTOOLSET_BANK_HOPPER_REPORT_IS_TURNED_OFF) end
+        if #list == 0 then return GetString(FURYSGUILDTOOLSET_NO_NEW_BANK_HOPPERS) end
         if #list == 1 then
             local r = list[1]
-            return string.format("1 new bank hopper: %s left %s after %s", r.name, r.guildName or U.GuildName(r.guildId), U.FormatDuration(r.leaveTs - r.joinTs))
+            return string.format(GetString(FURYSGUILDTOOLSET_N1_NEW_BANK_HOPPER_LEFT_AFTER), r.name, r.guildName or U.GuildName(r.guildId), U.FormatDuration(r.leaveTs - r.joinTs))
         end
         local counts = {}
         for _, r in ipairs(list) do counts[r.guildId] = (counts[r.guildId] or 0) + 1 end
-        return string.format("%d new bank hoppers (%s)", #list, PerGuild(counts))
+        return string.format(GetString(FURYSGUILDTOOLSET_NEW_BANK_HOPPERS_2), #list, PerGuild(counts))
     end,
     tip = function()
         local list = NewHoppers()
-        if not list then return "Members who joined one of your guilds and left again soon after. Turn on \"Enable hopper report\" in Guild Toolset settings > Bank hoppers and watchlist." end
-        if #list == 0 then return "Members who joined one of your guilds and left again soon after, often to empty the bank, that you haven't blacklisted or dismissed yet. None right now." end
-        local lines = { "Joined and left again soon after, nothing done yet:" }
+        if not list then return GetString(FURYSGUILDTOOLSET_MEMBERS_WHO_JOINED_ONE_OF_YOUR) end
+        if #list == 0 then return GetString(FURYSGUILDTOOLSET_MEMBERS_WHO_JOINED_ONE_OF_YOUR_2) end
+        local lines = { GetString(FURYSGUILDTOOLSET_JOINED_AND_LEFT_AGAIN_SOON_AFTER) }
         for i, r in ipairs(list) do
-            if i > 8 then lines[#lines + 1] = string.format("...and %d more", #list - 8); break end
-            lines[#lines + 1] = string.format("%s left %s after %s", r.name, r.guildName or U.GuildName(r.guildId), U.FormatDuration(r.leaveTs - r.joinTs))
+            if i > 8 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_AND_MORE_2), #list - 8); break end
+            lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_LEFT_AFTER), r.name, r.guildName or U.GuildName(r.guildId), U.FormatDuration(r.leaveTs - r.joinTs))
         end
-        lines[#lines + 1] = "Click to open the Bad Guys tab."
+        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BAD_GUYS)
         return table.concat(lines, "\n")
     end,
     open = function() GT.Report:Show("watchlist") end,
@@ -224,20 +224,20 @@ CC:RegisterTile({
 CC:RegisterTile({
     id = "FurysGuildToolset.autoReview",
     addon = ADDON,
-    name = "Automatic actions to review",
+    name = GetString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW),
     glyph = "EsoUI/Art/MainMenu/menuBar_journal_up.dds",
     essential = true,
     order = 24,
-    action = { name = "Review", tip = "Opens History on the Auto category, showing only the ones you haven't reviewed." },
+    action = { name = GetString(FURYSGUILDTOOLSET_REVIEW), tip = GetString(FURYSGUILDTOOLSET_OPENS_HISTORY_ON_THE_AUTO_CATEGORY) },
     count = function() return GT.AutoLog:CountNew(), "warn" end,
     line = function()
         local n = GT.AutoLog:CountNew()
-        if n == 0 then return "No automatic actions to review" end
+        if n == 0 then return GetString(FURYSGUILDTOOLSET_NO_AUTOMATIC_ACTIONS_TO_REVIEW) end
         local newest = GT.AutoLog:NewestNewText() or ""
-        if n == 1 then return "1 automatic action to review: " .. newest end
-        return string.format("%d automatic actions to review, newest: %s", n, newest)
+        if n == 1 then return GetString(FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_TO_REVIEW_2) .. newest end
+        return string.format(GetString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW_NEWEST_2), n, newest)
     end,
-    tip = "Things Guild Toolset did on its own (auto-demotes, demotions it skipped, the auto-demote limit) that you haven't reviewed yet. Click to see them in History, Category: Auto. Right-click a row there and pick Mark reviewed.",
+    tip = GetString(FURYSGUILDTOOLSET_THINGS_GUILD_TOOLSET_DID_ON_ITS),
     open = function() GT.AutoLog:ShowNew() end,
 })
 
@@ -262,26 +262,26 @@ end
 CC:RegisterTile({
     id = "FurysGuildToolset.guildBanks",
     addon = ADDON,
-    name = "Guild banks",
+    name = GetString(FURYSGUILDTOOLSET_GUILD_BANKS),
     glyph = "EsoUI/Art/Icons/servicemappins/servicepin_bank.dds",
     order = 35,
-    action = { name = "Open", tip = "Opens the Bank tab." },
+    action = { name = GetString(FURYSGUILDTOOLSET_OPEN_4), tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_BANK_TAB) },
     count = function() return #NearlyFull(), "warn" end,
     line = function()
         local bank = Bank()
         local lines = bank.sv and bank:GuildLines() or {}
-        if #lines == 0 then return "Bank space, bank alerts and restack are turned off" end
+        if #lines == 0 then return GetString(FURYSGUILDTOOLSET_BANK_SPACE_BANK_ALERTS_AND_RESTACK) end
         local full = NearlyFull()
-        if #full == 0 then return "No guild bank is nearly full" end
+        if #full == 0 then return GetString(FURYSGUILDTOOLSET_NO_GUILD_BANK_IS_NEARLY_FULL) end
         local names = {}
         for _, guildId in ipairs(full) do names[#names + 1] = U.GuildName(guildId) end
-        return string.format("%d guild %s nearly full (%s)", #full, Plural(#full, "bank", "banks"), table.concat(names, ", "))
+        return string.format(GetString(FURYSGUILDTOOLSET_GUILD_NEARLY_FULL), #full, Plural(#full, GetString(FURYSGUILDTOOLSET_BANK_3), GetString(FURYSGUILDTOOLSET_BANKS)), table.concat(names, ", "))
     end,
     tip = function()
         local bank = Bank()
         local lines = bank.sv and bank:GuildLines() or {}
-        if #lines == 0 then return "Each guild bank: how full it is, stacks taken today and put back, and the last restack. Turn on Bank space, Bank alerts or Guild bank restack in Guild Toolset settings." end
-        lines[#lines + 1] = "Click to open the Bank tab."
+        if #lines == 0 then return GetString(FURYSGUILDTOOLSET_EACH_GUILD_BANK_HOW_FULL_IT_2) end
+        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BANK_TAB_2)
         return table.concat(lines, "\n")
     end,
     open = function() GT.Report:Show("bank") end,
@@ -309,7 +309,7 @@ local function Reset(key) kept[key] = nil end
 -- Up to `most` lines of a list, then "...and N more".
 local function Lines(lines, list, most, fn)
     for i, item in ipairs(list) do
-        if i > most then lines[#lines + 1] = string.format("...and %d more", #list - most); break end
+        if i > most then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_AND_MORE_2), #list - most); break end
         lines[#lines + 1] = fn(item)
     end
 end
@@ -332,7 +332,7 @@ end
 CC:RegisterTile({
     id = "FurysGuildToolset.inactive",
     addon = ADDON,
-    name = "Inactive members",
+    name = GetString(FURYSGUILDTOOLSET_INACTIVE_MEMBERS),
     glyph = "EsoUI/Art/Guild/tabIcon_roster_up.dds",
     order = 40,
     count = function()
@@ -341,20 +341,20 @@ CC:RegisterTile({
     end,
     line = function()
         local found = Inactive()
-        if not found then return "Inactivity alerts are turned off" end
+        if not found then return GetString(FURYSGUILDTOOLSET_INACTIVITY_ALERTS_ARE_TURNED_OFF) end
         local n = #found.list
-        if n == 0 then return "Nobody is past your inactive limits" end
-        return string.format("%d inactive %s (%s)", n, Plural(n, "member", "members"), PerGuild(found.counts))
+        if n == 0 then return GetString(FURYSGUILDTOOLSET_NOBODY_IS_PAST_YOUR_INACTIVE_LIMITS) end
+        return string.format(GetString(FURYSGUILDTOOLSET_INACTIVE_2), n, Plural(n, GetString(FURYSGUILDTOOLSET_MEMBER_3), GetString(FURYSGUILDTOOLSET_MEMBERS)), PerGuild(found.counts))
     end,
     tip = function()
         local found = Inactive()
-        if not found then return "Members offline longer than the limit for their rank. Turn on Inactivity alerts in Guild Toolset settings > Guild rules." end
-        if #found.list == 0 then return "Members offline longer than the limit for their rank. None right now." end
-        local lines = { "Offline longer than the limit for their rank:" }
+        if not found then return GetString(FURYSGUILDTOOLSET_MEMBERS_OFFLINE_LONGER_THAN_THE_LIMIT) end
+        if #found.list == 0 then return GetString(FURYSGUILDTOOLSET_MEMBERS_OFFLINE_LONGER_THAN_THE_LIMIT_2) end
+        local lines = { GetString(FURYSGUILDTOOLSET_OFFLINE_LONGER_THAN_THE_LIMIT_FOR) }
         Lines(lines, found.list, 8, function(m)
-            return string.format("%s (%s): %d days, limit %d", m.name, U.GuildName(m.guildId), math.floor(m.offlineSecs / 86400), m.limitDays or 0)
+            return string.format(GetString(FURYSGUILDTOOLSET_DAYS_LIMIT), m.name, U.GuildName(m.guildId), math.floor(m.offlineSecs / 86400), m.limitDays or 0)
         end)
-        lines[#lines + 1] = "Click to open the Inactive tab. Counted again once a minute."
+        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_INACTIVE_TAB)
         return table.concat(lines, "\n")
     end,
     open = function()
@@ -385,7 +385,7 @@ local function WatchedJoins()
                             local person = blacklists[zo_strlower(name)]
                             for _, ban in ipairs(person and person.bans or {}) do
                                 if ban.guildId ~= guildId then
-                                    why = string.format("on the %s blacklist", U.GuildName(ban.guildId))
+                                    why = string.format(GetString(FURYSGUILDTOOLSET_ON_THE_BLACKLIST), U.GuildName(ban.guildId))
                                     break
                                 end
                             end
@@ -418,7 +418,7 @@ end)
 CC:RegisterTile({
     id = "FurysGuildToolset.watched",
     addon = ADDON,
-    name = "Watched player joined",
+    name = GetString(FURYSGUILDTOOLSET_WATCHED_PLAYER_JOINED),
     glyph = "EsoUI/Art/Contacts/tabIcon_ignored_up.dds",
     order = 50,
     count = function()
@@ -427,19 +427,19 @@ CC:RegisterTile({
     end,
     line = function()
         local list = WatchedJoins()
-        if not list then return "Bank hopper report is turned off" end
-        if #list == 0 then return "No watched player joined" end
-        return string.format("%d watched %s joined", #list, Plural(#list, "player", "players"))
+        if not list then return GetString(FURYSGUILDTOOLSET_BANK_HOPPER_REPORT_IS_TURNED_OFF) end
+        if #list == 0 then return GetString(FURYSGUILDTOOLSET_NO_WATCHED_PLAYER_JOINED) end
+        return string.format(GetString(FURYSGUILDTOOLSET_WATCHED_JOINED), #list, Plural(#list, GetString(FURYSGUILDTOOLSET_PLAYER), GetString(FURYSGUILDTOOLSET_PLAYERS)))
     end,
     tip = function()
         local list = WatchedJoins()
-        if not list then return "Someone on your watchlist, or on another of your guilds' blacklists, joined one of your guilds. Turn on \"Enable hopper report\" in Guild Toolset settings > Bank hoppers and watchlist, and \"Alert when a watched or blacklisted person joins\" in Rules for each guild." end
-        if #list == 0 then return "Someone on your watchlist, or on another of your guilds' blacklists, joined one of your guilds and is still in it. Nobody right now." end
-        local lines = { "Joined recently and still in the guild:" }
+        if not list then return GetString(FURYSGUILDTOOLSET_SOMEONE_ON_YOUR_WATCHLIST_OR_ON) end
+        if #list == 0 then return GetString(FURYSGUILDTOOLSET_SOMEONE_ON_YOUR_WATCHLIST_OR_ON_2) end
+        local lines = { GetString(FURYSGUILDTOOLSET_JOINED_RECENTLY_AND_STILL_IN_THE) }
         Lines(lines, list, 8, function(w)
-            return string.format("%s joined %s %s ago: %s", w.name, U.GuildName(w.guildId), ZO_FormatTimeLargestTwo(GetTimeStamp() - w.at, TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL), w.why)
+            return string.format(GetString(FURYSGUILDTOOLSET_JOINED_AGO), w.name, U.GuildName(w.guildId), ZO_FormatTimeLargestTwo(GetTimeStamp() - w.at, TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL), w.why)
         end)
-        lines[#lines + 1] = "Click to open the Bad Guys tab. It clears when they leave, or after your hopper time limit."
+        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_BAD_GUYS_2)
         return table.concat(lines, "\n")
     end,
     open = function() GT.Report:Show("watchlist") end,
@@ -466,8 +466,8 @@ local function Raffles()
             level = Raffle:EndingSoon(r) and "warn" or "good"
         end
         if level then
-            local when = status == "closed" and "sales ended, draw the winners"
-                or string.format("ends in %s", Raffle.NiceLeft(Raffle:EndTime(r) - now))
+            local when = status == "closed" and (GetString(FURYSGUILDTOOLSET_SALES_ENDED_DRAW_THE_WINNERS))
+                or string.format(GetString(FURYSGUILDTOOLSET_ENDS_IN_2), Raffle.NiceLeft(Raffle:EndTime(r) - now))
             list[#list + 1] = { r = r, level = level, text = string.format("%s: %s", Raffle:Name(r), when) }
             if not worst or LEVEL_RANK[level] > LEVEL_RANK[worst] then worst = level end
         end
@@ -478,16 +478,16 @@ end
 CC:RegisterTile({
     id = "FurysGuildToolset.raffle",
     addon = ADDON,
-    name = "Raffle",
+    name = GetString(FURYSGUILDTOOLSET_RAFFLE_2),
     glyph = "EsoUI/Art/Vendor/vendor_tabIcon_sell_up.dds",
     order = 60,
     -- 1.34.62: the button on the Command Center's Bridge says "Draw" once sales have ended
     action = {
         name = function()
             local _, worst = Raffles()
-            return worst == "bad" and "Draw" or "Open"
+            return worst == "bad" and (GetString(FURYSGUILDTOOLSET_DRAW)) or GetString(FURYSGUILDTOOLSET_OPEN_4)
         end,
-        tip = "Opens the most urgent raffle: the one waiting for its draw, else the one ending first.",
+        tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_MOST_URGENT_RAFFLE_THE),
     },
     count = function()
         local list, worst = Raffles()
@@ -495,22 +495,22 @@ CC:RegisterTile({
     end,
     line = function()
         local list = Raffles()
-        if not list then return "The raffle is turned off" end
-        if #list == 0 then return "No raffle selling" end
+        if not list then return GetString(FURYSGUILDTOOLSET_THE_RAFFLE_IS_TURNED_OFF) end
+        if #list == 0 then return GetString(FURYSGUILDTOOLSET_NO_RAFFLE_SELLING) end
         if #list == 1 then return list[1].text end
-        return string.format("%d raffles: %s", #list, list[1].text)
+        return string.format(GetString(FURYSGUILDTOOLSET_RAFFLES_2), #list, list[1].text)
     end,
     tip = function()
         local list = Raffles()
-        if not list then return "Raffles selling tickets or waiting for their draw. Turn it on in Guild Toolset - Raffle settings." end
-        if #list == 0 then return "Raffles selling tickets or waiting for their draw. None right now." end
+        if not list then return GetString(FURYSGUILDTOOLSET_RAFFLES_SELLING_TICKETS_OR_WAITING_FOR) end
+        if #list == 0 then return GetString(FURYSGUILDTOOLSET_RAFFLES_SELLING_TICKETS_OR_WAITING_FOR_2) end
         local lines = {}
         for _, item in ipairs(list) do
             lines[#lines + 1] = item.text
             lines[#lines + 1] = "   " .. Raffle:TotalsText(item.r)
         end
-        lines[#lines + 1] = string.format("Green: selling. Yellow: ends within %d hours. Red: draw the winners.", Raffle.sv.soonHours or 12)
-        lines[#lines + 1] = "Click to open the Raffle tab. Shift+click to pick a raffle."
+        lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_GREEN_SELLING_YELLOW_ENDS_WITHIN_HOURS), Raffle.sv.soonHours or 12)
+        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_RAFFLE_TAB)
         return table.concat(lines, "\n")
     end,
     open = function()
@@ -530,7 +530,7 @@ CC:RegisterTile({
         local items = {}
         for _, item in ipairs(Raffles() or {}) do
             local r = item.r
-            items[#items + 1] = { "Raffle: " .. item.text, function() Raffle:Show(r) end }
+            items[#items + 1] = { GetString(FURYSGUILDTOOLSET_RAFFLE_4) .. item.text, function() Raffle:Show(r) end }
         end
         return items
     end,
@@ -549,18 +549,18 @@ end
 local function DaysText(days)
     if days % 365 == 0 then
         local years = days / 365
-        return years == 1 and "1 year" or (years .. " years")
+        return years == 1 and (GetString(FURYSGUILDTOOLSET_N1_YEAR)) or (years .. GetString(FURYSGUILDTOOLSET_YEARS_2))
     end
-    return days .. " days"
+    return days .. GetString(FURYSGUILDTOOLSET_DAYS_2)
 end
 
 CC:RegisterTile({
     id = "FurysGuildToolset.anniversaries",
     addon = ADDON,
-    name = "Anniversaries waiting",
+    name = GetString(FURYSGUILDTOOLSET_ANNIVERSARIES_WAITING),
     glyph = "EsoUI/Art/Journal/journal_tabIcon_achievements_up.dds",
     order = 70,
-    action = { name = "Open list", tip = "Opens the Guild Toolset Members tab with the anniversaries list showing. Pick one there to put it in the guild's chat box." },
+    action = { name = GetString(FURYSGUILDTOOLSET_OPEN_LIST), tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_TOOLSET_MEMBERS_TAB) },
     -- 2026.12.11.13 (Albert): while someone on the list is online, the tile is "To do" instead of
     -- good news (yellow, counted on the strip), its line says how many are online, and its strip
     -- icon glows softly (Command Center 2026.12.11.04 and later; older ones skip glow).
@@ -575,23 +575,23 @@ CC:RegisterTile({
     end,
     line = function()
         local list = Waiting()
-        if not list then return "Member anniversaries are turned off" end
-        if #list == 0 then return "No anniversary waiting" end
-        local text = string.format("%d %s to congratulate", #list, Plural(#list, "anniversary", "anniversaries"))
+        if not list then return GetString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES_ARE_TURNED_OFF) end
+        if #list == 0 then return GetString(FURYSGUILDTOOLSET_NO_ANNIVERSARY_WAITING) end
+        local text = string.format(GetString(FURYSGUILDTOOLSET_TO_CONGRATULATE), #list, Plural(#list, GetString(FURYSGUILDTOOLSET_ANNIVERSARY), GetString(FURYSGUILDTOOLSET_ANNIVERSARIES_2)))
         local online = Milestones:OnlineCount(list)
-        if online > 0 then text = string.format("%s, %d online now", text, online) end
+        if online > 0 then text = string.format(GetString(FURYSGUILDTOOLSET_ONLINE_NOW_3), text, online) end
         return text
     end,
     tip = function()
         local list = Waiting()
-        if not list then return "Members who reached a milestone in the guild. Turn them on in Guild Toolset settings > Member anniversaries." end
-        if #list == 0 then return "Members who reached a milestone in the guild, waiting for your congratulations. None right now." end
-        local lines = { "Waiting for your congratulations:" }
+        if not list then return GetString(FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN_2) end
+        if #list == 0 then return GetString(FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN_3) end
+        local lines = { GetString(FURYSGUILDTOOLSET_WAITING_FOR_YOUR_CONGRATULATIONS) }
         Lines(lines, list, 8, function(w)
-            return string.format("%s: %s in %s%s", w.name, DaysText(w.days), U.GuildName(w.guildId),
-                Milestones:IsOnline(w) and " (online now)" or "")
+            return string.format(GetString(FURYSGUILDTOOLSET_IN_7), w.name, DaysText(w.days), U.GuildName(w.guildId),
+                Milestones:IsOnline(w) and (GetString(FURYSGUILDTOOLSET_ONLINE_NOW_4)) or "")
         end)
-        lines[#lines + 1] = "Click to open the list on the Members tab. A name stays until your line shows in guild chat."
+        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_LIST_ON)
         return table.concat(lines, "\n")
     end,
     -- 2026.12.10.04 (Albert): the tile only opens the list; it never fills chat by itself.
@@ -636,7 +636,7 @@ end
 CC:RegisterTile({
     id = "FurysGuildToolset.sales",
     addon = ADDON,
-    name = "Trader sales this week",
+    name = GetString(FURYSGUILDTOOLSET_TRADER_SALES_THIS_WEEK),
     glyph = "EsoUI/Art/Currency/currency_gold.dds",
     order = 80,
     count = function()
@@ -647,29 +647,29 @@ CC:RegisterTile({
     end,
     line = function()
         local list = SalesList()
-        if not list then return "Trader and sales are turned off" end
-        if #list == 0 then return "No trader sales yet this week" end
+        if not list then return GetString(FURYSGUILDTOOLSET_TRADER_AND_SALES_ARE_TURNED_OFF) end
+        if #list == 0 then return GetString(FURYSGUILDTOOLSET_NO_TRADER_SALES_YET_THIS_WEEK) end
         local parts = {}
         for _, e in ipairs(list) do
-            parts[#parts + 1] = string.format("%s %d (today %d)", U.GuildName(e.guildId), e.sales, e.today)
+            parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_TODAY_2), U.GuildName(e.guildId), e.sales, e.today)
         end
-        return "Sales this week: " .. table.concat(parts, ", ")
+        return GetString(FURYSGUILDTOOLSET_SALES_THIS_WEEK) .. table.concat(parts, ", ")
     end,
     tip = function()
         local list, start = SalesList()
-        if not list then return "Sales at your guilds' traders this trader week and today. Turn them on in Guild Toolset settings > Trader and sales." end
-        if not GT:AnyAlertGuild() then return "Sales at your guilds' traders this trader week and today. No guild is ticked in Guild Toolset's guild settings." end
-        local lines = { string.format("Sales at your guilds' traders since the trader change (%s), from guild history:", os.date("%a %b %d %H:%M", start)) }
-        if #list == 0 then lines[#lines + 1] = "No sales read yet this week." end
+        if not list then return GetString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS) end
+        if not GT:AnyAlertGuild() then return GetString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS_2) end
+        local lines = { string.format(GetString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_SINCE), os.date("%a %b %d %H:%M", start)) }
+        if #list == 0 then lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_NO_SALES_READ_YET_THIS_WEEK) end
         Lines(lines, list, 8, function(e)
-            return string.format("%s: %d %s this week, %s sales tax (%s sold). Today (since midnight): %d, %s%s", U.GuildName(e.guildId),
-                e.sales, Plural(e.sales, "sale", "sales"), U.FormatGold(e.tax), U.FormatGold(e.value), e.today, U.FormatGold(e.todayTax),
-                e.read == true and "" or e.read == "failed" and " (couldn't read today's history)" or " (still reading)")
+            return string.format(GetString(FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY), U.GuildName(e.guildId),
+                e.sales, Plural(e.sales, GetString(FURYSGUILDTOOLSET_SALE), GetString(FURYSGUILDTOOLSET_SALES_2)), U.FormatGold(e.tax), U.FormatGold(e.value), e.today, U.FormatGold(e.todayTax),
+                e.read == true and "" or e.read == "failed" and (GetString(FURYSGUILDTOOLSET_COULDN_T_READ_TODAY_S_HISTORY)) or GetString(FURYSGUILDTOOLSET_STILL_READING))
         end)
         if not GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_TRADER, nil, "weekly") then
-            lines[#lines + 1] = "Guild history is still loading, so these may go up."
+            lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_GUILD_HISTORY_IS_STILL_LOADING_SO)
         end
-        lines[#lines + 1] = "Click to open the Trader tab."
+        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_CLICK_TO_OPEN_THE_TRADER_TAB)
         return table.concat(lines, "\n")
     end,
     open = function() GT.Report:Show("trader") end,
@@ -694,7 +694,7 @@ if CC.RegisterTimeline then
                 local ev = sv.event
                 local start = Events.StartTime(ev.time, now)
                 if start then
-                    items[#items + 1] = { at = start, text = "Guild event: " .. ev.title, sub = ev.time,
+                    items[#items + 1] = { at = start, text = GetString(FURYSGUILDTOOLSET_GUILD_EVENT) .. ev.title, sub = ev.time,
                                           open = function() GT.Report:Show("events") end }
                 end
             end
@@ -703,9 +703,9 @@ if CC.RegisterTimeline then
                     local status = Raffle:Status(r)
                     local at, words
                     if status == "selling" then
-                        at, words = Raffle:EndTime(r), "Raffle ends: "
+                        at, words = Raffle:EndTime(r), GetString(FURYSGUILDTOOLSET_RAFFLE_ENDS)
                     elseif status == "scheduled" then
-                        at, words = Raffle:StartTime(r), "Raffle starts: "
+                        at, words = Raffle:StartTime(r), GetString(FURYSGUILDTOOLSET_RAFFLE_STARTS)
                     end
                     if at then
                         items[#items + 1] = { at = at, text = words .. Raffle:Name(r), open = function() Raffle:Show(r) end }

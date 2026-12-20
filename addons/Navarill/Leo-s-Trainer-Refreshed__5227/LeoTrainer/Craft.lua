@@ -6,12 +6,12 @@ local Craft = {
 function Craft.Initialize()
 end
 
-function Craft.MaxStyle(piece)
+function Craft.MaxStyle(piece, usedStyles)
     local maxStyleId = -1
     local maxQty = 0
     for _, i in ipairs(LeoTrainer.const.racialStyles) do
         if IsSmithingStyleKnown(i, piece) == true then
-            local qty = GetCurrentSmithingStyleItemCount(i)
+            local qty = GetCurrentSmithingStyleItemCount(i) - (usedStyles and usedStyles[i] or 0)
             if qty > maxQty then
                 maxStyleId = i
                 maxQty = qty
@@ -86,40 +86,70 @@ function Craft.MarkItem(bagId, slotIndex)
     end
 end
 
-local function addItemToLLC(queueIndex, data)
-    LeoTrainer.log("Crafting " .. data.itemLink .. " (" .. data.researchName .. ") ...")
+local function addItemToLLC(queueIndex, data, budget)
+    local itemLabel = data.itemLink .. " (" .. data.researchName .. ")"
 
     local craftLines = Craft.namesToPatternIndexes and Craft.namesToPatternIndexes[data.craft] and Craft.namesToPatternIndexes[data.craft]["lines"]
     local patternIndex = craftLines and craftLines[data.line]
     if not patternIndex then
-        LeoTrainer.debug("Missing pattern mapping for craft " .. tostring(data.craft) .. " line " .. tostring(data.line))
+        LeoTrainer.log("Cannot craft " .. itemLabel .. ": pattern not found at this station. Item remains in queue.")
         return false
     end
     data.patternIndex = patternIndex
 
+    if budget.freeSlots <= 0 then
+        LeoTrainer.log("Cannot craft " .. itemLabel .. ": backpack is full. Item remains in queue.")
+        return false
+    end
+
     local matName, _, matReq = GetSmithingPatternMaterialItemInfo(data.patternIndex, data.materialIndex)
     data.materialQuantity = matReq
 
-    local curMats = GetCurrentSmithingMaterialItemCount(data.patternIndex, data.materialIndex)
+    local matKey = data.patternIndex .. ":" .. data.materialIndex
+    local usedMats = budget.mats[matKey] or 0
+    local curMats = GetCurrentSmithingMaterialItemCount(data.patternIndex, data.materialIndex) - usedMats
     if curMats < data.materialQuantity then
-        local diff = data.materialQuantity - curMats
-        LeoTrainer.log("Not enough " .. matName .. ". Need " .. diff .. " more.")
+        local diff = data.materialQuantity - math.max(curMats, 0)
+        local displayMat = (matName and matName ~= "") and zo_strformat(SI_TOOLTIP_ITEM_NAME, matName) or "material"
+        LeoTrainer.log("Cannot craft " .. itemLabel .. ": not enough " .. displayMat .. " (need " .. diff .. " more). Item remains in queue.")
         return false
     end
 
-    data.itemStyleId = Craft.MaxStyle(data.patternIndex)
+    local traitItemIndex = data.traitIndex + 1
+    if traitItemIndex > 1 then
+        local usedTraits = budget.traits[traitItemIndex] or 0
+        local curTraits = GetCurrentSmithingTraitItemCount(traitItemIndex) - usedTraits
+        if curTraits < 1 then
+            local _, traitMatName = GetSmithingTraitItemInfo(traitItemIndex)
+            local displayTrait = (traitMatName and traitMatName ~= "") and zo_strformat(SI_TOOLTIP_ITEM_NAME, traitMatName) or "trait material"
+            LeoTrainer.log("Cannot craft " .. itemLabel .. ": not enough " .. displayTrait .. " (need 1 more). Item remains in queue.")
+            return false
+        end
+    end
 
+    data.itemStyleId = Craft.MaxStyle(data.patternIndex, budget.styles)
     if data.itemStyleId == -1 and data.craft ~= CRAFTING_TYPE_JEWELRYCRAFTING then
-        LeoTrainer.log("Not enough known style material.")
+        LeoTrainer.log("Cannot craft " .. itemLabel .. ": no known racial style material available. Item remains in queue.")
         return false
     end
+
+    budget.freeSlots = budget.freeSlots - 1
+    budget.mats[matKey] = usedMats + data.materialQuantity
+    if traitItemIndex > 1 then
+        budget.traits[traitItemIndex] = (budget.traits[traitItemIndex] or 0) + 1
+    end
+    if data.craft ~= CRAFTING_TYPE_JEWELRYCRAFTING and data.itemStyleId ~= -1 then
+        budget.styles[data.itemStyleId] = (budget.styles[data.itemStyleId] or 0) + 1
+    end
+
+    LeoTrainer.log("Crafting " .. itemLabel .. " ...")
 
     LeoTrainer.LLC:CraftSmithingItem(
         data.patternIndex,
         data.materialIndex,
         data.materialQuantity,
         data.itemStyleId,
-        data.traitIndex + 1,
+        traitItemIndex,
         data.useUniversalStyleItem,
         nil,
         nil,
@@ -185,27 +215,26 @@ end
 local function addItemsToLLC()
     local craftSkill = GetCraftingInteractionType()
     local currentKey = LeoTrainer.GetCurrentCharacterKey and LeoTrainer.GetCurrentCharacterKey() or GetCurrentCharacterId()
+    local budget = {
+        freeSlots = GetNumBagFreeSlots(BAG_BACKPACK),
+        mats = {},
+        traits = {},
+        styles = {},
+    }
+
     for index, data in ipairs(LeoTrainer.data.craftQueue) do
         local canTrainerCraft = isTrainerMatch(data.trainer, currentKey)
         if not data.crafted
             and canTrainerCraft
             and data.craft == craftSkill
             and doesCurrentCrafterKnowTrait(data.craft, data.line, data.trait, currentKey) then
-            if addItemToLLC(index, data) then Craft.isCrafting = true end
+            if addItemToLLC(index, data, budget) then Craft.isCrafting = true end
         end
     end
     if Craft.isCrafting == true then return end
 
     LeoTrainer.debug("Nothing more to craft at this station.")
     Craft.isCrafting = false
-end
-
-function Craft.TryWritCreator(craftSkill)
-    if WritCreater then
-        EVENT_MANAGER:RegisterForEvent(WritCreater.name, EVENT_CRAFT_COMPLETED, WritCreater.craftCompleteHandler)
-        WritCreater.craftCheck(1, craftSkill)
-    end
-    LibLazyCrafting.craftInteract(1, craftSkill)
 end
 
 function Craft.StillHaveCraftToDo(craftSkill)
@@ -216,6 +245,11 @@ function Craft.StillHaveCraftToDo(craftSkill)
     end
 
     return false
+end
+
+function Craft.HasAutoWork(craftSkill)
+    if craftSkill == CRAFTING_TYPE_ENCHANTING then return false end
+    return Craft.StillHaveCraftToDo(craftSkill)
 end
 
 function Craft.RemoveCraftedFromQueue(craftSkill)
@@ -231,8 +265,6 @@ function Craft.RemoveCraftedFromQueue(craftSkill)
 end
 
 function Craft.OnStationExit(craftSkill)
-    LeoTrainer.StopStationIdleWait()
-    LeoTrainer.SetPAAutoExitSuppressed(false)
     Craft.isCrafting = false
     Craft.RemoveCraftedFromQueue(craftSkill)
 end
@@ -241,6 +273,10 @@ function Craft.StartCraft(craftSkill)
     LeoTrainerWindowQueuePanelQueueScrollCraftAll:SetState(BSTATE_DISABLED)
     if craftSkill == nil then craftSkill = GetCraftingInteractionType() end
     addItemsToLLC()
+    if not Craft.isCrafting then
+        LeoTrainer.nextStage()
+        return
+    end
     if SMITHING and SMITHING.modeBar and SMITHING.mode ~= SMITHING_MODE_CREATION then
         ZO_MenuBar_SelectDescriptor(SMITHING.modeBar, SMITHING_MODE_CREATION)
         zo_callLater(function()
@@ -264,14 +300,10 @@ function Craft.OnStationEnter(craftSkill)
     Craft.isCrafting = false
 
     if Craft.StillHaveCraftToDo(craftSkill) and LeoTrainer.settings.craft.auto then
-        LeoTrainer.SetPAAutoExitSuppressed(true)
-        LeoTrainer.WaitForStationIdle(craftSkill, function()
-            Craft.StartCraft(craftSkill)
-        end)
+        Craft.StartCraft(craftSkill)
         return
     end
 
-    LeoTrainer.SetPAAutoExitSuppressed(false)
     LeoTrainer.nextStage()
 end
 

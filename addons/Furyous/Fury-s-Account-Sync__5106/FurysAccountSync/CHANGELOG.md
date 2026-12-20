@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026.12.19.05
+- **German texts reviewed.** German wording corrected after a review, so terms match the game's own German. Every English text now carries a short note for translators. English is unchanged.
+
+## 2026.12.19.04
+- **New: Fury's Guild Toolset settings are copied.** Guild Toolset keeps its settings per account, so your other accounts stayed on its defaults. It is now on the list (FuryGMT_SV) and ticked to begin with. Its settings are copied: switches, ads, messages, limits and window spots. Each account keeps its own guild records (history, raffles, applications, bank alerts) and its own choice for what acts by itself: auto-demote, raffle confirmation mails sent automatically and welcome mails sent without a click. Fury's other addons already keep one set of settings for every account on the PC.
+- The Windows tool is unchanged and still leaves Fury's addons alone.
+
+## 2026.12.19.03
+- **New: Theme box.** Pick "Fury's theme" or the "ESO theme" (the game's own look) for all Fury addons at once, or for Account Sync alone. Its window, reports and chat lines follow it after a reload of the UI. Needs LibFury 2026.12.19.05.
+
+## 2026.12.19.02
+- **New: German, French, Spanish, Russian, Japanese and Chinese.** The addon now shows its texts in the language your game client uses. Every text moved into lang/en.lua, with one file per language next to it. These are first translations, using the game's own terms where possible; better wording is welcome. English is unchanged.
+- The report line for bug reports stays in English.
+- Needs a full game restart (not just /reloadui) the first time, because new files were added. Needs LibFury 2026.12.19.04 or newer.
+
+## 2026.12.19.01
+- **Guide:** the README and addon page now describe the Same game settings switch (Copy settings here, /fas game). Nothing changes in the addon.
+
 ## 2026.12.18.03
 - **New names:** Texts now say Fury's Armory Toolset (Fury's Armory's new name).
 

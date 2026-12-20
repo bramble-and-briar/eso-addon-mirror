@@ -11,13 +11,15 @@
                 <Texture name="$(parent)Pick" color="2D2566" hidden="true">
                     <AnchorFill />
                 </Texture>
-                <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="ECEAF8" wrapMode="ELLIPSIS">
-                    <Dimensions x="178" y="22" />
-                    <Anchor point="LEFT" offsetX="6" />
-                </Label>
+                <!-- 2026.12.19.15: the window can be resized, so the name takes the room the place leaves -->
                 <Label name="$(parent)Where" font="$(ANTIQUE_FONT)|14|soft-shadow-thin" color="B4B0D8" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS">
                     <Dimensions x="112" y="22" />
-                    <Anchor point="LEFT" offsetX="188" />
+                    <Anchor point="RIGHT" offsetX="-4" />
+                </Label>
+                <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="ECEAF8" wrapMode="ELLIPSIS">
+                    <Dimensions y="22" />
+                    <Anchor point="TOPLEFT" offsetX="6" offsetY="2" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)Where" relativePoint="TOPLEFT" offsetX="-6" offsetY="0" />
                 </Label>
             </Controls>
         </Control>
@@ -26,8 +28,9 @@
             <Dimensions y="26" />
             <Controls>
                 <Label name="$(parent)Name" font="$(ANTIQUE_FONT)|15|soft-shadow-thick" color="5CC2FF" wrapMode="ELLIPSIS">
-                    <Dimensions x="296" y="20" />
+                    <Dimensions y="20" />
                     <Anchor point="BOTTOMLEFT" offsetX="4" offsetY="-3" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-4" offsetY="-3" />
                 </Label>
                 <Texture name="$(parent)Line" color="5CC2FF" alpha="0.35">
                     <Dimensions y="1" />
@@ -39,7 +42,7 @@
 
         <!-- the side window at the bank: pick a gear set, a group or a variation without leaving it -->
         <TopLevelControl name="FurysArmoryBank" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH">
-            <Dimensions x="350" y="600" />
+            <Dimensions x="440" y="600" />
             <Anchor point="TOPLEFT" offsetX="30" offsetY="140" />
             <OnMoveStop>FurysArmory.BankSideMoved()</OnMoveStop>
             <Controls>
@@ -61,7 +64,8 @@
                 </Control>
                 <Label name="$(parent)Detail" font="$(ANTIQUE_FONT)|14|soft-shadow-thin" color="B4B0D8" wrapMode="ELLIPSIS" maxLineCount="4">
                     <Anchor point="BOTTOMLEFT" offsetX="16" offsetY="-56" />
-                    <Dimensions x="318" y="84" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-56" />
+                    <Dimensions y="84" />
                 </Label>
             </Controls>
         </TopLevelControl>

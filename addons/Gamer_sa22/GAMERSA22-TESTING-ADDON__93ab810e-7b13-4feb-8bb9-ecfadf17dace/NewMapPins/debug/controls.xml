@@ -1,0 +1,16 @@
+<GuiXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sir.insidi.at/or/schema/esoui.xsd">
+    <Controls>
+        <TopLevelControl name="GLOBAL_MP_PerfPanel" resizeToFitDescendents="true" mouseEnabled="true" movable="true" hidden="true">
+            <Anchor point="TOPLEFT" offsetX="80" offsetY="10" />
+            <Controls>
+                <Texture name="$(parent)BG" color="000000" alpha="0.6" excludeFromResizeToFitExtents="true">
+                    <Anchor point="TOPLEFT" offsetX="-8" offsetY="-8" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="8" offsetY="8" />
+                </Texture>
+                <Label name="$(parent)Text" font="ZoFontGamepad18" wrapMode="ELLIPSIS" verticalAlignment="CENTER" text="NewMapPins perf">
+                    <Anchor />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

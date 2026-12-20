@@ -30,9 +30,8 @@ local GUILD_CHANNELS = {
     CHAT_CHANNEL_GUILD_4, CHAT_CHANNEL_GUILD_5,
 }
 
-ZO_CreateStringId("SI_BINDING_NAME_FURYGMT_CONGRATS", "Anniversaries: put the next congratulation in chat")
 
-local TEXT = "Happy {time} in {guild}, {member}! Thanks for being part of the family."
+local TEXT = GetString(FURYSGUILDTOOLSET_HAPPY_TIME_IN_GUILD_MEMBER_THANKS)
 
 Milestones.defaults = {
     enabled = false,        -- every feature starts turned off on a new install (Albert's rule)
@@ -150,9 +149,9 @@ end
 local function TimeText(days)
     if days % YEAR_DAYS == 0 then
         local years = days / YEAR_DAYS
-        return years == 1 and "1 year" or string.format("%d years", years)
+        return years == 1 and (GetString(FURYSGUILDTOOLSET_N1_YEAR)) or string.format(GetString(FURYSGUILDTOOLSET_YEARS), years)
     end
-    return string.format("%d days", days)
+    return string.format(GetString(FURYSGUILDTOOLSET_DAYS), days)
 end
 Milestones.TimeText = TimeText
 
@@ -234,7 +233,7 @@ end
 
 local function Link(label, ...)
     local data = table.concat({ LINK_TYPE, "congrats", ... }, ":")
-    return string.format("|c5CC2FF|H1:%s|h[%s]|h|r", data, label)
+    return string.format("|c" .. GT.Theme.HEX.BLUE .. "|H1:%s|h[%s]|h|r", data, label)
 end
 
 local MAX_LINKS = 3   -- 2026.12.09.08: links in one notice line; the rest are on the Members tab
@@ -256,16 +255,16 @@ function Milestones:FlushNotice()
     Ding(self)
     if #list == 1 then
         local w = list[1]
-        U.Tell("anniv", "imp", "%s has been in %s for %s. %s", w.name, U.GuildName(w.guildId), TimeText(w.days), Link("Say congrats", w.guildId, w.name, w.days))
+        U.Tell("anniv", "imp", GetString(FURYSGUILDTOOLSET_HAS_BEEN_IN_FOR), w.name, U.GuildName(w.guildId), TimeText(w.days), Link(GetString(FURYSGUILDTOOLSET_SAY_CONGRATS), w.guildId, w.name, w.days))
         return
     end
     local links = {}
     for i = 1, math.min(#list, MAX_LINKS) do
         local w = list[i]
-        links[i] = Link(string.format("%s, %s in %s", w.name, TimeText(w.days), U.GuildName(w.guildId)), w.guildId, w.name, w.days)
+        links[i] = Link(string.format(GetString(FURYSGUILDTOOLSET_IN_6), w.name, TimeText(w.days), U.GuildName(w.guildId)), w.guildId, w.name, w.days)
     end
-    local more = #list > MAX_LINKS and string.format(" and %d more on the Guild Toolset Members tab (Anniversaries)", #list - MAX_LINKS) or ""
-    U.Tell("anniv", "imp", "%d anniversaries waiting, click to say congrats: %s%s", #list, table.concat(links, " "), more)
+    local more = #list > MAX_LINKS and string.format(GetString(FURYSGUILDTOOLSET_AND_MORE_ON_THE_GUILD_TOOLSET), #list - MAX_LINKS) or ""
+    U.Tell("anniv", "imp", GetString(FURYSGUILDTOOLSET_ANNIVERSARIES_WAITING_CLICK_TO_SAY_CONGRATS), #list, table.concat(links, " "), more)
 end
 
 -- Offers this member's waiting milestone (the biggest, when several are waiting): in the chat
@@ -311,14 +310,14 @@ function Milestones:Say(w)
     self.filled[Key(w.guildId, w.name, w.days)] = true
     self.lastChat = GetTimeStamp()
     GT.Theme.ChatThenGame(self:Fill(w), channel)   -- 2026.12.12.03: cursor away once sent or dropped
-    U.Print("Congratulations for %s (%s in %s) are in the guild chat box. Press Enter to post them. They stay on the anniversaries list until your line shows in guild chat.", w.name, TimeText(w.days), U.GuildName(w.guildId))
+    U.Print(GetString(FURYSGUILDTOOLSET_CONGRATULATIONS_FOR_IN_ARE_IN_THE), w.name, TimeText(w.days), U.GuildName(w.guildId))
 end
 
 -- From the [Say congrats] link (Recruit:OnLink passes it here).
 function Milestones:FromLink(guildId, name, days)
     local w = self.sv.waiting[Key(guildId, name, tonumber(days) or 0)]
     if not w then
-        U.Print("That congratulation was already said or dismissed.")
+        U.Print(GetString(FURYSGUILDTOOLSET_THAT_CONGRATULATION_WAS_ALREADY_SAID_OR))
         return
     end
     self:Say(w)
@@ -340,12 +339,12 @@ end
 -- chat box (2026.12.10.04: offline members are left alone).
 function Milestones:SayNext()
     if not self.sv.enabled then
-        U.Print("Member anniversaries are turned off. Turn them on in /fgtsettings under Member anniversaries.")
+        U.Print(GetString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES_ARE_TURNED_OFF_TURN))
         return
     end
     local list = self:WaitingList()
     if #list == 0 then
-        U.Print("No anniversary congratulations are waiting.")
+        U.Print(GetString(FURYSGUILDTOOLSET_NO_ANNIVERSARY_CONGRATULATIONS_ARE_WAITING))
         return
     end
     for _, w in ipairs(list) do
@@ -354,7 +353,7 @@ function Milestones:SayNext()
             return
         end
     end
-    U.Print("No one with an anniversary is online right now (%d waiting, offline).", #list)
+    U.Print(GetString(FURYSGUILDTOOLSET_NO_ONE_WITH_AN_ANNIVERSARY_IS), #list)
 end
 
 function Milestones.KeyCongrats() Milestones:SayNext() end
@@ -379,10 +378,10 @@ function Milestones:FooterButton()
     -- 2026.12.11.13 (Albert): with someone on the list online, the label says how many and the
     -- button glows softly (Report window, action.glow) to draw the eye. Words too, not just light.
     local online = self:OnlineCount(list)
-    local label = online > 0 and string.format("Anniversaries (%d, %d online)", #list, online)
-        or string.format("Anniversaries (%d)", #list)
+    local label = online > 0 and string.format(GetString(FURYSGUILDTOOLSET_ANNIVERSARIES_ONLINE), #list, online)
+        or string.format(GetString(FURYSGUILDTOOLSET_ANNIVERSARIES), #list)
     return { label = label, main = true, glow = online > 0,
-        tip = "Members who reached a milestone in the guild. Click to pick one: the congratulation goes in that guild's chat box for you to press Enter. Members online now are at the top, marked Online. A name stays here until your line shows in guild chat.",
+        tip = GetString(FURYSGUILDTOOLSET_MEMBERS_WHO_REACHED_A_MILESTONE_IN),
         fn = function(button) self:ShowMenu(button) end }
 end
 
@@ -412,12 +411,12 @@ function Milestones:ShowMenu(button)
         list[#list + 1] = w
     end
     for _, w in ipairs(online) do
-        AddCustomMenuItem(string.format("|c7CE08AOnline: %s: %s in %s|r", w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
+        AddCustomMenuItem(string.format(GetString(FURYSGUILDTOOLSET_ONLINE_IN), w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
     end
     for _, w in ipairs(offline) do
-        AddCustomMenuItem(string.format("|c8A86B0%s: %s in %s (offline)|r", w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
+        AddCustomMenuItem(string.format(GetString(FURYSGUILDTOOLSET_IN_OFFLINE), w.name, TimeText(w.days), U.GuildName(w.guildId)), function() self:Say(w) end)
     end
-    AddCustomMenuItem("Dismiss all", function()
+    AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_DISMISS_ALL), function()
         for _, w in ipairs(self:WaitingList()) do self:Dismiss(w) end
     end)
     ShowMenu(button)
@@ -428,34 +427,34 @@ end
 function Milestones:BuildSettings(options)
     local sv, d = self.sv, self.defaults
     local controls = {
-        { type = "description", text = "When a member of a guild you get alerts from reaches a milestone in the guild, a congratulation goes in that guild's chat box for you to press Enter (or you get a [Say congrats] link while you're typing). The join date comes from roster history, the same as Time in guild on the Members tab, so members who joined before your oldest roster history are left out." },
-        { type = "checkbox", name = "Turn on member anniversaries", requiresReload = true,
-          tooltip = "Looks for milestones at login and every 10 minutes, in the guilds ticked under Guilds to get alerts from. Each milestone is offered once, on the day or up to 3 days later.",
+        { type = "description", text = GetString(FURYSGUILDTOOLSET_WHEN_A_MEMBER_OF_A_GUILD) },
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_TURN_ON_MEMBER_ANNIVERSARIES), requiresReload = true,
+          tooltip = GetString(FURYSGUILDTOOLSET_LOOKS_FOR_MILESTONES_AT_LOGIN_AND),
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v end, default = d.enabled },
-        { type = "editbox", name = "Milestones (days)",
-          tooltip = "Days in the guild, separated by commas. 365 shows as \"1 year\" in the message.",
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MILESTONES_DAYS),
+          tooltip = GetString(FURYSGUILDTOOLSET_DAYS_IN_THE_GUILD_SEPARATED_BY),
           getFunc = function() return sv.days end, setFunc = function(v) sv.days = v end, default = d.days,
           disabled = function() return not sv.enabled end },
-        { type = "checkbox", name = "Every year after that too",
-          tooltip = "Also 2 years, 3 years and so on.",
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_EVERY_YEAR_AFTER_THAT_TOO),
+          tooltip = GetString(FURYSGUILDTOOLSET_ALSO_2_YEARS_3_YEARS_AND),
           getFunc = function() return sv.yearly end, setFunc = function(v) sv.yearly = v end, default = d.yearly,
           disabled = function() return not sv.enabled end },
-        { type = "checkbox", name = "Only while they're online",
-          tooltip = "Waits until the member is online, so they see the message in guild chat. A congratulation not said within 7 days is dropped.",
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ONLY_WHILE_THEY_RE_ONLINE),
+          tooltip = GetString(FURYSGUILDTOOLSET_WAITS_UNTIL_THE_MEMBER_IS_ONLINE),
           getFunc = function() return sv.onlyOnline end, setFunc = function(v) sv.onlyOnline = v end, default = d.onlyOnline,
           disabled = function() return not sv.enabled end },
-        { type = "checkbox", name = "Put it in the chat box by itself",
-          tooltip = "On: the congratulation goes straight into the guild chat box when you aren't typing (one a minute at most). Off: you get a [Say congrats] link in chat instead (several at once share one line, up to 3 links, once per login). Either way you press Enter to post it.",
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_PUT_IT_IN_THE_CHAT_BOX),
+          tooltip = GetString(FURYSGUILDTOOLSET_ON_THE_CONGRATULATION_GOES_STRAIGHT_INTO),
           getFunc = function() return sv.autoChat end, setFunc = function(v) sv.autoChat = v end, default = d.autoChat,
           disabled = function() return not sv.enabled end },
-        { type = "checkbox", name = "Ding when one is waiting",
-          tooltip = "Plays a short sound with each notice (or when the congratulation goes in the chat box by itself), so you know one is there.",
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_DING_WHEN_ONE_IS_WAITING),
+          tooltip = GetString(FURYSGUILDTOOLSET_PLAYS_A_SHORT_SOUND_WITH_EACH),
           getFunc = function() return sv.ding end, setFunc = function(v) sv.ding = v end, default = d.ding,
           disabled = function() return not sv.enabled end },
-        { type = "editbox", name = "Message", isMultiline = true, isExtraWide = true,
-          tooltip = "{member} = their @name, {guild} = the guild's name, {time} = \"30 days\" or \"1 year\", {days} = the number of days.",
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MESSAGE), isMultiline = true, isExtraWide = true,
+          tooltip = GetString(FURYSGUILDTOOLSET_MEMBER_THEIR_NAME_GUILD_THE_GUILD),
           getFunc = function() return sv.text end, setFunc = function(v) sv.text = v end, default = d.text,
           disabled = function() return not sv.enabled end },
     }
-    options[#options + 1] = { type = "submenu", name = "Member anniversaries", state = function() return sv.enabled end, controls = controls }
+    options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), state = function() return sv.enabled end, controls = controls }
 end

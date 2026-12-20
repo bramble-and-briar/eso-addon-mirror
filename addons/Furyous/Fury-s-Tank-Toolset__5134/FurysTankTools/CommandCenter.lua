@@ -12,10 +12,10 @@ local function Over()
     local list = {}
     local physical, spell, margin = TT.ResistWaste()
     if physical > margin then
-        list[#list + 1] = string.format("Physical resist is %s over the cap", ZO_CommaDelimitNumber(physical))
+        list[#list + 1] = string.format(GetString(FURYSTANKTOOLS_PHYSICAL_RESIST_IS_OVER_THE_CAP), ZO_CommaDelimitNumber(physical))
     end
     if spell > margin then
-        list[#list + 1] = string.format("Spell resist is %s over the cap", ZO_CommaDelimitNumber(spell))
+        list[#list + 1] = string.format(GetString(FURYSTANKTOOLS_SPELL_RESIST_IS_OVER_THE_CAP), ZO_CommaDelimitNumber(spell))
     end
     return list
 end
@@ -23,7 +23,7 @@ end
 CC:RegisterTile({
     id = "FurysTankTools.resistCap",
     addon = ADDON,
-    name = "Resist over cap",
+    name = GetString(FURYSTANKTOOLS_RESIST_OVER_CAP),
     glyph = "EsoUI/Art/LFG/LFG_tank_up.dds",
     order = 10,
     count = function()
@@ -31,9 +31,9 @@ CC:RegisterTile({
     end,
     line = function()
         local list = Over()
-        if #list == 0 then return "Both resistances are at or under the cap" end
+        if #list == 0 then return GetString(FURYSTANKTOOLS_BOTH_RESISTANCES_ARE_AT_OR_UNDER) end
         return table.concat(list, "; ")
     end,
-    tip = "Lights up when your physical or spell resistance is more than 1,000 past the cap of 33,100 (50% less damage). Past the cap the extra resistance does nothing, so those stats could go somewhere else. Click to open the settings.",
+    tip = GetString(FURYSTANKTOOLS_LIGHTS_UP_WHEN_YOUR_PHYSICAL_OR),
     open = function() TT.OpenSettings() end,
 })

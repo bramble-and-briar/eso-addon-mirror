@@ -36,7 +36,7 @@ function MasterWritsCompanion.GearCraft.Stop(fmt, ...)
 end
 
 local function IsConsolidatedStation()
-  return ZO_Smithing_IsConsolidatedStationCraftingMode and ZO_Smithing_IsConsolidatedStationCraftingMode() or false
+  return ZO_Smithing_IsConsolidatedStationCraftingMode()
 end
 
 local function ConsolidatedIndex(setId)
@@ -216,7 +216,7 @@ local function Improve()
     FinishItem()
     return
   end
-  if CanItemBeSmithingImproved and not CanItemBeSmithingImproved(BAG_BACKPACK, slot, run.craftType) then
+  if not CanItemBeSmithingImproved(BAG_BACKPACK, slot, run.craftType) then
     SkipCurrent(string.format(L.PROBLEM_CANT_IMPROVE, quality))
     return
   end

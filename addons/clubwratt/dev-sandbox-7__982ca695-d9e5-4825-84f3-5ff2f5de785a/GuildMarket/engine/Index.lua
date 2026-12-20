@@ -15,6 +15,10 @@
 --   n3   when it was last seen 2^22 (minutes since 2026) . its margin 8,192 . its return 2,048 . the confidence 128
 -- Times are kept, never ages, so a code does not move with the clock. A code never orders two items against their
 -- true figures: equal figures have equal codes, and a greater figure no lesser code. Never made is 0, 0, 0.
+-- Beside them, a fourth number an item: where a trader's Browse tab files it (Figures' `filed`) plus 1, written
+-- at each making as the three are; 0 where it was not made in this UI load. It is no code of a sort: a Market
+-- reading by the trader's categories passes over it as it passes the category's slot (16 bytes an item, about
+-- 0.4 MB at 25,000 items).
 --
 -- The numbers are made in a UI load and held in memory; engine/IndexKept keeps a copy of them in the saved tree so
 -- that the Market is in order at once after the next UI load. What is kept of an item's numbers (Index.Kept) is
@@ -34,7 +38,8 @@
 --                                under 1,024 gold, a return under 512 percent, any confidence or time; never a
 --                                price for one, which is on a scale of steps
 --   Index.Bit(n1, flag)          true where the flag is set;  Index.Category(n1): the category's slot
---   Index.Pages() -> P1, P2, P3  the three `Pages` arrays by item number, for a reading's pass
+--   Index.Pages() -> P1, P2, P3, P4   the `Pages` arrays by item number, for a reading's pass: the three numbers,
+--                                and the filing (P4: Figures' filed + 1, 0 where not made in this UI load)
 --   Index.Epoch()                the number the versions standing have in n2: 1 to 127, never 0
 --   Index.Kept(item) -> k1, k2, k3   what is kept of the item's numbers across a UI load; 0, 0, 0 never made
 --   Index.Take(item, k1, k2, k3) gives an item not made in this UI load the numbers kept of it before; one made
@@ -148,7 +153,7 @@ local In = Evidence.In
 Signal.Declare("index settled")
 Signal.Declare("index begun")   -- (sweep): the BACKGROUND job added; sweep true where a round of the sweep is asked
 
-local P1, P2, P3 = Pages.New(), Pages.New(), Pages.New()
+local P1, P2, P3, P4 = Pages.New(), Pages.New(), Pages.New(), Pages.New()
 local epoch = 0
 local seenSettings, seenOutside, seenTable = -1, -1, 0
 local derived = 0
@@ -187,7 +192,7 @@ local readQueued, readPriced, readDeals, readWaiting, burst = 0, 0, 0, 0, false
 local lastQueued, lastPriced, lastDeals, lastWaiting, lastTrader = nil, 0, 0, 0, 0
 
 function Index.Pages()
-  return P1, P2, P3
+  return P1, P2, P3, P4
 end
 
 function Index.Epoch()
@@ -465,6 +470,7 @@ local function Write(item, F)
     a1, a2, a3 = Kept(was, Pages.Get(P2, item) or 0, Pages.Get(P3, item) or 0)
   end
   Set(item, n1 + was % 16 - was % 4, n2, n3)
+  Pages.Set(P4, item, F.filed + 1)
   derived = derived + 1
   if heard then
     local b1, b2, b3 = Kept(n1, n2, n3)
@@ -705,7 +711,7 @@ end
 
 -- The index as at a UI load with nothing kept: no item made, nothing queued (for the tests).
 function Index.Reset(now)
-  P1, P2, P3 = Pages.New(), Pages.New(), Pages.New()
+  P1, P2, P3, P4 = Pages.New(), Pages.New(), Pages.New(), Pages.New()
   fresh.head, fresh.tail, back.head, back.tail, sweepLeft = 1, 0, 1, 0, 0
   freshJob.pending, backJob.pending = nil, nil
   sweepAsked, sweepDue, needed, sweepHour = false, false, false, -1

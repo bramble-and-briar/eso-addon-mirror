@@ -1,0 +1,11 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Live Crit">
+            <Action name="LIVECRIT_TOGGLE">
+                <Down>LiveCrit.ToggleWindow()</Down>
+            </Action>
+            <Action name="LIVECRIT_RESET">
+                <Down>LiveCrit.ResetFight()</Down>
+            </Action>        </Category>
+    </Layer>
+</Bindings>

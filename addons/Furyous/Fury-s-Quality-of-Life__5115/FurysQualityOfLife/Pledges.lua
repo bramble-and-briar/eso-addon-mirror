@@ -77,6 +77,6 @@ end
 -- /qol pledges: today's and tomorrow's pledges in chat.
 function QOL.PledgesChat()
     local today, tomorrow = QOL.TodaysPledges(0), QOL.TodaysPledges(1)
-    QOL.Msg("Today's pledges: Maj " .. today[1] .. ", Glirion " .. today[2] .. ", Urgarlag " .. today[3] .. ".")
-    QOL.Msg("Tomorrow: Maj " .. tomorrow[1] .. ", Glirion " .. tomorrow[2] .. ", Urgarlag " .. tomorrow[3] .. ".")
+    QOL.Msg(GetString(FURYSQUALITYOFLIFE_TODAY_S_PLEDGES_MAJ) .. today[1] .. GetString(FURYSQUALITYOFLIFE_GLIRION) .. today[2] .. GetString(FURYSQUALITYOFLIFE_URGARLAG) .. today[3] .. ".")
+    QOL.Msg(GetString(FURYSQUALITYOFLIFE_TOMORROW_MAJ) .. tomorrow[1] .. GetString(FURYSQUALITYOFLIFE_GLIRION) .. tomorrow[2] .. GetString(FURYSQUALITYOFLIFE_URGARLAG) .. tomorrow[3] .. ".")
 end

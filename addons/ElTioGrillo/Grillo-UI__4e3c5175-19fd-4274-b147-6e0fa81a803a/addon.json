@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/ElTioGrillo/Grillo-UI__4e3c5175-19fd-4274-b147-6e0fa81a803a",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "ElTioGrillo",
+  "canonical_id": "bethesda:4e3c5175-19fd-4274-b147-6e0fa81a803a",
+  "content_id": "4e3c5175-19fd-4274-b147-6e0fa81a803a",
+  "deleted": false,
+  "fingerprint": "1c02a8d60c2f0db349ac1779be6933d3f47fc7fb302083a4f99c9361a675698e",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "4e3c5175-19fd-4274-b147-6e0fa81a803a",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/4e3c5175-19fd-4274-b147-6e0fa81a803a",
+  "title": "Grillo UI"
+}

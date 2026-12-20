@@ -43,11 +43,11 @@ local GAP_MS = 250         -- pause between two collectibles
 
 -- The kinds of collectibles saved: { game constant name, words }.
 local KIND_NAMES = {
-    { "COSTUME", "costume" }, { "HAT", "hat" }, { "HAIR", "hair" }, { "SKIN", "skin" },
-    { "POLYMORPH", "polymorph" }, { "HEAD_MARKING", "head markings" }, { "BODY_MARKING", "body markings" },
-    { "FACIAL_HAIR_HORNS", "facial hair or horns" }, { "FACIAL_ACCESSORY", "major adornment" },
-    { "PIERCING_JEWELRY", "minor adornment" }, { "PERSONALITY", "personality" },
-    { "MOUNT", "mount" }, { "VANITY_PET", "pet" },
+    { "COSTUME", GetString(FURYSQUALITYOFLIFE_COSTUME) }, { "HAT", GetString(FURYSQUALITYOFLIFE_HAT) }, { "HAIR", GetString(FURYSQUALITYOFLIFE_HAIR) }, { "SKIN", GetString(FURYSQUALITYOFLIFE_SKIN) },
+    { "POLYMORPH", GetString(FURYSQUALITYOFLIFE_POLYMORPH) }, { "HEAD_MARKING", GetString(FURYSQUALITYOFLIFE_HEAD_MARKINGS) }, { "BODY_MARKING", GetString(FURYSQUALITYOFLIFE_BODY_MARKINGS) },
+    { "FACIAL_HAIR_HORNS", GetString(FURYSQUALITYOFLIFE_FACIAL_HAIR_OR_HORNS) }, { "FACIAL_ACCESSORY", GetString(FURYSQUALITYOFLIFE_MAJOR_ADORNMENT) },
+    { "PIERCING_JEWELRY", GetString(FURYSQUALITYOFLIFE_MINOR_ADORNMENT) }, { "PERSONALITY", GetString(FURYSQUALITYOFLIFE_PERSONALITY) },
+    { "MOUNT", GetString(FURYSQUALITYOFLIFE_MOUNT) }, { "VANITY_PET", GetString(FURYSQUALITYOFLIFE_PET) },
 }
 local KINDS = {}
 for _, kind in ipairs(KIND_NAMES) do
@@ -148,7 +148,7 @@ end
 
 local function BuildName(buildIndex)
     local name = GetArmoryBuildName(buildIndex)
-    if name == nil or name == "" then return "build " .. buildIndex end
+    if name == nil or name == "" then return GetString(FURYSQUALITYOFLIFE_BUILD) .. buildIndex end
     return name
 end
 
@@ -270,9 +270,9 @@ local function RefreshLoaded()
     local text
     if buildIndex then
         local icon = ZO_ARMORY_MANAGER:GetBuildIcon(GetArmoryBuildIconIndex(buildIndex))
-        text = "Current build:  " .. zo_iconFormat(icon, 24, 24) .. " " .. BuildName(buildIndex)
+        text = GetString(FURYSQUALITYOFLIFE_CURRENT_BUILD) .. zo_iconFormat(icon, 24, 24) .. " " .. BuildName(buildIndex)
     else
-        text = "Current build: UNK"
+        text = GetString(FURYSQUALITYOFLIFE_CURRENT_BUILD_UNK)
     end
     loadedLabel:SetText(text)
     loadedLabel:SetHidden(false)
@@ -285,7 +285,7 @@ local function MakeLoaded()
     if loadedLabel or not window then return end
     local divider = window:GetNamedChild("Divider")
     loadedLabel = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryLoaded", window, CT_LABEL)
-    loadedLabel:SetFont("$(ANTIQUE_FONT)|20|soft-shadow-thick")
+    loadedLabel:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|20|soft-shadow-thick"))
     loadedLabel:SetColor(QOL.Theme.GOOD:UnpackRGBA())
     if divider then
         loadedLabel:SetAnchor(TOPLEFT, divider, BOTTOMLEFT, 0, 2)
@@ -293,7 +293,7 @@ local function MakeLoaded()
         loadedLabel:SetAnchor(TOPLEFT, window, TOPLEFT, 0, 38)
     end
     loadedLabel:SetMouseEnabled(true)
-    QOL.Theme.Tip(loadedLabel, "Fury's Quality of Life: the armory build you have on now, found by comparing your skills on both bars and your gear (the very same items) with each build. Champion points are not compared. UNK means none of your builds matches what you have on, for example after you changed a skill or a piece of gear by hand. Type /fqol armorycheck to see what differs for each build.")
+    QOL.Theme.Tip(loadedLabel, GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THE))
 end
 
 local function OnArmoryShown(_, newState)
@@ -342,14 +342,14 @@ local function OnSaved(_, result, buildIndex)
         for _, id in pairs(look.styles) do
             if id ~= 0 then k = k + 1 end
         end
-        styles = string.format(", %d skill style%s", k, k == 1 and "" or "s")
+        styles = string.format(GetString(FURYSQUALITYOFLIFE_SKILL_STYLE), k, k == 1 and "" or GetString(FURYSQUALITYOFLIFE_S))
     end
-    QOL.Msg(string.format("Saved your look with %s: %d collectibles%s%s%s.", BuildName(buildIndex), n,
-        look.title and (look.title ~= "" and (", title " .. look.title) or ", no title") or "",
-        look.role and ", group role" or "", styles), "armory", "minor")
+    QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_SAVED_YOUR_LOOK_WITH_COLLECTIBLES), BuildName(buildIndex), n,
+        look.title and (look.title ~= "" and (GetString(FURYSQUALITYOFLIFE_TITLE) .. look.title) or GetString(FURYSQUALITYOFLIFE_NO_TITLE)) or "",
+        look.role and (GetString(FURYSQUALITYOFLIFE_GROUP_ROLE)) or "", styles), "armory", "minor")
     if kept then
-        QOL.Msg(string.format("The game hides %s here, but it is still out, so this build keeps it.",
-            table.concat(kept, " and ")), "armory", "minor")
+        QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_THE_GAME_HIDES_HERE_BUT_IT),
+            table.concat(kept, GetString(FURYSQUALITYOFLIFE_AND))), "armory", "minor")
     end
 end
 
@@ -388,7 +388,7 @@ local function IsLocked(buildIndex)
 end
 
 local function LockedText(buildIndex)
-    return BuildName(buildIndex) .. " is locked, so it can't be saved over. Click the lock at the top right of the build to unlock it."
+    return BuildName(buildIndex) .. GetString(FURYSQUALITYOFLIFE_IS_LOCKED_SO_IT_CAN_T)
 end
 
 -- What one build keeps, as { icon, tip } in the order of KINDS, plus the title text.
@@ -404,11 +404,11 @@ local function LookIcons(look)
             icons[#icons + 1] = { icon = GetCollectibleIcon(id), tip = zo_strformat("<<C:1>>: <<2>>", kind.words, name) }
         elseif random then
             icons[#icons + 1] = { icon = RANDOM_MOUNT_ICONS[look.randomMount],
-                tip = "Mount: " .. GetString("SI_RANDOMMOUNTTYPE", look.randomMount) }
+                tip = GetString(FURYSQUALITYOFLIFE_MOUNT_2) .. GetString("SI_RANDOMMOUNTTYPE", look.randomMount) }
         end
     end
     if look.role and ZO_GetKeyboardRoleIcon(look.role) then
-        icons[#icons + 1] = { icon = ZO_GetKeyboardRoleIcon(look.role), tip = "Group finder role: " .. GetString("SI_LFGROLE", look.role) }
+        icons[#icons + 1] = { icon = ZO_GetKeyboardRoleIcon(look.role), tip = GetString(FURYSQUALITYOFLIFE_GROUP_FINDER_ROLE) .. GetString("SI_LFGROLE", look.role) }
     end
     -- skill styles: one icon (the first style's own icon), its tip lists them all
     if look.styles then
@@ -425,10 +425,10 @@ local function LookIcons(look)
         table.sort(names)
         local tip
         if #names > 0 then
-            tip = "Skill styles: " .. table.concat(names, ", ")
-            if none > 0 then tip = tip .. string.format(" (%d other skill%s without a style)", none, none == 1 and "" or "s") end
+            tip = GetString(FURYSQUALITYOFLIFE_SKILL_STYLES) .. table.concat(names, ", ")
+            if none > 0 then tip = tip .. string.format(GetString(FURYSQUALITYOFLIFE_OTHER_SKILL_WITHOUT_A_STYLE), none, none == 1 and "" or GetString(FURYSQUALITYOFLIFE_S)) end
         else
-            tip = "Skill styles: saved, none of the slotted skills has a style on"
+            tip = GetString(FURYSQUALITYOFLIFE_SKILL_STYLES_SAVED_NONE_OF_THE)
         end
         icons[#icons + 1] = { icon = icon or SKILL_STYLES_ICON, tip = tip }
     end
@@ -481,26 +481,26 @@ local function MakeParts(control)
     end)
     p.lockTip = function()
         if IsLocked(p.buildIndex) then
-            return "Fury's Quality of Life: this build is locked. Save is turned off for it, so you can't overwrite it by accident. Loading it still works. Click to unlock."
+            return GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THIS)
         end
-        return "Fury's Quality of Life: lock this build so Save can't overwrite it by accident. Loading it still works. Click again to unlock."
+        return GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_LOCK)
     end
     QOL.Theme.Tip(p.lock, p.lockTip)
 
     p.more = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryMore" .. partCount, header, CT_LABEL)
-    p.more:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thick")
+    p.more:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"))
     p.more:SetColor(ZO_NORMAL_TEXT:UnpackRGBA())
     p.more:SetMouseEnabled(true)
     p.more:SetHandler("OnMouseEnter", function(self) QOL.Theme.ShowTip(self, self.fqolTip) end)
     p.more:SetHandler("OnMouseExit", QOL.Theme.HideTip)
 
     p.none = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryNone" .. partCount, header, CT_LABEL)
-    p.none:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
+    p.none:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
     p.none:SetColor(ZO_DISABLED_TEXT:UnpackRGBA())
     p.none:SetMouseEnabled(true)
-    p.none:SetText("No look saved yet")
+    p.none:SetText(GetString(FURYSQUALITYOFLIFE_NO_LOOK_SAVED_YET))
     p.none:SetAnchor(RIGHT, header, RIGHT, -RightReserve(), 0)
-    QOL.Theme.Tip(p.none, "Fury's Quality of Life: this build has no saved look yet. With \"Save my look with armory builds\" on, save the build once and its look shows here.")
+    QOL.Theme.Tip(p.none, GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THIS_2))
 
     parts[control] = p
     return p
@@ -537,16 +537,16 @@ RefreshEntry = function(control)
     p.none:ClearAnchors()
     p.none:SetAnchor(RIGHT, p.header, RIGHT, -RightReserve(), 0)
     if not look then
-        p.none:SetText("No look saved yet")
+        p.none:SetText(GetString(FURYSQUALITYOFLIFE_NO_LOOK_SAVED_YET))
         p.none:SetHidden(false)
         return
     end
     -- the title isn't drawn (it would crowd the header); it is named in every icon's tip
-    local head = "Saved with this build:"
-    if look.title and look.title ~= "" then head = "Saved with this build (title " .. look.title .. "):" end
+    local head = GetString(FURYSQUALITYOFLIFE_SAVED_WITH_THIS_BUILD)
+    if look.title and look.title ~= "" then head = GetString(FURYSQUALITYOFLIFE_SAVED_WITH_THIS_BUILD_TITLE) .. look.title .. "):" end
     local list = LookIcons(look)
     if #list == 0 then
-        p.none:SetText("Look saved: nothing out")
+        p.none:SetText(GetString(FURYSQUALITYOFLIFE_LOOK_SAVED_NOTHING_OUT))
         p.none:SetHidden(false)
         return
     end
@@ -578,7 +578,7 @@ RefreshEntry = function(control)
         p.more:ClearAnchors()
         p.more:SetAnchor(RIGHT, p.header, RIGHT, -right, 0)
         p.more:SetText("+" .. (#list - shown))
-        p.more.fqolTip = "Also saved with this build:\n" .. table.concat(rest, "\n")
+        p.more.fqolTip = GetString(FURYSQUALITYOFLIFE_ALSO_SAVED_WITH_THIS_BUILD) .. table.concat(rest, "\n")
         p.more:SetHidden(false)
         nextTo = p.more
     end
@@ -611,12 +611,12 @@ end
 -- build holds stay as the game has them.
 ------------------------------------------------------------------------------
 local SORTS = {
-    { key = "game",   words = "Game order",          tip = "The game's own order (build 1, 2, 3...)." },
-    { key = "name",   words = "Name A to Z",         tip = "By the build's name, A to Z." },
-    { key = "made",   words = "First saved",         tip = "Oldest first, by the first time the build was saved. The game keeps no dates, so this counts from the first save with Sort on." },
-    { key = "saved",  words = "Last saved",          tip = "Newest first, by the last time the build was saved." },
-    { key = "loaded", words = "Last loaded",         tip = "Newest first, by the last time the build was loaded." },
-    { key = "role",   words = "Group role",          tip = "Tank, then healer, then damage (the role you had when you last saved the build), then by name." },
+    { key = "game",   words = GetString(FURYSQUALITYOFLIFE_GAME_ORDER),          tip = GetString(FURYSQUALITYOFLIFE_THE_GAME_S_OWN_ORDER_BUILD) },
+    { key = "name",   words = GetString(FURYSQUALITYOFLIFE_NAME_A_TO_Z),         tip = GetString(FURYSQUALITYOFLIFE_BY_THE_BUILD_S_NAME_A) },
+    { key = "made",   words = GetString(FURYSQUALITYOFLIFE_FIRST_SAVED),         tip = GetString(FURYSQUALITYOFLIFE_OLDEST_FIRST_BY_THE_FIRST_TIME) },
+    { key = "saved",  words = GetString(FURYSQUALITYOFLIFE_LAST_SAVED),          tip = GetString(FURYSQUALITYOFLIFE_NEWEST_FIRST_BY_THE_LAST_TIME) },
+    { key = "loaded", words = GetString(FURYSQUALITYOFLIFE_LAST_LOADED),         tip = GetString(FURYSQUALITYOFLIFE_NEWEST_FIRST_BY_THE_LAST_TIME_2) },
+    { key = "role",   words = GetString(FURYSQUALITYOFLIFE_GROUP_ROLE_2),          tip = GetString(FURYSQUALITYOFLIFE_TANK_THEN_HEALER_THEN_DAMAGE_THE) },
 }
 local ROLE_ORDER = { [LFG_ROLE_TANK] = 1, [LFG_ROLE_HEAL] = 2, [LFG_ROLE_DPS] = 3 }
 local sortLabel
@@ -688,7 +688,7 @@ end
 local function RefreshSortLabel()
     if not sortLabel then return end
     sortLabel:SetHidden(not S().armorySort)
-    sortLabel:SetText("Sort: " .. SortInfo().words .. "  " .. zo_iconFormat("EsoUI/Art/Buttons/scrollbox_downArrow_up.dds", 16, 16))
+    sortLabel:SetText(GetString(FURYSQUALITYOFLIFE_SORT) .. SortInfo().words .. "  " .. zo_iconFormat("EsoUI/Art/Buttons/scrollbox_downArrow_up.dds", 16, 16))
 end
 
 local function MakeSortLabel()
@@ -696,7 +696,7 @@ local function MakeSortLabel()
     if sortLabel or not window then return end
     local divider = window:GetNamedChild("Divider")
     sortLabel = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmorySort", window, CT_LABEL)
-    sortLabel:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thick")
+    sortLabel:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"))
     sortLabel:SetColor(ZO_NORMAL_TEXT:UnpackRGBA())
     if divider then
         sortLabel:SetAnchor(TOPRIGHT, divider, BOTTOMRIGHT, 0, 4)
@@ -718,8 +718,8 @@ local function MakeSortLabel()
         ShowMenu(self)
     end)
     QOL.Theme.Tip(sortLabel, function()
-        return "Fury's Quality of Life: click to choose the order your builds are listed in. Now: " .. SortInfo().words .. ". " .. SortInfo().tip ..
-            "\nOnly the list order changes; build numbers and what each build holds stay the same."
+        return GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_CLICK) .. SortInfo().words .. ". " .. SortInfo().tip ..
+            GetString(FURYSQUALITYOFLIFE_ONLY_THE_LIST_ORDER_CHANGES_BUILD)
     end)
 end
 
@@ -896,9 +896,9 @@ local function MakeNameLink()
     local box = dialog:GetNamedChild("ContentContainerEditBox")
     if not edit or not box then return end
     nameLink = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_ArmoryNameSuggest", dialog, CT_LABEL)
-    nameLink:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
+    nameLink:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
     nameLink:SetColor(QOL.Theme.GOOD:UnpackRGBA())
-    nameLink:SetText("Suggest a name")
+    nameLink:SetText(GetString(FURYSQUALITYOFLIFE_SUGGEST_A_NAME))
     nameLink:SetAnchor(BOTTOMRIGHT, edit, TOPRIGHT, 0, -3)
     nameLink:SetMouseEnabled(true)
     nameLink:SetHandler("OnMouseUp", function(_, _, upInside)
@@ -907,17 +907,17 @@ local function MakeNameLink()
         if not buildData then return end
         local text = QOL.SuggestBuildName(buildData:GetBuildIndex())
         if text == "" then
-            ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, "Nothing to name this build by yet: save it first.")
+            ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, GetString(FURYSQUALITYOFLIFE_NOTHING_TO_NAME_THIS_BUILD_BY))
             return
         end
         PlaySound(SOUNDS.DEFAULT_CLICK)
         box:SetText(text)
         box:TakeFocus()
     end)
-    QOL.Theme.Tip(nameLink, "Fury's Quality of Life: fills in a short name made from what this build holds (as last saved): " ..
-        "role (Tank, Heal or DPS), the classes its slotted skills come from, most used first (Arc, DK, NB, Sorc, Plar, Den, Necro), " ..
-        "then up to three gear sets by their common nicknames. " ..
-        "Example: Tank Arc/DK/NB Null/Spat/Slime. Parts are dropped from the end to fit the game's name limit. You can still edit it before closing.")
+    QOL.Theme.Tip(nameLink, GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_FILLS) ..
+        GetString(FURYSQUALITYOFLIFE_ROLE_TANK_HEAL_OR_DPS_THE) ..
+        GetString(FURYSQUALITYOFLIFE_THEN_UP_TO_THREE_GEAR_SETS) ..
+        GetString(FURYSQUALITYOFLIFE_EXAMPLE_TANK_ARC_DK_NB_NULL))
 end
 
 local screenHooked = false
@@ -996,9 +996,9 @@ local WATCH = QOL.name .. "ArmoryWatch"
 local function OnUseResult(_, result)
     if result == COLLECTIBLE_USAGE_BLOCK_REASON_NOT_BLOCKED then return end
     if lastDid then
-        QOL.Msg("Armory style: the game refused " .. lastDid .. ".", "armory", "imp")
+        QOL.Msg(GetString(FURYSQUALITYOFLIFE_ARMORY_STYLE_THE_GAME_REFUSED) .. lastDid .. ".", "armory", "imp")
     else
-        QOL.Msg("Armory style: the game refused a collectible, but Quality of Life had not asked for one yet. It came from the game's own Armory or another addon.", "armory", "imp")
+        QOL.Msg(GetString(FURYSQUALITYOFLIFE_ARMORY_STYLE_THE_GAME_REFUSED_A), "armory", "imp")
     end
 end
 
@@ -1022,11 +1022,11 @@ local function SetRandom(randomType)
     if GetRandomMountType(PLAYER) == randomType then return end
     local data = ZO_RandomMountCollectibleData:New(randomType)
     if randomType ~= RANDOM_MOUNT_TYPE_NONE and data:IsBlocked(PLAYER) then
-        QOL.Msg(string.format("Skipped the %s mount setting for this build: the game won't take it right now.", data:GetName()), "armory", "minor")
+        QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_SKIPPED_THE_MOUNT_SETTING_FOR_THIS), data:GetName()), "armory", "minor")
         wantRandom = nil   -- don't try it again at the end
         return
     end
-    lastDid = "the random mount setting"
+    lastDid = GetString(FURYSQUALITYOFLIFE_THE_RANDOM_MOUNT_SETTING)
     SetRandomMountType(randomType, PLAYER)
 end
 
@@ -1036,7 +1036,7 @@ local function Finish()
     if wantRandom ~= nil then SetRandom(wantRandom) end
     wantRandom = nil
     if putBack > 0 then
-        QOL.Msg(string.format("Put back %d collectible%s for this build.", putBack, putBack == 1 and "" or "s"), "armory", "minor")
+        QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_PUT_BACK_COLLECTIBLE_FOR_THIS_BUILD), putBack, putBack == 1 and "" or GetString(FURYSQUALITYOFLIFE_S)), "armory", "minor")
     end
     putBack = 0
     -- keep listening a few seconds for a late refusal, then stop
@@ -1079,7 +1079,7 @@ NextStep = function()
             Later(GAP_MS)
             return
         end
-        lastDid = "taking off the skill style " .. data:GetFormattedName()
+        lastDid = GetString(FURYSQUALITYOFLIFE_TAKING_OFF_THE_SKILL_STYLE) .. data:GetFormattedName()
         data:Use(PLAYER)
     elseif step.id == 0 and (step.type == COLLECTIBLE_CATEGORY_TYPE_VANITY_PET or step.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT) then
         -- pets and mounts have no "default" to go back to: the game refuses that. A pet is put
@@ -1089,10 +1089,10 @@ NextStep = function()
             Later(GAP_MS)
             return
         end
-        lastDid = "putting away your pet " .. data:GetFormattedName()
+        lastDid = GetString(FURYSQUALITYOFLIFE_PUTTING_AWAY_YOUR_PET) .. data:GetFormattedName()
         data:Use(PLAYER)
     elseif step.id == 0 then
-        lastDid = "taking off your " .. KindWords(step.type)
+        lastDid = GetString(FURYSQUALITYOFLIFE_TAKING_OFF_YOUR) .. KindWords(step.type)
         SetCollectibleCategoryTypeToDefault(step.type, PLAYER)
     else
         local data = Data(step.id)
@@ -1112,11 +1112,11 @@ NextStep = function()
         end
         if not data:IsUsable(PLAYER) then
             -- the game would refuse it ("You can't use this collectible."): skip it and say which
-            QOL.Msg(string.format("Skipped %s for this build: the game won't let you use it right now.", CollectibleWords(step.id)), "armory", "minor")
+            QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_SKIPPED_FOR_THIS_BUILD_THE_GAME), CollectibleWords(step.id)), "armory", "minor")
             Later(GAP_MS)
             return
         end
-        lastDid = CollectibleWords(step.id) .. (step.style and " (skill style)" or "")
+        lastDid = CollectibleWords(step.id) .. (step.style and (GetString(FURYSQUALITYOFLIFE_SKILL_STYLE_2)) or "")
         data:Use(PLAYER)
     end
     current = step
@@ -1142,7 +1142,7 @@ local function OnRestored(_, result, buildIndex)
     if not sv.armoryStyle then return end
     local look = Store()[buildIndex]
     if not look then
-        QOL.Msg(BuildName(buildIndex) .. " has no saved look yet. Save the build once to keep your look with it.", "armory", "minor")
+        QOL.Msg(BuildName(buildIndex) .. GetString(FURYSQUALITYOFLIFE_HAS_NO_SAVED_LOOK_YET_SAVE), "armory", "minor")
         return
     end
     queue, pending = {}, {}
@@ -1198,19 +1198,19 @@ function QOL.ShowArmoryLooks()
                     parts[#parts + 1] = KindWords(kind.type) .. " " .. ZO_CachedStrFormat(SI_COLLECTIBLE_NAME_FORMATTER, GetCollectibleName(id))
                 end
             end
-            if look.title and look.title ~= "" then parts[#parts + 1] = "title " .. look.title end
-            if look.role then parts[#parts + 1] = "role " .. GetString("SI_LFGROLE", look.role) end
+            if look.title and look.title ~= "" then parts[#parts + 1] = GetString(FURYSQUALITYOFLIFE_TITLE_2) .. look.title end
+            if look.role then parts[#parts + 1] = GetString(FURYSQUALITYOFLIFE_ROLE) .. GetString("SI_LFGROLE", look.role) end
             if look.styles then
                 local k = 0
                 for _, id in pairs(look.styles) do
                     if id ~= 0 then k = k + 1 end
                 end
-                parts[#parts + 1] = string.format("%d skill style%s", k, k == 1 and "" or "s")
+                parts[#parts + 1] = string.format(GetString(FURYSQUALITYOFLIFE_SKILL_STYLE_3), k, k == 1 and "" or GetString(FURYSQUALITYOFLIFE_S))
             end
-            QOL.Msg(BuildName(buildIndex) .. ": " .. (#parts > 0 and table.concat(parts, ", ") or "nothing out"))
+            QOL.Msg(BuildName(buildIndex) .. ": " .. (#parts > 0 and table.concat(parts, ", ") or GetString(FURYSQUALITYOFLIFE_NOTHING_OUT)))
         end
     end
-    if not any then QOL.Msg("No armory build of this character has a saved look yet. Save a build at the Armory to keep your look with it.") end
+    if not any then QOL.Msg(GetString(FURYSQUALITYOFLIFE_NO_ARMORY_BUILD_OF_THIS_CHARACTER)) end
 end
 
 local fragmentHooked = false

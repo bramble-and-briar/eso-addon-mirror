@@ -18,7 +18,7 @@
     "LuiExtended"
   ],
   "download_url": "https://www.esoui.com/downloads/dl818/",
-  "fingerprint": "bb8ed67e09ef971387be267fc9cb9f284fd14ac0b820db2e8ee5a9bc7f31f9b6",
+  "fingerprint": "52b056a014f8d94817ef9147e68d052c7a8180b181b009bf5e32571c524c079c",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw10179.png",
     "https://cdn-eso.mmoui.com/preview/pvw10199.png",
@@ -37,11 +37,11 @@
   "source_id": "818",
   "source_url": "https://www.esoui.com/downloads/info818-LuiExtended.html",
   "stats": {
-    "downloads": 3151728,
+    "downloads": 3155488,
     "favorites": 1129,
-    "monthly_downloads": 11359
+    "monthly_downloads": 12236
   },
   "title": "Lui Extended",
-  "updated_at": 1797364426000,
-  "version": "7.2.8.4"
+  "updated_at": 1797700893000,
+  "version": "7.2.8.5"
 }

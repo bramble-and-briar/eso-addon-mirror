@@ -13,8 +13,9 @@
 -- whose `what` is "item" (it stands for its item, not for one listing) the item's next listing at this trader is
 -- offered; a row of one listing is bought alone.
 -- Its label by the row: "Buy" where the listing stands at the trader that is open and the screen is up inside the
--- trader's scene; "Buy: Awaiting Last Answer" there while a purchase sent earlier has had no answer (a press then
--- only says so); anywhere else the label, the showing and the press of the action "buyList" (the Buy List's
+-- trader's scene; "Buy: Awaiting Last Answer" there while a purchase sent has had no answer, its flow's own or one
+-- ended before it (a press then only says so); a press while the flow runs otherwise (its listing still looked for,
+-- the Buy List's round included) starts nothing, and he is told what is under way; anywhere else the label, the showing and the press of the action "buyList" (the Buy List's
 -- feature), where one is declared. Not shown on a row with no listing, nor while a flow "findDeals" runs.
 --
 -- The flow "buy". Another feature starts it by name:
@@ -172,8 +173,24 @@ local function Here(row, place)
   return get ~= nil and open ~= nil and place.host == TRADER and get(row, "guild") == open and not Flow.Running("findDeals")
 end
 
+-- A purchase sent and not yet answered: the flow's own under way, or one whose flow ended before the answer.
+local function Awaiting()
+  local flow = Flow.Running(Buy.FLOW)
+  return Buy.Late() or (flow ~= nil and type(flow.context) == "table" and flow.context.sent ~= nil)
+end
+
+-- A press while the purchase's flow runs starts nothing (Flow.Start refuses): he is told what it is doing.
+local function Refused()
+  local flow = Flow.Running(Buy.FLOW)
+  local context = flow and type(flow.context) == "table" and flow.context or {}
+  local words = context.seek and SeekWords(context.seek) or "a listing"
+  Log.Add("buy B02", "a press of Buy was refused: the purchase's flow%s of %s runs", context.byItself and " the add-on began"
+    or "", words)
+  Alert.Tell("buy B02", "Nothing was bought yet: a purchase of " .. words .. " is under way. Try again once it is done.")
+end
+
 local function Pressed(row, place)
-  if Buy.Late() then
+  if Awaiting() then
     Alert.Tell("buy B02", "Nothing was bought: the last purchase's answer has not come yet.")
     return
   end
@@ -183,7 +200,9 @@ local function Pressed(row, place)
   local trader = get(row, "trader")
   local run = get(row, "what") == "item" and trader ~= nil and not Flow.Running(Scan.FLOW)
     and Cheapest(seek.item, trader, Clock.Seconds()) > 1
-  Flow.Start(Buy.FLOW, { seek = seek, run = run })
+  if not Flow.Start(Buy.FLOW, { seek = seek, run = run }) then
+    Refused()
+  end
 end
 
 Actions.Declare({
@@ -191,7 +210,7 @@ Actions.Declare({
   button = "quinary",
   label = function(row, place)
     if row == nil or Here(row, place) then
-      return Buy.Late() and "Buy: Awaiting Last Answer" or "Buy"
+      return Awaiting() and "Buy: Awaiting Last Answer" or "Buy"
     end
     local list = Actions.Get("buyList")
     return list and list.label(row, place) or "Buy"
@@ -326,6 +345,7 @@ end)
 Flow.Step("buy: sent", function(flow, context)
   context.sent, context.asked, context.told = context.listing, true, BuyQuestion.Bought(context.question)
   late = nil
+  Actions.Refresh()
   return Flow.NEXT
 end)
 
@@ -335,6 +355,7 @@ Flow.Step("buy: show it bought", function(flow, context)
   end
   context.booked, context.sendWaited, context.sent = nil, nil, nil
   context.bought = context.bought + 1
+  Actions.Refresh()
   Log.Add("buy B02", "bought: %s", BuyQuestion.Bought(context.question))   -- (the box closing and the row going say it)
   local seek = context.seek
   local trader = Traders.Number(seek.guildId)

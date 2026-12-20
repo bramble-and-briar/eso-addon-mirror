@@ -4,8 +4,8 @@
 --   2. In game: /rankedkey <key>, or enter it in Settings > Add-ons > Ranked API.
 --      Saved to SavedVariables while "Remember code" is on (the default).
 --   (Optional) /rankedqueue joins a ranked queue via the in-game Group Finder (Queue.lua).
---   3. When a duel ends, the add-on saves the result locally (SavedVariables),
---      signs it and opens your /submit URL via the browser.
+--   3. When a duel ends, the add-on saves the result locally (SavedVariables) and asks
+--      whether to upload it (Prompt.lua). Yes signs it and opens your /submit URL via the browser.
 --      The code is NEVER in the URL, only the HMAC.
 --   4. Finished battlegrounds go the same way (BattlegroundRecorder.lua, Battlegrounds.lua).
 --   5. So does each visit to Cyrodiil, recorded here (Cyrodiil.lua).
@@ -13,7 +13,7 @@
 local ADDON = "RankedApi"
 local R = _G[ADDON] or {}
 _G[ADDON] = R
-R.version = "0.9.0"
+R.version = "0.9.1"
 R.name = ADDON
 
 -- CHANGE THIS to your server's public HTTPS origin.
@@ -30,11 +30,12 @@ local SV_DEFAULTS = {
     records = {}, -- oldest first: { opponent, won, myScore, oppScore, zone, ended, sent }
     rememberCode = true,   -- save the key between sessions
     code = nil,            -- the saved code (only while rememberCode is on)
-    bgAuto = true,         -- upload each finished battleground when you leave it (Battlegrounds.lua)
+    duelAuto = true,       -- ask to upload after each duel
+    bgAuto = true,         -- ask to upload each finished battleground when you leave it (Battlegrounds.lua)
     bgFull = true,         -- the whole scoreboard, not just the scores (takes a few links)
     bgMatches = {},        -- finished battlegrounds, oldest first
     cyroRecord = true,     -- record your visits to Cyrodiil (Cyrodiil.lua)
-    cyroAuto = true,       -- upload each one when you leave
+    cyroAuto = true,       -- ask to upload each one when you leave
     cyroSessions = {},     -- oldest first
     queueMode = "duel1v1", -- default queue for /rankedqueue
 }
@@ -189,12 +190,18 @@ local function MakeRecord(opponent, won, myScore, oppScore, zoneId)
     }
 end
 
--- Saves the finished match locally, then signs and submits it.
+-- Saves the finished match locally, then asks whether to submit it.
 function R.RecordMatch(opponent, won, myScore, oppScore, zoneId)
     if not opponent or opponent == "" then return end
     local rec = MakeRecord(opponent, won, myScore, oppScore, zoneId)
     SaveRecord(rec)
-    R.SubmitRecord(rec)
+    if not R.sv.duelAuto then return end
+    if not sessionCode then
+        R.SubmitRecord(rec) -- only says that there's no code
+        return
+    end
+    R.AskUpload(string.format("Duel against %s: %s.", opponent, rec.won and "Victory" or "Defeat"),
+        function() R.SubmitRecord(rec) end)
 end
 
 ---------------------------------------------------------------------------

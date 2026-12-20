@@ -3,11 +3,11 @@
 ; trademarks or trademarks of ZeniMax Media Inc. in the United States and/or
 ; other countries. All rights reserved.
 ; https://account.elderscrollsonline.com/add-on-terms
-## APIVersion: 101051
+## APIVersion: 101051 101052
 ## Title: Diablo Frames Console
 ## Author: BulDeZir, Forsion; Console Adaptation Contributors
-## Version: 0.1.3
-## AddOnVersion: 4
+## Version: 0.1.5
+## AddOnVersion: 6
 ## DependsOn: LibHarvensAddonSettings>=20008
 ## SavedVariables: DiabloFramesConsoleSavedVariables
 DiabloFramesConsole.lua

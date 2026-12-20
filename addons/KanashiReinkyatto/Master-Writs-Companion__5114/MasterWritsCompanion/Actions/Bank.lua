@@ -210,28 +210,37 @@ function MasterWritsCompanion.Bank.WithdrawExcluded()
   Start(moves, string.format(L.NOTHING_WITHDRAW_MARKED, FREE_SLOT_RESERVE))
 end
 
--- Sealed writs stack to 200, so taking every stack costs only a few slots.
+-- The sealed writs chosen on the Sealed tab that the bag lacks, split off the bank's stacks: what can be opened
+-- afterwards (Sealed.Scan works it out). The choice stays, so Open opens them once the bank is closed.
 function MasterWritsCompanion.Bank.WithdrawSealed()
   if not CanMove(false) then return end
-  local free = GetNumBagFreeSlots(BAG_BACKPACK) - FREE_SLOT_RESERVE
+  local left = {}
+  for _, row in ipairs(MasterWritsCompanion.Sealed.Scan()) do
+    if row.withdraw > 0 then left[row.itemId] = row.withdraw end
+  end
   local moves = {}
   for _, bag in ipairs(BANK_BAGS) do
     for slot = 0, GetBagSize(bag) - 1 do
-      if #moves < free and MasterWritsCompanion.Sealed.IsSealedSlot(bag, slot) then
-        AddMove(moves, bag, slot, GetSlotStackSize(bag, slot), false, false)
+      local id = GetItemId(bag, slot)
+      if (left[id] or 0) > 0 and MasterWritsCompanion.Sealed.IsSealedSlot(bag, slot) then
+        local take = math.min(left[id], GetSlotStackSize(bag, slot))
+        left[id] = left[id] - take
+        AddMove(moves, bag, slot, take, false, false)
       end
     end
   end
-  Start(moves, string.format(L.NOTHING_WITHDRAW_SEALED, FREE_SLOT_RESERVE))
+  Start(moves, L.NOTHING_WITHDRAW_SEALED)
 end
 
--- Every opened master writ in the backpack, of any craft.
+-- Every master writ in the backpack, of any craft: opened ones and sealed ones (whole stacks).
 function MasterWritsCompanion.Bank.DepositWrits()
   if not CanMove(false) then return end
   local moves = {}
   for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
     if GetItemType(BAG_BACKPACK, slot) == ITEMTYPE_MASTER_WRIT then
       AddMove(moves, BAG_BACKPACK, slot, 1, true, true)
+    elseif MasterWritsCompanion.Sealed.IsSealedSlot(BAG_BACKPACK, slot) then
+      AddMove(moves, BAG_BACKPACK, slot, GetSlotStackSize(BAG_BACKPACK, slot), false, true)
     end
   end
   Start(moves, L.NO_MASTER_WRITS_IN_BAG)

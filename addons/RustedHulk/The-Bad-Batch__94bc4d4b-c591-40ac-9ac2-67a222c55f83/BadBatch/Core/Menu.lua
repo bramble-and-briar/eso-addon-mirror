@@ -65,7 +65,7 @@ BB.name        = "BadBatch"          -- folder / manifest name, do not change
 BB.displayName = "The Bad Batch"
 BB.tagline     = "Cyrodiil PvP Tools"
 BB.author      = "RustedHulk"
-BB.version     = "1.4.2"
+BB.version     = "1.6.2"
 BB.icon        = "BadBatch/textures/badbatch_icon_64.dds"
 BB.tools       = BB.tools or {}
 

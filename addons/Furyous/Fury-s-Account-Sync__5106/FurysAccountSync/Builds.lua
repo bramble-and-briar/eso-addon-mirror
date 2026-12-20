@@ -32,20 +32,20 @@ local GEAR_WAIT     = 3      -- extra pauses after each piece of gear; the serve
 
 -- Worn gear a build keeps, in the order it is put on.
 local GEAR_SLOTS = {
-    { slot = EQUIP_SLOT_HEAD,        name = "Head" },
-    { slot = EQUIP_SLOT_SHOULDERS,   name = "Shoulders" },
-    { slot = EQUIP_SLOT_CHEST,       name = "Chest" },
-    { slot = EQUIP_SLOT_HAND,        name = "Hands" },
-    { slot = EQUIP_SLOT_WAIST,       name = "Waist" },
-    { slot = EQUIP_SLOT_LEGS,        name = "Legs" },
-    { slot = EQUIP_SLOT_FEET,        name = "Feet" },
-    { slot = EQUIP_SLOT_NECK,        name = "Necklace" },
-    { slot = EQUIP_SLOT_RING1,       name = "Ring 1" },
-    { slot = EQUIP_SLOT_RING2,       name = "Ring 2" },
-    { slot = EQUIP_SLOT_MAIN_HAND,   name = "Front bar main hand" },
-    { slot = EQUIP_SLOT_OFF_HAND,    name = "Front bar off hand" },
-    { slot = EQUIP_SLOT_BACKUP_MAIN, name = "Back bar main hand" },
-    { slot = EQUIP_SLOT_BACKUP_OFF,  name = "Back bar off hand" },
+    { slot = EQUIP_SLOT_HEAD,        name = GetString(FURYSACCOUNTSYNC_HEAD) },
+    { slot = EQUIP_SLOT_SHOULDERS,   name = GetString(FURYSACCOUNTSYNC_SHOULDERS) },
+    { slot = EQUIP_SLOT_CHEST,       name = GetString(FURYSACCOUNTSYNC_CHEST) },
+    { slot = EQUIP_SLOT_HAND,        name = GetString(FURYSACCOUNTSYNC_HANDS) },
+    { slot = EQUIP_SLOT_WAIST,       name = GetString(FURYSACCOUNTSYNC_WAIST) },
+    { slot = EQUIP_SLOT_LEGS,        name = GetString(FURYSACCOUNTSYNC_LEGS) },
+    { slot = EQUIP_SLOT_FEET,        name = GetString(FURYSACCOUNTSYNC_FEET) },
+    { slot = EQUIP_SLOT_NECK,        name = GetString(FURYSACCOUNTSYNC_NECKLACE) },
+    { slot = EQUIP_SLOT_RING1,       name = GetString(FURYSACCOUNTSYNC_RING_1) },
+    { slot = EQUIP_SLOT_RING2,       name = GetString(FURYSACCOUNTSYNC_RING_2) },
+    { slot = EQUIP_SLOT_MAIN_HAND,   name = GetString(FURYSACCOUNTSYNC_FRONT_BAR_MAIN_HAND) },
+    { slot = EQUIP_SLOT_OFF_HAND,    name = GetString(FURYSACCOUNTSYNC_FRONT_BAR_OFF_HAND) },
+    { slot = EQUIP_SLOT_BACKUP_MAIN, name = GetString(FURYSACCOUNTSYNC_BACK_BAR_MAIN_HAND) },
+    { slot = EQUIP_SLOT_BACKUP_OFF,  name = GetString(FURYSACCOUNTSYNC_BACK_BAR_OFF_HAND) },
 }
 
 local function AbilityName(id)
@@ -136,7 +136,7 @@ end
 function AS.SaveBuild(name)
     name = zo_strtrim(name or "")
     if name == "" then
-        AS.Msg("Type a name for the build first.")
+        AS.Msg(GetString(FURYSACCOUNTSYNC_TYPE_A_NAME_FOR_THE_BUILD))
         return false
     end
     local className = GetUnitClass("player")
@@ -150,7 +150,7 @@ function AS.SaveBuild(name)
         quick = ReadQuick(),
         gear  = ReadGear(),
     }
-    AS.Msg("Saved build \"" .. name .. "\" from " .. GetUnitName("player") .. ".")
+    AS.Msg(GetString(FURYSACCOUNTSYNC_SAVED_BUILD) .. name .. GetString(FURYSACCOUNTSYNC_FROM) .. GetUnitName("player") .. ".")
     AS.RefreshWindow()
     return true
 end
@@ -158,7 +158,7 @@ end
 function AS.DeleteBuild(name)
     if AS.SV().builds[name] then
         AS.SV().builds[name] = nil
-        AS.Msg("Deleted build \"" .. name .. "\".")
+        AS.Msg(GetString(FURYSACCOUNTSYNC_DELETED_BUILD) .. name .. "\".")
     end
     AS.RefreshWindow()
 end
@@ -177,12 +177,12 @@ end
 -- own morph of it, or nothing (not unlocked, another class, scribed).
 local function ResolveSkill(abilityId)
     local progression = SKILLS_DATA_MANAGER:GetProgressionDataByAbilityId(abilityId)
-    if not progression then return nil, "scribed or unknown" end
+    if not progression then return nil, GetString(FURYSACCOUNTSYNC_SCRIBED_OR_UNKNOWN) end
     local skill = progression:GetSkillData()
-    if not skill or not skill:IsPurchased() then return nil, "not unlocked here" end
+    if not skill or not skill:IsPurchased() then return nil, GetString(FURYSACCOUNTSYNC_NOT_UNLOCKED_HERE) end
     local current = skill:GetCurrentProgressionData()
     if current and current ~= progression then
-        return current:GetAbilityId(), "your own morph"
+        return current:GetAbilityId(), GetString(FURYSACCOUNTSYNC_YOUR_OWN_MORPH)
     end
     return abilityId
 end
@@ -198,8 +198,8 @@ end
 local function OnChampionResult(_, result)
     EVENT_MANAGER:UnregisterForEvent(AS.name .. "Builds", EVENT_CHAMPION_PURCHASE_RESULT)
     if result ~= CHAMPION_PURCHASE_SUCCESS then
-        AS.Msg("The game didn't take the champion stars (" .. GetString("SI_CHAMPIONPURCHASERESULT", result) ..
-            "). Changing stars has a short cooldown; try again in a moment.")
+        AS.Msg(GetString(FURYSACCOUNTSYNC_THE_GAME_DIDN_T_TAKE_THE) .. GetString("SI_CHAMPIONPURCHASERESULT", result) ..
+            GetString(FURYSACCOUNTSYNC_CHANGING_STARS_HAS_A_SHORT_COOLDOWN))
     end
 end
 
@@ -222,16 +222,16 @@ end
 function AS.LoadBuild(name)
     local build = AS.SV().builds[name]
     if not build then
-        AS.Msg("Pick a build first.")
+        AS.Msg(GetString(FURYSACCOUNTSYNC_PICK_A_BUILD_FIRST))
         return false
     end
     if IsUnitInCombat("player") then
-        AS.Msg("Builds can't be loaded in combat.")
+        AS.Msg(GetString(FURYSACCOUNTSYNC_BUILDS_CAN_T_BE_LOADED_IN))
         return false
     end
     local parts = AS.SV().buildParts
     if not (parts.skills or parts.cp or parts.quick or parts.gear) then
-        AS.Msg("Nothing is ticked to load. Tick skill bars, champion stars, quickslots or gear first.")
+        AS.Msg(GetString(FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_LOAD_TICK))
         return false
     end
     local steps, report, skipped = {}, {}, {}
@@ -250,7 +250,7 @@ function AS.LoadBuild(name)
                         local useId, note = ResolveSkill(abilityId)
                         if useId then
                             slotted = slotted + 1
-                            if note then skip(AbilityName(abilityId) .. ": slotted " .. note .. " (" .. AbilityName(useId) .. ")") end
+                            if note then skip(AbilityName(abilityId) .. GetString(FURYSACCOUNTSYNC_SLOTTED) .. note .. " (" .. AbilityName(useId) .. ")") end
                             steps[#steps + 1] = function() hotbar:AssignSkillToSlotByAbilityId(slot, useId) end
                         else
                             skip(AbilityName(abilityId) .. ": " .. note)
@@ -259,7 +259,7 @@ function AS.LoadBuild(name)
                 end
             end
         end
-        report[#report + 1] = slotted .. " skills"
+        report[#report + 1] = slotted .. GetString(FURYSACCOUNTSYNC_SKILLS)
     end
 
     if parts.quick and build.quick then
@@ -273,7 +273,7 @@ function AS.LoadBuild(name)
                         AS.Call("SelectSlotItem", BAG_BACKPACK, bagSlot, slot, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
                     end
                 else
-                    skip(zo_strformat("<<t:1>>", q.link or "item") .. ": not in this character's bag")
+                    skip(zo_strformat("<<t:1>>", q.link or "item") .. GetString(FURYSACCOUNTSYNC_NOT_IN_THIS_CHARACTER_S_BAG))
                 end
             elseif q.kind == "collectible" then
                 if IsCollectibleUnlocked(q.id) then
@@ -282,13 +282,13 @@ function AS.LoadBuild(name)
                         AS.Call("SelectSlotSimpleAction", ACTION_TYPE_COLLECTIBLE, q.id, slot, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
                     end
                 else
-                    skip(zo_strformat("<<1>>", GetCollectibleName(q.id)) .. ": not owned on this account")
+                    skip(zo_strformat("<<1>>", GetCollectibleName(q.id)) .. GetString(FURYSACCOUNTSYNC_NOT_OWNED_ON_THIS_ACCOUNT))
                 end
             else
-                skip("Quickslot " .. slot .. ": only items and collectibles are loaded")
+                skip(GetString(FURYSACCOUNTSYNC_QUICKSLOT) .. slot .. GetString(FURYSACCOUNTSYNC_ONLY_ITEMS_AND_COLLECTIBLES_ARE_LOADED))
             end
         end
-        report[#report + 1] = placed .. " quickslots"
+        report[#report + 1] = placed .. GetString(FURYSACCOUNTSYNC_QUICKSLOTS)
     end
 
     if parts.gear then
@@ -307,13 +307,13 @@ function AS.LoadBuild(name)
                         steps[#steps + 1] = function() AS.Call("EquipItem", BAG_BACKPACK, bagSlot, g.slot) end
                         for _ = 1, GEAR_WAIT do steps[#steps + 1] = function() end end
                     else
-                        skip(g.name .. ": " .. zo_strformat("<<t:1>>", link) .. " is not in this character's bag")
+                        skip(g.name .. ": " .. zo_strformat("<<t:1>>", link) .. GetString(FURYSACCOUNTSYNC_IS_NOT_IN_THIS_CHARACTER_S))
                     end
                 end
             end
         end
-        if not build.gear then skip("Gear: this build was saved before builds kept gear. Save it again to add it") end
-        report[#report + 1] = worn .. " pieces of gear"
+        if not build.gear then skip(GetString(FURYSACCOUNTSYNC_GEAR_THIS_BUILD_WAS_SAVED_BEFORE)) end
+        report[#report + 1] = worn .. GetString(FURYSACCOUNTSYNC_PIECES_OF_GEAR)
     end
 
     if parts.cp and build.cp then
@@ -325,7 +325,7 @@ function AS.LoadBuild(name)
                    and CanChampionSkillTypeBeSlotted(GetChampionSkillType(starId)) then
                     stars[#stars + 1] = { slot, starId }
                 else
-                    skip(zo_strformat("<<C:1>>", GetChampionSkillName(starId)) .. ": star not unlocked here")
+                    skip(zo_strformat("<<C:1>>", GetChampionSkillName(starId)) .. GetString(FURYSACCOUNTSYNC_STAR_NOT_UNLOCKED_HERE))
                 end
             end
         end
@@ -340,23 +340,23 @@ function AS.LoadBuild(name)
                 SendChampionPurchaseRequest()
             end
         end
-        report[#report + 1] = #stars .. " champion stars"
+        report[#report + 1] = #stars .. GetString(FURYSACCOUNTSYNC_CHAMPION_STARS)
     end
 
-    AS.Msg("Loading \"" .. name .. "\": " .. table.concat(report, ", ") .. ".")
+    AS.Msg(GetString(FURYSACCOUNTSYNC_LOADING) .. name .. "\": " .. table.concat(report, ", ") .. ".")
     RunSteps(steps, function()
-        local lines = { "|c5CC2FFLoaded \"" .. name .. "\"|r  |cECEAF8" .. table.concat(report, ", ") .. "|r", "" }
+        local lines = { GetString(FURYSACCOUNTSYNC_LOADED) .. name .. "\"|r  |c" .. AS.Theme.HEX.TEXT .. table.concat(report, ", ") .. "|r", "" }
         if #skipped == 0 then
-            lines[#lines + 1] = "|c5EE6A0Everything fit.|r"
+            lines[#lines + 1] = GetString(FURYSACCOUNTSYNC_EVERYTHING_FIT)
         else
-            lines[#lines + 1] = "|cFFC857Skipped or changed (" .. #skipped .. "):|r"
-            for _, text in ipairs(skipped) do lines[#lines + 1] = "  |cECEAF8" .. text .. "|r" end
+            lines[#lines + 1] = GetString(FURYSACCOUNTSYNC_SKIPPED_OR_CHANGED) .. #skipped .. "):|r"
+            for _, text in ipairs(skipped) do lines[#lines + 1] = "  |c" .. AS.Theme.HEX.TEXT .. text .. "|r" end
         end
         AS.ShowReport(table.concat(lines, "\n"))
         if #skipped == 1 then
-            AS.Msg("1 part of the build didn't fit this character. The window lists it.")
+            AS.Msg(GetString(FURYSACCOUNTSYNC_N1_PART_OF_THE_BUILD_DIDN))
         elseif #skipped > 1 then
-            AS.Msg(#skipped .. " parts of the build didn't fit this character. The window lists them.")
+            AS.Msg(#skipped .. GetString(FURYSACCOUNTSYNC_PARTS_OF_THE_BUILD_DIDN_T))
         end
     end)
     return true
@@ -428,10 +428,10 @@ function AS.BuildFromText(text)
     local fields = {}
     for field in (text .. ";"):gmatch("(.-);") do fields[#fields + 1] = field end
     if fields[1] ~= "FASB1" or #fields < 3 then
-        return nil, "That isn't a build text. It starts with FASB1; and comes from \"Show as text\" in this window."
+        return nil, GetString(FURYSACCOUNTSYNC_THAT_ISN_T_A_BUILD_TEXT)
     end
     local name = zo_strtrim(fields[2])
-    if name == "" then return nil, "The build text has no name in it." end
+    if name == "" then return nil, GetString(FURYSACCOUNTSYNC_THE_BUILD_TEXT_HAS_NO_NAME) end
     local build = { by = "text", char = "shared", class = fields[3], time = GetTimeStamp(),
                     bars = {}, cp = {}, quick = {}, gear = {} }
     for i = 4, #fields do

@@ -8,8 +8,9 @@ local unlearned = {} -- result item id -> recipe read from its scroll, false whe
 local function Invalidate()
   cache, unlearned = nil, {}
 end
-for _, event in ipairs({ EVENT_RECIPE_LEARNED, EVENT_MULTIPLE_RECIPES_LEARNED, EVENT_SKILL_POINTS_CHANGED }) do
-  if event then
+
+function MasterWritsCompanion.Recipes.Init()
+  for _, event in ipairs({ EVENT_RECIPE_LEARNED, EVENT_MULTIPLE_RECIPES_LEARNED, EVENT_SKILL_POINTS_CHANGED }) do
     EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "Recipes", event, Invalidate)
   end
 end

@@ -290,8 +290,63 @@ function L:WheelGroups()
 end
 
 --------------------------------------------------
+-- Clock Order
+--------------------------------------------------
+local TWO_PI = 2 * math.pi
+local clockMaps = {}
+
+local function ClockMap(count)
+    local map = clockMaps[count]
+    if map then return map end
+    local arc = TWO_PI / count
+    local start = (count == 2 and math.pi / 2 or 0) + arc
+    local spots = {}
+    for game = 1, count do
+        local angle = start + (game - 1) * arc
+        local turn = math.atan2(math.sin(angle), -math.cos(angle))
+        if turn < -1e-6 then turn = turn + TWO_PI end
+        if turn > TWO_PI - 1e-6 then turn = 0 end
+        spots[game] = { game = game, turn = turn }
+    end
+    table.sort(spots, function(a, b) return a.turn < b.turn end)
+    map = { toNumber = {}, toGame = {} }
+    for number = 1, count do
+        local game = spots[number].game
+        map.toNumber[game] = number
+        map.toGame[number] = game
+    end
+    clockMaps[count] = map
+    return map
+end
+
+function L:WheelSlotNumber(game, count)
+    count = Clamp(count, MIN_SLOTS, MAX_SLOTS, 8)
+    return ClockMap(count).toNumber[game] or game
+end
+
+function L:WheelGamePosition(number, count)
+    count = Clamp(count, MIN_SLOTS, MAX_SLOTS, 8)
+    return ClockMap(count).toGame[number] or number
+end
+
+--------------------------------------------------
 -- Slots
 --------------------------------------------------
+local function ToClockOrder(root)
+    if root.clockOrder then return end
+    root.clockOrder = true
+    local old = root.slots
+    if type(old) ~= "table" or next(old) == nil then return end
+    local count = L:WheelSlotCount()
+    local map = ClockMap(count)
+    local slots = {}
+    for game, key in pairs(old) do
+        local number = type(game) == "number" and game <= count and map.toNumber[game] or game
+        slots[number] = key
+    end
+    root.slots = slots
+end
+
 local function SlotTable(root, create)
     if type(root) ~= "table" then return nil end
     if type(root.slots) ~= "table" then
@@ -300,10 +355,12 @@ local function SlotTable(root, create)
             root.pages = nil
         elseif create then
             root.slots = {}
+            root.clockOrder = true
         else
             return nil
         end
     end
+    ToClockOrder(root)
     return root.slots
 end
 
@@ -405,7 +462,10 @@ local function RunEntry(entry)
 end
 
 local function Populate(self)
-    for slot = 1, L:WheelSlotCount() do
+    local count = L:WheelSlotCount()
+    local map = ClockMap(count)
+    for game = 1, count do
+        local slot = map.toNumber[game] or game
         local entry = L:WheelFind((L:WheelSlot(slot)))
         if entry then
             local name = L:WheelEntryName(entry)

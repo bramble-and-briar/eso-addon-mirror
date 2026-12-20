@@ -315,7 +315,8 @@ function B:ButtonText(match)
     return p and string.format("Upload part %d of %d", p.sent + 1, p.count) or "Upload to ladder"
 end
 
-function B:Upload(match)
+-- asks: AskUpload brings up the next part by itself
+function B:Upload(match, asks)
     match = Ours(match)
     local p = match and progress[match.id]
     local part = p and p.sent + 1 or 1
@@ -332,7 +333,8 @@ function B:Upload(match)
     RequestOpenUnsafeURL(url)
     if part < count then
         progress[match.id] = { sent = part, count = count }
-        Say("Opening browser to send the battleground, part %d of %d (click Confirm). Then type /rankedbg for the next part.", part, count)
+        Say("Opening browser to send the battleground, part %d of %d (click Confirm). %s", part, count,
+            asks and "You'll be asked about the next part." or "Then type /rankedbg for the next part.")
     else
         progress[match.id] = nil
         Say("Opening browser to send the battleground (click Confirm).")
@@ -362,6 +364,17 @@ function B:OpenLadder() RequestOpenUnsafeURL(R.BASE .. "/bg") end
 ---------------------------------------------------------------------------
 -- after each battleground
 ---------------------------------------------------------------------------
+-- Asks first, and again for every further part.
+function B:AskUpload(match)
+    local result = ({ won = "Victory", lost = "Defeat", tie = "Draw" })[match.result]
+    local text = string.format("%s: %s.", match.name or "Battleground", result)
+    local p = progress[match.id]
+    if p then text = string.format("%s\n\nConfirm the browser question for part %d first. Send part %d of %d now?", text, p.sent, p.sent + 1, p.count) end
+    R.AskUpload(text, function()
+        if B:Upload(match, true) and progress[match.id] then B:AskUpload(match) end
+    end)
+end
+
 local reminded = false
 function B:OnMatchLeft(match)
     if not R.sv.bgAuto then return end
@@ -372,7 +385,7 @@ function B:OnMatchLeft(match)
         end
         return
     end
-    B:Upload(match)
+    B:AskUpload(match)
 end
 
 -- Called from Core.lua once the saved variables are there.

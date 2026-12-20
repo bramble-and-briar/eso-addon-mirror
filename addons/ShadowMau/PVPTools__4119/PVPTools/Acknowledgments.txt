@@ -52,6 +52,10 @@ Kyzderp
 	https://kyzderp.notion.site/Add-on-Troubleshooting-2f5a9796dc154c8293ff66cb653a0788#823bb2a26f5c4bf0ba8bf0079546baf3
 		-How to test what version of a loaded addon is loaded (used to check if LibAddonMenu2 is the appropriate version)
 		
+LibSimpleArrow
+	https://www.esoui.com/downloads/info4251-LibSimpleArrow.html
+		-Math calculation functions and basic understanding of how to do the group leader arrow
+		
 Testers
 
 ESO Guild: 

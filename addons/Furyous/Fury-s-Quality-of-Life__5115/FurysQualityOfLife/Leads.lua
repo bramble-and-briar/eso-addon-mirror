@@ -18,21 +18,21 @@ local typeNames = {}      -- sorted type names seen in the lead list
 local treasureType        -- the game's word for Treasure, in your language
 
 local COLUMNS = {
-    { key = "name",    text = "Lead",      x = 6,   w = 240, tip = "The antiquity's name, in its quality color." },
-    { key = "zone",    text = "Zone",      x = 252, w = 140, tip = "Where you scry for it." },
-    { key = "where",   text = "Where to find the lead", x = 398, w = 300, tip = "Where the lead drops, from the UESP wiki (English). Hover a row for the whole text." },
-    { key = "lore",    text = "Lore left", x = 702, w = 50,  tip = "Codex entries you are still missing.", right = true },
-    { key = "dug",     text = "Dug",       x = 758, w = 40,  tip = "How many times you have dug it up.", right = true },
-    { key = "type",    text = "Type",      x = 814, w = 170, tip = "The set it belongs to, or what it gives you." },
-    { key = "expires", text = "Expires",   x = 988, w = 80,  tip = "When the lead you hold runs out.", right = true },
+    { key = "name",    text = GetString(FURYSQUALITYOFLIFE_LEAD),      x = 6,   w = 240, tip = GetString(FURYSQUALITYOFLIFE_THE_ANTIQUITY_S_NAME_IN_ITS) },
+    { key = "zone",    text = GetString(FURYSQUALITYOFLIFE_ZONE_2),      x = 252, w = 140, tip = GetString(FURYSQUALITYOFLIFE_WHERE_YOU_SCRY_FOR_IT) },
+    { key = "where",   text = GetString(FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD), x = 398, w = 300, tip = GetString(FURYSQUALITYOFLIFE_WHERE_THE_LEAD_DROPS_FROM_THE) },
+    { key = "lore",    text = GetString(FURYSQUALITYOFLIFE_LORE_LEFT), x = 702, w = 50,  tip = GetString(FURYSQUALITYOFLIFE_CODEX_ENTRIES_YOU_ARE_STILL_MISSING), right = true },
+    { key = "dug",     text = GetString(FURYSQUALITYOFLIFE_DUG),       x = 758, w = 40,  tip = GetString(FURYSQUALITYOFLIFE_HOW_MANY_TIMES_YOU_HAVE_DUG), right = true },
+    { key = "type",    text = GetString(FURYSQUALITYOFLIFE_TYPE),      x = 814, w = 170, tip = GetString(FURYSQUALITYOFLIFE_THE_SET_IT_BELONGS_TO_OR) },
+    { key = "expires", text = GetString(FURYSQUALITYOFLIFE_EXPIRES),   x = 988, w = 80,  tip = GetString(FURYSQUALITYOFLIFE_WHEN_THE_LEAD_YOU_HOLD_RUNS), right = true },
 }
 
 local SHOW = {   -- 2026.12.11.01: All first, then A to Z
-    { value = "all",   name = "All",             tip = "Every lead." },
-    { value = "find",  name = "Can still find",  tip = "Leads you don't hold yet, without one-time leads you already dug." },
-    { value = "held",  name = "Leads I hold",    tip = "Leads you hold now, with the time left." },
-    { value = "lore",  name = "Missing lore",    tip = "Antiquities with codex entries still missing." },
-    { value = "never", name = "Never dug",       tip = "Antiquities you have never dug up." },
+    { value = "all",   name = GetString(FURYSQUALITYOFLIFE_ALL),             tip = GetString(FURYSQUALITYOFLIFE_EVERY_LEAD) },
+    { value = "find",  name = GetString(FURYSQUALITYOFLIFE_CAN_STILL_FIND),  tip = GetString(FURYSQUALITYOFLIFE_LEADS_YOU_DON_T_HOLD_YET) },
+    { value = "held",  name = GetString(FURYSQUALITYOFLIFE_LEADS_I_HOLD),    tip = GetString(FURYSQUALITYOFLIFE_LEADS_YOU_HOLD_NOW_WITH_THE) },
+    { value = "lore",  name = GetString(FURYSQUALITYOFLIFE_MISSING_LORE),    tip = GetString(FURYSQUALITYOFLIFE_ANTIQUITIES_WITH_CODEX_ENTRIES_STILL_MISSING) },
+    { value = "never", name = GetString(FURYSQUALITYOFLIFE_NEVER_DUG),       tip = GetString(FURYSQUALITYOFLIFE_ANTIQUITIES_YOU_HAVE_NEVER_DUG_UP) },
 }
 
 local function S() return QOL.SV() end
@@ -45,15 +45,15 @@ local function Clean(text) return ZO_CachedStrFormat("<<C:1>>", text or "") end
 -- 2026.12.08.27: groups at the top of Show types (Albert's list, A to Z). Each lead's group comes
 -- from what it gives you; leads that fit none show only under their own type.
 local GROUPS = {
-    { key = "maps",      name = "Antique maps" },
-    { key = "furniture", name = "Furniture" },
-    { key = "lighting",  name = "Lighting" },
-    { key = "looks",     name = "Looks" },
-    { key = "motifs",    name = "Motifs" },
-    { key = "mounts",    name = "Mounts" },
-    { key = "mythics",   name = "Mythics" },
-    { key = "pets",      name = "Pets" },
-    { key = "treasure",  name = "Treasure" },
+    { key = "maps",      name = GetString(FURYSQUALITYOFLIFE_ANTIQUE_MAPS) },
+    { key = "furniture", name = GetString(FURYSQUALITYOFLIFE_FURNITURE) },
+    { key = "lighting",  name = GetString(FURYSQUALITYOFLIFE_LIGHTING) },
+    { key = "looks",     name = GetString(FURYSQUALITYOFLIFE_LOOKS) },
+    { key = "motifs",    name = GetString(FURYSQUALITYOFLIFE_MOTIFS) },
+    { key = "mounts",    name = GetString(FURYSQUALITYOFLIFE_MOUNTS) },
+    { key = "mythics",   name = GetString(FURYSQUALITYOFLIFE_MYTHICS) },
+    { key = "pets",      name = GetString(FURYSQUALITYOFLIFE_PETS) },
+    { key = "treasure",  name = GetString(FURYSQUALITYOFLIFE_TREASURE) },
 }
 local groupOf = {}   -- antiquity id -> group key or false (it never changes, so it is worked out once)
 
@@ -179,10 +179,10 @@ end
 local function ExpiresText(lead)
     if not lead.have then return "" end
     local left = lead.left or 0
-    if left <= 0 then return "not yet" end       -- the game holds the clock for the first days
-    if left < 3600 then return zo_strformat("<<1>> min", zo_max(1, zo_floor(left / 60))) end
-    if left < DAY then return zo_strformat("<<1>> h", zo_floor(left / 3600)) end
-    return zo_strformat("<<1>> d", zo_floor(left / DAY))
+    if left <= 0 then return GetString(FURYSQUALITYOFLIFE_NOT_YET) end       -- the game holds the clock for the first days
+    if left < 3600 then return zo_strformat(GetString(FURYSQUALITYOFLIFE_MIN), zo_max(1, zo_floor(left / 60))) end
+    if left < DAY then return zo_strformat(GetString(FURYSQUALITYOFLIFE_H), zo_floor(left / 3600)) end
+    return zo_strformat(GetString(FURYSQUALITYOFLIFE_D), zo_floor(left / DAY))
 end
 
 local function SortValue(lead, key)
@@ -229,7 +229,14 @@ local function Filters()
     }
 end
 
+-- 2026.12.19.05: the ESO theme's fonts and colors for the parts written in Leads.xml
+local ROW_STYLES = { Lead = { "FONT_BODY", false }, Zone = { "FONT_BODY", "SUB" }, Where = { "FONT_BODY", "TEXT" },
+    Lore = { "FONT_BODY", "TEXT" }, Dug = { "FONT_BODY", "TEXT" }, Type = { "FONT_BODY", "SUB" }, Expires = { "FONT_BODY", "TEXT" } }
+local WINDOW_STYLES = { ObviousLabel = { "FONT_BODY", "SUB" }, LoreLabel = { "FONT_BODY", "SUB" },
+    OnceLabel = { "FONT_BODY", "SUB" }, Footer = { "FONT_SMALL", "MUTED" } }
+
 local function SetupRow(row, lead)
+    if not row.furyStyled then row.furyStyled = true; QOL.Theme.Restyle(row, ROW_STYLES) end
     local name = row:GetNamedChild("Lead")
     name:SetText(lead.name)
     name:SetColor(GetInterfaceColor(INTERFACE_COLOR_TYPE_ANTIQUITY_QUALITY_COLORS, lead.quality))
@@ -275,7 +282,7 @@ function QOL.RefreshLeads()
     ZO_ScrollList_Commit(list)
     PaintHeads()
     win:GetNamedChild("Footer"):SetText(zo_strformat(
-        "<<1>> shown.  Leads running out: <<2>> in less than a day, <<3>> in less than 7 days.  Codex entries missing: <<4>>.",
+        GetString(FURYSQUALITYOFLIFE_SHOWN_LEADS_RUNNING_OUT_IN_LESS),
         #rows, day, week, ZO_CommaDelimitNumber(missing)))
 end
 
@@ -323,24 +330,24 @@ local function Pick(field)
 end
 
 FillShow = function()
-    SingleDrop("Show", "Show: ", SHOW, S().leadsShow or "find", Pick("leadsShow"),
-        "What to show: Can still find, Leads I hold, Never dug, Missing lore or All.", 220)
+    SingleDrop("Show", GetString(FURYSQUALITYOFLIFE_SHOW), SHOW, S().leadsShow or "find", Pick("leadsShow"),
+        GetString(FURYSQUALITYOFLIFE_WHAT_TO_SHOW_CAN_STILL_FIND), 220)
 end
 
 FillZones = function()
-    local entries = { { name = "All zones", value = "" }, { name = "Current zone", value = "current" } }
+    local entries = { { name = GetString(FURYSQUALITYOFLIFE_ALL_ZONES), value = "" }, { name = GetString(FURYSQUALITYOFLIFE_CURRENT_ZONE), value = "current" } }
     for _, z in ipairs(zoneNames) do entries[#entries + 1] = { name = z, value = z } end
-    local button = SingleDrop("Zone", "Zone: ", entries, S().leadsZone or "", Pick("leadsZone"),
-        "All zones, the zone you are in, or one zone.", 220)
+    local button = SingleDrop("Zone", GetString(FURYSQUALITYOFLIFE_ZONE), entries, S().leadsZone or "", Pick("leadsZone"),
+        GetString(FURYSQUALITYOFLIFE_ALL_ZONES_THE_ZONE_YOU_ARE), 220)
     if button.furyDrop.value == "" then S().leadsZone = "" end   -- a zone that is no longer listed
 end
 
 -- Types takes several ticks: groups first (marked "group"), then every single type, A to Z.
 FillTypes = function()
     local sv = S()
-    local choices, value = { { id = "", label = "All types" } }, {}
+    local choices, value = { { id = "", label = GetString(FURYSQUALITYOFLIFE_ALL_TYPES) } }, {}
     for _, g in ipairs(GROUPS) do
-        choices[#choices + 1] = { id = "g:" .. g.key, label = g.name, text = g.name .. " (group)" }
+        choices[#choices + 1] = { id = "g:" .. g.key, label = g.name, text = g.name .. GetString(FURYSQUALITYOFLIFE_GROUP) }
         if (sv.leadsShowGroups or {})[g.key] then value["g:" .. g.key] = true end
     end
     for _, t in ipairs(typeNames) do
@@ -348,8 +355,8 @@ FillTypes = function()
         if (sv.leadsShowTypes or {})[t] then value[t] = true end
     end
     local button = Drop("Types")
-    QOL.Theme.SetDrop(button, { prefix = "Types: ", choices = choices, value = next(value) and value or "", multi = true, allId = "",
-        tip = "Tick the groups (at the top) or single types you want to see. None ticked shows every lead. The picks are remembered.",
+    QOL.Theme.SetDrop(button, { prefix = GetString(FURYSQUALITYOFLIFE_TYPES), choices = choices, value = next(value) and value or "", multi = true, allId = "",
+        tip = GetString(FURYSQUALITYOFLIFE_TICK_THE_GROUPS_AT_THE_TOP),
         onPick = function(now)
             local types, groups = {}, {}
             if type(now) == "table" then
@@ -370,10 +377,11 @@ local function MakeHeads()
     for _, col in ipairs(COLUMNS) do
         local b = WINDOW_MANAGER:CreateControlFromVirtual(parent:GetName() .. col.key, parent, "FurysQualityOfLifeLeadHead")
         b:SetWidth(col.w)
+        if T.ESO then b:SetFont(T.FONT_BOLD) end
         b:SetAnchor(LEFT, parent, LEFT, col.x, 0)
         b:SetHorizontalAlignment(col.right and TEXT_ALIGN_RIGHT or TEXT_ALIGN_LEFT)
         b:SetHandler("OnClicked", function() QOL.SortLeads(col.key) end)
-        b:SetHandler("OnMouseEnter", function(self) T.ShowTip(self, col.tip .. " Click to sort; click again to turn the order around.") end)
+        b:SetHandler("OnMouseEnter", function(self) T.ShowTip(self, col.tip .. GetString(FURYSQUALITYOFLIFE_CLICK_TO_SORT_CLICK_AGAIN_TO)) end)
         heads[col.key] = b
     end
 end
@@ -398,14 +406,14 @@ function QOL.LeadsHideTip() QOL.Theme.HideTip() end
 local function LeadTip(lead)
     local lines = {
         lead.zone,
-        lead.where ~= "" and ("Where to find the lead: " .. lead.where) or "Where to find the lead: not known yet",
+        lead.where ~= "" and (GetString(FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_2) .. lead.where) or GetString(FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_NOT),
         lead.type,
-        lead.loreTotal > 0 and zo_strformat("Codex: <<1>> of <<2>> found", lead.loreTotal - lead.lore, lead.loreTotal) or "No codex entries",
-        zo_strformat("Dug up <<1>> <<2>>", lead.dug, lead.dug == 1 and "time" or "times") .. (lead.repeatable and "" or " (one time only)"),
+        lead.loreTotal > 0 and zo_strformat(GetString(FURYSQUALITYOFLIFE_CODEX_OF_FOUND), lead.loreTotal - lead.lore, lead.loreTotal) or GetString(FURYSQUALITYOFLIFE_NO_CODEX_ENTRIES),
+        zo_strformat(GetString(FURYSQUALITYOFLIFE_DUG_UP), lead.dug, lead.dug == 1 and (GetString(FURYSQUALITYOFLIFE_TIME)) or GetString(FURYSQUALITYOFLIFE_TIMES)) .. (lead.repeatable and "" or GetString(FURYSQUALITYOFLIFE_ONE_TIME_ONLY)),
     }
     if lead.have then
-        lines[#lines + 1] = (lead.left or 0) > 0 and ("Lead runs out in " .. ZO_FormatTimeLargestTwo(lead.left, TIME_FORMAT_STYLE_DESCRIPTIVE))
-                            or "You hold this lead; its clock has not started yet."
+        lines[#lines + 1] = (lead.left or 0) > 0 and (GetString(FURYSQUALITYOFLIFE_LEAD_RUNS_OUT_IN) .. ZO_FormatTimeLargestTwo(lead.left, TIME_FORMAT_STYLE_DESCRIPTIVE))
+                            or GetString(FURYSQUALITYOFLIFE_YOU_HOLD_THIS_LEAD_ITS_CLOCK)
     end
     return { title = lead.name, text = table.concat(lines, "\n") }
 end
@@ -437,7 +445,8 @@ function QOL.LeadRowEnter(row)
         ItemTooltip:SetLink(link)
         local tip = LeadTip(lead)
         ItemTooltip:AddVerticalPadding(12)
-        ItemTooltip:AddLine("Lead: " .. tip.title, "ZoFontGameBold", 0.63, 0.55, 1, TOPLEFT, MODIFY_TEXT_TYPE_NONE, TEXT_ALIGN_CENTER, true)
+        local vr, vg, vb = QOL.Theme.VIOLET:UnpackRGB()   -- 2026.12.19.05: the theme's accent
+        ItemTooltip:AddLine(GetString(FURYSQUALITYOFLIFE_LEAD_2) .. tip.title, "ZoFontGameBold", vr, vg, vb, TOPLEFT, MODIFY_TEXT_TYPE_NONE, TEXT_ALIGN_CENTER, true)
         for line in tip.text:gmatch("[^\n]+") do
             ItemTooltip:AddLine(line, "ZoFontGame", 0.93, 0.92, 0.97, TOPLEFT, MODIFY_TEXT_TYPE_NONE, TEXT_ALIGN_CENTER, true)
         end
@@ -500,7 +509,7 @@ local function Build()
     local T = QOL.Theme
     win = FurysQualityOfLifeLeads
     T.Window(win)
-    T.SetTitle(win, "Leads", QOL.version)
+    T.SetTitle(win, GetString(FURYSQUALITYOFLIFE_LEADS), QOL.version)
     T.CloseTip(win:GetNamedChild("Close"))
     T.Resizable(win, { minW = WIDTH, minH = MIN_H, sides = "height", save = SaveSpot, moved = SaveSpot })
 
@@ -510,18 +519,19 @@ local function Build()
 
     MakeHeads()
     FillShow()
-    search = T.SearchBox("FurysQualityOfLifeLeadsSearch", win, 250, "Search", function() QOL.RefreshLeads() end,
-        "Type part of a lead, zone, source or type to show only those leads.")
+    search = T.SearchBox("FurysQualityOfLifeLeadsSearch", win, 250, GetString(FURYSQUALITYOFLIFE_SEARCH), function() QOL.RefreshLeads() end,
+        GetString(FURYSQUALITYOFLIFE_TYPE_PART_OF_A_LEAD_ZONE))
     search:SetAnchor(TOPRIGHT, win, TOPRIGHT, -16, 98)
     for name, field in pairs(BOXES) do
         local box = win:GetNamedChild(name)
         ZO_CheckButton_SetCheckState(box, S()[field] == true)
         ZO_CheckButton_SetToggleFunction(box, function(_, checked) S()[field] = checked; QOL.RefreshLeads() end)
     end
-    T.Tip(win:GetNamedChild("Obvious"), "Hides every Treasure lead: the ones worth only gold. Furnishings and motif chapters stay.")
-    T.Tip(win:GetNamedChild("Lore"), "Hides leads whose codex is complete.")
-    T.Tip(win:GetNamedChild("Once"), "Hides leads that can't drop again because you already dug them, such as a mount or a set piece.")
+    T.Tip(win:GetNamedChild("Obvious"), GetString(FURYSQUALITYOFLIFE_HIDES_EVERY_TREASURE_LEAD_THE_ONES))
+    T.Tip(win:GetNamedChild("Lore"), GetString(FURYSQUALITYOFLIFE_HIDES_LEADS_WHOSE_CODEX_IS_COMPLETE))
+    T.Tip(win:GetNamedChild("Once"), GetString(FURYSQUALITYOFLIFE_HIDES_LEADS_THAT_CAN_T_DROP))
     T.SkinAll(win)
+    T.Restyle(win, WINDOW_STYLES)
 
     fragment = ZO_SimpleSceneFragment:New(win)
     fragment:RegisterCallback("StateChange", function(_, newState)
@@ -544,7 +554,7 @@ end
 
 function QOL.ToggleLeads()
     if not S().leads then
-        QOL.Msg("The Leads window is turned off: Quality of Life settings > Leads.")
+        QOL.Msg(GetString(FURYSQUALITYOFLIFE_THE_LEADS_WINDOW_IS_TURNED_OFF))
         return
     end
     Build()

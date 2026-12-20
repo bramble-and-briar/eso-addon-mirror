@@ -22,6 +22,10 @@
 --   mem M01: the UI goes: since the load event the pool 45.30 -> 61.20 MB (+15.90) in 1,812 s over 14 lines, the
 --        heap 120.4 -> 140.2 MB; inside the add-on's doors +9.10 MB (heap +210.5) in 108,000 entries of 41.2 s:
 --        ...; outside them +6.80 MB
+--   mem M06: as the UI goes, the calls made directly inside a door by the heap they grew, the garbage they made at
+--        the least: scan: a page 9.20 MB (the pool +6.54, 637 calls), the sale rates 4.10 MB (+2.69, 501), ...; 31
+--        other calls 1.20 MB together; 21.40 MB in all, the pool +14.90 inside them; the collector's steps let go
+--        18.30 MB of the heap, and the pool moved -0.02 MB inside them
 --   code K01: the pool stood at 15.20 MB as diag's first file ran (after 52 of the add-on's modules, every layer
 --        below the features) and at 45.30 MB at the add-on's load event (+30.10: the add-on's later files,
 --        every later add-on's files and every add-on's saved data)
@@ -84,6 +88,13 @@ local function Sums()
 end
 local stretch, session = Sums(), Sums()
 local within, withinPool = { pool = {}, calls = {} }, nil   -- the same for the calls made directly inside a door
+-- The calls inside the doors over the whole UI load: the heap each grew (the positive changes summed: the garbage
+-- made, at the least, since the game's collector may run inside a call), the heap each let go (the negative ones:
+-- the collector's own steps), the pool's change and the calls. Never emptied; written as the UI goes (M06).
+local account = { grew = {}, freed = {}, pool = {}, calls = {} }
+local withinHeap = nil
+local COLLECTOR = "the collector"   -- Work's label for Collector.Pace's call inside the frame
+local ACCOUNT_NAMED = 12            -- calls named on the M06 line
 
 local atPool, atHeap, atMs = nil, 0, 0          -- read as the outermost door was entered
 local markPool, markHeap, markMs, low = nil, 0, 0, 0   -- the last line's figures, and the lowest since
@@ -173,7 +184,16 @@ end
 
 -- A call made directly inside a door (a job's step in the frame, a cell in the table's drawing): the pool round it.
 local function EnterWithin()
-  withinPool = Memory.Pool()
+  withinPool, withinHeap = Memory.Pool(), Memory.Heap()
+end
+
+-- A call's heap and pool into the UI load's account.
+local function Account(label, pool, heap)
+  local grew = heap and withinHeap and heap - withinHeap or 0
+  account.grew[label] = (account.grew[label] or 0) + (grew > 0 and grew or 0)
+  account.freed[label] = (account.freed[label] or 0) + (grew < 0 and -grew or 0)
+  account.pool[label] = (account.pool[label] or 0) + pool - withinPool
+  account.calls[label] = (account.calls[label] or 0) + 1
 end
 
 local function LeaveWithin(label)
@@ -184,7 +204,50 @@ local function LeaveWithin(label)
   if pool and withinPool then
     within.pool[label] = (within.pool[label] or 0) + pool - withinPool
     within.calls[label] = (within.calls[label] or 0) + 1
+    Account(label, pool, Memory.Heap())
   end
+end
+
+local byGrew = nil
+local function Grew(a, b)
+  if byGrew[a] ~= byGrew[b] then
+    return byGrew[a] > byGrew[b]
+  end
+  return a < b
+end
+
+-- The UI load's account of the calls inside the doors, as the UI goes: the largest heap grown first.
+local function SayAccount()
+  local count, grew, pool = 0, 0, 0
+  for label in pairs(account.calls) do
+    if label ~= COLLECTOR then
+      count = count + 1
+      names[count] = label
+      grew, pool = grew + account.grew[label], pool + account.pool[label]
+    end
+  end
+  for i = count + 1, #names do
+    names[i] = nil
+  end
+  byGrew = account.grew
+  table.sort(names, Grew)
+  local said, rest, restMb = {}, 0, 0
+  for i = 1, count do
+    local label = names[i]
+    if i <= ACCOUNT_NAMED and account.grew[label] >= 0.005 then
+      said[i] = Text.Format("%s %.2f MB (the pool %+.2f, %s calls)", label, account.grew[label],
+        Mb(account.pool[label]), Text.Count(account.calls[label]))
+    else
+      rest, restMb = rest + 1, restMb + account.grew[label]
+    end
+  end
+  if rest > 0 then
+    said[#said + 1] = Text.Format("%s other calls %.2f MB together", Text.Count(rest), restMb)
+  end
+  Log.Add("mem M06", "as the UI goes, the calls made directly inside a door by the heap they grew, the garbage they " ..
+    "made at the least: %s; %.2f MB in all, the pool %+.2f inside them; the collector's steps let go %.2f MB of the " ..
+    "heap, and the pool moved %+.2f MB inside them", count > 0 and table.concat(said, ", ") or "none",
+    grew, Mb(pool), account.freed[COLLECTOR] or 0, Mb(account.pool[COLLECTOR] or 0))
 end
 
 -- The calls within the doors since the last line whose pool moved most, as text; their sums are then emptied.
@@ -289,6 +352,9 @@ local function End()
   for label in pairs(within.calls) do
     within.pool[label], within.calls[label] = nil, nil
   end
+  for label in pairs(account.calls) do
+    account.grew[label], account.freed[label], account.pool[label], account.calls[label] = nil, nil, nil, nil
+  end
 end
 
 local function Arrived(first)
@@ -325,6 +391,7 @@ local function Goes()
     "them %+.2f MB (heap %+.1f)", loadPool, pool, Mb(pool - loadPool), (Clock.Ms() - loadMs) / 1000,
     Text.Count(lines), loadHeap, heap, Mb(inPool), HeapMb(inHeap), Text.Count(inCalls), inMs / 1000, text,
     Mb(pool - loadPool - inPool), HeapMb(heap - loadHeap - inHeap))
+  SayAccount()
 end
 
 if filePool then

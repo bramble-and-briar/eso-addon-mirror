@@ -39,36 +39,36 @@ end
 CC:RegisterTile({
     id = "FurysAccountSync.outOfSync",
     addon = ADDON,
-    name = "Accounts out of sync",
+    name = GetString(FURYSACCOUNTSYNC_ACCOUNTS_OUT_OF_SYNC),
     glyph = "EsoUI/Art/MainMenu/menuBar_social_up.dds",
     essential = true,
     order = 10,
     count = function() return #(Behind()), "warn" end,
     line = function()
         local sv = AS.SV()
-        if not sv.main then return "No main account chosen yet" end
-        if not sv.snapshot then return "No snapshot taken on the main yet" end
+        if not sv.main then return GetString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET) end
+        if not sv.snapshot then return GetString(FURYSACCOUNTSYNC_NO_SNAPSHOT_TAKEN_ON_THE_MAIN) end
         local list = Behind()
         if AS.IsMain() then
-            if #list == 0 then return "Every other account has the latest snapshot" end
-            return string.format("%d %s behind the latest snapshot", #list, Plural(#list, "account is", "accounts are"))
+            if #list == 0 then return GetString(FURYSACCOUNTSYNC_EVERY_OTHER_ACCOUNT_HAS_THE_LATEST) end
+            return string.format(GetString(FURYSACCOUNTSYNC_BEHIND_THE_LATEST_SNAPSHOT), #list, Plural(#list, GetString(FURYSACCOUNTSYNC_ACCOUNT_IS), GetString(FURYSACCOUNTSYNC_ACCOUNTS_ARE)))
         end
-        if #list == 0 then return "This character has the latest snapshot" end
-        return "This character hasn't copied the latest snapshot"
+        if #list == 0 then return GetString(FURYSACCOUNTSYNC_THIS_CHARACTER_HAS_THE_LATEST_SNAPSHOT) end
+        return GetString(FURYSACCOUNTSYNC_THIS_CHARACTER_HASN_T_COPIED_THE)
     end,
     tip = function()
         local sv = AS.SV()
-        if not (sv.main and sv.snapshot) then return "Your other accounts that don't match the main yet. Click to open Account Sync and set it up." end
+        if not (sv.main and sv.snapshot) then return GetString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_THAT_DON_T) end
         local list = Behind()
         if AS.IsMain() then
-            if #list == 0 then return "On every other account, at least one character copied the main's latest snapshot (taken " .. AS.When(sv.snapshot.time) .. "). Click to open Account Sync." end
-            local lines = { "No character on these accounts has copied the snapshot of " .. AS.When(sv.snapshot.time) .. " yet:" }
+            if #list == 0 then return GetString(FURYSACCOUNTSYNC_ON_EVERY_OTHER_ACCOUNT_AT_LEAST) .. AS.When(sv.snapshot.time) .. GetString(FURYSACCOUNTSYNC_CLICK_TO_OPEN_ACCOUNT_SYNC) end
+            local lines = { GetString(FURYSACCOUNTSYNC_NO_CHARACTER_ON_THESE_ACCOUNTS_HAS) .. AS.When(sv.snapshot.time) .. GetString(FURYSACCOUNTSYNC_YET) }
             for _, account in ipairs(list) do lines[#lines + 1] = account end
-            lines[#lines + 1] = "Each catches up the next time it logs in, if its At login is Ask me or Automatic. Click to open Account Sync."
+            lines[#lines + 1] = GetString(FURYSACCOUNTSYNC_EACH_CATCHES_UP_THE_NEXT_TIME)
             return table.concat(lines, "\n")
         end
-        if #list == 0 then return "This character copied the main's latest snapshot. Click to open Account Sync." end
-        return "The main took a newer snapshot (" .. AS.When(sv.snapshot.time) .. ") than this character copied. Click to open Account Sync and see what would change."
+        if #list == 0 then return GetString(FURYSACCOUNTSYNC_THIS_CHARACTER_COPIED_THE_MAIN_S) end
+        return GetString(FURYSACCOUNTSYNC_THE_MAIN_TOOK_A_NEWER_SNAPSHOT) .. AS.When(sv.snapshot.time) .. GetString(FURYSACCOUNTSYNC_THAN_THIS_CHARACTER_COPIED_CLICK_TO)
     end,
     open = function() AS.OpenWindow() end,
 })
@@ -79,19 +79,19 @@ CC:RegisterTile({
 CC:RegisterTile({
     id = "FurysAccountSync.lastSync",
     addon = ADDON,
-    name = "Last sync",
+    name = GetString(FURYSACCOUNTSYNC_LAST_SYNC),
     glyph = "EsoUI/Art/Miscellaneous/timer_32.dds",
     order = 20,
     count = function() return 0 end,
     line = function()
         local sv = AS.SV()
-        if not sv.snapshot then return "No snapshot yet" end
-        if AS.IsMain() then return "Last snapshot " .. AS.When(sv.snapshot.time) end
+        if not sv.snapshot then return GetString(FURYSACCOUNTSYNC_NO_SNAPSHOT_YET) end
+        if AS.IsMain() then return GetString(FURYSACCOUNTSYNC_LAST_SNAPSHOT) .. AS.When(sv.snapshot.time) end
         local copied = AS.CopiedHere()
-        local text = "Snapshot " .. AS.When(sv.snapshot.time) .. ", copied here " .. AS.When(copied)
-        if copied < sv.snapshot.time then text = text .. ": a copy is waiting" end
+        local text = GetString(FURYSACCOUNTSYNC_SNAPSHOT) .. AS.When(sv.snapshot.time) .. GetString(FURYSACCOUNTSYNC_COPIED_HERE) .. AS.When(copied)
+        if copied < sv.snapshot.time then text = text .. GetString(FURYSACCOUNTSYNC_A_COPY_IS_WAITING) end
         return text
     end,
-    tip = "When the main last took a snapshot of its setup, and when this character last copied one. Click to open Account Sync.",
+    tip = GetString(FURYSACCOUNTSYNC_WHEN_THE_MAIN_LAST_TOOK_A),
     open = function() AS.OpenWindow() end,
 })

@@ -11,8 +11,8 @@
 local CC = FurysCommandCenter
 local T = CC.Theme
 
-local SMALL = { icon = 30, pad = 3, grip = 10, font = "$(ANTIQUE_FONT)|14|thick-outline" }
-local BIG = { icon = 42, pad = 5, grip = 12, font = "$(ANTIQUE_FONT)|18|thick-outline" }
+local SMALL = { icon = 30, pad = 3, grip = 10, font = T.Font("$(ANTIQUE_FONT)|14|thick-outline") }
+local BIG = { icon = 42, pad = 5, grip = 12, font = T.Font("$(ANTIQUE_FONT)|18|thick-outline") }
 local DIVIDER = 7
 local COUNT_EVERY = 3000   -- ms between counts while the strip shows
 local FALLBACK_GLYPH = "EsoUI/Art/MainMenu/menuBar_collections_up.dds"
@@ -58,31 +58,31 @@ end
 
 local function StripItems()
     Item("Fury's Command Center", function() CC.OpenView("addons") end)
-    Item("Strip and tile settings", function() CC.OpenSettings() end)
-    Item(CC.saved.locked and "Unlock the strip" or "Lock the strip in place", function()
+    Item(GetString(FURYSCOMMANDCENTER_STRIP_AND_TILE_SETTINGS), function() CC.OpenSettings() end)
+    Item(CC.saved.locked and (GetString(FURYSCOMMANDCENTER_UNLOCK_THE_STRIP)) or GetString(FURYSCOMMANDCENTER_LOCK_THE_STRIP_IN_PLACE), function()
         CC.saved.locked = not CC.saved.locked
         CC.ApplyStrip()
     end)
-    Item(CC.saved.grouped and "One icon per tile" or "One icon per addon", function()
+    Item(CC.saved.grouped and (GetString(FURYSCOMMANDCENTER_ONE_ICON_PER_TILE)) or GetString(FURYSCOMMANDCENTER_ONE_ICON_PER_ADDON), function()
         CC.saved.grouped = not CC.saved.grouped
         CC.Rebuild()
     end)
-    Item(CC.saved.across and "Make it a column" or "Make it a row", function()
+    Item(CC.saved.across and (GetString(FURYSCOMMANDCENTER_MAKE_IT_A_COLUMN)) or GetString(FURYSCOMMANDCENTER_MAKE_IT_A_ROW), function()
         CC.saved.across = not CC.saved.across
         CC.Rebuild()
     end)
-    Item("Hide the strip (/fury strip brings it back)", function() CC.SetStripShown(false) end)
+    Item(GetString(FURYSCOMMANDCENTER_HIDE_THE_STRIP_FURY_STRIP_BRINGS), function() CC.SetStripShown(false) end)
 end
 
 local function AddonMenu(control, entry)
     ClearMenu()
-    Item("Open " .. entry.name, entry.open)
+    Item(GetString(FURYSCOMMANDCENTER_OPEN_2) .. entry.name, entry.open)
     -- 1.0.28: the addon's own choices (entry.menu, e.g. a switch for the whole addon)
     if entry.menu then
         for _, item in ipairs(entry.menu()) do Item(item[1], item[2]) end
     end
-    if entry.settings then Item(entry.name .. " settings", entry.settings) end
-    Item("Take this button off the strip", function() CC.SetLauncherOn(entry, false) end)
+    if entry.settings then Item(entry.name .. GetString(FURYSCOMMANDCENTER_SETTINGS), entry.settings) end
+    Item(GetString(FURYSCOMMANDCENTER_TAKE_THIS_BUTTON_OFF_THE_STRIP), function() CC.SetLauncherOn(entry, false) end)
     StripItems()
     ShowMenu(control)
 end
@@ -90,7 +90,7 @@ end
 local function TileMenu(control, tile)
     local entry = CC.addons[tile.addon]
     ClearMenu()
-    Item("Open: " .. tile.name, function() CC.OpenTile(tile) end)
+    Item(GetString(FURYSCOMMANDCENTER_OPEN_3) .. tile.name, function() CC.OpenTile(tile) end)
     -- the tile's own extra choices, e.g. one per guild
     if tile.menu then
         for _, item in ipairs(tile.menu()) do Item(item[1], item[2]) end
@@ -98,8 +98,8 @@ local function TileMenu(control, tile)
     if entry and entry.menu and entry.menu ~= tile.menu then
         for _, item in ipairs(entry.menu()) do Item(item[1], item[2]) end
     end
-    if entry and entry.settings then Item(entry.name .. " settings", entry.settings) end
-    Item("Take this tile off the strip", function() CC.SetTileOn(tile, false) end)
+    if entry and entry.settings then Item(entry.name .. GetString(FURYSCOMMANDCENTER_SETTINGS), entry.settings) end
+    Item(GetString(FURYSCOMMANDCENTER_TAKE_THIS_TILE_OFF_THE_STRIP), function() CC.SetTileOn(tile, false) end)
     StripItems()
     ShowMenu(control)
 end
@@ -127,7 +127,7 @@ local function Button(key, glyph)
     count:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, 3, 3)
     count:SetDrawLayer(DL_OVERLAY)
     count:SetDrawLevel(2)
-    count:SetFont("$(ANTIQUE_FONT)|13|soft-shadow-thin")
+    count:SetFont(T.Font("$(ANTIQUE_FONT)|13|soft-shadow-thin"))
     count:SetHidden(true)
     -- 1.0.12: the number sits on a small dark badge, so it reads on any icon and any background.
     local badge = T.Rect("$(parent)Badge", count, T.VOID, DL_OVERLAY, 1)
@@ -184,7 +184,7 @@ local function HomeButton()
         end
     end)
     button:SetHandler("OnMouseEnter", function(self)
-        local lines = { VIOLET .. "Fury's Command Center|r", "Left-click opens it, right-click for the strip's options.", "Drag the violet line to move the strip." }
+        local lines = { VIOLET .. GetString(FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER), GetString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_IT_RIGHT_CLICK), GetString(FURYSCOMMANDCENTER_DRAG_THE_VIOLET_LINE_TO_MOVE) }
         -- 1.0.27: the Command Center's own lines that need you (grouped strip), in words
         local builtin = BuiltinEntry()
         if builtin then
@@ -196,7 +196,7 @@ local function HomeButton()
         end
         local n = CC.UnreadCount()
         if n > 0 then
-            lines[#lines + 1] = string.format("%d unread %s in the inbox (click to read):", n, n == 1 and "message" or "messages")
+            lines[#lines + 1] = string.format(GetString(FURYSCOMMANDCENTER_UNREAD_IN_THE_INBOX_CLICK_TO), n, n == 1 and (GetString(FURYSCOMMANDCENTER_MESSAGE)) or GetString(FURYSCOMMANDCENTER_MESSAGES))
             local shown = 0
             for _, item in ipairs(CC.InboxList()) do
                 if item.unread then
@@ -218,9 +218,9 @@ end
 local function ClickHint(entry)
     -- 1.0.28: an addon with its own menu choices gets the menu on right-click (settings are in it)
     -- 1.0.29: shorter words
-    if entry and entry.menu then return "Left-click opens, right-click for more." end
-    if entry and entry.settings then return "Left-click opens, right-click for settings, Shift+click for more." end
-    return "Left-click opens, right-click for more."
+    if entry and entry.menu then return GetString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_2) end
+    if entry and entry.settings then return GetString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_3) end
+    return GetString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_2)
 end
 
 local function AddonButton(entry)
@@ -256,7 +256,7 @@ local function PaintStealth(button)
     local on = LibFury:IsStealth()
     local count = button.furyCount
     if on then
-        count:SetText("on")
+        count:SetText(GetString(FURYSCOMMANDCENTER_ON))
         T.Paint(count, T.VIOLET)
     end
     count:SetHidden(not on)
@@ -265,10 +265,10 @@ end
 
 local function StealthTip(self)
     local on = LibFury:IsStealth()
-    ShowTip(self, VIOLET .. (on and "Stealth mode is on" or "Stealth mode") .. "|r\n" ..
-        (on and "Hidden accounts, gold amounts and your private addons are hidden. Left-click to turn it off."
-             or "Left-click to hide hidden accounts, gold amounts and your private addons in every Fury addon, for classes and screen sharing.") ..
-        "\nRight-click for the strip's options. Its key: Controls > Fury's Addons. /fury stealth does the same.")
+    ShowTip(self, VIOLET .. (on and (GetString(FURYSCOMMANDCENTER_STEALTH_MODE_IS_ON)) or GetString(FURYSCOMMANDCENTER_STEALTH_MODE)) .. "|r\n" ..
+        (on and (GetString(FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_GOLD_AMOUNTS_AND_YOUR))
+             or GetString(FURYSCOMMANDCENTER_LEFT_CLICK_TO_HIDE_HIDDEN_ACCOUNTS)) ..
+        GetString(FURYSCOMMANDCENTER_RIGHT_CLICK_FOR_THE_STRIP_S))
 end
 
 local function StealthButton()
@@ -396,7 +396,7 @@ Ring = function(button, on)
         ring:SetCenterColor(0, 0, 0, 0)
         ring:SetEdgeColor(T.BAD:UnpackRGBA())
         local bang = WINDOW_MANAGER:CreateControl("$(parent)Bang", button, CT_LABEL)
-        bang:SetFont("$(ANTIQUE_FONT)|15|soft-shadow-thick")
+        bang:SetFont(T.Font("$(ANTIQUE_FONT)|15|soft-shadow-thick"))
         bang:SetText("!")
         bang:SetAnchor(CENTER, button, TOPRIGHT, 0, 0)
         bang:SetDrawLayer(DL_OVERLAY)
@@ -426,7 +426,7 @@ local function Glow(button, on)
         glow:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, 3, 3)
         glow:SetEdgeTexture("", 1, 1, 2, 0)
         glow:SetCenterColor(0, 0, 0, 0)
-        glow:SetEdgeColor(0.87, 0.84, 1, 1)
+        glow:SetEdgeColor(T.VIOLET:UnpackRGBA())   -- 2026.12.19.05: the theme's accent
         local timeline = ANIMATION_MANAGER:CreateTimeline()
         local fade = timeline:InsertAnimation(ANIMATION_ALPHA, glow, 0)
         fade:SetAlphaValues(0.1, 0.9)
@@ -501,7 +501,7 @@ end
 local function FlyButtonEntered(self)
     local tile = self:GetParent().furyTile
     local tip = tile.action and tile.action.tip or CC.TileTip(tile)
-    T.ShowTipAt(self, (tip and tip ~= "") and tip or ("Opens " .. tile.name .. "."), LEFT, self, RIGHT, 8, 0)
+    T.ShowTipAt(self, (tip and tip ~= "") and tip or (GetString(FURYSCOMMANDCENTER_OPENS) .. tile.name .. "."), LEFT, self, RIGHT, 8, 0)
 end
 
 local function FlyRow(i)
@@ -566,10 +566,10 @@ local function FillFlyout(entry)
     local needs, worst = GroupCount(entry)
     fly.furyName:SetText(entry.name)
     if needs > 0 then
-        fly.furyState:SetText(needs == 1 and "1 needs you" or (needs .. " need you"))
+        fly.furyState:SetText(needs == 1 and (GetString(FURYSCOMMANDCENTER_N1_NEEDS_YOU)) or (needs .. GetString(FURYSCOMMANDCENTER_NEED_YOU)))
         T.Paint(fly.furyState, LEVEL_COLOR[worst] or T.WARN)
     else
-        fly.furyState:SetText(#CC.CardTiles(entry) > 0 and "All clear" or "")
+        fly.furyState:SetText(#CC.CardTiles(entry) > 0 and (GetString(FURYSCOMMANDCENTER_ALL_CLEAR)) or "")
         T.Paint(fly.furyState, T.GOOD)
     end
     local shown = zo_min(#lines, FLY_MOST)
@@ -591,7 +591,7 @@ local function FillFlyout(entry)
         end
     end
     local hint = ClickHint(entry)
-    if #lines > shown then hint = "And " .. (#lines - shown) .. " more in the Command Center window. " .. hint end
+    if #lines > shown then hint = GetString(FURYSCOMMANDCENTER_AND_2) .. (#lines - shown) .. GetString(FURYSCOMMANDCENTER_MORE_IN_THE_COMMAND_CENTER_WINDOW) .. hint end
     fly.furyFoot:SetText(hint)
     fly:SetHeight(40 + shown * FLY_ROW + 10 + fly.furyFoot:GetTextHeight() + 8)
 end
@@ -640,7 +640,7 @@ local words
 local function TopWords()
     local first = CC.BridgeNeeds()[1]
     if first and first.level ~= "good" then return first.text, LEVEL_COLOR[first.level] or T.WARN end
-    return "All clear", T.MUTED
+    return GetString(FURYSCOMMANDCENTER_ALL_CLEAR), T.MUTED
 end
 
 local function PaintWords()
@@ -890,9 +890,9 @@ function CC.SetStripShown(on)
     CC.ApplyStrip()
     if CC.RefreshView then CC.RefreshView() end
     if on then
-        CC.Chat("Strip on. /fury strip hides it again.")
+        CC.Chat(GetString(FURYSCOMMANDCENTER_STRIP_ON_FURY_STRIP_HIDES_IT))
     else
-        CC.Chat("Strip off. /fury strip, or the Command Center's settings, bring it back.")
+        CC.Chat(GetString(FURYSCOMMANDCENTER_STRIP_OFF_FURY_STRIP_OR_THE))
     end
 end
 
@@ -965,27 +965,27 @@ end
 -- own. They are gone after a reload.
 ------------------------------------------------------------------------------
 function CC.Demo()
-    local name = "Test tiles"
+    local name = GetString(FURYSCOMMANDCENTER_TEST_TILES)
     if CC.addons[name] then
-        CC.Chat("The test tiles are already on the strip. They are gone after a reload.")
+        CC.Chat(GetString(FURYSCOMMANDCENTER_THE_TEST_TILES_ARE_ALREADY_ON))
         return
     end
     local numbers = { 3, 1, 0, 12 }
     CC:RegisterAddon({ name = name, glyph = "EsoUI/Art/MainMenu/menuBar_help_up.dds", order = 999,
-        about = "Made-up tiles to try the strip with. Click one to add 1 to its number. Gone after a reload.",
+        about = GetString(FURYSCOMMANDCENTER_MADE_UP_TILES_TO_TRY_THE),
         open = function() CC.OpenView("addons") end })
     local list = {
-        { "Something urgent", "bad", "EsoUI/Art/MainMenu/menuBar_guilds_up.dds" },
-        { "Something to look at", "warn", "EsoUI/Art/MainMenu/menuBar_journal_up.dds" },
-        { "Nothing to do (dim)", "warn", "EsoUI/Art/MainMenu/menuBar_inventory_up.dds" },
-        { "Good news", "good", "EsoUI/Art/MainMenu/menuBar_mail_up.dds" },
+        { GetString(FURYSCOMMANDCENTER_SOMETHING_URGENT), "bad", "EsoUI/Art/MainMenu/menuBar_guilds_up.dds" },
+        { GetString(FURYSCOMMANDCENTER_SOMETHING_TO_LOOK_AT), "warn", "EsoUI/Art/MainMenu/menuBar_journal_up.dds" },
+        { GetString(FURYSCOMMANDCENTER_NOTHING_TO_DO_DIM), "warn", "EsoUI/Art/MainMenu/menuBar_inventory_up.dds" },
+        { GetString(FURYSCOMMANDCENTER_GOOD_NEWS), "good", "EsoUI/Art/MainMenu/menuBar_mail_up.dds" },
     }
     for i, item in ipairs(list) do
         local id = "Test.tile" .. i
         CC:RegisterTile({ id = id, addon = name, name = item[1], glyph = item[3], essential = true, order = i,
-            tip = "A test tile. Left-click adds 1.",
+            tip = GetString(FURYSCOMMANDCENTER_A_TEST_TILE_LEFT_CLICK_ADDS),
             count = function() return numbers[i], item[2] end,
             open = function() numbers[i] = numbers[i] + 1; CC:Changed(id) end })
     end
-    CC.Chat("Four test tiles are on the strip. They are gone after a reload.")
+    CC.Chat(GetString(FURYSCOMMANDCENTER_FOUR_TEST_TILES_ARE_ON_THE))
 end

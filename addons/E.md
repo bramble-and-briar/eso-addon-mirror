@@ -62,6 +62,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Equipped Champion Stars - Equipped CP](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/notnear/Equipped-Champion-Stars---Equipped-CP__3691) | notnear | PC / Mac | 1.1.1 |
 | [ERA's Collection Book](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/WildEra/ERA-s-Collection-Book__2235) | WildEra | PC / Mac | 2.2.0 |
 | [Error Catcher](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Error-Catcher__e5653713-b8c8-4408-9f6b-3ca2cad33006) | clubwratt | Console | — |
+| [Error Protection](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Error-Protection__dc821df5-234f-417f-9b89-d060fe3bb7b8) | Vixen_Hunny | Console | — |
 | [Eskiodoe's Font Switcher](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eskiodoe/Eskiodoe-s-Font-Switcher__c68a988b-e050-4ab0-8cfe-4f7f9e5f5f50) | Eskiodoe | Console | — |
 | [ESO Adventurer Suite](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HoZayyBadazz/ESO-Adventurer-Suite__4779) | HoZayyBadazz | PC / Mac | 0.29.790 |
 | [ESO Arabic](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Lofand/ESO-Arabic__3e5cdaca-d941-4fff-873b-7fd31d726a80) | Lofand | Console | — |

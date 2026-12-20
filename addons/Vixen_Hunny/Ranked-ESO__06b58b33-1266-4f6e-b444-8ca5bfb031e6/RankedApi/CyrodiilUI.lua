@@ -470,7 +470,7 @@ function KB:Refresh()
     self.state:SetText(s and State(s) or "")
     self.upload:Set(s and not s.live and UploadText(s) or "Upload", self:CanUpload())
     self.record:Set(R.sv.cyroRecord and "Recording: on" or "Recording: off")
-    self.auto:Set(R.sv.cyroAuto and "Upload on leaving: on" or "Upload on leaving: off")
+    self.auto:Set(R.sv.cyroAuto and "Ask to upload: on" or "Ask to upload: off")
     self.edit:SetDefaultText(R.HasCode() and "Website code is set" or "Website code")
     KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybinds)
 end
@@ -663,7 +663,7 @@ local function CreateGamepadClass()
             "The key the website shows after you log in. It signs your uploads.", function() ZO_Dialogs_ShowGamepadDialog(CODE_DIALOG) end)
         self:AddAction(nil, R.sv.cyroRecord and "Recording: on" or "Recording: off", "Change", R.CYRO_RECORD_TIP,
             function() C:SetRecording(not R.sv.cyroRecord) end)
-        self:AddAction(nil, R.sv.cyroAuto and "Upload on leaving: on" or "Upload on leaving: off", "Change", R.CYRO_AUTO_TIP, function()
+        self:AddAction(nil, R.sv.cyroAuto and "Ask to upload: on" or "Ask to upload: off", "Change", R.CYRO_AUTO_TIP, function()
             R.sv.cyroAuto = not R.sv.cyroAuto
             C:Changed()
         end)

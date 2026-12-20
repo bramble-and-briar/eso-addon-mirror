@@ -1,0 +1,21 @@
+## Title: |c37D5FACooking Favorite Foods|r
+## Author: |c37FAC6Teniente.R|r
+## Description: Save your favorite food and drink recipes at the cooking station and craft them from their own tab. Type /cff to browse them anywhere.
+## Version: 1.0.0
+## AddOnVersion: 1
+## APIVersion: 101051
+## SavedVariables: CookingFavoriteFoods_SV
+
+Localization.lua
+lang/en.lua
+lang/$(language).lua
+Settings.lua
+Utils.lua
+Favorites.lua
+Core.lua
+CookingFavoriteFoods.xml
+Hooks.lua
+KeybindButton.lua
+Window.lua
+LinkMenu.lua
+Bindings.xml

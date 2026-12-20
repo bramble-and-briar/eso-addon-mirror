@@ -10,7 +10,7 @@
 
 FurysArmory = {
     name    = "FurysArmory",
-    version = "2026.12.18.23",
+    version = "2026.12.19.29",
 }
 local A = FurysArmory
 local sv
@@ -38,7 +38,7 @@ function A.Msg(text)
 end
 
 function A.ShowBases()
-    A.ShowCopyText("Bases", "The bases your variations need, where each one is, and the champion stars still to buy. Press Select all, then Ctrl+C. Each line is part and value with a tab between them, so it pastes into two spreadsheet columns.", A.BasesCopyText())
+    A.ShowCopyText(GetString(FURYSARMORY_BASES), GetString(FURYSARMORY_THE_BASES_YOUR_VARIATIONS_NEED_WHERE), A.BasesCopyText())
 end
 
 local function Slash(args)
@@ -49,6 +49,8 @@ local function Slash(args)
     local word = zo_strlower(zo_strtrim(args or ""))
     if word == "start" then
         A.ShowWalkthrough()
+    elseif word == "setup" then
+        A.ShowSetup()   -- 2026.12.19.16: Set up my bases
     elseif word == "backup" then
         A.BackupArmory()
     elseif word == "first" then
@@ -100,6 +102,7 @@ function A.Listen(on)
     A.StorageListen()   -- Gear storage watches the bank only while both are on
     A.BagSideListen()   -- and the inventory only while its side window is on
     A.AutoBaseListen()  -- 2026.12.17.02: Auto load the base at the armory, only while it is on
+    A.ScribeListen(on)  -- 2026.12.19.14: scribing at an altar, only while the addon is on
     A.MarksListen()     -- the mark on saved gear, only once that is turned on
     if on then zo_callLater(function() A.LockSaved(true) end, 10000) end
     -- 2026.12.16.10: Armory style (moved from Quality of Life) runs only while this is on, and
@@ -132,7 +135,7 @@ function A.KeepArmoryFull(buildIndex, armoryName)
         if var.fromArmory and (zo_strlower(var.name) == low or zo_strlower(var.name) == low .. " (armory)") then
             if var.snap.partial then
                 var.snap, var.at = snap, os.time()
-                A.Msg(zo_strformat("Saved every passive of <<1>> (from the armory build you just loaded).", var.name))
+                A.Msg(zo_strformat(GetString(FURYSARMORY_SAVED_EVERY_PASSIVE_OF_FROM_THE), var.name))
             end
         end
     end
@@ -148,7 +151,7 @@ local function OnLoaded(_, name)
     A.InitSettings()
     A.Listen(A.IsOn())
     -- 2026.12.17.26: a key in Controls > Keybindings > Fury's Armory Toolset
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSARMORY_WINDOW", "Open/close Fury's Armory Toolset")
+    -- (its name is in lang/en.lua since 2026.12.19.09)
 end
 
 -- The key does what the Fury menu entry does: the window when the addon is on, else its settings.

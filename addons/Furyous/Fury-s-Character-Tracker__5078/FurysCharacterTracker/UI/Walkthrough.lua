@@ -9,9 +9,9 @@ local X = CT.TEXT
 local Walk = {}
 CT.Walkthrough = Walk
 
-local NOTE_FIRST = "This guide takes about two minutes. You can go Back, Next or Skip at any time. Every switch here is the real one, and every one is also in Character Tracker settings."
-local NOTE_MIDDLE = "Halfway there. Everything from here on is extra: the board already works."
-local NOTE_LAST = "That's the whole tour. Everything you saw is also in Character Tracker settings, each feature in its own box."
+local NOTE_FIRST = GetString(FURYSCHARACTERTRACKER_THIS_GUIDE_TAKES_ABOUT_TWO_MINUTES)
+local NOTE_MIDDLE = GetString(FURYSCHARACTERTRACKER_HALFWAY_THERE_EVERYTHING_FROM_HERE_ON)
+local NOTE_LAST = GetString(FURYSCHARACTERTRACKER_THAT_S_THE_WHOLE_TOUR_EVERYTHING)
 
 local function Switch(field)
     for _, switch in ipairs(X.SWITCHES) do
@@ -23,7 +23,7 @@ end
 -- 1.9.27: suggested = true adds the (suggested) tag; the switch still starts off and is the user's click.
 local function Checkbox(field, suggested)
     local switch = Switch(field)
-    return { type = "checkbox", name = switch.label, tooltip = "Turned on: " .. switch.about, suggested = suggested,
+    return { type = "checkbox", name = switch.label, tooltip = GetString(FURYSCHARACTERTRACKER_TURNED_ON) .. switch.about, suggested = suggested,
         getFunc = function() return CT.Pages.SwitchOn(switch) end,
         setFunc = function(on) CT.SetSwitch(switch, on) end }
 end
@@ -41,26 +41,26 @@ local function Add(controls, more)
 end
 
 local function StepWelcome()
-    return { title = "Welcome to Fury's Character Tracker", note = NOTE_FIRST,
-        intro = "This addon puts every character you own on one big board. You can see who still has writs to do, whose research is done, who is rich, and much more, without logging in on each one.",
+    return { title = GetString(FURYSCHARACTERTRACKER_WELCOME_TO_FURY_S_CHARACTER_TRACKER), note = NOTE_FIRST,
+        intro = GetString(FURYSCHARACTERTRACKER_THIS_ADDON_PUTS_EVERY_CHARACTER_YOU),
         controls = Lines({
-            "Here is the whole idea in three steps:",
-            "1. Log in on each of your characters once. A few seconds is enough. The addon reads it by itself.",
-            "2. Type /fct in chat and press Enter. The board opens.",
-            "3. Look at the board any time you want to know what your characters are up to.",
-            "That's it. You never have to type anything in. The addon keeps the board up to date while you play.",
+            GetString(FURYSCHARACTERTRACKER_HERE_IS_THE_WHOLE_IDEA_IN),
+            GetString(FURYSCHARACTERTRACKER_N1_LOG_IN_ON_EACH_OF),
+            GetString(FURYSCHARACTERTRACKER_N2_TYPE_FCT_IN_CHAT_AND),
+            GetString(FURYSCHARACTERTRACKER_N3_LOOK_AT_THE_BOARD_ANY),
+            GetString(FURYSCHARACTERTRACKER_THAT_S_IT_YOU_NEVER_HAVE),
         }) }
 end
 
 local function StepOpen()
-    return { title = "How to open the board",
-        intro = "There are three ways to open the board. Pick the one you like.",
+    return { title = GetString(FURYSCHARACTERTRACKER_HOW_TO_OPEN_THE_BOARD),
+        intro = GetString(FURYSCHARACTERTRACKER_THERE_ARE_THREE_WAYS_TO_OPEN),
         controls = Add(Lines({
-            "1. Type /fct in chat and press Enter.",
-            "2. Set a key: press Esc, click Controls, then click Fury's Addons. Under Fury's Character Tracker, click the empty box next to the board and press the key you want.",
-            "3. Click the button below. Try it now. The board opens next to this guide. Close it with the X in its corner to come back here.",
+            GetString(FURYSCHARACTERTRACKER_N1_TYPE_FCT_IN_CHAT_AND),
+            GetString(FURYSCHARACTERTRACKER_N2_SET_A_KEY_PRESS_ESC),
+            GetString(FURYSCHARACTERTRACKER_N3_CLICK_THE_BUTTON_BELOW_TRY),
         }), {
-            { type = "button", name = "Open the board", tooltip = "Opens the character board next to this guide.\n(also /fct)",
+            { type = "button", name = GetString(FURYSCHARACTERTRACKER_OPEN_THE_BOARD), tooltip = GetString(FURYSCHARACTERTRACKER_OPENS_THE_CHARACTER_BOARD_NEXT_TO),
               func = function()
                   CT.sv.startShown = true   -- the guide is already open: don't restart it on step 1
                   CT.Window:Show()
@@ -69,96 +69,96 @@ local function StepOpen()
 end
 
 local function StepRead()
-    return { title = "How to read the board",
-        intro = "Each row is one character. Each tab at the top is a different subject, like Crafting or Wallet. Here is what the colors mean.",
+    return { title = GetString(FURYSCHARACTERTRACKER_HOW_TO_READ_THE_BOARD),
+        intro = GetString(FURYSCHARACTERTRACKER_EACH_ROW_IS_ONE_CHARACTER_EACH),
         controls = Lines({
-            "1. A violet tile means it's maxed. Nothing more to do there.",
-            "2. A bar behind a number shows how far along it is. A long bar means almost done.",
-            "3. A dim dash means not started yet.",
-            "4. Blue means something you picked yourself, like a role.",
-            "5. Amber means something is waiting on you, like research that has finished.",
-            "Stuck on what something means? Rest your mouse on it. A little box pops up and explains it.",
-            "Click a column title to sort by it. Click a character's name to see everything saved about it. Right-click a row for more options.",
-            "Dim rows at the bottom are characters the addon has not read yet. Log in on them once and they light up.",
+            GetString(CT.Theme.ESO and FURYSCHARACTERTRACKER_N1_LIGHT_TILE_ESO or FURYSCHARACTERTRACKER_N1_A_VIOLET_TILE_MEANS_IT),
+            GetString(FURYSCHARACTERTRACKER_N2_A_BAR_BEHIND_A_NUMBER),
+            GetString(FURYSCHARACTERTRACKER_N3_A_DIM_DASH_MEANS_NOT),
+            GetString(CT.Theme.ESO and FURYSCHARACTERTRACKER_N4_WHITE_ESO or FURYSCHARACTERTRACKER_N4_BLUE_MEANS_SOMETHING_YOU_PICKED),
+            GetString(FURYSCHARACTERTRACKER_N5_AMBER_MEANS_SOMETHING_IS_WAITING),
+            GetString(FURYSCHARACTERTRACKER_STUCK_ON_WHAT_SOMETHING_MEANS_REST),
+            GetString(FURYSCHARACTERTRACKER_CLICK_A_COLUMN_TITLE_TO_SORT),
+            GetString(FURYSCHARACTERTRACKER_DIM_ROWS_AT_THE_BOTTOM_ARE),
         }) }
 end
 
 local function StepTabs()
-    return { title = "What each tab shows",
-        intro = "You don't need to learn them all today. Here is one line on each, so you know where to look.",
+    return { title = GetString(FURYSCHARACTERTRACKER_WHAT_EACH_TAB_SHOWS),
+        intro = GetString(FURYSCHARACTERTRACKER_YOU_DON_T_NEED_TO_LEARN),
         controls = Lines({
-            "Overview: the quick look. How many skill lines each character has maxed.",
-            "Class: level, race, and the class skill lines each character uses.",
-            "Weapons, Armor, Guilds & AvA, World, Crafting: how far each skill line is.",
-            "Research: crafting traits known, and how long until research finishes.",
-            "Daily: what each character can still do today, like writs and the riding lesson.",
-            "Weekly: who ran this week's trial and arena, and your scores.",
-            "Collections: recipes, motifs, companions, and time played.",
-            "Skill points: where the skill points you haven't earned yet are hiding.",
-            "Wallet & CP: gold, other money, bag space and champion points.",
-            "Progress: what each character gained in the last 7 and 30 days.",
-            "Roles & gear: your own notes on each character, and the sets it wears.",
+            GetString(FURYSCHARACTERTRACKER_OVERVIEW_THE_QUICK_LOOK_HOW_MANY),
+            GetString(FURYSCHARACTERTRACKER_CLASS_LEVEL_RACE_AND_THE_CLASS),
+            GetString(FURYSCHARACTERTRACKER_WEAPONS_ARMOR_GUILDS_AVA_WORLD_CRAFTING_2),
+            GetString(FURYSCHARACTERTRACKER_RESEARCH_CRAFTING_TRAITS_KNOWN_AND_HOW),
+            GetString(FURYSCHARACTERTRACKER_DAILY_WHAT_EACH_CHARACTER_CAN_STILL_2),
+            GetString(FURYSCHARACTERTRACKER_WEEKLY_WHO_RAN_THIS_WEEK_S),
+            GetString(FURYSCHARACTERTRACKER_COLLECTIONS_RECIPES_MOTIFS_COMPANIONS_AND_TIME),
+            GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_WHERE_THE_SKILL_POINTS),
+            GetString(FURYSCHARACTERTRACKER_WALLET_CP_GOLD_OTHER_MONEY_BAG),
+            GetString(FURYSCHARACTERTRACKER_PROGRESS_WHAT_EACH_CHARACTER_GAINED_IN),
+            GetString(FURYSCHARACTERTRACKER_ROLES_GEAR_YOUR_OWN_NOTES_ON),
         }) }
 end
 
 local function StepAlerts()
-    return { title = "Alerts while you play", note = NOTE_MIDDLE,
-        intro = "The addon can tell you in chat when something is ready on any of your characters, even ones on your other accounts on this PC. Click a switch to turn it on. Click it again to turn it off.",
+    return { title = GetString(FURYSCHARACTERTRACKER_ALERTS_WHILE_YOU_PLAY), note = NOTE_MIDDLE,
+        intro = GetString(FURYSCHARACTERTRACKER_THE_ADDON_CAN_TELL_YOU_IN),
         controls = {
             Checkbox("alertResearch", true),
             Checkbox("alertRiding", true),
-            CT.Theme.ChatLines("alerts", "The research and riding lines, while you play and at login."),
-            { type = "description", text = "Chat lines: pick None if you only want to see things on the board and nothing in chat." },
+            CT.Theme.ChatLines("alerts", GetString(FURYSCHARACTERTRACKER_THE_RESEARCH_AND_RIDING_LINES_WHILE)),
+            { type = "description", text = GetString(FURYSCHARACTERTRACKER_CHAT_LINES_PICK_NONE_IF_YOU) },
         } }
 end
 
 local function StepLogin()
-    return { title = "When you log in",
-        intro = "Two things the addon can do each time you log in. Both are your choice.",
+    return { title = GetString(FURYSCHARACTERTRACKER_WHEN_YOU_LOG_IN),
+        intro = GetString(FURYSCHARACTERTRACKER_TWO_THINGS_THE_ADDON_CAN_DO),
         controls = {
             Checkbox("loginNotice", true),
-            { type = "description", text = "One chat line with everything that finished while you were away. Handy when you play a lot of characters." },
+            { type = "description", text = GetString(FURYSCHARACTERTRACKER_ONE_CHAT_LINE_WITH_EVERYTHING_THAT) },
             Checkbox("openAtLogin"),
-            { type = "description", text = "The board pops up by itself every time you log in. Some people love it, some find it in the way." },
+            { type = "description", text = GetString(FURYSCHARACTERTRACKER_THE_BOARD_POPS_UP_BY_ITSELF) },
         } }
 end
 
 local function StepExtras()
-    return { title = "Fun extras to try",
-        intro = "Under the board are a few buttons. Here are the best ones. Click a button to try it now.",
+    return { title = GetString(FURYSCHARACTERTRACKER_FUN_EXTRAS_TO_TRY),
+        intro = GetString(FURYSCHARACTERTRACKER_UNDER_THE_BOARD_ARE_A_FEW),
         controls = {
-            { type = "description", text = "Research timers: every research in progress on every character, soonest first." },
-            { type = "button", name = "Show research timers", tooltip = "Opens the research timers window.\n(also /fct timers, or a key you bind)",
+            { type = "description", text = GetString(FURYSCHARACTERTRACKER_RESEARCH_TIMERS_EVERY_RESEARCH_IN_PROGRESS) },
+            { type = "button", name = GetString(FURYSCHARACTERTRACKER_SHOW_RESEARCH_TIMERS), tooltip = GetString(FURYSCHARACTERTRACKER_OPENS_THE_RESEARCH_TIMERS_WINDOW_ALSO),
               func = function() CT.Timers:Show() end },
-            { type = "description", text = "Brag card: your best numbers on one screen, made for a screenshot. Show your friends." },
-            { type = "button", name = "Show the brag card", tooltip = "Opens the brag card.\n(also /fct brag, or a key you bind)",
+            { type = "description", text = GetString(FURYSCHARACTERTRACKER_BRAG_CARD_YOUR_BEST_NUMBERS_ON) },
+            { type = "button", name = GetString(FURYSCHARACTERTRACKER_SHOW_THE_BRAG_CARD), tooltip = GetString(FURYSCHARACTERTRACKER_OPENS_THE_BRAG_CARD_ALSO_FCT),
               func = function() CT.Brag:Show() end },
-            { type = "description", text = "Copy for Discord (under the board): the tab you are looking at as text. It opens already selected. Press Ctrl+C, then paste it anywhere." },
-            { type = "description", text = "Other accounts: the button at the top right of the board picks which account and server you are looking at." },
+            { type = "description", text = GetString(FURYSCHARACTERTRACKER_COPY_FOR_DISCORD_UNDER_THE_BOARD) },
+            { type = "description", text = GetString(FURYSCHARACTERTRACKER_OTHER_ACCOUNTS_THE_BUTTON_AT_THE) },
         } }
 end
 
 local function StepTrack()
-    return { title = "Pick what to track (optional)",
-        intro = "Don't want every tab, or every character? You can turn some off. A tab or character that is off is not read at all, so the addon does even less work.",
+    return { title = GetString(FURYSCHARACTERTRACKER_PICK_WHAT_TO_TRACK_OPTIONAL),
+        intro = GetString(FURYSCHARACTERTRACKER_DON_T_WANT_EVERY_TAB_OR),
         controls = Lines({
-            "1. Open Character Tracker settings (button on the last step, or /fct settings).",
-            "2. Click the Tabs to track box. Untick the tabs you don't use.",
-            "3. Click the Characters to track box. Untick the characters you don't want on the board.",
-            "Everything starts on, so you only need this if you want less.",
+            GetString(FURYSCHARACTERTRACKER_N1_OPEN_CHARACTER_TRACKER_SETTINGS_BUTTON),
+            GetString(FURYSCHARACTERTRACKER_N2_CLICK_THE_TABS_TO_TRACK),
+            GetString(FURYSCHARACTERTRACKER_N3_CLICK_THE_CHARACTERS_TO_TRACK),
+            GetString(FURYSCHARACTERTRACKER_EVERYTHING_STARTS_ON_SO_YOU_ONLY),
         }) }
 end
 
 local function StepTools()
-    return { title = "Windows tools (optional)",
-        intro = "Want to see your board with the game closed, or put it in Excel? That's what the Windows tools are for. They run outside the game, so they are a separate free download. You don't need them to use the board.",
+    return { title = GetString(FURYSCHARACTERTRACKER_WINDOWS_TOOLS_OPTIONAL),
+        intro = GetString(FURYSCHARACTERTRACKER_WANT_TO_SEE_YOUR_BOARD_WITH),
         controls = {
-            { type = "button", name = "Get the Windows tools",
-              tooltip = "Opens the download page on GitHub in your browser. The game asks before it opens.",
+            { type = "button", name = GetString(FURYSCHARACTERTRACKER_GET_THE_WINDOWS_TOOLS),
+              tooltip = GetString(FURYSCHARACTERTRACKER_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB),
               func = function() RequestOpenUnsafeURL(CT.toolsUrl) end },
-            { type = "description", text = "1. Download the zip and unzip it into any folder, for example Documents\\Elder Scrolls Online." },
-            { type = "description", text = "2. Double-click Open Offline Viewer.cmd. Your board opens in your web browser." },
-            { type = "description", text = "3. In the viewer, click Save for Excel to make a file Excel can open." },
+            { type = "description", text = GetString(FURYSCHARACTERTRACKER_N1_DOWNLOAD_THE_ZIP_AND_UNZIP) },
+            { type = "description", text = GetString(FURYSCHARACTERTRACKER_N2_DOUBLE_CLICK_OPEN_OFFLINE_VIEWER) },
+            { type = "description", text = GetString(FURYSCHARACTERTRACKER_N3_IN_THE_VIEWER_CLICK_SAVE) },
         } }
 end
 
@@ -170,31 +170,31 @@ local function StepDone()
             if CT.Pages.SwitchOn(switch) then names[#names + 1] = switch.label end
         end
         if #names == 0 then
-            return "You turned no extras on, and that's fine: the board works without them. Click Back if you want an alert after all."
+            return GetString(FURYSCHARACTERTRACKER_YOU_TURNED_NO_EXTRAS_ON_AND)
         end
-        return string.format("You turned on %d of %d: %s. Nothing here needs a reload.", #names, total, table.concat(names, ", "))
+        return string.format(GetString(FURYSCHARACTERTRACKER_YOU_TURNED_ON_OF_NOTHING_HERE), #names, total, table.concat(names, ", "))
     end
-    return { title = "You're all set", note = NOTE_LAST,
+    return { title = GetString(FURYSCHARACTERTRACKER_YOU_RE_ALL_SET), note = NOTE_LAST,
         controls = {
             { type = "description", text = Summary },
-            { type = "description", text = "Next: log in on each of your characters once, then type /fct to see them all." },
-            { type = "button", name = "Open the board", width = "half",
-              tooltip = "Opens the character board.\n(also /fct, or a key you bind)",
+            { type = "description", text = GetString(FURYSCHARACTERTRACKER_NEXT_LOG_IN_ON_EACH_OF) },
+            { type = "button", name = GetString(FURYSCHARACTERTRACKER_OPEN_THE_BOARD), width = "half",
+              tooltip = GetString(FURYSCHARACTERTRACKER_OPENS_THE_CHARACTER_BOARD_ALSO_FCT),
               func = function() Walk:Hide() CT.Window:Show() end },
-            { type = "button", name = "Open settings", width = "half",
-              tooltip = "Opens Character Tracker settings, where every feature has its own box with all its details.\n(also /fct settings)",
+            { type = "button", name = GetString(FURYSCHARACTERTRACKER_OPEN_SETTINGS), width = "half",
+              tooltip = GetString(FURYSCHARACTERTRACKER_OPENS_CHARACTER_TRACKER_SETTINGS_WHERE_EVERY),
               func = function() Walk:Hide() CT.Settings:Open() end },
-            { type = "button", name = "How the board works", width = "half",
-              tooltip = "One page on reading the board: the colors, what each tab is for, and more.\n(also /fct guide)",
+            { type = "button", name = GetString(FURYSCHARACTERTRACKER_HOW_THE_BOARD_WORKS), width = "half",
+              tooltip = GetString(FURYSCHARACTERTRACKER_ONE_PAGE_ON_READING_THE_BOARD),
               func = function() Walk:Hide() CT.Details:ShowStart() end },
-            { type = "description", text = "Want this guide again later? Click Start here in the board's title bar, or type /fct start." },
+            { type = "description", text = GetString(FURYSCHARACTERTRACKER_WANT_THIS_GUIDE_AGAIN_LATER_CLICK) },
         } }
 end
 
 function Walk:Show()
     if not self.window then
         self.window = CT.Theme.SettingsWindow(nil, {
-            title = "Fury's Character Tracker: Start here", version = CT.version,
+            title = GetString(FURYSCHARACTERTRACKER_FURY_S_CHARACTER_TRACKER_START_HERE), version = CT.version,
             steps = { StepWelcome(), StepOpen(), StepRead(), StepTabs(), StepAlerts(), StepLogin(),
                       StepExtras(), StepTrack(), StepTools(), StepDone() },
             onDone = function() CT.Refresh() end,

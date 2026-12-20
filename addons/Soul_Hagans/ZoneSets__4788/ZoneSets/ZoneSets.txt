@@ -1,7 +1,7 @@
 ## Title: |cE6B84CZoneSets|r
 ## Author: |cff6401Soul_Hagans|r
-## Version: 1.5.0
-## AddOnVersion: 10500
+## Version: 1.5.1
+## AddOnVersion: 10501
 ## APIVersion: 101051 101052
 ## SavedVariables: ZoneSets_AccountSavedVariables
 ## OptionalDependsOn: RuESO

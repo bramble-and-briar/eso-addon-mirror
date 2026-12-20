@@ -1,7 +1,7 @@
 ## Title: LibUser562
 ## Author: user562
-## Version: 5.3
-## AddOnVersion: 44
+## Version: 5.5
+## AddOnVersion: 46
 ## APIVersion: 101048 101049 101050 101051
 ## IsLibrary: true
 ## OptionalDependsOn: LibGroupBroadcast LibRadialMenu

@@ -89,7 +89,8 @@ end)
 | `LibESQL.RegisterFunction(name, fn)` | Adds an SQL function. |
 | `LibESQL.GetTableNames()` | Every table name. |
 | `LibESQL.GetColumns(table)` | `{ {name, type, description, lazy}, ... }`, or `nil` if there is no such table. |
-| `LibESQL.Refresh(table?)` | Drops cached rows so the next query rebuilds them. Leave out the table to refresh all of them. |
+| `LibESQL.Refresh(table?)` | Drops cached rows, in memory and in `LibESQL_SV`, so the next query reads them from the game again. Leave out the table to refresh all of them. |
+| `LibESQL.IsSaved(table)` | `true` when the table's rows are kept in `LibESQL_SV`. |
 | `LibESQL.SetEffectTracking(bool)` / `IsEffectTracking()` | Records every buff/debuff id you see into `effects_seen`. This is saved. |
 | `LibESQL.SetCombatLogging(bool)` / `IsCombatLogging()` / `ClearCombatLog()` | Keeps combat events in memory for `combat_log`. |
 | `LibESQL.RegisterCallback(event, fn)` / `UnregisterCallback(event, fn)` | Subscribes to an event (listed below). |
@@ -130,7 +131,7 @@ LibESQL.RegisterTable({
     name = "my_parses",
     desc = "Saved parses from MyAddon",
     key = "id",                 -- optional: makes WHERE id = x fast
-    live = true,                -- rebuild every query (omit to cache rows until Refresh)
+    live = true,                -- rebuild every query (omit to cache rows until Refresh; add save = true to keep them in LibESQL_SV)
     columns = {
         { "id", "int", "Parse id" },
         { "boss", "text", "Boss name" },
@@ -252,9 +253,21 @@ Run `SHOW TABLES` and `DESCRIBE <name>` for the complete list with column descri
 | Meta | `tables`, `columns` |
 
 Table kinds:
-- **static** tables build on first use and stay cached.
+- **static** tables build on first use and stay cached. The built-in ones are [saved](#saved-game-data) too.
 - **live** tables are read fresh on every query.
 - **user** tables are the ones you made with `CREATE TABLE` or `SELECT ... INTO`.
+
+## Saved game data
+
+The first query on a built-in static table, such as `sets`, `zones` or `pois`, reads it from the game and saves the rows in `LibESQL_SV`. Later sessions use the saved rows and don't read the table from the game again. The game writes the file on `/reloadui` or logout.
+
+- **Always up to date:** the saved rows are dropped when the game version, the game language or the LibESQL version changes. `REFRESH sets` or `REFRESH ALL` drops them by hand.
+- **Changing values are not saved:** lazy columns such as `unlocked` or `current_bonus` are read from the game in every session.
+- **Not saved:** live tables, which are read on every query, and `constants`, `events`, `strings`, `functions` and `sounds`, which differ with the add-ons that are loaded.
+- **Kept in memory instead:** tables over `LibESQL.PULL_MAX_ROWS` rows (50,000, or 5,000 on console), and tables with a text longer than 1,900 characters.
+- **Memory:** the game loads the whole saved file at login, so saved tables use memory in every session, even when nothing queries them. Set `LibESQL.SAVE_PULLED = false` to keep new tables in memory only; `REFRESH ALL` then removes what was saved.
+- `SELECT name, saved FROM tables` shows what is saved.
+- Tables of other add-ons are saved only with `save = true` in `RegisterTable`.
 
 ## Console notes
 

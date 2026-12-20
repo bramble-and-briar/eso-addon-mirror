@@ -1,0 +1,14 @@
+## Title: |c4FC3F7Lib|rSearch
+## Author: Vixen Hunny
+## Version: 1.3.0
+## AddOnVersion: 10300
+## APIVersion: 101051 101052
+## IsLibrary: true
+## Description: Search library. Gives addons a fast index that finds similar names, even misspelled ones, and searches the saved variables of every loaded addon. Read-only window: /libsearch or /svs
+## SavedVariables: LibSearch_SV
+
+LibSearch.lua
+LibSearch_Index.lua
+LibSearch_Query.lua
+LibSearch_UI.lua
+Bindings.xml

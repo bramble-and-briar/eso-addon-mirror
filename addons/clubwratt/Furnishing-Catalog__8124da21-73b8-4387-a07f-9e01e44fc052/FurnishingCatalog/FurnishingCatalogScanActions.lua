@@ -1,13 +1,19 @@
 -- FurnishingCatalogScanActions.lua: builds the catalog (item ids filed by category and subcategory).
 --
--- Two passes, both cut into small slices per frame and both run only while the catalog screen is
--- open:
+-- Three passes, all cut into small slices per frame:
 --   seed pass  - the first open looks up the ids of the built-in list (FurnishingCatalogSeed.lua,
---                a few thousand) and files each by the game's own category. About a second.
+--                a few thousand) and files each by the game's own category; its datamined ids go
+--                to the Datamined category. Then the tail check (below) unless one has run for
+--                this client version and list, whose finds are filed as datamined too. About a
+--                second. Only while the screen is open.
+--   tail check - walks the ids past the built-in list's last one, where a patch adds its items,
+--                and notes the furnishings there (saved: FC.state.savedVars.tail). Part of the
+--                seed pass; at load as well when LibConsoleLogger is installed, so the finds reach
+--                the log on every UI load (Scan.OnLoad).
 --   full scan  - /furn scan walks every item id (no "list all furnishings" call exists) to find
 --                what the built-in list lacks, and every furnishing plan with the furnishing it
---                makes. Its progress lives in saved variables, so leaving the screen pauses it
---                and /furn scan continues.
+--                makes; what the list does not source goes to Datamined. Its progress lives in
+--                saved variables, so leaving the screen pauses it and /furn scan continues.
 -- Every lookup builds an item-link string that is garbage right after, so each frame does a small
 -- fixed amount of work, asks the collector for a step, and forces a full collection whenever
 -- memory has grown GARBAGE_LIMIT_KB over its low-water mark.
@@ -37,9 +43,11 @@ local PROGRESS_INTERVAL_MS = 250
 local MARKER_INTERVAL_MS = 1000
 local POOL_RESERVE_MB = 25        -- the full scan pauses itself while this much of the add-on pool is still free
 
+local TAIL_PER_LINE = 10          -- found furnishings named per log line
+
 ---@type FurnishingCatalogScanProgress|nil the pass being stepped right now
 local run = nil
-local seedIds = nil      -- the built-in list, expanded, during a seed pass
+local seedIds = nil      -- the built-in list, expanded, during a seed pass: sourced ids, then datamined ones
 local onProgress = nil
 local onDone = nil
 local onPaused = nil     -- the full scan paused itself to keep the add-on pool's reserve
@@ -58,11 +66,12 @@ function Scan.SeedVersion()
     return tostring(FC.Seed and FC.Seed.version)
 end
 
----Lua memory in use, in KB (nil when the client does not report it).
+---Lua memory in use, in whole KB (nil when the client does not report it). Whole, since a pass's
+---progress and marker keep it in saved variables, where every number is kept whole.
 ---@return number|nil
 function Scan.MemoryKb()
     local ok, kb = pcall(collectgarbage, "count")
-    return ok and kb or nil
+    return ok and type(kb) == "number" and math.floor(kb) or nil
 end
 
 ---The saved catalog, when it is from this client version.
@@ -85,13 +94,25 @@ function Scan.GetSavedProgress()
     return nil
 end
 
----Drop the saved catalog and any paused full scan: the next open starts from the built-in list.
+---The saved tail check, when it ran on this client version against this built-in list.
+---@return FurnishingCatalogTail|nil
+function Scan.GetTail()
+    local tail = FC.state.savedVars.tail
+    if ScanUtils.IsTailUsable(tail, Scan.Stamp(), Scan.SeedVersion()) then
+        return tail
+    end
+    return nil
+end
+
+---Drop the saved catalog, the tail check and any paused full scan: the next open starts from the
+---built-in list.
 function Scan.Reset()
     FC.state.savedVars.catalog = nil
+    FC.state.savedVars.tail = nil
     FC.state.savedVars.scanProgress = nil
 end
 
----@return string|nil kind "seed" or "full" while a pass is being stepped
+---@return string|nil kind "seed", "tail" or "full" while a pass is being stepped
 function Scan.RunningKind()
     return run and run.kind or nil
 end
@@ -108,12 +129,25 @@ function Scan.GetProgress()
         return nil
     end
     local fraction
-    if run.kind == "seed" then
-        fraction = seedIds and #seedIds > 0 and (run.nextIndex - 1) / #seedIds or 1
+    if run.kind == "seed" and run.phase == "tail" or run.kind == "tail" then
+        -- The tail's end is not known: count it as the last tenth, closing in as ids come up empty.
+        -- Kept from going back when an item met moves the expected end on.
+        local done = (run.nextId - run.tailFrom) / (math.max(run.lastValidId, run.tailFrom) - run.tailFrom + ScanUtils.TAIL_EMPTY_GAP)
+        run.tailDone = math.max(run.tailDone or 0, math.min(1, done))
+        fraction = (run.kind == "seed" and 0.9 or 0) + run.tailDone * (run.kind == "seed" and 0.1 or 1)
+    elseif run.kind == "seed" then
+        fraction = seedIds and #seedIds > 0 and (run.nextIndex - 1) / #seedIds * (run.needTail and 0.9 or 1) or 1
     else
         fraction = ScanUtils.FullScanFraction(run.nextId, run.lastValidId)
     end
     return { kind = run.kind, fraction = fraction, found = run.total }
+end
+
+---Whether the add-on pool has room for (more of) the tail check (ScanUtils.TAIL_RESERVE_MB free).
+---@return boolean
+function Scan.TailRoom()
+    local used, capacity = FC.PoolMb()
+    return not used or not capacity or capacity <= 0 or (capacity - used) >= ScanUtils.TAIL_RESERVE_MB
 end
 
 ---Whether the add-on pool has room for (more of) the full scan, and what to tell the player
@@ -166,11 +200,18 @@ local function IsPlaceable(link)
     return ok and placeable == true
 end
 
+---@param link string
+---@return boolean
+local function IsNamed(link)
+    local name = GetItemLinkName(link)
+    return name ~= nil and name ~= ""
+end
+
 ---@param itemId integer
 ---@param link string
-local function Record(r, itemId, link)
-    local name = GetItemLinkName(link)
-    if name == nil or name == "" then
+---@param datamined boolean filed under Datamined, by its game category, instead of by category and subcategory
+local function Record(r, itemId, link, datamined)
+    if not IsNamed(link) then
         r.unnamed = r.unnamed + 1
         return
     end
@@ -179,7 +220,12 @@ local function Record(r, itemId, link)
     if furnitureDataId and furnitureDataId ~= 0 then
         categoryId, subcategoryId = GetFurnitureDataInfo(furnitureDataId)
     end
-    ScanUtils.AddToTree(r.tree, categoryId, subcategoryId, itemId)
+    if datamined then
+        ScanUtils.AddToTree(r.tree, ScanUtils.DATAMINED, categoryId, itemId)
+        r.datamined = (r.datamined or 0) + 1
+    else
+        ScanUtils.AddToTree(r.tree, categoryId, subcategoryId, itemId)
+    end
     r.total = r.total + 1
     if itemId > r.maxFurnishingId then
         r.maxFurnishingId = itemId
@@ -210,6 +256,56 @@ local function StopStepping()
     onProgress = nil
     onDone = nil
     onPaused = nil
+end
+
+---The tail check's result, saved: it holds until the client version or the built-in list changes.
+---@param r FurnishingCatalogScanProgress
+---@return FurnishingCatalogTail
+local function SaveTail(r)
+    ---@type FurnishingCatalogTail
+    local tail = {
+        stamp = Scan.Stamp(),
+        seedVersion = Scan.SeedVersion(),
+        from = r.tailFrom,
+        to = r.nextId - 1,
+        lastValidId = r.lastValidId,
+        items = r.tailItems,
+        found = r.tailFound,
+        stopped = r.tailStopped,
+    }
+    FC.state.savedVars.tail = tail
+    return tail
+end
+
+---Name of an item for a log line.
+---@param itemId integer
+---@return string
+local function LogName(itemId)
+    local name = GetItemLinkName(ScanUtils.BareLink(itemId)) or ""
+    if zo_strformat then
+        local ok, formatted = pcall(zo_strformat, SI_TOOLTIP_ITEM_NAME, name)
+        if ok and formatted then
+            return formatted
+        end
+    end
+    return name
+end
+
+---Put what the tail check found in the LibConsoleLogger buffer (nothing without the library):
+---a summary line, then the furnishings by id and name, so a log shows what the built-in list lacks.
+---@param tail FurnishingCatalogTail
+---@return boolean logged
+function Scan.LogTail(tail)
+    if not FC.HasLogger() then
+        return false
+    end
+    local stopped = tail.stopped and FC.Fmt(", stopped early: %s", tail.stopped) or ""
+    FC.Log(FC.Fmt("new furnishings: %d in the game past the built-in list %s (client %s, API %s; ids %d-%d checked, %d items%s)",
+        #tail.found, tostring(tail.seedVersion), tostring(GetESOVersionString()), tostring(GetAPIVersion()), tail.from, tail.to, tail.items or 0, stopped))
+    for _, line in ipairs(ScanUtils.FoundLines(tail.found, LogName, TAIL_PER_LINE)) do
+        FC.Log("new furnishings found: " .. line)
+    end
+    return true
 end
 
 ---The full scan, once a frame: pause while the pool's reserve is still free. Progress stays in saved variables, so /furn scan continues in a later session.
@@ -245,7 +341,10 @@ local function Finish(r)
         scanMs = elapsedMs,
         scanFrames = r.frames,
     }
+    catalog.format = ScanUtils.CATALOG_FORMAT
+    catalog.datamined = r.datamined or 0
     local done = onDone
+    local tail = r.needTail and SaveTail(r) or nil
     StopStepping()
     FC.state.savedVars.catalog = catalog
     if r.kind == "full" then
@@ -253,6 +352,9 @@ local function Finish(r)
     end
     if done then
         done(catalog)
+    end
+    if tail then
+        FC.SafeCall("LogTail", Scan.LogTail, tail)
     end
 end
 
@@ -266,13 +368,65 @@ local function StepSeed(r)
         local link = ScanUtils.BareLink(itemId)
         local itemType = GetItemLinkItemType(link)
         if itemType == ITEMTYPE_FURNISHING or IsPlaceable(link) then
-            Record(r, itemId, link)
+            Record(r, itemId, link, index > r.sourcedCount)
         else
             r.missing = r.missing + 1
         end
     end
     r.nextIndex = lastIndex + 1
     return r.nextIndex > #ids
+end
+
+---One frame of the tail check: the next ids past the built-in list. A seed pass files what it
+---finds under Datamined; every kind notes the ids.
+---@param r FurnishingCatalogScanProgress
+---@param frameStartMs integer
+---@return boolean finished
+local function StepTail(r, frameStartMs)
+    local scannedThisFrame = 0
+    repeat
+        local firstId = r.nextId
+        local lastId = firstId + BATCH_SIZE - 1
+        for itemId = firstId, lastId do
+            local link = ScanUtils.BareLink(itemId)
+            local itemType = GetItemLinkItemType(link)
+            if itemType and itemType ~= ITEMTYPE_NONE then
+                r.lastValidId = itemId
+                r.tailItems = r.tailItems + 1
+                if (itemType == ITEMTYPE_FURNISHING or IsPlaceable(link)) and IsNamed(link) then
+                    r.tailFound[#r.tailFound + 1] = itemId
+                    if r.kind == "seed" then
+                        Record(r, itemId, link, true)
+                    end
+                end
+            end
+        end
+        r.nextId = lastId + 1
+        scannedThisFrame = scannedThisFrame + BATCH_SIZE
+        if ScanUtils.IsTailDone(lastId, r.lastValidId, r.tailFrom) then
+            return true
+        end
+        if r.tailItems >= ScanUtils.TAIL_MAX_ITEMS then
+            r.tailStopped = ScanUtils.STOPPED_ITEMS
+            return true
+        end
+    until scannedThisFrame >= FULL_IDS_PER_FRAME or (GetGameTimeMilliseconds() - frameStartMs) >= FRAME_BUDGET_MS
+    if not Scan.TailRoom() then
+        r.tailStopped = ScanUtils.STOPPED_MEMORY
+        return true
+    end
+    return false
+end
+
+---Set a pass up to run the tail check.
+---@param r FurnishingCatalogScanProgress
+local function PrepareTail(r)
+    r.needTail = true
+    r.tailFrom = ScanUtils.TailFrom(FC.Seed)
+    r.nextId = r.tailFrom
+    r.lastValidId = 0
+    r.tailItems = 0
+    r.tailFound = {}
 end
 
 ---One frame of the full scan: check the next item ids.
@@ -289,11 +443,11 @@ local function StepFull(r, frameStartMs)
                 r.lastValidId = itemId
                 r.valid = (r.valid or 0) + 1
                 if itemType == ITEMTYPE_FURNISHING then
-                    Record(r, itemId, link)
+                    Record(r, itemId, link, not ScanUtils.InRanges(FC.Seed and FC.Seed.ranges, itemId))
                 elseif itemType == ITEMTYPE_RECIPE and IsItemLinkFurnitureRecipe(link) then
                     RecordPlan(r, itemId, link)
                 elseif IsPlaceable(link) then
-                    Record(r, itemId, link)
+                    Record(r, itemId, link, not ScanUtils.InRanges(FC.Seed and FC.Seed.ranges, itemId))
                 end
             end
         end
@@ -314,13 +468,29 @@ local function Step()
     local frameStartMs = GetGameTimeMilliseconds()
     r.frames = r.frames + 1
     local finished
-    if r.kind == "seed" then
+    if r.kind == "tail" or r.phase == "tail" then
+        finished = StepTail(r, frameStartMs)
+    elseif r.kind == "seed" then
         finished = StepSeed(r)
+        if finished and r.needTail then
+            -- The list is filed: on to the ids past it, from the next frame.
+            r.phase = "tail"
+            finished = false
+        end
     else
         finished = StepFull(r, frameStartMs)
     end
     ControlGarbage(r)
-    if finished then
+    if finished and r.kind == "tail" then
+        local done = onDone
+        local tail = SaveTail(r)
+        StopStepping()
+        if done then
+            done(tail)
+        end
+        FC.SafeCall("LogTail", Scan.LogTail, tail)
+        return
+    elseif finished then
         Finish(r)
         return
     end
@@ -331,7 +501,7 @@ local function Step()
     -- mid-pass, the next load finds it and reports where the pass was.
     if (frameStartMs - lastMarkerMs) >= MARKER_INTERVAL_MS then
         lastMarkerMs = frameStartMs
-        FC.state.savedVars.scanMarker = { kind = r.kind, position = r.kind == "seed" and r.nextIndex or r.nextId, memoryKb = Scan.MemoryKb(), frames = r.frames }
+        FC.state.savedVars.scanMarker = { kind = r.kind, position = (r.kind == "seed" and r.phase ~= "tail") and r.nextIndex or r.nextId, memoryKb = Scan.MemoryKb(), frames = r.frames }
     end
     if onProgress and (frameStartMs - lastProgressMs) >= PROGRESS_INTERVAL_MS then
         lastProgressMs = frameStartMs
@@ -376,10 +546,57 @@ function Scan.StartSeed(progressCallback, doneCallback)
         end
         StopStepping()
     end
-    seedIds = ScanUtils.ExpandRanges(FC.Seed and FC.Seed.ranges or {})
-    BeginStepping({
-        kind = "seed", stamp = Scan.Stamp(), nextIndex = 1, total = 0, unnamed = 0, missing = 0, frames = 0, elapsedMs = 0, maxFurnishingId = 0, tree = {},
-    }, progressCallback, doneCallback)
+    local seed = FC.Seed or {}
+    seedIds = ScanUtils.ExpandRanges(seed.ranges or {})
+    local sourcedCount = #seedIds
+    -- Then the datamined ids, and what a tail check of this client version and list found.
+    for _, itemId in ipairs(ScanUtils.ExpandRanges(seed.datamined or {})) do
+        seedIds[#seedIds + 1] = itemId
+    end
+    local tail = Scan.GetTail()
+    for _, itemId in ipairs(tail and tail.found or {}) do
+        -- Past the list when found; a list rebuilt since may hold it.
+        if not ScanUtils.InRanges(seed.ranges, itemId) and not ScanUtils.InRanges(seed.datamined, itemId) then
+            seedIds[#seedIds + 1] = itemId
+        end
+    end
+    ---@type FurnishingCatalogScanProgress
+    local r = {
+        kind = "seed", stamp = Scan.Stamp(), nextIndex = 1, sourcedCount = sourcedCount, total = 0, unnamed = 0, missing = 0, frames = 0, elapsedMs = 0, maxFurnishingId = 0, tree = {}, datamined = 0,
+    }
+    if not tail then
+        PrepareTail(r)
+    end
+    BeginStepping(r, progressCallback, doneCallback)
+end
+
+---Run the tail check on its own (the catalog screen need not be open), unless a pass is running:
+---a seed pass does it itself, and a full scan walks those ids anyway.
+---@param doneCallback fun(tail: FurnishingCatalogTail)|nil
+---@return boolean started
+function Scan.StartTail(doneCallback)
+    if run or not Scan.TailRoom() then
+        return false
+    end
+    ---@type FurnishingCatalogScanProgress
+    local r = { kind = "tail", stamp = Scan.Stamp(), total = 0, unnamed = 0, missing = 0, frames = 0, elapsedMs = 0, maxFurnishingId = 0, tree = {} }
+    PrepareTail(r)
+    BeginStepping(r, nil, doneCallback)
+    return true
+end
+
+---At each UI load, with LibConsoleLogger installed: log the tail check of this client version and
+---built-in list, running it first if it has not run.
+function Scan.OnLoad()
+    if not FC.HasLogger() then
+        return
+    end
+    local tail = Scan.GetTail()
+    if tail then
+        Scan.LogTail(tail)
+    elseif not Scan.StartTail(nil) and not run then
+        FC.Log("new furnishings: not checked, add-on memory is short")
+    end
 end
 
 ---Start the full scan, or continue the one saved in this client version's saved variables.
@@ -404,7 +621,7 @@ function Scan.StartFull(progressCallback, doneCallback, pausedCallback)
         progress.resumes = (progress.resumes or 0) + 1
     else
         progress = {
-            kind = "full", stamp = Scan.Stamp(), nextId = ScanUtils.FIRST_ID, lastValidId = 0, total = 0, unnamed = 0, missing = 0, frames = 0, elapsedMs = 0,
+            kind = "full", format = ScanUtils.CATALOG_FORMAT, stamp = Scan.Stamp(), nextId = ScanUtils.FIRST_ID, lastValidId = 0, total = 0, unnamed = 0, missing = 0, frames = 0, elapsedMs = 0,
             maxFurnishingId = 0, resumes = 0, tree = {}, plans = {},
         }
         FC.state.savedVars.scanProgress = progress

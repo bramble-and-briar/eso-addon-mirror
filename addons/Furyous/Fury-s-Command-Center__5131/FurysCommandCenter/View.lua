@@ -69,12 +69,14 @@ end
 -- A small text link at the bottom of a card ("Open", "Settings"): violet, white on hover.
 local function Link(name, parent, text, width, tip, onClick)
     local link = WINDOW_MANAGER:CreateControl(name, parent, CT_BUTTON)
-    link:SetFont("$(ANTIQUE_FONT)|14|soft-shadow-thin")
+    link:SetFont(T.Font("$(ANTIQUE_FONT)|14|soft-shadow-thin"))
     link:SetNormalFontColor(T.VIOLET:UnpackRGBA())
     link:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
     link:SetPressedFontColor(T.TEXT:UnpackRGBA())
     link:SetText(text)
-    link:SetDimensions(width, 22)
+    -- 2026.12.19.03: as wide as its words need (longer in other languages), never narrower than before
+    local need = link:GetLabelControl():GetStringWidth(text) / GetUIGlobalScale() + 6
+    link:SetDimensions(math.max(width, need), 22)
     link:SetHandler("OnClicked", onClick)
     T.Tip(link, tip)
     return link
@@ -106,7 +108,7 @@ end
 local function RowEntered(self)
     local tile = self.furyTile
     local tip = CC.TileTip(tile)
-    T.ShowTip(self, tile.name .. (tip and tip ~= "" and ("\n" .. tip) or "") .. "\nClick to open.")
+    T.ShowTip(self, tile.name .. (tip and tip ~= "" and ("\n" .. tip) or "") .. GetString(FURYSCOMMANDCENTER_CLICK_TO_OPEN))
 end
 
 local function TileRow(card, i)
@@ -119,7 +121,7 @@ local function TileRow(card, i)
     icon:SetDimensions(22, 22)
     icon:SetAnchor(LEFT, row, LEFT, 0, 0)
     local count = WINDOW_MANAGER:CreateControl("$(parent)Count", row, CT_LABEL)
-    count:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
+    count:SetFont(T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
     count:SetAnchor(RIGHT, row, RIGHT, -4, 0)
     local text = WINDOW_MANAGER:CreateControl("$(parent)Text", row, CT_LABEL)
     text:SetFont(T.FONT_BODY)
@@ -140,14 +142,17 @@ local function PaintCard(card, entry, list)
     local busy, worst = Needs(list)
     local stateText, stateColor = "", T.GOOD
     if #list > 0 and busy == 0 then
-        stateText = "All clear"
+        stateText = GetString(FURYSCOMMANDCENTER_ALL_CLEAR)
     elseif #list > 0 then
-        stateText = busy == 1 and "1 needs you" or (busy .. " need you")
+        stateText = busy == 1 and (GetString(FURYSCOMMANDCENTER_N1_NEEDS_YOU)) or (busy .. GetString(FURYSCOMMANDCENTER_NEED_YOU))
         stateColor = LEVEL_COLOR[worst] or T.WARN
     end
     if card.furyStateText ~= stateText or card.furyStateColor ~= stateColor then
         card.furyStateText, card.furyStateColor = stateText, stateColor
         card.furyState:SetText(stateText)
+        -- 2026.12.19.03: a smaller size when the words would run into the addon's name (other languages)
+        local nameW = card.furyName:GetStringWidth(card.furyName:GetText()) / GetUIGlobalScale()
+        T.FitFont(card.furyState, T.FONT_HEADER, CARD_W - 12 - (10 + 36 + 8) - nameW - 14)
         T.Paint(card.furyState, stateColor)
     end
     for i = 1, #list do
@@ -193,11 +198,11 @@ local function AddonCard(entry, list)
         card.furyState = Label(name .. "State", card, T.FONT_HEADER, T.GOOD, "")
         card.furyState:SetAnchor(TOPRIGHT, card, TOPRIGHT, -12, 18)
         card.furyNone = Label(name .. "None", card, T.FONT_BODY, T.MUTED,
-            "Nothing to report from this addon yet: it will show its alerts here once it is updated.", CARD_W - 24)
-        card.furyOpen = Link(name .. "Open", card, "Open", 48, "Opens " .. entry.name .. ".", function()
+            GetString(FURYSCOMMANDCENTER_NOTHING_TO_REPORT_FROM_THIS_ADDON), CARD_W - 24)
+        card.furyOpen = Link(name .. "Open", card, GetString(FURYSCOMMANDCENTER_OPEN), 48, GetString(FURYSCOMMANDCENTER_OPENS) .. entry.name .. ".", function()
             entry.open()
         end)
-        card.furySettings = Link(name .. "Settings", card, "Settings", 72, "Opens the settings of " .. entry.name .. ".", function()
+        card.furySettings = Link(name .. "Settings", card, GetString(FURYSCOMMANDCENTER_SETTINGS_2), 72, GetString(FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF) .. entry.name .. ".", function()
             if entry.settings then entry.settings() end
         end)
         card.furySettings:SetAnchor(LEFT, card.furyOpen, RIGHT, 16, 0)
@@ -243,7 +248,7 @@ local function MoreCard(more)
         card.furyName:SetAnchor(LEFT, card.furyIcon, RIGHT, 8, 0)
         card.furyAbout = Label(name .. "About", card, T.FONT_BODY, T.MUTED, "", CARD_W - 24)
         card.furyAbout:SetAnchor(TOPLEFT, card, TOPLEFT, 12, 50)
-        card.furyGet = SmallButton(name .. "Get", card, "Get it", "Opens the ESOUI page of " .. more.name .. " in your web browser (the game asks first). In Minion, search for " .. more.name .. ".", function()
+        card.furyGet = SmallButton(name .. "Get", card, GetString(FURYSCOMMANDCENTER_GET_IT), GetString(FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF) .. more.name .. GetString(FURYSCOMMANDCENTER_IN_YOUR_WEB_BROWSER_THE_GAME) .. more.name .. ".", function()
             RequestOpenUnsafeURL(more.url)
         end)
     end
@@ -297,7 +302,7 @@ local function LayoutAddons()
     Place(list)
     if #list == 0 then
         local none = Label("FurysCommandCenterNone", child, T.FONT_BODY, T.SUB,
-            "No Fury addon has put itself here yet. They will once they are updated.", 2 * CARD_W)
+            GetString(FURYSCOMMANDCENTER_NO_FURY_ADDON_HAS_PUT_ITSELF), 2 * CARD_W)
         none:ClearAnchors()
         none:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
         y = y + 40
@@ -313,7 +318,7 @@ local function LayoutAddons()
         Place(more)
     end
     local help = Label("FurysCommandCenterHelp", child, T.FONT_BODY, T.MUTED,
-        "/fury opens this window, /fury strip shows or hides the strip, /fury demo puts test tiles on it. Keys for both: Controls > Fury's Addons.", 2 * CARD_W + GAP)
+        GetString(FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_FURY_STRIP), 2 * CARD_W + GAP)
     help:ClearAnchors()
     help:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y + 4)
 end
@@ -354,13 +359,13 @@ local function LayoutInbox()
     intro:ClearAnchors()
     intro:SetAnchor(TOPLEFT, child, TOPLEFT, 0, 0)
     local markRead = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxRead")
-        or SmallButton("FurysCommandCenterInboxRead", child, "Mark all read", "Takes the unread number off the strip without clearing the messages.", function()
+        or SmallButton("FurysCommandCenterInboxRead", child, GetString(FURYSCOMMANDCENTER_MARK_ALL_READ), GetString(FURYSCOMMANDCENTER_TAKES_THE_UNREAD_NUMBER_OFF_THE), function()
             CC.MarkAllRead()
             CC.RefreshView()
         end)
     local clear = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxClear")
-        or SmallButton("FurysCommandCenterInboxClear", child, "Clear all", "Removes every message from the inbox.", function()
-            T.Confirm("Clear the inbox", "Remove every message from the inbox?", "Clear", function()
+        or SmallButton("FurysCommandCenterInboxClear", child, GetString(FURYSCOMMANDCENTER_CLEAR_ALL), GetString(FURYSCOMMANDCENTER_REMOVES_EVERY_MESSAGE_FROM_THE_INBOX), function()
+            T.Confirm(GetString(FURYSCOMMANDCENTER_CLEAR_THE_INBOX), GetString(FURYSCOMMANDCENTER_REMOVE_EVERY_MESSAGE_FROM_THE_INBOX), GetString(FURYSCOMMANDCENTER_CLEAR), function()
                 CC.ClearInbox()
                 CC.RefreshView()
             end)
@@ -372,7 +377,7 @@ local function LayoutInbox()
     -- left, the two actions on the right.
     local list = CC.InboxList()
     local total = #list
-    local choices, seen = { { id = "", label = "All addons" } }, {}
+    local choices, seen = { { id = "", label = GetString(FURYSCOMMANDCENTER_ALL_ADDONS) } }, {}
     for _, item in ipairs(list) do
         if not seen[item.addon] then
             seen[item.addon] = true
@@ -386,15 +391,15 @@ local function LayoutInbox()
         bar:SetDimensions(2 * CARD_W + GAP, 30)
     end
     local drop = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxAddon") or T.DropDown("FurysCommandCenterInboxAddon", child)
-    T.SetDrop(drop, { prefix = "Addon: ", choices = choices, value = CC.saved and CC.saved.inboxAddon or "", multi = true, allId = "",
-        tip = "Which addons' messages to show.",
+    T.SetDrop(drop, { prefix = GetString(FURYSCOMMANDCENTER_ADDON), choices = choices, value = CC.saved and CC.saved.inboxAddon or "", multi = true, allId = "",
+        tip = GetString(FURYSCOMMANDCENTER_WHICH_ADDONS_MESSAGES_TO_SHOW),
         onPick = function(value)
             CC.saved.inboxAddon = value
             CC.RefreshView()
         end })
     local search = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxSearch")
-        or T.SearchBox("FurysCommandCenterInboxSearch", child, 220, "Search", function() CC.RefreshView() end,
-            "Type part of a message or an addon's name to show only those messages.")
+        or T.SearchBox("FurysCommandCenterInboxSearch", child, 220, GetString(FURYSCOMMANDCENTER_SEARCH), function() CC.RefreshView() end,
+            GetString(FURYSCOMMANDCENTER_TYPE_PART_OF_A_MESSAGE_OR))
     if total > 0 then
         local picked, shown = drop.furyDrop.value, {}
         for _, item in ipairs(list) do
@@ -403,13 +408,13 @@ local function LayoutInbox()
         list = T.SearchRows(shown, search:GetSearch(), function(item) return item.addon .. " " .. item.text end)
     end
     if not CC.InboxOn() then
-        intro:SetText("The inbox is turned off. Turn on \"Keep messages from your Fury addons\" in Settings > Addons > Fury's Command Center > Inbox: your Fury addons then leave a line here when something happens, like an automatic demotion, a watched player joining or research done, so you can catch up on what happened while you weren't looking.")
+        intro:SetText(GetString(FURYSCOMMANDCENTER_THE_INBOX_IS_TURNED_OFF_TURN))
     elseif total == 0 then
-        intro:SetText("No messages yet. Your Fury addons leave a line here when something happens.")
+        intro:SetText(GetString(FURYSCOMMANDCENTER_NO_MESSAGES_YET_YOUR_FURY_ADDONS))
     elseif #list == 0 then
-        intro:SetText("No message fits the Addon pick and the search box.")
+        intro:SetText(GetString(FURYSCOMMANDCENTER_NO_MESSAGE_FITS_THE_ADDON_PICK))
     else
-        intro:SetText("What happened, newest first. Click a line to open it. Kept for 14 days, at most 100.")
+        intro:SetText(GetString(FURYSCOMMANDCENTER_WHAT_HAPPENED_NEWEST_FIRST_CLICK_A))
     end
     local y = intro:GetTextHeight() + 10
     markRead:SetHidden(total == 0)
@@ -436,8 +441,8 @@ local function LayoutInbox()
             CC.OpenMessage(item)
         end)
         row:SetHandler("OnMouseEnter", function(self)
-            local who = item.who and item.who ~= GetDisplayName() and ("\nOn " .. item.who) or ""
-            T.ShowTip(self, item.addon .. "\n" .. item.text .. who .. "\nClick to open.")
+            local who = item.who and item.who ~= GetDisplayName() and (GetString(FURYSCOMMANDCENTER_ON_2) .. item.who) or ""
+            T.ShowTip(self, item.addon .. "\n" .. item.text .. who .. GetString(FURYSCOMMANDCENTER_CLICK_TO_OPEN))
         end)
         row:ClearAnchors()
         row:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
@@ -448,7 +453,7 @@ end
 
 local function InboxTabText()
     local n = CC.UnreadCount()
-    return n > 0 and string.format("Inbox (%d)", n) or "Inbox"
+    return n > 0 and string.format(GetString(FURYSCOMMANDCENTER_INBOX), n) or GetString(FURYSCOMMANDCENTER_INBOX_2)
 end
 
 ------------------------------------------------------------------------------
@@ -504,29 +509,29 @@ local function Build()
     close:SetAnchor(TOPRIGHT, win, TOPRIGHT, -12, 14)
     close:SetHandler("OnClicked", function() SCENE_MANAGER:HideTopLevel(win) end)
     T.CloseTip(close)
-    T.Gear(win, close, CC.OpenSettings, "Opens Settings > Addons > Fury's Command Center: the strip, the inbox, and which buttons and tiles are on the strip.")
+    T.Gear(win, close, CC.OpenSettings, GetString(FURYSCOMMANDCENTER_OPENS_SETTINGS_ADDONS_FURY_S_COMMAND))
     -- 1.0.31: Start here, as in every Fury addon: the first-time walkthrough (Settings.lua).
     T.StartButton(win, function() CC.ShowWalkthrough() end,
-        "New here? A short guide through the first setup: the strip, its tiles and Stealth mode.\n(also /fury start)")
+        GetString(FURYSCOMMANDCENTER_NEW_HERE_A_SHORT_GUIDE_THROUGH))
 
     tabBridge = T.Tab("$(parent)TabBridge", win)
     tabBridge:SetDimensions(110, 32)
     tabBridge:SetAnchor(TOPLEFT, win, TOPLEFT, MARGIN, 54)
-    tabBridge:SetText("Bridge")
+    tabBridge:SetText(GetString(FURYSCOMMANDCENTER_BRIDGE))
     tabBridge:SetHandler("OnClicked", function() ShowTab("bridge") end)
-    T.Tip(tabBridge, "What needs you across all your Fury addons, most urgent first, and what is coming up in the next 7 days.")
+    T.Tip(tabBridge, GetString(FURYSCOMMANDCENTER_WHAT_NEEDS_YOU_ACROSS_ALL_YOUR))
     tabAddons = T.Tab("$(parent)TabAddons", win)
     tabAddons:SetDimensions(110, 32)
     tabAddons:SetAnchor(LEFT, tabBridge, RIGHT, 6, 0)
-    tabAddons:SetText("Addons")
+    tabAddons:SetText(GetString(FURYSCOMMANDCENTER_ADDONS))
     tabAddons:SetHandler("OnClicked", function() ShowTab("addons") end)
-    T.Tip(tabAddons, "Your Fury addons: what each one has for you, Open and Settings. Then the Fury addons you don't have yet.")
+    T.Tip(tabAddons, GetString(FURYSCOMMANDCENTER_YOUR_FURY_ADDONS_WHAT_EACH_ONE))
     tabInbox = T.Tab("$(parent)TabInbox", win)
     tabInbox:SetDimensions(110, 32)
     tabInbox:SetAnchor(LEFT, tabAddons, RIGHT, 6, 0)
-    tabInbox:SetText("Inbox")
+    tabInbox:SetText(GetString(FURYSCOMMANDCENTER_INBOX_2))
     tabInbox:SetHandler("OnClicked", function() ShowTab("inbox") end)
-    T.Tip(tabInbox, "Messages from your Fury addons: what happened while you weren't looking. Turned on in Settings > Addons > Fury's Command Center > Inbox.")
+    T.Tip(tabInbox, GetString(FURYSCOMMANDCENTER_MESSAGES_FROM_YOUR_FURY_ADDONS_WHAT))
     local line = T.Rect("$(parent)TabLine", win, T.EDGE, DL_BACKGROUND, 2)
     line:SetAnchor(TOPLEFT, win, TOPLEFT, MARGIN, 87)
     line:SetAnchor(TOPRIGHT, win, TOPRIGHT, -MARGIN, 87)

@@ -20,9 +20,9 @@ local TICK = 200
 local UPDATE_NAME = "FurysTankTools_Crosshair"
 
 TT.CROSS_SHAPES = {
-    { key = "shield",  name = "Tank shield",  file = "EsoUI/Art/LFG/LFG_tank_up.dds" },
-    { key = "warning", name = "Warning sign", file = "EsoUI/Art/Miscellaneous/ESO_Icon_Warning.dds" },
-    { key = "square",  name = "Plain square", file = nil },
+    { key = "shield",  name = GetString(FURYSTANKTOOLS_TANK_SHIELD),  file = "EsoUI/Art/LFG/LFG_tank_up.dds" },
+    { key = "warning", name = GetString(FURYSTANKTOOLS_WARNING_SIGN), file = "EsoUI/Art/Miscellaneous/ESO_Icon_Warning.dds" },
+    { key = "square",  name = GetString(FURYSTANKTOOLS_PLAIN_SQUARE), file = nil },
 }
 
 local win, icon
@@ -147,10 +147,10 @@ function TT.TargetDebug()
     watchLast, watchListed = nil, {}
     if watchOn then
         EVENT_MANAGER:RegisterForUpdate("FurysTankTools_TargetWatch", 300, WatchTick)
-        TT.Msg("Target watch on: close chat and look at mobs, before and after you taunt them. A line shows here each time something changes. Type /ftank target again to stop.")
+        TT.Msg(GetString(FURYSTANKTOOLS_TARGET_WATCH_ON_CLOSE_CHAT_AND))
     else
         EVENT_MANAGER:UnregisterForUpdate("FurysTankTools_TargetWatch")
-        TT.Msg("Target watch off.")
+        TT.Msg(GetString(FURYSTANKTOOLS_TARGET_WATCH_OFF))
     end
 end
 

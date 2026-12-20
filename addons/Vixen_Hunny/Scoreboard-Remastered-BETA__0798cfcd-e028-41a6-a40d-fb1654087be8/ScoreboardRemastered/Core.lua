@@ -25,8 +25,6 @@ local DEFAULTS = {
     autoReport = true,     -- open the battle report when you leave a finished battleground
     showLauncher = true,   -- PC: the draggable records button on the HUD
     launcherPos = nil,
-    uploadFull = true,     -- send the whole scoreboard, not just the scores (takes a few links)
-    autoUpload = false,    -- offer to send each finished match to the ranked website
     showLoadTiming = false, -- always print the load report (it prints by itself when slow)
     history = {},
 }
@@ -41,30 +39,6 @@ local function On(eventName, handler)
 end
 
 local function RegisterEvents()
-    On("EVENT_PLAYER_ACTIVATED", function()
-        local M = SBR.Mark
-        -- the time from our setup to here is the game loading the world and the
-        -- other add-ons, not ours: it gets its own line in the report
-        M("waiting: game and other add-ons")
-        SBR.Hook:Install() -- catch anything created after addon load
-        SBR.Replace:Install()
-        M("activated: scoreboard hooks")
-        SBR.MatchLog:StartBackgroundCompaction()
-        SBR.InventoryHook:Install()
-        SBR.LibFights:Init()
-        SBR.RegisterDefaultKeys()
-        M("activated: inventory, LibFights")
-        SBR.MatchLog:OnPlayerActivated()
-        SBR.ReportUI:OnPlayerActivated()
-        SBR.Launcher:Install()
-        M("activated: match log")
-        SBR.FinishLoadProfile()
-        -- the settings panel is built a moment after login, not during the load
-        if not SBR.settingsCreated then
-            SBR.settingsCreated = true
-            zo_callLater(function() SBR.Settings:Create() end, 1500)
-        end
-    end)
     On("EVENT_BATTLEGROUND_STATE_CHANGED", function(_, previousState, currentState)
         SBR.MatchLog:OnStateChanged(previousState, currentState)
         if SBR.Battleground:IsPostGame(currentState) then SBR.Replace:OnMatchFinished() end
@@ -72,6 +46,81 @@ local function RegisterEvents()
     On("EVENT_BATTLEGROUND_SCOREBOARD_UPDATED", function() SBR.MatchLog:RequestSnapshot() end)
     On("EVENT_BATTLEGROUND_KILL", function(_, ...) SBR.MatchLog:OnKill(...) end)
     On("EVENT_MEDAL_AWARDED", function(_, medalId, name, icon, value) SBR.MatchLog:OnMedal(medalId, name, icon, value) end)
+end
+
+-- Startup. Loading counts against ESO's CPU budget, so only the saved variables are set
+-- up during it. These steps run after the loading screen, one every STEP_MS.
+local FIRST_STEP_MS, STEP_MS = 500, 100
+local STARTUP_NS = SBR.name .. "_Startup"
+local STEPS = {
+    { "match log", function() SBR.MatchLog:Init(SBR.sv) end },
+    { "match database", function() SBR.MatchDB:Init(SBR.sv) end },
+    { "scoreboard hooks", function()
+        SBR.Battleground:DiscoverScoreTypes()
+        SBR.Gamepad:Init()
+        SBR.Hook:Install()
+        SBR.Replace:Install()
+    end },
+    { "inventory, keys", function()
+        SBR.InventoryHook:Install()
+        SBR.RegisterDefaultKeys()
+    end },
+    { "LibFights, events", function()
+        SBR.LibFights:Init()
+        RegisterEvents()
+    end },
+    { "records button", function() SBR.Launcher:Install() end },
+    { "current match", function()
+        SBR.MatchLog:StartBackgroundCompaction()
+        SBR.MatchLog:OnPlayerActivated()
+        SBR.ReportUI:OnPlayerActivated()
+    end },
+}
+local nextStep = 1
+
+local function RunNextStep()
+    local step = STEPS[nextStep]
+    if not step then return end
+    nextStep = nextStep + 1 -- first, so a step that fails isn't repeated forever
+    if not STEPS[nextStep] then EVENT_MANAGER:UnregisterForUpdate(STARTUP_NS) end
+    SBR.Mark("waiting: game and other add-ons")
+    step[2]()
+    SBR.Mark("after login: " .. step[1])
+    if not STEPS[nextStep] then
+        SBR.FinishLoadProfile()
+        zo_callLater(function() SBR.Settings:Create() end, 1500)
+    end
+end
+
+-- Runs whatever is left of the startup now, for anything that can't wait for it.
+local function EnsureReady()
+    while SBR.sv and STEPS[nextStep] do RunNextStep() end
+end
+
+local activatedBefore = false
+local function OnPlayerActivated()
+    if STEPS[nextStep] then
+        -- a match has to be tracked from the start, and a second loading screen means
+        -- the first one's steps were cut short
+        if activatedBefore or SBR.Battleground:IsInBattleground() then
+            EnsureReady()
+        else
+            activatedBefore = true
+            EVENT_MANAGER:RegisterForUpdate(STARTUP_NS, FIRST_STEP_MS, function()
+                EVENT_MANAGER:UnregisterForUpdate(STARTUP_NS)
+                EVENT_MANAGER:RegisterForUpdate(STARTUP_NS, STEP_MS, RunNextStep)
+                RunNextStep()
+            end)
+        end
+        return
+    end
+    SBR.Hook:Install() -- these look again for anything missing the first time
+    SBR.Replace:Install()
+    SBR.InventoryHook:Install()
+    SBR.LibFights:Init()
+    SBR.MatchLog:OnPlayerActivated()
+    SBR.ReportUI:OnPlayerActivated()
+    SBR.Launcher:Install()
 end
 
 local HELP = {
@@ -88,9 +137,6 @@ local HELP = {
     "/sbr status - LibFights state and score types",
     "/sbr load - how long the last loads took (CPU budget)",
     "/sbr report - battle report of the last match",
-    "/sbr key <key> - your key from the ranked website",
-    "/sbr upload [n] - send the last match (or match n) to the ranked website",
-    "/sbr ladder - open the battleground ladder",
     "/sbr hooks - which native scoreboard parts were hooked",
     "/sbr debug - toggle debug output",
 }
@@ -131,6 +177,7 @@ local function Status()
 end
 
 local function Slash(args)
+    EnsureReady()
     local cmd, rest = (args or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
     local W = SBR.Window
     if cmd == "" or cmd == "toggle" then
@@ -153,17 +200,8 @@ local function Slash(args)
         if last then SBR.Print("steps (ms): %s", last.steps) end
     elseif cmd == "export" then
         SBR.Export:Show(W:GetViewedMatch())
-    elseif cmd == "key" then
-        if rest ~= "" and SBR.Website:SetCode(rest) then
-            SBR.Print("Website key saved.")
-        else
-            SBR.Print("Type /sbr key and the 16-character key from the website.")
-        end
-    elseif cmd == "upload" then
-        local index = tonumber(rest)
-        SBR.Website:Upload(index and SBR.MatchLog:GetHistory()[index] or not index and SBR.Website:LatestMatch() or nil)
-    elseif cmd == "ladder" then
-        SBR.Website:OpenLadder()
+    elseif cmd == "key" or cmd == "upload" or cmd == "ladder" then
+        SBR.Print("Uploading moved to the Ranked API add-on: /rankedkey, /rankedbg and /rankedbg ladder.")
     elseif cmd == "kills" or cmd == "killfeed" then
         SBR.Export:ShowKillFeed(W:GetViewedMatch())
     elseif cmd == "history" then
@@ -203,8 +241,8 @@ local function Slash(args)
 end
 
 -- Keybind entry points (Bindings.xml)
-function ScoreboardRemastered_Toggle() SBR.Window:Toggle() end
-function ScoreboardRemastered_Export() SBR.Export:Show(SBR.Window:GetViewedMatch()) end
+function ScoreboardRemastered_Toggle() EnsureReady() SBR.Window:Toggle() end
+function ScoreboardRemastered_Export() EnsureReady() SBR.Export:Show(SBR.Window:GetViewedMatch()) end
 
 local function OnAddOnLoaded(_, addonName)
     if addonName ~= SBR.name then return end
@@ -219,18 +257,7 @@ local function OnAddOnLoaded(_, addonName)
     M("add-on loaded event")
     SBR.sv = ZO_SavedVars:NewAccountWide("ScoreboardRemasteredSV", 1, nil, DEFAULTS)
     M("setup: saved variables")
-    SBR.MatchLog:Init(SBR.sv)
-    SBR.MatchDB:Init(SBR.sv)
-    M("setup: match log, database")
-    SBR.Battleground:DiscoverScoreTypes()
-    SBR.LibFights:Init()
-    SBR.Hook:Install()
-    -- the windows and the settings panel are built later (first open / after
-    -- login), not here: load time counts against ESO's CPU budget
-    SBR.Gamepad:Init()
-    SBR.InventoryHook:Install()
-    RegisterEvents()
-    M("setup: hooks, events")
+    On("EVENT_PLAYER_ACTIVATED", OnPlayerActivated)
 
     if SLASH_COMMANDS then -- not available on console
         SLASH_COMMANDS["/sbr"] = Slash
@@ -252,6 +279,7 @@ function SBR.FinishLoadProfile()
     local lines, last = {}, p.start
     local ours, setup, activated, waiting = 0, 0, 0, 0
     local slowest, slowestMs = nil, -1
+    local steps = {}
     for _, m in ipairs(p.marks) do
         local ms = m[2] - last
         last = m[2]
@@ -260,9 +288,10 @@ function SBR.FinishLoadProfile()
         if outside then
             waiting = waiting + ms
         elseif m[1]:find("^setup") then setup = setup + ms
-        elseif m[1]:find("^activated") then activated = activated + ms
+        elseif m[1]:find("^after login") then activated = activated + ms
         else ours = ours + ms end
         if not outside and ms > slowestMs then slowest, slowestMs = m[1], ms end
+        if not outside then steps[#steps + 1] = { m[1], ms } end
         lines[#lines + 1] = string.format("%s %d", m[1], ms)
     end
     -- other add-ons: time between consecutive "add-on loaded" events (their saved
@@ -290,13 +319,16 @@ function SBR.FinishLoadProfile()
         while #sv.loadReports > 5 do table.remove(sv.loadReports, 1) end
     end
     local total = ours + setup + activated
+    table.sort(steps, function(a, b) return a[2] > b[2] end)
+    for i = 1, math.min(3, #steps) do steps[i] = string.format("%s %d ms", steps[i][1], steps[i][2]) end
+    local slowSteps = table.concat(steps, ", ", 1, math.min(3, #steps))
     if total >= SLOW_LOAD_MS or (sv and sv.showLoadTiming) then
-        SBR.Print("load: our files %d ms, setup %d ms, after login %d ms (slowest: %s %d ms). Not ours: game and other add-ons %d ms. Slowest loads overall: %s",
-            ours, setup, activated, tostring(slowest), slowestMs, waiting, #top > 0 and table.concat(top, ", ") or "-")
+        SBR.Print("load: our files %d ms, setup %d ms, after login %d ms (slowest: %s). Not ours: game and other add-ons %d ms. Slowest loads overall: %s",
+            ours, setup, activated, slowSteps, waiting, #top > 0 and table.concat(top, ", ") or "-")
     end
 end
 
 -- Public API for other addons
-function SBR.GetCurrentMatch() return SBR.MatchLog:GetCurrent() end
-function SBR.GetHistory() return SBR.MatchLog:GetHistory() end
+function SBR.GetCurrentMatch() EnsureReady() return SBR.MatchLog:GetCurrent() end
+function SBR.GetHistory() EnsureReady() return SBR.MatchLog:GetHistory() end
 ScoreboardRemastered.Mark("Core.lua")

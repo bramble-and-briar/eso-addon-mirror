@@ -21,6 +21,11 @@ local lastEliteTime = 0
 -- Кэш имен мировых боссов (boss1..boss6)
 local cachedBossNames = {}
 
+-- Проверка: находимся ли мы в групповом данже, триале, на арене или в Архиве
+local function IsInGroupInstance()
+    return GetCurrentZoneDungeonDifficulty() > 0 or IsPlayerInRaid()
+end
+
 -- Безопасный доступ к сохраненному списку таймеров
 local function GetTimersTable()
     if NC.savedVars then
@@ -49,7 +54,7 @@ end
 -- Добавление или обновление босса
 local function AddBossTimer(rawName)
     local sv = NC.savedVars
-    if not sv or not sv.bossTimersEnabled then return end
+    if not sv or not sv.bossTimersEnabled or IsInGroupInstance() then return end
     if not rawName or rawName == "" then return end
 
     local cleanName = zo_strformat("<<1>>", rawName)
@@ -118,8 +123,8 @@ local function UpdateBossTimersUI()
     local now = GetTimeStamp()
     local timers = GetTimersTable()
 
-    -- Если функция выключена в настройках — окно полностью скрыто
-    if not isEnabled then
+    -- Если функция выключена в настройках или мы в данже/триале — окно полностью скрыто
+    if not isEnabled or IsInGroupInstance() then
         SetHUDVisible(false)
         for i = 1, MAX_BOSS_ROWS do
             if hudRows[i] then hudRows[i].row:SetHidden(true) end
@@ -259,7 +264,7 @@ end
 -- 1. Следим за прицелом на элитках в логовах
 local function OnReticleTargetChanged()
     local sv = NC.savedVars
-    if not sv or not sv.bossTimersEnabled then return end
+    if not sv or not sv.bossTimersEnabled or IsInGroupInstance() then return end
 
     if DoesUnitExist("reticleover") and not IsUnitPlayer("reticleover") then
         local diff = GetUnitDifficulty("reticleover")
@@ -273,7 +278,7 @@ end
 -- 2. Запоминаем мировых боссов при появлении
 local function OnBossesChanged()
     local sv = NC.savedVars
-    if not sv or not sv.bossTimersEnabled then return end
+    if not sv or not sv.bossTimersEnabled or IsInGroupInstance() then return end
 
     for i = 1, 6 do
         local tag = "boss" .. i
@@ -289,7 +294,7 @@ end
 -- 3. Смерть мировых боссов
 local function OnUnitDeathStateChanged(_, unitTag, isDead)
     local sv = NC.savedVars
-    if not sv or not sv.bossTimersEnabled then return end
+    if not sv or not sv.bossTimersEnabled or IsInGroupInstance() then return end
 
     if isDead and string.sub(unitTag, 1, 4) == "boss" then
         local name = cachedBossNames[unitTag] or GetUnitName(unitTag)
@@ -303,7 +308,7 @@ end
 -- 4. Смерть боссов в логовах и пабликах
 local function OnCombatDeath(_, _, _, _, _, _, _, _, targetName)
     local sv = NC.savedVars
-    if not sv or not sv.bossTimersEnabled then return end
+    if not sv or not sv.bossTimersEnabled or IsInGroupInstance() then return end
     if not targetName or targetName == "" then return end
 
     local cleanTarget = zo_strformat("<<1>>", targetName)

@@ -7,199 +7,11 @@ if not PVPTools.AutoInvite then PVPTools.AutoInvite = {} end
 local PT = PVPTools
 local AI = PVPTools.AutoInvite
 
--- Bug Workaround
--- GetUnitRawWorldPosition(string unitTag)
--- Returns: integer zoneId, integer worldX, integer worldY, integer worldZ
 
---[[
-	format
-		[1] = {
-				displayName = @name because unitTag can change as people leave and join group
-				zone = zoneId
-				X = worldX
-				Y = worldY
-				Z = worldZ
-				fails = 0 is active 3 is three failed movment checks
---]]
+AI.dataGroupMenuKeyboardPVPToolsData = ""
+AI.controlGroupMenuKeyboardPVPToolsIcon = 0
+AI.groupMenuKeyboardFragment = {}
 
-PT.AIBugFixGroupPlayerList = {}
-
-
-
-
-function AI.GroupBugFix()
-	-- /script PVPTools.AutoInvite.GroupBugFix()
-	if PT.debug then PT.DebugEntry("PVPTools.AutoInvite.GroupBugFix") end
-	
-	
-	d("AI.GroupBugFix")
-	
-	
-	
-	local kickTable = {}
-	local locationTable = {}
-	-- format will be [1] = zone, [2] = X, [3] = Y, [4] = Z
-	
-	AI.PurgeAIBugFixGroupPlayerList()
-	for index = 1, GetGroupSize() do
-		
-		local checkTag = GetGroupUnitTagByIndex(index)
-		local displayName = GetUnitDisplayName(checkTag)
-			
-		locationTable = { GetUnitRawWorldPosition(checkTag) }
-		
-		local found, key, data = AI.IsPlayerInBugFixList(displayName)
-		
-		
-		
-		d("IsPlayerInBugFixList Results")
-		d(PT.ConvertBool(found)) d(key) d(data)
-		
-		
-		
-		if found then
-			if AI.HasPlayerMoved(locationTable, data) then
-				data["zone"] = locationTable[1]
-				data["worldX"] = locationTable[2]
-				data["worldY"] = locationTable[3]
-				data["worldZ"] = locationTable[4]
-				data["fails"] = 0
-			else
-				if data["fails"] > 3 then
-					table.insert(kickTable, {checkTag, key})
-				else
-					data["fails"] = data["fails"]  + 1
-				end
-				
-				d("Fails Updated")
-				d(data["fails"])
-				
-			end
-		else
-			AI.AddPlayerToBugFixList(locationTable, displayName)
-		end
-		
-		
-	end
-	
-	d("Kick Table")
-	d(kickTable)
-	
-	
-	
-	-- if we kick them from group while looping through the group list it will mess up the index, so we kick then from group and remove them from the bug fix table after all the checks.
-	for key, entry in ipairs(kickTable) do
-		GroupKick(entry[1])
-		table.remove(PT.AIBugFixGroupPlayerList, entry[2])
-	end
-	
-	if GetGroupSize() > 0 then
-		zo_callLater(function() AI.GroupBugFix() end, 50 * 1000)
-	end
-	
-end
-
-function AI.PurgeAIBugFixGroupPlayerList()
-	
-	
-	d("PurgeAIBugFixGroupPlayerList")
-	
-	
-	local groupTable = {}
-	local removeTable = {}
-	
-	for index = 1, GetGroupSize() do
-		local tag = GetGroupUnitTagByIndex(index)
-		local name = GetUnitDisplayName(tag)
-		table.insert(groupTable, name)
-	end
-	
-	for key, data in ipairs(PT.AIBugFixGroupPlayerList) do
-		local found = false
-		
-		for index, name in ipairs(groupTable) do
-			if name == data["displayName"] then found = true end
-			if not found then table.insert(removeTable, key) end
-		end
-	end
-	
-	for key, entry in ipairs(removeTable) do
-		table.remove(PT.AIBugFixGroupPlayerList, entry)
-	end
-	
-	
-	
-	d("Bug Fix Player List")
-	d(PT.AIBugFixGroupPlayerList)
-	
-	
-	
-end
-
-
-function AI.IsPlayerInBugFixList(displayName)
-	
-	d("IsPlayerInBugFixList")
-	
-	
-	for key, data in ipairs(PT.AIBugFixGroupPlayerList) do
-		
-		
-		
-		d("Display Name:" .. displayName)
-		d("data Name: "..data["displayName"])
-		
-		
-		
-		if displayName == data["displayName"] then
-			return true, key, data
-		end
-	end
-end
-
-function AI.HasPlayerMoved(locationTable, data)
-	
-	-- d("HasPlayerMoved")
-	-- d("locationTable")
-	-- d(locationTable)
-	-- d("Bug Fix List Data")
-	-- d(data)
-	
-	if 	locationTable[2] == data["zone"] and
-		locationTable[3] == data["worldX"] and
-		locationTable[4] == data["worldY"] and
-		locationTable[5] == data["worldZ"] then
-		
-		return false
-	else
-		return true
-	end	
-end
-
-
-
-function AI.AddPlayerToBugFixList(locationTable, displayName)
-		
-	d("AddPlayerToBugFixList")
-	-- d(locationTable)
-	-- d(displayName)
-	
-	local tempTable = {
-		["displayName"] = displayName,
-		["zone"] 		= locationTable[1],
-		["worldX"]		= locationTable[2],
-		["worldY"]		= locationTable[3],
-		["worldZ"]		= locationTable[4],
-		["fails"]		= 0,
-	}
-	
-	
-	-- d(tempTable)
-	
-	
-	
-	table.insert(PT.AIBugFixGroupPlayerList, tempTable)
-end
 
 --------------------------------------------------
 -- Initialize - centeral function to initialize elements of the AutoInvite
@@ -212,7 +24,7 @@ function AI.Initialize()
 		if value["enabled"] == true then value["enabled"] = false end
 	end
 	
-	if PT.controlGroupMenuKeyboardPVPToolsIcon == 0 then
+	if AI.controlGroupMenuKeyboardPVPToolsIcon == 0 then
 		AI.CreateGroupMenuFragment()
 		AI.CreateGroupMenuEntry()
 	end
@@ -230,10 +42,10 @@ function AI.ToggleAutoInviteModule()
 			if value["enabled"] == true then value["enabled"] = false end
 		end
 		PT.ASV.settingsAIModuleOn = false
-		PT.dataGroupMenuKeyboardPVPToolsData.visible = false
+		AI.dataGroupMenuKeyboardPVPToolsData.visible = false
 	else
 		PT.ASV.settingsAIModuleOn = true
-		PT.dataGroupMenuKeyboardPVPToolsData.visible = true
+		AI.dataGroupMenuKeyboardPVPToolsData.visible = true
 	end
 	
 	AI.AdjustIconColor()
@@ -261,13 +73,17 @@ end
 function AI.AdjustIconColor()
 	if PT.debug then PT.DebugEntry("PVPTools.AutoInvite.AdjustIconColor") end
 	
+	-- AutoInvite coloring - if changed remember to make changes in function AI.CreateGroupMenuFragment as well
+	local AIr = 175/255
+	local AIg = 84/255
+	local AIb = 209/255
+	local AIa = 1
+	
 	if PT.ASV.settingsAIModuleOn then
-		local r=175/255 
-		local g=84/255 
-		local b=209/255 
-		PT.controlGroupMenuKeyboardPVPToolsIcon:SetColor(r,g,b,1.00)
+		AI.controlGroupMenuKeyboardPVPToolsIcon:SetColor(AIr,AIg,AIb,AIa)
+		AI.controlGroupMenuKeyboardPVPToolsIcon:SetDimensions(100,100)
 	else
-		PT.controlGroupMenuKeyboardPVPToolsIcon:SetColor(255,255,255,1)
+		AI.controlGroupMenuKeyboardPVPToolsIcon:SetColor(255,255,255,1)
 	end
 end
 
@@ -363,10 +179,10 @@ function AI.CreateGroupMenuEntry()
 	]]--
 
 	-- esoui/esoui/ingame/group/keyboard/zo_grouplist_keyboard.lua line 70
-	entryData = {
+	local entryData = {
 		priority = 10,
 		name = AI.ColorizeString("Auto Invite"),
-		categoryFragment = PVPTOOLS_GROUPMENUKEYBOARDFRAGMENT, 
+		categoryFragment = PT.PVPTOOLS_GROUPMENUKEYBOARDFRAGMENT, 
 		normalIcon = "/esoui/art/treeicons/collection_indexicon_weapons+armor_up.dds",
 		pressedIcon = "/esoui/art/treeicons/collection_indexicon_weapons+armor_down.dds",
 		mouseoverIcon = "/esoui/art/treeicons/collection_indexicon_weapons+armor_over.dds",
@@ -377,16 +193,16 @@ function AI.CreateGroupMenuEntry()
 	local childrenTable = GROUP_MENU_KEYBOARD.navigationTree.rootNode.children
 	for key, element in ipairs(childrenTable) do
 		if string.find(childrenTable[key].data.name, "Auto Invite") then
-			PT.dataGroupMenuKeyboardPVPToolsData = childrenTable[key].data
-			PT.controlGroupMenuKeyboardPVPToolsIcon = GetControl("ZO_GroupMenu_KeyboardCategoriesScrollChildZO_GroupMenuKeyboard_StatusIconChildlessHeader"..key.."Icon") 
+			AI.dataGroupMenuKeyboardPVPToolsData = childrenTable[key].data
+			AI.controlGroupMenuKeyboardPVPToolsIcon = GetControl("ZO_GroupMenu_KeyboardCategoriesScrollChildZO_GroupMenuKeyboard_StatusIconChildlessHeader"..key.."Icon") 
 		end
 	end
 	
 	
 	if PT.ASV.settingsAIModuleOn == false then
-		PT.dataGroupMenuKeyboardPVPToolsData.visible = false
+		AI.dataGroupMenuKeyboardPVPToolsData.visible = false
 	else
-		PT.dataGroupMenuKeyboardPVPToolsData.visible = true
+		AI.dataGroupMenuKeyboardPVPToolsData.visible = true
 	end
 	
 	AI.AdjustIconColor()
@@ -411,31 +227,31 @@ function AI.CreateGroupMenuFragment()
 	
 	-- Initialize a whole bunch of stuff.  We may be able to get rid of a few of these along the way.
 	local WM = WINDOW_MANAGER
-	local fragment = PVPTools.groupMenuKeyboardFragment
+	local fragment = AI.groupMenuKeyboardFragment
 	local rightPanelxOffset = 250
 	local rightPanelyOffset = 15
 	local rightPanelWidth = 680
 	local half = 300
-	local r=175/255 
-	local g=84/255 
-	local b=209/255
-	local a = 1
 	local fontName = "HANDWRITTEN_FONT"
 	local fontSize = 54
 	local fontStyle = "FONT_STYLE_OUTLINE_THICK"
 	local fontString = string.format("$(%s)|$(KB_%s)|%s", fontName, fontSize, fontStyle)
 	local channelName = ""
 	
-	fragment.main = WM:CreateControl("PVPToolsRightPanelFragment", PVPTools_GroupMenuKeyboardRightPanel, CT_CONTROL)
+	-- AutoInvite coloring - if changed remember to make changes in function AI.AdjustIconColor as well
+	local AIr = 175/255
+	local AIg = 84/255
+	local AIb = 209/255
+	local AIa = 1
+	
+	fragment.main = WM:CreateTopLevelWindow("PVPTools_GroupMenuKeyboardRightPanel")
+	WM:ApplyTemplateToControl(fragment.main, "ZO_RightPanelFootPrint")
+	fragment.main:SetHidden(true)
 	
 	fragment.main:SetWidth(rightPanelWidth)
 	fragment.scroll = fragment.main
 	fragment.panel = fragment.main
 	fragment.panel.data = {}	
-	
-	fragment.panel:SetAnchor(TOPLEFT, PVPTools_GroupMenuKeyboardRightPanel, TOPLEFT, rightPanelxOffset, rightPanelyOffset)
-
-	
 	
 	
 	-- Title
@@ -444,13 +260,13 @@ function AI.CreateGroupMenuFragment()
 	fragment.title:SetText("PVPTools Auto Invite")
 	fragment.title:SetWidth(rightPanelWidth)
 	fragment.title:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-	fragment.title:SetColor(r,g,b,a)
+	fragment.title:SetColor(AIr,AIg,AIb,AIa)
 	fragment.title:SetFont(fontString)
 	
 	-- Title Divider
 	fragment.titledivider = WM:CreateControl("PVPToolsRightPanelFragmentTitleDivider", fragment.main, CT_TEXTURE)
 	fragment.titledivider:SetTexture("/esoui/art/miscellaneous/horizontaldivider_dynamic.dds")
-	fragment.titledivider:SetColor(r,g,b,a)
+	fragment.titledivider:SetColor(AIr,AIg,AIb,AIa)
 	fragment.titledivider:SetWidth(rightPanelWidth)
 	fragment.titledivider:SetHidden(false)
 	fragment.titledivider:SetDimensions(rightPanelWidth, 16)
@@ -507,7 +323,7 @@ function AI.CreateGroupMenuFragment()
 		alpha = 1,
 	})
 	fragment.dividerA:SetAnchor(TOPLEFT, fragment.autoKick, BOTTOMLEFT, 0, 10)
-	fragment.dividerA.divider:SetColor(r,g,b,a)
+	fragment.dividerA.divider:SetColor(AIr,AIg,AIb,AIa)
 	fragment.dividerA.divider:SetTexture("/esoui/art/miscellaneous/horizontaldivider_dynamic.dds")
 	fragment.dividerA.divider:SetDimensions(rightPanelWidth, 16)
 	
@@ -652,7 +468,7 @@ function AI.CreateGroupMenuFragment()
 		alpha = 1,
 	})
 	fragment.dividerB:SetAnchor(TOPLEFT, fragment.listenCheckboxAguildG, BOTTOMLEFT, -45, 10)
-	fragment.dividerB.divider:SetColor(r,g,b,a)
+	fragment.dividerB.divider:SetColor(AIr,AIg,AIb,AIa)
 	fragment.dividerB.divider:SetTexture("/esoui/art/miscellaneous/horizontaldivider_dynamic.dds")
 	fragment.dividerB.divider:SetDimensions(rightPanelWidth, 16)
 
@@ -798,7 +614,7 @@ function AI.CreateGroupMenuFragment()
 		alpha = 1,
 	})
 	fragment.dividerC:SetAnchor(TOPLEFT, fragment.listenCheckboxBguildG, BOTTOMLEFT, -45, 10)
-	fragment.dividerC.divider:SetColor(r,g,b,a)
+	fragment.dividerC.divider:SetColor(AIr,AIg,AIb,AIa)
 	fragment.dividerC.divider:SetTexture("/esoui/art/miscellaneous/horizontaldivider_dynamic.dds")
 	fragment.dividerC.divider:SetDimensions(rightPanelWidth, 16)
 	
@@ -933,7 +749,7 @@ function AI.CreateGroupMenuFragment()
 	end -- Code Folding
 	
 	
-	PVPTOOLS_GROUPMENUKEYBOARDFRAGMENT = ZO_FadeSceneFragment:New(PVPTools_GroupMenuKeyboardRightPanel)
+	PT.PVPTOOLS_GROUPMENUKEYBOARDFRAGMENT = ZO_FadeSceneFragment:New(PVPTools_GroupMenuKeyboardRightPanel)
 end
 
 function AI.AutoInviteShouldBeListening()
@@ -1035,14 +851,14 @@ function AI.ProcessMessage(channel, message, player)
 	if validString then
 		if not AI.IsPlayerOnIgnoreList(player) then
 			if GetGroupSize() < 12 then
-				PVPTools.AMS.DisplayChatMessage("Sending group invite to "..player, "ai")
+				PVPTools.AMS.DisplayMessage("Sending group invite to "..player, "ai")
 				GroupInviteByName(player)
 			else
 				PVPTools.AMS.DisplayMessage("Group is full.", "ai")
 				PlaySound(PT.soundError)
 			end
 		else
-			PVPTools.AMS.DisplayChatMessage("Invite not sent.  "..player.." is on the Ignore List.", "ai")	
+			PVPTools.AMS.DisplayMessage("Invite not sent.  "..player.." is on the Ignore List.", "ai")	
 		end	
 	end
 end

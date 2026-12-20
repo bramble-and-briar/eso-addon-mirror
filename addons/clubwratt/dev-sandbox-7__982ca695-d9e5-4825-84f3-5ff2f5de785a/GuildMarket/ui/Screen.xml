@@ -69,6 +69,11 @@
                     <Dimensions x="1210"/>
                     <Anchor point="LEFT" offsetX="10"/>
                 </Label>
+                <!-- A span row's words (Views: span), across the row after its icon, in the cells' font and colour. -->
+                <Label name="$(parent)Span" font="ZoFontGamepad27" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
+                    <Dimensions x="1150"/>
+                    <Anchor point="LEFT" relativeTo="$(parent)Icon" relativePoint="RIGHT" offsetX="12"/>
+                </Label>
                 <!-- The line along the top of a group's first row (ui/TableSections.lua): the one line a table
                      draws, between the groups of a view that has them, inside the row's padding. -->
                 <Texture name="$(parent)Line" color="FFFFFF" alpha="0.45" hidden="true">
@@ -513,7 +518,8 @@
                     <Dimensions x="390"/>
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetY="24"/>
                 </Label>
-                <!-- A list to choose from (the Actions list of a row, ui/Actions.lua's Menu): one line an entry, 40
+                <!-- A list to choose from (the Actions list of a row, ui/Actions.lua's Menu; the search editor's rows and
+                     choices): one line an entry, 40
                      high and 4 apart as a filter's list (Filters.lua's LINE), the box round the one under the cursor
                      (ui/FocusBox.lua); set from Lua. -->
                 <Label name="$(parent)L1" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" hidden="true">
@@ -548,6 +554,76 @@
                     <Dimensions x="390" y="40"/>
                     <Anchor point="TOPLEFT" relativeTo="$(parent)L7" relativePoint="BOTTOMLEFT" offsetY="4"/>
                 </Label>
+                <Label name="$(parent)L9" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" hidden="true">
+                    <Dimensions x="390" y="40"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L8" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                </Label>
+                <Label name="$(parent)L10" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" hidden="true">
+                    <Dimensions x="390" y="40"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L9" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                </Label>
+                <Label name="$(parent)L11" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" hidden="true">
+                    <Dimensions x="390" y="40"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L10" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                </Label>
+                <Label name="$(parent)L12" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" hidden="true">
+                    <Dimensions x="390" y="40"/>
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)L11" relativePoint="BOTTOMLEFT" offsetY="4"/>
+                </Label>
+                <!-- A line's value, at its right, where the list is a form (the Market's Filters panel, features/market): the
+                     choice a row holds, as the game's gamepad dropdowns show theirs, dim at its first; set from Lua. -->
+                <Label name="$(parent)V1" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
+                    <Dimensions x="250" y="40"/>
+                    <Anchor point="RIGHT" relativeTo="$(parent)L1" relativePoint="RIGHT"/>
+                </Label>
+                <Label name="$(parent)V2" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
+                    <Dimensions x="250" y="40"/>
+                    <Anchor point="RIGHT" relativeTo="$(parent)L2" relativePoint="RIGHT"/>
+                </Label>
+                <Label name="$(parent)V3" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
+                    <Dimensions x="250" y="40"/>
+                    <Anchor point="RIGHT" relativeTo="$(parent)L3" relativePoint="RIGHT"/>
+                </Label>
+                <Label name="$(parent)V4" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
+                    <Dimensions x="250" y="40"/>
+                    <Anchor point="RIGHT" relativeTo="$(parent)L4" relativePoint="RIGHT"/>
+                </Label>
+                <Label name="$(parent)V5" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
+                    <Dimensions x="250" y="40"/>
+                    <Anchor point="RIGHT" relativeTo="$(parent)L5" relativePoint="RIGHT"/>
+                </Label>
+                <Label name="$(parent)V6" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
+                    <Dimensions x="250" y="40"/>
+                    <Anchor point="RIGHT" relativeTo="$(parent)L6" relativePoint="RIGHT"/>
+                </Label>
+                <Label name="$(parent)V7" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
+                    <Dimensions x="250" y="40"/>
+                    <Anchor point="RIGHT" relativeTo="$(parent)L7" relativePoint="RIGHT"/>
+                </Label>
+                <Label name="$(parent)V8" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
+                    <Dimensions x="250" y="40"/>
+                    <Anchor point="RIGHT" relativeTo="$(parent)L8" relativePoint="RIGHT"/>
+                </Label>
+                <Label name="$(parent)V9" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
+                    <Dimensions x="250" y="40"/>
+                    <Anchor point="RIGHT" relativeTo="$(parent)L9" relativePoint="RIGHT"/>
+                </Label>
+                <Label name="$(parent)V10" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
+                    <Dimensions x="250" y="40"/>
+                    <Anchor point="RIGHT" relativeTo="$(parent)L10" relativePoint="RIGHT"/>
+                </Label>
+                <Label name="$(parent)V11" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
+                    <Dimensions x="250" y="40"/>
+                    <Anchor point="RIGHT" relativeTo="$(parent)L11" relativePoint="RIGHT"/>
+                </Label>
+                <Label name="$(parent)V12" font="ZoFontGamepad27" level="2" verticalAlignment="CENTER" horizontalAlignment="RIGHT" wrapMode="ELLIPSIS" maxLineCount="1" hidden="true">
+                    <Dimensions x="250" y="40"/>
+                    <Anchor point="RIGHT" relativeTo="$(parent)L12" relativePoint="RIGHT"/>
+                </Label>
+                <!-- The keyboard's box over a line's value while the line is typed in (Panel.Type): placed from Lua. -->
+                <EditBox name="$(parent)Edit" font="ZoFontGamepad27" level="3" mouseEnabled="true" maxInputCharacters="60" hidden="true">
+                    <Dimensions y="29"/>
+                </EditBox>
                 <Backdrop name="$(parent)Box" inherits="GuildMarket_Box"/>
             </Controls>
         </TopLevelControl>

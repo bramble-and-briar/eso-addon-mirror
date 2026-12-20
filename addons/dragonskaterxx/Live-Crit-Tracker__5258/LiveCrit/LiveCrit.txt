@@ -1,0 +1,11 @@
+## Title: Live Crit
+## Author: @dragonskaterxx
+## Version: 1.3.0
+## AddOnVersion: 6
+## APIVersion: 101050 101051
+## Description: Shows how much of your damage in the current fight came from crits, live on screen.
+## SavedVariables: LiveCritSV
+## OptionalDependsOn: LibAddonMenu-2.0
+
+LiveCrit.lua
+Bindings.xml

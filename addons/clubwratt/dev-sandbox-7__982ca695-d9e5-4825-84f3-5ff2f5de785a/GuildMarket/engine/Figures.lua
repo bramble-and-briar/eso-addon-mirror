@@ -14,6 +14,8 @@
 --   bare                 1 where the game was never asked the item's category: `category` is then its sort's own
 --   sort, category       Items.Sort's answer; its category, a place in Figures.CATEGORIES (the game's answer for
 --                        the item's first kind, kept in facts/Answers; with none, gear for a gear name, else other)
+--   filed                where a trader's Browse tab files the item's first kind: facts/Answers' filing code (0
+--                        not asked, Answers.NOWHERE filed nowhere)
 --   THE LEVEL SHOWN (the level of the listing that represents the item; with no listing, the level most is
 --   known of): level, quality (0 where quality is not told apart), and of that level
 --     price, conf, how   the Fair Price, its confidence 1 to 99, and what it stands on (Price.HOW_*)
@@ -120,7 +122,7 @@ In.traderRank, In.traderTurn, In.traderPlace, In.traderWatch3, In.traderWatch28,
 In.districtAt, In.weekAt = TraderTable.DistrictAt, TraderTable.WeekAt
 
 local F = {
-  item = 0, now = 0, has = 0, sort = 0, category = 0, bare = 0, groups = 0,
+  item = 0, now = 0, has = 0, sort = 0, category = 0, filed = 0, bare = 0, groups = 0,
   level = 0, quality = 0, price = 0, conf = 0, how = 0, bound = 0, voices = 0, spread = 0, markLow = 0, markHigh = 0,
   outside = 0, outsideFits = 0, rate = 0, proven = 0, sold = 0, days = 0, wait = 0, tier = 0, known = 0, seen = 0,
   seenEach = 0, fast = 0, offer = 0,
@@ -327,11 +329,11 @@ function Figures.Of(item, now)
   gear = sort == Items.GEAR
   kindCount = Items.Kinds(item)
   local firstId = kindCount > 0 and Items.Kind(1) or 0
-  local _, category, _, _, piece = Answers.Of(firstId)
+  local _, category, _, _, piece, filed = Answers.Of(firstId)
   In.byQuality = (gear and not piece) and 1 or 0
   F.item, F.now, F.sort = item, now, sort
   F.category = category or (gear and GEAR_CATEGORY or OTHER_CATEGORY)
-  F.bare = category and 0 or 1
+  F.bare, F.filed = category and 0 or 1, filed or 0
   openTrader, openBegan = Reads.Began()
   FillListings(item, now)
   FillSales(item, now)

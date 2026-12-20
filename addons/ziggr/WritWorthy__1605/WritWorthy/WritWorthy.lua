@@ -53,7 +53,7 @@ local WW = WritWorthy
 local LAM2 = LibAddonMenu2
 
 WritWorthy.name = "WritWorthy"
-WritWorthy.version = "7.6.7"
+WritWorthy.version = "7.6.8"
 WritWorthy.savedVarVersion = 1
 
 WritWorthy.default = {
@@ -65,7 +65,11 @@ WritWorthy.default = {
   -- writs only when the user opts in. Off: always craft the full amount.
   enable_count_backpack_consumables = false,
   -- Ct column (items still to craft) in the window. Hidden until the user opts in.
-  enable_show_ct_column = false
+  enable_show_ct_column = false,
+  -- Tooltip names the recipe or plan item to learn. Off until the user opts in.
+  enable_tooltip_recipe_item = false,
+  -- Tooltip material rows show the material icon. Off until the user opts in.
+  enable_tooltip_ingredient_icons = false
 }
 -- Default savedChariables: per-character saved data.
 -- Initially just data about that character's inventory.
@@ -115,8 +119,7 @@ function WritWorthy.CreateParser(item_link)
   local item_id = GetItemLinkItemId(item_link)
   if WritWorthy.Holiday.WRIT_ITEM_ID[item_id] then
     local fields = Util.ToWritFields(item_link)
-    local _, recipe_list_index, recipe_index = GetRecipeInfoFromItemId(fields.writ1 or 0)
-    if recipe_list_index and recipe_index then
+    if WritWorthy.Provisioning.GetRecipeLinkFromResultItemId(fields.writ1) then
       return WritWorthy.Holiday.Parser:New()
     end
     if WritWorthy.Alchemy.Effects[fields.writ2]
@@ -305,7 +308,8 @@ local function can_tooltip_mat(enable, mat_row)
   return false
 end
 
--- Return list of materials, with low/insufficient materials in orange/red.
+-- Return list of materials. Names use the item's display quality color.
+-- Have/need counts stay white, or red when the count is short.
 function WritWorthy.MatHaveCtTooltipText(mat_list)
   if not WritWorthy.CanShowCMWDuplicates() then
     return nil
@@ -319,17 +323,22 @@ function WritWorthy.MatHaveCtTooltipText(mat_list)
   end
 
   local elements = {}
-  for i, mat_row in ipairs(mat_list) do
+  for _, mat_row in ipairs(mat_list) do
     if can_tooltip_mat(enable, mat_row) then
-      local name = Util.decaret(GetItemLinkName(mat_row.link))
+      local item_name = Util.decaret(GetItemLinkName(mat_row.link))
+      local display_quality = GetItemLinkDisplayQuality(mat_row.link)
+      local colored_name = GetItemQualityColor(display_quality):Colorize(item_name)
+      if WritWorthy.IsTooltipIngredientIconsEnabled() then
+        colored_name = zo_iconFormat(GetItemLinkIcon(mat_row.link), 20, 20) .. " " .. colored_name
+      end
       local need_ct = mat_row.ct or 1
       local have_ct = mat_row:HaveCt() or 0
-      local color = Util.COLOR_WHITE
+      local count_color = Util.COLOR_WHITE
       if have_ct < need_ct then
-        color = Util.COLOR_RED
+        count_color = Util.COLOR_RED
       end
-      local s = string.format("|c%s%s  %d/%d|r", color, name, need_ct, have_ct)
-      table.insert(elements, s)
+      local material_line = string.format("%s  |c%s%d/%d|r", colored_name, count_color, need_ct, have_ct)
+      table.insert(elements, material_line)
     end
   end
   return table.concat(elements, "\n")
@@ -417,6 +426,22 @@ function WritWorthy.IsMatListContextEnabled()
     return true
   end
   return saved_variables.enable_mat_list_context ~= false
+end
+
+function WritWorthy.IsTooltipRecipeItemEnabled()
+  local saved_variables = WritWorthy.savedVariables
+  if not saved_variables then
+    return false
+  end
+  return saved_variables.enable_tooltip_recipe_item == true
+end
+
+function WritWorthy.IsTooltipIngredientIconsEnabled()
+  local saved_variables = WritWorthy.savedVariables
+  if not saved_variables then
+    return false
+  end
+  return saved_variables.enable_tooltip_ingredient_icons == true
 end
 
 local function can_dump_matlist(enable, parser)
@@ -866,6 +891,30 @@ function WritWorthy:CreateSettingsWindow()
         WritWorthyInventoryList.singleton:UpdateAllCellWidths()
         WritWorthyInventoryList.singleton:Refresh()
       end
+    end
+  }
+
+  optionsData[#optionsData + 1] = {
+    type = "checkbox",
+    name = WW.Str("lam_tooltip_recipe_item_title"),
+    tooltip = WW.Str("lam_tooltip_recipe_item_desc"),
+    getFunc = function()
+      return self.savedVariables.enable_tooltip_recipe_item == true
+    end,
+    setFunc = function(e)
+      self.savedVariables.enable_tooltip_recipe_item = e
+    end
+  }
+
+  optionsData[#optionsData + 1] = {
+    type = "checkbox",
+    name = WW.Str("lam_tooltip_ingredient_icons_title"),
+    tooltip = WW.Str("lam_tooltip_ingredient_icons_desc"),
+    getFunc = function()
+      return self.savedVariables.enable_tooltip_ingredient_icons == true
+    end,
+    setFunc = function(e)
+      self.savedVariables.enable_tooltip_ingredient_icons = e
     end
   }
 

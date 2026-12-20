@@ -521,7 +521,7 @@ local function MainOptions()
             min      = LibUser562.WHEEL_MIN_SLOTS, max = LibUser562.WHEEL_MAX_SLOTS, step = 1,
             default  = DEFAULTS.wheelSlots,
             sampleWheel = function() return Lib():WheelSlotCount() end,
-            tooltip  = "How many slots your page on the quickslot wheel has, from 1 to 16.\n\n"
+            tooltip  = "How many slots your page on the quickslot wheel has, from 1 to 16. Slot 1 is at the top, then they go clockwise.\n\n"
                     .. ME:TipWarn("Lowering it hides the last slots, it doesn't clear them. Raise it again to get them back.") .. "\n\n"
                     .. ME:DefaultTip(DEFAULTS.wheelSlots),
             disabled = IsOff,

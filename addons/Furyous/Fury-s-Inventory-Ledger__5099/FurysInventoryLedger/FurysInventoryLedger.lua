@@ -7,16 +7,13 @@ local FIL = FurysInventoryLedger
 
 FIL.name    = "FurysInventoryLedger"
 FIL.title   = "Fury's Inventory Ledger"
-FIL.version = "2026.12.18.01"
+FIL.version = "2026.12.19.04"
 -- The Windows tools (Excel export) can't ship in the ESOUI zip; this page has the download.
 FIL.toolsUrl = "https://github.com/AlbertHoffpauir/FurysInventoryLedger#downloads"
 FIL.COPY_SCENE    = "FurysInventoryLedgerCopy"
 FIL.SUMMARY_SCENE = "FurysInventoryLedgerSummary"
 
--- Controls > Addon Keybinds (actions in Bindings.xml)
-ZO_CreateStringId("SI_BINDING_NAME_FURYSINVENTORYLEDGER_SUMMARY", "Open/close the summary")
-ZO_CreateStringId("SI_BINDING_NAME_FURYSINVENTORYLEDGER_COPY", "Open/close the copy window")
-ZO_CreateStringId("SI_BINDING_NAME_FURYSINVENTORYLEDGER_BROWSER", "Open/close the inventory window")
+-- Controls > Addon Keybinds: the key names are in lang/en.lua (actions in Bindings.xml)
 
 local ACCOUNT_OWNER = "(Account)"
 local ROW_MARKER    = "FIL|"     -- prefix on each saved export row, so the PowerShell exporter can find them
@@ -24,7 +21,6 @@ local PAGE_CHARS    = 28000      -- in-game copy window page size (the edit box 
 local HOUSE_DELAY_MS = 4000      -- give placed furniture time to load after zoning into a house
 local FIRST_STEP_MS = 2000       -- 1.8.1: the login read starts this long after the loading screen
 
-local TAG = "|cA08CFF"   -- Fury Night violet (LibFury)
 local function Msg(text, ...)
     FIL.Theme.Chat(zo_strformat(text, ...))   -- 1.6.4: the shared chat line (LibFury)
 end
@@ -901,7 +897,7 @@ local function OnPlayerActivated()
         zo_callLater(FIL.WarmOwned, WARM_DELAY_MS + 10000)
         -- 1.6.2: one line on a new install, like every Fury addon.
         if FIL.newInstall then
-            FIL.Theme.Welcome(SV, "welcomeShown", "Welcome! Type /fledger for the summary of everything you own. A short Start here guide opens with it the first time. Everything starts turned off.")
+            FIL.Theme.Welcome(SV, "welcomeShown", GetString(FURYSINVENTORYLEDGER_WELCOME_TYPE_FLEDGER_FOR_THE_SUMMARY))
         end
     end
     if GetCurrentZoneHouseId() ~= 0 and IsOwnerOfCurrentHouse() then
@@ -1106,9 +1102,9 @@ local function OnDeactivated()
     DropHouseRead()
 end
 
-local RELOAD_TEXT = "<<1>> rows are ready for Excel. The game only writes them to your PC when the interface reloads or you log out.\n\nReload the interface now? You get a short loading screen. After it, run ExportToExcel.cmd from the Windows tools."
+local RELOAD_TEXT = GetString(FURYSINVENTORYLEDGER_ROWS_ARE_READY_FOR_EXCEL_THE)
 local function ReloadNow() ReloadUI("ingame") end
-local function ReloadLater() Msg("The Excel list will be written the next time you log out or reload.") end
+local function ReloadLater() Msg(GetString(FURYSINVENTORYLEDGER_THE_EXCEL_LIST_WILL_BE_WRITTEN)) end
 
 -- Builds the list for the Windows tools now, then offers to reload so the game writes it to disk.
 function FIL.PrepareExport()
@@ -1116,7 +1112,7 @@ function FIL.PrepareExport()
     local count = SaveExport()
     exportPrepared = true
     -- 1.6.4: the pop-up is the shared one (LibFury), the same in every Fury addon.
-    FIL.Theme.Confirm("Fury's Inventory Ledger", zo_strformat(RELOAD_TEXT, ZO_CommaDelimitNumber(count)), "Reload now", ReloadNow, ReloadLater)
+    FIL.Theme.Confirm("Fury's Inventory Ledger", zo_strformat(RELOAD_TEXT, ZO_CommaDelimitNumber(count)), GetString(FURYSINVENTORYLEDGER_RELOAD_NOW), ReloadNow, ReloadLater)
 end
 
 local function CsvField(s)
@@ -1178,13 +1174,13 @@ end
 local pages, copyPages, pageIndex, rowCount = {}, {}, 1, 0
 local allRows = {}                 -- every row, before the two pickers narrow it
 local copyFrom, copyType = nil, nil   -- chosen picker entries (nil = everything / all types)
-local ALL_FROM, ALL_TYPES = "Everything on this PC", "All item types"
+local ALL_FROM, ALL_TYPES = GetString(FURYSINVENTORYLEDGER_EVERYTHING_ON_THIS_PC), GetString(FURYSINVENTORYLEDGER_ALL_ITEM_TYPES)
 
 local function ShowPage()
     local win = FurysInventoryLedgerWindow
     local edit = win:GetNamedChild("EditBg"):GetNamedChild("Edit")
     edit:SetText(pages[pageIndex] or "")
-    win:GetNamedChild("PageLabel"):SetText(zo_strformat("Page <<1>> of <<2>>", pageIndex, math.max(#pages, 1)))
+    win:GetNamedChild("PageLabel"):SetText(zo_strformat(GetString(FURYSINVENTORYLEDGER_PAGE_OF), pageIndex, math.max(#pages, 1)))
     win:GetNamedChild("Prev"):SetEnabled(pageIndex > 1)
     win:GetNamedChild("Next"):SetEnabled(pageIndex < #pages)
 end
@@ -1192,13 +1188,13 @@ end
 -- The "List" picker: everything, this account, one character, or one kind of place.
 local function FromChoices()
     local key = FIL.accountKey
-    local list = { { name = ALL_FROM }, { name = "This account", col = 1, value = key } }
+    local list = { { name = ALL_FROM }, { name = GetString(FURYSINVENTORYLEDGER_THIS_ACCOUNT), col = 1, value = key } }
     local names = {}
     for _, ch in pairs(acct.chars) do names[#names + 1] = ch.name end
     table.sort(names)
     for _, name in ipairs(names) do list[#list + 1] = { name = name, col = 2, value = name } end
     for _, loc in ipairs({ "Bank", "Craft Bag", "House Storage", "Furniture Vault", "Placed in House" }) do
-        list[#list + 1] = { name = loc, col = 3, value = loc }
+        list[#list + 1] = { name = FIL.PlaceText(loc), col = 3, value = loc }
     end
     return list
 end
@@ -1225,10 +1221,10 @@ local function ApplyCopyFilter()
     pages, copyPages = Paginate(BuildCopyLines(rows))
     pageIndex = 1
     local win = FurysInventoryLedgerWindow
-    local sepName = (SV.settings.sep == "comma") and "comma-separated" or "copied with tabs (the | marks are only on screen)"
+    local sepName = (SV.settings.sep == "comma") and (GetString(FURYSINVENTORYLEDGER_COMMA_SEPARATED)) or GetString(FURYSINVENTORYLEDGER_COPIED_WITH_TABS_THE_MARKS_ARE)
     win:GetNamedChild("Info"):SetText(zo_strformat(
-        (#pages > 1) and "<<1>> rows on <<3>> pages, <<2>>. On each page: Select All, Ctrl+C, paste into Excel under the last page."
-            or "<<1>> rows, <<2>>. Click Select All, press Ctrl+C, then paste into Excel.",
+        (#pages > 1) and (GetString(FURYSINVENTORYLEDGER_ROWS_ON_PAGES_ON_EACH_PAGE))
+            or GetString(FURYSINVENTORYLEDGER_ROWS_CLICK_SELECT_ALL_PRESS_CTRL),
         ZO_CommaDelimitNumber(rowCount), sepName, #pages))
     ShowPage()
 end
@@ -1264,8 +1260,8 @@ local function FillTypeCombo()
     if copyType and not seen[copyType] then copyType = nil end
     local choices = { { id = "", label = ALL_TYPES } }
     for _, t in ipairs(types) do choices[#choices + 1] = { id = t, label = t } end
-    FIL.Theme.SetDrop(CopyDrop("Type"), { prefix = "Type: ", choices = choices, value = copyType or "", min = 200,
-        tip = "Which item types to list. Only types the chosen list holds are offered.",
+    FIL.Theme.SetDrop(CopyDrop("Type"), { prefix = GetString(FURYSINVENTORYLEDGER_TYPE), choices = choices, value = copyType or "", min = 200,
+        tip = GetString(FURYSINVENTORYLEDGER_WHICH_ITEM_TYPES_TO_LIST_ONLY),
         onPick = function(id) FIL.PickCopyType(id ~= "" and id or nil) end })
 end
 
@@ -1277,8 +1273,8 @@ local function FillFromCombo()
         choices[i] = { id = i, label = choice.name }
     end
     if not still then copyFrom = nil end
-    FIL.Theme.SetDrop(CopyDrop("From"), { prefix = "List: ", choices = choices, value = value, min = 200,
-        tip = "Whose items to list: everything, this account, one character or one place.",
+    FIL.Theme.SetDrop(CopyDrop("From"), { prefix = GetString(FURYSINVENTORYLEDGER_LIST), choices = choices, value = value, min = 200,
+        tip = GetString(FURYSINVENTORYLEDGER_WHOSE_ITEMS_TO_LIST_EVERYTHING_THIS),
         onPick = function(id) FIL.PickCopyFrom(from[id]) end })
 end
 
@@ -1321,7 +1317,7 @@ local function CopyBox(shown)
     if copyBox then return copyBox end
     local T = FIL.Theme
     copyBox = WINDOW_MANAGER:CreateControl("FurysInventoryLedgerWindowCopyBox", FurysInventoryLedgerWindow, CT_EDITBOX)
-    copyBox:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
+    copyBox:SetFont(FIL.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
     copyBox:SetDimensions(1, 1)
     copyBox:SetAlpha(0)
     copyBox:SetAnchor(TOPLEFT, FurysInventoryLedgerWindow, TOPLEFT, 0, 0)
@@ -1381,7 +1377,7 @@ local function BuildSettings()
     settingsPanel = LAM:RegisterAddonPanel("FurysInventoryLedgerSettings", {
         type = "panel",
         name = FIL.title,
-        displayName = TAG .. FIL.title .. "|r",
+        displayName = "|c" .. FIL.Theme.HEX.VIOLET .. FIL.title .. "|r",
         author = "Furyous",
         version = FIL.version,
         website = "https://www.esoui.com/downloads/info5099.html",
@@ -1392,95 +1388,95 @@ local function BuildSettings()
     if SLASH_COMMANDS["/fledgersettings"] == nil then SLASH_COMMANDS["/fledgersettings"] = function() LAM:OpenToPanel(settingsPanel) end end
     -- 2026.12.16.01: the price add-ons installed, for Market value > Prices from
     local marketNames, marketKeys = FIL.Price.Choices()
-    if #marketKeys == 0 then marketNames, marketKeys = { "None installed" }, { "none" } end
+    if #marketKeys == 0 then marketNames, marketKeys = { GetString(FURYSINVENTORYLEDGER_NONE_INSTALLED) }, { "none" } end
     local options = {
         { type = "description",
-          text = "Every item you own in one list. /fledger opens the summary. New here? Start here walks you through the first setup. " ..
-                 "Everything starts turned off. Each feature below sits in its own box: click a box to open it." },
-        { type = "button", name = "Start here", width = "half",
-          tooltip = "A short guide through the first setup: item tooltips, filling the list and getting it into Excel.\n(also /fledger start)",
+          text = GetString(FURYSINVENTORYLEDGER_EVERY_ITEM_YOU_OWN_IN_ONE) ..
+                 GetString(FURYSINVENTORYLEDGER_EVERYTHING_STARTS_TURNED_OFF_EACH_FEATURE) },
+        { type = "button", name = GetString(FURYSINVENTORYLEDGER_START_HERE), width = "half",
+          tooltip = GetString(FURYSINVENTORYLEDGER_A_SHORT_GUIDE_THROUGH_THE_FIRST),
           func = function() FIL.ShowWalkthrough() end },
-        { type = "button", name = "Open the summary", width = "half",
-          tooltip = "Opens the summary window. /fledger does the same, and you can bind a key under Controls > Fury's Addons.",
+        { type = "button", name = GetString(FURYSINVENTORYLEDGER_OPEN_THE_SUMMARY), width = "half",
+          tooltip = GetString(FURYSINVENTORYLEDGER_OPENS_THE_SUMMARY_WINDOW_FLEDGER_DOES),
           func = function() FIL.OpenSummary() end },
 
-        { type = "header", name = "Copy window", tip = "The whole list as text to paste into Excel." },
-        { type = "dropdown", name = "Separator",
-          tooltip = "How columns are separated in the text you copy from the in-game copy window. Tab pastes straight into Excel columns (on screen the tabs are shown as | marks, which are not copied); comma makes CSV.",
-          choices = { "Tab", "Comma" }, choicesValues = { "tab", "comma" },
+        { type = "header", name = GetString(FURYSINVENTORYLEDGER_COPY_WINDOW), tip = GetString(FURYSINVENTORYLEDGER_THE_WHOLE_LIST_AS_TEXT_TO) },
+        { type = "dropdown", name = GetString(FURYSINVENTORYLEDGER_SEPARATOR),
+          tooltip = GetString(FURYSINVENTORYLEDGER_HOW_COLUMNS_ARE_SEPARATED_IN_THE),
+          choices = { GetString(FURYSINVENTORYLEDGER_TAB), GetString(FURYSINVENTORYLEDGER_COMMA) }, choicesValues = { "tab", "comma" },
           getFunc = function() return SV.settings.sep end,
           setFunc = function(value) SV.settings.sep = value end },
-        { type = "button", name = "Open the copy window",
-          tooltip = "Opens the whole list as text you can copy and paste into Excel. /fledger copy does the same.",
+        { type = "button", name = GetString(FURYSINVENTORYLEDGER_OPEN_THE_COPY_WINDOW),
+          tooltip = GetString(FURYSINVENTORYLEDGER_OPENS_THE_WHOLE_LIST_AS_TEXT),
           func = function() FIL.OpenWindow() end },
 
-        { type = "header", name = "Inventory tooltips", tip = "How many of an item you own, on its tooltip.",
+        { type = "header", name = GetString(FURYSINVENTORYLEDGER_INVENTORY_TOOLTIPS), tip = GetString(FURYSINVENTORYLEDGER_HOW_MANY_OF_AN_ITEM_YOU),
           state = function() return SV.settings.tooltip == true end },
-        { type = "checkbox", name = "Show what I own on item tooltips",
-          tooltip = "Adds one line to item tooltips, for example: You own 412: Bank 200, Craft Bag 212. It counts every character and account the addon has read. Starts turned off.",
+        { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_SHOW_WHAT_I_OWN_ON_ITEM),
+          tooltip = GetString(FURYSINVENTORYLEDGER_ADDS_ONE_LINE_TO_ITEM_TOOLTIPS),
           getFunc = function() return SV.settings.tooltip end,
           setFunc = function(value) SV.settings.tooltip = value; FIL.HookTooltips() end },
-        { type = "checkbox", name = "One line per place",
-          tooltip = "Instead of one line, the tooltip lists each place on its own line, with a small icon for the kind of place (bag, worn, bank, craft bag, house) and its account. Up to 10 places. Starts turned off.",
+        { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_ONE_LINE_PER_PLACE),
+          tooltip = GetString(FURYSINVENTORYLEDGER_INSTEAD_OF_ONE_LINE_THE_TOOLTIP),
           disabled = function() return not SV.settings.tooltip end,
           getFunc = function() return SV.settings.tooltipLines end,
           setFunc = function(value) SV.settings.tooltipLines = value end },
 
         -- 2026.12.08.04: the inventory window (Browser.lua), modeled on Inventory Insight.
-        { type = "header", name = "Inventory window", tip = "Every item on every account, beside the bag, with filters.",
+        { type = "header", name = GetString(FURYSINVENTORYLEDGER_INVENTORY_WINDOW), tip = GetString(FURYSINVENTORYLEDGER_EVERY_ITEM_ON_EVERY_ACCOUNT_BESIDE),
           state = function()
               for _, on in pairs(SV.settings.browserDock or {}) do if on then return true end end
               return false
           end },
         { type = "description",
-          text = "A window with every item you own on every account read so far. Filter by account, place, item type, slot, weight, quality and trait. " ..
-                 "Each filter takes several picks at once: Head and Shoulders, Heavy, Legendary shows heavy helms and shoulders of gold quality. " ..
-                 "Hover a row for the item, double-click to link it in chat, right-click for more. /fledger window opens it on its own, or bind a key under Controls > Fury's Addons." },
-        { type = "checkbox", name = "Show beside the bag",
-          tooltip = "The window opens on the left of your inventory. Starts turned off.",
+          text = GetString(FURYSINVENTORYLEDGER_A_WINDOW_WITH_EVERY_ITEM_YOU) ..
+                 GetString(FURYSINVENTORYLEDGER_EACH_FILTER_TAKES_SEVERAL_PICKS_AT) ..
+                 GetString(FURYSINVENTORYLEDGER_HOVER_A_ROW_FOR_THE_ITEM) },
+        { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_SHOW_BESIDE_THE_BAG),
+          tooltip = GetString(FURYSINVENTORYLEDGER_THE_WINDOW_OPENS_ON_THE_LEFT),
           getFunc = function() return (SV.settings.browserDock or {}).bag end,
           setFunc = function(value) FIL.SetBrowserDock("bag", value) end },
-        { type = "checkbox", name = "Show beside the bank",
-          tooltip = "The window opens on the left of the bank. Starts turned off.",
+        { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_SHOW_BESIDE_THE_BANK),
+          tooltip = GetString(FURYSINVENTORYLEDGER_THE_WINDOW_OPENS_ON_THE_LEFT_2),
           getFunc = function() return (SV.settings.browserDock or {}).bank end,
           setFunc = function(value) FIL.SetBrowserDock("bank", value) end },
-        { type = "checkbox", name = "Show beside the guild bank",
-          tooltip = "The window opens on the left of the guild bank. Starts turned off.",
+        { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_SHOW_BESIDE_THE_GUILD_BANK),
+          tooltip = GetString(FURYSINVENTORYLEDGER_THE_WINDOW_OPENS_ON_THE_LEFT_3),
           getFunc = function() return (SV.settings.browserDock or {}).guildBank end,
           setFunc = function(value) FIL.SetBrowserDock("guildBank", value) end },
-        { type = "checkbox", name = "Show beside house storage",
-          tooltip = "The window opens on the left of a storage coffer in your house. Starts turned off.",
+        { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_SHOW_BESIDE_HOUSE_STORAGE),
+          tooltip = GetString(FURYSINVENTORYLEDGER_THE_WINDOW_OPENS_ON_THE_LEFT_4),
           getFunc = function() return (SV.settings.browserDock or {}).houseBank end,
           setFunc = function(value) FIL.SetBrowserDock("houseBank", value) end },
-        { type = "checkbox", name = "Read guild banks",
-          tooltip = "Adds Guild banks to the window's Place list. A guild bank is read each time you open it (and again as items go in or out while it is open), so open each guild's bank once. Guild bank items stay apart from what you own: they get their own lines on item tooltips (when those are on), and the summary, Find and the Excel file leave them out. Starts turned off.",
+        { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_READ_GUILD_BANKS),
+          tooltip = GetString(FURYSINVENTORYLEDGER_ADDS_GUILD_BANKS_TO_THE_WINDOW),
           getFunc = function() return SV.settings.guildBanks end,
           setFunc = function(value) FIL.SetGuildBanks(value) end },
-        { type = "button", name = "Open the window",
-          tooltip = "Opens the window on its own. /fledger window does the same.",
+        { type = "button", name = GetString(FURYSINVENTORYLEDGER_OPEN_THE_WINDOW),
+          tooltip = GetString(FURYSINVENTORYLEDGER_OPENS_THE_WINDOW_ON_ITS_OWN),
           func = function() FIL.ToggleBrowser() end },
-        { type = "button", name = "Reset place and size",
-          tooltip = "Drag the window by its title to move it, and by its edges or corners to resize it, beside the bag and on its own alike. This puts it back beside the bag panel, and in the middle of the screen when open on its own, at the first size.",
+        { type = "button", name = GetString(FURYSINVENTORYLEDGER_RESET_PLACE_AND_SIZE),
+          tooltip = GetString(FURYSINVENTORYLEDGER_DRAG_THE_WINDOW_BY_ITS_TITLE),
           func = function() FIL.ResetBrowserSpot() end },
 
         -- 2026.12.16.01: market value (Price.lua)
-        { type = "header", name = "Market value", tip = "What your items would sell for to other players.",
+        { type = "header", name = GetString(FURYSINVENTORYLEDGER_MARKET_VALUE), tip = GetString(FURYSINVENTORYLEDGER_WHAT_YOUR_ITEMS_WOULD_SELL_FOR),
           state = function() return SV.settings.market == true end },
         { type = "description",
-          text = "Adds what your items would sell for to other players: a Market value tile and column on the summary, and a Worth column and total in the inventory window. " ..
-                 "Only items that are not bound or stolen count. When Tamriel Trade Centre prices are more than 2 days old, the summary and the inventory window say so. " ..
-                 "Items with no price show \"no price\" and are left out of the totals." },
-        { type = "checkbox", name = "Show market value",
-          tooltip = "Turns on the Market value tile and column on the summary and the Worth column in the inventory window. Needs Tamriel Trade Centre, or LibPrice with Master Merchant or Arkadius' Trade Tools. Starts turned off.",
+          text = GetString(FURYSINVENTORYLEDGER_ADDS_WHAT_YOUR_ITEMS_WOULD_SELL) ..
+                 GetString(FURYSINVENTORYLEDGER_ONLY_ITEMS_THAT_ARE_NOT_BOUND_2) ..
+                 GetString(FURYSINVENTORYLEDGER_ITEMS_WITH_NO_PRICE_SHOW_NO) },
+        { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_SHOW_MARKET_VALUE),
+          tooltip = GetString(FURYSINVENTORYLEDGER_TURNS_ON_THE_MARKET_VALUE_TILE),
           getFunc = function() return SV.settings.market == true end,
           setFunc = function(value)
               SV.settings.market = value or nil
               if not value then FIL.Price.Stop() end
               FIL.MarketChanged()
           end },
-        { type = "dropdown", name = "Prices from",
-          tooltip = "Which price add-on the prices come from. Only the ones you have turned on are listed. With LibPrice you can pick Tamriel Trade Centre, Master Merchant or Arkadius' Trade Tools; without it, Tamriel Trade Centre works on its own. " ..
-                    "Tamriel Trade Centre gives its sale average, or its suggested price for items with no recent sales. The other two give their average sale price.",
+        { type = "dropdown", name = GetString(FURYSINVENTORYLEDGER_PRICES_FROM),
+          tooltip = GetString(FURYSINVENTORYLEDGER_WHICH_PRICE_ADD_ON_THE_PRICES) ..
+                    GetString(FURYSINVENTORYLEDGER_TAMRIEL_TRADE_CENTRE_GIVES_ITS_SALE),
           choices = marketNames, choicesValues = marketKeys,
           disabled = function() return not SV.settings.market or marketKeys[1] == "none" end,
           getFunc = function() return FIL.Price.Source() or "none" end,
@@ -1488,8 +1484,8 @@ local function BuildSettings()
               if value ~= "none" then SV.settings.marketSource = value end
               FIL.MarketChanged()
           end },
-        { type = "checkbox", name = "Worth column in the inventory window",
-          tooltip = "Shows what each row is worth, a Worth heading to sort by, and the total of what the window shows.",
+        { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_WORTH_COLUMN_IN_THE_INVENTORY_WINDOW),
+          tooltip = GetString(FURYSINVENTORYLEDGER_SHOWS_WHAT_EACH_ROW_IS_WORTH),
           disabled = function() return not SV.settings.market end,
           getFunc = function() return not SV.settings.marketNoColumn end,
           setFunc = function(value)
@@ -1497,35 +1493,36 @@ local function BuildSettings()
               FIL.MarketChanged()
           end },
 
-        { type = "header", name = "Scanning", tip = "Reading this character and your storage again." },
-        { type = "button", name = "Rescan now",
-          tooltip = "Reads this character, the bank, the craft bag and any house storage that can be read right now.",
+        { type = "header", name = GetString(FURYSINVENTORYLEDGER_SCANNING), tip = GetString(FURYSINVENTORYLEDGER_READING_THIS_CHARACTER_AND_YOUR_STORAGE) },
+        { type = "button", name = GetString(FURYSINVENTORYLEDGER_RESCAN_NOW),
+          tooltip = GetString(FURYSINVENTORYLEDGER_READS_THIS_CHARACTER_THE_BANK_THE),
           func = function()
               ScanEverythingReadable()
-              Msg("Rescanned this character, bank, craft bag and readable storage.")
+              Msg(GetString(FURYSINVENTORYLEDGER_RESCANNED_THIS_CHARACTER_BANK_CRAFT_BAG))
           end },
         { type = "description",
-          text = "The addon reads the character you are on. Log in once on each character to add it. Open each storage coffer and the Furniture Vault once, and visit each house you own. " ..
-                 "The summary lists what is still to read. /fledger forget <name> drops a deleted character." },
+          text = GetString(FURYSINVENTORYLEDGER_THE_ADDON_READS_THE_CHARACTER_YOU) ..
+                 GetString(FURYSINVENTORYLEDGER_THE_SUMMARY_LISTS_WHAT_IS_STILL) },
 
     }
     -- 1.8.3: the Command Center tiles' settings, when the Command Center is installed (CommandCenter.lua)
     if FIL.CommandCenterOptions then FIL.CommandCenterOptions(options) end
     -- 1.8.23: the Windows tools box (it was "Export to Excel (Windows)") sits last, after the tiles.
     local windowsTools = {
-        { type = "header", name = "Windows tools", fixed = true, tip = "One spreadsheet file with every item, made with the separate Windows tools." },
+        { type = "header", name = GetString(FURYSINVENTORYLEDGER_WINDOWS_TOOLS), fixed = true, tip = GetString(FURYSINVENTORYLEDGER_ONE_SPREADSHEET_FILE_WITH_EVERY_ITEM) },
         { type = "description",
-          text = "For one spreadsheet file with every item: click Prepare the Excel file each time you want a fresh file, then run ExportToExcel.cmd from the Windows tools. " ..
-                 "The tools run outside the game, so ESOUI's rules keep them out of the addon download: they're a separate free zip. Unzip it into any folder." },
-        { type = "button", name = "Prepare the Excel file",
-          tooltip = "Builds the full list for the Windows tools, then asks before it reloads the interface so the game writes it to your PC. Click it each time you want a fresh file. The list leaves the saved file again a day later.",
+          text = GetString(FURYSINVENTORYLEDGER_FOR_ONE_SPREADSHEET_FILE_WITH_EVERY) ..
+                 GetString(FURYSINVENTORYLEDGER_THE_TOOLS_RUN_OUTSIDE_THE_GAME) },
+        { type = "button", name = GetString(FURYSINVENTORYLEDGER_PREPARE_THE_EXCEL_FILE),
+          tooltip = GetString(FURYSINVENTORYLEDGER_BUILDS_THE_FULL_LIST_FOR_THE),
           func = function() FIL.PrepareExport() end },
-        { type = "button", name = "Get the Windows tools",
-          tooltip = "Opens the download page on GitHub in your browser. The game asks before it opens.",
+        { type = "button", name = GetString(FURYSINVENTORYLEDGER_GET_THE_WINDOWS_TOOLS),
+          tooltip = GetString(FURYSINVENTORYLEDGER_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB),
           func = function() RequestOpenUnsafeURL(FIL.toolsUrl) end },
     }
     for _, option in ipairs(windowsTools) do options[#options + 1] = option end
     for _, o in ipairs(FIL.Theme.ChatOptions()) do options[#options + 1] = o end   -- 2026.12.11: Chat messages
+    for _, o in ipairs(FIL.Theme.ThemeOptions()) do options[#options + 1] = o end   -- 2026.12.19: Theme (Fury's theme / ESO theme)
     options = Boxes(options)   -- 1.8.5: each feature in its own box
     FIL.Theme.MoreOptions(options)   -- 1.6.3: the other Fury addons, at the very end (open)
     LAM:RegisterOptionControls("FurysInventoryLedgerSettings", options)
@@ -1546,7 +1543,7 @@ end
 ------------------------------------------------------------------------------
 local function ListCharacters()
     local seen = {}
-    Msg("Scanned characters for <<1>>:", GetDisplayName())
+    Msg(GetString(FURYSINVENTORYLEDGER_SCANNED_CHARACTERS_FOR), GetDisplayName())
     for id, ch in pairs(acct.chars) do
         seen[id] = true
         Msg("  <<1>> - <<2>>", ch.name, FIL.ShowTime(ch.updated))
@@ -1557,62 +1554,62 @@ local function ListCharacters()
         if not seen[id] then missing[#missing + 1] = zo_strformat("<<1>>", name) end
     end
     if #missing > 0 then
-        Msg("Not scanned yet (log in once on each): <<1>>", table.concat(missing, ", "))
+        Msg(GetString(FURYSINVENTORYLEDGER_NOT_SCANNED_YET_LOG_IN_ONCE), table.concat(missing, ", "))
     else
-        Msg("Every character on this account has been scanned.")
+        Msg(GetString(FURYSINVENTORYLEDGER_EVERY_CHARACTER_ON_THIS_ACCOUNT_HAS))
     end
 end
 
 local function Forget(name)
     local typed = zo_strtrim(name or "")
     name = typed:lower()
-    if name == "" then Msg("Usage: /fledger forget <character name>") return end
+    if name == "" then Msg(GetString(FURYSINVENTORYLEDGER_USAGE_FLEDGER_FORGET_CHARACTER_NAME)) return end
     for id, ch in pairs(acct.chars) do
         if ch.name:lower() == name then
-            if id == GetCurrentCharacterId() then Msg("Can't forget the character you're logged in on.") return end
+            if id == GetCurrentCharacterId() then Msg(GetString(FURYSINVENTORYLEDGER_CAN_T_FORGET_THE_CHARACTER_YOU)) return end
             for _, cont in pairs(ch.containers or {}) do Drop(cont) end   -- 2026.12.13.12
             acct.chars[id] = nil
             dirty = true
             exportDirty = true
-            Msg("Forgot <<1>>.", ch.name)
+            Msg(GetString(FURYSINVENTORYLEDGER_FORGOT), ch.name)
             return
         end
     end
-    Msg("No scanned character named <<1>>. /fledger chars lists them.", typed)
+    Msg(GetString(FURYSINVENTORYLEDGER_NO_SCANNED_CHARACTER_NAMED_FLEDGER_CHARS), typed)
 end
 
 ------------------------------------------------------------------------------
 -- Start here (1.6.2): one page on how the ledger works, the same window as every Fury addon.
 ------------------------------------------------------------------------------
 local START = {
-    { title = "1. Get your things on the list", lines = {
-        "Log in on each character once. The ledger reads its bags, gear and wallet, the bank and the craft bag by itself, and again a moment after anything changes.",
-        "Open and close each house storage coffer and the Furniture Vault once. Enter each house you own once to count the furniture placed there.",
-        "The summary's Still to read section lists what is missing and how to add it. It disappears when nothing is left.",
+    { title = GetString(FURYSINVENTORYLEDGER_N1_GET_YOUR_THINGS_ON_THE), lines = {
+        GetString(FURYSINVENTORYLEDGER_LOG_IN_ON_EACH_CHARACTER_ONCE),
+        GetString(FURYSINVENTORYLEDGER_OPEN_AND_CLOSE_EACH_HOUSE_STORAGE),
+        GetString(FURYSINVENTORYLEDGER_THE_SUMMARY_S_STILL_TO_READ),
     } },
-    { title = "2. The summary", lines = {
-        "Totals with the change since yesterday, every currency, where your things are, gold over time, space left, sets, split stacks and your most owned items.",
-        "Type part of an item or set name in the Find box (top right) to see how many you own and where, on every character and account.",
+    { title = GetString(FURYSINVENTORYLEDGER_N2_THE_SUMMARY), lines = {
+        GetString(FURYSINVENTORYLEDGER_TOTALS_WITH_THE_CHANGE_SINCE_YESTERDAY),
+        GetString(FURYSINVENTORYLEDGER_TYPE_PART_OF_AN_ITEM_OR),
     } },
-    { title = "3. The inventory window", lines = {
-        "A list of everything you own on every account, beside the bag or bank (turn it on in Inventory Ledger settings > Inventory window), or on its own with /fledger window or a key you bind.",
-        "Filters take several picks at once: Ctrl+click type buttons, and tick more than one slot, weight, quality or trait. Hover a row for the item and where it is; double-click links it in chat; right-click for more.",
+    { title = GetString(FURYSINVENTORYLEDGER_N3_THE_INVENTORY_WINDOW), lines = {
+        GetString(FURYSINVENTORYLEDGER_A_LIST_OF_EVERYTHING_YOU_OWN),
+        GetString(FURYSINVENTORYLEDGER_FILTERS_TAKE_SEVERAL_PICKS_AT_ONCE),
     } },
-    { title = "4. Get it out of the game", lines = {
-        "Export / Copy opens the whole list as text: Select All, Ctrl+C, paste into Excel, Google Sheets or anywhere else.",
-        "For the full file, use Prepare the Excel file on the summary or in the settings (or /fledger export) and the free Windows tools (/fledger tools).",
+    { title = GetString(FURYSINVENTORYLEDGER_N4_GET_IT_OUT_OF_THE), lines = {
+        GetString(FURYSINVENTORYLEDGER_EXPORT_COPY_OPENS_THE_WHOLE_LIST),
+        GetString(FURYSINVENTORYLEDGER_FOR_THE_FULL_FILE_USE_PREPARE),
     } },
-    { title = "5. Settings", lines = {
-        "The gear at the top right opens the settings. Everything that can be turned off starts turned off, such as the line on item tooltips and the window beside the bag.",
-        "Type /fledger help any time for every command.",
+    { title = GetString(FURYSINVENTORYLEDGER_N5_SETTINGS), lines = {
+        GetString(FURYSINVENTORYLEDGER_THE_GEAR_AT_THE_TOP_RIGHT),
+        GetString(FURYSINVENTORYLEDGER_TYPE_FLEDGER_HELP_ANY_TIME_FOR),
     } },
 }
 
 -- 1.8.22: this page is now "How the ledger works" (last step of Start here, /ledger guide).
 function FIL.ShowStart()
     FIL.Theme.StartPage(FurysInventoryLedger_StartHere,
-        FIL.title .. " v" .. FIL.version .. ": every item you own in one list, on every character and account.", START)
-    FurysInventoryLedger_StartHereTitle:SetText("How the ledger works")
+        FIL.title .. " v" .. FIL.version .. GetString(FURYSINVENTORYLEDGER_EVERY_ITEM_YOU_OWN_IN_ONE_2), START)
+    FurysInventoryLedger_StartHereTitle:SetText(GetString(FURYSINVENTORYLEDGER_HOW_THE_LEDGER_WORKS))
 end
 
 ------------------------------------------------------------------------------
@@ -1622,9 +1619,9 @@ end
 -- 2026.12.18.01: rewritten in plain words, one idea per step, every feature covered; the real
 -- switches and buttons stay in the steps so you try things while you read.
 ------------------------------------------------------------------------------
-local NOTE_FIRST = "This guide takes about two minutes. You can go Back, Next or Skip at any time. Every switch here is the real one, and every one is also in Inventory Ledger settings."
-local NOTE_MIDDLE = "Halfway there. Everything from here on is extra: the ledger already works."
-local NOTE_LAST = "That's the whole tour. Everything you saw is also in Inventory Ledger settings, each feature in its own box."
+local NOTE_FIRST = GetString(FURYSINVENTORYLEDGER_THIS_GUIDE_TAKES_ABOUT_TWO_MINUTES)
+local NOTE_MIDDLE = GetString(FURYSINVENTORYLEDGER_HALFWAY_THERE_EVERYTHING_FROM_HERE_ON)
+local NOTE_LAST = GetString(FURYSINVENTORYLEDGER_THAT_S_THE_WHOLE_TOUR_EVERYTHING)
 local walk
 
 local function Lines(list)
@@ -1634,23 +1631,23 @@ local function Lines(list)
 end
 
 local function StepWelcome()
-    return { title = "Welcome to Fury's Inventory Ledger", note = NOTE_FIRST,
-        intro = "Ever wonder where that one item went, or how many of something you really have? The ledger keeps a list of every item you own: on every character, in the bank, the craft bag, your houses and the Furniture Vault. It also keeps your gold and other money.",
+    return { title = GetString(FURYSINVENTORYLEDGER_WELCOME_TO_FURY_S_INVENTORY_LEDGER), note = NOTE_FIRST,
+        intro = GetString(FURYSINVENTORYLEDGER_EVER_WONDER_WHERE_THAT_ONE_ITEM),
         controls = Lines({
-            "Here is the whole idea in three steps:",
-            "1. Play like you always do. The ledger reads your bags and bank by itself.",
-            "2. Type /fledger in chat and press Enter. The summary opens.",
-            "3. Look up anything you own, from any character, without logging in on it.",
-            "You never have to type items in. Nothing is sent anywhere: it all stays on your PC.",
+            GetString(FURYSINVENTORYLEDGER_HERE_IS_THE_WHOLE_IDEA_IN),
+            GetString(FURYSINVENTORYLEDGER_N1_PLAY_LIKE_YOU_ALWAYS_DO),
+            GetString(FURYSINVENTORYLEDGER_N2_TYPE_FLEDGER_IN_CHAT_AND),
+            GetString(FURYSINVENTORYLEDGER_N3_LOOK_UP_ANYTHING_YOU_OWN),
+            GetString(FURYSINVENTORYLEDGER_YOU_NEVER_HAVE_TO_TYPE_ITEMS),
         }) }
 end
 
 local function StepFill()
     local controls = Lines({
-        "1. Log in on each character once. The ledger reads its bags, gear and gold by itself. The bank and craft bag are read too.",
-        "2. Open each storage coffer in your houses once, and the Furniture Vault once. Then close them.",
-        "3. Walk into each house you own once. The ledger counts the furniture placed there.",
-        "Don't worry about forgetting: the summary has a Still to read list that tells you what is missing. It goes away when you're done.",
+        GetString(FURYSINVENTORYLEDGER_N1_LOG_IN_ON_EACH_CHARACTER),
+        GetString(FURYSINVENTORYLEDGER_N2_OPEN_EACH_STORAGE_COFFER_IN),
+        GetString(FURYSINVENTORYLEDGER_N3_WALK_INTO_EACH_HOUSE_YOU),
+        GetString(FURYSINVENTORYLEDGER_DON_T_WORRY_ABOUT_FORGETTING_THE),
     })
     -- With Fury's Command Center: the bag and bank space tile's limit (CommandCenter.lua).
     if FIL.CommandCenterOptions then
@@ -1658,54 +1655,54 @@ local function StepFill()
         FIL.CommandCenterOptions(cc)
         for _, option in ipairs(cc) do
             if option.type == "slider" then
-                controls[#controls + 1] = { type = "header", name = "Bag and bank space (Command Center tile)" }
+                controls[#controls + 1] = { type = "header", name = GetString(FURYSINVENTORYLEDGER_BAG_AND_BANK_SPACE_COMMAND_CENTER) }
                 controls[#controls + 1] = option
             end
         end
     end
-    return { title = "Fill the list", intro = "The ledger reads as you play. A few places it can only read when you visit them.", controls = controls }
+    return { title = GetString(FURYSINVENTORYLEDGER_FILL_THE_LIST), intro = GetString(FURYSINVENTORYLEDGER_THE_LEDGER_READS_AS_YOU_PLAY), controls = controls }
 end
 
 local function StepOpen()
     local controls = Lines({
-        "1. Type /fledger in chat and press Enter.",
-        "2. Or set a key: press Esc, click Controls, then click Fury's Addons. Under Fury's Inventory Ledger, click the empty box next to the summary and press a key.",
-        "3. Or click the button below. Try it now. The summary opens next to this guide. Close it with the X to come back here.",
+        GetString(FURYSINVENTORYLEDGER_N1_TYPE_FLEDGER_IN_CHAT_AND),
+        GetString(FURYSINVENTORYLEDGER_N2_OR_SET_A_KEY_PRESS),
+        GetString(FURYSINVENTORYLEDGER_N3_OR_CLICK_THE_BUTTON_BELOW),
     })
-    controls[#controls + 1] = { type = "button", name = "Open the summary", tooltip = "Opens the summary of everything you own.\n(also /fledger)",
+    controls[#controls + 1] = { type = "button", name = GetString(FURYSINVENTORYLEDGER_OPEN_THE_SUMMARY), tooltip = GetString(FURYSINVENTORYLEDGER_OPENS_THE_SUMMARY_OF_EVERYTHING_YOU),
         func = function() FIL.OpenSummary() end }
-    return { title = "Open the summary", intro = "The summary is the ledger's main window. There are three ways to open it.", controls = controls }
+    return { title = GetString(FURYSINVENTORYLEDGER_OPEN_THE_SUMMARY), intro = GetString(FURYSINVENTORYLEDGER_THE_SUMMARY_IS_THE_LEDGER_S), controls = controls }
 end
 
 local function StepRead()
-    return { title = "What the summary shows",
-        intro = "It's one long page. Scroll down to see it all. Here is what you'll find, from top to bottom.",
+    return { title = GetString(FURYSINVENTORYLEDGER_WHAT_THE_SUMMARY_SHOWS),
+        intro = GetString(FURYSINVENTORYLEDGER_IT_S_ONE_LONG_PAGE_SCROLL),
         controls = Lines({
-            "Tiles at the top: how many items you have, your gold, and what it all sells for at a store. Small numbers show the change since yesterday.",
-            "Currencies: every kind of money you have, and how much it went up or down today and this week.",
-            "Where it is: how much is on each character, in the bank, the craft bag and your houses.",
-            "Space left: free slots in the bank, each storage coffer and the Furniture Vault.",
-            "By item type and By quality: how many of each kind you own.",
-            "Split stacks: the same item kept in more than one place. Good for tidying up.",
-            "Gear by set: your sets, how many pieces, and who has them.",
-            "Characters: every character, how much it carries, and when it was last read.",
-            "Green numbers went up. Rose numbers went down.",
+            GetString(FURYSINVENTORYLEDGER_TILES_AT_THE_TOP_HOW_MANY),
+            GetString(FURYSINVENTORYLEDGER_CURRENCIES_EVERY_KIND_OF_MONEY_YOU),
+            GetString(FURYSINVENTORYLEDGER_WHERE_IT_IS_HOW_MUCH_IS),
+            GetString(FURYSINVENTORYLEDGER_SPACE_LEFT_FREE_SLOTS_IN_THE),
+            GetString(FURYSINVENTORYLEDGER_BY_ITEM_TYPE_AND_BY_QUALITY),
+            GetString(FURYSINVENTORYLEDGER_SPLIT_STACKS_THE_SAME_ITEM_KEPT),
+            GetString(FURYSINVENTORYLEDGER_GEAR_BY_SET_YOUR_SETS_HOW),
+            GetString(FURYSINVENTORYLEDGER_CHARACTERS_EVERY_CHARACTER_HOW_MUCH_IT),
+            GetString(FURYSINVENTORYLEDGER_GREEN_NUMBERS_WENT_UP_ROSE_NUMBERS),
         }) }
 end
 
 local function StepFind()
-    return { title = "Find anything you own",
-        intro = "This is the best part. Looking for something? Type part of its name in the Find box at the top right of the summary. The page shows every match, how many you have, and which character or bank has it. Clear the box to go back.",
+    return { title = GetString(FURYSINVENTORYLEDGER_FIND_ANYTHING_YOU_OWN),
+        intro = GetString(FURYSINVENTORYLEDGER_THIS_IS_THE_BEST_PART_LOOKING),
         controls = {
-            { type = "description", text = "You can also type /fledger find and a name in chat, for example /fledger find dreugh wax." },
-            { type = "header", name = "On item tooltips" },
-            { type = "description", text = "Want to see how many you own every time you look at an item? Turn this on. Then rest your mouse on any item." },
-            { type = "checkbox", name = "Show what I own on item tooltips", suggested = true,
-              tooltip = "Adds one line to item tooltips, for example: You own 412: Bank 200, Craft Bag 212. It counts every character and account the addon has read.",
+            { type = "description", text = GetString(FURYSINVENTORYLEDGER_YOU_CAN_ALSO_TYPE_FLEDGER_FIND) },
+            { type = "header", name = GetString(FURYSINVENTORYLEDGER_ON_ITEM_TOOLTIPS) },
+            { type = "description", text = GetString(FURYSINVENTORYLEDGER_WANT_TO_SEE_HOW_MANY_YOU) },
+            { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_SHOW_WHAT_I_OWN_ON_ITEM), suggested = true,
+              tooltip = GetString(FURYSINVENTORYLEDGER_ADDS_ONE_LINE_TO_ITEM_TOOLTIPS_2),
               getFunc = function() return SV.settings.tooltip end,
               setFunc = function(value) SV.settings.tooltip = value; FIL.HookTooltips() end },
-            { type = "checkbox", name = "One line per place",
-              tooltip = "Instead of one line, the tooltip lists each place on its own line, with a small icon for the kind of place (bag, worn, bank, craft bag, house) and its account. Up to 10 places.",
+            { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_ONE_LINE_PER_PLACE),
+              tooltip = GetString(FURYSINVENTORYLEDGER_INSTEAD_OF_ONE_LINE_THE_TOOLTIP_2),
               disabled = function() return not SV.settings.tooltip end,
               getFunc = function() return SV.settings.tooltipLines end,
               setFunc = function(value) SV.settings.tooltipLines = value end },
@@ -1719,50 +1716,50 @@ local function Dock(key, name, tip)
 end
 
 local function StepWindow()
-    return { title = "The inventory window", note = NOTE_MIDDLE,
-        intro = "The inventory window is a list of every item on every account, with filters. It can sit beside your bag or the bank, so it's always there when you need it. Pick where it shows up:",
+    return { title = GetString(FURYSINVENTORYLEDGER_THE_INVENTORY_WINDOW), note = NOTE_MIDDLE,
+        intro = GetString(FURYSINVENTORYLEDGER_THE_INVENTORY_WINDOW_IS_A_LIST),
         controls = {
-            Dock("bag", "Show beside the bag", "The window opens on the left of your inventory."),
-            Dock("bank", "Show beside the bank", "The window opens on the left of the bank."),
-            Dock("guildBank", "Show beside the guild bank", "The window opens on the left of the guild bank."),
-            Dock("houseBank", "Show beside house storage", "The window opens on the left of a storage coffer in your house."),
-            { type = "description", text = "How to use it: pick an account and a place at the top. Click a type button like Weapons. Ctrl+click adds more types. The Slot, Weight, Quality and Trait lists take several picks. Clear puts everything back." },
-            { type = "description", text = "Rest your mouse on a row to see the item. Double-click it to link it in chat. Right-click for more." },
-            { type = "button", name = "Open the window", tooltip = "Opens the inventory window on its own.\n(also /fledger window)",
+            Dock("bag", GetString(FURYSINVENTORYLEDGER_SHOW_BESIDE_THE_BAG), GetString(FURYSINVENTORYLEDGER_THE_WINDOW_OPENS_ON_THE_LEFT_5)),
+            Dock("bank", GetString(FURYSINVENTORYLEDGER_SHOW_BESIDE_THE_BANK), GetString(FURYSINVENTORYLEDGER_THE_WINDOW_OPENS_ON_THE_LEFT_6)),
+            Dock("guildBank", GetString(FURYSINVENTORYLEDGER_SHOW_BESIDE_THE_GUILD_BANK), GetString(FURYSINVENTORYLEDGER_THE_WINDOW_OPENS_ON_THE_LEFT_7)),
+            Dock("houseBank", GetString(FURYSINVENTORYLEDGER_SHOW_BESIDE_HOUSE_STORAGE), GetString(FURYSINVENTORYLEDGER_THE_WINDOW_OPENS_ON_THE_LEFT_8)),
+            { type = "description", text = GetString(FURYSINVENTORYLEDGER_HOW_TO_USE_IT_PICK_AN) },
+            { type = "description", text = GetString(FURYSINVENTORYLEDGER_REST_YOUR_MOUSE_ON_A_ROW) },
+            { type = "button", name = GetString(FURYSINVENTORYLEDGER_OPEN_THE_WINDOW), tooltip = GetString(FURYSINVENTORYLEDGER_OPENS_THE_INVENTORY_WINDOW_ON_ITS),
               func = function() FIL.ToggleBrowser() end },
         } }
 end
 
 local function StepGuildBanks()
-    return { title = "Guild banks (optional)",
-        intro = "The ledger can also remember what is in your guild banks. Guild bank items are kept apart from what you own: they don't count in your totals or the Excel file.",
+    return { title = GetString(FURYSINVENTORYLEDGER_GUILD_BANKS_OPTIONAL),
+        intro = GetString(FURYSINVENTORYLEDGER_THE_LEDGER_CAN_ALSO_REMEMBER_WHAT),
         controls = {
-            { type = "checkbox", name = "Read guild banks",
-              tooltip = "Adds Guild banks to the inventory window's Place list. A guild bank is read each time you open it, so open each guild's bank once.",
+            { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_READ_GUILD_BANKS),
+              tooltip = GetString(FURYSINVENTORYLEDGER_ADDS_GUILD_BANKS_TO_THE_INVENTORY),
               getFunc = function() return SV.settings.guildBanks end,
               setFunc = function(value) FIL.SetGuildBanks(value) end },
-            { type = "description", text = "After you turn it on, open each guild's bank once. Then pick Guild banks in the window's Place list." },
+            { type = "description", text = GetString(FURYSINVENTORYLEDGER_AFTER_YOU_TURN_IT_ON_OPEN) },
         } }
 end
 
 local function StepMarket()
     local names, keys = FIL.Price.Choices()
     local none = #keys == 0
-    if none then names, keys = { "None installed" }, { "none" } end
-    return { title = "What is it all worth? (optional)",
-        intro = "The ledger can show what your items would sell for to other players. For that it needs a price addon you already use, like Tamriel Trade Centre. " ..
-                (none and "You don't have one turned on right now, so this switch can wait." or "You have one, so you can try it now."),
+    if none then names, keys = { GetString(FURYSINVENTORYLEDGER_NONE_INSTALLED) }, { "none" } end
+    return { title = GetString(FURYSINVENTORYLEDGER_WHAT_IS_IT_ALL_WORTH_OPTIONAL),
+        intro = GetString(FURYSINVENTORYLEDGER_THE_LEDGER_CAN_SHOW_WHAT_YOUR) ..
+                (none and (GetString(FURYSINVENTORYLEDGER_YOU_DON_T_HAVE_ONE_TURNED)) or GetString(FURYSINVENTORYLEDGER_YOU_HAVE_ONE_SO_YOU_CAN)),
         controls = {
-            { type = "checkbox", name = "Show market value",
-              tooltip = "A Market value tile and column on the summary, and a Worth column in the inventory window. Only items that are not bound or stolen count.",
+            { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_SHOW_MARKET_VALUE),
+              tooltip = GetString(FURYSINVENTORYLEDGER_A_MARKET_VALUE_TILE_AND_COLUMN),
               getFunc = function() return SV.settings.market == true end,
               setFunc = function(value)
                   SV.settings.market = value or nil
                   if not value then FIL.Price.Stop() end
                   FIL.MarketChanged()
               end },
-            { type = "dropdown", name = "Prices from",
-              tooltip = "Which price addon the prices come from. Only the ones you have turned on are listed.",
+            { type = "dropdown", name = GetString(FURYSINVENTORYLEDGER_PRICES_FROM),
+              tooltip = GetString(FURYSINVENTORYLEDGER_WHICH_PRICE_ADDON_THE_PRICES_COME),
               choices = names, choicesValues = keys,
               disabled = function() return not SV.settings.market or keys[1] == "none" end,
               getFunc = function() return FIL.Price.Source() or "none" end,
@@ -1770,58 +1767,58 @@ local function StepMarket()
                   if value ~= "none" then SV.settings.marketSource = value end
                   FIL.MarketChanged()
               end },
-            { type = "description", text = "Items with no price say \"no price\" and are left out of the total." },
+            { type = "description", text = GetString(FURYSINVENTORYLEDGER_ITEMS_WITH_NO_PRICE_SAY_NO) },
         } }
 end
 
 local function StepExcel()
-    return { title = "Get it into Excel (optional)",
-        intro = "Want your list in a spreadsheet? There are two ways.",
+    return { title = GetString(FURYSINVENTORYLEDGER_GET_IT_INTO_EXCEL_OPTIONAL),
+        intro = GetString(FURYSINVENTORYLEDGER_WANT_YOUR_LIST_IN_A_SPREADSHEET),
         controls = {
-            { type = "description", text = "Quick way: click Export / Copy on the summary. Click Select All, press Ctrl+C, then paste into Excel." },
-            { type = "dropdown", name = "Separator",
-              tooltip = "How columns are separated in the text you copy. Tab pastes straight into Excel columns; comma makes CSV.",
-              choices = { "Tab", "Comma" }, choicesValues = { "tab", "comma" },
+            { type = "description", text = GetString(FURYSINVENTORYLEDGER_QUICK_WAY_CLICK_EXPORT_COPY_ON) },
+            { type = "dropdown", name = GetString(FURYSINVENTORYLEDGER_SEPARATOR),
+              tooltip = GetString(FURYSINVENTORYLEDGER_HOW_COLUMNS_ARE_SEPARATED_IN_THE_2),
+              choices = { GetString(FURYSINVENTORYLEDGER_TAB), GetString(FURYSINVENTORYLEDGER_COMMA) }, choicesValues = { "tab", "comma" },
               getFunc = function() return SV.settings.sep end,
               setFunc = function(value) SV.settings.sep = value end },
-            { type = "description", text = "Full file (Windows): get the free Windows tools once. Then click Prepare the Excel file, and run ExportToExcel.cmd from the tools folder. The file lands on your Desktop." },
-            { type = "button", name = "Prepare the Excel file", width = "half",
-              tooltip = "Builds the full list for the Windows tools, then asks before it reloads the interface so the game writes it to your PC. Click it each time you want a fresh file.",
+            { type = "description", text = GetString(FURYSINVENTORYLEDGER_FULL_FILE_WINDOWS_GET_THE_FREE) },
+            { type = "button", name = GetString(FURYSINVENTORYLEDGER_PREPARE_THE_EXCEL_FILE), width = "half",
+              tooltip = GetString(FURYSINVENTORYLEDGER_BUILDS_THE_FULL_LIST_FOR_THE_2),
               func = function() FIL.PrepareExport() end },
-            { type = "button", name = "Get the Windows tools", width = "half",
-              tooltip = "Opens the download page on GitHub in your browser. The game asks before it opens.",
+            { type = "button", name = GetString(FURYSINVENTORYLEDGER_GET_THE_WINDOWS_TOOLS), width = "half",
+              tooltip = GetString(FURYSINVENTORYLEDGER_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB),
               func = function() RequestOpenUnsafeURL(FIL.toolsUrl) end },
         } }
 end
 
 local function StepDone()
-    return { title = "You're all set", note = NOTE_LAST,
+    return { title = GetString(FURYSINVENTORYLEDGER_YOU_RE_ALL_SET), note = NOTE_LAST,
         controls = {
             { type = "description", text = function()
                 local on = {}
-                if SV.settings.tooltip then on[#on + 1] = "item tooltips" end
-                for key, name in pairs({ bag = "window beside the bag", bank = "window beside the bank", guildBank = "window beside the guild bank", houseBank = "window beside house storage" }) do
+                if SV.settings.tooltip then on[#on + 1] = GetString(FURYSINVENTORYLEDGER_ITEM_TOOLTIPS) end
+                for key, name in pairs({ bag = GetString(FURYSINVENTORYLEDGER_WINDOW_BESIDE_THE_BAG), bank = GetString(FURYSINVENTORYLEDGER_WINDOW_BESIDE_THE_BANK), guildBank = GetString(FURYSINVENTORYLEDGER_WINDOW_BESIDE_THE_GUILD_BANK), houseBank = GetString(FURYSINVENTORYLEDGER_WINDOW_BESIDE_HOUSE_STORAGE) }) do
                     if (SV.settings.browserDock or {})[key] then on[#on + 1] = name end
                 end
-                if SV.settings.guildBanks then on[#on + 1] = "guild banks" end
-                if SV.settings.market then on[#on + 1] = "market value" end
+                if SV.settings.guildBanks then on[#on + 1] = GetString(FURYSINVENTORYLEDGER_GUILD_BANKS_2) end
+                if SV.settings.market then on[#on + 1] = GetString(FURYSINVENTORYLEDGER_MARKET_VALUE_2) end
                 if #on == 0 then
-                    return "You turned no extras on, and that's fine: the summary works without them. Click Back to try one."
+                    return GetString(FURYSINVENTORYLEDGER_YOU_TURNED_NO_EXTRAS_ON_AND)
                 end
                 table.sort(on)
-                return "You turned on: " .. table.concat(on, ", ") .. ". Nothing here needs a reload."
+                return GetString(FURYSINVENTORYLEDGER_YOU_TURNED_ON) .. table.concat(on, ", ") .. GetString(FURYSINVENTORYLEDGER_NOTHING_HERE_NEEDS_A_RELOAD)
               end },
-            { type = "description", text = "Next: log in on each character once, and open your house storage once. Then type /fledger." },
-            { type = "button", name = "Open the summary", width = "half",
-              tooltip = "Opens the summary of everything you own.\n(also /fledger, or a key you bind)",
+            { type = "description", text = GetString(FURYSINVENTORYLEDGER_NEXT_LOG_IN_ON_EACH_CHARACTER) },
+            { type = "button", name = GetString(FURYSINVENTORYLEDGER_OPEN_THE_SUMMARY), width = "half",
+              tooltip = GetString(FURYSINVENTORYLEDGER_OPENS_THE_SUMMARY_OF_EVERYTHING_YOU_2),
               func = function() walk:Hide() FIL.OpenSummary() end },
-            { type = "button", name = "Open settings", width = "half",
-              tooltip = "Opens Inventory Ledger settings, where every feature has its own box with all its details.\n(also /fledger settings)",
+            { type = "button", name = GetString(FURYSINVENTORYLEDGER_OPEN_SETTINGS), width = "half",
+              tooltip = GetString(FURYSINVENTORYLEDGER_OPENS_INVENTORY_LEDGER_SETTINGS_WHERE_EVERY),
               func = function() walk:Hide() FIL.OpenSettings() end },
-            { type = "button", name = "How the ledger works", width = "half",
-              tooltip = "One page on how the ledger works: what it lists, the summary and getting it out of the game.\n(also /fledger guide)",
+            { type = "button", name = GetString(FURYSINVENTORYLEDGER_HOW_THE_LEDGER_WORKS), width = "half",
+              tooltip = GetString(FURYSINVENTORYLEDGER_ONE_PAGE_ON_HOW_THE_LEDGER),
               func = function() walk:Hide() FIL.ShowStart() end },
-            { type = "description", text = "Want this guide again later? Click Start here in the summary's title bar, or type /fledger start." },
+            { type = "description", text = GetString(FURYSINVENTORYLEDGER_WANT_THIS_GUIDE_AGAIN_LATER_CLICK) },
         } }
 end
 
@@ -1829,7 +1826,7 @@ function FIL.ShowWalkthrough()
     SV.walkthroughPending = nil
     if not walk then
         walk = FIL.Theme.SettingsWindow(nil, {
-            title = "Fury's Inventory Ledger: Start here", version = FIL.version,
+            title = GetString(FURYSINVENTORYLEDGER_FURY_S_INVENTORY_LEDGER_START_HERE), version = FIL.version,
             steps = { StepWelcome(), StepFill(), StepOpen(), StepRead(), StepFind(), StepWindow(),
                       StepGuildBanks(), StepMarket(), StepExcel(), StepDone() },
         })
@@ -1859,8 +1856,8 @@ local function Slash(args)
         ScanEverythingReadable()
         pending.house = nil   -- read here and now, on the next line
         local ok, house, count = ScanPlacedFurniture()
-        Msg("Rescanned this character, bank, craft bag and readable storage.")
-        if ok then Msg("Counted <<1>> placed furniture in <<2>>.", count, house) end
+        Msg(GetString(FURYSINVENTORYLEDGER_RESCANNED_THIS_CHARACTER_BANK_CRAFT_BAG))
+        if ok then Msg(GetString(FURYSINVENTORYLEDGER_COUNTED_PLACED_FURNITURE_IN), count, house) end
     elseif cmd == "start" then
         FIL.ShowWalkthrough()
     elseif cmd == "guide" then
@@ -1876,25 +1873,25 @@ local function Slash(args)
     elseif cmd == "sep" then
         if rest == "comma" or rest == "tab" then
             SV.settings.sep = rest
-            Msg("In-game copy will use <<1>> separators.", rest)
+            Msg(GetString(FURYSINVENTORYLEDGER_IN_GAME_COPY_WILL_USE_SEPARATORS), rest)
         else
-            Msg("Usage: /fledger sep tab   or   /fledger sep comma")
+            Msg(GetString(FURYSINVENTORYLEDGER_USAGE_FLEDGER_SEP_TAB_OR_FLEDGER))
         end
     else
-        Help(FIL.title .. " v" .. FIL.version .. " commands:")
-        Help("/fledger  open the summary")
-        Help("/fledger start  the Start here guide: the first setup, one step at a time")
-        Help("/fledger guide  how the ledger works, in one page")
-        Help("/fledger find WORDS  where an item or set is, across every character and account")
-        Help("/fledger window  the inventory window: every item on every account, with filters")
-        Help("/fledger copy  open the copy window (Excel-ready)")
-        Help("/fledger export  prepare the full Excel file for the Windows tools (asks before it reloads)")
-        Help("/fledger scan  rescan everything readable right now")
-        Help("/fledger chars  list scanned characters and who's still missing")
-        Help("/fledger forget NAME  drop a deleted character")
-        Help("/fledger sep tab, /fledger sep comma  separator for the copy window")
-        Help("/fledger settings  open the settings (or the gear on either window)")
-        Help("/fledger tools  get the Windows tools (Excel export) from GitHub")
+        Help(FIL.title .. " v" .. FIL.version .. GetString(FURYSINVENTORYLEDGER_COMMANDS))
+        Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_OPEN_THE_SUMMARY))
+        Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_START_THE_START_HERE_GUIDE))
+        Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_GUIDE_HOW_THE_LEDGER_WORKS))
+        Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_FIND_WORDS_WHERE_AN_ITEM))
+        Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_WINDOW_THE_INVENTORY_WINDOW_EVERY))
+        Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_COPY_OPEN_THE_COPY_WINDOW))
+        Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_EXPORT_PREPARE_THE_FULL_EXCEL))
+        Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_SCAN_RESCAN_EVERYTHING_READABLE_RIGHT))
+        Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_CHARS_LIST_SCANNED_CHARACTERS_AND))
+        Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_FORGET_NAME_DROP_A_DELETED))
+        Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_SEP_TAB_FLEDGER_SEP_COMMA))
+        Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_SETTINGS_OPEN_THE_SETTINGS_OR))
+        Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_TOOLS_GET_THE_WINDOWS_TOOLS))
     end
 end
 
@@ -2052,17 +2049,17 @@ local function OnLoaded(_, addonName)
     -- 1.6.2: the same header as every Fury addon (LibFury): title and version, Start here
     -- after them, the gear and close button at the right, each with a hover tip.
     local T = FIL.Theme
-    T.SetTitle(FurysInventoryLedgerWindow, FIL.title .. " - Export / Copy", FIL.version)
+    T.SetTitle(FurysInventoryLedgerWindow, FIL.title .. GetString(FURYSINVENTORYLEDGER_EXPORT_COPY), FIL.version)
     T.SetTitle(FurysInventoryLedgerSummary, FIL.title, FIL.version)
     T.StartButton(FurysInventoryLedgerSummary, FIL.ShowWalkthrough,
-        "New here? A short guide through the first setup: item tooltips, filling the list and getting it into Excel.\n(also /fledger start)")
+        GetString(FURYSINVENTORYLEDGER_NEW_HERE_A_SHORT_GUIDE_THROUGH))
     T.CloseTip(FurysInventoryLedgerWindow:GetNamedChild("Close"))
     T.CloseTip(FurysInventoryLedgerSummary:GetNamedChild("Close"))
     -- The other Fury addons, one click each, in the title bar (LibFury).
     T.TitleIcons(FurysInventoryLedgerSummary, FurysInventoryLedgerSummary:GetNamedChild("Settings"))
 
     FIL.HookTooltips()
-    FurysInventoryLedgerSummary:GetNamedChild("FindBg"):GetNamedChild("Edit"):SetDefaultText("Find an item or set")
+    FurysInventoryLedgerSummary:GetNamedChild("FindBg"):GetNamedChild("Edit"):SetDefaultText(GetString(FURYSINVENTORYLEDGER_FIND_AN_ITEM_OR_SET))
 
     FIL.Theme.Slash(Slash, "/furyledger", "/fledger", "/ledger")   -- 2026.12.08.01: /ledger only when it is free
     BuildSettings()

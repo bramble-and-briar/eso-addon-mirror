@@ -44,11 +44,11 @@ end
 -- for the hover text, the same thing one item per line.
 function CT.WalletSummary(data)
     local a = data.account or {}
-    if not a.bankGold then return "Bank: not read yet. Log in on any character of this account.", nil end
-    local short = string.format("Bank: %s gold  ·  %s Tel Var  ·  %s AP  ·  %s vouchers  ·  space %d/%d",
+    if not a.bankGold then return GetString(FURYSCHARACTERTRACKER_BANK_NOT_READ_YET_LOG_IN), nil end
+    local short = string.format(GetString(FURYSCHARACTERTRACKER_BANK_GOLD_TEL_VAR_AP_VOUCHERS),
         CT.Theme.Secret(U.Comma(a.bankGold)), U.Comma(a.bankTelvar), U.Comma(a.bankAP), U.Comma(a.bankVouchers), a.bankUsed or 0, a.bankSize or 0)
-    local long = { "In the bank", "  Gold  " .. CT.Theme.Secret(U.Comma(a.bankGold)), "  Tel Var  " .. U.Comma(a.bankTelvar), "  Alliance Points  " .. U.Comma(a.bankAP),
-                   "  Writ vouchers  " .. U.Comma(a.bankVouchers), string.format("  Bank space  %d / %d", a.bankUsed or 0, a.bankSize or 0) }
+    local long = { GetString(FURYSCHARACTERTRACKER_IN_THE_BANK), GetString(FURYSCHARACTERTRACKER_GOLD_2) .. CT.Theme.Secret(U.Comma(a.bankGold)), GetString(FURYSCHARACTERTRACKER_TEL_VAR) .. U.Comma(a.bankTelvar), GetString(FURYSCHARACTERTRACKER_ALLIANCE_POINTS) .. U.Comma(a.bankAP),
+                   GetString(FURYSCHARACTERTRACKER_WRIT_VOUCHERS) .. U.Comma(a.bankVouchers), string.format(GetString(FURYSCHARACTERTRACKER_BANK_SPACE), a.bankUsed or 0, a.bankSize or 0) }
     local shared = {}
     for _, text in ipairs(a.wallet or {}) do
         local p = U.Split(text, "|")
@@ -56,19 +56,19 @@ function CT.WalletSummary(data)
     end
     if not a.wallet and a.transmutes then shared[1] = { name = "Transmute Crystals", amount = a.transmutes } end
     if #shared > 0 then
-        long[#long + 1] = "\nShared by the whole account"
+        long[#long + 1] = GetString(FURYSCHARACTERTRACKER_SHARED_BY_THE_WHOLE_ACCOUNT)
         local parts = {}
         for _, item in ipairs(shared) do
             long[#long + 1] = string.format("  %s  %s", item.name, U.Comma(item.amount))
             parts[#parts + 1] = string.format("%s %s", U.Comma(item.amount), item.name)
         end
-        short = short .. "  ·  Account: " .. table.concat(parts, "  ·  ")
+        short = short .. GetString(FURYSCHARACTERTRACKER_ACCOUNT) .. table.concat(parts, "  ·  ")
     end
     return short, table.concat(long, "\n")
 end
 
 local function Money(key, title, width, field, what)
-    return { key = key, title = title, width = width, sum = true, head = what .. " by this character. The bottom row is the total.",
+    return { key = key, title = title, width = width, sum = true, head = what .. GetString(FURYSCHARACTERTRACKER_BY_THIS_CHARACTER_THE_BOTTOM_ROW),
              value = function(e) return e.c[field] or 0 end,
              -- 1.9.24: gold reads ••• in Stealth mode (LibFury)
              display = function(v)
@@ -94,9 +94,9 @@ local function ChampionTree(index)
                      local tree = c and c.cp and c.cp[index]
                      if tree then return tree.name end
                  end
-                 return "CP " .. index
+                 return GetString(FURYSCHARACTERTRACKER_CP) .. index
              end,
-             head = "Champion Points spent in this tree, out of the points this character has for it.",
+             head = GetString(FURYSCHARACTERTRACKER_CHAMPION_POINTS_SPENT_IN_THIS_TREE),
              -- Champion Points are shared by the account, so there is nothing to add up on the Total row.
              foot = function() return "" end,
              max = function(e) local t = Tree(e, index); return t and (t.spent + t.unspent) > 0 and (t.spent + t.unspent) or nil end,
@@ -104,8 +104,8 @@ local function ChampionTree(index)
              display = function(v, e) local t = Tree(e, index); return t and U.Of(v, t.spent + t.unspent) or "-" end,
              tip = function(e)
                  local t = Tree(e, index)
-                 if not t then return "Not read yet" end
-                 return string.format("%s: %d spent, %d not spent\nViolet = every point in this tree spent", t.name, t.spent, t.unspent)
+                 if not t then return GetString(FURYSCHARACTERTRACKER_NOT_READ_YET) end
+                 return string.format(GetString(FURYSCHARACTERTRACKER_SPENT_NOT_SPENT_VIOLET_EVERY_POINT), t.name, t.spent, t.unspent)
              end }
 end
 
@@ -120,20 +120,20 @@ CT.Track({
         EVENT_MANAGER:AddFilterForEvent(CT.name .. "Bag", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
     end,
     columns = {
-        Money("gold", "Gold", 112, "gold", "Gold carried"), Money("telvar", "Tel Var", 88, "telvar", "Tel Var stones carried"),
-        Money("ap", "AP", 100, "ap", "Alliance Points held"), Money("vouchers", "Vouchers", 96, "vouchers", "Writ vouchers held"),
-        { key = "bag", title = "Bag", width = 84, bar = false, value = function(e) return e.c.bagUsed or 0 end,
-          head = "Bag: backpack slots used, out of the slots this character has.",
+        Money("gold", GetString(FURYSCHARACTERTRACKER_GOLD), 112, "gold", GetString(FURYSCHARACTERTRACKER_GOLD_CARRIED)), Money("telvar", GetString(FURYSCHARACTERTRACKER_TEL_VAR_2), 88, "telvar", GetString(FURYSCHARACTERTRACKER_TEL_VAR_STONES_CARRIED)),
+        Money("ap", GetString(FURYSCHARACTERTRACKER_AP), 100, "ap", GetString(FURYSCHARACTERTRACKER_ALLIANCE_POINTS_HELD)), Money("vouchers", GetString(FURYSCHARACTERTRACKER_VOUCHERS), 96, "vouchers", GetString(FURYSCHARACTERTRACKER_WRIT_VOUCHERS_HELD)),
+        { key = "bag", title = GetString(FURYSCHARACTERTRACKER_BAG), width = 84, bar = false, value = function(e) return e.c.bagUsed or 0 end,
+          head = GetString(FURYSCHARACTERTRACKER_BAG_BACKPACK_SLOTS_USED_OUT_OF),
           display = function(v, e) return e.c.bagSize and U.Of(v, e.c.bagSize) or "-" end,
           dim = function(_, e) return not e.c.bagSize end,
-          tip = function(e) return e.c.bagSize and string.format("Backpack: %d used, %d free", e.c.bagUsed, e.c.bagSize - e.c.bagUsed) or "Not read yet" end },
+          tip = function(e) return e.c.bagSize and string.format(GetString(FURYSCHARACTERTRACKER_BACKPACK_USED_FREE), e.c.bagUsed, e.c.bagSize - e.c.bagUsed) or GetString(FURYSCHARACTERTRACKER_NOT_READ_YET) end },
         ChampionTree(1), ChampionTree(2), ChampionTree(3),
     },
     sections = function(e)
         local c = e.c
-        local section = { title = "Wallet & CP", items = {
-            { "Gold", CT.Theme.Secret(U.Comma(c.gold)) }, { "Tel Var", U.Comma(c.telvar) }, { "Alliance Points", U.Comma(c.ap) }, { "Writ vouchers", U.Comma(c.vouchers) },
-            { "Bag", c.bagSize and (U.Whole(c.bagUsed) .. " / " .. U.Whole(c.bagSize)) or "-" } } }
+        local section = { title = GetString(FURYSCHARACTERTRACKER_WALLET_CP), items = {
+            { GetString(FURYSCHARACTERTRACKER_GOLD), CT.Theme.Secret(U.Comma(c.gold)) }, { GetString(FURYSCHARACTERTRACKER_TEL_VAR_2), U.Comma(c.telvar) }, { GetString(FURYSCHARACTERTRACKER_ALLIANCE_POINTS_2), U.Comma(c.ap) }, { GetString(FURYSCHARACTERTRACKER_WRIT_VOUCHERS_2), U.Comma(c.vouchers) },
+            { GetString(FURYSCHARACTERTRACKER_BAG), c.bagSize and (U.Whole(c.bagUsed) .. " / " .. U.Whole(c.bagSize)) or "-" } } }
         for _, t in ipairs(c.cp or {}) do
             section.items[#section.items + 1] = { t.name, U.Whole(t.spent) .. " / " .. U.Whole(t.spent + t.unspent), done = t.unspent == 0 and t.spent > 0 }
         end

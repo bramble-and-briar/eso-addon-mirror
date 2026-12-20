@@ -98,7 +98,7 @@ function Win:BuildTabs()
     local parent = FurysCharacterTracker_WindowViews
     for i, view in ipairs(CT.VIEWS) do
         local label = WINDOW_MANAGER:CreateControl("FurysCharacterTracker_WindowTab" .. i, parent, CT_LABEL)
-        label:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
+        label:SetFont(CT.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
         label:SetText(view.title)
         label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
         label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -169,6 +169,7 @@ function Win:Initialize()
     end)
 
     ZO_ScrollList_AddDataType(self.list, ROW_TYPE, "FurysCharacterTracker_Row", ROW_HEIGHT, function(control, data)
+        CT.ThemeRow(control, "FurysCharacterTracker_Row")
         self:SetupRow(control, data)
     end)
 
@@ -203,7 +204,7 @@ function Win:Initialize()
         self.footer[def.id] = button
     end
 
-    FurysCharacterTracker_WindowLegend:SetText(X.LEGEND)
+    FurysCharacterTracker_WindowLegend:SetText(X.LEGEND)   -- 2026.12.19.04: the ESO theme words it in UI/Fury.lua
     -- 1.5.6: the version sits in the title, and Start here right after it, as in every Fury addon.
     T.SetTitle(FurysCharacterTracker_Window, CT.displayName, CT.version)
     FurysCharacterTracker_WindowSubtitle:SetText("")
@@ -336,7 +337,7 @@ local function EnsureCells(row, count)
     for i = #row.cells + 1, count do
         local label = WINDOW_MANAGER:CreateControl(base .. "Cell" .. i, row, CT_LABEL)
         label:SetDrawLayer(DL_TEXT)
-        label:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
+        label:SetFont(CT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
         label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
         label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
         label:SetMouseEnabled(true)
@@ -353,11 +354,13 @@ local function CellRect(cell, kind)
     if kind == "tile" then
         -- Above the row's stripe (level 3) and hover highlight (level 5), under the cell text.
         rect = T.Rect(name, cell.row, T.VIOLET, DL_BACKGROUND, 8)
-        rect:SetColor(VIOLET[1], VIOLET[2], VIOLET[3], 0.9)
+        -- 2026.12.19.04: the ESO theme's accent is the game's white text color, so its tile is a
+        -- light grey (white, mostly see-through) that the text stays readable on.
+        rect:SetColor(VIOLET[1], VIOLET[2], VIOLET[3], T.ESO and 0.32 or 0.9)
     else
         -- How far along an in-progress cell is: a faint bar from the left edge.
         rect = T.Rect(name, cell.row, T.VIOLET, DL_BACKGROUND, 7)
-        rect:SetColor(VIOLET[1], VIOLET[2], VIOLET[3], 0.24)
+        rect:SetColor(VIOLET[1], VIOLET[2], VIOLET[3], T.ESO and 0.12 or 0.24)
     end
     rect:SetAnchor(LEFT, cell.row, LEFT, cell.x or 6, 0)
     rect:SetDimensions(cell.w or 10, ROW_HEIGHT - 4)
@@ -405,7 +408,7 @@ local function PaintCell(cell, column, e)
     cell.label:SetText(text)
     -- 1.9.17 (Albert: numbers on the violet tiles looked blurry): dark text on a light tile gets no
     -- shadow. The thick shadow drew a dark halo around dark letters, which read as a blur.
-    cell.label:SetFont(look.maxed and FONT_ON_TILE or "$(ANTIQUE_FONT)|18|soft-shadow-thin")
+    cell.label:SetFont(CT.Theme.Font(look.maxed and FONT_ON_TILE or "$(ANTIQUE_FONT)|18|soft-shadow-thin"))
     local rgb = (look.maxed and INK) or (look.warn and T.RGB.WARN) or (look.pick and PICK) or (look.dim and DIM) or TEXT
     cell.label:SetColor(rgb[1], rgb[2], rgb[3], 1)
 end
@@ -442,7 +445,7 @@ local Marked = T.Pick
 local function AccountChoices()
     local choices, current = {}, 1
     for i, entry in ipairs(CT.Accounts()) do
-        choices[i] = { id = i, label = CT.ViewLabel(entry), text = CT.ViewLabel(entry) .. (entry == CT.home and "  (you)" or ""), entry = entry }
+        choices[i] = { id = i, label = CT.ViewLabel(entry), text = CT.ViewLabel(entry) .. (entry == CT.home and (GetString(FURYSCHARACTERTRACKER_YOU)) or ""), entry = entry }
         if entry.world == CT.view.world and entry.account == CT.view.account then current = i end
     end
     return choices, current
@@ -485,7 +488,7 @@ function Win.Pick(owner, id, field, values)
     local current = (CT.Data().manual[id] or {})[field] or ""
     ClearMenu()
     for _, value in ipairs(values) do
-        AddMenuItem(Marked(value == "" and "(none)" or value, value == current), function()
+        AddMenuItem(Marked(value == "" and (GetString(FURYSCHARACTERTRACKER_NONE)) or CT.Roster.PickText(value), value == current), function()
             CT.Roster:SetManual(id, field, value)
             Win:Refresh()
         end)
@@ -507,21 +510,21 @@ RowMenu = function(e, unread)   -- 1.9.21: declared above CellClick
     local name = e and e.name or unread.name
     ClearMenu()
     if e then
-        AddMenuItem("Details for " .. name, function() CT.Details:Show(e.id) end)
-        AddMenuItem(e.m.note and "Edit the note" or "Write a note", function() CT.TextWindow:ShowNote(e.id) end)
-        AddMenuItem("Copy " .. name .. " for Discord", function()
+        AddMenuItem(GetString(FURYSCHARACTERTRACKER_DETAILS_FOR) .. name, function() CT.Details:Show(e.id) end)
+        AddMenuItem(e.m.note and (GetString(FURYSCHARACTERTRACKER_EDIT_THE_NOTE)) or GetString(FURYSCHARACTERTRACKER_WRITE_A_NOTE), function() CT.TextWindow:ShowNote(e.id) end)
+        AddMenuItem(GetString(FURYSCHARACTERTRACKER_COPY) .. name .. GetString(FURYSCHARACTERTRACKER_FOR_DISCORD), function()
             local entry = CT.Roster:Entry(e.id)
             if entry then CT.TextWindow:ShowCopy(CT.Pages.DiscordCharacter(entry)) end
         end)
-        AddMenuItem("Move up", function() Move(e.id, "up") end)
-        AddMenuItem("Move down", function() Move(e.id, "down") end)
-        AddMenuItem("Move to the top", function() Move(e.id, "top") end)
-        AddMenuItem("Move to the bottom", function() Move(e.id, "bottom") end)
+        AddMenuItem(GetString(FURYSCHARACTERTRACKER_MOVE_UP), function() Move(e.id, "up") end)
+        AddMenuItem(GetString(FURYSCHARACTERTRACKER_MOVE_DOWN), function() Move(e.id, "down") end)
+        AddMenuItem(GetString(FURYSCHARACTERTRACKER_MOVE_TO_THE_TOP), function() Move(e.id, "top") end)
+        AddMenuItem(GetString(FURYSCHARACTERTRACKER_MOVE_TO_THE_BOTTOM), function() Move(e.id, "bottom") end)
     end
-    AddMenuItem("Remove " .. name .. " from the board", function()
+    AddMenuItem(GetString(FURYSCHARACTERTRACKER_REMOVE) .. name .. GetString(FURYSCHARACTERTRACKER_FROM_THE_BOARD), function()
         CT.Roster:Hide(e and e.id or unread.key)
         Win:Refresh()
-        U.Print("Turned %s off: it left the board and is not read when you log in on it. Character Tracker settings > Characters to track turns it back on.", name)
+        U.Print(GetString(FURYSCHARACTERTRACKER_TURNED_OFF_IT_LEFT_THE_BOARD), name)
     end)
     ShowMenu()
 end
@@ -546,7 +549,7 @@ local function SetupUnreadRow(row, data, columns)
             end
             cell.label:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
             cell.label:SetText(text)
-            cell.label:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
+            cell.label:SetFont(CT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
             cell.label:SetColor(DIM[1], DIM[2], DIM[3], 1)
             cell.label.furyRow = row
             cell.label.furyUnread, cell.label.furyUnreadTip = info, tip
@@ -585,7 +588,7 @@ function Win:SetupTotals(totals)
         if self.columns[i] then
             HideRects(cell)
             cell.label:SetText(totals[i])
-            cell.label:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thick")
+            cell.label:SetFont(CT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"))
             cell.label:SetColor(VIOLET[1], VIOLET[2], VIOLET[3], 1)
             cell.label:SetMouseEnabled(false)
         end
@@ -675,7 +678,7 @@ local function FitColumns(columns, entries)
         Win.measure = measure
     end
     local function Width(font, text)
-        measure:SetFont(font)
+        measure:SetFont(CT.Theme.Font(font))
         text = tostring(text or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
         local icons = 0
         text = text:gsub("|t(%d+):[^|]*|t", function(size) icons = icons + tonumber(size); return "" end)
@@ -778,7 +781,7 @@ function Win:Refresh()
 
     self.footer.scan:SetHidden(not CT.IsHome())
     local choices, current = AccountChoices()
-    T.SetDrop(self.accountButton, { prefix = "Account: ", choices = choices, value = current, tip = X.ACCOUNT_TIP, min = 160,
+    T.SetDrop(self.accountButton, { prefix = GetString(FURYSCHARACTERTRACKER_ACCOUNT_2), choices = choices, value = current, tip = X.ACCOUNT_TIP, min = 160,
         onPick = function(id) CT.SetView(choices[id].entry) end })
     self:LayoutFooter()
 

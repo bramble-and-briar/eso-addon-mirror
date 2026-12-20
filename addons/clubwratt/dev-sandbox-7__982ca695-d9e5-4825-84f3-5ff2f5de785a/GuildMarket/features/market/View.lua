@@ -5,7 +5,8 @@
 -- A row is an item's number; its cells are worded (Cells, MarketWords) from the columns of the engine's reading
 -- (Readings.Market) as the row comes into sight. With the Buy List tick on, the rows are the Buy List's listings
 -- instead (MarketList); with the Shopping List tick on, the Shopping List's items, listed now or not
--- (ShoppingRows: each worded from the item's own figures as the reading's rows are). The view answers every name of a row any action may ask (get: what, item, kind, link,
+-- (ShoppingRows: each worded from the item's own figures as the reading's rows are), then its saved searches under a
+-- heading of their own, each one line across the row (MarketSearches), A on one its editor. The view answers every name of a row any action may ask (get: what, item, kind, link,
 -- name, trader, guild, guildName, stack, total, each, ends, seller, level, quality) for the listing that stands
 -- for the item, with `what` "item"; for a Buy List row, the list's entry, with `what` "entry" and `entry` its place
 -- on the list (an entry is the
@@ -30,12 +31,14 @@
 -- made or stale is read again WEAVE_MS on, and so is the place at "index settled", so the rows of the session's
 -- first Market come in as the index prices every item behind them.
 --
--- Categories. An item's category is the game's answer; an item its link settled was never asked and has none.
--- The player leaves categories out (the set "categories"); the reading is asked for the ones kept in, filled into
--- the spec's own list in place. While any is left out on the place on show, each reading of the whole ask also
--- lists the items it met that have none (the reading's `bare`), as many as the session may still ask about, and
--- these are handed to Questions.Category; each answer touches its item, and the weave brings it in or takes it
--- out. With none left out, or the place gone, nothing is asked (Questions.Wanting).
+-- Categories. The Category filter is the trader's own categories (market/Tree.lua), set in the Filters panel
+-- (market/Panel.lua) with the trader search's own filters (market/Search.lua: what the reading holds a row to). An
+-- item's place among them is the game's answer (facts/Answers' filing); an item its link settled, or one answered
+-- before filings were asked, has none yet and goes by the Market's own category. While the tree narrows the place
+-- on show, each reading of the whole ask also lists the items it met that have no answer or no filing (the
+-- reading's `bare`), as many as the session may still ask about, and these are handed to Questions.Category; each
+-- answer touches its item, and the weave brings it in or takes it out. With every category shown, or the place
+-- gone, nothing is asked (Questions.Wanting).
 --
 --   MarketView.READ      "market read" (place name, rows): a first reading of a place ended
 --   MarketView.READ_MB   the megabytes of room a reading is refused under (Room.For)
@@ -68,9 +71,11 @@ local Shell = GM.Shell
 local Where = GM.Where
 local Words = GM.MarketWords
 local Join = GM.MarketJoin
+local Searches = GM.MarketSearches
 local List = GM.MarketList
 local ShoppingList = GM.ShoppingList
 local Shopping = GM.ShoppingRows
+local Search = GM.MarketSearch
 
 local MarketView = {}
 
@@ -94,7 +99,7 @@ local function State(name)
   local S = states[name]
   if not S then
     S = { name = name, J = Join.New(), callers = { {}, {} }, side = 1, counter = {}, touched = {}, isTouched = {}, touchedCount = 0,
-      spec = { ticks = {}, categories = {}, limit = LIMIT, first = FIRST } }
+      spec = { ticks = {}, limit = LIMIT, first = FIRST } }
     S.taker = function(R, from, to) Took(S, R, from, to) end
     S.weave = function() Weave(S) end
     S.counted = function(R) Counted(S, R) end
@@ -131,9 +136,9 @@ local function Spec(S, ask)
       ticks[#ticks + 1] = TICKS[i]
     end
   end
-  local kept = Words.Kept(filters.categories, spec.categories)
-  spec.bare = kept > 0 and Questions.CategoriesLeft() or 0
-  Questions.Wanting(kept > 0)
+  local narrows = Search.Spec(filters, spec)
+  spec.bare = narrows and Questions.CategoriesLeft() or 0
+  Questions.Wanting(narrows)
 end
 
 local function Line(S, R, how)
@@ -319,8 +324,9 @@ local function Read(ask, rows)
   Join.Reset(S.J)
   live = S
   if S.list or S.shop then
-    local order = ask.sort == "name" and ask.order or nil      -- (by name: the order of its other columns is the list's)
-    local n = S.list and List.Read(rows, ask.words, order) or Shopping.Read(rows, ask.words, order)
+    local n = S.list and List.Read(rows, ask.words, ask.sort, ask.order)
+      or Shopping.Read(rows, ask.words, ask.sort, ask.order)
+    n = n + (S.shop and Searches.Read(rows, ask.words) or 0)
     Counted(S)                  -- (after the list's rows: the Shopping List's count is the walk they made)
     rows:Final()
     Signal.Emit(MarketView.READ, S.name, n)
@@ -595,7 +601,7 @@ local COLUMN = { kind = "kind", trader = "trader", stack = "stack", total = "tot
 
 local function Get(row, name)
   if type(row) ~= "number" then
-    return nil
+    return Searches.Get(row, name)
   elseif row < 0 then
     return ListGet(row, name)
   end
@@ -624,7 +630,9 @@ local function Get(row, name)
 end
 
 local function Beside(row, place)
-  if row < 0 then
+  if type(row) ~= "number" then
+    return Searches.Beside(row)
+  elseif row < 0 then
     local L = List.Of(row, Clock.Seconds())
     if L.held ~= 1 then
       return nil
@@ -641,7 +649,9 @@ end
 -- Under the tooltip beside a row: where its listing can be bought, by its guild (a Buy List row's own, kept with it).
 local function BesideWords(row, place, add)
   local guildId, guildName
-  if row < 0 then
+  if type(row) ~= "number" then
+    return
+  elseif row < 0 then
     local guild = List.Of(row, Clock.Seconds()).guild
     guildId, guildName = guild ~= 0 and guild or nil, guild ~= 0 and List.GuildName(row) or nil
   else
@@ -699,6 +709,8 @@ Views.Declare({
   reading = Words.READING,
   empty = Empty,
   frame = Frame,
+  heading = Searches.Heading,
+  span = Searches.Span,
   beside = Beside,
   words = BesideWords,
   get = Get,

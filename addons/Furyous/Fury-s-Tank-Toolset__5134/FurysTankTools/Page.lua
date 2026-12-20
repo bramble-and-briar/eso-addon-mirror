@@ -33,27 +33,27 @@ local LINE_H, GAP_SECTION = 24, 14
 
 -- Buffs a tank wants on, as the game names them.
 local BUFFS = {
-    { name = "Major Resolve",    tip = "More physical and spell resistance. Already in your resistance numbers." },
-    { name = "Minor Resolve",    tip = "More physical and spell resistance. Already in your resistance numbers." },
-    { name = "Major Protection", tip = "10% less damage taken. Counted in the damage numbers above." },
-    { name = "Minor Protection", tip = "5% less damage taken. Counted in the damage numbers above." },
-    { name = "Major Evasion",    tip = "Less damage from area attacks. Not counted in the numbers above." },
-    { name = "Minor Evasion",    tip = "Less damage from area attacks. Not counted in the numbers above." },
+    { name = "Major Resolve",    tip = GetString(FURYSTANKTOOLS_MORE_PHYSICAL_AND_SPELL_RESISTANCE_ALREADY) },
+    { name = "Minor Resolve",    tip = GetString(FURYSTANKTOOLS_MORE_PHYSICAL_AND_SPELL_RESISTANCE_ALREADY) },
+    { name = "Major Protection", tip = GetString(FURYSTANKTOOLS_N10_LESS_DAMAGE_TAKEN_COUNTED_IN) },
+    { name = "Minor Protection", tip = GetString(FURYSTANKTOOLS_N5_LESS_DAMAGE_TAKEN_COUNTED_IN) },
+    { name = "Major Evasion",    tip = GetString(FURYSTANKTOOLS_LESS_DAMAGE_FROM_AREA_ATTACKS_NOT) },
+    { name = "Minor Evasion",    tip = GetString(FURYSTANKTOOLS_LESS_DAMAGE_FROM_AREA_ATTACKS_NOT) },
 }
 
 -- Debuffs a tank (or the group) puts on a boss.
 local DEBUFFS = {
-    { name = "Major Breach",        tip = "Less resistance on the target: more damage for your group." },
-    { name = "Minor Breach",        tip = "Less resistance on the target: more damage for your group." },
-    { name = "Major Vulnerability", tip = "The target takes more damage." },
-    { name = "Minor Vulnerability", tip = "The target takes more damage." },
-    { name = "Major Maim",          tip = "The target does less damage." },
-    { name = "Minor Maim",          tip = "The target does less damage." },
-    { name = "Off Balance",         tip = "The target takes more damage; heavy attacks can stun it." },
-    { name = "Minor Brittle",       tip = "The target takes more critical damage." },
-    { name = "Minor Lifesteal",     tip = "Your group heals a little when it hits the target." },
-    { name = "Minor Magickasteal",  tip = "Your group gets magicka back when it hits the target." },
-    { name = "Crusher",             tip = "Less resistance on the target, from the Crusher weapon enchantment." },
+    { name = "Major Breach",        tip = GetString(FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_MORE) },
+    { name = "Minor Breach",        tip = GetString(FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_MORE) },
+    { name = "Major Vulnerability", tip = GetString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE) },
+    { name = "Minor Vulnerability", tip = GetString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE) },
+    { name = "Major Maim",          tip = GetString(FURYSTANKTOOLS_THE_TARGET_DOES_LESS_DAMAGE) },
+    { name = "Minor Maim",          tip = GetString(FURYSTANKTOOLS_THE_TARGET_DOES_LESS_DAMAGE) },
+    { name = "Off Balance",         tip = GetString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_DAMAGE_HEAVY) },
+    { name = "Minor Brittle",       tip = GetString(FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_CRITICAL_DAMAGE) },
+    { name = "Minor Lifesteal",     tip = GetString(FURYSTANKTOOLS_YOUR_GROUP_HEALS_A_LITTLE_WHEN) },
+    { name = "Minor Magickasteal",  tip = GetString(FURYSTANKTOOLS_YOUR_GROUP_GETS_MAGICKA_BACK_WHEN) },
+    { name = "Crusher",             tip = GetString(FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_FROM) },
 }
 
 -- 1.0.32: tips by name, and which Battle Box line already shows which debuff.
@@ -340,12 +340,12 @@ local function Cell(col, text, font, color, align, tip, oneLine)
             measureLabel = WINDOW_MANAGER:CreateControl("FurysTankTools_PageMeasure", child, CT_LABEL)
             measureLabel:SetHidden(true)
         end
-        measureLabel:SetFont(font)
+        measureLabel:SetFont(TT.Theme.Font(font))
         if measureLabel:GetStringWidth(text) > col[2] then font = "$(ANTIQUE_FONT)|16|soft-shadow-thick" end
     end
     if state.font ~= font then
         state.font = font
-        label:SetFont(font)
+        label:SetFont(TT.Theme.Font(font))
     end
     if state.width ~= col[2] then
         state.width = col[2]
@@ -419,11 +419,11 @@ local function CapText(value, cap, fmt)
     if value > cap then
         local over = value - cap
         local color = (fmt == Fmt and over <= 1000) and T.GOOD or (fmt == Fmt and over <= 3000) and T.WARN or T.BAD
-        return { fmt(over) .. " over (wasted)", color }
+        return { fmt(over) .. GetString(FURYSTANKTOOLS_OVER_WASTED), color }
     elseif value == cap then
-        return { "at the cap", T.GOOD }
+        return { GetString(FURYSTANKTOOLS_AT_THE_CAP), T.GOOD }
     end
-    return { fmt(cap - value) .. " under", T.TEXT }
+    return { fmt(cap - value) .. GetString(FURYSTANKTOOLS_UNDER), T.TEXT }
 end
 
 local function PctPoints(n)
@@ -435,86 +435,86 @@ end
 ------------------------------------------------------------------------------
 local function DrawCaps(s)
     local T = TT.Theme
-    Section("Your numbers and the caps")
-    Heads("Now", "Cap", "")
-    Row("Physical resistance", { Fmt(s.physical), T.TEXT }, { Fmt(RESIST_CAP), T.MUTED }, CapText(s.physical, RESIST_CAP, Fmt),
-        "Stops physical, bleed, poison and disease damage. 33,100 is the cap: 50% less damage against PvE mobs (they have 100 penetration). Anything past it is wasted.")
-    Row("Spell resistance", { Fmt(s.spell), T.TEXT }, { Fmt(RESIST_CAP), T.MUTED }, CapText(s.spell, RESIST_CAP, Fmt),
-        "Stops flame, frost, shock and magic damage. 33,100 is the cap: 50% less damage against PvE mobs. Anything past it is wasted.")
-    Row("Block mitigation", { PctPoints(s.block), T.TEXT }, { PctPoints(BLOCK_CAP), T.MUTED }, CapText(s.block, BLOCK_CAP, PctPoints),
-        "How much of a hit your block stops, as the game's advanced stats show it. The cap is 90%.")
-    Row("Critical resistance", { Fmt(s.critResist), T.TEXT }, { "none", T.MUTED }, { "PvP only", T.MUTED },
-        "Less damage from critical hits. It has no cap. Mobs in PvE don't land critical hits, so it only matters against players.")
-    Row("Max health", { Fmt(s.health), T.TEXT }, nil, nil, "Your maximum health right now, buffs included.")
+    Section(GetString(FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS))
+    Heads(GetString(FURYSTANKTOOLS_NOW), GetString(FURYSTANKTOOLS_CAP), "")
+    Row(GetString(FURYSTANKTOOLS_PHYSICAL_RESISTANCE), { Fmt(s.physical), T.TEXT }, { Fmt(RESIST_CAP), T.MUTED }, CapText(s.physical, RESIST_CAP, Fmt),
+        GetString(FURYSTANKTOOLS_STOPS_PHYSICAL_BLEED_POISON_AND_DISEASE))
+    Row(GetString(FURYSTANKTOOLS_SPELL_RESISTANCE), { Fmt(s.spell), T.TEXT }, { Fmt(RESIST_CAP), T.MUTED }, CapText(s.spell, RESIST_CAP, Fmt),
+        GetString(FURYSTANKTOOLS_STOPS_FLAME_FROST_SHOCK_AND_MAGIC))
+    Row(GetString(FURYSTANKTOOLS_BLOCK_MITIGATION), { PctPoints(s.block), T.TEXT }, { PctPoints(BLOCK_CAP), T.MUTED }, CapText(s.block, BLOCK_CAP, PctPoints),
+        GetString(FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR_2))
+    Row(GetString(FURYSTANKTOOLS_CRITICAL_RESISTANCE), { Fmt(s.critResist), T.TEXT }, { GetString(FURYSTANKTOOLS_NONE), T.MUTED }, { GetString(FURYSTANKTOOLS_PVP_ONLY), T.MUTED },
+        GetString(FURYSTANKTOOLS_LESS_DAMAGE_FROM_CRITICAL_HITS_IT))
+    Row(GetString(FURYSTANKTOOLS_MAX_HEALTH), { Fmt(s.health), T.TEXT }, nil, nil, GetString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_BUFFS))
 end
 
 local function DrawMitigation(s)
     local T = TT.Theme
-    Section("Damage you take", "Worked out from your resistance, your block and Major/Minor Protection. Layers multiply, so there is no overall cap.")
-    Heads("Not blocking", "Blocking", "")
+    Section(GetString(FURYSTANKTOOLS_DAMAGE_YOU_TAKE), GetString(FURYSTANKTOOLS_WORKED_OUT_FROM_YOUR_RESISTANCE_YOUR))
+    Heads(GetString(FURYSTANKTOOLS_NOT_BLOCKING), GetString(FURYSTANKTOOLS_BLOCKING), "")
     local kinds = {
-        { "Physical damage stopped", s.physical, "physical", "Physical, bleed, poison and disease damage." },
-        { "Spell damage stopped", s.spell, "spell", "Flame, frost, shock and magic damage." },
+        { GetString(FURYSTANKTOOLS_PHYSICAL_DAMAGE_STOPPED), s.physical, "physical", GetString(FURYSTANKTOOLS_PHYSICAL_BLEED_POISON_AND_DISEASE_DAMAGE), GetString(FURYSTANKTOOLS_WORD_PHYSICAL) },
+        { GetString(FURYSTANKTOOLS_SPELL_DAMAGE_STOPPED), s.spell, "spell", GetString(FURYSTANKTOOLS_FLAME_FROST_SHOCK_AND_MAGIC_DAMAGE), GetString(FURYSTANKTOOLS_WORD_SPELL) },
     }
     for _, kind in ipairs(kinds) do
         local open, guarded = Taken(kind[3], s, false), Taken(kind[3], s, true)
         Row(kind[1], { Pct(open), T.GOOD }, { Pct(guarded), T.GOOD }, nil,
-            "How much of a " .. kind[3] .. " hit you don't take. " .. kind[4])
-        Row("    100,000 " .. kind[3] .. " hit becomes", { Fmt(HIT * (1 - open)), T.TEXT }, { Fmt(HIT * (1 - guarded)), T.TEXT }, nil,
-            "What is left of a 100,000 " .. kind[3] .. " hit after your mitigation.")
+            GetString(FURYSTANKTOOLS_HOW_MUCH_OF_A) .. kind[5] .. GetString(FURYSTANKTOOLS_HIT_YOU_DON_T_TAKE) .. kind[4])
+        Row("    100,000 " .. kind[5] .. GetString(FURYSTANKTOOLS_HIT_BECOMES), { Fmt(HIT * (1 - open)), T.TEXT }, { Fmt(HIT * (1 - guarded)), T.TEXT }, nil,
+            GetString(FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_3) .. kind[5] .. GetString(FURYSTANKTOOLS_HIT_AFTER_YOUR_MITIGATION))
     end
-    local protection = "none"
+    local protection = GetString(FURYSTANKTOOLS_NONE)
     if s.protection > 0 then
         protection = string.format("%d%% (%s)", zo_round(s.protection * 100),
-            (s.buffs["Major Protection"] and s.buffs["Minor Protection"]) and "Major and Minor"
-            or s.buffs["Major Protection"] and "Major" or "Minor")
+            (s.buffs["Major Protection"] and s.buffs["Minor Protection"]) and (GetString(FURYSTANKTOOLS_MAJOR_AND_MINOR))
+            or s.buffs["Major Protection"] and (GetString(FURYSTANKTOOLS_MAJOR)) or GetString(FURYSTANKTOOLS_MINOR))
     end
     local stars = {}
     for _, entry in ipairs(s.cp.stars) do
         if entry.counted then stars[#stars + 1] = string.format("%s %s", entry.name, Pct(entry.value)) end
     end
-    Note("Counted: protection " .. protection .. ", champion points " .. (#stars > 0 and table.concat(stars, ", ") or "none") ..
-        ". The 100,000 hit is one direct single-target hit from a mob. Class and armor passives and sets that cut damage some other way are not counted, so the real number can be a little better. Oblivion damage and mechanics that ignore mitigation are not covered.")
+    Note(GetString(FURYSTANKTOOLS_COUNTED_PROTECTION) .. protection .. GetString(FURYSTANKTOOLS_CHAMPION_POINTS) .. (#stars > 0 and table.concat(stars, ", ") or GetString(FURYSTANKTOOLS_NONE)) ..
+        GetString(FURYSTANKTOOLS_THE_100_000_HIT_IS_ONE))
 end
 
 local function DrawHealth(s)
     local T = TT.Theme
-    Section("Effective health", "How big a hit you could take from full health before you die.")
-    Heads("Not blocking", "Blocking", "")
+    Section(GetString(FURYSTANKTOOLS_EFFECTIVE_HEALTH), GetString(FURYSTANKTOOLS_HOW_BIG_A_HIT_YOU_COULD))
+    Heads(GetString(FURYSTANKTOOLS_NOT_BLOCKING), GetString(FURYSTANKTOOLS_BLOCKING), "")
     local physOpen, physBlock = Taken("physical", s, false), Taken("physical", s, true)
     local spellOpen, spellBlock = Taken("spell", s, false), Taken("spell", s, true)
-    Row("Against physical damage", { Fmt(s.health / (1 - physOpen)), T.TEXT }, { Fmt(s.health / (1 - physBlock)), T.TEXT }, nil,
-        "Your max health divided by the part of a physical hit you still take.")
-    Row("Against spell damage", { Fmt(s.health / (1 - spellOpen)), T.TEXT }, { Fmt(s.health / (1 - spellBlock)), T.TEXT }, nil,
-        "Your max health divided by the part of a spell hit you still take.")
+    Row(GetString(FURYSTANKTOOLS_AGAINST_PHYSICAL_DAMAGE), { Fmt(s.health / (1 - physOpen)), T.TEXT }, { Fmt(s.health / (1 - physBlock)), T.TEXT }, nil,
+        GetString(FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE))
+    Row(GetString(FURYSTANKTOOLS_AGAINST_SPELL_DAMAGE), { Fmt(s.health / (1 - spellOpen)), T.TEXT }, { Fmt(s.health / (1 - spellBlock)), T.TEXT }, nil,
+        GetString(FURYSTANKTOOLS_YOUR_MAX_HEALTH_DIVIDED_BY_THE_2))
 end
 
 local CP_STATUS = {
-    stat = "in your stats", area = "area attacks only", overtime = "over-time only",
+    stat = GetString(FURYSTANKTOOLS_IN_YOUR_STATS), area = GetString(FURYSTANKTOOLS_AREA_ATTACKS_ONLY), overtime = GetString(FURYSTANKTOOLS_OVER_TIME_ONLY),
 }
 
 local function DrawChampion(s)
     local T = TT.Theme
-    Section("Champion points (defense)", "Your defensive champion stars with points in them. Hover a name for the game's own text at your points.")
+    Section(GetString(FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE), GetString(FURYSTANKTOOLS_YOUR_DEFENSIVE_CHAMPION_STARS_WITH_POINTS))
     if #s.cp.stars == 0 then
-        Note("No points in Hardy, Elemental Aegis, Ironclad, Duelist's Rebuff, Preparation, Unassailable, Enduring Resolve, Bulwark or Resilience.")
+        Note(GetString(FURYSTANKTOOLS_NO_POINTS_IN_HARDY_ELEMENTAL_AEGIS))
         return
     end
-    Heads("Points", "Slot", "In the numbers")
+    Heads(GetString(FURYSTANKTOOLS_POINTS), GetString(FURYSTANKTOOLS_SLOT), GetString(FURYSTANKTOOLS_IN_THE_NUMBERS))
     for _, entry in ipairs(s.cp.stars) do
-        local slot = entry.slottable and (entry.slotted and "slotted" or "not slotted") or "passive"
+        local slot = entry.slottable and (entry.slotted and (GetString(FURYSTANKTOOLS_SLOTTED)) or GetString(FURYSTANKTOOLS_NOT_SLOTTED)) or GetString(FURYSTANKTOOLS_PASSIVE)
         local slotColor = (entry.slottable and not entry.slotted) and T.MUTED or T.TEXT
         local status, color
         if entry.pvpOnly then
-            status, color = "PvP only", T.MUTED
+            status, color = GetString(FURYSTANKTOOLS_PVP_ONLY), T.MUTED
         elseif entry.slottable and not entry.slotted then
-            status, color = "no (not slotted)", T.MUTED
+            status, color = GetString(FURYSTANKTOOLS_NO_NOT_SLOTTED), T.MUTED
         elseif entry.unread and (entry.kind == "physical" or entry.kind == "spell" or entry.kind == "hit") then
-            status, color = "value not read", T.WARN
+            status, color = GetString(FURYSTANKTOOLS_VALUE_NOT_READ), T.WARN
         elseif entry.counted then
-            status, color = "yes, " .. Pct(entry.value), entry.source == "built-in table" and T.WARN or T.GOOD
+            status, color = GetString(FURYSTANKTOOLS_YES) .. Pct(entry.value), entry.source == "built-in table" and T.WARN or T.GOOD
         else
-            status, color = CP_STATUS[entry.kind] or "no", T.SUB
+            status, color = CP_STATUS[entry.kind] or GetString(FURYSTANKTOOLS_NO), T.SUB
         end
         Row(entry.name, { tostring(entry.points), T.TEXT }, { slot, slotColor }, { status, color }, entry.text)
     end
@@ -537,14 +537,14 @@ end
 
 local function DrawSustain(s)
     local T = TT.Theme
-    Section("Block sustain")
-    Row("Block cost (per hit)", { Fmt(s.blockCost), T.TEXT }, nil, nil, "What one blocked hit costs you, as the game's advanced stats show it.")
+    Section(GetString(FURYSTANKTOOLS_BLOCK_SUSTAIN))
+    Row(GetString(FURYSTANKTOOLS_BLOCK_COST_PER_HIT), { Fmt(s.blockCost), T.TEXT }, nil, nil, GetString(FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU_2))
     local cost = math.max(s.blockCost, 1)
-    Row("Blocks from full stamina", { Fmt(math.floor(s.stamina / cost)), T.TEXT }, nil, nil,
-        "Your max stamina divided by the block cost: how many hits you can block from full when you block with stamina.")
-    Row("Blocks from full magicka", { Fmt(math.floor(s.magicka / cost)), T.TEXT }, nil, nil,
-        "Your max magicka divided by the block cost: for blocking with a destruction staff and Tri Focus, which blocks with magicka.")
-    Note("Not counting regen: the regen of the resource you block with stops while you block.")
+    Row(GetString(FURYSTANKTOOLS_BLOCKS_FROM_FULL_STAMINA), { Fmt(math.floor(s.stamina / cost)), T.TEXT }, nil, nil,
+        GetString(FURYSTANKTOOLS_YOUR_MAX_STAMINA_DIVIDED_BY_THE))
+    Row(GetString(FURYSTANKTOOLS_BLOCKS_FROM_FULL_MAGICKA), { Fmt(math.floor(s.magicka / cost)), T.TEXT }, nil, nil,
+        GetString(FURYSTANKTOOLS_YOUR_MAX_MAGICKA_DIVIDED_BY_THE))
+    Note(GetString(FURYSTANKTOOLS_NOT_COUNTING_REGEN_THE_REGEN_OF))
 end
 
 -- Two names per line, green when up.
@@ -571,7 +571,7 @@ local function Grid(list, has, counts, total)
                     local fraction = (counts[entry.name] or 0) / total
                     Cell({ x + 230, 110 }, string.format("%d%%", zo_round(fraction * 100)), "$(ANTIQUE_FONT)|18|soft-shadow-thick", UptimeColor(fraction), TEXT_ALIGN_RIGHT, nil, true)
                 else
-                    Cell({ x + 230, 110 }, up and "Up" or "-", "$(ANTIQUE_FONT)|18|soft-shadow-thick", up and T.GOOD or T.MUTED, TEXT_ALIGN_RIGHT, nil, true)
+                    Cell({ x + 230, 110 }, up and (GetString(FURYSTANKTOOLS_UP)) or "-", "$(ANTIQUE_FONT)|18|soft-shadow-thick", up and T.GOOD or T.MUTED, TEXT_ALIGN_RIGHT, nil, true)
                 end
             end
         end
@@ -581,12 +581,12 @@ end
 
 local function FightNote(total, now)
     local length = zo_round(math.max(uptime.lastMs - uptime.startMs, 0) / 1000)
-    Note(string.format("Uptime in your %s fight (%d:%02d). Bright name: up right now.",
-        uptime.over and "last" or "current", math.floor(length / 60), length % 60))
+    Note(string.format(GetString(FURYSTANKTOOLS_UPTIME_IN_YOUR_FIGHT_BRIGHT_NAME),
+        uptime.over and (GetString(FURYSTANKTOOLS_LAST_2)) or GetString(FURYSTANKTOOLS_CURRENT), math.floor(length / 60), length % 60))
 end
 
 local function DrawBuffs(sv, s, now)
-    Section("Your defensive buffs", "The buffs on you. With \"Track fights for the page\" on: how much of the fight each one was up (green 90% or more, yellow 50% or more).")
+    Section(GetString(FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS), GetString(FURYSTANKTOOLS_THE_BUFFS_ON_YOU_WITH_TRACK))
     if sv.fightOn and uptime.samples > 0 then
         FightNote(uptime.samples, now)
         Grid(BUFFS, s.buffs, uptime.buffs, uptime.samples)
@@ -596,19 +596,19 @@ local function DrawBuffs(sv, s, now)
 end
 
 local function DrawTarget(sv, now)
-    Section("Debuffs on your target", "Uptime: how much of the fight each debuff was on the boss (or, with no boss, on the enemy under your crosshair). Read every half second while you fight. Green 90% or more, yellow 50% or more.")
+    Section(GetString(FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET), GetString(FURYSTANKTOOLS_UPTIME_HOW_MUCH_OF_THE_FIGHT))
     if not sv.fightOn then
-        Note("Turn on \"Track fights for the page\" in the settings to see this.")
+        Note(GetString(FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_FOR_THE))
         return
     end
     if not lastTarget or uptime.targetSamples == 0 then
-        Note("No target yet: fight a boss, or look at an enemy in a fight.")
+        Note(GetString(FURYSTANKTOOLS_NO_TARGET_YET_FIGHT_A_BOSS))
         Grid(DEBUFFS, nil)
         return
     end
     local ago = zo_round((now - lastTarget.ms) / 1000)
-    Note(string.format("Last read: %s, %s. Uptime in your %s fight.", lastTarget.name,
-        ago <= 1 and "now" or (ago .. " s ago"), uptime.over and "last" or "current"))
+    Note(string.format(GetString(FURYSTANKTOOLS_LAST_READ_UPTIME_IN_YOUR_FIGHT), lastTarget.name,
+        ago <= 1 and (GetString(FURYSTANKTOOLS_NOW_2)) or (ago .. GetString(FURYSTANKTOOLS_S_AGO)), uptime.over and (GetString(FURYSTANKTOOLS_LAST_2)) or GetString(FURYSTANKTOOLS_CURRENT)))
     Grid(DEBUFFS, lastTarget.has, uptime.debuffs, uptime.targetSamples)
 end
 
@@ -622,7 +622,7 @@ end
 -- and color names only, so the same drawing works for both and saved fights stay small.
 -- Saving fights is modeled on Combat Metrics by Solinur (idea only, written from scratch).
 ------------------------------------------------------------------------------
-local TAUNT_TIP = "Taunt up: how much of the time from your first taunt on it until it died (or the fight ended) it was taunted by you. Not counted: time a boss was away (its health stood still for 15 seconds or more and it did not hit you), time another tank's taunt held it, and time you were dead. Dropped: how often your taunt ended while it was alive and nobody took it. Immune: how often it went taunt immune (that time is not counted either)."
+local TAUNT_TIP = GetString(FURYSTANKTOOLS_TAUNT_UP_HOW_MUCH_OF_THE)
 local viewIndex = 0            -- 0: the last fight (live); 1..n: FightList()
 local fightDrop, keepButton, nameButton, postButton, deleteButton
 local RefreshNow                -- Refresh, for code above it (2026.12.11.01)
@@ -653,13 +653,13 @@ local function Snapshot(now)
     table.sort(list, function(a, b) return a.firstMs < b.firstMs end)
     local stop = fight.endMs or now
     if #list > 0 then
-        snap.tauntNote = string.format("%s, %s long, %d %s cast on %d %s.", going and "Going on" or "Over",
-            Duration(stop - fight.startMs), fight.taunts, fight.taunts == 1 and "taunt" or "taunts",
-            #list, #list == 1 and "mob" or "mobs")
+        snap.tauntNote = string.format(GetString(FURYSTANKTOOLS_LONG_CAST_ON), going and (GetString(FURYSTANKTOOLS_GOING_ON)) or GetString(FURYSTANKTOOLS_OVER),
+            Duration(stop - fight.startMs), fight.taunts, fight.taunts == 1 and (GetString(FURYSTANKTOOLS_TAUNT)) or GetString(FURYSTANKTOOLS_TAUNTS),
+            #list, #list == 1 and (GetString(FURYSTANKTOOLS_MOB)) or GetString(FURYSTANKTOOLS_MOBS))
         -- 1.0.37: taunt skills that hit and did not taunt (immune mob, or the game refused it).
         local misses = fight.misses or 0
         if misses > 0 then
-            snap.tauntNote = snap.tauntNote .. string.format(" %d more did not land.", misses)
+            snap.tauntNote = snap.tauntNote .. string.format(GetString(FURYSTANKTOOLS_MORE_DID_NOT_LAND), misses)
         end
     end
     for index = 1, math.min(#list, 12) do
@@ -796,7 +796,7 @@ local function DrawGraph(g, seconds, dd)
     local T = TT.Theme
     local n = #g.h
     if n < 2 then
-        Note("Not enough of the fight for a graph yet (a point every 2 seconds).")
+        Note(GetString(FURYSTANKTOOLS_NOT_ENOUGH_OF_THE_FIGHT_FOR))
         return
     end
     local maxDmg = 1
@@ -844,8 +844,8 @@ local function DrawGraph(g, seconds, dd)
     end
     end   -- not same
     y = y + GRAPH_H + (hasBand and (BAND_GAP + BAND_H) or 0) + 6
-    Note(string.format("Red: your health. Green: stamina. Blue: magicka. White: boss health. Orange bars: damage you took (highest %s/s).%s From 0:00 to %s.",
-        Short(maxDmg), hasBand and " Strip below: your taunt, green while up, red while it dropped (red lines mark each drop)." or "",
+    Note(string.format(GetString(FURYSTANKTOOLS_RED_YOUR_HEALTH_GREEN_STAMINA_BLUE),
+        Short(maxDmg), hasBand and (GetString(FURYSTANKTOOLS_STRIP_BELOW_YOUR_TAUNT_GREEN_WHILE)) or "",
         Clock(seconds)))
 end
 
@@ -896,41 +896,41 @@ end
 local function DrawDetails(dd)
     local T = TT.Theme
     local seconds = dd.seconds
-    if dd.result then Note("Boss: " .. dd.result .. ".") end
+    if dd.result then Note(GetString(FURYSTANKTOOLS_BOSS) .. dd.result .. ".") end
 
-    Sub("Fight graph", "Your health, stamina and magicka, the boss's health, and the damage you took, over the fight.")
+    Sub(GetString(FURYSTANKTOOLS_FIGHT_GRAPH), GetString(FURYSTANKTOOLS_YOUR_HEALTH_STAMINA_AND_MAGICKA_THE))
     DrawGraph(dd.graph, seconds, dd)
 
     local h = dd.hit
     local total = h.normal + h.crit + h.blocked + h.dot + h.shielded
-    Sub("Hits on you", "All the damage on you, split by kind. Shielded: what your damage shields soaked up.")
-    Heads("Damage", "Hits", "Share")
+    Sub(GetString(FURYSTANKTOOLS_HITS_ON_YOU), GetString(FURYSTANKTOOLS_ALL_THE_DAMAGE_ON_YOU_SPLIT))
+    Heads(GetString(FURYSTANKTOOLS_DAMAGE), GetString(FURYSTANKTOOLS_HITS), GetString(FURYSTANKTOOLS_SHARE))
     local function Kind(label, amount, hits, tip)
         Row(label, { Short(amount), T.TEXT }, { hits and tostring(hits) or "", T.TEXT },
             { total > 0 and string.format("%d%%", zo_round(amount / total * 100)) or "-", T.SUB }, tip)
     end
-    Kind("Normal hits", h.normal, h.normalN, "Hits you didn't block.")
-    Kind("Critical hits", h.crit, h.critN, "Critical hits you didn't block. Critical resistance lowers these.")
-    Kind("Blocked hits", h.blocked, h.blockedN, "Hits you blocked: the damage that still got through.")
-    Kind("Damage over time", h.dot, h.dotN, "Ticks of damage over time (can't be blocked).")
-    Kind("Shielded", h.shielded, nil, "Damage your damage shields soaked up.")
+    Kind(GetString(FURYSTANKTOOLS_NORMAL_HITS), h.normal, h.normalN, GetString(FURYSTANKTOOLS_HITS_YOU_DIDN_T_BLOCK))
+    Kind(GetString(FURYSTANKTOOLS_CRITICAL_HITS), h.crit, h.critN, GetString(FURYSTANKTOOLS_CRITICAL_HITS_YOU_DIDN_T_BLOCK))
+    Kind(GetString(FURYSTANKTOOLS_BLOCKED_HITS), h.blocked, h.blockedN, GetString(FURYSTANKTOOLS_HITS_YOU_BLOCKED_THE_DAMAGE_THAT))
+    Kind(GetString(FURYSTANKTOOLS_DAMAGE_OVER_TIME), h.dot, h.dotN, GetString(FURYSTANKTOOLS_TICKS_OF_DAMAGE_OVER_TIME_CAN))
+    Kind(GetString(FURYSTANKTOOLS_SHIELDED), h.shielded, nil, GetString(FURYSTANKTOOLS_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED_UP))
 
     if #dd.abilities > 0 then
-        Sub("Damage by attack", "Each enemy attack that hit you: how much of its hits you blocked, all its damage, and its biggest hit. Attacks you rarely block are the ones to watch.")
-        Heads("Blocked", "Damage", "Biggest")
+        Sub(GetString(FURYSTANKTOOLS_DAMAGE_BY_ATTACK), GetString(FURYSTANKTOOLS_EACH_ENEMY_ATTACK_THAT_HIT_YOU))
+        Heads(GetString(FURYSTANKTOOLS_BLOCKED), GetString(FURYSTANKTOOLS_DAMAGE), GetString(FURYSTANKTOOLS_BIGGEST))
         for _, entry in ipairs(dd.abilities) do
             local hits = entry.hits or 0
             local share = hits > 0 and (entry.blocked or 0) / hits or nil
-            Row(entry.name, { share and string.format("%d of %d", entry.blocked or 0, hits) or "over time",
+            Row(entry.name, { share and string.format(GetString(FURYSTANKTOOLS_OF), entry.blocked or 0, hits) or GetString(FURYSTANKTOOLS_OVER_TIME),
                     share and (share >= 0.7 and T.GOOD or share >= 0.4 and T.WARN or T.BAD) or T.MUTED },
                 { Short(entry.total), T.TEXT }, { Short(entry.max), T.TEXT })
         end
-        if dd.moreAbilities > #dd.abilities then Note(string.format("And %d more.", dd.moreAbilities - #dd.abilities)) end
+        if dd.moreAbilities > #dd.abilities then Note(string.format(GetString(FURYSTANKTOOLS_AND_MORE), dd.moreAbilities - #dd.abilities)) end
     end
 
     if #dd.enemies > 0 then
-        Sub("Damage by enemy", "Which enemies hurt you most.")
-        Heads("Hits", "Damage", "Share")
+        Sub(GetString(FURYSTANKTOOLS_DAMAGE_BY_ENEMY), GetString(FURYSTANKTOOLS_WHICH_ENEMIES_HURT_YOU_MOST))
+        Heads(GetString(FURYSTANKTOOLS_HITS), GetString(FURYSTANKTOOLS_DAMAGE), GetString(FURYSTANKTOOLS_SHARE))
         local all = h.normal + h.crit + h.blocked + h.dot
         for _, entry in ipairs(dd.enemies) do
             Row(entry.name, { tostring(entry.hits or 0), T.TEXT }, { Short(entry.total), T.TEXT },
@@ -938,67 +938,67 @@ local function DrawDetails(dd)
         end
     end
 
-    Sub("Big hits", "Hits of 10% of your max health or more, newest first.")
+    Sub(GetString(FURYSTANKTOOLS_BIG_HITS), GetString(FURYSTANKTOOLS_HITS_OF_10_OF_YOUR_MAX))
     if #dd.big == 0 then
-        Note("None.")
+        Note(GetString(FURYSTANKTOOLS_NONE_2))
     else
-        Heads("Time", "Damage", "Blocked")
+        Heads(GetString(FURYSTANKTOOLS_TIME), GetString(FURYSTANKTOOLS_DAMAGE), GetString(FURYSTANKTOOLS_BLOCKED))
         for _, entry in ipairs(dd.big) do
             Row(entry.name, { Clock(entry.t), T.SUB }, { Fmt(entry.value), T.TEXT },
-                { entry.blocked and "yes" or "no", entry.blocked and T.GOOD or T.BAD })
+                { entry.blocked and (GetString(FURYSTANKTOOLS_YES_2)) or GetString(FURYSTANKTOOLS_NO), entry.blocked and T.GOOD or T.BAD })
         end
     end
 
-    Sub("Your deaths", "When you died, and the last hit before it.")
+    Sub(GetString(FURYSTANKTOOLS_YOUR_DEATHS), GetString(FURYSTANKTOOLS_WHEN_YOU_DIED_AND_THE_LAST))
     if #dd.deaths == 0 then
-        Note("You didn't die.")
+        Note(GetString(FURYSTANKTOOLS_YOU_DIDN_T_DIE))
     else
-        Heads("Time", "Last hit", "From")
+        Heads(GetString(FURYSTANKTOOLS_TIME), GetString(FURYSTANKTOOLS_LAST_HIT), GetString(FURYSTANKTOOLS_FROM))
         for _, entry in ipairs(dd.deaths) do
             Row(entry.name, { Clock(entry.t), T.BAD }, { Fmt(entry.value), T.TEXT }, { entry.from, T.SUB })
         end
     end
 
     if #dd.healers > 0 then
-        Sub("Who healed you", "Healing you got, by who cast it (only what actually healed you).")
-        Heads("Healing", "Per second", nil)
+        Sub(GetString(FURYSTANKTOOLS_WHO_HEALED_YOU), GetString(FURYSTANKTOOLS_HEALING_YOU_GOT_BY_WHO_CAST))
+        Heads(GetString(FURYSTANKTOOLS_HEALING), GetString(FURYSTANKTOOLS_PER_SECOND), nil)
         for _, entry in ipairs(dd.healers) do
             Row(Who(entry.name, entry.account), { Short(entry.total), T.GOOD }, { Short(entry.total / seconds) .. "/s", T.TEXT })
         end
     end
 
-    Sub("Resources", "Stamina and magicka you spent (blocks, rolls, skills, sprinting) and got back (regen and restores) over the fight.")
-    Heads("Spent", "Got back", "Per second")
-    for _, entry in ipairs({ { "Stamina", dd.stamina }, { "Magicka", dd.magicka } }) do
+    Sub(GetString(FURYSTANKTOOLS_RESOURCES), GetString(FURYSTANKTOOLS_STAMINA_AND_MAGICKA_YOU_SPENT_BLOCKS))
+    Heads(GetString(FURYSTANKTOOLS_SPENT), GetString(FURYSTANKTOOLS_GOT_BACK), GetString(FURYSTANKTOOLS_PER_SECOND))
+    for _, entry in ipairs({ { GetString(FURYSTANKTOOLS_STAMINA), dd.stamina }, { GetString(FURYSTANKTOOLS_MAGICKA), dd.magicka } }) do
         local net = (entry[2].gained - entry[2].spent) / seconds
         Row(entry[1], { Short(entry[2].spent), T.TEXT }, { Short(entry[2].gained), T.TEXT },
             { string.format("%s%s/s", net >= 0 and "+" or "-", Short(math.abs(net))), net >= 0 and T.GOOD or T.BAD })
     end
 
     if dd.tauntFirst then
-        Sub("Taunt drops", "Every time your taunt fell off a mob before you taunted it again: when it dropped (fight time), which mob, and how long it stayed down. Keeping taunt up is the tank's first job.")
+        Sub(GetString(FURYSTANKTOOLS_TAUNT_DROPS), GetString(FURYSTANKTOOLS_EVERY_TIME_YOUR_TAUNT_FELL_OFF))
         local drops = dd.tauntDrops or {}
         if #drops == 0 then
-            Note("Your taunt never dropped this fight.")
+            Note(GetString(FURYSTANKTOOLS_YOUR_TAUNT_NEVER_DROPPED_THIS_FIGHT))
         else
             local downTotal = 0
-            Heads("Dropped at", "Down for", nil)
+            Heads(GetString(FURYSTANKTOOLS_DROPPED_AT), GetString(FURYSTANKTOOLS_DOWN_FOR), nil)
             for _, drop in ipairs(drops) do
                 downTotal = downTotal + drop.len
-                local long = drop.open and string.format("%.1f s (never back)", drop.len) or string.format("%.1f s", drop.len)
+                local long = drop.open and string.format(GetString(FURYSTANKTOOLS_S_NEVER_BACK), drop.len) or string.format(GetString(FURYSTANKTOOLS_S), drop.len)
                 Row(drop.name, { Clock(drop.at), T.TEXT }, { long, drop.len >= 2 and T.BAD or T.WARN })
             end
-            Note(string.format("%d %s, %.1f s down in all.", #drops, #drops == 1 and "drop" or "drops", downTotal))
+            Note(string.format(GetString(FURYSTANKTOOLS_S_DOWN_IN_ALL), #drops, #drops == 1 and (GetString(FURYSTANKTOOLS_DROP)) or GetString(FURYSTANKTOOLS_DROPS), downTotal))
         end
     end
 
-    Sub("Taunts and skills", "How often you taunted, the skills you cast, and your light attacks, heavy attacks, bashes and roll dodges (attacks and bashes counted from the hits that landed).")
+    Sub(GetString(FURYSTANKTOOLS_TAUNTS_AND_SKILLS), GetString(FURYSTANKTOOLS_HOW_OFTEN_YOU_TAUNTED_THE_SKILLS))
     local perMinute = dd.taunts / (seconds / 60)
-    Row("Taunts", { tostring(dd.taunts), T.TEXT }, { string.format("%.1f a minute", perMinute), T.TEXT },
-        { dd.taunts > 1 and string.format("every %.1f s", seconds / dd.taunts) or "-", T.SUB },
-        "All your taunts this fight, how many a minute, and the time between them on average.")
+    Row(GetString(FURYSTANKTOOLS_TAUNTS_2), { tostring(dd.taunts), T.TEXT }, { string.format(GetString(FURYSTANKTOOLS_A_MINUTE), perMinute), T.TEXT },
+        { dd.taunts > 1 and string.format(GetString(FURYSTANKTOOLS_EVERY_S), seconds / dd.taunts) or "-", T.SUB },
+        GetString(FURYSTANKTOOLS_ALL_YOUR_TAUNTS_THIS_FIGHT_HOW))
     if #dd.casts > 0 then
-        Heads("Casts", "A minute", nil)
+        Heads(GetString(FURYSTANKTOOLS_CASTS), GetString(FURYSTANKTOOLS_A_MINUTE_2), nil)
         for _, entry in ipairs(dd.casts) do
             Row(entry.name, { tostring(entry.n), T.TEXT }, { string.format("%.1f", entry.n / (seconds / 60)), T.SUB })
         end
@@ -1007,42 +1007,42 @@ local function DrawDetails(dd)
     -- 1.0.51: stuns, break frees and synergies (saved fights from before 1.0.51 have none).
     if dd.cc ~= nil then
         local function PerMinute(n) return { string.format("%.1f", n / (seconds / 60)), T.SUB } end
-        Sub("Stuns and synergies", "How often you were stunned or knocked down, how often you broke free, and the synergies you took. A stun that lands several times in the same second counts once.")
-        Heads("Count", "A minute", nil)
-        Row("Stunned or knocked down", { tostring(dd.cc), T.TEXT }, PerMinute(dd.cc), nil,
-            "Stuns, knockbacks and knockdowns, fears, levitates and charms on you, each counted once.")
-        Row("Broke free", { tostring(dd.breaks), T.TEXT }, PerMinute(dd.breaks), nil,
-            "Your Break Free presses (also the ones that got you out just as the stun ended).")
+        Sub(GetString(FURYSTANKTOOLS_STUNS_AND_SYNERGIES), GetString(FURYSTANKTOOLS_HOW_OFTEN_YOU_WERE_STUNNED_OR))
+        Heads(GetString(FURYSTANKTOOLS_COUNT), GetString(FURYSTANKTOOLS_A_MINUTE_2), nil)
+        Row(GetString(FURYSTANKTOOLS_STUNNED_OR_KNOCKED_DOWN), { tostring(dd.cc), T.TEXT }, PerMinute(dd.cc), nil,
+            GetString(FURYSTANKTOOLS_STUNS_KNOCKBACKS_AND_KNOCKDOWNS_FEARS_LEVITATES))
+        Row(GetString(FURYSTANKTOOLS_BROKE_FREE), { tostring(dd.breaks), T.TEXT }, PerMinute(dd.breaks), nil,
+            GetString(FURYSTANKTOOLS_YOUR_BREAK_FREE_PRESSES_ALSO_THE))
         local sat = dd.cc - dd.breaks
         if sat > 0 then
-            Note(string.format("%d you didn't break: waited it out, were immune, or it could not be broken.", sat))
+            Note(string.format(GetString(FURYSTANKTOOLS_YOU_DIDN_T_BREAK_WAITED_IT), sat))
         end
         local total = 0
         for _, entry in ipairs(dd.synergies) do total = total + entry.n end
-        Row("Synergies taken", { tostring(total), T.TEXT }, PerMinute(total), nil,
-            "Synergies you took, by the game's name for each. A synergy that hits or heals several times counts once.")
+        Row(GetString(FURYSTANKTOOLS_SYNERGIES_TAKEN), { tostring(total), T.TEXT }, PerMinute(total), nil,
+            GetString(FURYSTANKTOOLS_SYNERGIES_YOU_TOOK_BY_THE_GAME))
         for _, entry in ipairs(dd.synergies) do
             Row("    " .. entry.name, { tostring(entry.n), T.TEXT }, PerMinute(entry.n))
         end
     end
 
     if #dd.sets > 0 then
-        Sub("Your sets", "The sets you wore, read from your gear. Each buff or debuff with the set's name is tracked: on the boss (or the enemy under your crosshair), on you, and on your group.")
-        Heads("On target", "On you", "On group")
+        Sub(GetString(FURYSTANKTOOLS_YOUR_SETS), GetString(FURYSTANKTOOLS_THE_SETS_YOU_WORE_READ_FROM))
+        Heads(GetString(FURYSTANKTOOLS_ON_TARGET), GetString(FURYSTANKTOOLS_ON_YOU), GetString(FURYSTANKTOOLS_ON_GROUP))
         local function Up(value)
             if not value or value == 0 then return { "-", T.MUTED } end
             return { string.format("%d%%", zo_round(value * 100)), value >= 0.9 and T.GOOD or value >= 0.7 and T.WARN or T.BAD }
         end
         for _, set in ipairs(dd.sets) do
             Row(string.format("%s (%d/%d)", set.name, set.worn or 0, set.max or 0), Up(set.onTarget), Up(set.onYou), Up(set.onGroup),
-                "How much of the fight this set's own effect was up. A dash: the game showed no effect with this set's name there (many sets don't show one, or name it differently).")
+                GetString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_THIS))
         end
     end
 
     if #dd.group > 0 then
-        Sub(string.format("Major and Minor on your group (%d people)", dd.groupSize or 0),
-            "Each Major and Minor buff your group had: the average over all members, and who had it least.")
-        Heads("Average", "Lowest", "Who")
+        Sub(string.format(GetString(FURYSTANKTOOLS_MAJOR_AND_MINOR_ON_YOUR_GROUP), dd.groupSize or 0),
+            GetString(FURYSTANKTOOLS_EACH_MAJOR_AND_MINOR_BUFF_YOUR))
+        Heads(GetString(FURYSTANKTOOLS_AVERAGE), GetString(FURYSTANKTOOLS_LOWEST), GetString(FURYSTANKTOOLS_WHO))
         for _, entry in ipairs(dd.group) do
             Row(entry.name, { string.format("%d%%", zo_round(entry.avg * 100)), entry.avg >= 0.9 and T.GOOD or entry.avg >= 0.7 and T.WARN or T.TEXT },
                 { string.format("%d%%", zo_round(entry.low * 100)), T.SUB }, { entry.lowName and Who(entry.lowName, entry.lowAccount) or "", T.SUB })
@@ -1057,8 +1057,8 @@ local function DrawSnapshot(snap, tips)
         if type(tip) == "function" then tip = tip() end
         Row(line.label, nil, nil, { line.text, T[line.color] or T.TEXT }, tip)
     end
-    if #snap.missed > 0 then Note("Last missed blocks: " .. table.concat(snap.missed, ", ") .. ".") end
-    if snap.biggestMissed then Note(string.format("Biggest missed block: %s.", Fmt(snap.biggestMissed))) end
+    if #snap.missed > 0 then Note(GetString(FURYSTANKTOOLS_LAST_MISSED_BLOCKS) .. table.concat(snap.missed, ", ") .. ".") end
+    if snap.biggestMissed then Note(string.format(GetString(FURYSTANKTOOLS_BIGGEST_MISSED_BLOCK), Fmt(snap.biggestMissed))) end
     -- 1.0.32: the debuffs on your target, the ones not already shown as a line above.
     if snap.debuffs and #snap.debuffs > 0 then
         local shown = {}
@@ -1070,7 +1070,7 @@ local function DrawSnapshot(snap, tips)
             if not shown[entry.name] then
                 if first then
                     y = y + 8
-                    Note("Debuffs on your target (uptime in this fight):")
+                    Note(GetString(FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET_UPTIME_IN))
                     first = false
                 end
                 Row(entry.name, nil, nil, { Pct(entry.up), UptimeColor(entry.up) }, DEBUFF_TIP[entry.name])
@@ -1079,17 +1079,17 @@ local function DrawSnapshot(snap, tips)
     end
     y = y + 8
     if #snap.taunts == 0 then
-        Note("No taunts in this fight.")
+        Note(GetString(FURYSTANKTOOLS_NO_TAUNTS_IN_THIS_FIGHT))
     else
         Note(snap.tauntNote)
-        Heads("Taunt up", "Dropped", "Immune")
+        Heads(GetString(FURYSTANKTOOLS_TAUNT_UP), GetString(FURYSTANKTOOLS_DROPPED), GetString(FURYSTANKTOOLS_IMMUNE))
         for _, entry in ipairs(snap.taunts) do
             local color = entry.up >= 0.9 and T.GOOD or entry.up >= 0.7 and T.WARN or T.BAD
-            Row(entry.name .. (entry.dead and "  (died)" or ""), { Pct(entry.up), color },
+            Row(entry.name .. (entry.dead and (GetString(FURYSTANKTOOLS_DIED)) or ""), { Pct(entry.up), color },
                 { tostring(entry.losses), entry.losses > 0 and T.BAD or T.TEXT },
                 { tostring(entry.immunes), entry.immunes > 0 and T.BLUE or T.TEXT }, TAUNT_TIP)
         end
-        if snap.moreMobs > 0 then Note(string.format("And %d more.", snap.moreMobs)) end
+        if snap.moreMobs > 0 then Note(string.format(GetString(FURYSTANKTOOLS_AND_MORE), snap.moreMobs)) end
     end
     if snap.details and snap.details.started then DrawDetails(snap.details) end
 end
@@ -1152,11 +1152,11 @@ local function PostText(snap)
     local function Add(label, key)
         if values[key] and values[key] ~= "-" then stats[#stats + 1] = label .. " " .. values[key] end
     end
-    Add("taunt up", "taunt")
-    Add("block up", "block")
-    Add("hits blocked", "blocked")
-    Add("missed blocks", "missed")
-    if snap.details then stats[#stats + 1] = "deaths " .. #snap.details.deaths end
+    Add(GetString(FURYSTANKTOOLS_TAUNT_UP_2), "taunt")
+    Add(GetString(FURYSTANKTOOLS_BLOCK_UP_2), "block")
+    Add(GetString(FURYSTANKTOOLS_HITS_BLOCKED_2), "blocked")
+    Add(GetString(FURYSTANKTOOLS_MISSED_BLOCKS_2), "missed")
+    if snap.details then stats[#stats + 1] = GetString(FURYSTANKTOOLS_DEATHS) .. #snap.details.deaths end
     parts[#parts + 1] = table.concat(stats, ", ")
     local text = table.concat(parts, " ")
     if #text > 340 then text = string.sub(text, 1, 340) end
@@ -1167,7 +1167,7 @@ end
 local function SaveForGood(snap)
     local sv = TT.SV()
     if #sv.fights >= MAX_SAVED then
-        TT.Msg(string.format("You have %d saved fights, the most there can be. Delete one on the tank page first.", MAX_SAVED))
+        TT.Msg(string.format(GetString(FURYSTANKTOOLS_YOU_HAVE_SAVED_FIGHTS_THE_MOST), MAX_SAVED))
         return false
     end
     local copy = ZO_DeepTableCopy(snap)
@@ -1185,17 +1185,17 @@ end
 -- buttons. The last fight comes first, then the held boss fight, saved fights and recent fights,
 -- newest first (by time, not A to Z: these are fights, not names).
 local function FightChoices(list)
-    local choices = { { id = 0, label = "Last fight (live)" } }
+    local choices = { { id = 0, label = GetString(FURYSTANKTOOLS_LAST_FIGHT_LIVE) } }
     for i, entry in ipairs(list) do
         local snap = entry.snap
-        local what = snap.title or snap.boss or snap.zone or "Fight"
+        local what = snap.title or snap.boss or snap.zone or GetString(FURYSTANKTOOLS_FIGHT)
         local label
         if entry.kind == "boss" then
-            label = "Last boss fight: " .. what
+            label = GetString(FURYSTANKTOOLS_LAST_BOSS_FIGHT) .. what
         elseif entry.kind == "saved" then
-            label = string.format("Saved %d: %s", entry.index, what)
+            label = string.format(GetString(FURYSTANKTOOLS_SAVED_2), entry.index, what)
         else
-            label = string.format("Recent %d: %s", entry.index, what)
+            label = string.format(GetString(FURYSTANKTOOLS_RECENT), entry.index, what)
         end
         choices[#choices + 1] = { id = i, label = label, text = snap.whenText and (label .. "  (" .. snap.whenText .. ")") or label }
     end
@@ -1217,8 +1217,8 @@ local function PlaceFightButtons(show, entry, canSave)
     keepButton:SetAnchor(LEFT, fightDrop, RIGHT, 10, 0)
     if sig ~= fightDrop.furySig then
     fightDrop.furySig = sig
-    TT.Theme.SetDrop(fightDrop, { prefix = "Fight: ", choices = FightChoices(list), value = viewIndex, allId = 0, min = 240,
-        tip = "Which fight to look at: your last fight (live), your held boss fight, your saved fights or your recent fights.",
+    TT.Theme.SetDrop(fightDrop, { prefix = GetString(FURYSTANKTOOLS_FIGHT_2), choices = FightChoices(list), value = viewIndex, allId = 0, min = 240,
+        tip = GetString(FURYSTANKTOOLS_WHICH_FIGHT_TO_LOOK_AT_YOUR),
         onPick = function(id)
             viewIndex = id
             RefreshNow()
@@ -1264,23 +1264,23 @@ local function DrawFight(sv, now)
     if entry then
         local snap = entry.snap
         if entry.kind == "boss" then
-            Section("Last boss fight", "Your last boss fight, held so you can look at it later. The next boss fight takes its place; Save keeps it for good.")
+            Section(GetString(FURYSTANKTOOLS_LAST_BOSS_FIGHT_2), GetString(FURYSTANKTOOLS_YOUR_LAST_BOSS_FIGHT_HELD_SO))
         elseif entry.kind == "saved" then
-            Section(snap.title and string.format("Saved fight %d of %d: %s", entry.index, entry.count, snap.title)
-                or string.format("Saved fight %d of %d", entry.index, entry.count), "A fight you saved. It stays until you delete it. Name gives it a name.")
+            Section(snap.title and string.format(GetString(FURYSTANKTOOLS_SAVED_FIGHT_OF), entry.index, entry.count, snap.title)
+                or string.format(GetString(FURYSTANKTOOLS_SAVED_FIGHT_OF_2), entry.index, entry.count), GetString(FURYSTANKTOOLS_A_FIGHT_YOU_SAVED_IT_STAYS))
         else
-            Section(string.format("Recent fight %d of %d", entry.index, entry.count), "One of your last fights, kept by \"Keep my last fights\". The oldest drops off when a new one comes in; Save keeps it for good.")
+            Section(string.format(GetString(FURYSTANKTOOLS_RECENT_FIGHT_OF), entry.index, entry.count), GetString(FURYSTANKTOOLS_ONE_OF_YOUR_LAST_FIGHTS_KEPT))
         end
         PlaceFightButtons(true, entry, entry.kind ~= "saved")
-        Note(string.format("%s%s, %s, %s long.", snap.boss and (snap.boss .. ", ") or "", snap.zone or "",
+        Note(string.format(GetString(FURYSTANKTOOLS_LONG), snap.boss and (snap.boss .. ", ") or "", snap.zone or "",
             snap.whenText or "", snap.duration or ""))
         DrawSnapshot(snap, tips)
         return
     end
-    Section("Your last fight", "Every number about your last fight (or this one, while it lasts), also the ones you turned off in the Battle Box and the meter. Hover a line for what it means. Save keeps it; the Fight drop-down shows your saved and held fights.")
+    Section(GetString(FURYSTANKTOOLS_YOUR_LAST_FIGHT), GetString(FURYSTANKTOOLS_EVERY_NUMBER_ABOUT_YOUR_LAST_FIGHT))
     if not sv.fightOn then
         PlaceFightButtons(#list > 0, nil, false)
-        Note("Turn on \"Track fights for the page\" in the settings to see this." .. (#list > 0 and " The Fight drop-down shows your saved fights." or ""))
+        Note(GetString(FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_FOR_THE) .. (#list > 0 and (GetString(FURYSTANKTOOLS_THE_FIGHT_DROP_DOWN_SHOWS_YOUR)) or ""))
         return
     end
     local info = TT.LiveFightInfo()
@@ -1290,19 +1290,19 @@ end
 
 -- Compare: the numbers saved with the button, next to the ones now.
 local COMPARE = {
-    { key = "physical",   name = "Physical resistance", fmt = Fmt },
-    { key = "spell",      name = "Spell resistance",    fmt = Fmt },
-    { key = "block",      name = "Block mitigation",    fmt = PctPoints },
-    { key = "blockCost",  name = "Block cost",          fmt = Fmt, lowerBetter = true },
-    { key = "health",     name = "Max health",          fmt = Fmt },
-    { key = "stamina",    name = "Max stamina",         fmt = Fmt },
-    { key = "magicka",    name = "Max magicka",         fmt = Fmt },
-    { key = "critResist", name = "Critical resistance", fmt = Fmt },
+    { key = "physical",   name = GetString(FURYSTANKTOOLS_PHYSICAL_RESISTANCE), fmt = Fmt },
+    { key = "spell",      name = GetString(FURYSTANKTOOLS_SPELL_RESISTANCE),    fmt = Fmt },
+    { key = "block",      name = GetString(FURYSTANKTOOLS_BLOCK_MITIGATION),    fmt = PctPoints },
+    { key = "blockCost",  name = GetString(FURYSTANKTOOLS_BLOCK_COST),          fmt = Fmt, lowerBetter = true },
+    { key = "health",     name = GetString(FURYSTANKTOOLS_MAX_HEALTH),          fmt = Fmt },
+    { key = "stamina",    name = GetString(FURYSTANKTOOLS_MAX_STAMINA),         fmt = Fmt },
+    { key = "magicka",    name = GetString(FURYSTANKTOOLS_MAX_MAGICKA),         fmt = Fmt },
+    { key = "critResist", name = GetString(FURYSTANKTOOLS_CRITICAL_RESISTANCE), fmt = Fmt },
 }
 
 local function DrawCompare(sv, s)
     local T = TT.Theme
-    Section("Compare gear", "Save your numbers, change gear (or champion points, or skills), and see what changed.")
+    Section(GetString(FURYSTANKTOOLS_COMPARE_GEAR), GetString(FURYSTANKTOOLS_SAVE_YOUR_NUMBERS_CHANGE_GEAR_OR))
     saveButton:ClearAnchors()
     saveButton:SetAnchor(TOPLEFT, child, TOPLEFT, 0, y)
     clearButton:ClearAnchors()
@@ -1311,11 +1311,11 @@ local function DrawCompare(sv, s)
     y = y + 36
     local saved = sv.compare
     if not saved then
-        Note("Nothing saved yet.")
+        Note(GetString(FURYSTANKTOOLS_NOTHING_SAVED_YET))
         return
     end
-    Note("Saved " .. (saved.when or "") .. ".")
-    Heads("Saved", "Now", "Change")
+    Note(GetString(FURYSTANKTOOLS_SAVED_3) .. (saved.when or "") .. ".")
+    Heads(GetString(FURYSTANKTOOLS_SAVED_4), GetString(FURYSTANKTOOLS_NOW), GetString(FURYSTANKTOOLS_CHANGE))
     for _, entry in ipairs(COMPARE) do
         local old, new = saved[entry.key] or 0, s[entry.key] or 0
         local diff = new - old
@@ -1324,7 +1324,7 @@ local function DrawCompare(sv, s)
         if (entry.key == "physical" or entry.key == "spell") and diff > 0 and old >= RESIST_CAP then better = false end
         local color = math.abs(diff) < 0.05 and T.MUTED or better and T.GOOD or T.BAD
         local sign = diff > 0 and "+" or ""
-        local change = math.abs(diff) < 0.05 and "same" or sign .. entry.fmt(diff)
+        local change = math.abs(diff) < 0.05 and (GetString(FURYSTANKTOOLS_SAME)) or sign .. entry.fmt(diff)
         if diff < 0 then change = "-" .. entry.fmt(-diff) end
         Row(entry.name, { entry.fmt(old), T.SUB }, { entry.fmt(new), T.TEXT }, { change, color })
     end
@@ -1502,7 +1502,7 @@ local function HideMenu()
 end
 
 local function PinText()
-    pinButton:SetText(TT.SV().pagePinned and "Unpin" or "Pin")
+    pinButton:SetText(TT.SV().pagePinned and (GetString(FURYSTANKTOOLS_UNPIN)) or GetString(FURYSTANKTOOLS_PIN))
 end
 
 local function TogglePin()
@@ -1530,17 +1530,17 @@ local function Setup()
     T.SetTitle(win, TT.title, TT.version)
     local close = win:GetNamedChild("Close")
     T.CloseTip(close)
-    T.StartButton(win, function() TT.ShowWalkthrough() end, "New here? A short guide through the first setup: the crosshair warning, taunt list, meter, Battle Box and fight tracking.\n(also /ftank start)")
-    local gear = T.Gear(win, close, TT.OpenSettings, "Settings: turn features on and off (also /ftank settings)")
+    T.StartButton(win, function() TT.ShowWalkthrough() end, GetString(FURYSTANKTOOLS_NEW_HERE_A_SHORT_GUIDE_THROUGH))
+    local gear = T.Gear(win, close, TT.OpenSettings, GetString(FURYSTANKTOOLS_SETTINGS_TURN_FEATURES_ON_AND_OFF))
     pinButton = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Pin", win, "ZO_DefaultButton"))
     pinButton:SetDimensions(90, 28)
     pinButton:SetAnchor(RIGHT, gear, LEFT, -8, 0)
     pinButton:SetHandler("OnClicked", TogglePin)
-    T.Tip(pinButton, "Pin: the page stays on screen while you play, like the meter: you can move and look around. Press the mouse-cursor key to click or scroll it. Close it with the X, /ftank or its key.\nUnpin: it opens like a menu again (the cursor comes on, Esc closes it).")
+    T.Tip(pinButton, GetString(FURYSTANKTOOLS_PIN_THE_PAGE_STAYS_ON_SCREEN))
     PinText()
     -- 1.0.44 (Albert): the Qualification test, one click from the tank page.
-    local testButton = T.Button(NAME .. "Test", win, "Tank test", function() TT.Qualify.ShowTest() end,
-        "Opens the Qualification test: hold the boss in veteran Asylum Sanctorium for 10 minutes, alone, with your taunt up the whole time and without dying, and get a Qualification Card to show for it. Nothing runs until you press Start in its window.\n(also /ftank test)")
+    local testButton = T.Button(NAME .. "Test", win, GetString(FURYSTANKTOOLS_TANK_TEST), function() TT.Qualify.ShowTest() end,
+        GetString(FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_HOLD_THE))
     testButton:SetDimensions(110, 28)
     testButton:SetAnchor(RIGHT, pinButton, LEFT, -8, 0)
     SCENE_MANAGER:RegisterCallback("SceneStateChanged", OnSceneChanged)
@@ -1566,14 +1566,14 @@ local function Setup()
 
     saveButton = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Save", child, "ZO_DefaultButton"))
     saveButton:SetDimensions(190, 28)
-    saveButton:SetText("Save for compare")
+    saveButton:SetText(GetString(FURYSTANKTOOLS_SAVE_FOR_COMPARE))
     saveButton:SetHandler("OnClicked", SaveCompare)
-    T.Tip(saveButton, "Saves the numbers you have now. Then change gear, and the page shows what got better or worse. Kept after a reload.")
+    T.Tip(saveButton, GetString(FURYSTANKTOOLS_SAVES_THE_NUMBERS_YOU_HAVE_NOW))
     clearButton = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Clear", child, "ZO_DefaultButton"))
     clearButton:SetDimensions(110, 28)
-    clearButton:SetText("Clear")
+    clearButton:SetText(GetString(FURYSTANKTOOLS_CLEAR))
     clearButton:SetHandler("OnClicked", ClearCompare)
-    T.Tip(clearButton, "Forgets the saved numbers.")
+    T.Tip(clearButton, GetString(FURYSTANKTOOLS_FORGETS_THE_SAVED_NUMBERS))
 
     -- Saved fights: step through, keep, delete.
     local function FightButton(suffix, text, width, onClick, tip)
@@ -1592,7 +1592,7 @@ local function Setup()
     graphBox:SetHidden(true)
     fightDrop = T.DropDown(NAME .. "FightDrop", child)
     fightDrop:SetHidden(true)
-    keepButton = FightButton("Keep", "Save", 110, function()
+    keepButton = FightButton("Keep", GetString(FURYSTANKTOOLS_SAVE), 110, function()
         local entry = FightList()[viewIndex]
         local snap
         if entry then
@@ -1603,16 +1603,16 @@ local function Setup()
             snap = Stamp(Snapshot(GetFrameTimeMilliseconds()), info)
         end
         if SaveForGood(snap) then
-            TT.Msg("Fight saved. Find it on the tank page in the Fight drop-down.")
+            TT.Msg(GetString(FURYSTANKTOOLS_FIGHT_SAVED_FIND_IT_ON_THE))
         end
         Refresh()
-    end, "Saves the fight shown here for good (up to 50). Saved fights stay until you delete them; find them in the Fight drop-down.")
-    nameButton = FightButton("Name", "Name", 90, function()
+    end, GetString(FURYSTANKTOOLS_SAVES_THE_FIGHT_SHOWN_HERE_FOR))
+    nameButton = FightButton("Name", GetString(FURYSTANKTOOLS_NAME), 90, function()
         local entry = FightList()[viewIndex]
         if not entry or entry.kind ~= "saved" then return end
         ZO_Dialogs_ShowDialog(NAME_DIALOG, { snap = entry.snap })
-    end, "Gives this saved fight a name of your own, like \"vDSR last boss, hard mode\".")
-    postButton = FightButton("Post", "Post", 90, function()
+    end, GetString(FURYSTANKTOOLS_GIVES_THIS_SAVED_FIGHT_A_NAME))
+    postButton = FightButton("Post", GetString(FURYSTANKTOOLS_POST), 90, function()
         local entry = FightList()[viewIndex]
         local snap = entry and entry.snap or Snapshot(GetFrameTimeMilliseconds())
         if not entry then
@@ -1622,11 +1622,11 @@ local function Setup()
         end
         -- Puts the line in your chat box; you press Enter to send it.
         StartChatInput(PostText(snap), IsUnitGrouped("player") and CHAT_CHANNEL_PARTY or nil)
-    end, "Puts a short summary of this fight in your chat box (group chat when you are in a group). Nothing is sent until you press Enter.")
+    end, GetString(FURYSTANKTOOLS_PUTS_A_SHORT_SUMMARY_OF_THIS))
     if not ESO_Dialogs[NAME_DIALOG] then
         ZO_Dialogs_RegisterCustomDialog(NAME_DIALOG, {
-            title = { text = "Name this fight" },
-            mainText = { text = "Type a name for this saved fight. Leave it empty to remove the name." },
+            title = { text = GetString(FURYSTANKTOOLS_NAME_THIS_FIGHT) },
+            mainText = { text = GetString(FURYSTANKTOOLS_TYPE_A_NAME_FOR_THIS_SAVED) },
             editBox = { maxInputCharacters = 40 },
             buttons = {
                 { text = SI_DIALOG_ACCEPT, callback = function(dialog)
@@ -1640,10 +1640,10 @@ local function Setup()
             },
         })
     end
-    deleteButton = FightButton("Delete", "Delete", 110, function()
+    deleteButton = FightButton("Delete", GetString(FURYSTANKTOOLS_DELETE), 110, function()
         local entry = FightList()[viewIndex]
         if not entry then return end
-        T.Confirm("Delete fight", "Delete this fight? This can't be undone.", "Delete", function()
+        T.Confirm(GetString(FURYSTANKTOOLS_DELETE_FIGHT), GetString(FURYSTANKTOOLS_DELETE_THIS_FIGHT_THIS_CAN_T), GetString(FURYSTANKTOOLS_DELETE), function()
             local sv = TT.SV()
             if entry.kind == "boss" then
                 sv.lastBoss = nil
@@ -1656,7 +1656,7 @@ local function Setup()
             viewIndex = math.min(viewIndex, #FightList())
             Refresh()
         end)
-    end, "Deletes the fight shown here (asks first).")
+    end, GetString(FURYSTANKTOOLS_DELETES_THE_FIGHT_SHOWN_HERE_ASKS))
 end
 
 local function IsOpen()

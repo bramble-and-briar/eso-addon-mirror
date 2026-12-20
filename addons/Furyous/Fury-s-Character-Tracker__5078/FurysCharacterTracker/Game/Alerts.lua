@@ -38,13 +38,13 @@ local function Due(since, now)
         for _, craft in ipairs(sv.alertResearch ~= false and c.researchCrafts or {}) do
             for _, timer in ipairs(craft.timers or {}) do
                 if timer.endsAt > since and timer.endsAt <= now then
-                    due[#due + 1] = { at = timer.endsAt, view = "traits", text = string.format("Research done: %s%s, %s %s (%s)", entry.name, suffix,
+                    due[#due + 1] = { at = timer.endsAt, view = "traits", text = string.format(GetString(FURYSCHARACTERTRACKER_RESEARCH_DONE), entry.name, suffix,
                                       timer.item, timer.trait, U.CraftName(craft.craft)) }
                 end
             end
         end
         if sv.alertRiding ~= false and c.ridingReadyAt and c.ridingReadyAt > since and c.ridingReadyAt <= now then
-            due[#due + 1] = { at = c.ridingReadyAt, view = "collections", text = string.format("Riding lesson ready: %s%s", entry.name, suffix) }
+            due[#due + 1] = { at = c.ridingReadyAt, view = "collections", text = string.format(GetString(FURYSCHARACTERTRACKER_RIDING_LESSON_READY_2), entry.name, suffix) }
         end
     end)
     table.sort(due, function(a, b) return a.at < b.at end)
@@ -76,7 +76,7 @@ end
 function Alerts:Set(on)
     CT.sv.alertResearch, CT.sv.alertRiding = on, on
     self:Restart()
-    U.Print("Alerts %s: a chat line when research or a riding lesson is ready on any character.", on and "on" or "off")
+    U.Print(GetString(FURYSCHARACTERTRACKER_ALERTS_A_CHAT_LINE_WHEN_RESEARCH), on and (GetString(FURYSCHARACTERTRACKER_ON_2)) or GetString(FURYSCHARACTERTRACKER_OFF))
 end
 
 -- At login: name the characters, on every account and megaserver, whose research has finished
@@ -89,9 +89,9 @@ function Alerts:LoginNotice()
         if entry.c.ridingReadyAt and entry.c.ridingReadyAt <= now then riding[#riding + 1] = entry.name .. suffix end
     end)
     if #done > 0 then
-        U.Tell("alerts", "imp", "Research finished on %s. /fct research for details.", table.concat(done, ", "))
+        U.Tell("alerts", "imp", GetString(FURYSCHARACTERTRACKER_RESEARCH_FINISHED_ON_FCT_RESEARCH_FOR), table.concat(done, ", "))
     end
     if #riding > 0 then
-        U.Tell("alerts", "imp", "Riding lesson ready on %s.", table.concat(riding, ", "))
+        U.Tell("alerts", "imp", GetString(FURYSCHARACTERTRACKER_RIDING_LESSON_READY_ON), table.concat(riding, ", "))
     end
 end

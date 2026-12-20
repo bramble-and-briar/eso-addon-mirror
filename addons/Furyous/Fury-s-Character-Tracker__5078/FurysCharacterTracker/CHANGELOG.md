@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026.12.19.04
+- ESO theme: maxed tiles are light grey and progress bars faint (they were solid white), and the legend and the Start here guide name those colors.
+
+## 2026.12.19.03
+- **German texts reviewed.** German wording corrected after a review, so terms match the game's own German. Every English text now carries a short note for translators. English is unchanged.
+
+## 2026.12.19.02
+- **New: Theme box.** Pick "Fury's theme" or the "ESO theme" (the game's own look) for all Fury addons at once, or for Character Tracker alone. Its board, timers, details, brag card and chat lines follow it after a reload of the UI. Needs LibFury 2026.12.19.05.
+
+## 2026.12.19.01
+- **Ready for other languages: German, French, Spanish, Russian, Japanese and Chinese.** The addon shows its texts in the language your game client uses. Every text moved into lang/en.lua, with one file per language next to it. English is unchanged.
+- Saved data and the Excel export keep their English words (roles, gear picks, skill line names, column headers): they are keys. The board, the details window, the brag card and Copy for Discord show them in your language.
+- Needs a full game restart (not just /reloadui) the first time, because new files were added. Needs LibFury 2026.12.19.04 or newer.
+
 ## 2026.12.18.01
 - **Start here guide rewritten.** Plain words, one idea per step, 10 steps: how to open and read the board, each tab, alerts, login notice, research timers and brag card, what to track, and the Windows tools. Try-it buttons open the board, timers and brag card.
 - **Keys:** texts now point to Controls > Fury's Addons.

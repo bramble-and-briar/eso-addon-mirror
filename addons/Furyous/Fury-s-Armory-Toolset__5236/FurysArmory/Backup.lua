@@ -6,10 +6,10 @@ local A = FurysArmory
 
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
 
-local ATTR_NAMES = { "Health", "Magicka", "Stamina" }
+local ATTR_NAMES = { GetString(FURYSARMORY_HEALTH), GetString(FURYSARMORY_MAGICKA), GetString(FURYSARMORY_STAMINA) }
 
 local function AbilityText(id)
-    if not id or id == 0 then return "(empty)" end
+    if not id or id == 0 then return GetString(FURYSARMORY_EMPTY) end
     local name = GetAbilityName(id)
     if name == nil or name == "" then return "#" .. id end
     return Clean(name)
@@ -20,11 +20,11 @@ local function GearText(build, slot)
     if state == ARMORY_BUILD_EQUIP_SLOT_STATE_VALID then
         local link = GetItemLink(bag, index)
         if link ~= "" then return Clean(GetItemLinkName(link)), link end
-        return "(in your bank)", nil
+        return GetString(FURYSARMORY_IN_YOUR_BANK), nil
     elseif state == ARMORY_BUILD_EQUIP_SLOT_STATE_MISSING then
-        return "(missing)", nil
+        return GetString(FURYSARMORY_MISSING), nil
     elseif state == ARMORY_BUILD_EQUIP_SLOT_STATE_INACCESSIBLE then
-        return "(in your bank)", nil
+        return GetString(FURYSARMORY_IN_YOUR_BANK), nil
     end
     return nil, nil
 end
@@ -63,7 +63,7 @@ local function ReadBuild(b)
     local first, last = GetAssignableChampionBarStartAndEndSlots()
     for slot = first, last do
         local id = GetArmoryBuildSlotBoundId(b, slot, HOTBAR_CATEGORY_CHAMPION)
-        build.cp[#build.cp + 1] = { id = id, n = (id and id ~= 0) and Clean(GetChampionSkillName(id)) or "(empty)" }
+        build.cp[#build.cp + 1] = { id = id, n = (id and id ~= 0) and Clean(GetChampionSkillName(id)) or GetString(FURYSARMORY_EMPTY) }
     end
     for _, slot in ipairs(A.GEAR) do
         local text, link = GearText(b, slot)
@@ -74,17 +74,17 @@ end
 
 -- The backup as plain text, for the side panel (copy it out with Ctrl+A, Ctrl+C).
 function A.BackupText(backup)
-    if not backup then return "No backup yet. Press Back up armory." end
-    local lines = { "Armory backup, " .. A.Theme.DateTime(backup.at) .. ", " .. (backup.who or ""), "" }
+    if not backup then return GetString(FURYSARMORY_NO_BACKUP_YET_PRESS_BACK_UP) end
+    local lines = { GetString(FURYSARMORY_ARMORY_BACKUP) .. A.Theme.DateTime(backup.at) .. ", " .. (backup.who or ""), "" }
     for _, b in ipairs(backup.builds) do
-        lines[#lines + 1] = zo_strformat("<<1>>. <<2>>", b.index, b.name ~= "" and b.name or "(no name)")
-        lines[#lines + 1] = "   Curse: " .. A.CurseName(b.curse) .. ".  Mundus: " .. (#b.mundus > 0 and table.concat(b.mundus, " + ") or "none")
+        lines[#lines + 1] = zo_strformat("<<1>>. <<2>>", b.index, b.name ~= "" and b.name or GetString(FURYSARMORY_NO_NAME))
+        lines[#lines + 1] = GetString(FURYSARMORY_CURSE) .. A.CurseName(b.curse) .. GetString(FURYSARMORY_MUNDUS) .. (#b.mundus > 0 and table.concat(b.mundus, " + ") or GetString(FURYSARMORY_NONE))
         local attr = {}
         for i, n in ipairs(ATTR_NAMES) do attr[i] = n .. " " .. (b.attr[i] or 0) end
-        lines[#lines + 1] = "   Attributes: " .. table.concat(attr, ", ") .. ".  Skill points: " .. (b.skillPoints or 0)
+        lines[#lines + 1] = GetString(FURYSARMORY_ATTRIBUTES_2) .. table.concat(attr, ", ") .. GetString(FURYSARMORY_SKILL_POINTS) .. (b.skillPoints or 0)
         local cp = {}
         for _, d in ipairs(b.cpPoints) do cp[#cp + 1] = d.name .. " " .. d.points end
-        lines[#lines + 1] = "   Champion points: " .. table.concat(cp, ", ")
+        lines[#lines + 1] = GetString(FURYSARMORY_CHAMPION_POINTS_2) .. table.concat(cp, ", ")
         for _, cat in ipairs(A.BARS) do
             if b.bars[cat] then
                 local names = {}
@@ -94,8 +94,8 @@ function A.BackupText(backup)
         end
         local stars = {}
         for _, e in ipairs(b.cp) do stars[#stars + 1] = e.n end
-        lines[#lines + 1] = "   Champion bar: " .. table.concat(stars, ", ")
-        lines[#lines + 1] = "   Outfit: " .. (b.outfit and Clean(GetOutfitName(GAMEPLAY_ACTOR_CATEGORY_PLAYER, b.outfit)) or "none")
+        lines[#lines + 1] = GetString(FURYSARMORY_CHAMPION_BAR_3) .. table.concat(stars, ", ")
+        lines[#lines + 1] = GetString(FURYSARMORY_OUTFIT) .. (b.outfit and Clean(GetOutfitName(GAMEPLAY_ACTOR_CATEGORY_PLAYER, b.outfit)) or GetString(FURYSARMORY_NONE))
         for _, g in ipairs(b.gear) do
             lines[#lines + 1] = "   " .. Clean(GetString("SI_EQUIPSLOT", g.e)) .. ": " .. g.n
         end
@@ -106,7 +106,8 @@ end
 
 -- Every press saves a new copy. The very first copy is also kept for good (c.firstBackup), so a
 -- later press after you reused slots never loses the builds you started with.
-function A.BackupArmory()
+-- quiet (2026.12.19.16, Set up my bases): saves the copy without opening the text window.
+function A.BackupArmory(quiet)
     local count = GetNumUnlockedArmoryBuilds()
     local builds = {}
     for b = 1, count do builds[#builds + 1] = ReadBuild(b) end
@@ -114,8 +115,8 @@ function A.BackupArmory()
     local backup = { at = os.time(), who = GetUnitName("player"), builds = builds }
     -- 2026.12.15.46: the first copy is saved once; "latest" is kept apart only when it is a later one
     if c.firstBackup then c.backup = backup else c.firstBackup = backup end
-    A.Msg(zo_strformat("Saved a written copy of your <<1>> armory builds; it shows in the side panel. Your first copy is always kept too: /farmory first.", count))
-    A.ShowText(A.BackupText(backup))
+    A.Msg(zo_strformat(GetString(FURYSARMORY_SAVED_A_WRITTEN_COPY_OF_YOUR), count))
+    if not quiet then A.ShowText(A.BackupText(backup)) end
 end
 
 function A.ShowFirstBackup()
@@ -198,7 +199,7 @@ function A.ArmoryToVariations()
     local bases, baseList = {}, {}
     for b = 1, count do
         local name = Clean(GetArmoryBuildName(b))
-        if name == "" then name = "Armory " .. b end
+        if name == "" then name = GetString(FURYSARMORY_ARMORY) .. b end
         local snap, skipped = ArmorySnap(b)
         unread = unread + skipped
         -- the bases: each curse + mundus pair your armory holds, and the slots that hold it
@@ -210,7 +211,7 @@ function A.ArmoryToVariations()
         table.insert(bases[key].slots, b)
         table.insert(bases[key].names, name)
         local blank = IsBlank(snap)
-        if blank then name = "Blank" end
+        if blank then name = GetString(FURYSARMORY_BLANK) end
         local found
         for id, var in pairs(c.vars) do
             if zo_strlower(var.name) == zo_strlower(name) then found = id break end
@@ -234,22 +235,22 @@ function A.ArmoryToVariations()
         end
         if blank then blankDone = true end
     end
-    if kept > 0 then A.Msg(zo_strformat("<<1>> full <<2>> kept as they are (they hold every passive).", kept, kept == 1 and "variation" or "variations")) end
-    local text = zo_strformat("Made <<1>> variations from your armory builds<<2>>. They hold both bars with their morphs, attributes, champion bar, gear and base; passives and skills not on the bars stay as you have them when you load one.",
-        made, updated > 0 and zo_strformat(" (<<1>> updated)", updated) or "")
-    if unread > 0 then text = text .. zo_strformat(" <<1>> bar slots (scribed skills) couldn't be read and are left as they are when loading.", unread) end
+    if kept > 0 then A.Msg(zo_strformat(GetString(FURYSARMORY_FULL_KEPT_AS_THEY_ARE_THEY), kept, kept == 1 and (GetString(FURYSARMORY_VARIATION)) or GetString(FURYSARMORY_VARIATIONS))) end
+    local text = zo_strformat(GetString(FURYSARMORY_MADE_VARIATIONS_FROM_YOUR_ARMORY_BUILDS),
+        made, updated > 0 and zo_strformat(GetString(FURYSARMORY_UPDATED), updated) or "")
+    if unread > 0 then text = text .. zo_strformat(GetString(FURYSARMORY_BAR_SLOTS_SCRIBED_SKILLS_COULDN_T), unread) end
     A.Msg(text)
     -- the bases, and which slots could be freed (one slot per base is enough)
     c.bases = {}
     local lines, spare = {}, {}
     for _, base in ipairs(baseList) do
         c.bases[#c.bases + 1] = { curse = base.curse, mundus = base.mundus, slot = base.slots[1], name = base.names[1] }
-        lines[#lines + 1] = zo_strformat("<<1>> (slot <<2>>)", A.BaseText(base), table.concat(base.slots, ", "))
+        lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_SLOT), A.BaseText(base), table.concat(base.slots, ", "))
         for i = 2, #base.slots do spare[#spare + 1] = base.slots[i] end
     end
-    local baseText = zo_strformat("Your armory holds <<1>> <<2>>: <<3>>.", #baseList, #baseList == 1 and "base" or "bases", table.concat(lines, "; "))
+    local baseText = zo_strformat(GetString(FURYSARMORY_YOUR_ARMORY_HOLDS), #baseList, #baseList == 1 and (GetString(FURYSARMORY_BASE_2)) or GetString(FURYSARMORY_BASES_2), table.concat(lines, "; "))
     if #spare > 0 then
-        baseText = baseText .. zo_strformat(" One slot per base is enough, so slot <<1>> could be reused once you have checked that their variations load right. Back up armory first.", table.concat(spare, ", "))
+        baseText = baseText .. zo_strformat(GetString(FURYSARMORY_ONE_SLOT_PER_BASE_IS_ENOUGH), table.concat(spare, ", "))
     end
     A.Msg(baseText)
     A.RefreshWindow()

@@ -259,6 +259,10 @@ ZO_CreateStringId("SI_NC_LAM_SHOW_NOTE",             "Show Notepad (Self Whisper
 ZO_CreateStringId("SI_NC_LAM_NOTE_X",                "Notepad Icon Position (X)")
 ZO_CreateStringId("SI_NC_LAM_SHOW_VIVEC",            "Show teleport to Vivec icon")
 ZO_CreateStringId("SI_NC_LAM_VIVEC_X",               "Vivec icon position (X)")
+ZO_CreateStringId("SI_NC_LAM_SHOW_VAULT",            "Show teleport to Vault icon")
+ZO_CreateStringId("SI_NC_LAM_VAULT_X",               "Vault icon position (X)")
+ZO_CreateStringId("SI_NC_LAM_SHOW_ARCHIVE",          "Show teleport to Infinite Archive icon")
+ZO_CreateStringId("SI_NC_LAM_ARCHIVE_X",             "Infinite Archive icon position (X)")
 
 -- SUBMENU 5: Notifications & QoL
 ZO_CreateStringId("SI_NC_LAM_SUB5",                  "|c66f2ff5. Notifications & QoL|r")

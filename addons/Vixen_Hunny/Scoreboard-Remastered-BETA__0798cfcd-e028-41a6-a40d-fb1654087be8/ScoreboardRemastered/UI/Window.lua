@@ -1476,6 +1476,9 @@ function UI:ShowReplacement(atEnd)
     local mode = SBR.IsGamepad() and "gamepad" or "keyboard"
     if self.mode ~= mode then self:ApplyStyle(mode) end
     self.closeButton:SetHidden(atEnd or mode == "gamepad")
+    -- under ESO's dialogs, which are on the medium tier: the "leave battleground?" question
+    -- would open behind the board
+    self.control:SetDrawTier(DT_LOW)
     self.control:SetHidden(false)
     if self.dim then self.dim:SetHidden(true) end
     if SBR.MatchLog:GetCurrent() then SBR.MatchLog:Snapshot() end
@@ -1496,6 +1499,7 @@ end
 
 function UI:HideReplacement()
     self.replacing = false
+    self.control:SetDrawTier(DT_HIGH)
     -- "Full screen" opened the table scene on top: it keeps the window
     local GP = SBR.Gamepad
     if GP.scene and GP.scene:IsShowing() then return end

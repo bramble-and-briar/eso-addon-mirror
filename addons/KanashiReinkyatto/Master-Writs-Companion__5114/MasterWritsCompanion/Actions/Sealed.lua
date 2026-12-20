@@ -30,8 +30,12 @@ local function Choice(itemId)
   return choices[itemId]
 end
 
--- One row per container kind with how many will be opened: { itemId, link, name, inBag, inBank, planned }.
--- Kinds are planned in display order; each opened writ takes one bag slot.
+-- One row per container kind with how many will be opened: { itemId, link, name, inBag, inBank, available, planned,
+-- withdraw }. Kinds are planned in display order; each opened writ takes one bag slot.
+-- At the bank the choice counts the bank's too: what the bag lacks of it is withdrawn (withdraw), as many as chosen
+-- (they can be opened in batches); only their stacks need room. Sealed writs give no rewards to hand in, so no
+-- slots are kept free for them (BAG_RESERVE is for writ quests).
+local STACK_SIZE = 200
 function MasterWritsCompanion.Sealed.Scan()
   local byId, rows = {}, {}
   for _, at in ipairs(MasterWritsCompanion.ItemSlots(SCAN_BAGS)) do
@@ -55,11 +59,29 @@ function MasterWritsCompanion.Sealed.Scan()
   end
   table.sort(rows, function(a, b) return a.name < b.name end)
 
+  local atBank = MasterWritsCompanion.Bank.IsPlayerBankOpen()
+  if atBank then
+    -- Slots for stacks of 200; the bag's own stack takes some first.
+    local slots = GetNumBagFreeSlots(BAG_BACKPACK)
+    for _, row in ipairs(rows) do
+      local choice = Choice(row.itemId)
+      row.enabled, row.available = choice.enabled, row.inBag + row.inBank
+      local wanted = choice.enabled and math.min(choice.count or row.available, row.available) or 0
+      -- Room on the bag's last stack of it, then whole new stacks.
+      local onStack = math.ceil(row.inBag / STACK_SIZE) * STACK_SIZE - row.inBag
+      row.withdraw = math.min(math.max(0, wanted - row.inBag), onStack + math.max(0, slots) * STACK_SIZE)
+      row.planned = math.min(wanted, row.inBag + row.withdraw)
+      row.overflow = wanted - row.planned
+      slots = slots - math.ceil(math.max(0, row.withdraw - onStack) / STACK_SIZE)
+    end
+    for _, row in ipairs(rows) do row.canIncrease = row.planned < row.available and slots >= 0 end
+    return rows
+  end
   -- Opening may fill the bag to the last slot.
   local capacity = GetNumBagFreeSlots(BAG_BACKPACK)
   for _, row in ipairs(rows) do
     local choice = Choice(row.itemId)
-    row.enabled = choice.enabled
+    row.enabled, row.available, row.withdraw = choice.enabled, row.inBag, 0
     local wanted = choice.enabled and math.min(choice.count or row.inBag, row.inBag) or 0
     row.planned = math.min(wanted, capacity)
     -- Wanted but no bag slot left for them: shown, so a "+" that can't be pressed has its reason.
@@ -95,7 +117,7 @@ end
 
 function MasterWritsCompanion.Sealed.SetCount(row, count)
   local choice = Choice(row.itemId)
-  choice.count = zo_clamp(count, 0, row.inBag)
+  choice.count = zo_clamp(count, 0, row.available)
   choice.enabled = choice.count > 0
   MasterWritsCompanion.UI.Refresh("view")
 end

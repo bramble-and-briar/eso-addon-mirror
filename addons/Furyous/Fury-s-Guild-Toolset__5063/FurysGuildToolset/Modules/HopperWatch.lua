@@ -19,7 +19,7 @@ HopperWatch.defaults = {
     autoWatchlist = false,
     alertOnWatchlistJoin = false,
     openWindowOnLogin = false,
-    blacklistNote = "Bank hopper: joined and left within <<1>>",
+    blacklistNote = GetString(FURYSGUILDTOOLSET_BANK_HOPPER_JOINED_AND_LEFT_WITHIN),
     joins = {},        -- [guildId][displayName] = join timestamp
     records = {},      -- list of { id, guildId, guildName, name, joinTs, leaveTs, kicked, status }
     watchlist = {},    -- [lowercase displayName] = { name, reason, ts }
@@ -124,14 +124,14 @@ function HopperWatch:OnMemberAdded(guildId, displayName)
     if not GT:IsAlertGuild(guildId) or not self:G(guildId).alertOnWatchlistJoin then return end
     local watch = self:GetWatch(displayName)
     if watch then
-        U.Alert(zo_strformat("Watched: <<1>> just joined <<2>>. Note: <<3>>", displayName, U.GuildName(guildId), watch.reason), { tab = "watchlist", level = "bad" })
+        U.Alert(zo_strformat(GetString(FURYSGUILDTOOLSET_WATCHED_JUST_JOINED_NOTE), displayName, U.GuildName(guildId), watch.reason), { tab = "watchlist", level = "bad" })
         return
     end
     -- 1.34.25 (Albert): people on another of your guilds' blacklists count as watched too.
     local bans = self:GetBlacklistedIn(displayName, guildId)
     if #bans > 0 then
-        U.Alert(zo_strformat("Blacklisted: <<1>> just joined <<2>>. On the <<3>> blacklist: <<4>>", displayName, U.GuildName(guildId),
-            U.GuildName(bans[1].guildId), bans[1].note ~= "" and bans[1].note or "no note"), { tab = "watchlist", level = "bad" })
+        U.Alert(zo_strformat(GetString(FURYSGUILDTOOLSET_BLACKLISTED_JUST_JOINED_ON_THE_BLACKLIST), displayName, U.GuildName(guildId),
+            U.GuildName(bans[1].guildId), bans[1].note ~= "" and bans[1].note or GetString(FURYSGUILDTOOLSET_NO_NOTE)), { tab = "watchlist", level = "bad" })
     end
 end
 
@@ -225,8 +225,8 @@ function HopperWatch:RecordLeave(guildId, name, ts, eventId, kicked)
     -- 2026.12.13.26 (Albert, C5): one alert and one inbox notice, saying both things.
     local watch = g.autoWatchlist and not oldFind and not self:GetWatch(name)
     if live then
-        local text = zo_strformat("Hopper: <<1>> left <<2>> <<3>> after joining.", name, record.guildName, stay)
-        if watch then text = text .. " Added to your watchlist." end
+        local text = zo_strformat(GetString(FURYSGUILDTOOLSET_HOPPER_LEFT_AFTER_JOINING), name, record.guildName, stay)
+        if watch then text = text .. GetString(FURYSGUILDTOOLSET_ADDED_TO_YOUR_WATCHLIST) end
         U.Alert(text, { tab = "watchlist", level = "warn" })
     end
     if watch then
@@ -258,12 +258,12 @@ function HopperWatch:OnHistoryCaughtUp()
         if record.status == "open" and record.createdAt >= self.sessionStart and GT:IsAlertGuild(record.guildId) then fresh = fresh + 1 end
     end
     if fresh > 0 then
-        U.Alert(zo_strformat("<<1>> <<1[person/people]>> joined and left again quickly since your last login. /fgt badguys", fresh), { tab = "watchlist", level = "warn" })
+        U.Alert(zo_strformat(GetString(FURYSGUILDTOOLSET_JOINED_AND_LEFT_AGAIN_QUICKLY_SINCE), fresh), { tab = "watchlist", level = "warn" })
         if self.sv.openWindowOnLogin and FurysGuildToolset_Report:IsHidden() then GT.Report:Show("watchlist") end
     end
     for _, seen in ipairs(self.returnedWhileAway) do
         if U.IsMember(seen.guildId, seen.name) and GT:IsAlertGuild(seen.guildId) then
-            U.Alert(zo_strformat("Bad Guys: <<1>> joined <<2>> while you were offline.", seen.name, U.GuildName(seen.guildId)), { tab = "watchlist", level = "bad" })
+            U.Alert(zo_strformat(GetString(FURYSGUILDTOOLSET_BAD_GUYS_JOINED_WHILE_YOU_WERE), seen.name, U.GuildName(seen.guildId)), { tab = "watchlist", level = "bad" })
         end
     end
     self.returnedWhileAway = {}
@@ -326,8 +326,8 @@ function HopperWatch:UndoOldWatchlistAdds()
         end
     end
     if removed > 0 then
-        self.watchFixNote = string.format("Watchlist: removed %d %s the History gap check had added from old history.", removed,
-            removed == 1 and "person" or "people")
+        self.watchFixNote = string.format(GetString(FURYSGUILDTOOLSET_WATCHLIST_REMOVED_THE_HISTORY_GAP_CHECK), removed,
+            removed == 1 and (GetString(FURYSGUILDTOOLSET_PERSON_2)) or GetString(FURYSGUILDTOOLSET_PEOPLE_2))
     end
 end
 
@@ -458,10 +458,10 @@ function HopperWatch:ByText(entry, plain)
     local parts = {}
     local several = #entry.bans > 1
     for _, ban in ipairs(entry.bans) do
-        local who = ban.who or (plain and "unknown" or "|c8A86B0unknown|r")
+        local who = ban.who or (plain and (GetString(FURYSGUILDTOOLSET_UNKNOWN)) or GetString(FURYSGUILDTOOLSET_UNKNOWN_2))
         if several then
             local guild = "(" .. U.GuildName(ban.guildId) .. ")"
-            who = who .. " " .. (plain and guild or ("|c8A86B0" .. guild .. "|r"))
+            who = who .. " " .. (plain and guild or ("|c" .. GT.Theme.HEX.MUTED .. guild .. "|r"))
         end
         parts[#parts + 1] = who
     end
@@ -483,7 +483,7 @@ function HopperWatch:BanText(entry, plain)
     for _, ban in ipairs(entry.bans) do
         local guild = U.GuildName(ban.guildId)
         local note = ban.note ~= "" and ban.note or "no note"
-        parts[#parts + 1] = plain and (guild .. ": " .. note) or ("|cFF6B86" .. guild .. ":|r " .. note)
+        parts[#parts + 1] = plain and (guild .. ": " .. note) or ("|c" .. GT.Theme.HEX.BAD .. guild .. ":|r " .. note)
     end
     return table.concat(parts, plain and "; " or "  ")
 end
@@ -494,15 +494,15 @@ function HopperWatch:LevelText(entry)
     if #entry.bans > 0 then
         local guilds = {}
         for _, ban in ipairs(entry.bans) do guilds[#guilds + 1] = U.GuildName(ban.guildId) end
-        parts[#parts + 1] = "Blacklisted: " .. table.concat(guilds, ", ")
+        parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_BLACKLISTED_3) .. table.concat(guilds, ", ")
     end
     local open = OpenHops(entry)
     if #open > 0 then
         local guilds = {}
         for _, record in ipairs(open) do guilds[#guilds + 1] = record.guildName end
-        parts[#parts + 1] = "Hopper: " .. table.concat(guilds, ", ") .. " (new)"
+        parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_HOPPER_2) .. table.concat(guilds, ", ") .. GetString(FURYSGUILDTOOLSET_NEW_4)
     end
-    if entry.watch then parts[#parts + 1] = "Watch" end
+    if entry.watch then parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_WATCH) end
     return table.concat(parts, "; ")
 end
 
@@ -524,10 +524,10 @@ end
 
 -- 2026.12.11.07 (Albert): Show, Guild and the search box narrow the Bad Guys list.
 local SHOW_CHOICES = {
-    { id = "all", label = "Everyone" },
-    { id = "bans", label = "Blacklisted" },
-    { id = "hops", label = "New hoppers" },
-    { id = "watch", label = "Watched" },
+    { id = "all", label = GetString(FURYSGUILDTOOLSET_EVERYONE) },
+    { id = "bans", label = GetString(FURYSGUILDTOOLSET_BLACKLISTED) },
+    { id = "hops", label = GetString(FURYSGUILDTOOLSET_NEW_HOPPERS) },
+    { id = "watch", label = GetString(FURYSGUILDTOOLSET_WATCHED) },
 }
 
 function HopperWatch:Filter()
@@ -578,11 +578,11 @@ function HopperWatch:WatchlistTabExportLines()
 end
 
 HopperWatch.watchColumns = {
-    { title = "Member", width = 180, sort = "name" },
-    { title = "Level", width = 240, sort = "level", tip = "Blacklisted: on the game's blacklist of the guilds named, which keeps them out. Hopper (new): joined and left soon after, nothing done yet. Watch: on your own watchlist, which only you see and which blocks nothing." },
-    { title = "Blacklisted by", width = 200, sort = "by", tip = "Who put them on the blacklist, from the guild history. With several guilds, the guild follows each name. Unknown: they were blacklisted before the guild history saved on your PC starts, and the game can't tell who did it." },
-    { title = "Note", width = 330, sort = "note", tip = "Why they are here: each guild's blacklist note, how long they stayed when they hopped, and your watch reason. A guild's blacklist only shows if your rank there can see it." },
-    { title = "When", width = 110, sort = "added", tip = "The newest of: when they were blacklisted, their last hop, or when you started watching them. Empty when they were blacklisted before your saved guild history starts." },
+    { title = GetString(FURYSGUILDTOOLSET_MEMBER), width = 180, sort = "name" },
+    { title = GetString(FURYSGUILDTOOLSET_LEVEL), width = 240, sort = "level", tip = GetString(FURYSGUILDTOOLSET_BLACKLISTED_ON_THE_GAME_S_BLACKLIST) },
+    { title = GetString(FURYSGUILDTOOLSET_BLACKLISTED_BY), width = 200, sort = "by", tip = GetString(FURYSGUILDTOOLSET_WHO_PUT_THEM_ON_THE_BLACKLIST) },
+    { title = GetString(FURYSGUILDTOOLSET_NOTE), width = 330, sort = "note", tip = GetString(FURYSGUILDTOOLSET_WHY_THEY_ARE_HERE_EACH_GUILD) },
+    { title = GetString(FURYSGUILDTOOLSET_WHEN), width = 110, sort = "added", tip = GetString(FURYSGUILDTOOLSET_THE_NEWEST_OF_WHEN_THEY_WERE) },
 }
 
 -- 2026.12.17.05 (Albert, G7): Edit blacklist note and Remove from blacklist, like the game's
@@ -599,7 +599,7 @@ end
 
 local function BlacklistResult(guildId, name, result, what)
     if ZO_GuildRecruitment_Manager.IsBlacklistResultSuccessful(result) then
-        U.Print("%s %s in %s.", name, what, U.GuildName(guildId))
+        U.Print(GetString(FURYSGUILDTOOLSET_IN_5), name, what, U.GuildName(guildId))
     else
         U.Print("%s: %s", U.GuildName(guildId), GetString("SI_GUILDBLACKLISTRESPONSE", result))
     end
@@ -613,26 +613,26 @@ function HopperWatch:BlacklistEditItems(name, bans)
         local guildId = ban.guildId
         if U.HasPermission(guildId, GUILD_PERMISSION_MANAGE_BLACKLIST) then
             local where = several and (" (" .. U.GuildName(guildId) .. ")") or ""
-            items[#items + 1] = { label = "Edit blacklist note" .. where,
-                tip = "Opens the game's Edit Note box for " .. name .. "'s blacklist note in " .. U.GuildName(guildId) .. ".",
+            items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_EDIT_BLACKLIST_NOTE) .. where,
+                tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GAME_S_EDIT_NOTE) .. name .. GetString(FURYSGUILDTOOLSET_S_BLACKLIST_NOTE_IN) .. U.GuildName(guildId) .. ".",
                 fn = function()
                     local index = BlacklistIndex(guildId, name)
-                    if not index then U.Print("%s is no longer on the %s blacklist.", name, U.GuildName(guildId)) return end
+                    if not index then U.Print(GetString(FURYSGUILDTOOLSET_IS_NO_LONGER_ON_THE_BLACKLIST), name, U.GuildName(guildId)) return end
                     local _, current = GetGuildBlacklistInfoAt(guildId, index)
                     ZO_Dialogs_ShowDialog("EDIT_NOTE", { displayName = name, note = current or "", changedCallback = function(_, newNote)
                         local i = BlacklistIndex(guildId, name)   -- again: the list can change while the box is open
-                        if not i then U.Print("%s is no longer on the %s blacklist. Nothing was written.", name, U.GuildName(guildId)) return end
-                        BlacklistResult(guildId, name, SetGuildBlacklistNote(guildId, i, newNote), "has a new blacklist note")
+                        if not i then U.Print(GetString(FURYSGUILDTOOLSET_IS_NO_LONGER_ON_THE_BLACKLIST_2), name, U.GuildName(guildId)) return end
+                        BlacklistResult(guildId, name, SetGuildBlacklistNote(guildId, i, newNote), GetString(FURYSGUILDTOOLSET_HAS_A_NEW_BLACKLIST_NOTE))
                     end })
                 end }
-            items[#items + 1] = { label = "Remove from blacklist" .. where .. " (asks first)",
-                tip = "Takes " .. name .. " off the " .. U.GuildName(guildId) .. " blacklist, so they can apply and be invited again.",
+            items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_REMOVE_FROM_BLACKLIST) .. where .. GetString(FURYSGUILDTOOLSET_ASKS_FIRST),
+                tip = GetString(FURYSGUILDTOOLSET_TAKES) .. name .. GetString(FURYSGUILDTOOLSET_OFF_THE) .. U.GuildName(guildId) .. GetString(FURYSGUILDTOOLSET_BLACKLIST_SO_THEY_CAN_APPLY_AND),
                 fn = function()
-                    GT.Theme.Confirm("Remove from blacklist?", string.format("Take %s off the %s blacklist?\n\nNote: %s", name, U.GuildName(guildId),
-                        ban.note ~= "" and ban.note or "none"), "Remove", function()
+                    GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_REMOVE_FROM_BLACKLIST_2), string.format(GetString(FURYSGUILDTOOLSET_TAKE_OFF_THE_BLACKLIST_NOTE), name, U.GuildName(guildId),
+                        ban.note ~= "" and ban.note or GetString(FURYSGUILDTOOLSET_NONE)), GetString(FURYSGUILDTOOLSET_REMOVE), function()
                         local index = BlacklistIndex(guildId, name)
-                        if not index then U.Print("%s is no longer on the %s blacklist.", name, U.GuildName(guildId)) return end
-                        BlacklistResult(guildId, name, RemoveFromGuildBlacklist(guildId, index), "is off the blacklist")
+                        if not index then U.Print(GetString(FURYSGUILDTOOLSET_IS_NO_LONGER_ON_THE_BLACKLIST), name, U.GuildName(guildId)) return end
+                        BlacklistResult(guildId, name, RemoveFromGuildBlacklist(guildId, index), GetString(FURYSGUILDTOOLSET_IS_OFF_THE_BLACKLIST))
                     end)
                 end }
         end
@@ -647,16 +647,16 @@ function HopperWatch:WatchlistTabRows()
         local open = OpenHops(e)
         local actions = {}
         for _, record in ipairs(open) do
-            actions[#actions + 1] = { label = "Dismiss hopper (" .. record.guildName .. ")", tip = "Takes this hop off the list: you decided it was nothing.", fn = function()
+            actions[#actions + 1] = { label = GetString(FURYSGUILDTOOLSET_DISMISS_HOPPER) .. record.guildName .. ")", tip = GetString(FURYSGUILDTOOLSET_TAKES_THIS_HOP_OFF_THE_LIST), fn = function()
                 record.status = "dismissed"
                 GT.Report:RefreshIfShown()
             end }
         end
         if e.watch then
-            actions[#actions + 1] = { label = "Stop watching", tip = "Takes them off your watchlist. They stay here while they are blacklisted or a new hopper.", fn = function() self:RemoveWatch(name) end }
+            actions[#actions + 1] = { label = GetString(FURYSGUILDTOOLSET_STOP_WATCHING), tip = GetString(FURYSGUILDTOOLSET_TAKES_THEM_OFF_YOUR_WATCHLIST_THEY), fn = function() self:RemoveWatch(name) end }
         else
             -- 2026.12.11.06 (Albert): anyone here can be watched, blacklisted ones too.
-            actions[#actions + 1] = { label = "Add to watchlist", tip = "Adds them to your own watchlist, shared by all your guilds, with their note as the reason. You get an alert if they join any of your guilds.", fn = function()
+            actions[#actions + 1] = { label = GetString(FURYSGUILDTOOLSET_ADD_TO_WATCHLIST), tip = GetString(FURYSGUILDTOOLSET_ADDS_THEM_TO_YOUR_OWN_WATCHLIST), fn = function()
                 self:AddWatch(name, self:NoteText(e, true))
             end }
         end
@@ -667,14 +667,14 @@ function HopperWatch:WatchlistTabRows()
         for _, item in ipairs(self:BlacklistEditItems(name, e.bans)) do actions[#actions + 1] = item end
         local tip = {}
         for _, ban in ipairs(e.bans) do
-            local by = ban.who and string.format(" by %s on %s", ban.who, U.FormatDate(ban.ts)) or " (by whom is unknown)"
-            tip[#tip + 1] = string.format("Blacklisted in %s%s: %s", U.GuildName(ban.guildId), by, ban.note ~= "" and ban.note or "no note")
+            local by = ban.who and string.format(GetString(FURYSGUILDTOOLSET_BY_ON), ban.who, U.FormatDate(ban.ts)) or GetString(FURYSGUILDTOOLSET_BY_WHOM_IS_UNKNOWN)
+            tip[#tip + 1] = string.format(GetString(FURYSGUILDTOOLSET_BLACKLISTED_IN_2), U.GuildName(ban.guildId), by, ban.note ~= "" and ban.note or GetString(FURYSGUILDTOOLSET_NO_NOTE))
         end
         for _, record in ipairs(e.hops) do
-            tip[#tip + 1] = string.format("%s %s: joined %s, %s %s", record.status == "open" and "New hopper in" or "Hopped", record.guildName,
+            tip[#tip + 1] = string.format(GetString(FURYSGUILDTOOLSET_JOINED_3), record.status == "open" and (GetString(FURYSGUILDTOOLSET_NEW_HOPPER_IN)) or GetString(FURYSGUILDTOOLSET_HOPPED), record.guildName,
                 U.FormatDate(record.joinTs), record.kicked and "kicked" or "left", U.FormatDate(record.leaveTs))
         end
-        if e.watch then tip[#tip + 1] = "On your watchlist since " .. U.FormatDate(e.watch.ts) .. ": " .. (e.watch.reason or "") end
+        if e.watch then tip[#tip + 1] = GetString(FURYSGUILDTOOLSET_ON_YOUR_WATCHLIST_SINCE) .. U.FormatDate(e.watch.ts) .. ": " .. (e.watch.reason or "") end
         local ts = self:LatestTs(e)
         rows[#rows + 1] = GT.Report.AddMenu({
             cells = { name, self:LevelText(e), self:ByText(e), self:NoteText(e), ts > 0 and U.FormatAgo(ts) or "" },
@@ -694,18 +694,18 @@ function HopperWatch:BulkItems(list)
         if entry.watched then stop[#stop + 1] = entry else add[#add + 1] = entry end
     end
     if #add > 0 then
-        items[#items + 1] = { label = string.format("Add %d to watchlist (asks first)", #add), fn = function()
-            GT.Theme.Confirm("Add to watchlist", string.format("Add %d %s to your watchlist, each with their note as the reason?\n\n%s",
-                #add, #add == 1 and "person" or "people", GT.Report.NameList(add)), "Add", function()
+        items[#items + 1] = { label = string.format(GetString(FURYSGUILDTOOLSET_ADD_TO_WATCHLIST_ASKS_FIRST), #add), fn = function()
+            GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_ADD_TO_WATCHLIST), string.format(GetString(FURYSGUILDTOOLSET_ADD_TO_YOUR_WATCHLIST_EACH_WITH),
+                #add, #add == 1 and (GetString(FURYSGUILDTOOLSET_PERSON_2)) or GetString(FURYSGUILDTOOLSET_PEOPLE_2), GT.Report.NameList(add)), GetString(FURYSGUILDTOOLSET_ADD), function()
                 for _, entry in ipairs(add) do self:AddWatch(entry.name, entry.note) end
                 GT.Report:ClearSelection(GT.Report:GetTab("watchlist"))
             end)
         end }
     end
     if #stop > 0 then
-        items[#items + 1] = { label = string.format("Stop watching %d (asks first)", #stop), fn = function()
-            GT.Theme.Confirm("Stop watching", string.format("Take %d %s off your watchlist?\n\n%s",
-                #stop, #stop == 1 and "person" or "people", GT.Report.NameList(stop)), "Stop watching", function()
+        items[#items + 1] = { label = string.format(GetString(FURYSGUILDTOOLSET_STOP_WATCHING_ASKS_FIRST), #stop), fn = function()
+            GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_STOP_WATCHING), string.format(GetString(FURYSGUILDTOOLSET_TAKE_OFF_YOUR_WATCHLIST),
+                #stop, #stop == 1 and (GetString(FURYSGUILDTOOLSET_PERSON_2)) or GetString(FURYSGUILDTOOLSET_PEOPLE_2), GT.Report.NameList(stop)), GetString(FURYSGUILDTOOLSET_STOP_WATCHING), function()
                 for _, entry in ipairs(stop) do self:RemoveWatch(entry.name) end
                 GT.Report:ClearSelection(GT.Report:GetTab("watchlist"))
             end, nil, "danger")
@@ -720,13 +720,13 @@ function HopperWatch:BulkItems(list)
                 if not self:IsOnGuildBlacklist(gid, entry.name) and entry.name ~= GetDisplayName() then targets[#targets + 1] = entry end
             end
             if #targets > 0 then
-                items[#items + 1] = { divider = first, label = string.format("Blacklist %d in %s (asks first)", #targets, U.GuildName(gid)), fn = function()
-                    GT.Theme.Confirm("Blacklist in " .. U.GuildName(gid),
-                        string.format("Add %d %s to the blacklist of %s, each with their note here as the blacklist note?\n\n%s\n\nNobody is kicked and no mail is sent: use a row's own menu for that. They are added one at a time, about %d seconds in all.",
-                            #targets, #targets == 1 and "person" or "people", U.GuildName(gid), GT.Report.NameList(targets),
+                items[#items + 1] = { divider = first, label = string.format(GetString(FURYSGUILDTOOLSET_BLACKLIST_IN_ASKS_FIRST), #targets, U.GuildName(gid)), fn = function()
+                    GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_BLACKLIST_IN) .. U.GuildName(gid),
+                        string.format(GetString(FURYSGUILDTOOLSET_ADD_TO_THE_BLACKLIST_OF_EACH),
+                            #targets, #targets == 1 and (GetString(FURYSGUILDTOOLSET_PERSON_2)) or GetString(FURYSGUILDTOOLSET_PEOPLE_2), U.GuildName(gid), GT.Report.NameList(targets),
                             math.ceil(#targets * GT.Report.BULK_GAP_MS / 1000)),
-                        "Blacklist " .. #targets, function()
-                            GT.Report:RunBulk(GT.Report:GetTab("watchlist"), "Blacklist in " .. U.GuildName(gid), targets, function(entry)
+                        GetString(FURYSGUILDTOOLSET_BLACKLIST_3) .. #targets, function()
+                            GT.Report:RunBulk(GT.Report:GetTab("watchlist"), GetString(FURYSGUILDTOOLSET_BLACKLIST_IN) .. U.GuildName(gid), targets, function(entry)
                                 return GT.Actions.Blacklist(gid, entry.name, entry.note or "", true)
                             end)
                         end, nil, "danger")
@@ -745,15 +745,15 @@ function HopperWatch:WatchlistTabSummary()
         if #e.bans > 0 then banned = banned + 1 end
         if #OpenHops(e) > 0 then hoppers = hoppers + 1 end
     end
-    local text = string.format("Blacklisted in your guilds: %d. New hoppers: %d. Watched: %d.", banned, hoppers, watched)
+    local text = string.format(GetString(FURYSGUILDTOOLSET_BLACKLISTED_IN_YOUR_GUILDS_NEW_HOPPERS), banned, hoppers, watched)
     local shown = #self:GetShownEntries()
-    if shown < #self:GetWatchEntries() then text = string.format("Showing %d. ", shown) .. text end
-    if not self.sv.enabled then return text .. " Hoppers show once the hopper report is on." end
+    if shown < #self:GetWatchEntries() then text = string.format(GetString(FURYSGUILDTOOLSET_SHOWING), shown) .. text end
+    if not self.sv.enabled then return text .. GetString(FURYSGUILDTOOLSET_HOPPERS_SHOW_ONCE_THE_HOPPER_REPORT) end
     local limits = {}
     for _, guildId in ipairs(U.GetGuildIds()) do
         if GT:IsAlertGuild(guildId) then limits[#limits + 1] = string.format("%s %dh", U.GuildName(guildId), self:G(guildId).maxHours) end
     end
-    if #limits > 0 then text = text .. " Hopper limit: " .. table.concat(limits, ", ") .. "." end
+    if #limits > 0 then text = text .. GetString(FURYSGUILDTOOLSET_HOPPER_LIMIT) .. table.concat(limits, ", ") .. "." end
     return text
 end
 
@@ -768,21 +768,21 @@ function HopperWatch:RegisterTabs()
     GT.Report:RegisterTab({
         id = "watchlist",
         -- 1.34.25: Blacklist (was Watchlist). 2026.12.11.04 (Albert): Bad Guys, with the Bank hoppers tab in it.
-        tip = "Everyone to keep out or keep an eye on: blacklisted in your guilds, new bank hoppers and your own watchlist.",
+        tip = GetString(FURYSGUILDTOOLSET_EVERYONE_TO_KEEP_OUT_OR_KEEP),
         title = function()
             local new = self.sv.enabled and self:CountOpen() or 0
-            if new > 0 then return string.format("Bad Guys (%d, %d new)", #self:GetWatchEntries(), new) end
-            return string.format("Bad Guys (%d)", #self:GetWatchEntries())
+            if new > 0 then return string.format(GetString(FURYSGUILDTOOLSET_BAD_GUYS_NEW), #self:GetWatchEntries(), new) end
+            return string.format(GetString(FURYSGUILDTOOLSET_BAD_GUYS), #self:GetWatchEntries())
         end,
         about = {
-            "One list with a level for each person. Blacklisted: on the game's blacklist of the guilds named, which keeps them out. Hopper (new): joined one of your guilds and left again soon after, often to empty the bank. Watch: on your own watchlist, shared by all your guilds, which only you see and which blocks nothing.",
-            "Blacklisted by: the officer who put them on each guild's blacklist, read from the guild history and kept for good. Unknown: blacklisted before the history saved on your PC starts, or in a guild not ticked under Guilds to get alerts from.",
-            "Right-click someone to dismiss a hop, watch them or stop watching them, or kick and blacklist them. Blacklisting someone moves them up: the hopper note or your watch reason fills in the reason box.",
-            "Hoppers need Bank hoppers turned on. How soon a leave counts (48 hours to start), and the alert when someone here joins, are set for each guild on the Guild rules settings page.",
+            GetString(FURYSGUILDTOOLSET_ONE_LIST_WITH_A_LEVEL_FOR),
+            GetString(FURYSGUILDTOOLSET_BLACKLISTED_BY_THE_OFFICER_WHO_PUT),
+            GetString(FURYSGUILDTOOLSET_RIGHT_CLICK_SOMEONE_TO_DISMISS_A),
+            GetString(FURYSGUILDTOOLSET_HOPPERS_NEED_BANK_HOPPERS_TURNED_ON),
         },
         emptyText = function()
-            if #self:GetWatchEntries() > 0 then return "Nobody here matches Show, Guild and the search box. Set Show to Everyone, Guild to All guilds, or clear the search." end
-            return "No bad guys: nobody is blacklisted in your guilds, a new hopper or on your watchlist."
+            if #self:GetWatchEntries() > 0 then return GetString(FURYSGUILDTOOLSET_NOBODY_HERE_MATCHES_SHOW_GUILD_AND) end
+            return GetString(FURYSGUILDTOOLSET_NO_BAD_GUYS_NOBODY_IS_BLACKLISTED)
         end,
         searchable = true,
         searchText = self:Filter().search,
@@ -799,19 +799,19 @@ function HopperWatch:RegisterTabs()
         selectable = true,   -- 2026.12.11.09: Ctrl-click / Shift-click picks several people
         GetBulkItems = function(list) return self:BulkItems(list) end,
         footer = function() return {
-            GT.Report.ChoiceButton("Show: ", SHOW_CHOICES, self:Filter().show,
-                "Show everyone, or only the blacklisted, the new hoppers or the people you watch.", function(id) self:Filter().show = id end),
+            GT.Report.ChoiceButton(GetString(FURYSGUILDTOOLSET_SHOW), SHOW_CHOICES, self:Filter().show,
+                GetString(FURYSGUILDTOOLSET_SHOW_EVERYONE_OR_ONLY_THE_BLACKLISTED), function(id) self:Filter().show = id end),
             GT.Report.GuildChoiceButton(self:Filter().guildId,
-                "Show everyone, or only people blacklisted in or hopped from the guilds you tick. Your watchlist belongs to no guild, so watch-only people show under All guilds.",
+                GetString(FURYSGUILDTOOLSET_SHOW_EVERYONE_OR_ONLY_PEOPLE_BLACKLISTED),
                 function(value) self:Filter().guildId = value end, true),
-            { label = "Blacklist all new hoppers", tip = "Blacklists every new hopper on this list in the guild they hopped. Asks first.", fn = function()
+            { label = GetString(FURYSGUILDTOOLSET_BLACKLIST_ALL_NEW_HOPPERS), tip = GetString(FURYSGUILDTOOLSET_BLACKLISTS_EVERY_NEW_HOPPER_ON_THIS), fn = function()
                 local targets = {}
                 for _, record in ipairs(self.sv.records) do
                     if record.status == "open" and U.IsPlayerInGuild(record.guildId) and GT:IsAlertGuild(record.guildId) then targets[#targets + 1] = record end
                 end
-                if #targets == 0 then U.Print("No new hoppers to blacklist.") return end
-                A.Confirm("Blacklist hoppers", zo_strformat("Add <<1>> <<1[person/people]>> to your guild blacklists?", #targets)
-                    .. "\n\nIn guilds where Mail members you blacklist is on, each of them is mailed the reason.", function()
+                if #targets == 0 then U.Print(GetString(FURYSGUILDTOOLSET_NO_NEW_HOPPERS_TO_BLACKLIST)) return end
+                A.Confirm(GetString(FURYSGUILDTOOLSET_BLACKLIST_HOPPERS), zo_strformat(GetString(FURYSGUILDTOOLSET_ADD_TO_YOUR_GUILD_BLACKLISTS), #targets)
+                    .. GetString(FURYSGUILDTOOLSET_IN_GUILDS_WHERE_MAIL_MEMBERS_YOU), function()
                     for _, record in ipairs(targets) do self:BlacklistRecord(record) end
                 end)
             end },
@@ -824,15 +824,15 @@ end
 function HopperWatch:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
     local controls = {
-        { type = "checkbox", name = "Enable hopper report", getFunc = function() return sv.enabled end,
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ENABLE_HOPPER_REPORT), getFunc = function() return sv.enabled end,
           setFunc = function(v) sv.enabled = v; self:UpdateEventRegistration() end, default = defaults.enabled, requiresReload = true },
-        { type = "description", text = "How soon a leave counts, kicks, the watchlist and the blacklist note are set for each guild in its own box on the Guild rules page. The watchlist itself is shared by all your guilds." },
-        GT.Settings:RulesButton("Opens the Guild rules page, where each guild's hopper settings are set: how soon a leave counts, kicks, the watchlist and the blacklist note."),
-        { type = "checkbox", name = "Open the report at login when there are new hoppers",
+        { type = "description", text = GetString(FURYSGUILDTOOLSET_HOW_SOON_A_LEAVE_COUNTS_KICKS) },
+        GT.Settings:RulesButton(GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_4)),
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_AT_LOGIN_WHEN_2),
           getFunc = function() return sv.openWindowOnLogin end, setFunc = function(v) sv.openWindowOnLogin = v end,
           default = defaults.openWindowOnLogin },
     }
-    options[#options + 1] = { type = "submenu", name = "Bank hoppers and watchlist", state = function() return sv.enabled end, controls = controls }
+    options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST), state = function() return sv.enabled end, controls = controls }
 end
 
 -- One guild's hopper settings, inside that guild's Rules submenu.
@@ -841,15 +841,15 @@ function HopperWatch:BuildGuildSettings(controls, guildId)
     local g = self:G(guildId)
     local list = {
         { type = "header", name = "Bank hoppers and watchlist" },
-        { type = "slider", name = "Flag if they leave within (hours)", min = 1, max = 336, step = 1,
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_FLAG_IF_THEY_LEAVE_WITHIN_HOURS), min = 1, max = 336, step = 1,
           getFunc = function() return g.maxHours end, setFunc = function(v) g.maxHours = v end, default = defaults.maxHours },
-        { type = "checkbox", name = "Also list people who were kicked", getFunc = function() return g.countKicks end,
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ALSO_LIST_PEOPLE_WHO_WERE_KICKED), getFunc = function() return g.countKicks end,
           setFunc = function(v) g.countKicks = v end, default = defaults.countKicks },
-        { type = "checkbox", name = "Add hoppers to the watchlist automatically", getFunc = function() return g.autoWatchlist end,
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ADD_HOPPERS_TO_THE_WATCHLIST_AUTOMATICALLY), getFunc = function() return g.autoWatchlist end,
           setFunc = function(v) g.autoWatchlist = v end, default = defaults.autoWatchlist },
-        { type = "editbox", name = "Blacklist note", tooltip = "<<1>> is how long they stayed.",
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_BLACKLIST_NOTE), tooltip = GetString(FURYSGUILDTOOLSET_IS_HOW_LONG_THEY_STAYED),
           getFunc = function() return g.blacklistNote end, setFunc = function(v) g.blacklistNote = v end, default = defaults.blacklistNote },
-        { type = "checkbox", name = "Alert when a watched or blacklisted person joins", tooltip = "Anyone on your watchlist, or anyone blacklisted in another of your guilds, joining this guild.", getFunc = function() return g.alertOnWatchlistJoin end,
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ALERT_WHEN_A_WATCHED_OR_BLACKLISTED), tooltip = GetString(FURYSGUILDTOOLSET_ANYONE_ON_YOUR_WATCHLIST_OR_ANYONE), getFunc = function() return g.alertOnWatchlistJoin end,
           setFunc = function(v) g.alertOnWatchlistJoin = v end, default = defaults.alertOnWatchlistJoin },
     }
     for _, control in ipairs(list) do controls[#controls + 1] = control end

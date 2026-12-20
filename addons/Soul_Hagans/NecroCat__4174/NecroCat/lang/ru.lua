@@ -259,6 +259,10 @@ ZO_CreateStringId("SI_NC_LAM_SHOW_NOTE",             "Показывать бл�
 ZO_CreateStringId("SI_NC_LAM_NOTE_X",                "Позиция блокнота")
 ZO_CreateStringId("SI_NC_LAM_SHOW_VIVEC",            "Показывать телепорт в Вивек")
 ZO_CreateStringId("SI_NC_LAM_VIVEC_X",               "Позиция иконки Вивека")
+ZO_CreateStringId("SI_NC_LAM_SHOW_VAULT",            "Кнопка телепорта в Хранилище Ненайти")
+ZO_CreateStringId("SI_NC_LAM_VAULT_X",               "Позиция кнопки Хранилища (X)")
+ZO_CreateStringId("SI_NC_LAM_SHOW_ARCHIVE",          "Кнопка телепорта в Бесконечный архив")
+ZO_CreateStringId("SI_NC_LAM_ARCHIVE_X",             "Позиция кнопки Архива (X)")
 
 -- ВКЛАДКА 5: Уведомления и удобства
 ZO_CreateStringId("SI_NC_LAM_SUB5",                  "|c66f2ff5. Уведомления и Удобства|r")

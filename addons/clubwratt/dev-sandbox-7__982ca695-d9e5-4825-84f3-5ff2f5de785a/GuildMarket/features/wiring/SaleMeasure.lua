@@ -1,12 +1,11 @@
--- SaleMeasure: the sale chance's rates (engine/SaleRates) measured once a UI load, the support log on or off: a
--- BACKGROUND job begun once settled where a trader was ever read, its measurement made at its first step (the
--- traders' table made by then). Its covers is capture's HistoryHeld.Covers. What it saves is read by the next UI
--- load; nothing of this one moves.
+-- SaleMeasure: the sale chance's rates (engine/SaleRates) measured once a week (SaleRates.Due), the support log on
+-- or off: a BACKGROUND job begun once settled where a trader was ever read and a measurement is due, at most once a
+-- UI load, its measurement made at its first step (the traders' table made by then). Its covers is capture's
+-- HistoryHeld.Covers. What it saves is read by the next UI load; nothing of this one moves.
 --
 -- Each piece is an item's whole making (Figures.Of), as long as the index's own, so it works only at a trader's
--- screen or a screen of the add-on's, where the work has the frame (Work.TRADING), as the sale counts do
--- (features/diag/SaleChecks): the job is added there and taken off as he leaves, the measurement standing where it
--- stood for his return.
+-- screen or a screen of the add-on's, where the work has the frame (Work.TRADING): the job is added there and taken
+-- off as he leaves, the measurement standing where it stood for his return.
 local GM = GuildMarket
 local Clock = GM.Clock
 local Signal = GM.Signal
@@ -46,7 +45,7 @@ local function Follow()
 end
 
 Loop.Settled("the sale rates", function()
-  if begun or not Saved.World() or Traders.Count() == 0 then
+  if begun or not Saved.World() or Traders.Count() == 0 or not SaleRates.Due(Clock.Seconds()) then
     return
   end
   begun = true

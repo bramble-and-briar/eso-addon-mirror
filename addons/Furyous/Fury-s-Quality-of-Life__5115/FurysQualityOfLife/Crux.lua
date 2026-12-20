@@ -93,7 +93,7 @@ local function GameLabel(button)
     local label = gameLabels[key]
     if not label then
         label = WINDOW_MANAGER:CreateControl(PREFIX .. "On" .. key, button.slot, CT_LABEL)
-        label:SetFont("$(ANTIQUE_FONT)|" .. NUMBER_SIZE .. "|thick-outline")
+        label:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|" .. NUMBER_SIZE .. "|thick-outline"))
         label:SetAnchor(BOTTOMRIGHT, button.slot, BOTTOMRIGHT, -3, 0)
         label:SetDrawLayer(DL_OVERLAY)
         label:SetDrawLevel(10)

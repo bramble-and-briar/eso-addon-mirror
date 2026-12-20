@@ -18,7 +18,7 @@ local TT = FurysTankTools
 
 TT.name    = "FurysTankTools"
 TT.title   = "Fury's Tank Toolset"
-TT.version = "2026.12.18.02"
+TT.version = "2026.12.19.04"
 
 -- Everything a new install starts with. Every feature is off.
 local defaults = {
@@ -163,9 +163,9 @@ function TT.SetPerCharacter(perChar)
     end
     local id = GetCurrentCharacterId()
     if perChar then
-        TT.Theme.Confirm("This character only",
-            "This character gets its own Tank Toolset settings. They start as a copy of the settings all your characters share now (places, switches and saved fights), and changes here won't touch your other characters.\n\nThe UI reloads to switch.",
-            "Switch and reload",
+        TT.Theme.Confirm(GetString(FURYSTANKTOOLS_THIS_CHARACTER_ONLY),
+            GetString(FURYSTANKTOOLS_THIS_CHARACTER_GETS_ITS_OWN_TANK),
+            GetString(FURYSTANKTOOLS_SWITCH_AND_RELOAD),
             function()
                 shared.charSettings = shared.charSettings or {}
                 shared.charSettings[id] = CopySettings(shared)
@@ -173,9 +173,9 @@ function TT.SetPerCharacter(perChar)
             end,
             RefreshSettingsPanel)
     else
-        TT.Theme.Confirm("All characters",
-            "This character goes back to the settings all your characters share. Its own settings (places, switches and saved fights) are removed. To keep them for every character, cancel and use \"Copy to all characters\" first.\n\nThe UI reloads to switch.",
-            "Switch and reload",
+        TT.Theme.Confirm(GetString(FURYSTANKTOOLS_ALL_CHARACTERS),
+            GetString(FURYSTANKTOOLS_THIS_CHARACTER_GOES_BACK_TO_THE),
+            GetString(FURYSTANKTOOLS_SWITCH_AND_RELOAD),
             function()
                 if shared.charSettings then
                     shared.charSettings[id] = nil
@@ -191,15 +191,15 @@ end
 -- settings get them at their next login or reload; characters with their own keep theirs.
 function TT.CopyToAllCharacters()
     if not TT.IsPerCharacter() then return end
-    TT.Theme.Confirm("Copy to all characters",
-        "Your characters that use the shared settings get this character's settings (places, switches and saved fights) at their next login or reload. Their current shared settings are replaced. Characters with their own settings keep theirs, and this character keeps its own.",
-        "Copy",
+    TT.Theme.Confirm(GetString(FURYSTANKTOOLS_COPY_TO_ALL_CHARACTERS),
+        GetString(FURYSTANKTOOLS_YOUR_CHARACTERS_THAT_USE_THE_SHARED),
+        GetString(FURYSTANKTOOLS_COPY),
         function()
             for key in pairs(shared) do
                 if not NOT_COPIED[key] and sv[key] == nil then shared[key] = nil end
             end
             for key, value in pairs(CopySettings(sv)) do shared[key] = value end
-            TT.Msg("Copied. Your characters on the shared settings get these at their next login or reload.")
+            TT.Msg(GetString(FURYSTANKTOOLS_COPIED_YOUR_CHARACTERS_ON_THE_SHARED))
         end)
 end
 
@@ -251,7 +251,7 @@ function TT.ResetPlaces()
     TT.RefreshMini()
     TT.RefreshTimers()
     TT.RefreshWarn()
-    Say("The crosshair icon, the meter, the Battle Box, the taunt list, the Timers box and the combat warning are back in their first places.")
+    Say(GetString(FURYSTANKTOOLS_THE_CROSSHAIR_ICON_THE_METER_THE))
 end
 
 ------------------------------------------------------------------------------
@@ -317,7 +317,7 @@ end
 -- a fight. Clicking it puts the meter and the Battle Box away until the next fight.
 function TT.AddCloseX(box, name)
     local x = WINDOW_MANAGER:CreateControl(name, box, CT_LABEL)
-    x:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
+    x:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
     x:SetText("X")
     x:SetColor(TT.Theme.VIOLET:UnpackRGBA())
     x:SetAnchor(BOTTOMRIGHT, box, TOPRIGHT, -2, -1)
@@ -326,7 +326,7 @@ function TT.AddCloseX(box, name)
     x:SetHandler("OnMouseUp", function(_, button, upInside)
         if upInside and button == MOUSE_BUTTON_INDEX_LEFT then TT.CloseBoxes() end
     end)
-    TT.Theme.Tip(x, "Put the meter and the Battle Box away until your next fight. Press the mouse-cursor key to click it, or use /ftank close or its key.")
+    TT.Theme.Tip(x, GetString(FURYSTANKTOOLS_PUT_THE_METER_AND_THE_BATTLE))
     return x
 end
 
@@ -339,99 +339,99 @@ end
 -- Start here: the one window of this addon. Its title carries the version and its gear opens
 -- the settings.
 ------------------------------------------------------------------------------
-local START_INTRO = "Tools for tanks. Everything starts turned off: the addon does nothing until you turn a feature on in the settings (the gear at the top right of this page). Type /ftank for the tank page. New here? The Video tutorial button at the top shows how everything works."
+local START_INTRO = GetString(FURYSTANKTOOLS_TOOLS_FOR_TANKS_EVERYTHING_STARTS_TURNED)
 
 -- 1.0.12: the intro video, opened from the Video tutorial button in this page's title row.
 local VIDEO_URL = "https://youtube.com/live/JoKIYP2f_t8"
 TT.videoUrl = VIDEO_URL   -- 1.0.40: the Start here walkthrough has the button too
 
 local START_SECTIONS = {
-    { title = "1. Turn on what you want",
+    { title = GetString(FURYSTANKTOOLS_N1_TURN_ON_WHAT_YOU_WANT),
       lines = {
-          "Click the gear at the top right, or open Settings > Addons > Fury's Tank Toolset.",
-          "Each feature has its own box in the settings: click its name to open it. Inside, what it shows comes first, then when it shows, then how it looks. Every switch has a hover tip that says what it does.",
-          "To place the crosshair icon, the meter, the Battle Box, the taunt list, the Timers box and the combat warning, click Move my windows in the settings (or type /ftank move), drag them, then click Done or press Esc. Windows of your other Fury addons unlock with them.",
-          "Settings are shared by all your characters at first. Under \"Characters\" at the top of the settings you can give one character its own settings instead; it starts with a copy of the shared ones.",
+          GetString(FURYSTANKTOOLS_CLICK_THE_GEAR_AT_THE_TOP),
+          GetString(FURYSTANKTOOLS_EACH_FEATURE_HAS_ITS_OWN_BOX),
+          GetString(FURYSTANKTOOLS_TO_PLACE_THE_CROSSHAIR_ICON_THE),
+          GetString(FURYSTANKTOOLS_SETTINGS_ARE_SHARED_BY_ALL_YOUR),
       } },
-    { title = "2. Crosshair warning",
+    { title = GetString(FURYSTANKTOOLS_N2_CROSSHAIR_WARNING),
       lines = {
-          "An icon shows near your crosshair when the enemy you are looking at is in the fight (aggroed on anyone: you, a healer, a damage dealer) but not taunted. Taunt it, and the icon goes away. Mobs that are not fighting yet show nothing.",
-          "The game doesn't tell addons who a mob is attacking, so a mob counts as in the fight when the game says it is in combat or when it has lost health.",
-          "A mob that another tank has taunted counts as taunted, so you won't steal their taunt. A mob that can't be taunted right now (taunt immune) shows no icon either.",
-          "Players, friendly characters and dead mobs never show it.",
-          "The settings let you pick the shape, size and color, and show it only while your group role is Tank.",
+          GetString(FURYSTANKTOOLS_AN_ICON_SHOWS_NEAR_YOUR_CROSSHAIR),
+          GetString(FURYSTANKTOOLS_THE_GAME_DOESN_T_TELL_ADDONS),
+          GetString(FURYSTANKTOOLS_A_MOB_THAT_ANOTHER_TANK_HAS),
+          GetString(FURYSTANKTOOLS_PLAYERS_FRIENDLY_CHARACTERS_AND_DEAD_MOBS),
+          GetString(FURYSTANKTOOLS_THE_SETTINGS_LET_YOU_PICK_THE),
       } },
-    { title = "3. Tank meter",
+    { title = GetString(FURYSTANKTOOLS_N3_TANK_METER),
       lines = {
-          "A small box with the numbers a tank cares about. Turn on the parts you want: resistances, block, regen. Each part's lines sit right under its switch in Tank Toolset settings > Tank meter, so you can also turn single lines off.",
-          "Resistances: physical and spell resistance. The cap is 33,100 (50% less damage). Under the cap the number is white, at the cap green, a little over it yellow and far over it red: stats past the cap are wasted and could go somewhere else.",
-          "Block: how much damage your block stops (green at the 90% cap, red past it), and what a block costs.",
-          "Mitigation: how much of a physical and of a spell hit you stop, and what a 100k hit becomes. The first number is not blocking, the second blocking (the same numbers as the tank page).",
-          "Health and crit resistance: your maximum health and your critical resistance.",
-          "\"Show it in the inventory too\": the meter also shows while your inventory is open, so you see the numbers change as you swap gear.",
-          "With Fury's Command Center installed, a \"Resist over cap\" tile lights up (out of combat) when a resistance is more than 1,000 past the cap: a quick gear check before a dungeon.",
-          "Regen: your stamina and magicka regen in combat. When a regen stops (for example the resource you block with), its line turns red and says Stopped.",
-          "\"Also watch the bar\": the line also turns red when that bar isn't filling while it isn't full (sprinting, sneaking, rolling). It takes about two seconds to notice.",
+          GetString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_THE_NUMBERS),
+          GetString(FURYSTANKTOOLS_RESISTANCES_PHYSICAL_AND_SPELL_RESISTANCE_THE),
+          GetString(FURYSTANKTOOLS_BLOCK_HOW_MUCH_DAMAGE_YOUR_BLOCK),
+          GetString(FURYSTANKTOOLS_MITIGATION_HOW_MUCH_OF_A_PHYSICAL),
+          GetString(FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE_YOUR_MAXIMUM),
+          GetString(FURYSTANKTOOLS_SHOW_IT_IN_THE_INVENTORY_TOO),
+          GetString(FURYSTANKTOOLS_WITH_FURY_S_COMMAND_CENTER_INSTALLED),
+          GetString(FURYSTANKTOOLS_REGEN_YOUR_STAMINA_AND_MAGICKA_REGEN),
+          GetString(FURYSTANKTOOLS_ALSO_WATCH_THE_BAR_THE_LINE),
       } },
-    { title = "4. Taunt list",
+    { title = GetString(FURYSTANKTOOLS_N4_TAUNT_LIST),
       lines = {
-          "One row for each mob you taunted. The bar shows the time left on your taunt; it turns orange in the last 5 seconds.",
-          "When your taunt drops (it runs out, or another taunt or a mechanic takes it away), the row flashes red and says Lost for 3 seconds, then goes away. With \"Flash blue when my taunt is taken\" on, a taunt another tank took from you flashes blue and says Taken instead, so you can tell it from one that ran out. Dead mobs leave the list at once, and the list empties when the fight ends.",
-          "x3 is the mob's taunt counter: how many times it was taunted recently. When the counter is full the mob becomes taunt immune; the row then says Immune and how long. Taunting it then is wasted. One tank adds only one to the counter, so it fills when two tanks (or more) taunt the same mob.",
-          "Sound: with \"Sound when a taunt has 5 seconds left\" on, a sound plays once when one of your taunts on a living mob gets to 5 seconds (when its bar turns orange), so you can re-taunt without watching the list. Pick the sound in the settings; picking one plays it. It works with the list hidden too.",
-          "\"Count mobs ready for an area taunt\" (Update 52) adds to the list's title how many of your mobs an area taunt would take now: no taunt, or 5 seconds or less left, and not immune. Those are the orange, red and blue rows. Area taunts themselves are counted like any taunt.",
-          "\"Only bosses and big adds\" leaves out the small trash. A mob's size is read when you taunt it while looking at it, or from the boss bar.",
+          GetString(FURYSTANKTOOLS_ONE_ROW_FOR_EACH_MOB_YOU),
+          GetString(FURYSTANKTOOLS_WHEN_YOUR_TAUNT_DROPS_IT_RUNS),
+          GetString(FURYSTANKTOOLS_X3_IS_THE_MOB_S_TAUNT),
+          GetString(FURYSTANKTOOLS_SOUND_WITH_SOUND_WHEN_A_TAUNT),
+          GetString(FURYSTANKTOOLS_COUNT_MOBS_READY_FOR_AN_AREA),
+          GetString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES),
       } },
-    { title = "5. Battle Box",
+    { title = GetString(FURYSTANKTOOLS_N5_BATTLE_BOX),
       lines = {
-          "A small box of its own with live numbers about the fight you are in (the meter shows your stats; this box shows the fight): how long the fight has gone on, taunt uptime (all the mobs you taunted together), how much of the fight you held block, your average health, stamina and magicka (and how long each was under 25%), damage taken and healing in (this fight, and per second over the last 5 seconds), what the damage would have been with only your resistances (no block, Protection, champion stars or shields) and how much your active mitigation saved, damage your shields soaked up, how many enemy hits you blocked of all the hits on you, and the biggest hit.",
-          "Two optional lines: debuff uptime on your target (Major Breach, Minor Breach, Minor Vulnerability, Off Balance; from anyone in your group) and missed blocks.",
-          "The numbers start over when a new fight starts, and the last fight's numbers stay until then. Hover a line for what it means.",
-          "Turn it on in Tank Toolset settings > Battle Box; place it with Move my windows (Tank Toolset settings > Place on screen, or /ftank move). Its lines sit right under its switch, so you can turn each line on or off. It can show only in combat (or only in boss fights), or only while your group role is Tank.",
-          "When the meter or the Battle Box shows only in combat, \"After a fight\" in the settings can keep them up for a few minutes after the fight, or until you close them with the small X above them (press the mouse-cursor key to click it), /ftank close or its key. A new fight always brings them back.",
+          GetString(FURYSTANKTOOLS_A_SMALL_BOX_OF_ITS_OWN),
+          GetString(FURYSTANKTOOLS_TWO_OPTIONAL_LINES_DEBUFF_UPTIME_ON),
+          GetString(FURYSTANKTOOLS_THE_NUMBERS_START_OVER_WHEN_A),
+          GetString(FURYSTANKTOOLS_TURN_IT_ON_IN_TANK_TOOLSET),
+          GetString(FURYSTANKTOOLS_WHEN_THE_METER_OR_THE_BATTLE),
       } },
-    { title = "6. Missed blocks",
+    { title = GetString(FURYSTANKTOOLS_N6_MISSED_BLOCKS),
       lines = {
-          "A line in the Battle Box that counts the big hits you took without blocking in this fight, with the damage of the last one. It turns red for 2 seconds after each miss. Hover it for the last few hits you missed.",
-          "The game doesn't mark which attacks are heavy, so you pick what counts as big, as a share of your max health (30% at first): a hit counts when you took more than that from it. The number is worked out when a fight starts, from your max health then, and stays the same for the whole fight. Set the % under Missed blocks in the settings, a little under what the boss's heavy attacks do to you.",
-          "A hit that lands while you hold block is unblockable, so it doesn't count, unless you have blocked that same attack before: then your block came too late, and it counts as a late block. The hit that kills you always counts. Damage over time doesn't count. The count starts over when a fight starts; the tank page shows it under Your last fight.",
-          "Turn it on with \"Missed blocks in the Battle Box\" under Battle Box. It is not on the Tank meter: the meter shows only your own stats.",
+          GetString(FURYSTANKTOOLS_A_LINE_IN_THE_BATTLE_BOX),
+          GetString(FURYSTANKTOOLS_THE_GAME_DOESN_T_MARK_WHICH),
+          GetString(FURYSTANKTOOLS_A_HIT_THAT_LANDS_WHILE_YOU),
+          GetString(FURYSTANKTOOLS_TURN_IT_ON_WITH_MISSED_BLOCKS),
       } },
-    { title = "7. Tank page",
+    { title = GetString(FURYSTANKTOOLS_N7_TANK_PAGE),
       lines = {
-          "Type /ftank (or click Fury's Tank Toolset in the Fury sidebar) for the tank page. It shows what the gear you wear right now gives you, and updates live while it is open.",
-          "Your numbers and the caps: physical and spell resistance (cap 33,100 = 50% less damage), block mitigation (cap 90%), critical resistance (no cap, it only matters in PvP) and max health. Anything past a cap is marked wasted.",
-          "Damage you take: how much of a physical and of a spell hit you stop, not blocking and blocking, and what a 100,000 hit becomes. It counts resistance, block, Major/Minor Protection and your defensive champion stars (Hardy, Elemental Aegis, Ironclad, Duelist's Rebuff, Preparation; a slottable star only while slotted). Class and armor passives and sets that cut damage some other way are not in it.",
-          "Champion points (defense): your defensive stars with their points, whether they are slotted, and whether they are in the numbers above. Hover a star for the game's own text.",
-          "Effective health: how big a hit you could take from full health. Block sustain: block cost, and how many hits a full stamina or magicka bar can block.",
-          "Your defensive buffs: Resolve, Protection and Evasion. The name is bright while it is up; with \"Track fights for the page\" on, the number is how much of the fight it was up.",
-          "With \"Track fights for the page\" on in the settings: the uptime of the debuffs on your target (Breach, Vulnerability, Maim, Off Balance and more; read from the boss, or the enemy under your crosshair when there is no boss) and everything about your last fight: every number the Battle Box can show (also the lines you turned off or with the Battle Box off), the missed blocks, and for each mob you taunted how much of the time your taunt was up, how often it dropped and how often it went immune. Keep your screen clear and come here for the details.",
-          "Pin (top right of the page): the page stays on screen while you play, like the meter, so you can move and look around; press the mouse-cursor key to click or scroll it; the X or /ftank closes it. Unpin to make it open like a menu again.",
-          "\"Only track fights when my role is Tank\": fights are tracked only while the role you picked in the group finder is Tank, so fights you play as damage or healer don't replace your last tank fight on the page and in the Battle Box.",
-          "Fight details (with \"Track fights for the page\" on), under Your last fight: a graph of your health, stamina, magicka, the boss's health and the damage you took; your hits split into normal, critical, blocked, over time and shielded; damage by attack (how many of each you blocked) and by enemy; the big hits; your deaths and the last hit before each; who healed you; stamina and magicka spent and got back; taunts a minute and the skills you cast; how often you were stunned or knocked down and broke free, and the synergies you took; whether the boss died or it was a wipe; your sets' own effects (read from your gear) on the boss, on you and on your group; and the Major and Minor buffs on your group.",
-          "Name gives a saved fight a name. Post puts a short summary in your chat box (group chat in a group); nothing is sent until you press Enter.",
-          "Saving fights: under Your last fight, Save keeps the fight for good (up to 50; they stay until you delete them). The Fight drop-down picks which fight to look at; each shows the boss, zone, date and every number of that fight. Delete removes one (it asks first).",
-          "With \"Hold my last boss fight\" on, your last boss fight is held for you until the next boss fight takes its place. With \"Keep my last fights\" on, your last few fights (boss fights only, or all) are kept too, the oldest dropping off. Save keeps any of them for good.",
-          "Compare gear: \"Save for compare\" keeps your numbers; change gear and the page shows what got better (green) or worse (red).",
+          GetString(FURYSTANKTOOLS_TYPE_FTANK_OR_CLICK_FURY_S),
+          GetString(FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS_PHYSICAL),
+          GetString(FURYSTANKTOOLS_DAMAGE_YOU_TAKE_HOW_MUCH_OF),
+          GetString(FURYSTANKTOOLS_CHAMPION_POINTS_DEFENSE_YOUR_DEFENSIVE_STARS),
+          GetString(FURYSTANKTOOLS_EFFECTIVE_HEALTH_HOW_BIG_A_HIT),
+          GetString(FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS_RESOLVE_PROTECTION_AND),
+          GetString(FURYSTANKTOOLS_WITH_TRACK_FIGHTS_FOR_THE_PAGE),
+          GetString(FURYSTANKTOOLS_PIN_TOP_RIGHT_OF_THE_PAGE),
+          GetString(FURYSTANKTOOLS_ONLY_TRACK_FIGHTS_WHEN_MY_ROLE),
+          GetString(FURYSTANKTOOLS_FIGHT_DETAILS_WITH_TRACK_FIGHTS_FOR),
+          GetString(FURYSTANKTOOLS_NAME_GIVES_A_SAVED_FIGHT_A),
+          GetString(FURYSTANKTOOLS_SAVING_FIGHTS_UNDER_YOUR_LAST_FIGHT),
+          GetString(FURYSTANKTOOLS_WITH_HOLD_MY_LAST_BOSS_FIGHT),
+          GetString(FURYSTANKTOOLS_COMPARE_GEAR_SAVE_FOR_COMPARE_KEEPS),
       } },
-    { title = "8. Qualification test",
+    { title = GetString(FURYSTANKTOOLS_N8_QUALIFICATION_TEST),
       lines = {
-          "A tank test you can show off: hold the boss in veteran Asylum Sanctorium for 10 minutes, alone (no group, no companion out), with your taunt up the whole time and without dying. Type /ftank test. Nothing is recorded until you press Start qualification test, and the encounter log must be on (the window has a button for it).",
-          "Pass and you get a Qualification Card: Basic, or Advanced with 3 of your buffs and debuffs up 50% or more of the time they could be up, or Expert with 5 of them up 80% or more. Only effects you put up count: Major and Minor debuffs, Crusher and Off Balance on the boss, your sets' debuffs on the boss, and buffs on you that your skills or sets give the whole group (like Major Resolve from Expansive Frost Cloak). Buffs that are for you alone don't count. When a worn set says an effect can happen only once every so many seconds, it is judged against the most it can be up: Stonehulk Domination's Major Vulnerability (12 seconds, once every 15) can be up 80% of the time, so 80% of that is enough.",
-          "Keep your best cards: press Keep this card on a card (up to 5). New passes never push a kept card out, and your 10 newest cards stay too. My cards (on the card, in the test window, or /ftank cards) lists them all; click one to open it.",
-          "Take a screenshot of the card, and use Copy for Discord to paste it in Discord. Anyone with Tank Toolset can check a card with /ftank verify CODE @account. The code catches an edited card; the encounter log of the fight is the real proof, so keep it until nobody doubts the card.",
+          GetString(FURYSTANKTOOLS_A_TANK_TEST_YOU_CAN_SHOW),
+          GetString(FURYSTANKTOOLS_PASS_AND_YOU_GET_A_QUALIFICATION),
+          GetString(FURYSTANKTOOLS_KEEP_YOUR_BEST_CARDS_PRESS_KEEP),
+          GetString(FURYSTANKTOOLS_TAKE_A_SCREENSHOT_OF_THE_CARD),
       } },
-    { title = "9. Timers and combat warning",
+    { title = GetString(FURYSTANKTOOLS_N9_TIMERS_AND_COMBAT_WARNING),
       lines = {
-          "Timers box: a small box with live timers. On the boss: one bar per debuff you put on the boss (Major and Minor debuffs, Crusher, and the debuffs of the sets you wear) with the time left, orange in the last 3 seconds. A debuff you put up earlier in the fight that has dropped shows a red \"off\", so you know to put it back. Off Balance (from anyone) and its immunity share one bar: violet while it is up, grey while the boss is immune.",
-          "Your sets: one row per proc set you wear, \"ready\" in green or the seconds until it can proc again. The cooldown comes from the set's own text; a set whose text gives none shows up once it has procced twice.",
-          "Combat warning: a big word in the middle of the screen (Block, Dodge, Interrupt and the like) whenever the game gives that combat tip, in place of the game's own small tip. It needs the game's Active Combat Tips setting on (Settings > Combat; Always is best). Pick its size, its sound and how many times the sound plays in the settings; Test shows it.",
-          "Turn them on in Tank Toolset settings > Timers and > Combat warning. Place both with Move my windows; each has its own size.",
+          GetString(FURYSTANKTOOLS_TIMERS_BOX_A_SMALL_BOX_WITH),
+          GetString(FURYSTANKTOOLS_YOUR_SETS_ONE_ROW_PER_PROC),
+          GetString(FURYSTANKTOOLS_COMBAT_WARNING_A_BIG_WORD_IN),
+          GetString(FURYSTANKTOOLS_TURN_THEM_ON_IN_TANK_TOOLSET),
       } },
-    { title = "10. Commands and keys",
+    { title = GetString(FURYSTANKTOOLS_N10_COMMANDS_AND_KEYS),
       lines = {
-          "/ftank opens the tank page. /ftank start opens this page. /ftank settings opens the settings. /ftank test opens the Qualification test, /ftank card your last card, /ftank cards the list of your cards, /ftank verify CODE @account checks someone's card. /ftank move unlocks your windows to place them (Done or Esc locks them). /ftank close puts the meter and the Battle Box away after a fight. /ftank help lists the commands. /furytank does the same if another addon uses /ftank.",
-          "Under Controls > Fury's Addons > Fury's Tank Toolset you can give the tank page, this page, Move and putting the boxes away after a fight their own keys.",
+          GetString(FURYSTANKTOOLS_FTANK_OPENS_THE_TANK_PAGE_FTANK),
+          GetString(FURYSTANKTOOLS_UNDER_CONTROLS_FURY_S_ADDONS_FURY),
       } },
 }
 
@@ -444,15 +444,15 @@ function TT.ShowStart()
     if not startReady then
         startReady = true
         T.SetTitle(win, TT.title, TT.version)
-        local gear = T.Gear(win, win:GetNamedChild("Close"), TT.OpenSettings, "Settings: turn features on and off (also /ftank settings)")
+        local gear = T.Gear(win, win:GetNamedChild("Close"), TT.OpenSettings, GetString(FURYSTANKTOOLS_SETTINGS_TURN_FEATURES_ON_AND_OFF))
         -- 1.0.12: Video tutorial, right after the title and its version (where Start here sits
         -- in other windows), so the title bar icons start past it.
         local video = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual("FurysTankTools_StartHereVideo", win, "ZO_DefaultButton"))
         video:SetDimensions(170, 28)
         video:SetAnchor(LEFT, win:GetNamedChild("Title"), RIGHT, T.StartOffset(win), 0)
-        video:SetText("Video tutorial")
+        video:SetText(GetString(FURYSTANKTOOLS_VIDEO_TUTORIAL))
         video:SetHandler("OnClicked", function() RequestOpenUnsafeURL(VIDEO_URL) end)
-        T.Tip(video, "Opens the video tutorial on YouTube in your web browser. The game asks first.")
+        T.Tip(video, GetString(FURYSTANKTOOLS_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE))
         -- The other Fury addons, one click each, in the title bar (LibFury).
         T.TitleIcons(win, gear, video)
     end
@@ -474,25 +474,25 @@ end
 -- Slash commands
 ------------------------------------------------------------------------------
 local function Help()
-    Say(TT.title .. " v" .. TT.version .. " commands:")
-    Say("/ftank  open or close the tank page")
-    Say("/ftank start  the Start here guide: the first setup, one step at a time")
-    Say("/ftank guide  open or close the page on what each feature does")
-    Say("/ftank settings  open the settings")
-    Say("/ftank test  the Qualification test (vAS, solo, 10 minutes)")
-    Say("/ftank card  your last Qualification Card")
-    Say("/ftank cards  the list of your Qualification Cards (keep your best ones)")
-    Say("/ftank verify CODE @account  check someone's Qualification Card")
-    Say("/ftank move  place the crosshair icon, the meter, the Battle Box and the taunt list (with your other Fury windows)")
-    Say("/ftank close  put the meter and the Battle Box away after a fight (when they stay up after fights)")
-    Say("/ftank target  turn on or off a watch that reports in chat what the game says about the mob under your crosshair (for testing)")
-    Say("/ftank debug  print regen changes to chat (for testing)")
-    Say("/ftank missdebug  print every big hit on you, and whether it counted as a missed block (for testing)")
-    Say("/ftank cpinfo  print the defensive champion stars the page counts, with the game's text")
-    Say("/ftank ccdebug  print a line for each stun, break free and synergy (for testing)")
-    Say("/ftank tauntdebug  print a line each time one of your taunts ends, and whether the list called it died or lost")
-    Say("/ftank pageinfo  print what the tank page is doing (pinned or not), for bug reports")
-    Say("/ftank help  this list")
+    Say(TT.title .. " v" .. TT.version .. GetString(FURYSTANKTOOLS_COMMANDS))
+    Say(GetString(FURYSTANKTOOLS_FTANK_OPEN_OR_CLOSE_THE_TANK))
+    Say(GetString(FURYSTANKTOOLS_FTANK_START_THE_START_HERE_GUIDE))
+    Say(GetString(FURYSTANKTOOLS_FTANK_GUIDE_OPEN_OR_CLOSE_THE))
+    Say(GetString(FURYSTANKTOOLS_FTANK_SETTINGS_OPEN_THE_SETTINGS))
+    Say(GetString(FURYSTANKTOOLS_FTANK_TEST_THE_QUALIFICATION_TEST_VAS))
+    Say(GetString(FURYSTANKTOOLS_FTANK_CARD_YOUR_LAST_QUALIFICATION_CARD))
+    Say(GetString(FURYSTANKTOOLS_FTANK_CARDS_THE_LIST_OF_YOUR))
+    Say(GetString(FURYSTANKTOOLS_FTANK_VERIFY_CODE_ACCOUNT_CHECK_SOMEONE))
+    Say(GetString(FURYSTANKTOOLS_FTANK_MOVE_PLACE_THE_CROSSHAIR_ICON))
+    Say(GetString(FURYSTANKTOOLS_FTANK_CLOSE_PUT_THE_METER_AND))
+    Say(GetString(FURYSTANKTOOLS_FTANK_TARGET_TURN_ON_OR_OFF))
+    Say(GetString(FURYSTANKTOOLS_FTANK_DEBUG_PRINT_REGEN_CHANGES_TO))
+    Say(GetString(FURYSTANKTOOLS_FTANK_MISSDEBUG_PRINT_EVERY_BIG_HIT))
+    Say(GetString(FURYSTANKTOOLS_FTANK_CPINFO_PRINT_THE_DEFENSIVE_CHAMPION))
+    Say(GetString(FURYSTANKTOOLS_FTANK_CCDEBUG_PRINT_A_LINE_FOR))
+    Say(GetString(FURYSTANKTOOLS_FTANK_TAUNTDEBUG_PRINT_A_LINE_EACH))
+    Say(GetString(FURYSTANKTOOLS_FTANK_PAGEINFO_PRINT_WHAT_THE_TANK))
+    Say(GetString(FURYSTANKTOOLS_FTANK_HELP_THIS_LIST))
 end
 
 local function Slash(args)
@@ -548,7 +548,7 @@ end
 local function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(TT.name, EVENT_PLAYER_ACTIVATED)
     -- 1.0.40: on a new install the Start here walkthrough opens with the tank page the first time.
-    if TT.Theme.Welcome(sv, "welcomed", "Welcome! Everything starts turned off. Type /ftank: a short Start here guide walks you through what it can do.") then
+    if TT.Theme.Welcome(sv, "welcomed", GetString(FURYSTANKTOOLS_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE)) then
         sv.walkthroughPending = true
     end
 end
@@ -587,10 +587,6 @@ local function OnAddOnLoaded(_, name)
     sv.moving = false
     TT.Theme.AddMover(TT.SetMoving)   -- 2026.12.12.01: joins the shared Move my windows screen
 
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_PAGE", "Open/close the tank page")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_GUIDE", "Open/close What each feature does")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_MOVE", "Move my windows (crosshair icon, meter, Battle Box, taunt list, Timers, combat warning)")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSTANKTOOLS_CLOSE", "Put the meter and Battle Box away after a fight")
 
     TT.InitCrosshair()
     TT.InitMeter()

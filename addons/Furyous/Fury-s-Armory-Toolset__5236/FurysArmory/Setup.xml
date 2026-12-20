@@ -1,0 +1,28 @@
+<GuiXml>
+    <Controls>
+        <!-- Set up my bases (2026.12.19.16): the guide that makes the bases for you -->
+        <TopLevelControl name="FurysArmorySetup" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true">
+            <Dimensions x="900" y="680" />
+            <Anchor point="CENTER" />
+            <OnMoveStop>FurysArmory.SetupMoved()</OnMoveStop>
+            <Controls>
+                <Backdrop name="$(parent)Bg" edgeColor="FF4A3D99">
+                    <AnchorFill />
+                    <Edge edgeSize="2" />
+                    <OnInitialized>self:SetCenterColor(0.059, 0.055, 0.122, 0.95)</OnInitialized>
+                </Backdrop>
+                <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|26|soft-shadow-thick" color="ECEAF8" text="FURYSARMORY_SETUP_TITLE">
+                    <Anchor point="TOPLEFT" offsetX="18" offsetY="12" />
+                </Label>
+                <Button name="$(parent)Close" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                    <OnClicked>FurysArmory.HideSetup()</OnClicked>
+                </Button>
+                <Label name="$(parent)Intro" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="FURYSARMORY_SETUP_INTRO">
+                    <Anchor point="TOPLEFT" offsetX="24" offsetY="58" />
+                    <Anchor point="TOPRIGHT" offsetX="-24" offsetY="58" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

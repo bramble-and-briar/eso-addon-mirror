@@ -1,7 +1,7 @@
 ## Title: ESO Maxx
-## Description: Experimental world-map quest rings and personal waypoint compass cue.
+## Description: Experimental quest and waypoint map flares and compass cues.
 ## Author: MaxxData
-## Version: 0.7.0-poc
+## Version: 0.14.0-poc
 ## APIVersion: 101051
 ## DependsOn: LibHarvensAddonSettings
 ## SavedVariables: ESOMaxxSavedVariables

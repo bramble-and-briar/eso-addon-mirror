@@ -409,7 +409,8 @@ local function ShowSampleWheel(anchorTo, count, selected)
         local slot = parts.slots[i]
         local control = slot.box.control
         if i <= count then
-            local angle = start + (i - 1) * arc
+            local game = L.WheelGamePosition and L:WheelGamePosition(i, count) or i
+            local angle = start + (game - 1) * arc
             control:ClearAnchors()
             control:SetAnchor(CENTER, holder, CENTER, math.sin(angle) * WHEEL_RADIUS, math.cos(angle) * WHEEL_RADIUS)
             control:SetDimensions(size, size)

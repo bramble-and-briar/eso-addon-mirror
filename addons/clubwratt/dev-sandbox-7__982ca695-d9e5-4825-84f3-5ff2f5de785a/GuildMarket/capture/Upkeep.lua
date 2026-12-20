@@ -29,7 +29,12 @@
 -- on theirs (console.log 76927-76935: +10.4 MB in 0.5 s at a trader, up to the game's warning). Once begun, a merge
 -- runs to its end wherever he goes. A merge's job that ends short of its end (cancelled, failed) lets its merge go
 -- (Upkeep.Drop), so nothing it made aside is held until a later one. Each writes one "facts:" line as it ends:
--- the pool before it began, at its highest while it ran and as it ended, the room it asked and the merge's cost.
+-- the pool before it began, at its highest while it ran and as it ended, the room it asked and the merge's cost,
+-- how long after arriving it began, and how many records the store it asked for held waiting as it began.
+--
+-- Where the support log is on and the game gives a pool reading (a console), one more line as the add-on settles and one as the UI goes: the records waiting
+-- for a merge in each store that holds some, so a merge's line reads against them and a store that reaches
+-- MERGE_CAP shows (facts A04).
 --
 --   Housekeeping.Forget(what) -> true, or false and why
 --                           the settings page's forget (facts/Forget): "scans" or "sales", as a job of rank
@@ -52,6 +57,7 @@ local Reads = GM.Reads
 local Upkeep = GM.Upkeep
 local Forget = GM.Forget
 local Log = GM.Log
+local Text = GM.Text
 local Memory = GM.Memory
 local TradingHouse = GM.TradingHouse
 local Scan = GM.Scan
@@ -71,6 +77,8 @@ local merging, folding, tidying = nil, nil, nil
 -- and the pool's readings before it, at its highest and last.
 local askedMb, costMb, askedFor, beforeMb, highestMb, lastMb = 0, 0, "no store", nil, nil, nil
 local least, when = Upkeep.MERGE_AT, ""   -- what a store holds for the merging job under way to begin its merge
+local arrivedMs = nil                 -- the UI load's first arrival, on the frame clock
+local beganS, waitedFor = 0, 0        -- the merging job's start, in seconds after arriving, and its store's waiting
 
 local function MergeDue(waiting)
   local stores, count = Saved.Stores()
@@ -81,6 +89,39 @@ local function MergeDue(waiting)
     end
   end
   return false
+end
+
+-- Seconds since the UI load's first arrival; 0 before it.
+local function SinceArrived()
+  return arrivedMs and (Clock.Ms() - arrivedMs) / 1000 or 0
+end
+
+-- How many records the named store holds waiting for a merge; 0 where no store has the name.
+local function WaitingIn(name)
+  local stores, count = Saved.Stores()
+  for i = 1, count do
+    if stores[i].name == name then
+      return Runs.Waiting(stores[i].runs)
+    end
+  end
+  return 0
+end
+
+-- The waiting records' line: each store that holds some, by name, and the most of them.
+local function SayWaiting(moment)
+  local stores, count = Saved.Stores()
+  local said, most = {}, 0
+  for i = 1, count do
+    local waiting = Runs.Waiting(stores[i].runs)
+    if waiting > 0 then
+      said[#said + 1] = stores[i].name .. " " .. Text.Count(waiting)
+      most = math.max(most, waiting)
+    end
+  end
+  Log.Add("facts A04", "the records waiting for a merge %s, %.0f s after arriving: %s (the most %s; a merge begins " ..
+    "at %s until the first trader opens, then at %s); a trader opened in this UI load: %s", moment, SinceArrived(),
+    #said > 0 and table.concat(said, ", ") or "none in any store", Text.Count(most), Text.Count(Upkeep.MERGE_AT),
+    Text.Count(Upkeep.MERGE_CAP), early and "no" or "yes")
 end
 
 -- (The pool is read only for the line: not where the support log is off.)
@@ -120,8 +161,9 @@ local function Merged(job, reason)
     Upkeep.Drop()
   end
   Log.Add("facts A02", "\"%s\" %s: the pool %s MB before, %s at its highest, %s after; asked %.1f MB of the room (its "
-    .. "merge %.1f MB: the store %s, its text twice); begun %s", job.name, reason, Mb(beforeMb), Mb(highestMb),
-    Mb(lastMb), askedMb, costMb, askedFor, when)
+    .. "merge %.1f MB: the store %s, its text twice); begun %s, %.0f s after arriving, the store %s holding %s " ..
+    "records waiting", job.name, reason, Mb(beforeMb), Mb(highestMb), Mb(lastMb), askedMb, costMb, askedFor, when,
+    beganS, askedFor, Text.Count(waitedFor))
 end
 
 local function Ended(job, reason)
@@ -147,6 +189,7 @@ end
 local function StartMerge(name, step, daily)
   local bytes, store = Upkeep.Cost(daily, least)
   costMb, askedFor = bytes / BYTES_MB, store or "no store"
+  beganS, waitedFor = SinceArrived(), store and WaitingIn(store) or 0
   askedMb = math.min(costMb, Room.LIMIT_MB - Room.TIGHT_MB)
   beforeMb = Log.On() and Memory.Pool() or nil
   highestMb, lastMb = beforeMb, beforeMb
@@ -205,9 +248,24 @@ Signal.On("trader opened", function()
   early = false
 end)
 
+Signal.On(Loop.ARRIVED, function(first)
+  if first then
+    arrivedMs = Clock.Ms()
+  end
+end)
+
+Signal.On(Loop.GOES, function()
+  if settled and Log.On() and Memory.Pool() and Saved.World() then
+    SayWaiting("as the UI goes")
+  end
+end)
+
 Loop.Settled("housekeeping", function()
   settled = true
   Events.Every("housekeeping", Housekeeping.LOOK_MS, Housekeeping.Look)
+  if Log.On() and Memory.Pool() and Saved.World() then
+    SayWaiting("as the add-on settles")
+  end
 end)
 
 GM.Housekeeping = Housekeeping

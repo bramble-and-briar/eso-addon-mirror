@@ -44,9 +44,9 @@ end
 local function PlayerBuffs()
   local list = {}
   for i = 1, GetNumBuffs("player") do
-    local _, started, ending, buffSlot, _, _, _, _, _, _, abilityId = GetUnitBuffInfo("player", i)
+    local _, started, ending, buffSlot, _, icon, _, _, _, _, abilityId = GetUnitBuffInfo("player", i)
     table.insert(list, { index = i, buffSlot = buffSlot, abilityId = abilityId, ending = ending > started and ending or nil,
-      name = (GetUnitBuffInfo("player", i)) })
+      name = (GetUnitBuffInfo("player", i)), icon = icon })
   end
   return list
 end
@@ -54,7 +54,7 @@ end
 -- The experience bonus a buff gives, in percent, from its own numbers (nil: not an experience buff).
 local function BuffXp(abilityId)
   if not GetAbilityNumAdvancedStats or not ADVANCED_STAT_DISPLAY_TYPE_ALL_XP then return nil end
-  for i = 1, GetAbilityNumAdvancedStats(abilityId) or 0 do
+  for i = 1, GetAbilityNumAdvancedStats(abilityId) do
     local statType, _, effect = GetAbilityAdvancedStatAndEffectByIndex(abilityId, i)
     if statType == ADVANCED_STAT_DISPLAY_TYPE_ALL_XP and effect and effect > 0 then return effect end
   end
@@ -187,28 +187,38 @@ function MasterWritsCompanion.XpBonus.Lines()
   table.insert(lines, { key = "other", name = L.XP_OTHER, info = L.XP_OTHER_INFO, on = other > 0, hidden = other == 0,
     percent = other, usual = "", ending = #names == 1 and otherEnding or nil,
     detail = #names > 0 and table.concat(names, ", ") or nil })
+  -- These two show nowhere, so they are only ever seen at a hand-in: "measured" when what it gave beyond the bonuses
+  -- above is exactly theirs (100, 10, or both: 110). Anything else is left unnamed (see Measured).
+  local hidden = MasterWritsCompanion.XpBonus.Measured()
+  local function Is(...)
+    for _, value in ipairs({ ... }) do
+      if hidden and math.abs(hidden - value) <= 1 then return true end
+    end
+    return false
+  end
   -- Experience events give everyone their bonus with no buff.
   table.insert(lines, { key = "event", name = L.XP_EVENT, info = L.XP_EVENT_INFO, on = false, unseen = true,
-    usual = "100%" })
+    usual = "100%", measured = Is(100, 110) })
   -- The Ring of Mara works, but shows nowhere: no buff, no stat (GetRingOfMaraExperienceBonus is 0.1 even without it).
   table.insert(lines, { key = "mara", name = MaraName(), info = L.XP_MARA_INFO, on = false, unseen = true,
-    usual = "10%" })
+    usual = "10%", measured = Is(10, 110) })
   return lines
 end
 
--- The scroll or ambrosia on now: when it ends (frame time; nil: none) and which it is ("scroll", "ambrosia"). With
--- several on, the strongest one, as the one counted; of equals (or with no percent from the game) the longest.
+-- The scroll or ambrosia on now: when it ends (frame time; nil: none), which it is ("scroll", "ambrosia") and its
+-- buff's icon. With several on, the strongest one, as the one counted; of equals (or with no percent from the game)
+-- the longest.
 function MasterWritsCompanion.XpBonus.ScrollEnding()
-  local ending, kind, percent
+  local ending, kind, percent, icon
   for _, buff in ipairs(PlayerBuffs()) do
     if SCROLLS[buff.abilityId] and buff.ending then
       local value = BuffXp(buff.abilityId) or 0
       if not ending or value > percent or (value == percent and buff.ending > ending) then
-        ending, kind, percent = buff.ending, SCROLLS[buff.abilityId], value
+        ending, kind, percent, icon = buff.ending, SCROLLS[buff.abilityId], value, buff.icon
       end
     end
   end
-  return ending, kind
+  return ending, kind, icon
 end
 
 -- The bonuses on now: the game's own total, or the lines added up if it gives none.
@@ -234,6 +244,51 @@ function MasterWritsCompanion.XpBonus.GoldGained()
 end
 function MasterWritsCompanion.XpBonus.VouchersGained()
   return MasterWritsCompanion.sv.session.vouchers or 0
+end
+
+-- What a hand-in really gave beyond the bonuses the game shows (an event, the Ring of Mara...), measured from its
+-- experience: { hidden (percent), at (frame time) }, nil when there is none. Only for characters with Champion
+-- Points, and master writs only: those give a fixed experience (seen in game: 16,841; the bonuses add up: 16,841 x
+-- (1 + 1.73 + 1.00 + 0.10) = 64,501). Below champion points it depends on the level, in steps of no formula; holiday
+-- writs give different amounts. Kept in memory only, and dropped once it may be out of date.
+local MASTER_WRIT_XP = 16841
+local MEASURE_LASTS_SECONDS = 15 * 60
+local measured
+
+-- Whether the Ring of Mara is worn: putting it on or taking it off ends the measure.
+local function MaraWorn()
+  for slot = 0, GetBagSize(BAG_WORN) - 1 do
+    if GetItemId(BAG_WORN, slot) == RING_OF_MARA_ID then return true end
+  end
+  return false
+end
+local maraWorn
+
+local function Forget()
+  measured = nil
+  MasterWritsCompanion.XpWindow.Refresh()
+end
+
+-- The measure while it holds: hidden percent and seconds left.
+function MasterWritsCompanion.XpBonus.Measured()
+  if measured and GetFrameTimeSeconds() - measured.at > MEASURE_LASTS_SECONDS then measured = nil end
+  if not measured then return nil end
+  return measured.hidden, measured.at + MEASURE_LASTS_SECONDS - GetFrameTimeSeconds()
+end
+
+-- One hand-in's experience against what the game's bonuses explain. Enlightenment gives four times as much while its
+-- pool lasts (seen in game: 150,220 = 16,841 x 4 x 2.23): the hand-in it ran out at gives a mix, and isn't measured.
+-- Nor across a new champion point (the count started over), nor a result no bonus explains.
+local ENLIGHTENED = 4
+local function Measure(level, championPoints, previous, current, reward)
+  if reward.event or level ~= 50 or (championPoints or 0) <= 0 or current < previous then return end
+  local enlightened = GetEnlightenedPool() > 0
+  if reward.enlightened and not enlightened then return end
+  local base = MASTER_WRIT_XP * (enlightened and ENLIGHTENED or 1)
+  local hidden = math.floor(((current - previous) / base - 1) * 100 - (GameTotal() or 0) + 0.5)
+  if hidden < -1 or hidden > 400 then return end
+  measured = { hidden = math.max(0, hidden), at = GetFrameTimeSeconds() }
+  MasterWritsCompanion.Log("XP measure: %d XP, game's bonus %s%%, hidden %d%%", current - previous, tostring(GameTotal()), hidden)
 end
 
 -- Writ quests whose completion window opened: their gold reward, by quest name, until the game says they are done.
@@ -262,13 +317,13 @@ local function OnQuestCompleteDialog(_, questIndex)
   MasterWritsCompanion.Log("Rewards: complete dialog %s [%s], writ %s, gold %d", name, tostring(questIndex),
     tostring(isWrit), gold)
   if isWrit then
-    writRewards[name] = { gold = gold, vouchers = vouchers, event = isEvent }
+    writRewards[name] = { gold = gold, vouchers = vouchers, event = isEvent, enlightened = GetEnlightenedPool() > 0 }
     MasterWritsCompanion.Rewards.Expect(questIndex)
   end
 end
 
 -- The game names the quest done and the experience it gave: counted only for a writ whose window we saw.
-local function OnQuestComplete(_, questName, _, previous, current)
+local function OnQuestComplete(_, questName, level, previous, current, championPoints)
   local name = QuestName(questName)
   local reward = writRewards[name]
   MasterWritsCompanion.Log("Rewards: quest complete %s, XP %s -> %s, ours %s", name, tostring(previous),
@@ -285,11 +340,18 @@ local function OnQuestComplete(_, questName, _, previous, current)
   session.vouchers = (session.vouchers or 0) + reward.vouchers
   MasterWritsCompanion.Journal.RecordHandIn(name, reward.vouchers, reward.event)
   MasterWritsCompanion.Log("Writ done: %s, %d XP, %d gold, %d vouchers", name, gained, reward.gold, reward.vouchers)
+  Measure(level, championPoints, previous or 0, current or 0, reward)
+  MasterWritsCompanion.XpWindow.Refresh()
   MasterWritsCompanion.UI.RefreshXpGained()
 end
 
 -- The game's total may follow the change a moment later.
 local function OnWornChanged()
+  local worn = MaraWorn()
+  if worn ~= maraWorn then
+    maraWorn = worn
+    measured = nil
+  end
   MasterWritsCompanion.XpWindow.Refresh()
   zo_callLater(MasterWritsCompanion.XpWindow.Refresh, 500)
 end
@@ -303,4 +365,9 @@ function MasterWritsCompanion.XpBonus.Init()
   -- Divines armor put on or taken off.
   EVENT_MANAGER:RegisterForEvent(ns, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnWornChanged)
   EVENT_MANAGER:AddFilterForEvent(ns, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
+  maraWorn = MaraWorn()
+  -- The Ring of Mara works only in a group: who is in it changed, the measure may no longer hold.
+  for _, event in ipairs({ EVENT_GROUP_MEMBER_JOINED, EVENT_GROUP_MEMBER_LEFT, EVENT_GROUP_UPDATE }) do
+    EVENT_MANAGER:RegisterForEvent(ns .. event, event, Forget)
+  end
 end

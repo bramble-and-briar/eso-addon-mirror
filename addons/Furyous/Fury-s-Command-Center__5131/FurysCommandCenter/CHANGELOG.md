@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026.12.19.05
+- **German texts reviewed.** German wording corrected after a review, so terms match the game's own German. Every English text now carries a short note for translators. English is unchanged.
+
+## 2026.12.19.04
+- **New: Theme box.** Pick "Fury's theme" or the "ESO theme" (the game's own look) for all Fury addons at once, or for the Command Center alone. The strip and the window follow it after a reload of the UI. Needs LibFury 2026.12.19.05.
+
+## 2026.12.19.03
+- **Other languages fit better.** The Open and Settings links on each card are as wide as their words need, a card's "needs you" words get a smaller size when they would run into the addon's name, and Mark all read is shorter. Needs LibFury 2026.12.19.04. English is unchanged.
+
+## 2026.12.19.02
+- **Now in German, French, Spanish, Russian, Japanese and Chinese.** On a game client in one of those languages, the strip, window, tiles, settings and Start here show in that language. The translations are new and machine-made: better wording is welcome. English is unchanged. Addon names stay in English.
+
+## 2026.12.19.01
+- **Ready for other languages (nothing changes in English).** Every text the Command Center shows (strip, window, tiles, settings, Start here) now lives in one file, lang/en.lua, instead of being spread through the code. A translation can later be added as lang/de.lua, lang/fr.lua and so on. All the English texts are exactly the same as before. Addon names stay in English.
+- Needs LibFury 2026.12.18.03 or newer (the current one on ESOUI).
+
 ## 2026.12.18.01
 - **Start here guide rewritten.** Plain words, 10 steps: the strip and how to use it, its look, the built-in tiles, the window, the inbox, stealth mode and the clock. Try-it buttons open the window and the inbox.
 - **Keys:** texts now say Controls > Fury's Addons.

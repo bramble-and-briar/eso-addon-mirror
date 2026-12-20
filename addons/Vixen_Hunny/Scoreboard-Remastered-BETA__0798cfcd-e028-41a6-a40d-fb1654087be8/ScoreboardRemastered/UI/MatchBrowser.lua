@@ -15,6 +15,7 @@
 --   Y / Triangle         match card / lifetime    LB / RB        page up / down
 --   B / Circle           back
 local SBR = ScoreboardRemastered
+SBR.Mark("UI/Console.xml") -- XML can't time itself
 local MB = {
     gamepadSceneName = "scoreboardRemasteredHistory", keyboardSceneName = "scoreboardRemasteredHistoryKeyboard",
     tab = "matches", filter = 1, sort = 1, selected = 1, offset = 0, card = "match",

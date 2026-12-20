@@ -1,11 +1,13 @@
 -- Ranked API - Cyrodiil.
 --
--- Records each visit to Cyrodiil as a session and sends it to the website when you leave,
--- like duels and battlegrounds: an address opened in the browser (ESO asks first), signed
+-- Records each visit to Cyrodiil as a session and asks to send it to the website when you
+-- leave, like duels and battlegrounds: an address opened in the browser (ESO asks first), signed
 -- with your website key.
 --
---   kills, deaths   ESO's PvP kill feed, as @names
+--   kills           your killing blows on players
+--   deaths          when a player had a hand in it, from the death recap
 --   assists         someone you hit in the last ASSIST_SECONDS died to another player
+--                   (the kill feed, when ESO sends it, adds to all three and has @names)
 --   alliance points every gain, without bank withdrawals
 --   combat stats    LibFights, when it's installed: logging runs only while you're there.
 --                   Without it a session still has its kills, deaths, assists and AP.
@@ -25,6 +27,8 @@ local MAX_SESSIONS = 20    -- finished sessions kept
 local MAX_EVENTS = 300     -- kills, deaths and assists kept per session
 local RESUME_SECONDS = 600 -- back within this: still the same session
 local ASSIST_SECONDS = 20
+local SAME_DEATH_MS = 10000 -- reports of a death this close together are about the same one
+local AP_KILL_MS = 1500     -- how long to wait for other reports after AP for a kill
 local TOP = 5              -- abilities / players sent per list
 local NS = "RankedApi_Cyrodiil"
 
@@ -38,8 +42,11 @@ local SUMMED = {
 
 local current            -- the session being recorded (R.sv.cyroCurrent), or nil
 local counted = setmetatable({}, { __mode = "k" }) -- LibFights fights already added
-local recentHits = {}    -- character name -> when you last hit them (ms)
-local feedSeen = {}      -- the kill feed reports some deaths twice
+local recentHits = {}    -- character name -> { at = when you last hit them (ms), isPlayer }
+local counts = {}        -- character name ("" for your own deaths) -> the last death counted
+local known = {}         -- character name -> { display = @name, alliance }
+local blowOnYou          -- the last killing blow a player dealt you
+local signals = { feed = 0, blows = 0, died = 0, dead = 0, ap = 0 } -- what the game reported, for /rankedcyro status
 local weLog = false      -- we started LibFights' logging, so we stop it
 
 local floor, byte = math.floor, string.byte
@@ -62,53 +69,168 @@ end
 
 ---------------------------------------------------------------------------
 -- kills, deaths, assists, AP
+--
+-- No single event tells them all: the kill feed alone can stay silent. So every source
+-- that knows about a death reports it to Count(), which counts each death once.
 ---------------------------------------------------------------------------
 local function AddEvent(kind, name, alliance)
     current[kind .. "s"] = current[kind .. "s"] + 1
-    local list = current.events
-    if #list < MAX_EVENTS then
-        list[#list + 1] = { t = math.max(0, GetTimeStamp() - current.startedAt), kind = kind, name = name, alliance = alliance }
-    end
-    C:Changed()
+    local list, event = current.events, { t = math.max(0, GetTimeStamp() - current.startedAt), kind = kind, name = name, alliance = alliance or 0 }
+    if #list < MAX_EVENTS then list[#list + 1] = event end
+    return event
 end
 
-local function OnKillFeed(_, _, killer, _, killerAlliance, _, victim, victimCharacter, victimAlliance, _, isKillLocation)
-    if not current then return end
-    -- The same death can come as a local report and as one for the kill location (ESO's
-    -- own chat handler pairs them up too): skip the second.
-    local now = GetGameTimeMilliseconds()
-    local key = tostring(killer) .. "|" .. tostring(victim)
-    local seen = feedSeen[key]
-    if seen and seen.location ~= isKillLocation and now - seen.at < 10000 then
-        feedSeen[key] = nil
-        return
-    end
-    feedSeen[key] = { location = isKillLocation, at = now }
+-- character names of players end in ^Mx or ^Fx, those of guards and monsters don't
+local function IsPlayerName(raw)
+    return type(raw) == "string" and (raw:find("%^[MmFf]x") ~= nil or known[Clean(raw)] ~= nil)
+end
 
-    local me, victimName = GetDisplayName(), Clean(victimCharacter)
-    if victim == me then
-        if killer ~= me then AddEvent("death", killer, killerAlliance) end
-    elseif killer == me then
-        AddEvent("kill", victim, victimAlliance)
-    else
-        local hit = recentHits[victimName]
-        if hit and now - hit <= ASSIST_SECONDS * 1000 and victimAlliance ~= current.alliance then
-            AddEvent("assist", victim, victimAlliance)
+local function IsRecent(at, ms) return at ~= nil and GetGameTimeMilliseconds() - at <= ms end
+
+-- who: the character name of the enemy. Reports of the same death within SAME_DEATH_MS are
+-- one death; a later one can still add the @name or turn an assist into a kill.
+local function Count(kind, who, display, alliance, guess)
+    local k = known[who]
+    if not display or display == "" then display = k and k.display end
+    if Num(alliance) == 0 then alliance = k and k.alliance end
+    local key = kind == "death" and "" or who
+    local record = counts[key]
+    if record and not IsRecent(record.at, SAME_DEATH_MS) then record = nil end
+    if not record and kind == "assist" and not guess then
+        -- we only knew that someone died: now we know who
+        for other, r in pairs(counts) do
+            if r.guess and IsRecent(r.at, SAME_DEATH_MS) then
+                record, counts[other] = r, nil
+                r.event.name, r.event.alliance = who, 0
+                break
+            end
         end
     end
-    recentHits[victimName] = nil
+    if record then
+        local event = record.event
+        if display then event.name = display end
+        if Num(alliance) > 0 then event.alliance = alliance end
+        if not guess then record.guess = nil end
+        if kind == "kill" and event.kind == "assist" then
+            event.kind = "kill"
+            current.kills, current.assists = current.kills + 1, current.assists - 1
+        end
+    else
+        record = { at = GetGameTimeMilliseconds(), guess = guess, event = AddEvent(kind, display or who, alliance) }
+    end
+    counts[key] = record
+    if kind ~= "death" then recentHits[who] = nil end
+    C:Changed()
+    return record
+end
+
+local function YouHit(who) return IsRecent(recentHits[who] and recentHits[who].at, ASSIST_SECONDS * 1000) end
+
+local function WasCounted(who) return IsRecent(counts[who] and counts[who].at, SAME_DEATH_MS) end
+
+-- the kill feed
+local function OnKillFeed(_, _, killer, killerCharacter, killerAlliance, _, victim, victimCharacter, victimAlliance)
+    if not current then return end
+    signals.feed = signals.feed + 1
+    local me, mine = GetDisplayName(), current.character
+    local killerName, victimName = Clean(killerCharacter), Clean(victimCharacter)
+    local youKilled, youDied = killer == me or killerName == mine, victim == me or victimName == mine
+    if youDied then
+        if not youKilled and (killer ~= "" or killerName ~= "") then Count("death", killerName, killer, killerAlliance) end
+    elseif youKilled then
+        Count("kill", victimName, victim, victimAlliance)
+    elseif (YouHit(victimName) or WasCounted(victimName)) and victimAlliance ~= current.alliance then
+        Count("assist", victimName, victim, victimAlliance)
+    end
+end
+
+-- the combat log: killing blows, and deaths of players around you
+local function OnDeathResult(_, result, _, _, _, _, sourceName, sourceType, targetName, targetType)
+    if not current then return end
+    local blow = result == ACTION_RESULT_KILLING_BLOW
+    if targetType == COMBAT_UNIT_TYPE_PLAYER then
+        if blow and IsPlayerName(sourceName) then blowOnYou = { at = GetGameTimeMilliseconds(), name = Clean(sourceName) } end
+        return
+    end
+    if not IsPlayerName(targetName) then return end
+    local who = Clean(targetName)
+    if who == current.character then return end
+    if blow and (sourceType == COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET) then
+        signals.blows = signals.blows + 1
+        Count("kill", who)
+    elseif YouHit(who) then
+        signals.died = signals.died + 1
+        Count("assist", who)
+    end
+end
+
+-- The player who killed you, from the death recap: the killing blow's, or else one who
+-- helped. nil when no player was involved (a guard, a fall).
+local function Killer()
+    local who, display, alliance
+    for i = 1, Num(GetNumKillingAttacks()) do
+        if DoesKillingAttackHaveAttacker(i) then
+            local raw, _, _, _, isPlayer, _, side, _, name = GetKillingAttackerInfo(i)
+            local _, _, _, wasBlow = GetKillingAttackInfo(i)
+            if isPlayer and Clean(raw) ~= current.character and (wasBlow or not who) then
+                who, display, alliance = Clean(raw), name, side
+                if wasBlow then break end
+            end
+        end
+    end
+    if not who and blowOnYou and IsRecent(blowOnYou.at, SAME_DEATH_MS) then who = blowOnYou.name end
+    return who, display, alliance
+end
+
+local function OnPlayerDead()
+    local session = current
+    if not session then return end
+    signals.dead = signals.dead + 1
+    -- a moment later, when the death recap is there
+    zo_callLater(function()
+        if current ~= session then return end
+        local who, display, alliance = Killer()
+        blowOnYou = nil
+        if who then Count("death", who, display, alliance) end
+    end, 500)
 end
 
 local function OnYourHit(_, _, _, _, _, _, _, _, targetName, targetType, hitValue)
     if targetType == COMBAT_UNIT_TYPE_PLAYER or Num(hitValue) <= 0 or not targetName or targetName == "" then return end
-    recentHits[Clean(targetName)] = GetGameTimeMilliseconds()
+    recentHits[Clean(targetName)] = { at = GetGameTimeMilliseconds(), isPlayer = IsPlayerName(targetName) }
+end
+
+-- AP for a kill that nothing else reported: someone you helped to kill died out of the
+-- combat log's sight. Most likely the player you hit last.
+local function CountAPKill(at)
+    for _, r in pairs(counts) do
+        if not r.paid and r.event.kind ~= "death" and math.abs(r.at - at) <= AP_KILL_MS then
+            r.paid = true
+            return
+        end
+    end
+    local who, last
+    for name, hit in pairs(recentHits) do
+        if hit.isPlayer and at - hit.at <= ASSIST_SECONDS * 1000 and (not last or hit.at > last) then who, last = name, hit.at end
+    end
+    if who then Count("assist", who, nil, nil, true).paid = true end
 end
 
 local function OnAlliancePoints(_, _, _, difference, reason)
-    if current and Num(difference) > 0 and reason ~= CURRENCY_CHANGE_REASON_BANK_WITHDRAWAL then
-        current.ap = current.ap + difference
-        C:Changed()
+    if not current or Num(difference) <= 0 or reason == CURRENCY_CHANGE_REASON_BANK_WITHDRAWAL then return end
+    current.ap = current.ap + difference
+    if reason == CURRENCY_CHANGE_REASON_KILL then
+        signals.ap = signals.ap + 1
+        local session, at = current, GetGameTimeMilliseconds()
+        zo_callLater(function() if current == session then CountAPKill(at) end end, AP_KILL_MS)
     end
+    C:Changed()
+end
+
+-- the combat log only has character names: remember the @names of players you look at
+local function OnTarget()
+    if not IsUnitPlayer("reticleover") then return end
+    known[Clean(GetUnitName("reticleover"))] = { display = GetUnitDisplayName("reticleover"), alliance = GetUnitAlliance("reticleover") }
 end
 
 local registered = {}
@@ -123,6 +245,11 @@ local function StartListening()
     if #registered > 0 then return end
     Register("Feed", EVENT_PVP_KILL_FEED_DEATH, OnKillFeed)
     Register("AP", EVENT_ALLIANCE_POINT_UPDATE, OnAlliancePoints)
+    Register("Dead", EVENT_PLAYER_DEAD, OnPlayerDead)
+    Register("Target", EVENT_RETICLE_TARGET_CHANGED, OnTarget)
+    for _, result in ipairs({ ACTION_RESULT_KILLING_BLOW, ACTION_RESULT_DIED, ACTION_RESULT_DIED_XP }) do
+        Register("Death" .. result, EVENT_COMBAT_EVENT, OnDeathResult, REGISTER_FILTER_COMBAT_RESULT, result, REGISTER_FILTER_IS_ERROR, false)
+    end
     -- only your own damage, filtered by the game before it reaches Lua
     for _, result in ipairs({ ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE, ACTION_RESULT_DOT_TICK,
         ACTION_RESULT_DOT_TICK_CRITICAL, ACTION_RESULT_BLOCKED_DAMAGE, ACTION_RESULT_DAMAGE_SHIELDED }) do
@@ -135,7 +262,7 @@ end
 
 local function StopListening()
     for _, r in ipairs(registered) do EVENT_MANAGER:UnregisterForEvent(r[1], r[2]) end
-    registered, recentHits, feedSeen = {}, {}, {}
+    registered, recentHits, counts, known, blowOnYou = {}, {}, {}, {}, nil
 end
 
 ---------------------------------------------------------------------------
@@ -210,6 +337,7 @@ local function Begin()
         events = {}, totals = {}, abilities = {}, healing = {}, targets = {}, sources = {},
     }
     R.sv.cyroCurrent = current
+    recentHits, counts, blowOnYou = {}, {}, nil
 end
 
 -- the largest few of a name -> amount map, as a list
@@ -259,7 +387,7 @@ local function Finish(endedAt)
     C:Changed()
     if not R.sv.cyroAuto then return end
     if R.HasCode() then
-        C:Upload(done)
+        C:AskUpload(done)
     else
         Say("Cyrodiil session saved, not sent: no code set. Log in on the website, run /rankedkey <code>, then /rankedcyro.")
     end
@@ -371,7 +499,8 @@ end
 -- then starts over.
 local progress = {} -- session id -> { sent = parts sent so far, count = parts }
 
-function C:Upload(s)
+-- asks: AskUpload brings up the next part by itself
+function C:Upload(s, asks)
     local p = s and progress[s.id]
     local part = p and p.sent + 1 or 1
     local url, count = self:BuildURL(s, part)
@@ -382,13 +511,26 @@ function C:Upload(s)
     RequestOpenUnsafeURL(url)
     if part < count then
         progress[s.id] = { sent = part, count = count }
-        Say("Opening browser to send the Cyrodiil session, part %d of %d (click Confirm). Then type /rankedcyro for the next part.", part, count)
+        Say("Opening browser to send the Cyrodiil session, part %d of %d (click Confirm). %s", part, count,
+            asks and "You'll be asked about the next part." or "Then type /rankedcyro for the next part.")
     else
         self:MarkSent(s)
         Say("Opening browser to send the Cyrodiil session (click Confirm).")
     end
     self:Changed()
     return true
+end
+
+-- Asks first, and again for every further part.
+function C:AskUpload(s)
+    local r = s.record
+    local text = string.format("%s: %d kills, %d deaths, %d assists, %d AP.", s.campaign ~= "" and s.campaign or "Cyrodiil",
+        r.kills, r.deaths, r.assists, s.ap)
+    local p = progress[s.id]
+    if p then text = string.format("%s\n\nConfirm the browser question for part %d first. Send part %d of %d now?", text, p.sent, p.sent + 1, p.count) end
+    R.AskUpload(text, function()
+        if C:Upload(s, true) and progress[s.id] then C:AskUpload(s) end
+    end)
 end
 
 -- Every part was opened. Whether the website got them isn't visible from here.
@@ -456,7 +598,10 @@ end
 SLASH_COMMANDS["/rankedcyro"] = function(arg)
     arg = (arg or ""):gsub("%s+", ""):lower()
     if arg == "ladder" then C:OpenLadder()
-    elseif arg == "status" then Say("%s", C:StatusText())
+    elseif arg == "status" then
+        Say("%s", C:StatusText())
+        Say("Seen since login or /reloadui: %d kill feed lines, %d killing blows, %d deaths of players you hit, %d times AP for a kill, %d own deaths.",
+            signals.feed, signals.blows, signals.died, signals.ap, signals.dead)
     elseif arg == "" then C:Upload(C:Latest())
     elseif tonumber(arg) then C:Upload(R.sv.cyroSessions[tonumber(arg)])
     else Say("Usage: /rankedcyro, /rankedcyro <session number>, /rankedcyro status or /rankedcyro ladder") end

@@ -39,22 +39,22 @@ end
 function GHM.UpdateStyleVisibility(key)
     local refs = styleRefs[key]
     if not refs then return end
-    pcall(function()
-        local custom, endC = _G[refs.custom], _G[refs.last]
-        if not custom or not endC then return end -- menu not built yet
-        local show = GHM.sv.skills[key].customLook == true
-        local lastRow = RowOf(custom)
-        for _, name in ipairs(refs.rows) do
-            local c = _G[name]
-            if c then
-                local row = RowOf(c)
-                row:SetHidden(not show)
-                if show then lastRow = row end
-            end
+    local custom, endC = _G[refs.custom], _G[refs.last]
+    if not custom or not endC then return end -- menu not built yet
+    local s = GHM.sv and GHM.sv.skills[key]
+    if not s then return end
+    local show = s.customLook == true
+    local lastRow = RowOf(custom)
+    for _, name in ipairs(refs.rows) do
+        local c = _G[name]
+        if c then
+            local row = RowOf(c)
+            row:SetHidden(not show)
+            if show then lastRow = row end
         end
-        endC:ClearAnchors()
-        endC:SetAnchor(TOPLEFT, lastRow, BOTTOMLEFT, 0, 15)
-    end)
+    end
+    endC:ClearAnchors()
+    endC:SetAnchor(TOPLEFT, lastRow, BOTTOMLEFT, 0, 15)
 end
 
 function GHM.UpdateAllStyleVisibility()
@@ -89,7 +89,7 @@ local function StyleControls(skill)
     return {
         {
             type = "checkbox", name = "|cFFCC66Custom appearance|r", reference = StyleRef(key, "custom"),
-            tooltip = "Gives " .. skill.name .. " its own look: its own fill, outline, glow, size, fade-out and height " ..
+            tooltip = "Gives " .. skill.name .. " its own look: its own fill, outline, line thickness, glow, size, fade-out and height " ..
                 "instead of the main Appearance settings. Turning it on starts from the current main look.",
             getFunc = function() return S().customLook == true end,
             setFunc = function(v)
@@ -100,7 +100,7 @@ local function StyleControls(skill)
             disabled = function() return not S().enabled end,
         },
         Pct("Fill opacity", "fillAlpha", 100, StyleRef(key, "fill")),
-        Pct("Outline opacity", "lineAlpha", 200, nil, "Above 100% a second copy of the outline is drawn on top of the first."),
+        Pct("Outline opacity", "lineAlpha", 200, nil, "Solid at 100%. Above it the outline stays solid longer while it fades out."),
         Pct("Glow strength", "glowAlpha", 100, StyleRef(key, "glow")),
         {
             type = "slider", name = "Size scale (%)", min = 80, max = 120, step = 1, width = "half",
@@ -121,7 +121,13 @@ local function StyleControls(skill)
             disabled = Off,
         },
         {
-            type = "checkbox", name = "Bright (additive) glow", reference = StyleRef(key, "bright"),
+            type = "slider", name = "Line thickness (cm)", min = 3, max = 50, step = 1, width = "half",
+            getFunc = function() return zo_round((Get("lineWidth") or 0.15) * 100) end,
+            setFunc = function(v) Set("lineWidth", v / 100, true) end,
+            disabled = Off,
+        },
+        {
+            type = "checkbox", name = "Bright (additive) glow", reference = StyleRef(key, "bright"), width = "half",
             getFunc = function() return Get("additiveGlow") end,
             setFunc = function(v) Set("additiveGlow", v, true) end,
             disabled = Off,
@@ -184,8 +190,8 @@ local KIND_NAMES = {
 
 -- the "Saved right now" text of the Memory section (1.6.7)
 function GHM.MemoryReport()
-    local ok, s = pcall(GHM.Terrain.GetMemoryStats)
-    if not ok or not s then return "" end
+    local s = GHM.Terrain.GetMemoryStats()
+    if not s then return "" end
     local lines = {}
     for _, kl in ipairs(KIND_LABELS) do
         local e = s.by[kl[1]]
@@ -319,7 +325,7 @@ function GHM.BuildSettingsMenu()
         {
             type = "checkbox", name = "Lite mode",
             tooltip = "For trials, big groups and slower PCs. The same markers and features, updated less often:\n" ..
-                "- markers are fitted to the ground every 2 s instead of 0.7 s (orbs 7 times a second instead of 20, still moving smoothly)\n" ..
+                "- markers are fitted to the ground every 2 s instead of 1 s (orbs 4 times a second instead of 10, moving 30 times a second in between)\n" ..
                 "- the learned ground is recalculated less often, and group members' steps are read 2.5 times a second instead of 10\n" ..
                 "- Bend over bumps is off\n" ..
                 "Markers can take a moment longer to settle on ground nobody has walked yet. Also /ghm lite.",
@@ -349,11 +355,26 @@ function GHM.BuildSettingsMenu()
         },
 
         { type = "header", name = "Appearance" },
+        {
+            type = "slider", name = "Line thickness (cm)", min = 3, max = 50, step = 1,
+            tooltip = "How wide the outline is. The outline is a chain of thin solid lines lying on the ground, sharp from any angle and distance. Thin looks cleanest up close; thicker stays easier to see far away and at low angles.",
+            getFunc = function() return zo_round(sv.lineWidth * 100) end,
+            setFunc = function(v) sv.lineWidth = v / 100; GHM.RefreshVisualSettings() end,
+            default = defaults.lineWidth * 100,
+        },
+        {
+            type = "checkbox", name = "Dark edge on lines",
+            tooltip = "A thin black border along both sides of the outline, so it stands out on bright or busy floors.",
+            getFunc = function() return sv.lineDarkEdge end,
+            setFunc = function(v) sv.lineDarkEdge = v; GHM.RefreshVisualSettings() end,
+            default = defaults.lineDarkEdge,
+        },
         Percent("Fill opacity", "fillAlpha", defaults, 0, 100, "At 0% no fill is drawn at all (the cheapest).",
             function() GHM.RefreshVisualSettings() end),
-        Percent("Outline opacity", "lineAlpha", defaults, 0, 200, "Above 100% a second copy of the outline is drawn on top of the first, for a bolder edge.",
+        Percent("Outline opacity", "lineAlpha", defaults, 0, 200,
+            "Solid at 100%. Above it the outline stays solid longer while it fades out.",
             function() GHM.RefreshVisualSettings() end),
-        Percent("Glow strength", "glowAlpha", defaults, 0, 100, "Thin halo just outside the outline. Off by default for a crisp edge like the game's own circles.",
+        Percent("Glow strength", "glowAlpha", defaults, 0, 100, "A soft halo along the outline. Off by default for a clean edge like the game's own circles.",
             function() GHM.RefreshVisualSettings() end),
         {
             type = "checkbox", name = "Bright (additive) glow",
@@ -467,7 +488,7 @@ function GHM.BuildSettingsMenu()
                     type = "description", title = "|cFFCC66Performance|r",
                     text = "- Learning: reading up to 12 positions 10 times a second plus a little math (group members 2.5 times a second in Lite mode). Too small to notice.\n" ..
                         "- Using it: heights near your markers are worked out once and kept; with people walking over a spot, it's redone " ..
-                        "at most every 1.5 s (5 s in Lite mode).\n" ..
+                        "at most every 2.5 s (5 s in Lite mode).\n" ..
                         "- Saving: a few pieces every half second while you play, the rest when you log out or /reloadui.\n" ..
                         "- Loading screens: ESO reads the whole saved file at login and every /reloadui, and writes it at logout. " ..
                         "At a few MB that adds very little. Near 25 MB, expect slightly longer loading screens, more on slower PCs.\n" ..

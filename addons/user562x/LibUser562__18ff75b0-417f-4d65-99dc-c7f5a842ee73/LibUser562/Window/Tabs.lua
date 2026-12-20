@@ -142,13 +142,7 @@ function S.RefreshTabs()
     if selectedTab and category then
         label:SetText(ResolveText(category.name))
         label:ClearAnchors()
-        if selected == first and first == 1 and shown > 1 then
-            label:SetAnchor(TOPLEFT, selectedTab, BOTTOMLEFT, 0, LABEL_GAP)
-        elseif selected == first + shown - 1 and first + shown - 1 == count and shown > 1 then
-            label:SetAnchor(TOPRIGHT, selectedTab, BOTTOMRIGHT, 0, LABEL_GAP)
-        else
-            label:SetAnchor(TOP, selectedTab, BOTTOM, 0, LABEL_GAP)
-        end
+        label:SetAnchor(TOP, selectedTab, BOTTOM, 0, LABEL_GAP)
         label:SetHidden(false)
     else
         label:SetText("")

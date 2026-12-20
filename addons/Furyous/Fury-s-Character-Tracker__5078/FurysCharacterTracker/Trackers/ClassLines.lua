@@ -41,12 +41,12 @@ end
 -- The build that was picked, in words.
 local function BuildText(c)
     local n = Borrowed(c)
-    if n == 0 then return "Pure " .. (c.class or "class") .. ": all three lines are its own, so it has class mastery." end
-    return string.format("Subclassing: %s from another class, so no class mastery.", U.Count(n, "line"))
+    if n == 0 then return GetString(FURYSCHARACTERTRACKER_PURE) .. (c.class or GetString(FURYSCHARACTERTRACKER_CLASS_2)) .. GetString(FURYSCHARACTERTRACKER_ALL_THREE_LINES_ARE_ITS_OWN) end
+    return string.format(GetString(FURYSCHARACTERTRACKER_SUBCLASSING_FROM_ANOTHER_CLASS_SO_NO), U.Count(n, GetString(FURYSCHARACTERTRACKER_LINE), GetString(FURYSCHARACTERTRACKER_PLURAL_LINES)))
 end
 CT.ClassLines = Lines
 
-local STATE = { t = "in training" }
+local STATE = { t = GetString(FURYSCHARACTERTRACKER_IN_TRAINING) }
 local function Describe(line, ownClassId)
     local text = string.format("%s  %d / %d", line.name, math.min(line.rank, MAX), MAX)
     if line.classId ~= ownClassId and line.class and line.class ~= "" then text = text .. "  (" .. line.class .. ")" end
@@ -54,11 +54,11 @@ local function Describe(line, ownClassId)
     return text
 end
 
-local NOT_READ = "Not read yet: log in on this character once."
+local NOT_READ = GetString(FURYSCHARACTERTRACKER_NOT_READ_YET_LOG_IN_ON_3)
 
 local function LineColumn(index)
-    return { key = "classLine" .. index, title = "Class line " .. index, width = 156, max = MAX,
-             head = "A class skill line this character is using, and its rank (the top rank is " .. MAX .. ").\nWith subclassing, up to two of the three can come from another class.",
+    return { key = "classLine" .. index, title = GetString(FURYSCHARACTERTRACKER_CLASS_LINE) .. index, width = 156, max = MAX,
+             head = GetString(FURYSCHARACTERTRACKER_A_CLASS_SKILL_LINE_THIS_CHARACTER) .. MAX .. GetString(FURYSCHARACTERTRACKER_WITH_SUBCLASSING_UP_TO_TWO_OF),
              value = function(e) local line = Lines(e.c)[index]; return line and line.rank or 0 end,
              display = function(v, e)
                  local line = Lines(e.c)[index]
@@ -69,7 +69,7 @@ local function LineColumn(index)
              tip = function(e)
                  local line = Lines(e.c)[index]
                  if not e.c.classLines then return NOT_READ end
-                 return line and Describe(line, e.c.classId) or "No class line here."
+                 return line and Describe(line, e.c.classId) or GetString(FURYSCHARACTERTRACKER_NO_CLASS_LINE_HERE)
              end }
 end
 
@@ -96,17 +96,17 @@ CT.Track({
     events = { EVENT_SKILL_RANK_UPDATE, EVENT_SKILL_LINE_ADDED, EVENT_SKILLS_FULL_UPDATE },
     columns = {
         LineColumn(1), LineColumn(2), LineColumn(3),
-        { key = "classBuild", title = "Build", width = 82, align = "left",
-          head = "Build: Pure when all three class lines in use are the character's own, Subclass when one or two come from another class.\nA pure class build has class mastery; subclassing gives it up.",
+        { key = "classBuild", title = GetString(FURYSCHARACTERTRACKER_BUILD), width = 82, align = "left",
+          head = GetString(FURYSCHARACTERTRACKER_BUILD_PURE_WHEN_ALL_THREE_CLASS),
           value = function(e) return e.c.classLines and Borrowed(e.c) or -1 end,
-          display = function(v) return v < 0 and "-" or (v == 0 and "Pure" or "Subclass") end,
+          display = function(v) return v < 0 and "-" or (v == 0 and (GetString(FURYSCHARACTERTRACKER_PURE_2)) or GetString(FURYSCHARACTERTRACKER_SUBCLASS)) end,
           dim = function(v) return v < 0 end,
           tip = function(e)
               if not e.c.classLines then return NOT_READ end
               return BuildText(e.c)
           end },
-        { key = "classMaxed", title = "Maxed", width = 62, max = 3,
-          head = "Maxed: how many of the three class lines in use are at rank " .. MAX .. ".",
+        { key = "classMaxed", title = GetString(FURYSCHARACTERTRACKER_MAXED), width = 62, max = 3,
+          head = GetString(FURYSCHARACTERTRACKER_MAXED_HOW_MANY_OF_THE_THREE) .. MAX .. ".",
           value = function(e)
               local n = 0
               for _, line in ipairs(Lines(e.c)) do if line.rank >= MAX then n = n + 1 end end
@@ -120,8 +120,8 @@ CT.Track({
               for _, line in ipairs(Lines(e.c)) do lines[#lines + 1] = Describe(line, e.c.classId) end
               return table.concat(lines, "\n")
           end },
-        { key = "classOther", title = "Other class lines", width = 110, align = "left",
-          head = "Other class lines this character has: lines in training, and lines trained earlier that are not in use now.\nHover a cell for the whole list.",
+        { key = "classOther", title = GetString(FURYSCHARACTERTRACKER_OTHER_CLASS_LINES), width = 110, align = "left",
+          head = GetString(FURYSCHARACTERTRACKER_OTHER_CLASS_LINES_THIS_CHARACTER_HAS),
           value = function(e) local _, other = Lines(e.c); return #other end,
           display = function(v, e)
               if v == 0 then return "-" end
@@ -136,7 +136,7 @@ CT.Track({
           tip = function(e)
               if not e.c.classLines then return NOT_READ end
               local _, other = Lines(e.c)
-              if #other == 0 then return "No other class lines trained." end
+              if #other == 0 then return GetString(FURYSCHARACTERTRACKER_NO_OTHER_CLASS_LINES_TRAINED) end
               local lines = {}
               for _, line in ipairs(other) do lines[#lines + 1] = Describe(line, e.c.classId) end
               return table.concat(lines, "\n")
@@ -148,9 +148,9 @@ CT.Track({
         local items = {}
         for _, line in ipairs(active) do items[#items + 1] = CT.Trackers.Progress(line.name, math.min(line.rank, MAX), MAX) end
         for _, line in ipairs(other) do
-            items[#items + 1] = CT.Trackers.Progress(string.format("%s (%s)", line.name, STATE[line.state] or "not in use"), math.min(line.rank, MAX), MAX)
+            items[#items + 1] = CT.Trackers.Progress(string.format("%s (%s)", line.name, STATE[line.state] or GetString(FURYSCHARACTERTRACKER_NOT_IN_USE)), math.min(line.rank, MAX), MAX)
         end
-        return { { title = "Class lines", items = items, lines = { BuildText(e.c) } } }
+        return { { title = GetString(FURYSCHARACTERTRACKER_CLASS_LINES), items = items, lines = { BuildText(e.c) } } }
     end,
     export = {
         { "Class line 1", function(e) local l = Lines(e.c)[1]; return l and (l.name .. " " .. U.Whole(l.rank)) end },

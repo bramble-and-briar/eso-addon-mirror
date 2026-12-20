@@ -105,14 +105,15 @@ function MB.SetReserveBankSpace(value)
 			PVPTools.ASV.settingsMBReserveBagSpace = value
 		end
 	end
+	CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", PT.LAMpanel)
 end
 
 
 --------------------------------------------------
--- SetMinimumAmount - set the minimum amount of the currency to keep in player inventory
+-- SetMinimumCurrencyAmount - set the minimum amount of the currency to keep in player inventory
 --------------------------------------------------
-function MB.SetMinimumAmount(currency, value)
-	if PT.debug then PT.DebugEntry("PVPTools.MB.SetMinimumAmount") end
+function MB.SetMinimumCurrencyAmount(currency, value)
+	if PT.debug then PT.DebugEntry("PVPTools.MB.SetMinimumCurrencyAmount") end
 	
 	value = tonumber(value)
 	
@@ -127,10 +128,10 @@ end
 
 
 --------------------------------------------------
--- SetMaximumAmount - Set the maximum amount of the currency to keep in player inventory
+-- SetMaximumCurrencyAmount - Set the maximum amount of the currency to keep in player inventory
 --------------------------------------------------
-function MB.SetMaximumAmount(currency, value)
-	if PT.debug then PT.DebugEntry("PVPTools.MB.SetMaximumAmount") end
+function MB.SetMaximumCurrencyAmount(currency, value)
+	if PT.debug then PT.DebugEntry("PVPTools.MB.SetMaximumCurrencyAmount") end
 	
 	value = tonumber(value)
 	
@@ -142,6 +143,25 @@ function MB.SetMaximumAmount(currency, value)
 	PVPTools.ASV.settingsMBAutoBanking[currency][3] = value
 	CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", PT.LAMpanel)
 end
+
+
+--------------------------------------------------
+-- SetShoppingAmount - Set the amount of items to purchase
+--------------------------------------------------
+function MB.SetShoppingAmount(reference, value)
+	if PT.debug then PT.DebugEntry("PVPTools.MB.ShoppingAmount") end
+	-- reference [1] = number to buy [2] = use gold bool [3] = max purchase number 
+	
+	value = tonumber(value)
+	local maxValue = reference[3]
+	
+	if value < 0 then value = 0 end
+	if value > maxValue then value = maxValue end
+	
+	reference[1] = value
+	CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", PT.LAMpanel)
+end
+
 --------------------------------------------------
 -- DoBanking - do the appropriate deposits or withdraws from the bank
 --------------------------------------------------
@@ -193,8 +213,10 @@ end
 --------------------------------------------------
 -- DoShopping - do the appropriate shopping
 --------------------------------------------------
-function MB.DoShopping(itemIndex)
+function MB.DoShopping(shoppingTable, itemIndex)
 	if PT.debug then PT.DebugEntry("PVPTools.MB.DoShopping") end
+	
+	if shoppingTable == nil then return end
 	
 	if itemIndex == nil then 
 		itemIndex = 1
@@ -222,9 +244,14 @@ function MB.DoShopping(itemIndex)
 			
 			-- PVPTools.ASV.settingsMBAutoMerchant format: 
 			-- [itemName] = {[1]quantity, [2]useGold, [3]stackSize}
-			
-			targetQuantity  = PVPTools.ASV.settingsMBAutoMerchant[cleanItemName][1]
-			useGold = PVPTools.ASV.settingsMBAutoMerchant[cleanItemName][2]
+						
+			if shoppingTable[cleanItemName] ~= nil then
+				targetQuantity  = shoppingTable[cleanItemName][1]
+				useGold = shoppingTable[cleanItemName][2]
+			else
+				targetQuantity = 0
+				useGold = false
+			end
 			
 			if PT.debug then PT.DebugEntry("Item Name: "..itemName) PT.DebugEntry("Clean Item Name: "..cleanItemName) end
 			
@@ -253,7 +280,7 @@ function MB.DoShopping(itemIndex)
 				end
 			end
 			itemIndex = itemIndex + 1
-			zo_callLater(function() MB.DoShopping(itemIndex) end, 80)
+			zo_callLater(function() MB.DoShopping(shoppingTable, itemIndex) end, 80)
 		else
 			PVPTools.AMS.DisplayMessage("Insufficient Bag Space", "mb")
 		end
@@ -331,7 +358,7 @@ function MB.MakePurchase(itemIndex, itemName, quantity, unitPrice, currencyType)
 		else
 			message = message.. MB.CurrencyIcons["Alliance Points"]
 		end
-		PVPTools.AMS.DisplayChatMessage(message)
+		PVPTools.AMS.DisplayMessage(message)
 	else
 		local message = merchantTag.."Insufficient Funds.  Please see loan officer for more "
 		if currencyType == CURT_MONEY then
@@ -339,16 +366,16 @@ function MB.MakePurchase(itemIndex, itemName, quantity, unitPrice, currencyType)
 		else
 			message = message..MB.CurrencyIcons["Alliance Points"]
 		end
-		PVPTools.AMS.DisplayChatMessage(message)
+		PVPTools.AMS.DisplayMessage(message)
 	end
 end
 
 
 --------------------------------------------------
--- DoICShopping- make the purchase at the imperial fragment merchant and open the resource bag
+-- DoICFragmentShopping- make the purchase at the imperial fragment merchant and open the resource bag
 --------------------------------------------------
-function MB.DoICShopping()
-	if PT.debug then PT.DebugEntry("PVPTools.Merchant.DoICShopping") end
+function MB.DoICFragmentShopping()
+	if PT.debug then PT.DebugEntry("PVPTools.Merchant.DoICFragmentShopping") end
 	
 	if GetNumBagFreeSlots(BAG_BACKPACK) < 2 then
 		PT.AMS.DispalyMessage("Insufficient Bag Space", "mb")
@@ -358,13 +385,12 @@ function MB.DoICShopping()
 	for itemIndex = 1, GetNumStoreItems() do
 		local itemName, currencyType, currencyQuantity = MB.GetStoreItemInfo(itemIndex)
 		
-		if string.find(itemName, "Imperial") then
+		if string.find(itemName, "Imperial") and (not string.find(itemName, "Mystery")) then
 			BuyStoreItem(itemIndex, 1)
-			PVPTools.AMS.DisplayChatMessage("Purchased "..itemName)
+			PVPTools.AMS.DisplayMessage("Purchased "..itemName)
 			
 			-- Because things were firing off so quickly it needed some time for everything to properly register
-			zo_callLater(function() MB.CloseStore() end, 200)
-			zo_callLater(function() MB.OpenResourceBag(itemName) end, 300)
+			zo_callLater(function() MB.CloseStore(itemName) end, 200)
 		end
 	end
 	
@@ -374,13 +400,14 @@ end
 --------------------------------------------------
 -- CloseStore - close up the store scene so we can process the bag we purchased
 --------------------------------------------------
-function MB.CloseStore()
+function MB.CloseStore(itemName)
 	if PT.debug then PT.DebugEntry("PVPTools.Merchant.CloseStore") end
 	
 	ZO_Dialogs_ReleaseDialog("REPAIR_ALL")
 	ZO_Dialogs_ReleaseDialog("BUY_MULTIPLE")
 	ZO_Dialogs_ReleaseDialog("SELL_ALL_JUNK")
 	SCENE_MANAGER:Hide("store")
+	MB.OpenResourceBag(itemName)
 end
 
 
@@ -389,19 +416,19 @@ end
 --------------------------------------------------
 function MB.OpenResourceBag(itemName)
 	if PT.debug then PT.DebugEntry("PVPTools.Merchant.OpenResourceBag") end
-	
 	local slot = PT.FindSlotInBackpackByItemName(itemName)
-	
 	if slot then 
+		EVENT_MANAGER:RegisterForEvent(PT.name, EVENT_LOOT_ITEM_FAILED, MB.ProcessLootFailure)
 		EVENT_MANAGER:RegisterForEvent(PT.name, EVENT_LOOT_RECEIVED, MB.DisplayLootMessage)
 		if IsProtectedFunction("UseItem") then
 			CallSecureProtected("UseItem", BAG_BACKPACK, slot) -- https://wiki.esoui.com/API#Protected_Functions
 		else
 			UseItem(bag, slot)
+			LootAll()
 		end
-		zo_callLater(function() LootAll() end, 150)
-		PVPTools.AMS.DisplayChatMessage("Opened "..itemName)
-		zo_callLater(function()EVENT_MANAGER:UnregisterForEvent(PT.name, EVENT_LOOT_RECEIVED) PVPTools.AMS.DisplayChatMessage("You have "..ZO_CommaDelimitNumber(GetCurrencyAmount(CURT_IMPERIAL_FRAGMENTS, CURRENCY_LOCATION_ACCOUNT)).."|t80%:80%:/esoui/art/currency/currency_imperial_trophy_key_mipmap.dds|t remaining.") end, 700)
+		
+		PVPTools.AMS.DisplayMessage("Opened "..itemName)
+		zo_callLater(function()EVENT_MANAGER:UnregisterForEvent(PT.name, EVENT_LOOT_RECEIVED) EVENT_MANAGER:UnregisterForEvent(PT.name, EVENT_LOOT_ITEM_FAILED) PVPTools.AMS.DisplayMessage("You have "..ZO_CommaDelimitNumber(GetCurrencyAmount(CURT_IMPERIAL_FRAGMENTS, CURRENCY_LOCATION_ACCOUNT)).."|t80%:80%:/esoui/art/currency/currency_imperial_trophy_key_mipmap.dds|t remaining.") end, 100)
 	end
 end
 
@@ -412,6 +439,17 @@ end
 function MB.DisplayLootMessage(eventCode, receivedBy, itemName, quantity, soundCategory, lootType, self, isPickpocketLoot, questItemIcon, itemId, isStolen)
 	if PT.debug then PT.DebugEntry("PVPTools.Merchant.DisplayLootMessage") end
 	
-	PVPTools.AMS.DisplayChatMessage("Received "..quantity.." of "..itemName)
+	PVPTools.AMS.DisplayMessage("Received "..quantity.." of "..itemName)
 	
+end
+
+
+--------------------------------------------------
+-- ProcessLootFailure - show errors related to trying to LootAll()
+--------------------------------------------------
+function MB.ProcessLootFailure(eventCode, lootItemResult, itemName)
+	if PT.debug then PT.DebugEntry("PVPTools.Merchant.ProcessLootFailure") end
+	
+	if lootItemResult == LOOT_ITEM_RESULT_INVENTORY_FULL_LOOT_ALL then PVPTools.AMS.DisplayMessage("Insufficient bag space to open "..itemName, "mb") end
+
 end

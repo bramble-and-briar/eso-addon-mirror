@@ -33,14 +33,14 @@ end
 
 -- The kinds of places, in the order of the settings: { saved switch, words }.
 QOL.LOG_PLACES = {
-    { "logDungeons", "group dungeons" },
-    { "logTrials", "trials" },
-    { "logArenas", "arenas" },
-    { "logEndless", "the Endless Archive" },
-    { "logHouses", "houses (target dummies)" },
-    { "logBGs", "battlegrounds" },
-    { "logCyrodiil", "Cyrodiil" },
-    { "logIC", "Imperial City" },
+    { "logDungeons", GetString(FURYSQUALITYOFLIFE_GROUP_DUNGEONS) },
+    { "logTrials", GetString(FURYSQUALITYOFLIFE_TRIALS) },
+    { "logArenas", GetString(FURYSQUALITYOFLIFE_ARENAS) },
+    { "logEndless", GetString(FURYSQUALITYOFLIFE_THE_ENDLESS_ARCHIVE) },
+    { "logHouses", GetString(FURYSQUALITYOFLIFE_HOUSES_TARGET_DUMMIES) },
+    { "logBGs", GetString(FURYSQUALITYOFLIFE_BATTLEGROUNDS) },
+    { "logCyrodiil", GetString(FURYSQUALITYOFLIFE_CYRODIIL) },
+    { "logIC", GetString(FURYSQUALITYOFLIFE_IMPERIAL_CITY) },
 }
 
 -- Places with a normal and a veteran mode: the saved choice "both", "vet" or "normal".
@@ -87,7 +87,7 @@ local function PlaceWords(switch)
     for _, place in ipairs(QOL.LOG_PLACES) do
         if place[1] == switch then return place[2] end
     end
-    return "here"
+    return GetString(FURYSQUALITYOFLIFE_HERE)
 end
 
 local function AnyPlaceOn()
@@ -117,7 +117,7 @@ local function RefreshMarker()
     markerBg:SetColor((logging and T.BAD or T.PANEL):UnpackRGBA())
     markerBg:SetAlpha(logging and 1 or 0.75)
     markerLabel:SetColor((logging and T.VOID or T.MUTED):UnpackRGBA())
-    markerLabel:SetText(logging and "LOG" or "LOG off")
+    markerLabel:SetText(logging and (GetString(FURYSQUALITYOFLIFE_LOG)) or GetString(FURYSQUALITYOFLIFE_LOG_OFF))
     marker:SetMovable(sv.logMarkerMove)
     marker:SetMouseEnabled(sv.logMarkerMove)
     markerHud.Set(false, show and sv.logMarkerMove)
@@ -144,15 +144,15 @@ local function MakeMarker()
     markerBg = T.Rect("FurysQualityOfLife_LogMarkerBg", markerBody, T.PANEL, DL_BACKGROUND, 1)
     markerBg:SetAnchorFill(markerBody)
     markerLabel = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_LogMarkerLabel", markerBody, CT_LABEL)
-    markerLabel:SetFont("$(ANTIQUE_FONT)|18")
+    markerLabel:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|18"))
     markerLabel:SetAnchor(CENTER, markerBody, CENTER, 0, 0)
-    markerLabel:SetText("LOG")
+    markerLabel:SetText(GetString(FURYSQUALITYOFLIFE_LOG))
     -- 1.0.19: while it is unlocked, the shared "Unlocked: drag to move" frame (LibFury, T.Hud)
     local moveBox = WINDOW_MANAGER:CreateControl("FurysQualityOfLife_LogMarker" .. "MoveBox", markerBody, CT_CONTROL)
     moveBox:SetAnchor(TOPLEFT, markerBody, TOPLEFT, -4, -4)
     moveBox:SetAnchor(BOTTOMRIGHT, markerBody, BOTTOMRIGHT, 4, 4)
     markerHud = T.Hud("FurysQualityOfLife_LogMarker", moveBox)
-    T.Tip(marker, "Fury's Quality of Life: the game's combat log is recording. Click Done or press Esc when it is where you want it.")
+    T.Tip(marker, GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_THE_2))
     local fragment = ZO_HUDFadeSceneFragment:New(marker)
     HUD_SCENE:AddFragment(fragment)
     HUD_UI_SCENE:AddFragment(fragment)
@@ -165,7 +165,7 @@ end
 local function SetLog(on, byUs)
     if IsEncounterLogEnabled() ~= on then
         SetEncounterLogEnabled(on)
-        QOL.Msg(on and "Combat log turned on." or "Combat log turned off.")
+        QOL.Msg(on and (GetString(FURYSQUALITYOFLIFE_COMBAT_LOG_TURNED_ON)) or GetString(FURYSQUALITYOFLIFE_COMBAT_LOG_TURNED_OFF))
     end
     QOL.SV().logStartedByUs = on and byUs
     RefreshMarker()
@@ -184,7 +184,7 @@ local function OnPlayerActivated()
         if IsEncounterLogEnabled() then
             RefreshMarker()
         elseif sv.logAsk then
-            QOL.Theme.Confirm("Combat log", "Start the combat log in " .. PlaceWords(switch) .. "?", "Start it",
+            QOL.Theme.Confirm(GetString(FURYSQUALITYOFLIFE_COMBAT_LOG), GetString(FURYSQUALITYOFLIFE_START_THE_COMBAT_LOG_IN) .. PlaceWords(switch) .. "?", GetString(FURYSQUALITYOFLIFE_START_IT),
                 function() SetLog(true, true) end, nil)
         else
             SetLog(true, true)

@@ -209,7 +209,7 @@ local function WhereText(z)
     for name in pairs(z.alts) do names[#names + 1] = name end
     table.sort(names)
     for i, name in ipairs(names) do
-        if i > 2 then parts[#parts + 1] = zo_strformat("+<<1>> more", #names - 2) break end
+        if i > 2 then parts[#parts + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_MORE), #names - 2) break end
         parts[#parts + 1] = name
     end
     return "  |c8A86B0(" .. table.concat(parts, ", ") .. ")|r"
@@ -225,7 +225,7 @@ local function Row(i)
     if rows[i] then return rows[i] end
     local T = QOL.Theme
     local label = WINDOW_MANAGER:CreateControl(EVENT_NAME .. "Row" .. i, win, CT_LABEL)
-    label:SetFont("$(ANTIQUE_FONT)|17|soft-shadow-thin")
+    label:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|17|soft-shadow-thin"))
     T.Paint(label, T.TEXT)
     label:SetHeight(ROW_H)    -- no width: the label is as wide as its text
     label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -235,10 +235,10 @@ end
 
 local function SpotText()
     if not spot.known then return "" end
-    local nodes = S.surveysCounter and zo_strformat("Nodes <<1>>/<<2>>   ", spot.nodes, MAX_NODES) or ""
-    if spot.zoneLeft == 0 then return nodes .. "Last one here: next zone" end
-    if spot.left == 0 then return nodes .. "Last for this spot: next spot" end
-    return nodes .. zo_strformat("<<1>> more for this spot", spot.left)
+    local nodes = S.surveysCounter and zo_strformat(GetString(FURYSQUALITYOFLIFE_NODES), spot.nodes, MAX_NODES) or ""
+    if spot.zoneLeft == 0 then return nodes .. GetString(FURYSQUALITYOFLIFE_LAST_ONE_HERE_NEXT_ZONE) end
+    if spot.left == 0 then return nodes .. GetString(FURYSQUALITYOFLIFE_LAST_FOR_THIS_SPOT_NEXT_SPOT) end
+    return nodes .. zo_strformat(GetString(FURYSQUALITYOFLIFE_MORE_FOR_THIS_SPOT), spot.left)
 end
 
 local function Refresh()
@@ -267,7 +267,7 @@ local function Refresh()
         local row = Row(1)
         row:ClearAnchors()
         row:SetAnchor(TOPLEFT, win, TOPLEFT, 8, y)
-        row:SetText("|c8A86B0No survey reports or treasure maps.|r")
+        row:SetText(GetString(FURYSQUALITYOFLIFE_NO_SURVEY_REPORTS_OR_TREASURE_MAPS))
         row:SetHidden(false)
         y = y + ROW_H
     end
@@ -326,26 +326,26 @@ local function Make()
     win:SetHandler("OnMoveStop", OnMoved)
     hud = T.Hud(EVENT_NAME, win)
     title = WINDOW_MANAGER:CreateControl(EVENT_NAME .. "Title", win, CT_LABEL)
-    title:SetFont("$(ANTIQUE_FONT)|20|soft-shadow-thick")
+    title:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|20|soft-shadow-thick"))
     T.Paint(title, T.VIOLET)
     title:SetAnchor(TOPLEFT, win, TOPLEFT, 8, 6)
-    title:SetText("Survey maps")
+    title:SetText(GetString(FURYSQUALITYOFLIFE_SURVEY_MAPS))
     columns = WINDOW_MANAGER:CreateControl(EVENT_NAME .. "Columns", win, CT_LABEL)
-    columns:SetFont("$(ANTIQUE_FONT)|14|soft-shadow-thin")
+    columns:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|14|soft-shadow-thin"))
     T.Paint(columns, T.SUB)
     columns:SetAnchor(BOTTOMRIGHT, win, TOPRIGHT, -8, 30)
-    columns:SetText("kinds - surveys / maps")
+    columns:SetText(GetString(FURYSQUALITYOFLIFE_KINDS_SURVEYS_MAPS))
     spotRow = WINDOW_MANAGER:CreateControl(EVENT_NAME .. "Spot", win, CT_CONTROL)
     spotRow:SetHeight(ROW_H)
     spotRow:SetWidth(MIN_WIDTH - 16)
     spotText = WINDOW_MANAGER:CreateControl(EVENT_NAME .. "SpotText", spotRow, CT_LABEL)
-    spotText:SetFont("$(ANTIQUE_FONT)|17|soft-shadow-thin")
+    spotText:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|17|soft-shadow-thin"))
     T.Paint(spotText, T.TEXT)
     spotText:SetAnchor(LEFT, spotRow, LEFT, 0, 0)   -- 2026.12.08.22: no red X in the list either (Albert)
     spotRow:SetHidden(true)
     T.Tip(win, function()
-        return S.surveysMove and "Fury's Quality of Life: drag to move. Click Done or press Esc when it is where you want it."
-            or "Fury's Quality of Life: zones with survey reports and treasure maps (kinds - surveys / maps). /fqol surveys or your key hides it."
+        return S.surveysMove and (GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_DRAG))
+            or GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_ZONES)
     end)
     fragment = ZO_HUDFadeSceneFragment:New(win)
     ApplyMove()
@@ -395,7 +395,7 @@ local pendingNode = false
 local function Alert(when)
     if S.surveysAlertWhen ~= when or not spot.known or spot.left > 0 then return end
     if S.surveysAlertScreen then
-        QOL.Theme.Alert(spot.zoneLeft == 0 and "Last survey here: next zone" or "Last survey for this spot", "info", 3000)
+        QOL.Theme.Alert(spot.zoneLeft == 0 and (GetString(FURYSQUALITYOFLIFE_LAST_SURVEY_HERE_NEXT_ZONE)) or GetString(FURYSQUALITYOFLIFE_LAST_SURVEY_FOR_THIS_SPOT), "info", 3000)
     end
     if S.surveysAlertSound then PlaySound(SOUNDS[S.surveysSound] or SOUNDS.NEW_NOTIFICATION) end
 end
@@ -495,7 +495,7 @@ end
 -- The key and /qol surveys show or hide the list (the switch stays on).
 function QOL.ToggleSurveys()
     if not S.surveys then
-        QOL.Msg("Survey maps is turned off. Turn it on in Quality of Life settings > Survey maps.")
+        QOL.Msg(GetString(FURYSQUALITYOFLIFE_SURVEY_MAPS_IS_TURNED_OFF_TURN))
         return
     end
     S.surveysShown = not S.surveysShown
@@ -503,7 +503,7 @@ function QOL.ToggleSurveys()
 end
 
 function QOL.TrySurveyAlert()
-    QOL.Theme.Alert("Last survey for this spot", "info", 3000)
+    QOL.Theme.Alert(GetString(FURYSQUALITYOFLIFE_LAST_SURVEY_FOR_THIS_SPOT), "info", 3000)
     PlaySound(SOUNDS[S.surveysSound] or SOUNDS.NEW_NOTIFICATION)
 end
 

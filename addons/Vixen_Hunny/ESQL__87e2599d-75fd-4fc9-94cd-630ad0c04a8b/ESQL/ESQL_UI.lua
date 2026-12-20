@@ -21,8 +21,8 @@ UI.generation = 0
 
 local EXAMPLES = {
     "SHOW TABLES",
-    "SELECT * FROM abilities WHERE name LIKE '%flame%' LIMIT 100",
-    "SELECT id, name, duration_ms, cost, cost_mechanic, target FROM abilities WHERE id = 46340",
+    "SELECT name, ability_id, line_name, morph FROM skills WHERE name LIKE '%flame%' ORDER BY line_name",
+    "SELECT ABILITY_NAME(46340) AS name, ABILITY_DURATION(46340) AS duration_ms, ABILITY_DESC(46340) AS description",
     "SELECT line_name, morph, name, ability_id FROM skills WHERE skill_type = 'class' ORDER BY line_name, skill_index, morph",
     "SELECT unit, name, ability_id, stacks, remaining_s, effect_type FROM effects ORDER BY unit, remaining_s",
     "SELECT name, set_type, max_equipped, bonuses FROM sets WHERE name LIKE '%mother%'",
@@ -339,6 +339,7 @@ function UI.Create()
         addButton("Example", "Example", function() UI.NextExample() end)
         addButton("Help", "Help", function() UI.RunText("HELP") end)
         addButton("Copy", "Copy", function() UI.ShowExport() end)
+        addButton("QR", "QR codes", function() UI.ToggleQR() end)
         addButton("ColL", "<", function() UI.ScrollCols(-1) end)
         addButton("ColR", ">", function() UI.ScrollCols(1) end)
         top = top + S.buttonH + 8
@@ -453,10 +454,12 @@ function UI.SetScale(k)
         UI.win:SetHidden(true)
         if UI.exportWin then UI.exportWin:SetHidden(true) end
         if UI.createWin then UI.createWin:SetHidden(true) end
+        if UI.QRReset then UI.QRReset() end
         UI.CloseDropdown()
         UI.win, UI.edit, UI.grid, UI.status, UI.exportWin, UI.exportEdit = nil, nil, nil, nil, nil, nil
         UI.createWin = nil
         UI.exportPrev, UI.exportNext, UI.exportFormatBtn, UI.exportNote = nil, nil, nil, nil
+        UI.exportModeBtn, UI.exportPreview = nil, nil
         UI.generation = UI.generation + 1
     end
     UI.widths = nil
@@ -937,15 +940,49 @@ function UI.PrintRow(r)
     end
 end
 
--- The Copy window. ESO edit boxes garble their text once they hold tens of
--- thousands of characters, so the export is split into pages that are small
--- enough to draw. Each page ends at a row boundary.
+-- The Copy window. By default the export goes into the edit box as big blocks:
+-- one block for anything up to UI.CopyBlockChars() characters, so Select all +
+-- Ctrl+C copies every row at once. ESO edit boxes draw garbage once they hold
+-- tens of thousands of characters, so the edit box's own text is invisible and
+-- a label shows a short preview on top. Bigger blocks make the game stall while
+-- it lays the text out (a few hundred KB froze the client), so blocks have a
+-- limit, and if putting one in takes too long the limit is halved for next time.
+-- Pages mode is the old way: small visible pages.
 UI.EXPORT_PAGE_CHARS = 6000   -- characters per page (well under what an edit box can draw)
-UI.EXPORT_CELL_MAX = 1000     -- longer cells are cut, so one cell can't overflow a page
+UI.EXPORT_CELL_MAX = 1000     -- in pages, longer cells are cut so one cell can't overflow a page
+UI.EXPORT_BLOCK_CHARS = 60000 -- default characters per block (/esql copysize changes it)
+UI.EXPORT_BLOCK_MIN, UI.EXPORT_BLOCK_MAX = 5000, 1000000
+UI.EXPORT_SLOW_MS = 700       -- a block that takes longer than this to load halves the size
+UI.EXPORT_PREVIEW_LINES = 60  -- lines shown in the one-block preview
 UI.exportFormat = "tsv"       -- "tsv" (tabs, for spreadsheets), "csv" (commas) or "mysql" (.sql dump)
 
-local FORMAT_LABEL = { tsv = "Tabs (spreadsheet)", csv = "Commas (CSV)", mysql = "MySQL (.sql)" }
-local NEXT_FORMAT = { tsv = "csv", csv = "mysql", mysql = "tsv" }
+-- blocks (default) or pages; remembered
+function UI.ExportWhole()
+    return not (E.sv and E.sv.exportPaged)
+end
+
+function UI.CopyBlockChars()
+    local n = E.sv and tonumber(E.sv.copyBlockChars) or UI.EXPORT_BLOCK_CHARS
+    return math.max(UI.EXPORT_BLOCK_MIN, math.min(UI.EXPORT_BLOCK_MAX, floor(n)))
+end
+
+function UI.SetCopyBlockChars(n)
+    n = tonumber(n)
+    if not n then return false end
+    E.sv.copyBlockChars = math.max(UI.EXPORT_BLOCK_MIN, math.min(UI.EXPORT_BLOCK_MAX, floor(n)))
+    if UI.result and UI.exportWin and not UI.exportWin:IsHidden() then UI.ShowExport() end
+    return true
+end
+
+local function nowMs()
+    if GetGameTimeMilliseconds then return GetGameTimeMilliseconds() end
+    return os.clock() * 1000
+end
+
+local FORMAT_LABEL = { tsv = "Tabs (spreadsheet)", csv = "Commas (CSV)", mysql = "MySQL (.sql)", packed = "Packed CSV (small)" }
+local NEXT_FORMAT = { tsv = "csv", csv = "mysql", mysql = "packed", packed = "tsv" }
+UI.EXPORT_FORMAT_LABEL = FORMAT_LABEL
+UI.RECEIVER_PATH = "ESQL/tools/qr_receiver.html"
 
 -- MySQL table name for a result: the table it was read from, or esql_export
 function UI.ExportTableName(res)
@@ -956,7 +993,7 @@ end
 local function exportCell(v, fmt)
     if v == nil then return "" end
     local text = tostring(SQL.ToText(v)):gsub("[\r\n]+", " ")
-    if #text > UI.EXPORT_CELL_MAX then text = text:sub(1, UI.EXPORT_CELL_MAX) .. "..." end
+    if UI.exportCutCells and #text > UI.EXPORT_CELL_MAX then text = text:sub(1, UI.EXPORT_CELL_MAX) .. "..." end
     if fmt == "csv" then
         if text:find('[,"]') or text:find("^%s") or text:find("%s$") then
             text = '"' .. text:gsub('"', '""') .. '"'
@@ -1006,10 +1043,48 @@ local function buildMySQLPages(res, pageChars)
     return pages
 end
 
-function UI.BuildExportPages(res, fmt, pageChars)
+-- keepCells = true keeps long cells whole (blocks); pages cut them
+function UI.BuildExportPages(res, fmt, pageChars, keepCells)
     fmt = fmt or "tsv"
     pageChars = pageChars or UI.EXPORT_PAGE_CHARS
-    if fmt == "mysql" then return buildMySQLPages(res, pageChars) end
+    UI.exportCutCells = not keepCells
+    local pages
+    if fmt == "mysql" then
+        pages = buildMySQLPages(res, pageChars)
+    elseif fmt == "packed" then
+        pages = UI.BuildPackedPages(res, pageChars)
+    else
+        pages = UI.BuildTextPages(res, fmt, pageChars)
+    end
+    UI.exportCutCells = nil
+    return pages
+end
+
+-- Packed: the whole result as CSV, compressed and base64'd (LibESQL.Pack), about
+-- a third of the size. Paste it into the receiver page to get the full .csv back.
+-- Split by whole lines if it's still bigger than a block; the pieces simply
+-- go one after another.
+function UI.BuildPackedPages(res, pageChars)
+    local csv = LibESQL.ToCSV(res, { clean = true })
+    local packed = LibESQL.Pack(csv, "csv", UI.ExportTableName(res))
+    UI.exportPackedInfo = { csvBytes = #csv, packedBytes = #packed, preview = csv }
+    local pages = {}
+    local pos = 1
+    while pos <= #packed do
+        local last = math.min(#packed, pos + pageChars - 1)
+        if last < #packed then
+            local nl = packed:sub(pos, last):match(".*()\n")
+            if nl and nl > 1 then last = pos + nl - 2 end
+        end
+        pages[#pages + 1] = { first = 1, last = #res.rows, text = packed:sub(pos, last), packed = true }
+        pos = last + 1
+        if packed:sub(pos, pos) == "\n" then pos = pos + 1 end
+    end
+    if #pages == 0 then pages[1] = { first = 1, last = #res.rows, text = packed, packed = true } end
+    return pages
+end
+
+function UI.BuildTextPages(res, fmt, pageChars)
     local n = #res.columns
     local pages = {}
     local cur, curLen, first = { exportLine(res.columns, n, fmt) }, 0, 1
@@ -1030,9 +1105,100 @@ function UI.BuildExportPages(res, fmt, pageChars)
     return pages
 end
 
+local function kbText(n)
+    if n < 1024 then return format("%d characters", n) end
+    if n < 1048576 then return format("%.1f KB", n / 1024) end
+    return format("%.2f MB", n / 1048576)
+end
+
+-- the first lines of a text, for the one-block preview
+local function previewOf(text, lines)
+    local pos, n = 1, 0
+    while n < lines do
+        local nl = text:find("\n", pos, true)
+        if not nl then return text, false end
+        pos, n = nl + 1, n + 1
+        if pos > 6000 then break end
+    end
+    return text:sub(1, math.min(pos - 2, 6000)), true
+end
+
+-- one block: the edit box holds everything but draws nothing; a label shows the start
+local function setWholeLook(on)
+    local edit, preview = UI.exportEdit, UI.exportPreview
+    edit:SetColor(1, 1, 1, on and 0 or 1)
+    if preview then preview:SetHidden(not on) end
+end
+
+local function showWhole(i)
+    local pages = UI.exportPages
+    i = math.max(1, math.min(i or 1, #pages))
+    local page = pages[i]
+    local text = page.text
+    local res = UI.result
+    UI.exportPageIndex = i
+    UI.exportText = text
+    local edit = UI.exportEdit
+    edit:SetMaxInputChars(#text + 64)
+    local t0 = nowMs()
+    edit:SetText(text)
+    local took = nowMs() - t0
+    -- did the game keep all of it?
+    local kept = #(edit:GetText() or "")
+    if kept < #text then
+        E.sv.copyBlockChars = math.max(UI.EXPORT_BLOCK_MIN, floor(kept * 0.9))
+        E.Print("The game only holds %d characters in one box: copy blocks are now %d characters.", kept, UI.CopyBlockChars())
+        return false
+    end
+    if took > UI.EXPORT_SLOW_MS and #text > UI.EXPORT_BLOCK_MIN * 2 then
+        E.sv.copyBlockChars = math.max(UI.EXPORT_BLOCK_MIN, floor(math.min(#text, UI.CopyBlockChars()) / 2))
+        E.Print("That block took %.1f s to load, so copy blocks are now %d characters (/esql copysize to change).", took / 1000, UI.CopyBlockChars())
+    end
+    setWholeLook(true)
+    if page.packed then
+        local info = UI.exportPackedInfo or {}
+        local shown = previewOf(info.preview or "", 25)
+        UI.exportPreview:SetText("|c8899AAWhat you'll get after unpacking (start):|r\n" .. shown)
+        UI.exportNote:SetText(format("|c7FD67FPacked%s|r: all %d rows, %s of CSV in %s. Ctrl+C%s, then paste it into %s (Paste packed text) to get the full .csv.",
+            #pages > 1 and format(" block %d of %d", i, #pages) or "", #res.rows, kbText(info.csvBytes or 0), kbText(info.packedBytes or #text),
+            #pages > 1 and " each block in order" or "", UI.RECEIVER_PATH))
+        UI.exportPrev:SetHidden(i <= 1)
+        UI.exportNext:SetHidden(i >= #pages)
+        edit:TakeFocus()
+        edit:SelectAll()
+        return true
+    end
+    local shown, more = previewOf(text, UI.EXPORT_PREVIEW_LINES)
+    UI.exportPreview:SetText(shown .. (more and format("\n|c8899AA... %d more lines, all of them included in the copy|r", select(2, text:gsub("\n", "")) - UI.EXPORT_PREVIEW_LINES + 1) or ""))
+    if #pages == 1 then
+        UI.exportNote:SetText(format("|c7FD67FAll %d rows in one block|r (%s, %s). Everything is selected: press Ctrl+C, then paste it into one file.",
+            #res.rows, kbText(#text), FORMAT_LABEL[UI.exportFormat] or UI.exportFormat))
+    else
+        local rows = page.last >= page.first and format("rows %d-%d of %d", page.first, page.last, #res.rows) or "table structure"
+        UI.exportNote:SetText(format("|c7FD67FBlock %d of %d|r, %s (%s), selected. Ctrl+C, paste, then Next: the blocks go one after another into the same file.",
+            i, #pages, rows, kbText(#text)))
+    end
+    UI.exportPrev:SetHidden(i <= 1)
+    UI.exportNext:SetHidden(i >= #pages)
+    edit:TakeFocus()
+    edit:SelectAll()
+    return true
+end
+
 local function showExportPage(i)
     local pages = UI.exportPages
     if not pages or #pages == 0 then return end
+    if UI.exportShowingWhole then
+        if showWhole(i) then return end
+        -- the game cut the text: rebuild with the smaller block size
+        UI.exportPages = UI.BuildExportPages(UI.result, UI.exportFormat, UI.CopyBlockChars(), true)
+        if showWhole(1) then return end
+        UI.exportShowingWhole = false
+        UI.exportPages = UI.BuildExportPages(UI.result, UI.exportFormat)
+        pages = UI.exportPages
+    end
+    setWholeLook(false)
+    UI.exportEdit:SetMaxInputChars(UI.EXPORT_PAGE_CHARS + UI.EXPORT_CELL_MAX + 4096)
     i = math.max(1, math.min(i, #pages))
     UI.exportPageIndex = i
     local page = pages[i]
@@ -1041,7 +1207,10 @@ local function showExportPage(i)
     local rows = page.last >= page.first and format("rows %d-%d of %d", page.first, page.last, #res.rows)
         or (page.sql and "table structure" or "no rows")
     local tail
-    if page.sql then
+    if page.packed then
+        rows = format("packed, all %d rows", #res.rows)
+        tail = format(" Paste every page in order into %s (Paste packed text).", UI.RECEIVER_PATH)
+    elseif page.sql then
         tail = #pages > 1 and " Paste the pages in order into one .sql file, then import it in phpMyAdmin." or " Save it as a .sql file and import it in phpMyAdmin."
     else
         tail = (i == 1 and #pages > 1) and " The header row is on page 1." or ""
@@ -1055,6 +1224,30 @@ local function showExportPage(i)
 end
 UI.ShowExportPage = showExportPage
 
+-- build the pages for the current mode: big blocks (default) or small pages
+local function buildForMode(res, fmt)
+    UI.exportShowingWhole = UI.ExportWhole()
+    if UI.exportShowingWhole then
+        return UI.BuildExportPages(res, fmt, UI.CopyBlockChars(), true)
+    end
+    return UI.BuildExportPages(res, fmt)
+end
+
+function UI.UpdateExportModeButton()
+    if UI.exportModeBtn then
+        UI.exportModeBtn.label:SetText(UI.ExportWhole() and "Mode: blocks" or "Mode: pages")
+    end
+end
+
+function UI.ToggleExportMode()
+    E.sv.exportPaged = UI.ExportWhole()   -- flip
+    UI.UpdateExportModeButton()
+    if UI.result and UI.exportWin and not UI.exportWin:IsHidden() then
+        UI.exportPages = buildForMode(UI.result, UI.exportFormat)
+        showExportPage(1)
+    end
+end
+
 function UI.SetExportFormat(fmt)
     UI.exportFormat = fmt
     if UI.exportFormatBtn then
@@ -1062,7 +1255,7 @@ function UI.SetExportFormat(fmt)
     end
     if UI.result and UI.exportWin and not UI.exportWin:IsHidden() then
         local row = UI.exportPages and UI.exportPages[UI.exportPageIndex or 1]
-        UI.exportPages = UI.BuildExportPages(UI.result, fmt)
+        UI.exportPages = buildForMode(UI.result, fmt)
         -- stay on the page that holds the same first row
         local target = 1
         for i, p in ipairs(UI.exportPages) do
@@ -1112,7 +1305,9 @@ function UI.ShowExport()
             UI.SetExportFormat(NEXT_FORMAT[UI.exportFormat] or "tsv")
         end)
         fmtBtn:SetAnchor(TOPRIGHT, w, TOPRIGHT, -S.pad, y2)
-        UI.exportPrev, UI.exportNext, UI.exportFormatBtn = prev, nextB, fmtBtn
+        local modeBtn = button(w, "ExportMode", "", S.buttonFont * 9, function() UI.ToggleExportMode() end)
+        modeBtn:SetAnchor(RIGHT, fmtBtn, LEFT, -8, 0)
+        UI.exportPrev, UI.exportNext, UI.exportFormatBtn, UI.exportModeBtn = prev, nextB, fmtBtn, modeBtn
 
         local box = solid(w, "ExportBox", 0, 0, 0, 0.6)
         box:SetAnchor(TOPLEFT, w, TOPLEFT, S.pad, y2 + S.buttonH + 8)
@@ -1136,10 +1331,22 @@ function UI.ShowExport()
         catcher:SetHandler("OnMouseDown", function() catcher:SetHidden(true); edit:TakeFocus() end)
         edit:SetHandler("OnFocusGained", function() catcher:SetHidden(true) end)
         edit:SetHandler("OnFocusLost", function() catcher:SetHidden(false) end)
+
+        -- one-block mode: the start of the text, drawn over the (invisible) edit box
+        local preview = label(w, "ExportPreview", S.cellFont, false, "")
+        preview:SetAnchor(TOPLEFT, box, TOPLEFT, 6, 4)
+        preview:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, -6, -4)
+        preview:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        preview:SetColor(0.92, 0.92, 0.92, 1)
+        preview:SetMouseEnabled(false)
+        preview:SetDrawLevel(5)
+        preview:SetHidden(true)
+        UI.exportPreview = preview
         UI.exportWin, UI.exportEdit = w, edit
     end
-    UI.SetExportFormat(UI.exportFormat)   -- button text
-    UI.exportPages = UI.BuildExportPages(res, UI.exportFormat)
+    UI.exportFormatBtn.label:SetText(FORMAT_LABEL[UI.exportFormat] or FORMAT_LABEL.tsv)
+    UI.UpdateExportModeButton()
+    UI.exportPages = buildForMode(res, UI.exportFormat)
     raise(UI.exportWin)
     showExportPage(1)
 end
@@ -1151,6 +1358,17 @@ function UI.CopyExport()
     if not edit then return end
     edit:TakeFocus()
     edit:SelectAll()
+    if UI.exportShowingWhole then
+        local pages = UI.exportPages or {}
+        if #pages <= 1 then
+            UI.exportNote:SetText(format("Selected all %d rows (%s). Press Ctrl+C, then paste it into one file.",
+                UI.result and #UI.result.rows or 0, kbText(#(UI.exportText or ""))))
+        else
+            UI.exportNote:SetText(format("Selected block %d of %d (%s). Press Ctrl+C, paste it, then Next.",
+                UI.exportPageIndex or 1, #pages, kbText(#(UI.exportText or ""))))
+        end
+        return
+    end
     if UI.SetStatus then
         local pages = UI.exportPages or {}
         UI.exportNote:SetText(format("Selected page %d of %d (%d characters). Press Ctrl+C to copy it.",
@@ -1632,13 +1850,9 @@ function UI.Toggle()
     if UI.win and not UI.win:IsHidden() then UI.Hide() else UI.Show() end
 end
 
-LibESQL.RegisterCallback("ScanProgress", function(tableName, frac, count)
-    local msg
-    if frac >= 1 then
-        msg = format("Indexed %d %s ids.", count or 0, tableName)
-    else
-        msg = format("Indexing %s ids (one time per game update): %d%%%s", tableName, floor(frac * 100),
-            count and format(", %d found", count) or "")
-    end
-    UI.SetStatus(msg)
-end)
+-- shared with ESQL_QR.lua
+UI.H = {
+    S = S, N = N, font = font, solid = solid, label = label, button = button,
+    stack = stack, raise = raise, defaultWindowSize = defaultWindowSize,
+}
+

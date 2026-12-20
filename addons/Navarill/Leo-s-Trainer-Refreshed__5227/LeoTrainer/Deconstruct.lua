@@ -116,12 +116,16 @@ function Deconstruct.ShouldDeconstruct(craftSkill)
     return GetSkillLineDynamicInfo(SKILL_TYPE_TRADESKILL, line) < 50
 end
 
-function Deconstruct.OnStationEnter(craftSkill)
+function Deconstruct.UpdateKeybind(craftSkill)
     local line = LeoTrainer.CraftToLineSkill(craftSkill)
     local maxLevel = line <= 0 or GetSkillLineDynamicInfo(SKILL_TYPE_TRADESKILL, line) >= 50
     if #Deconstruct.queue > 0 and not maxLevel then
         KEYBIND_STRIP:AddKeybindButtonGroup(Deconstruct.keybindStripDescriptor)
     end
+end
+
+function Deconstruct.OnStationEnter(craftSkill)
+    Deconstruct.UpdateKeybind(craftSkill)
     local done = false
     if LeoTrainer.settings.deconstruct.auto then
         done = Deconstruct.DoDeconstruct()

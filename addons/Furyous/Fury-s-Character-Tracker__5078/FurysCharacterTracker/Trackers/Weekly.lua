@@ -13,17 +13,18 @@ local U = CT.Util
 
 -- `named`: the game picks a different one each week, and the column title is its name.
 local BOARDS = {
-    { id = "trial", title = "Weekly trial", width = 190, what = "the weekly trial (a trial, or some weeks a group arena)", named = true },
-    { id = "arena", title = "Weekly arena", width = 190, what = "the weekly arena challenge", named = true },
-    { id = "archiveSolo", title = "Archive solo", width = 150, what = "Infinite Archive, solo" },
-    { id = "archiveDuo", title = "Archive duo", width = 150, what = "Infinite Archive, duo" },
-    { id = "battleground", title = "Battlegrounds", width = 150, what = "the battleground leaderboard", noRun = true },
+    { id = "trial", title = GetString(FURYSCHARACTERTRACKER_WEEKLY_TRIAL), width = 190, what = GetString(FURYSCHARACTERTRACKER_THE_WEEKLY_TRIAL_A_TRIAL_OR), named = true },
+    { id = "arena", title = GetString(FURYSCHARACTERTRACKER_WEEKLY_ARENA), width = 190, what = GetString(FURYSCHARACTERTRACKER_THE_WEEKLY_ARENA_CHALLENGE), named = true },
+    { id = "archiveSolo", title = GetString(FURYSCHARACTERTRACKER_ARCHIVE_SOLO), width = 150, what = GetString(FURYSCHARACTERTRACKER_INFINITE_ARCHIVE_SOLO) },
+    { id = "archiveDuo", title = GetString(FURYSCHARACTERTRACKER_ARCHIVE_DUO), width = 150, what = GetString(FURYSCHARACTERTRACKER_INFINITE_ARCHIVE_DUO) },
+    { id = "battleground", title = GetString(FURYSCHARACTERTRACKER_BATTLEGROUNDS), width = 150, what = GetString(FURYSCHARACTERTRACKER_THE_BATTLEGROUND_LEADERBOARD), noRun = true },
 }
 local STARTED, COMPLETED = 1, 2
 -- The leaderboard rewards are mailed to the accounts on the final standings, and a leaderboard
 -- holds this many places (Update 48). A place past it, or no place, needs a better run.
 local REWARD_PLACES = 500
-local AMBER = "|cFFC857"
+-- Amber follows the theme (CT.Theme is made in UI/Fury.lua, which loads after this file).
+local function AMBER() return "|c" .. CT.Theme.HEX.WARN end
 
 -- One saved board: nil when never read, { over = true } when its week has ended since the read,
 -- else { endsAt =, score =, place =, state =, credited =, name = }.
@@ -55,13 +56,13 @@ end
 -- "187,654  #42" for the account, or "-".
 local function ScoreText(board)
     if not board or board.over or board.score == 0 then return "-" end
-    return U.Comma(board.score) .. (board.place > 0 and ("  #" .. board.place) or "  no place")
+    return U.Comma(board.score) .. (board.place > 0 and ("  #" .. board.place) or GetString(FURYSCHARACTERTRACKER_NO_PLACE))
 end
 
 local function StateText(board, def)
     if not board or board.over or def.noRun then return "-" end
-    if board.state == COMPLETED then return "Done" end
-    if board.state == STARTED then return "Started" end
+    if board.state == COMPLETED then return GetString(FURYSCHARACTERTRACKER_DONE) end
+    if board.state == STARTED then return GetString(FURYSCHARACTERTRACKER_STARTED) end
     return "-"
 end
 
@@ -72,31 +73,31 @@ local function BoardTip(c, def)
     local lines = { name and string.format("%s: %s", def.title, name) or (string.gsub(def.what, "^%l", string.upper)) }
     if not def.noRun then
         if not mine then
-            lines[#lines + 1] = "This character: not read yet. Log in on it once."
+            lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_THIS_CHARACTER_NOT_READ_YET_LOG)
         elseif mine.over then
-            lines[#lines + 1] = "This character: not read since the new week started."
+            lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_THIS_CHARACTER_NOT_READ_SINCE_THE)
         else
-            lines[#lines + 1] = "This character: " .. (mine.state == COMPLETED and "completed it this week." or (mine.state == STARTED and "started it this week, not completed." or "not run this week."))
+            lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_THIS_CHARACTER) .. (mine.state == COMPLETED and (GetString(FURYSCHARACTERTRACKER_COMPLETED_IT_THIS_WEEK)) or (mine.state == STARTED and (GetString(FURYSCHARACTERTRACKER_STARTED_IT_THIS_WEEK_NOT_COMPLETED)) or GetString(FURYSCHARACTERTRACKER_NOT_RUN_THIS_WEEK)))
         end
     end
     if not live or live.score == 0 then
-        lines[#lines + 1] = "This account: no score this week."
+        lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_THIS_ACCOUNT_NO_SCORE_THIS_WEEK)
     else
-        lines[#lines + 1] = string.format("This account: best score %s, %s.", U.Comma(live.score), live.place > 0 and ("place " .. live.place) or "no place on the leaderboard")
+        lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_THIS_ACCOUNT_BEST_SCORE), U.Comma(live.score), live.place > 0 and (GetString(FURYSCHARACTERTRACKER_PLACE) .. live.place) or GetString(FURYSCHARACTERTRACKER_NO_PLACE_ON_THE_LEADERBOARD))
         if NeedsBetterRun(live) then
-            lines[#lines + 1] = string.format("The leaderboard rewards go to the top %d accounts, so this needs a better run.", REWARD_PLACES)
+            lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_THE_LEADERBOARD_REWARDS_GO_TO_THE), REWARD_PLACES)
         else
-            lines[#lines + 1] = string.format("Inside the top %d, where the leaderboard rewards go. The place can move while others play.", REWARD_PLACES)
+            lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_INSIDE_THE_TOP_WHERE_THE_LEADERBOARD), REWARD_PLACES)
         end
     end
-    if live then lines[#lines + 1] = "The week ends in " .. U.Duration(live.endsAt - GetTimeStamp()) .. "." end
-    lines[#lines + 1] = "A leaderboard keeps one entry per account: its best score. It is on the bottom row."
+    if live then lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_THE_WEEK_ENDS_IN) .. U.Duration(live.endsAt - GetTimeStamp()) .. "." end
+    lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_A_LEADERBOARD_KEEPS_ONE_ENTRY_PER)
     return table.concat(lines, "\n")
 end
 
 local function BoardColumn(def)
     return { key = "weekly." .. def.id, title = function() return Title(def) end, width = def.width, bar = false,
-             head = string.format("%s, this week.\nEach row: whether that character has run it (Done or Started).\nBottom row: this account's best score and place. A leaderboard keeps one entry per account, and its rewards go to the top %d.\nAmber = a score outside the top %d, or with no place: it needs a better run.",
+             head = string.format(GetString(FURYSCHARACTERTRACKER_THIS_WEEK_EACH_ROW_WHETHER_THAT),
                                   (string.gsub(def.what, "^%l", string.upper)), REWARD_PLACES, REWARD_PLACES),
              value = function(e)
                  local board = Board(e.c, def.id)
@@ -108,7 +109,7 @@ local function BoardColumn(def)
              foot = function()
                  local board = AccountBoard(def.id)
                  local text = ScoreText(board)
-                 return NeedsBetterRun(board) and (AMBER .. text .. "|r") or text
+                 return NeedsBetterRun(board) and (AMBER() .. text .. "|r") or text
              end,
              tip = function(e) return BoardTip(e.c, def) end }
 end
@@ -124,10 +125,10 @@ function CT.WeeklySummary(now)
             if NeedsBetterRun(board) then redo[#redo + 1] = Title(def) end
         end
     end
-    if not soonest then return "Nothing read for this week yet: log in on a character of this account" end
-    parts[#parts + 1] = "the week ends in " .. U.Duration(soonest - now)
-    parts[#parts + 1] = "bottom row = this account's best score and place"
-    if #redo > 0 then parts[#parts + 1] = AMBER .. "needs a better run for the rewards: " .. table.concat(redo, ", ") .. "|r" end
+    if not soonest then return GetString(FURYSCHARACTERTRACKER_NOTHING_READ_FOR_THIS_WEEK_YET) end
+    parts[#parts + 1] = GetString(FURYSCHARACTERTRACKER_THE_WEEK_ENDS_IN_2) .. U.Duration(soonest - now)
+    parts[#parts + 1] = GetString(FURYSCHARACTERTRACKER_BOTTOM_ROW_THIS_ACCOUNT_S_BEST)
+    if #redo > 0 then parts[#parts + 1] = AMBER() .. GetString(FURYSCHARACTERTRACKER_NEEDS_A_BETTER_RUN_FOR_THE) .. table.concat(redo, ", ") .. "|r" end
     return table.concat(parts, "  ·  ")
 end
 
@@ -281,23 +282,23 @@ local function Campaign(c, now)
 end
 
 columns[#columns + 1] = {
-    key = "weekly.cyrodiil", title = "Cyrodiil", width = 96, bar = false,
-    head = "Cyrodiil: the reward tier this character has earned in its home campaign.\nThe rewards are mailed when the campaign ends. A campaign lasts 7 or 30 days: hover a cell for which one and when it ends.",
+    key = "weekly.cyrodiil", title = GetString(FURYSCHARACTERTRACKER_CYRODIIL), width = 96, bar = false,
+    head = GetString(FURYSCHARACTERTRACKER_CYRODIIL_THE_REWARD_TIER_THIS_CHARACTER),
     value = function(e)
         local campaign = Campaign(e.c)
         return (campaign and not campaign.over) and campaign.tier or 0
     end,
-    display = function(v) return v > 0 and ("Tier " .. v) or "-" end,
+    display = function(v) return v > 0 and (GetString(FURYSCHARACTERTRACKER_TIER) .. v) or "-" end,
     dim = function(v) return v == 0 end,
     tip = function(e)
         local campaign = Campaign(e.c)
-        if not campaign then return "No home campaign, or not read yet: log in on this character once." end
-        if campaign.over then return "The campaign has ended since this character was last read." end
-        local lines = { "Home campaign: " .. campaign.name, campaign.tier > 0 and ("Reward tier earned: " .. campaign.tier) or "No reward tier earned yet." }
+        if not campaign then return GetString(FURYSCHARACTERTRACKER_NO_HOME_CAMPAIGN_OR_NOT_READ) end
+        if campaign.over then return GetString(FURYSCHARACTERTRACKER_THE_CAMPAIGN_HAS_ENDED_SINCE_THIS) end
+        local lines = { GetString(FURYSCHARACTERTRACKER_HOME_CAMPAIGN) .. campaign.name, campaign.tier > 0 and (GetString(FURYSCHARACTERTRACKER_REWARD_TIER_EARNED) .. campaign.tier) or GetString(FURYSCHARACTERTRACKER_NO_REWARD_TIER_EARNED_YET) }
         if campaign.needed > 0 then
-            lines[#lines + 1] = string.format("Next tier: %s of %s Alliance Points", U.Comma(campaign.progress), U.Comma(campaign.needed))
+            lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_NEXT_TIER_OF_ALLIANCE_POINTS), U.Comma(campaign.progress), U.Comma(campaign.needed))
         end
-        lines[#lines + 1] = "The campaign ends in " .. U.Duration(campaign.endsAt - GetTimeStamp()) .. "."
+        lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_THE_CAMPAIGN_ENDS_IN) .. U.Duration(campaign.endsAt - GetTimeStamp()) .. "."
         return table.concat(lines, "\n")
     end }
 
@@ -316,12 +317,12 @@ CT.Track({
             local text = StateText(Board(e.c, def.id, now), def)
             if text ~= "-" then
                 local name = Title(def)
-                items[#items + 1] = { name, text, done = text == "Done" }
+                items[#items + 1] = { name, text, done = text == GetString(FURYSCHARACTERTRACKER_DONE) }
             end
         end
         local campaign = Campaign(e.c, now)
-        if campaign and not campaign.over and campaign.tier > 0 then items[#items + 1] = { "Cyrodiil: " .. campaign.name, "Tier " .. campaign.tier } end
+        if campaign and not campaign.over and campaign.tier > 0 then items[#items + 1] = { GetString(FURYSCHARACTERTRACKER_CYRODIIL_2) .. campaign.name, GetString(FURYSCHARACTERTRACKER_TIER) .. campaign.tier } end
         if #items == 0 then return nil end
-        return { { id = "weekly", title = "This week", items = items } }
+        return { { id = "weekly", title = GetString(FURYSCHARACTERTRACKER_THIS_WEEK), items = items } }
     end,
 })

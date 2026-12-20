@@ -7,10 +7,10 @@ local partBoxes = {}
 
 -- What Load build puts on the character: one tickbox each, next to the Load build button.
 local PARTS = {
-    { key = "skills", text = "Skill bars",    x = 130, tip = "Load the five skills and the ultimate of the build's front bar and back bar" },
-    { key = "cp",    text = "Champion stars", x = 260, tip = "Slot the build's champion stars that this character has unlocked. Points spent in the trees are not changed" },
-    { key = "quick", text = "Quickslots",     x = 420, tip = "Put the build's potions, food and collectibles on the quickslot wheel, as far as this character carries or owns them" },
-    { key = "gear",  text = "Gear",           x = 550, tip = "Put on the build's armor, jewelry and weapons, as far as they are in this character's bag. A piece of the same item, trait and quality counts. Starts turned off" },
+    { key = "skills", text = GetString(FURYSACCOUNTSYNC_SKILL_BARS),    x = 130, tip = GetString(FURYSACCOUNTSYNC_LOAD_THE_FIVE_SKILLS_AND_THE) },
+    { key = "cp",    text = GetString(FURYSACCOUNTSYNC_CHAMPION_STARS_2), x = 260, tip = GetString(FURYSACCOUNTSYNC_SLOT_THE_BUILD_S_CHAMPION_STARS) },
+    { key = "quick", text = GetString(FURYSACCOUNTSYNC_QUICKSLOTS_2),     x = 420, tip = GetString(FURYSACCOUNTSYNC_PUT_THE_BUILD_S_POTIONS_FOOD) },
+    { key = "gear",  text = GetString(FURYSACCOUNTSYNC_GEAR),           x = 550, tip = GetString(FURYSACCOUNTSYNC_PUT_ON_THE_BUILD_S_ARMOR) },
 }
 local chosenBuild
 local deleteArmed = false
@@ -18,38 +18,37 @@ local replaceArmed       -- name of the build Save build asked about replacing
 local reportShown = false   -- the report line's box sits under the buttons until the window closes
 local note        -- one-off line shown above the preview (e.g. "the main's setup changed")
 
-ZO_CreateStringId("SI_BINDING_NAME_FURYSACCOUNTSYNC_TOGGLE", "Open/close the window")
 
 ------------------------------------------------------------------------------
 -- Start here (0.5.2): one page on how it works, the same window as every Fury addon.
 ------------------------------------------------------------------------------
 local START = {
-    { title = "1. Pick your main account", lines = {
-        "Every account on this PC shares this addon's saved file. Log in on the account the others should look like, type /fas and press Make this account the main.",
+    { title = GetString(FURYSACCOUNTSYNC_N1_PICK_YOUR_MAIN_ACCOUNT), lines = {
+        GetString(FURYSACCOUNTSYNC_EVERY_ACCOUNT_ON_THIS_PC_SHARES),
     } },
-    { title = "2. Take a snapshot", lines = {
-        "Press Take snapshot on the main (or turn on Take a snapshot automatically in Account Sync settings > Main account). The window tells you when something changed since the last one.",
+    { title = GetString(FURYSACCOUNTSYNC_N2_TAKE_A_SNAPSHOT), lines = {
+        GetString(FURYSACCOUNTSYNC_PRESS_TAKE_SNAPSHOT_ON_THE_MAIN),
     } },
-    { title = "3. Copy it to your other accounts", lines = {
-        "Log in on another account and type /fas. Show changes lists exactly what will change; Apply to this character copies it.",
-        "The game keeps settings, keybinds and chat colors per character, so each character copies once. Click At login until it says Ask me or Automatic to have that happen by itself.",
-        "It only changes other addons' settings when you tell it to: when you press Apply, or at login if you set At login to Automatic yourself. It never changes their code.",
+    { title = GetString(FURYSACCOUNTSYNC_N3_COPY_IT_TO_YOUR_OTHER), lines = {
+        GetString(FURYSACCOUNTSYNC_LOG_IN_ON_ANOTHER_ACCOUNT_AND_3),
+        GetString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_SETTINGS_KEYBINDS_AND_3),
+        GetString(FURYSACCOUNTSYNC_IT_ONLY_CHANGES_OTHER_ADDONS_SETTINGS),
     } },
-    { title = "4. Builds", lines = {
-        "Turn on Character builds in Account Sync settings > Character builds to save a character's skill bars, champion stars, quickslots and gear as a build, and load it onto any character on any account. Anything a character can't use is skipped.",
-        "Character builds are moving to Fury's Armory Toolset, which has better build features. With Fury's Armory Toolset on, your builds are brought over to it by themselves and this section steps aside.",
+    { title = GetString(FURYSACCOUNTSYNC_N4_BUILDS), lines = {
+        GetString(FURYSACCOUNTSYNC_TURN_ON_CHARACTER_BUILDS_IN_ACCOUNT),
+        GetString(FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY_2),
     } },
-    { title = "5. If something goes wrong", lines = {
-        "Copying addon settings can break an addon. Undo addon copies puts this account's own addon settings back, and /fas undo NAME does it for one addon.",
-        "Everything starts turned off. The gear at the top right opens the settings, and /fas help lists every command.",
+    { title = GetString(FURYSACCOUNTSYNC_N5_IF_SOMETHING_GOES_WRONG), lines = {
+        GetString(FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN_2),
+        GetString(FURYSACCOUNTSYNC_EVERYTHING_STARTS_TURNED_OFF_THE_GEAR),
     } },
 }
 
 -- 1.0.15: this page is now "How it works" (last step of Start here, /fas guide).
 function AS.ShowStart()
     AS.Theme.StartPage(FurysAccountSync_StartHere,
-        AS.title .. " v" .. AS.version .. ": set up one account, and every other account on your PC matches it.", START)
-    FurysAccountSync_StartHereTitle:SetText("How it works")
+        AS.title .. " v" .. AS.version .. GetString(FURYSACCOUNTSYNC_SET_UP_ONE_ACCOUNT_AND_EVERY), START)
+    FurysAccountSync_StartHereTitle:SetText(GetString(FURYSACCOUNTSYNC_HOW_IT_WORKS))
 end
 
 function AS.Tip(control, text)
@@ -64,13 +63,13 @@ end
 local function StatusLine()
     local sv = AS.SV()
     local me = GetDisplayName()
-    if not sv.main then return me .. "  -  no main account chosen yet" end
-    if AS.IsMain() then return me .. "  -  main account" end
+    if not sv.main then return me .. GetString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_3) end
+    if AS.IsMain() then return me .. GetString(FURYSACCOUNTSYNC_MAIN_ACCOUNT) end
     local mode = AS.AccountRecord().mode
-    local modeText = (mode == "auto" and "copies by itself at login")
-                  or (mode == "ask" and "asks at login before copying")
-                  or "copies only when you press Apply"
-    return me .. "  -  copies from " .. sv.main .. "  -  " .. modeText
+    local modeText = (mode == "auto" and GetString(FURYSACCOUNTSYNC_COPIES_BY_ITSELF_AT_LOGIN))
+                  or (mode == "ask" and GetString(FURYSACCOUNTSYNC_ASKS_AT_LOGIN_BEFORE_COPYING))
+                  or GetString(FURYSACCOUNTSYNC_COPIES_ONLY_WHEN_YOU_PRESS_APPLY)
+    return me .. GetString(FURYSACCOUNTSYNC_COPIES_FROM) .. sv.main .. "  -  " .. modeText
 end
 
 local function FillCombo()
@@ -79,11 +78,11 @@ local function FillCombo()
     local found = false
     for _, name in ipairs(names) do
         local b = AS.SV().builds[name]
-        local label = name .. "  |c8A86B0(" .. (b.class or "?") .. ", " .. (b.char or "?") .. ")|r"
+        local label = name .. "  |c" .. AS.Theme.HEX.MUTED .. "(" .. (b.class or "?") .. ", " .. (b.char or "?") .. ")|r"
         local entry = combo:CreateItemEntry(label, function()
             chosenBuild = name
             deleteArmed = false
-            win:GetNamedChild("BuildsDelete"):SetText("Delete")
+            win:GetNamedChild("BuildsDelete"):SetText(GetString(FURYSACCOUNTSYNC_DELETE))
         end)
         combo:AddItem(entry, ZO_COMBOBOX_SUPPRESS_UPDATE)
         if name == chosenBuild then found = true end
@@ -93,7 +92,7 @@ local function FillCombo()
     if chosenBuild then
         combo:SetSelectedItemText(chosenBuild)
     else
-        combo:SetSelectedItemText("No builds saved yet")
+        combo:SetSelectedItemText(GetString(FURYSACCOUNTSYNC_NO_BUILDS_SAVED_YET))
     end
 end
 
@@ -116,7 +115,7 @@ local function MakePartBoxes(builds)
 
         -- the words next to the box tick it too
         local label = WINDOW_MANAGER:CreateControl("FurysAccountSync_WindowBuildsPartLabel" .. index, builds, CT_LABEL)
-        label:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
+        label:SetFont(AS.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
         label:SetColor(AS.Theme.TEXT:UnpackRGBA())
         label:SetText(part.text)
         label:SetAnchor(LEFT, box, RIGHT, 6, 0)
@@ -143,12 +142,12 @@ local function FirstRole()
     return "mode"
 end
 
-local MODE_TEXT = { off = "At login: Off", ask = "At login: Ask me", auto = "At login: Automatic" }
+local MODE_TEXT = { off = GetString(FURYSACCOUNTSYNC_AT_LOGIN_OFF), ask = GetString(FURYSACCOUNTSYNC_AT_LOGIN_ASK_ME), auto = GetString(FURYSACCOUNTSYNC_AT_LOGIN_AUTOMATIC) }
 local MODE_NEXT = { off = "ask", ask = "auto", auto = "off" }
 local MODE_SAID = {
-    off  = "At login this account now does nothing by itself. /fas and Apply still copy when you ask.",
-    ask  = "At login this account now opens the window when the main has a newer snapshot, and waits for Apply.",
-    auto = "At login this account now copies a newer snapshot from the main by itself, once per character.",
+    off  = GetString(FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_DOES),
+    ask  = GetString(FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_OPENS),
+    auto = GetString(FURYSACCOUNTSYNC_AT_LOGIN_THIS_ACCOUNT_NOW_COPIES),
 }
 
 function AS.FirstButton()
@@ -172,21 +171,21 @@ function AS.ButtonTip(control, which)
     if which == "first" then
         local role = FirstRole()
         if role == "main" then
-            text = "The account you're on becomes the main: the one your other accounts copy. Pick the account that already looks the way you want. You can change it later in the settings"
+            text = GetString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_3)
         elseif role == "snapshot" then
-            text = "Saves this account's game settings, keybinds and chat look so your other accounts can copy them. Take a new one after you change something"
+            text = GetString(FURYSACCOUNTSYNC_SAVES_THIS_ACCOUNT_S_GAME_SETTINGS)
         else
-            text = "What this account does at login when the main has a newer snapshot than the character you log in on. Off: nothing. Ask me: this window opens with the changes and waits for Apply. Automatic: it copies straight away. Click to change"
+            text = GetString(FURYSACCOUNTSYNC_WHAT_THIS_ACCOUNT_DOES_AT_LOGIN)
         end
     elseif which == "apply" then
         if not sv.main then
-            text = "Greyed out because no main account is chosen yet. That is step 1 below"
+            text = GetString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_NO_MAIN_ACCOUNT)
         elseif AS.IsMain() then
-            text = "Greyed out because this is the main account. Apply is for your other accounts: log in on one and type /fas"
+            text = GetString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE_2)
         elseif not sv.snapshot then
-            text = "Greyed out because there is no snapshot yet. Log in on " .. sv.main .. ", type /fas and press Take snapshot"
+            text = GetString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THERE_IS_NO) .. sv.main .. GetString(FURYSACCOUNTSYNC_TYPE_FAS_AND_PRESS_TAKE_SNAPSHOT_2)
         else
-            text = "Copies the main account's setup onto this character: the changes listed below. Each character copies once, because the game keeps these per character. When addon settings or window layout were copied, a pop-up asks to reload the UI at the end"
+            text = GetString(FURYSACCOUNTSYNC_COPIES_THE_MAIN_ACCOUNT_S_SETUP)
         end
     end
     AS.Tip(control, text)
@@ -204,9 +203,9 @@ local function Layout()
     local role = FirstRole()
     local first = win:GetNamedChild("Snapshot")
     if role == "main" then
-        first:SetText("Make this account the main")
+        first:SetText(GetString(FURYSACCOUNTSYNC_MAKE_THIS_ACCOUNT_THE_MAIN))
     elseif role == "snapshot" then
-        first:SetText("Take snapshot")
+        first:SetText(GetString(FURYSACCOUNTSYNC_TAKE_SNAPSHOT))
     else
         first:SetText(MODE_TEXT[AS.AccountRecord().mode] or MODE_TEXT.off)
     end
@@ -227,7 +226,7 @@ local function Refresh(report)
         SyncParts()
     end
     local text = report or AS.PreviewText()
-    if note then text = "|cFFC857" .. note .. "|r\n\n" .. text end
+    if note then text = "|c" .. AS.Theme.HEX.WARN .. note .. "|r\n\n" .. text end
     note = nil
     SetBodyText(text)
 end
@@ -265,7 +264,7 @@ end
 -- Opens the window with the report line in a box under the buttons, selected for Ctrl+C.
 function AS.ShowReportBox()
     reportShown = true
-    AS.OpenWindow("The report line is in the box above, selected. Press Ctrl+C, then paste it into your comment with what went wrong. It holds no account or character names.")
+    AS.OpenWindow(GetString(FURYSACCOUNTSYNC_THE_REPORT_LINE_IS_IN_THE))
     local edit = win:GetNamedChild("ReportBgEdit")
     edit:SetText(AS.ReportLine())
     edit:SelectAll()
@@ -290,12 +289,12 @@ function AS.SaveBuildFromWindow()
     -- A name that is already taken asks before it replaces that build.
     if AS.SV().builds[name] and replaceArmed ~= name then
         replaceArmed = name
-        button:SetText("Replace? Click again")
-        AS.Msg("There is already a build called \"" .. name .. "\". Press Save build again to replace it, or type another name.")
+        button:SetText(GetString(FURYSACCOUNTSYNC_REPLACE_CLICK_AGAIN))
+        AS.Msg(GetString(FURYSACCOUNTSYNC_THERE_IS_ALREADY_A_BUILD_CALLED) .. name .. GetString(FURYSACCOUNTSYNC_PRESS_SAVE_BUILD_AGAIN_TO_REPLACE))
         return
     end
     replaceArmed = nil
-    button:SetText("Save build")
+    button:SetText(GetString(FURYSACCOUNTSYNC_SAVE_BUILD))
     if AS.SaveBuild(name) then
         chosenBuild = name
         edit:SetText("")
@@ -308,7 +307,7 @@ function AS.LoadBuildFromWindow()
     if chosenBuild then
         AS.LoadBuild(chosenBuild)
     else
-        AS.Msg("No build chosen.")
+        AS.Msg(GetString(FURYSACCOUNTSYNC_NO_BUILD_CHOSEN))
     end
 end
 
@@ -316,13 +315,13 @@ end
 function AS.ShowBuildText()
     local edit = win:GetNamedChild("BuildsTextBgEdit")
     if not chosenBuild then
-        AS.Msg("Pick a build in the list first.")
+        AS.Msg(GetString(FURYSACCOUNTSYNC_PICK_A_BUILD_IN_THE_LIST))
         return
     end
     edit:SetText(AS.BuildToText(chosenBuild))
     edit:SelectAll()
     edit:TakeFocus()
-    AS.Msg("The text of \"" .. chosenBuild .. "\" is in the box and selected. Press Ctrl+C to copy it.")
+    AS.Msg(GetString(FURYSACCOUNTSYNC_THE_TEXT_OF) .. chosenBuild .. GetString(FURYSACCOUNTSYNC_IS_IN_THE_BOX_AND_SELECTED))
 end
 
 -- Adds the build whose text was pasted into the text box. A name that is taken gets a number.
@@ -343,7 +342,7 @@ function AS.AddBuildFromText()
     chosenBuild = final
     edit:SetText("")
     edit:LoseFocus()
-    AS.Msg("Added build \"" .. final .. "\" from text. Load build puts it on this character.")
+    AS.Msg(GetString(FURYSACCOUNTSYNC_ADDED_BUILD) .. final .. GetString(FURYSACCOUNTSYNC_FROM_TEXT_LOAD_BUILD_PUTS_IT))
     FillCombo()
 end
 
@@ -352,11 +351,11 @@ function AS.DeleteBuildFromWindow()
     if not chosenBuild then return end
     if not deleteArmed then
         deleteArmed = true
-        button:SetText("Click to confirm")
+        button:SetText(GetString(FURYSACCOUNTSYNC_CLICK_TO_CONFIRM))
         return
     end
     deleteArmed = false
-    button:SetText("Delete")
+    button:SetText(GetString(FURYSACCOUNTSYNC_DELETE))
     AS.DeleteBuild(chosenBuild)
     chosenBuild = nil
     FillCombo()
@@ -373,7 +372,7 @@ function AS.InitWindow()
     bodyText = WINDOW_MANAGER:CreateControl("FurysAccountSync_WindowBodyText", child, CT_LABEL)
     bodyText:SetAnchor(TOPLEFT, child, TOPLEFT, 0, 0)
     bodyText:SetWidth(700)
-    bodyText:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
+    bodyText:SetFont(AS.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
     bodyText:SetColor(AS.Theme.TEXT:UnpackRGBA())
 
     combo = ZO_ComboBox_ObjectFromContainer(win:GetNamedChild("BuildsCombo"))
@@ -390,7 +389,7 @@ function AS.InitWindow()
     -- after them, the gear and close button at the right, each with a hover tip.
     AS.Theme.SetTitle(win, AS.title, AS.version)
     AS.Theme.StartButton(win, AS.ShowWalkthrough,
-        "New here? A short guide through the first setup: the main account, what to copy, which addons and how to use it.\n(also /fas start)")
+        GetString(FURYSACCOUNTSYNC_NEW_HERE_A_SHORT_GUIDE_THROUGH))
     AS.Theme.CloseTip(win:GetNamedChild("Close"))
     -- The other Fury addons, one click each, in the title bar (LibFury).
     AS.Theme.TitleIcons(win, win:GetNamedChild("Settings"))

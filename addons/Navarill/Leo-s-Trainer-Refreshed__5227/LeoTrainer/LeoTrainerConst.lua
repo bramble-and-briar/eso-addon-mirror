@@ -7,7 +7,7 @@ LeoTrainer = {
 }
 LeoTrainer.name = "LeoTrainer"
 LeoTrainer.displayName = "Leo's Trainer"
-LeoTrainer.version = "2.3.2"
+LeoTrainer.version = "2.3.4"
 LeoTrainer.chatPrefix = "|c39B027" .. LeoTrainer.name .. "|r: "
 LeoTrainer.setting = nil
 LeoTrainer.hidden = true
@@ -17,6 +17,7 @@ LeoTrainer.isDebug = false
 LeoTrainer.continueCrafting = false
 LeoTrainer.settingsDefaults = {
     defaultTrainer = "Anyone",
+    autoExit = false,
     research = {
         auto = false,
         listInChat = true,

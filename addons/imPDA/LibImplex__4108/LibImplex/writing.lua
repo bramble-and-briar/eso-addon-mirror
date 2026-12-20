@@ -332,7 +332,7 @@ local ALLOWED_ANCHOR_POINTS = {
 }
 
 function Text:Render()
-    collectgarbage('stop')
+    -- collectgarbage('stop')
 
     -- self:SplitToRows()  -- moved before wiping, because wipe iterates over rows
 
@@ -370,7 +370,7 @@ function Text:Render()
         self:Outline()
     end
 
-    collectgarbage('restart')
+    -- collectgarbage('restart')
 end
 
 function Text:Outline()

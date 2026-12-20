@@ -41,7 +41,7 @@ local BR = Bars
 
 BR.name        = ADDON_NAME
 BR.displayName = "Bars"
-BR.version     = "1.4.2"
+BR.version     = "1.6.2"
 
 local SV_VERSION = 1
 local TEX_ICON   = "BadBatch/textures/bb_bars.dds"
@@ -506,6 +506,8 @@ function BR:PlaceRaidFrames(leaderFirst)
     if not (uf and uf.raidFrames and GetGroupSize and GetGroupUnitTagByIndex) then return 0 end
     local size = GetGroupSize() or 0
     if size < 2 then return 0 end
+    -- 1.4.3: groups of 2-4 are laid out by Ult Tracker (bigger, one column).
+    if UltTracker and UltTracker.SmallLayoutScale and UltTracker.sv and UltTracker:SmallLayoutScale() then return 0 end
     local tags = {}
     for i = 1, size do
         local tag = GetGroupUnitTagByIndex(i)
@@ -554,6 +556,68 @@ function BR:OrderGroup()
     end
 end
 
+-- 1.5.7 (PS5 photo, RustedHulk): shields on the group bars. When a member
+-- gets a shield, the game (powershield.lua ShowOverlay) lays its own bars on
+-- top of ours: a "fake health" bar in the GAME's red gradient (the second red
+-- tone in the photo) and a blue-tinted shield bar (.5,.5,1 at 30-50%), which
+-- shows pink over red. We repaint those two pieces of every group-member
+-- overlay: fake health = our health colour, shield = the same white overlay
+-- as your own health bar. Off: the game's colours come back.
+-- Ult Tracker fixes where the pieces sit (UltTracker:PatchShieldOverlay).
+local RAID_SHIELD_TEMPLATE = "ZO_PowerShieldBarRaidFrameOverlay"
+local GAME_SHIELD_GRADIENT -- built on first use (ZO_ColorDef needed)
+
+function BR:StyleShield(overlay)
+    if not (overlay and ZO_StatusBar_SetGradientColor and ZO_ColorDef) then return end
+    if not GAME_SHIELD_GRADIENT then
+        GAME_SHIELD_GRADIENT = { ZO_ColorDef:New(.5, .5, 1, .3), ZO_ColorDef:New(.25, .25, .5, .5) }
+    end
+    if self:GroupOn() then
+        local col = (COLOURS[self.sv.colours] or COLOURS.brand)[COMBAT_MECHANIC_FLAGS_HEALTH]
+        local sh = ZO_ColorDef:New(SHIELD[1], SHIELD[2], SHIELD[3], SHIELD[4])
+        ZO_StatusBar_SetGradientColor(overlay, { sh, sh })
+        if overlay.fakeHealthBar then ZO_StatusBar_SetGradientColor(overlay.fakeHealthBar, GradientFor(col)) end
+        overlay.bbStyled = self.sv.colours
+    elseif overlay.bbStyled then
+        ZO_StatusBar_SetGradientColor(overlay, GAME_SHIELD_GRADIENT)
+        local g = ZO_POWER_BAR_GRADIENT_COLORS and ZO_POWER_BAR_GRADIENT_COLORS[COMBAT_MECHANIC_FLAGS_HEALTH]
+        if overlay.fakeHealthBar and g then ZO_StatusBar_SetGradientColor(overlay.fakeHealthBar, g) end
+        overlay.bbStyled = nil
+    end
+end
+
+function BR:PatchShield()
+    local M = ZO_UnitVisualizer_PowerShieldModule
+    if self.shieldHooked or not (M and M.ShowOverlay) then return end
+    self.shieldOverlays = setmetatable({}, { __mode = "k" })
+    local original = M.ShowOverlay
+    M.ShowOverlay = function(module, attributeBar, info, ...)
+        original(module, attributeBar, info, ...)
+        local ok, err = pcall(function()
+            local layout = module and module.layoutData
+            if not (layout and layout.barLeftOverlayTemplate == RAID_SHIELD_TEMPLATE) then return end
+            local tag = module.GetUnitTag and module:GetUnitTag()
+            if tag and IsGroupCompanionUnitTag and IsGroupCompanionUnitTag(tag) then return end
+            local overlay = info and info.overlayControls and info.overlayControls[1]
+            if not overlay then return end
+            BR.shieldOverlays[overlay] = true
+            BR:StyleShield(overlay)
+        end)
+        if not ok then BR.lastError = "Shield colour: " .. tostring(err) end
+    end
+    self.shieldHooked = true
+end
+
+function BR:ApplyShields()
+    if not self.shieldOverlays then return end
+    for overlay in pairs(self.shieldOverlays) do
+        if self:GroupOn() ~= (overlay.bbStyled ~= nil) or (overlay.bbStyled and overlay.bbStyled ~= self.sv.colours) then
+            local ok, err = pcall(self.StyleShield, self, overlay)
+            if not ok then self.lastError = "Shield colour: " .. tostring(err) end
+        end
+    end
+end
+
 function BR:ApplyGroup()
     local uf = UNIT_FRAMES
     if not (uf and uf.raidFrames) then
@@ -567,6 +631,7 @@ function BR:ApplyGroup()
         if good then count = count + 1 else self.lastError = tostring(err) end
     end
     self.groupStatus = on and (count .. " frames styled") or "Off"
+    self:ApplyShields()
 end
 
 ---------------------------------------------------------------------------
@@ -693,6 +758,8 @@ function BR:Initialize()
 
     self:RegisterBadBatchMenu()
     self:RegisterEvents()
+    local ok, err = pcall(self.PatchShield, self)
+    if not ok then self.lastError = "Shield colour: " .. tostring(err) end
     self:Update()
 end
 

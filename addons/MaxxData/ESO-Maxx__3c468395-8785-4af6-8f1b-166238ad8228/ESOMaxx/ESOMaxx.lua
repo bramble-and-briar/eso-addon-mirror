@@ -1,6 +1,6 @@
 local ADDON_NAME = "ESOMaxx"
-local VERSION = "0.7.0-poc"
-local UPDATE_MS = 50
+local VERSION = "0.14.0-poc"
+local UPDATE_MS = 16
 local CIRCLE_POINTS = 64
 local COLORS = {
 	{ 1, 0, 0, 1 }, -- Red
@@ -16,6 +16,7 @@ local initialized = false
 local positionedPins = {}
 local decorations = {}
 local areaDecorations = {}
+local mapWaypointDecorations = {}
 local visibleDecorations = {}
 local visibleCount = 0
 local cycleStart
@@ -24,36 +25,48 @@ local updateWaypoint
 local waypointAttempted = false
 
 local function EffectEnabled()
-	return settings.enabled and settings.count > 0 and settings.stroke > 0
-		and (settings.rainbow or settings.alpha > 0)
+	return settings.enabled and settings.questMarkersEnabled and (settings.rainbow or settings.alpha > 0)
 end
 
-local function ApplyPhase(decoration, step)
-	if decoration.step == step then
+local function FlarePhase(elapsed, duration, motion)
+	local progress = (elapsed % (duration * 1000)) / (duration * 1000)
+	if motion == "Static" then return 1, 1 end
+	local fraction = motion == "Grow" and progress or 1 - progress
+	return fraction, math.min(1, (1 - progress) / 0.15)
+end
+
+local function ApplyPhase(decoration, elapsed)
+	if decoration.mapWaypoint then
+		local fraction, opacity = FlarePhase(elapsed, settings.mapFlareTime, settings.mapWaypointMotion)
+		local size = settings.mapFlareMin + (settings.mapFlareMax - settings.mapFlareMin) * fraction
+		decoration.ring:SetDimensions(size, size)
+		decoration.ring:SetColor(settings.waypointRed, settings.waypointGreen, settings.waypointBlue, 1)
+		decoration.ring:SetAlpha(settings.waypointAlpha * opacity)
 		return
 	end
-
-	local offset = (settings.count - 1 - step % settings.count) * settings.spacing
-	local width = decoration.areaWidth and decoration.areaWidth + 2 * settings.stroke or settings.diameter
-	local height = decoration.areaHeight and decoration.areaHeight + 2 * settings.stroke or settings.diameter
+	local fraction, opacity = FlarePhase(elapsed, settings.questFlareTime, settings.questMotion)
+	local offset = (settings.questFlareMax - settings.questFlareMin) * fraction
+	local width = decoration.areaWidth and decoration.areaWidth + 2 * settings.stroke or settings.questFlareMin
+	local height = decoration.areaHeight and decoration.areaHeight + 2 * settings.stroke or settings.questFlareMin
 	decoration.ring:SetDimensions(width + offset, height + offset)
 	decoration.ring:SetBorderThickness(settings.stroke, settings.stroke, 1)
+	decoration.ring:SetAlpha(opacity)
 	if settings.rainbow then
-		decoration.ring:SetBorderColor(unpack(COLORS[step % #COLORS + 1]))
+		local colorIndex = math.floor(elapsed / (settings.questFlareTime * 1000)) % #COLORS + 1
+		decoration.ring:SetBorderColor(unpack(COLORS[colorIndex]))
 	else
 		decoration.ring:SetBorderColor(settings.red, settings.green, settings.blue, settings.alpha)
 	end
-	decoration.step = step
 end
 
-local function CurrentStep()
-	return math.floor((GetFrameTimeMilliseconds() - cycleStart) / (settings.interval * 1000))
+local function CurrentElapsed()
+	return GetFrameTimeMilliseconds() - cycleStart
 end
 
 local function UpdateRings()
-	local step = CurrentStep()
+	local elapsed = CurrentElapsed()
 	for decoration in pairs(visibleDecorations) do
-		ApplyPhase(decoration, step)
+		ApplyPhase(decoration, elapsed)
 	end
 end
 
@@ -69,8 +82,7 @@ local function SetAnimating(decoration, visible)
 		end
 		visibleDecorations[decoration] = true
 		visibleCount = visibleCount + 1
-		decoration.step = nil
-		ApplyPhase(decoration, CurrentStep())
+		ApplyPhase(decoration, CurrentElapsed())
 	else
 		visibleDecorations[decoration] = nil
 		visibleCount = visibleCount - 1
@@ -105,6 +117,11 @@ local function HideArea(pin)
 		area.control:ClearAnchors()
 		if area.control:GetParent() ~= pin:GetControl() then area.control:SetParent(pin:GetControl()) end
 	end
+end
+
+local function HideMapWaypoint(pin)
+	local decoration = mapWaypointDecorations[pin]
+	if decoration then decoration.control:SetHidden(true) end
 end
 
 local function IsEligible(pin)
@@ -234,17 +251,66 @@ local function RefreshArea(pin)
 	ring:SetDrawLevel(blob:GetDrawLevel() + 1)
 	ring:SetHidden(false)
 	SetAnimating(area, not ring:IsControlHidden())
-	if visibleDecorations[area] then ApplyPhase(area, CurrentStep()) end
+	if visibleDecorations[area] then ApplyPhase(area, CurrentElapsed()) end
+end
+
+local mapWaypointErrorReported = false
+local function RefreshMapWaypoint(pin)
+	if not settings.enabled or not settings.experimentalEnabled or not settings.mapWaypointEnabled then
+		HideMapWaypoint(pin)
+		return
+	end
+	if not CT_TEXTURE or not MAP_PIN_TYPE_PLAYER_WAYPOINT then
+		HideMapWaypoint(pin)
+		if not mapWaypointErrorReported then
+			d("ESO Maxx: world map waypoint highlight unavailable: required texture or pin type is missing.")
+			mapWaypointErrorReported = true
+		end
+		return
+	end
+	local pinType = pin:GetPinTypeAndTag()
+	if not positionedPins[pin] or not pin:IsLocationValid() or pinType ~= MAP_PIN_TYPE_PLAYER_WAYPOINT or not pin:ShouldShowPin() then
+		HideMapWaypoint(pin)
+		return
+	end
+	local decoration = mapWaypointDecorations[pin]
+	if not decoration then
+		local icon = pin:GetControl():GetNamedChild("Background")
+		if not icon then Fail("waypoint pin is missing its native Background control") end
+		local control = WINDOW_MANAGER:CreateControl(nil, icon, CT_TEXTURE)
+		control:SetHidden(true)
+		control:SetMouseEnabled(false)
+		control:SetKeyboardEnabled(false)
+		control:SetInheritAlpha(true)
+		control:SetInheritScale(true)
+		control:SetTexture("EsoUI/Art/MapPins/UI_Worldmap_pin_customDestination_white.dds")
+		control:SetAnchor(CENTER, icon, CENTER, 0, 0)
+		decoration = { control = control, ring = control, icon = icon, mapWaypoint = true }
+		mapWaypointDecorations[pin] = decoration
+		TrackVisibility(decoration)
+	end
+	local icon = decoration.icon
+	local level = icon:GetDrawLevel()
+	if level < 1 then
+		decoration.control:SetHidden(true)
+		Fail("native waypoint icon draw level leaves no room for highlight")
+	end
+	decoration.control:SetDrawTier(icon:GetDrawTier())
+	decoration.control:SetDrawLayer(icon:GetDrawLayer())
+	decoration.control:SetDrawLevel(level - 1)
+	decoration.control:SetHidden(false)
+	SetAnimating(decoration, not decoration.control:IsControlHidden())
 end
 
 local function RefreshPin(pin)
 	RefreshDecoration(pin)
 	RefreshArea(pin)
+	RefreshMapWaypoint(pin)
 end
 
 local function SyncWaypoint()
 	if not settings.experimentalEnabled then waypointAttempted = false end
-	if settings.enabled and settings.experimentalEnabled and settings.waypointEnabled and not waypointAttempted and not updateWaypoint then
+	if settings.enabled and settings.experimentalEnabled and (settings.waypointEnabled or settings.waypointDistanceEnabled or settings.questDistanceEnabled or settings.questCompassEnabled) and not waypointAttempted and not updateWaypoint then
 		waypointAttempted = true
 		local waypointError
 		updateWaypoint, waypointError = ESOMaxxInitializeWaypoint(settings)
@@ -257,10 +323,8 @@ local function SettingsChanged(newSettings)
 	settings = newSettings
 	if not initialized then return end
 	if cycleStart then cycleStart = GetFrameTimeMilliseconds() end
-	for _, decoration in pairs(decorations) do decoration.step = nil end
-	for _, area in pairs(areaDecorations) do area.step = nil end
 	for pin in pairs(positionedPins) do RefreshPin(pin) end
-	for decoration in pairs(visibleDecorations) do ApplyPhase(decoration, CurrentStep()) end
+	for decoration in pairs(visibleDecorations) do ApplyPhase(decoration, CurrentElapsed()) end
 	SyncWaypoint()
 end
 
@@ -290,7 +354,7 @@ local function Initialize()
 	RequireFunction(manager, "ActiveObjectIterator", "world-map pin manager")
 	RequireFunction(_G, "ESOMaxxInitializeSettings", "global")
 	RequireFunction(_G, "ESOMaxxInitializeWaypoint", "global")
-	settings = ESOMaxxInitializeSettings(SettingsChanged)
+	settings = ESOMaxxInitializeSettings(SettingsChanged, VERSION)
 
 	-- Hooks stay inert until all registrations succeed; no method-replacement fallback.
 	SecurePostHook(ZO_MapPin, "SetLocation", function(pin)
@@ -309,6 +373,7 @@ local function Initialize()
 			positionedPins[pin] = nil
 			HideDecoration(pin)
 			HideArea(pin)
+			HideMapWaypoint(pin)
 		end
 	end)
 	initialized = true

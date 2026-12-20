@@ -13,6 +13,8 @@ local ON_ICON, OFF_ICON = "/esoui/art/buttons/accept_up.dds", "/esoui/art/button
 local GOLD = { 0.77, 0.76, 0.62, 1 }
 local GREEN, GREY, WHITE = { 0.33, 1, 0.33, 1 }, { 0.6, 0.6, 0.6, 1 }, { 1, 1, 1, 1 }
 local YELLOW, RED = { 1, 0.82, 0.2, 1 }, { 1, 0.33, 0.33, 1 }
+-- What a hand-in showed: blue, measured and not seen now (see XpBonus.Measured).
+local BLUE = { 0.35, 0.68, 1, 1 }
 -- The scroll's or ambrosia's timer turns yellow, then red, with this many seconds left.
 local TIMER_YELLOW, TIMER_RED = 600, 120
 local POPUP_WIDTH, PADDING, ROW_GAP = 330, 14, 8
@@ -57,7 +59,7 @@ local function InfoIcon(parent, name, side, text)
   icon:SetHandler("OnMouseEnter", function(self)
     ZO_Tooltips_ShowTextTooltip(self, side, text(self))
     -- The game's text tooltip, drawn above the list whatever level the game gave it.
-    local tooltip = InformationTooltip and InformationTooltip:GetOwningWindow()
+    local tooltip = InformationTooltip:GetOwningWindow()
     if tooltip and popup then
       tooltip:SetDrawTier(DT_HIGH)
       tooltip:SetDrawLayer(DL_OVERLAY)
@@ -172,12 +174,36 @@ local function CreatePopup()
     rows[i] = CreateRow(i, i > seen + 1 and rows[i - 1] or nil, popup.unseenNote)
     last = rows[i]
   end
+  -- What the last hand-in gave beyond the bonuses above, with the time it holds, under a caption of its own.
+  popup.measureNote = Label(popup, "ZoFontGameSmall", GREY, popup:GetName() .. "MeasureNote")
+  popup.measureNote:SetWidth(POPUP_WIDTH - PADDING * 2)
+  popup.measureNote:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+  popup.measureNote:SetText(L.XP_MEASURE_NOTE)
+  popup.measureNote:SetAnchor(TOPLEFT, last.detail, BOTTOMLEFT, -(STATUS_SIZE + 8), 12)
+  for i, side in ipairs({ LEFT, RIGHT }) do
+    popup.noteLines[2 + i] = Rectangle(popup, popup.measureNote:GetName() .. "Line" .. i, GOLD, 0.35)
+    popup.noteLines[2 + i]:SetHeight(1)
+    popup.noteLines[2 + i]:SetAnchor(side, popup.measureNote, side, 0, 0)
+  end
+  -- Short, with a (?) at the right, as the rows: what it is and when it resets.
+  popup.measure = Label(popup, "ZoFontGame", BLUE, popup:GetName() .. "Measure")
+  popup.measure:SetWidth(POPUP_WIDTH - PADDING * 2 - INFO_SIZE - 6)
+  popup.measure:SetAnchor(TOPLEFT, popup.measureNote, BOTTOMLEFT, 0, 6)
+  popup.measureInfo = InfoIcon(popup, popup:GetName() .. "MeasureInfo", RIGHT, function()
+    -- Who it works for first, in blue, as the measure itself.
+    return MasterWritsCompanion.Colorize(MasterWritsCompanion.COLOR.BLUE, L.XP_MEASURE_CP) .. "\n" .. L.XP_MEASURE_INFO
+  end)
+  popup.measureInfo:SetAnchor(TOPRIGHT, popup.measureNote, BOTTOMRIGHT, 0, 5)
+  popup.measureLeft = Label(popup, "ZoFontGameSmall", GREY, popup:GetName() .. "MeasureLeft")
+  popup.measureLeft:SetWidth(POPUP_WIDTH - PADDING * 2)
+  popup.measureLeft:SetAnchor(TOPLEFT, popup.measure, BOTTOMLEFT, 0, 0)
   -- The total, in a bar across the foot of the window; its percent stays in the bonuses' column.
   local totalWidth = NAME_WIDTH + STATUS_SIZE + 8
   popup.totalName = Label(popup, "ZoFontGameBold", GOLD, popup:GetName() .. "TotalName")
   popup.totalName:SetText(L.XP_TOTAL)
   popup.totalName:SetWidth(totalWidth)
-  popup.totalName:SetAnchor(TOPLEFT, last.detail, BOTTOMLEFT, -(STATUS_SIZE + 8), 12 + BAR_PADDING)
+  -- Under the measure, which starts at the window's left margin (rows start after their mark).
+  popup.totalName:SetAnchor(TOPLEFT, popup.measureLeft, BOTTOMLEFT, 0, 12 + BAR_PADDING)
   popup.total = Label(popup, "ZoFontGameBold", GREEN, popup:GetName() .. "Total")
   popup.total:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
   popup.total:SetWidth(PERCENT_WIDTH)
@@ -207,25 +233,34 @@ local function RefreshPopup(lines, total)
     -- A row only for when there is something (other experience buffs): empty texts take no height.
     for _, part in ipairs({ row.status, row.percent, row.info }) do part:SetHidden(line.hidden == true) end
     -- What the addon can't see has a dash for a mark: neither on nor off.
-    row.dash:SetHidden(line.unseen ~= true)
-    row.status:SetHidden(line.hidden == true or line.unseen == true)
-    row.status:SetTexture(line.on and ON_ICON or OFF_ICON)
-    row.status:SetAlpha(line.on and 1 or 0.5)
+    -- Measured at the last hand-in: a blue mark and percent instead (it seems to be on).
+    row.dash:SetHidden(line.unseen ~= true or line.measured == true)
+    row.status:SetHidden(line.hidden == true or (line.unseen == true and not line.measured))
+    row.status:SetTexture((line.on or line.measured) and ON_ICON or OFF_ICON)
+    row.status:SetAlpha((line.on or line.measured) and 1 or 0.5)
+    row.status:SetColor(unpack(line.measured and BLUE or WHITE))
     local extra = {}
     if line.on and line.ending then table.insert(extra, string.format(L.XP_LEFT, TimeLeft(line.ending))) end
     if line.detail then table.insert(extra, line.detail) end
     row.name:SetText(line.hidden and "" or line.name)
-    row.name:SetColor(unpack(line.on and WHITE or GREY))
+    row.name:SetColor(unpack((line.on or line.measured) and WHITE or GREY))
     -- No grey line: an empty label takes no height.
     row.detail:SetText(line.hidden and "" or table.concat(extra, ", "))
     -- Off or unseen: the usual bonus, signed as the others (its grey says it isn't counted).
     row.percent:SetText(line.on and TotalText(line.percent) or (line.usual ~= "" and "+" .. line.usual or ""))
     -- Yellow: on, but it could be stronger.
-    row.percent:SetColor(unpack(line.partial and YELLOW or line.on and GREEN or GREY))
+    row.percent:SetColor(unpack(line.measured and BLUE or line.partial and YELLOW or line.on and GREEN or GREY))
     row.infoText = line.info
   end
-  local lineWidth = (POPUP_WIDTH - PADDING * 2 - popup.unseenNote:GetTextWidth()) / 2 - 8
-  for _, noteLine in ipairs(popup.noteLines) do noteLine:SetWidth(math.max(0, lineWidth)) end
+  local hidden, left = MasterWritsCompanion.XpBonus.Measured()
+  popup.measure:SetText(not hidden and L.XP_MEASURE_NONE or hidden > 0 and string.format(L.XP_MEASURE_FOUND,
+    TotalText(hidden)) or L.XP_MEASURE_ZERO)
+  popup.measure:SetColor(unpack(hidden and hidden > 0 and BLUE or GREY))
+  popup.measureLeft:SetText(hidden and string.format(L.XP_MEASURE_LEFT, TimeLeft(GetFrameTimeSeconds() + left)) or "")
+  for i, note in ipairs({ popup.unseenNote, popup.measureNote }) do
+    local lineWidth = (POPUP_WIDTH - PADDING * 2 - note:GetTextWidth()) / 2 - 8
+    for k = 1, 2 do popup.noteLines[(i - 1) * 2 + k]:SetWidth(math.max(0, lineWidth)) end
+  end
   popup.total:SetText(TotalText(total))
   popup.total:SetColor(unpack(total > 0 and GREEN or GREY))
   -- Only while pinned: it says the list stays and how to close it.
@@ -262,13 +297,18 @@ function MasterWritsCompanion.XpWindow.Refresh()
   block.bonus:SetText(TotalText(total))
   block.bonus:SetColor(unpack(total > 0 and GREEN or GREY))
   block.icon:SetDesaturation(total > 0 and 0 or 1)
+  -- In blue next to it, while it holds: what the last hand-in gave beyond that.
+  local hidden = MasterWritsCompanion.XpBonus.Measured()
+  block.measure:SetText(hidden and hidden > 0 and TotalText(hidden) or "")
   -- The scroll's or ambrosia's time left.
-  local ending, kind = MasterWritsCompanion.XpBonus.ScrollEnding()
-  local format = kind == "ambrosia" and L.XP_TIMER_AMBROSIA or L.XP_TIMER_SCROLL
+  -- Its own icon, as on the buff bar: which scroll or ambrosia it is, in any language. Its name without one.
+  local ending, kind, icon = MasterWritsCompanion.XpBonus.ScrollEnding()
+  local format = icon and icon ~= "" and (zo_iconFormat(icon, 18, 18) .. " %s")
+    or kind == "ambrosia" and L.XP_TIMER_AMBROSIA or L.XP_TIMER_SCROLL
   block.timer:SetText(ending and string.format(format, TimeLeft(ending)) or "")
   local left = ending and ending - GetFrameTimeSeconds() or 0
   block.timer:SetColor(unpack(left < TIMER_RED and RED or left < TIMER_YELLOW and YELLOW or WHITE))
-  local width = 26 + block.bonus:GetTextWidth()
+  local width = 26 + block.bonus:GetTextWidth() + (block.measure:GetText() ~= "" and 6 + block.measure:GetTextWidth() or 0)
   block:SetWidth(width)
   -- The frame holds the line (icon and percent at the left, (?) at the right) and the timer under it, and
   -- is as wide as they need. The widest timer of as many characters counts: no twitching as its digits change.
@@ -280,8 +320,8 @@ function MasterWritsCompanion.XpWindow.Refresh()
     INFO_SIZE + FRAME_PADDING * 2 + (ending and TIMER_HEIGHT or 0))
   local listShown = MasterWritsCompanion.XpWindow.IsShown()
   if listShown then RefreshPopup(lines, total) end
-  -- Times left tick; with the panel closed the next tick stops here above.
-  if ending or listShown then EVENT_MANAGER:RegisterForUpdate(TIMER_NS, 1000, MasterWritsCompanion.XpWindow.Refresh) end
+  -- Times left tick (the measure's too, so it goes when it ends); with the panel closed the next tick stops here above.
+  if ending or listShown or hidden then EVENT_MANAGER:RegisterForUpdate(TIMER_NS, 1000, MasterWritsCompanion.XpWindow.Refresh) end
 end
 
 local function OnEnter()
@@ -330,6 +370,9 @@ function MasterWritsCompanion.XpWindow.Init()
   block.bonus = Label(block, "ZoFontGameBold", GREY, block:GetName() .. "Bonus")
   block.bonus:SetVerticalAlignment(TEXT_ALIGN_CENTER)
   block.bonus:SetAnchor(LEFT, block.icon, RIGHT, 4, 0)
+  block.measure = Label(block, "ZoFontGameBold", BLUE, block:GetName() .. "Measure")
+  block.measure:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+  block.measure:SetAnchor(LEFT, block.bonus, RIGHT, 6, 0)
   -- Small, under the line, at the frame's left edge.
   block.timer = Label(block, "ZoFontGameSmall", WHITE, block:GetName() .. "Timer")
   -- The (?) is a button: it alone opens the list (hover) and pins it (click).

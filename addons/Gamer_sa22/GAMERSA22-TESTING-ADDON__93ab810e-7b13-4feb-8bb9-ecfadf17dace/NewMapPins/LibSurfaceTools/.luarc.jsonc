@@ -1,0 +1,20 @@
+{
+    "diagnostics.globals": [
+        // Addon-owned globals (defined in main.lua / controls.xml)
+        "LibSurfaceTools",
+        "LibSurfaceTools_TLC",
+
+        // TODO(eso-api-docs): remove once the ESOUI API stubs declare these runtime globals
+        "ZO_WorldMapContainer",
+        "ZO_WorldMapScroll",
+        "ZO_WorldMapMapFrame",
+        "ZO_MAP_TOOLTIP_MODE",
+        "ZO_WORLD_MAP_TOOLTIP_ORDER",
+        "GuiMouse",
+
+        // Optional dependency globals used only by examples.lua
+        // TODO(examples): drop these entries if the examples are removed or get proper stubs
+        "Harvest",
+        "GLOBAL_DECODE_DATA"
+    ]
+}

@@ -85,9 +85,9 @@ local function EmptySlots(lines)
         end
     end
     if #empty == 1 then
-        lines[#lines + 1] = empty[1] .. " is empty"
+        lines[#lines + 1] = empty[1] .. GetString(FURYSQUALITYOFLIFE_IS_EMPTY)
     elseif #empty > 1 then
-        lines[#lines + 1] = "Empty: " .. table.concat(empty, ", ")
+        lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_EMPTY) .. table.concat(empty, ", ")
     end
 end
 
@@ -127,10 +127,10 @@ local function SetCounts(lines)
         -- Mythics are 1 of 1, so they are always complete.
         local short = best < max and ((max >= 3 and best >= 2) or (max == 2 and not QOL.SV().gearOneMonster))
         if short then
-            found[#found + 1] = string.format("%s: %d of %d pieces", key, best, max)
+            found[#found + 1] = string.format(GetString(FURYSQUALITYOFLIFE_OF_PIECES), key, best, max)
             if best == max - 1 then oneShort = oneShort + 1 end
         elseif best > max then
-            found[#found + 1] = string.format("%s: %d pieces, the bonus stops at %d", key, best, max)
+            found[#found + 1] = string.format(GetString(FURYSQUALITYOFLIFE_PIECES_THE_BONUS_STOPS_AT), key, best, max)
         end
     end
     -- A mythic takes a slot, so one set one piece short is normal with it (Albert 2026-12-14).
@@ -139,7 +139,7 @@ local function SetCounts(lines)
     table.sort(found)
     for _, line in ipairs(found) do lines[#lines + 1] = line end
     if mythic and oneShort >= 1 then
-        lines[#lines + 1] = "With a mythic on, one set one piece short is normal"
+        lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_WITH_A_MYTHIC_ON_ONE_SET)
     end
 end
 
@@ -148,10 +148,10 @@ local function Mundus(lines)
         local name = zo_strformat("<<1>>", (GetUnitBuffInfo("player", index)))
         if string.find(name, "^Boon: ") then return end
     end
-    lines[#lines + 1] = "No mundus stone"
+    lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_NO_MUNDUS_STONE)
 end
 
-local ROLE_WORDS = { [LFG_ROLE_TANK] = "a tank", [LFG_ROLE_HEAL] = "a healer", [LFG_ROLE_DPS] = "a damage dealer" }
+local ROLE_WORDS = { [LFG_ROLE_TANK] = GetString(FURYSQUALITYOFLIFE_A_TANK), [LFG_ROLE_HEAL] = GetString(FURYSQUALITYOFLIFE_A_HEALER), [LFG_ROLE_DPS] = GetString(FURYSQUALITYOFLIFE_A_DAMAGE_DEALER) }
 
 local function ArmorWeight(lines)
     local heavy, medium, light, worn = 0, 0, 0, 0
@@ -166,23 +166,23 @@ local function ArmorWeight(lines)
     end
     if worn == 0 then return end
     local role = GetSelectedLFGRole()
-    local words = ROLE_WORDS[role] or "a damage dealer"
+    local words = ROLE_WORDS[role] or GetString(FURYSQUALITYOFLIFE_A_DAMAGE_DEALER)
     if role == LFG_ROLE_TANK then
         if heavy < 4 then
-            lines[#lines + 1] = string.format("Only %d of 7 armor pieces are heavy, and you are queued as a tank. Still in damage gear?", heavy)
+            lines[#lines + 1] = string.format(GetString(FURYSQUALITYOFLIFE_ONLY_OF_7_ARMOR_PIECES_ARE), heavy)
         end
         return
     end
     if heavy >= 4 then
-        lines[#lines + 1] = string.format("%d of 7 armor pieces are heavy, and you are queued as %s. Still in tank gear?", heavy, words)
+        lines[#lines + 1] = string.format(GetString(FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY), heavy, words)
         return
     end
     local _, maxMagicka = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_MAGICKA)
     local _, maxStamina = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_STAMINA)
     if maxStamina > maxMagicka and medium < 4 then
-        lines[#lines + 1] = string.format("Stamina is your highest, but only %d of 7 armor pieces are medium", medium)
+        lines[#lines + 1] = string.format(GetString(FURYSQUALITYOFLIFE_STAMINA_IS_YOUR_HIGHEST_BUT_ONLY), medium)
     elseif maxMagicka > maxStamina and light < 4 then
-        lines[#lines + 1] = string.format("Magicka is your highest, but only %d of 7 armor pieces are light", light)
+        lines[#lines + 1] = string.format(GetString(FURYSQUALITYOFLIFE_MAGICKA_IS_YOUR_HIGHEST_BUT_ONLY), light)
     end
 end
 
@@ -202,7 +202,7 @@ local function Dialog()
     if not ESO_Dialogs[DIALOG] then
         ZO_Dialogs_RegisterCustomDialog(DIALOG, {
             gamepadInfo = { dialogType = GAMEPAD_DIALOGS.BASIC },
-            title = { text = "Gear check" },
+            title = { text = GetString(FURYSQUALITYOFLIFE_GEAR_CHECK) },
             mainText = { text = "<<1>>" },
             buttons = { { text = SI_OK } },
         })
@@ -212,7 +212,7 @@ end
 
 local function Show(lines, chatOnly, quietWhenFine)
     if #lines == 0 then
-        if not quietWhenFine then QOL.Msg("Gear check: nothing looks wrong.") end
+        if not quietWhenFine then QOL.Msg(GetString(FURYSQUALITYOFLIFE_GEAR_CHECK_NOTHING_LOOKS_WRONG)) end
         return
     end
     if QOL.SV().gearPopup and not chatOnly then
@@ -221,10 +221,10 @@ local function Show(lines, chatOnly, quietWhenFine)
         ZO_Dialogs_ShowDialog(Dialog(), nil, { mainTextParams = { text } })
     else
         for _, line in ipairs(lines) do
-            QOL.Msg("Gear check: " .. line, "gearcheck", "imp")
+            QOL.Msg(GetString(FURYSQUALITYOFLIFE_GEAR_CHECK_2) .. line, "gearcheck", "imp")
         end
         if chatOnly then
-            QOL.Alert(#lines == 1 and "Gear check: 1 thing (see chat)" or string.format("Gear check: %d things (see chat)", #lines), "NONE", 2500, "warn")
+            QOL.Alert(#lines == 1 and (GetString(FURYSQUALITYOFLIFE_GEAR_CHECK_1_THING_SEE_CHAT)) or string.format(GetString(FURYSQUALITYOFLIFE_GEAR_CHECK_THINGS_SEE_CHAT), #lines), "NONE", 2500, "warn")
         end
     end
 end

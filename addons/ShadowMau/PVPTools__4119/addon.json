@@ -1,18 +1,19 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/ShadowMau/PVPTools__4119",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "ShadowMau",
   "canonical_id": "esoui:4119",
   "category_id": "96",
   "compatibility": [
     {
-      "name": "Season Zero Pt.2",
-      "version": "12.0.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
     },
     {
-      "name": "Season Zero",
-      "version": "11.3.0"
+      "name": "Season One",
+      "version": "12.1.0"
     }
   ],
   "content_id": "esoui:4119",
@@ -21,7 +22,7 @@
     "PVPTools"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4119/",
-  "fingerprint": "fd1ec35d33712ce5918df21eba24a34be6ae380bf27f917a0febb639ae554607",
+  "fingerprint": "4208b22dc32d97435b9d928214d07992a6570c95e4b9ff7d5e4d70530e3d374a",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -29,11 +30,11 @@
   "source_id": "4119",
   "source_url": "https://www.esoui.com/downloads/info4119-PVPTools.html",
   "stats": {
-    "downloads": 2027,
+    "downloads": 2426,
     "favorites": 4,
-    "monthly_downloads": 184
+    "monthly_downloads": 79
   },
   "title": "PVPTools",
-  "updated_at": 1785445917000,
-  "version": "1.18"
+  "updated_at": 1797722959000,
+  "version": "1.19"
 }

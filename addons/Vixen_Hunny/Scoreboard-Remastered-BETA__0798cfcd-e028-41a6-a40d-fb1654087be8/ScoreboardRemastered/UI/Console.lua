@@ -713,28 +713,31 @@ function Records:Open(tab)
 end
 
 ---------------------------------------------------------------------------
--- XML entry points (UI/Console.xml)
+-- Creating the screens
 ---------------------------------------------------------------------------
--- The two screens are set up the first time they're used, not when ESO creates
--- their controls at load (load time counts against the CPU budget).
+-- A list screen is a lot of controls, and load time counts against the CPU budget, so
+-- UI/Console.xml only has templates: nothing is created until a screen is first used.
 -- Console:Peek(name) reads one without creating it.
-local pending = {}
+local function Create(class, name, template)
+    return class:New(CreateControlFromVirtual(name, GuiRoot, template))
+end
+
+local makers = {
+    scoreboard = function()
+        return Create(Scoreboard, "ScoreboardRemastered_ScoreboardConsole", "ScoreboardRemastered_ListScreenTemplate")
+    end,
+    records = function()
+        return Create(Records, "ScoreboardRemastered_RecordsConsole", "ScoreboardRemastered_ListScreenTemplate")
+    end,
+}
 setmetatable(Console, { __index = function(t, k)
-    local make = pending[k]
+    local make = makers[k]
     if not make then return nil end
-    pending[k] = nil
+    makers[k] = nil -- one attempt: a second one would reuse the control's name
     local obj = make()
     rawset(t, k, obj)
     return obj
 end })
 
 function Console:Peek(name) return rawget(self, name) end
-
-function ScoreboardRemastered_ScoreboardConsole_OnInitialized(control)
-    pending.scoreboard = function() return Scoreboard:New(control) end
-end
-
-function ScoreboardRemastered_RecordsConsole_OnInitialized(control)
-    pending.records = function() return Records:New(control) end
-end
 ScoreboardRemastered.Mark("UI/Console.lua")

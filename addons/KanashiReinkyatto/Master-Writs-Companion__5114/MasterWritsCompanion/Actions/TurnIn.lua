@@ -832,7 +832,7 @@ local function OnQuestRemoved(_, isCompleted, questIndex, questName)
   end
   local wasWrit = MasterWritsCompanion.Journal.OnQuestRemoved(isCompleted, questIndex, questName)
   -- A writ handed in during a conversation names the mediator, in whatever language: remembered for next time.
-  local npc = zo_strformat("<<1>>", GetUnitName("interact") or "")
+  local npc = zo_strformat("<<1>>", GetUnitName("interact"))
   if isCompleted and wasWrit and npc ~= "" and GetInteractionType() == INTERACTION_CONVERSATION then
     MasterWritsCompanion.sv.mediators = MasterWritsCompanion.sv.mediators or {}
     MasterWritsCompanion.sv.mediators[npc] = true

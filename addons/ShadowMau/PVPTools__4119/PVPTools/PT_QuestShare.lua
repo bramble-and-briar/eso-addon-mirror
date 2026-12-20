@@ -37,6 +37,7 @@ QS.ICKeywords = {
 
 QS.ConquestQuestsNames = {
 	["resources"] 	= "Capture Any Nine Resources",
+	["rss"]			= "Capture Any Nine Resources",
 	["keeps"] 		= "Capture Any Three Keeps",
 	["towns"]		= "Capture All 3 Towns",
 	["150"]			= "Kill 150 Enemy Players:",
@@ -255,6 +256,7 @@ QS.Conquest = {
 	["towns"]		= "Capture All 3 Towns",
 	["town"]		= "Capture All 3 Towns",
 	["150"]			= "Kill 150 Enemy Players",
+	["kill"]		= "Kill 150 Enemy Players",
 }
 
 
@@ -431,9 +433,9 @@ function QS.ProcessMessage(msgChannel, message, fromName)
 			local weMadeRequest = PT.IsMe(fromName)
 			
 			if weMadeRequest and msgChannel ~= CHAT_CHANNEL_PARTY then
-				PT.AMS.DisplayMessage("|cff0000Quest Share Error: Requests must be made in the group channel.  Press Enter to retry.|r", "qs")
+				PT.AMS.DisplayMessage("Quest Share Error: Requests must be made in the group channel.  Press Enter to retry.", "warning")
 				PlaySound(PT.soundError)
-				PT.PreparedMessageToChat("/g "..message)
+				PT.AMS.PreparedMessageToChat("/g "..message)
 			end
 
 			if msgChannel == CHAT_CHANNEL_PARTY then
@@ -441,13 +443,13 @@ function QS.ProcessMessage(msgChannel, message, fromName)
 				--check for special case
 				if request == "ic" then
 					if weMadeRequest then
-						PT.AMS.DisplayMessage("|c00ffffSearching for IC Quests|r")
+						PT.AMS.DisplayMessage("Searching for IC Quests", "qs")
 					else
 						QS.ShareICQuests()
 					end
 				elseif request == "here" then
 					if weMadeRequest then
-						PT.AMS.DisplayMessage("|c00ffffSearching for quest at this location|r")
+						PT.AMS.DisplayMessage("Searching for quest at this location", "qs")
 					else
 						if IsInImperialCity() then
 							QS.ShareICQuests()
@@ -642,14 +644,14 @@ function QS.DoWeHaveQuest(questText, myRequest, zoneShare)
 	end
 	
 	if myRequest then
-		PT.AMS.DisplayMessage("|c00ffffAsking for Quest: |r"..questText, "qs")
+		PT.AMS.DisplayMessage("Asking for Quest: "..questText, "qs")
 	else
 		if PT.debug then PT.DebugEntry("Checking if we can share: "..questText) end
 		for questJournalIndex = 1, GetNumJournalQuests() do
 			if 	(GetJournalQuestType(questJournalIndex) == QUEST_TYPE_AVA) and
 				(GetJournalQuestName(questJournalIndex) == questText)
 			then
-				PT.AMS.DisplayMessage("|c00ffffSharing Quest: |r"..questText, "qs")
+				PT.AMS.DisplayMessage("Sharing Quest: "..questText, "qs")
 				ShareQuest(questJournalIndex)
 				break
 			end
@@ -695,7 +697,7 @@ function QS.ProcessZoneChange(subZoneName, hotkey)
 		if string.find(subZoneName, exclusionString) then exclusion = true end
 	end
 	
-	if hotkey and exclusion then PT.AMS.DisplayMessage("|cff0000No quest exists for this location|r", "qs") PlaySound(PT.soundError) end
+	if hotkey and exclusion then PT.AMS.DisplayMessage("No quest exists for this location", "qs") PlaySound(PT.soundError) end
 	
 	if not exclusion
 	then
@@ -703,8 +705,8 @@ function QS.ProcessZoneChange(subZoneName, hotkey)
 		if (keepId > 0) and (GetKeepAlliance(keepId, BGQUERY_LOCAL) ~= GetUnitAlliance("player")) then
 			local found, quest = QS.ParseRequest("qs "..subZoneName)
 			
-			if hotkey and found then PT.AMS.DisplayMessage("|c00ffffChecking if we can share: |r"..quest, "qs") end
-			if hotkey and not found then PT.AMS.DisplayMessage("|cff0000No quest exists for this location|r", "qs") PlaySound(PT.soundError) end
+			if hotkey and found then PT.AMS.DisplayMessage("Checking if we can share: "..quest, "qs") end
+			if hotkey and not found then PT.AMS.DisplayMessage("No quest exists for this location", "qs") PlaySound(PT.soundError) end
 			if found then 
 				QS.DoWeHaveQuest(quest, myRequest, true) 
 			end
@@ -793,11 +795,11 @@ function QS.DisplayQuestTimers()
 		
 	local outputTable = {}
 	
-	PT.AMS.DisplayMessage("|c00ffffDaily Quests Reset In: "..QS.TimeUntilReset(), "qs")
+	PT.AMS.DisplayMessage("Daily Quests Reset In: "..QS.TimeUntilReset(), "qs")
 	
 	if not PT.ASV.settingsQSTrackDaily then
 		-- Display reset timer with tracking turned off warning
-		PT.AMS.DisplayMessage("|cff0000Daily Quest Tracking is Turned Off|r", "qs")
+		PT.AMS.DisplayMessage("Daily Quest Tracking is Turned Off", "qs")
 	else
 		-- Display Imperial City Quests
 		table.insert(outputTable, "|ca9a9a9IC Quests: |r")

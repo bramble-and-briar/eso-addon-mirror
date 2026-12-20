@@ -27,7 +27,7 @@ local IS_WRIT_CRAFT = {}
 for _, def in ipairs(Daily.CRAFTS) do IS_WRIT_CRAFT[def.craft] = true end
 
 Daily.NONE, Daily.STARTED, Daily.DELIVER, Daily.DONE = 0, 1, 2, 3
-Daily.LABEL = { [0] = "-", [1] = "Started", [2] = "Deliver", [3] = "Done" }
+Daily.LABEL = { [0] = "-", [1] = GetString(FURYSCHARACTERTRACKER_STARTED), [2] = GetString(FURYSCHARACTERTRACKER_DELIVER), [3] = GetString(FURYSCHARACTERTRACKER_DONE) }
 
 -- When today's reset happened on a megaserver.
 function Daily.LastReset(world, now)
@@ -203,25 +203,25 @@ end
 local columns = {}
 for _, def in ipairs(Daily.CRAFTS) do
     columns[#columns + 1] = {
-        key = "writ." .. def.short, title = def.short, width = 74, max = Daily.DONE, bar = false,
-        head = function() return U.CraftName(def.craft) .. " writ today: - not taken, Started, Deliver (ready to hand in) or Done." end,
+        key = "writ." .. def.short, title = U.CraftShort(def.short), width = 74, max = Daily.DONE, bar = false,
+        head = function() return U.CraftName(def.craft) .. GetString(FURYSCHARACTERTRACKER_WRIT_TODAY_NOT_TAKEN_STARTED_DELIVER) end,
         value = function(e) return Daily.State(e.c, def.craft, CT.view.world) end,
         display = function(v) return Daily.LABEL[v] end,
         tip = function(e)
             local world = CT.view.world
             local entry, state = (e.c.writs or {})[def.craft], Daily.State(e.c, def.craft, world)
             local craft = U.CraftName(def.craft)
-            local text = state == Daily.NONE and (craft .. " writ: not taken today")
-                or string.format("%s writ: %s (%s)", craft, ({ "started", "ready to deliver", "done today" })[state], U.DayTime(entry.at))
-            return text .. "\nWrits reset daily at " .. os.date("%I:%M %p", Daily.LastReset(world) + 86400) .. " your time."
+            local text = state == Daily.NONE and (craft .. GetString(FURYSCHARACTERTRACKER_WRIT_NOT_TAKEN_TODAY))
+                or string.format(GetString(FURYSCHARACTERTRACKER_WRIT_2), craft, ({ GetString(FURYSCHARACTERTRACKER_STARTED_2), GetString(FURYSCHARACTERTRACKER_READY_TO_DELIVER), GetString(FURYSCHARACTERTRACKER_DONE_TODAY) })[state], U.DayTime(entry.at))
+            return text .. GetString(FURYSCHARACTERTRACKER_WRITS_RESET_DAILY_AT) .. os.date("%I:%M %p", Daily.LastReset(world) + 86400) .. GetString(FURYSCHARACTERTRACKER_YOUR_TIME_2)
         end }
 end
 columns[#columns + 1] = {
-    key = "writsDone", title = "Done", width = 64, max = #Daily.CRAFTS,
-    head = "Done: crafting writs turned in since today's reset, out of 7.",
+    key = "writsDone", title = GetString(FURYSCHARACTERTRACKER_DONE), width = 64, max = #Daily.CRAFTS,
+    head = GetString(FURYSCHARACTERTRACKER_DONE_CRAFTING_WRITS_TURNED_IN_SINCE),
     value = function(e) return (Daily.Count(e.c, CT.view.world)) end,
     display = function(v) return U.Of(v, #Daily.CRAFTS) end,
-    tip = "Crafting writs turned in since today's reset" }
+    tip = GetString(FURYSCHARACTERTRACKER_CRAFTING_WRITS_TURNED_IN_SINCE_TODAY) }
 
 CT.Track({
     id = "writs",
@@ -233,8 +233,8 @@ CT.Track({
         local items = {}
         for _, def in ipairs(Daily.CRAFTS) do
             local state = Daily.State(e.c, def.craft, world, now)
-            items[#items + 1] = { U.CraftName(def.craft) .. " writ", Daily.LABEL[state], done = state == Daily.DONE, dim = state == Daily.NONE }
+            items[#items + 1] = { U.CraftName(def.craft) .. GetString(FURYSCHARACTERTRACKER_WRIT_3), Daily.LABEL[state], done = state == Daily.DONE, dim = state == Daily.NONE }
         end
-        return { { title = "Daily", id = "daily", items = items } }
+        return { { title = GetString(FURYSCHARACTERTRACKER_DAILY), id = "daily", items = items } }
     end,
 })

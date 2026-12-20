@@ -75,7 +75,7 @@ local function OnHit(_, result, isError, abilityName, _, _, sourceName, sourceTy
     miss.last = hitValue
     miss.lastMs = now
     miss.biggest = math.max(miss.biggest, hitValue)
-    table.insert(miss.recent, 1, { name = late and (name .. " (late block)") or name, value = hitValue })
+    table.insert(miss.recent, 1, { name = late and (name .. GetString(FURYSTANKTOOLS_LATE_BLOCK)) or name, value = hitValue })
     if #miss.recent > KEEP then table.remove(miss.recent) end
 end
 
@@ -122,18 +122,18 @@ function TT.MissedLine(short)
     if miss.count == 0 then return "0", T.GOOD end
     local color = GetFrameTimeMilliseconds() - miss.lastMs < FLASH_MS and T.BAD or T.WARN
     local text = short and string.format("%d, %s", miss.count, Short(miss.last))
-        or string.format("%d, last %s", miss.count, Short(miss.last))
+        or string.format(GetString(FURYSTANKTOOLS_LAST), miss.count, Short(miss.last))
     return text, color
 end
 
 -- The hover tip: what the line means, and the last few misses.
 function TT.MissedTip()
     local lines = {
-        string.format("Big hits you took without blocking, this fight (it starts over when a fight starts). A hit counts as big when you took more than %d%% of your max health from it: %s this fight (set when the fight started). Change the %% under Missed blocks in the settings. The second number is the damage of the last one. Red for 2 seconds after a miss.", TT.SV().missPercent, ZO_CommaDelimitNumber(zo_round(limit))),
+        string.format(GetString(FURYSTANKTOOLS_BIG_HITS_YOU_TOOK_WITHOUT_BLOCKING), TT.SV().missPercent, ZO_CommaDelimitNumber(zo_round(limit))),
     }
     if #miss.recent > 0 then
         lines[#lines + 1] = ""
-        lines[#lines + 1] = "Last missed:"
+        lines[#lines + 1] = GetString(FURYSTANKTOOLS_LAST_MISSED)
         for _, entry in ipairs(miss.recent) do
             lines[#lines + 1] = string.format("%s  %s", entry.name, ZO_CommaDelimitNumber(zo_round(entry.value)))
         end
@@ -156,9 +156,9 @@ function TT.MissedDebug()
     debugOn = not debugOn
     TT.RefreshMissed()
     if debugOn then
-        TT.Msg(string.format("Missed-block debug on: every hit on you over %d%% of your max health (%s now) is printed. Type /ftank missdebug again to stop.", TT.SV().missPercent, ZO_CommaDelimitNumber(zo_round(limit))))
+        TT.Msg(string.format(GetString(FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_ON_EVERY_HIT), TT.SV().missPercent, ZO_CommaDelimitNumber(zo_round(limit))))
     else
-        TT.Msg("Missed-block debug off.")
+        TT.Msg(GetString(FURYSTANKTOOLS_MISSED_BLOCK_DEBUG_OFF))
     end
 end
 

@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/PinkBanther/PinkB-s-ItemSearch__75673007-c2e5-4a0f-aa45-8b405f4527c8",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "PinkBanther",
+  "canonical_id": "bethesda:75673007-c2e5-4a0f-aa45-8b405f4527c8",
+  "content_id": "75673007-c2e5-4a0f-aa45-8b405f4527c8",
+  "deleted": false,
+  "fingerprint": "49728a886afd5664186a7ec5fb7100b6c214157bc5b5b05bb43022e3dfc4a1bc",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "75673007-c2e5-4a0f-aa45-8b405f4527c8",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/75673007-c2e5-4a0f-aa45-8b405f4527c8",
+  "title": "PinkB's ItemSearch"
+}

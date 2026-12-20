@@ -14,7 +14,7 @@
                 <Button name="$(parent)Close" inherits="ZO_CloseButton">
                     <Anchor point="TOPRIGHT" offsetX="-12" offsetY="16" />
                     <OnClicked>FurysGuildToolset.Actions.CloseRemoveDialog()</OnClicked>
-                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, "Close without doing anything (Esc)")</OnMouseEnter>
+                    <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(FURYSGUILDTOOLSET_TIP_CLOSE_WITHOUT_DOING_ANYTHING_ESC))</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
                 <Label name="$(parent)Title" font="$(ANTIQUE_FONT)|24|soft-shadow-thick" color="FFA45C" horizontalAlignment="CENTER">
@@ -25,7 +25,7 @@
                     <Dimensions x="580" />
                     <Anchor point="TOP" relativeTo="$(parent)Title" relativePoint="BOTTOM" offsetY="12" />
                 </Label>
-                <Label name="$(parent)ReasonLabel" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="Reason (goes in the blacklist note and the mail):">
+                <Label name="$(parent)ReasonLabel" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="FURYSGUILDTOOLSET_REASON_GOES_IN_THE_BLACKLIST_NOTE">
                     <Dimensions x="580" />
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Body" relativePoint="BOTTOMLEFT" offsetY="12" />
                 </Label>
@@ -42,11 +42,11 @@
                     <Dimensions x="200" y="30" />
                     <OnClicked>FurysGuildToolset.Actions.ToggleRemoveMail()</OnClicked>
                 </Button>
-                <Button name="$(parent)Cancel" inherits="ZO_DefaultButton" text="Cancel">
+                <Button name="$(parent)Cancel" inherits="ZO_DefaultButton" text="FURYSGUILDTOOLSET_CANCEL">
                     <Dimensions x="130" y="30" />
                     <OnClicked>FurysGuildToolset.Actions.CloseRemoveDialog()</OnClicked>
                 </Button>
-                <Button name="$(parent)Confirm" inherits="ZO_DefaultButton" text="Confirm">
+                <Button name="$(parent)Confirm" inherits="ZO_DefaultButton" text="FURYSGUILDTOOLSET_CONFIRM">
                     <Dimensions x="130" y="30" />
                     <Anchor point="TOPRIGHT" relativeTo="$(parent)Cancel" relativePoint="TOPLEFT" offsetX="-10" />
                     <OnClicked>FurysGuildToolset.Actions.ConfirmRemoveDialog()</OnClicked>

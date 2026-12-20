@@ -23,23 +23,72 @@ lib.callbacks = {
 
 -- ----------------------------------------------------------------------------
 
-local function calc_stats(tbl, length)
-	local total = 0
-	local max = 0
-	length = length or #tbl
+local PERF_SAMPLE_COUNT = 100
 
-	for i = 1, length do
-		if tbl[i] > max then
-			max = tbl[i]
+-- Public ring-buffer of performance samples. Times are stored in seconds.
+-- work[i] is total time spent inside updateMarkers (all repetitions of a frame),
+-- frame[i] is time between consecutive updateMarkers starts.
+local performanceSamples = {
+	capacity = PERF_SAMPLE_COUNT,
+	count = 0,         -- number of valid samples (0..capacity)
+	index = 0,         -- ring slot of the newest sample
+	repetitions = 1,
+	work = {},
+	frame = {},
+}
+
+local performancePrevStart = nil
+
+local function resetPerformanceSamples()
+	performancePrevStart = nil
+	performanceSamples.count = 0
+	performanceSamples.index = 0
+	performanceSamples.repetitions = 1
+	for i = 1, PERF_SAMPLE_COUNT do
+		performanceSamples.work[i] = nil
+		performanceSamples.frame[i] = nil
+	end
+end
+
+local function calcPerformanceStats(repetitions)
+	repetitions = repetitions or 1
+	local samples = performanceSamples
+	local count = samples.count
+	local totalWork, totalFrame, maxWork, peakUsage = 0, 0, 0, 0
+
+	for i = 1, count do
+		local work = samples.work[i]
+		local frame = samples.frame[i]
+
+		totalWork = totalWork + work
+		totalFrame = totalFrame + frame
+		if work > maxWork then
+			maxWork = work
 		end
-		total = total + tbl[i]
-		tbl[i] = nil
+		local usage = work / frame
+		if usage > peakUsage then
+			peakUsage = usage
+		end
 	end
 
-	return total / length, max
+	local divisor = math.max(count, 1)
+	return {
+		count = count,
+		repetitions = repetitions,
+		windowSeconds = totalFrame,
+		avgWorkMs = totalWork / divisor / repetitions * 1000,
+		maxWorkMs = maxWork / repetitions * 1000,
+		avgFrameMs = totalFrame / divisor * 1000,
+		avgFps = totalFrame > 0 and count / totalFrame or 0,
+		cpuUsage = totalFrame > 0 and totalWork / totalFrame * 100 or 0,
+		peakUsage = peakUsage * 100,
+	}
 end
 
 function lib:OnPlayerActivated(initial)
+	if self.working then return end
+	self.working = true
+
 	local updateVectors = LibImplex.UpdateVectors
 	local getUpdateableObjects = LibImplex.GetUpdateableObjects
 
@@ -54,47 +103,59 @@ function lib:OnPlayerActivated(initial)
 		self:FireCallbacks(EVENT_AFTER_UPDATE)
 	end
 
+	resetPerformanceSamples()
+
 	if self.sv.debugEnabled then
-		local updateArray = {}
-		local counter = 0
+		local function timedUpdateMarkers()
+			local repetitions = self.sv.repetitions
+			local start = GetGameTimeSeconds()
 
-		local function timeIt(func)
-			local function inner()
-				local repetitions = self.sv.repetitions
-				local start = GetGameTimeSeconds() * 1000
-
-				for _ = 1, repetitions do
-					func()
-				end
-
-				local finish = GetGameTimeSeconds() * 1000
-				counter = counter + 1
-				updateArray[counter] = (finish - start) / repetitions
+			for _ = 1, repetitions do
+				updateMarkers()
 			end
 
-			return inner
+			local finish = GetGameTimeSeconds()
+			local prevStart = performancePrevStart
+			if prevStart then
+				local frame = start - prevStart
+				if frame > 0 then
+					local samples = performanceSamples
+					local index = samples.index % PERF_SAMPLE_COUNT + 1
+					samples.index = index
+					if index > samples.count then
+						samples.count = index
+					end
+					samples.repetitions = repetitions
+					samples.work[index] = finish - start
+					samples.frame[index] = frame
+				end
+			end
+			performancePrevStart = start
 		end
 
-		updateMarkers = timeIt(updateMarkers)
-
-		EVENT_MANAGER:RegisterForUpdate(EVENT_NAMESPACE..'DebugWindow', 1000 * 1, function()
+		local function updateDebugPerformanceText()
 			local repetitions = self.sv.repetitions
-			local avg, max = calc_stats(updateArray, counter)
-			local avgUnits, avgPrecision = 'ms', 3
-			local totalTime = avg * repetitions
+			local stats = calcPerformanceStats(repetitions)
 
-			local maxFps = 750 / avg
-
-			local stats = LibImplex.Context.GetContextStats()
+			local contextStats = LibImplex.Context.GetContextStats()
 			local stats_table = {}
-			for context, counts in pairs(stats) do
+			for context, counts in pairs(contextStats) do
 				stats_table[#stats_table+1] = ('%s: %d / %d'):format(context, counts[1], counts[2])
 			end
 
-			if avg < 0.1 then
-				avg = avg * 1000
-				avgUnits = 'us'
-				avgPrecision = 1
+			local avgWork = stats.avgWorkMs
+			local maxWork = stats.maxWorkMs
+			local workUnits, workPrecision = 'ms', 3
+			if avgWork < 0.1 then
+				avgWork = avgWork * 1000
+				maxWork = maxWork * 1000
+				workUnits = 'us'
+				workPrecision = 1
+			end
+			local cpuLine = ('CPU: |c00EE00%.2f%%|r (peak: %.2f%%)'):format(stats.cpuUsage, stats.peakUsage)
+			if self.sv.debugMinimized then
+				LibImplex_DebugWindowText2:SetText(cpuLine)
+				return
 			end
 			LibImplex_DebugWindowText2:SetText(
 				(
@@ -103,27 +164,30 @@ function lib:OnPlayerActivated(initial)
 Objects per context (active/total):
 %s
 
-Avg: |c00EE00%.]] .. avgPrecision .. [[f %s|r (max: %.3f ms)
-Total: %.3f ms
-Max FPS: ~%d (low: ~%d)
-Current FPS: ~%d (low: ~%d)]]
+Avg: |c00EE00%.]] .. workPrecision .. [[f %s|r (max: %.]] .. workPrecision .. [[f %s)
+Frame: %.2f ms (~%.1f FPS)
+%s]]
 				):format(
 					repetitions,
 					table.concat(stats_table, '\n'),
-					avg,
-					avgUnits,
-					max,
-					totalTime,maxFps,
-					750 / max,
-					750 / totalTime,
-					750 / (max * repetitions)
+					avgWork,
+					workUnits,
+					maxWork,
+					workUnits,
+					stats.avgFrameMs,
+					stats.avgFps,
+					cpuLine
 				)
 			)
-			counter = 0
-		end)
-	end
+		end
+		LibImplex_UpdateDebugPerformanceText = updateDebugPerformanceText
 
-	EVENT_MANAGER:RegisterForUpdate(EVENT_NAMESPACE, 0, updateMarkers)
+		EVENT_MANAGER:RegisterForUpdate(EVENT_NAMESPACE..'DebugWindow', 1000, updateDebugPerformanceText)
+
+		EVENT_MANAGER:RegisterForUpdate(EVENT_NAMESPACE, 0, timedUpdateMarkers)
+	else
+		EVENT_MANAGER:RegisterForUpdate(EVENT_NAMESPACE, 0, updateMarkers)
+	end
 end
 
 function lib:RegisterForEvent(namespace, event, callback)
@@ -257,6 +321,7 @@ function lib:OnLoad()
 		HUD_SCENE:AddFragment(canvasFargment)  -- TODO: HUD_UI_SCENE?
 
 		-- TODO: detect setting change on the fly
+		---@diagnostic disable-next-line: param-type-mismatch
 		if GetSetting(SETTING_TYPE_GRAPHICS, GRAPHICS_SETTING_SUB_SAMPLING) ~= '2' then
 			local secondCanvasFargment = ZO_HUDFadeSceneFragment:New(IMP_LibImplex_SecondCanvas)
 			HUD_SCENE:AddFragment(secondCanvasFargment)  -- TODO: HUD_UI_SCENE?
@@ -264,17 +329,34 @@ function lib:OnLoad()
 	end
 
 	LibImplex.RegisterReticleOverEvents()
+	---@diagnostic disable-next-line: param-type-mismatch
 	EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE, EVENT_PLAYER_ACTIVATED, function(_, initial) self:OnPlayerActivated(initial) end)
 end
 
+---@diagnostic disable-next-line: param-type-mismatch
 EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE, EVENT_ADD_ON_LOADED, function(_, addonName)
 	if addonName ~= lib.name then return end
+	---@diagnostic disable-next-line: param-type-mismatch
 	EVENT_MANAGER:UnregisterForEvent(EVENT_NAMESPACE, EVENT_ADD_ON_LOADED)
 
     lib:OnLoad()
 end)
 
 LibImplex = LibImplex or {}
+
+-- Read-only access to the performance ring-buffer (times in seconds):
+-- samples.work[i]  - total time spent inside the update in a frame
+-- samples.frame[i] - time between consecutive update starts
+-- samples.index    - ring slot of the newest sample
+-- samples.count    - number of valid samples (0 when debug is disabled)
+function LibImplex.GetPerformanceSamples()
+	return performanceSamples
+end
+
+-- Aggregated stats over the ring-buffer (same values the debug window shows).
+function LibImplex.GetPerformanceStats()
+	return calcPerformanceStats(performanceSamples.repetitions)
+end
 
 LibImplex.EVENT_MANAGER = {
 	RegisterForEvent = function(...) lib:RegisterForEvent(...) end,

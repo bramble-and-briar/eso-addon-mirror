@@ -16,17 +16,17 @@ local QOL = FurysQualityOfLife
 
 -- Which baits fit which water. Names as the English game shows them, in small letters.
 local WATERS = {
-    { id = "foul", name = "Foul", holes = { "foul", "oily" }, baits = { "crawlers", "fish roe" } },
-    { id = "river", name = "River", holes = { "river" }, baits = { "insect parts", "shad" } },
-    { id = "lake", name = "Lake", holes = { "lake" }, baits = { "guts", "minnow" } },
-    { id = "salt", name = "Salt", holes = { "saltwater", "salt water", "ocean" }, baits = { "worms", "chub" } },
+    { id = "foul", name = GetString(FURYSQUALITYOFLIFE_FOUL), holes = { "foul", "oily" }, baits = { "crawlers", "fish roe" } },
+    { id = "river", name = GetString(FURYSQUALITYOFLIFE_RIVER), holes = { "river" }, baits = { "insect parts", "shad" } },
+    { id = "lake", name = GetString(FURYSQUALITYOFLIFE_LAKE), holes = { "lake" }, baits = { "guts", "minnow" } },
+    { id = "salt", name = GetString(FURYSQUALITYOFLIFE_SALT), holes = { "saltwater", "salt water", "ocean" }, baits = { "worms", "chub" } },
     -- 2026.12.16: the New Life Festival holes in Shadowfen take any bait, so Simple Bait is used
     -- to save the good bait; without it, the bait you have the most of.
-    { id = "newlife", name = "New Life", holes = { "new life" }, baits = {}, anyBait = true },
+    { id = "newlife", name = GetString(FURYSQUALITYOFLIFE_NEW_LIFE), holes = { "new life" }, baits = {}, anyBait = true },
 }
 local ANY_WATER_BAIT = "simple bait"
 -- 2026.12.16.02: a hole whose water is not known gets Simple Bait, which works in any water.
-local UNKNOWN_WATER = { id = "unknown", name = "Unknown", holes = {}, baits = {} }
+local UNKNOWN_WATER = { id = "unknown", name = GetString(FURYSQUALITYOFLIFE_UNKNOWN), holes = {}, baits = {} }
 
 local function Plain(text)
     return zo_strlower(zo_strformat("<<1>>", text))
@@ -87,24 +87,24 @@ local function ChooseBait(holeName)
     if not water then
         local index, name, count = BestBait(UNKNOWN_WATER)
         if not index then
-            TellOnce("hole:" .. holeName, "I don't know which bait fits \"" .. zo_strformat("<<1>>", holeName) .. "\" and you have no Simple Bait, so your bait stays as it is.")
+            TellOnce("hole:" .. holeName, GetString(FURYSQUALITYOFLIFE_I_DON_T_KNOW_WHICH_BAIT) .. zo_strformat("<<1>>", holeName) .. GetString(FURYSQUALITYOFLIFE_AND_YOU_HAVE_NO_SIMPLE_BAIT))
         elseif GetFishingLure() ~= index then
             SetFishingLure(index)
-            QOL.Msg("I don't know the water of \"" .. zo_strformat("<<1>>", holeName) .. "\": bait set to " .. zo_strformat("<<1>>", name) .. ", which works in any water (" .. count .. " left).", "fishing", "minor")
+            QOL.Msg(GetString(FURYSQUALITYOFLIFE_I_DON_T_KNOW_THE_WATER) .. zo_strformat("<<1>>", holeName) .. GetString(FURYSQUALITYOFLIFE_BAIT_SET_TO) .. zo_strformat("<<1>>", name) .. GetString(FURYSQUALITYOFLIFE_WHICH_WORKS_IN_ANY_WATER) .. count .. GetString(FURYSQUALITYOFLIFE_LEFT), "fishing", "minor")
         end
         return
     end
     local index, name, count, isSimple = BestBait(water)
     if not index then
-        TellOnce("none:" .. water.id, "No bait for " .. zo_strlower(water.name) .. " water in your bag.")
+        TellOnce("none:" .. water.id, GetString(FURYSQUALITYOFLIFE_NO_BAIT_FOR) .. QOL.Lower(water.name) .. GetString(FURYSQUALITYOFLIFE_WATER_IN_YOUR_BAG))
         return
     end
     if isSimple then
-        TellOnce("simple:" .. water.id, "No " .. zo_strlower(water.name) .. " bait in your bag, so Simple Bait is used.")
+        TellOnce("simple:" .. water.id, GetString(FURYSQUALITYOFLIFE_NO) .. QOL.Lower(water.name) .. GetString(FURYSQUALITYOFLIFE_BAIT_IN_YOUR_BAG_SO_SIMPLE))
     end
     if GetFishingLure() ~= index then
         SetFishingLure(index)
-        QOL.Msg(water.name .. " water: bait set to " .. zo_strformat("<<1>>", name) .. " (" .. count .. " left).", "fishing", "minor")
+        QOL.Msg(water.name .. GetString(FURYSQUALITYOFLIFE_WATER_BAIT_SET_TO) .. zo_strformat("<<1>>", name) .. " (" .. count .. GetString(FURYSQUALITYOFLIFE_LEFT), "fishing", "minor")
     end
 end
 
@@ -143,7 +143,7 @@ QOL.WatchCrosshair = WatchCrosshair
 -- Bite alert
 ------------------------------------------------------------------------------
 function QOL.FishAlert()
-    QOL.Alert("Fish on the line!", QOL.SV().fishSound)
+    QOL.Alert(GetString(FURYSQUALITYOFLIFE_FISH_ON_THE_LINE), QOL.SV().fishSound)
 end
 
 local debugOn = false
@@ -170,11 +170,11 @@ local function Bite()
             -- said once, and again only after the bag had room in between
             bagWarned = true
             if free == 0 then
-                QOL.Msg("Your bag is full. The next fish won't fit.", "fishing", "imp")
+                QOL.Msg(GetString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_FULL_THE_NEXT), "fishing", "imp")
             elseif free == 1 then
-                QOL.Msg("Your bag is nearly full: 1 slot left.", "fishing", "imp")
+                QOL.Msg(GetString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_1), "fishing", "imp")
             else
-                QOL.Msg("Your bag is nearly full: " .. free .. " slots left.", "fishing", "imp")
+                QOL.Msg(GetString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_2) .. free .. GetString(FURYSQUALITYOFLIFE_SLOTS_LEFT), "fishing", "imp")
             end
             PlaySound(SOUNDS.NEW_NOTIFICATION)
         end
@@ -184,8 +184,8 @@ end
 -- A rare fish landed in the backpack.
 local function RareFish(bag, slot)
     local name = zo_strformat("<<1>>", GetItemName(bag, slot))
-    QOL.Alert("Rare fish: " .. name .. "!", QOL.SV().fishSound, 2500, "good")
-    QOL.Msg("Rare fish caught: " .. GetItemLink(bag, slot) .. ".", "fishing", "minor")
+    QOL.Alert(GetString(FURYSQUALITYOFLIFE_RARE_FISH) .. name .. "!", QOL.SV().fishSound, 2500, "good")
+    QOL.Msg(GetString(FURYSQUALITYOFLIFE_RARE_FISH_CAUGHT) .. GetItemLink(bag, slot) .. ".", "fishing", "minor")
 end
 
 -- Only the backpack and the craft bag, and only real item changes (the event filters below).

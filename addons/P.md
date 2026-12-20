@@ -134,6 +134,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [PinkB's HpsChecker for AD Stalkers](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-HpsChecker-for-AD-Stalkers__8012442a-7f50-4f29-b7aa-04dad2dc9e8b) | PinkBanther | Console | — |
 | [PinkB's HudManager](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-HudManager__9f445510-52db-43d8-bb0a-c6e497fce454) | PinkBanther | Console | — |
 | [PinkB's HudManager(Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-HudManager-Beta__d761d228-adae-40b7-8320-6e4504e2d2ec) | PinkBanther | Console | — |
+| [PinkB's ItemSearch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-ItemSearch__75673007-c2e5-4a0f-aa45-8b405f4527c8) | PinkBanther | Console | — |
 | [PinkB's KillLog](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-KillLog__ff4bafd1-1006-4f21-8d38-7a45f4527518) | PinkBanther | Console | — |
 | [PinkB's KillLog(Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-s-KillLog-Beta__79dd6cfe-4b31-471a-96b6-061bf53f35f6) | PinkBanther | Console | — |
 | [PinkB'S LDLStats](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/PinkBanther/PinkB-S-LDLStats__3ecaea11-d7db-4461-b3c5-c1687ee9d6a0) | PinkBanther | Console | — |
@@ -305,6 +306,6 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [PvP-erformance](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/StaticWave/PvP-erformance__4730) | StaticWave | PC / Mac | v1.0.7 |
 | [PvPCooldownTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/PvPCooldownTracker__b3a44425-48ff-494d-bbfe-64c8be868720) | Vixen_Hunny | Console | — |
 | [PvpMeter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/marig63/PvpMeter__1760) | marig63 | PC / Mac | 3.0.42 |
-| [PVPTools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowMau/PVPTools__4119) | ShadowMau | PC / Mac | 1.18 |
+| [PVPTools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ShadowMau/PVPTools__4119) | ShadowMau | PC / Mac | 1.19 |
 | [PyramidAttributes](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/iiJonno/PyramidAttributes__2565) | iiJonno | PC / Mac | 4.5 |
 | [PyramidHUD](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Katulu/PyramidHUD__4382) | Katulu | PC / Mac | 1.6 |

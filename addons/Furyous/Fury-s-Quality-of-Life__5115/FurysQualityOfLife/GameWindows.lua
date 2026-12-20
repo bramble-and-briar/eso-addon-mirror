@@ -24,19 +24,19 @@ local NAME = QOL.name .. "GameWin"
 -- the name line ends at the point, the buttons hang under it).
 local WINDOWS = {
     { key = "prompts", point = BOTTOM, x = 0, y = -285, w = 600, h = 74, dy = -40,
-      label = "Game: prompts (ready check, votes, invites, revive)",
-      sample = "Ready check            [F] Ready        [G] Not ready",
+      label = GetString(FURYSQUALITYOFLIFE_GAME_PROMPTS_READY_CHECK_VOTES_INVITES),
+      sample = GetString(FURYSQUALITYOFLIFE_READY_CHECK_F_READY_G_NOT),
       control = function() return ZO_PlayerToPlayerAreaPromptContainer end },
     { key = "revive", point = CENTER, x = 0, y = 0, w = 128, h = 128, dy = 0,
-      label = "Game: revive bar", sample = "Revive",
+      label = GetString(FURYSQUALITYOFLIFE_GAME_REVIVE_BAR), sample = GetString(FURYSQUALITYOFLIFE_REVIVE),
       control = function() return ZO_PlayerToPlayerResurrectProgress end },
     { key = "death", point = BOTTOM, x = 0, y = -16, w = 800, h = 116, dy = 0,
-      label = "Game: death panel", sample = "You died.     [1] Revive at wayshrine      [2] Use a soul gem",
+      label = GetString(FURYSQUALITYOFLIFE_GAME_DEATH_PANEL), sample = GetString(FURYSQUALITYOFLIFE_YOU_DIED_1_REVIVE_AT_WAYSHRINE),
       control = function() return ZO_Death end },
 }
 
 local boxes = {}
-local TIP = "A game window. Drag it where you want it. Right-click puts it back where the game had it."
+local TIP = GetString(FURYSQUALITYOFLIFE_A_GAME_WINDOW_DRAG_IT_WHERE)
 local listening = false
 
 local function Places()
@@ -111,7 +111,7 @@ local function MakeBox(win)
     hud.Set(false, true)
     hud.tag:SetText(win.label)
     local text = WINDOW_MANAGER:CreateControl(name .. "Text", box, CT_LABEL)
-    text:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
+    text:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
     T.Paint(text, T.SUB)
     text:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     text:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -159,7 +159,7 @@ local function MakeHudBox(element)
     box:SetHidden(true)
     local hud = T.Hud(name, box)
     hud.Set(false, true)
-    hud.tag:SetText("Game: " .. element:GetDisplayName())
+    hud.tag:SetText(GetString(FURYSQUALITYOFLIFE_GAME) .. element:GetDisplayName())
     box:SetHandler("OnMoveStop", function()
         local x, y = ZO_GetControlPointOffsetFromGuiRoot(box, box.furyPoint)
         element:ApplyOffset(x, y)
@@ -229,7 +229,7 @@ function QOL.MoveGameWindows(on)
 end
 
 local function GameButtonText()
-    return QOL.SV().moveGameHidden and "Game windows: hidden" or "Game windows: shown"
+    return QOL.SV().moveGameHidden and (GetString(FURYSQUALITYOFLIFE_GAME_WINDOWS_HIDDEN)) or GetString(FURYSQUALITYOFLIFE_GAME_WINDOWS_SHOWN)
 end
 
 -- the banner's switch, once at load
@@ -239,7 +239,7 @@ function QOL.AddGameWindowsButton()
         sv.moveGameHidden = not sv.moveGameHidden
         button:SetText(GameButtonText())
         ShowGameBoxes()
-    end, "Shows or hides the boxes of the game's own windows (the ones its Edit HUD moves, plus its prompts, revive bar and death panel), so the screen is less crowded.", 190)
+    end, GetString(FURYSQUALITYOFLIFE_SHOWS_OR_HIDES_THE_BOXES_OF), 190)
 end
 
 -- Reset places: the game's windows back to the game's own spots

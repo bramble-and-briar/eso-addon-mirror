@@ -77,7 +77,7 @@ local function PutAway(arrived)
         if pet ~= 0 then
             UseCollectible(pet, PLAYER)
             if arrived then saved.pet = pet end
-            done[#done + 1] = "your pet " .. Name(pet)
+            done[#done + 1] = GetString(FURYSQUALITYOFLIFE_YOUR_PET) .. Name(pet)
         end
     end
     if sv.companionAway then
@@ -85,10 +85,10 @@ local function PutAway(arrived)
         if companion ~= 0 then
             UseCollectible(companion, PLAYER)
             if arrived then saved.companion = companion end
-            done[#done + 1] = "your companion " .. Name(companion)
+            done[#done + 1] = GetString(FURYSQUALITYOFLIFE_YOUR_COMPANION) .. Name(companion)
         end
     end
-    if #done > 0 then QOL.Msg("Put away " .. table.concat(done, " and ") .. ".", "pets", "minor") end
+    if #done > 0 then QOL.Msg(GetString(FURYSQUALITYOFLIFE_PUT_AWAY) .. table.concat(done, GetString(FURYSQUALITYOFLIFE_AND)) .. ".", "pets", "minor") end
 end
 
 local function BringBack()
@@ -99,7 +99,7 @@ local function BringBack()
             saved.pet = nil   -- you already have a pet out
         elseif IsCollectibleUsable(saved.pet, PLAYER) then
             UseCollectible(saved.pet, PLAYER)
-            done[#done + 1] = "your pet " .. Name(saved.pet)
+            done[#done + 1] = GetString(FURYSQUALITYOFLIFE_YOUR_PET) .. Name(saved.pet)
             saved.pet = nil
         end                   -- else not allowed here (a house, Cyrodiil): try again next place
     end
@@ -108,11 +108,11 @@ local function BringBack()
             saved.companion = nil
         elseif IsCollectibleUsable(saved.companion, PLAYER) then
             UseCollectible(saved.companion, PLAYER)
-            done[#done + 1] = "your companion " .. Name(saved.companion)
+            done[#done + 1] = GetString(FURYSQUALITYOFLIFE_YOUR_COMPANION) .. Name(saved.companion)
             saved.companion = nil
         end
     end
-    if #done > 0 then QOL.Msg("Brought back " .. table.concat(done, " and ") .. ".", "pets", "minor") end
+    if #done > 0 then QOL.Msg(GetString(FURYSQUALITYOFLIFE_BROUGHT_BACK) .. table.concat(done, GetString(FURYSQUALITYOFLIFE_AND)) .. ".", "pets", "minor") end
 end
 
 function QOL.CheckPets()

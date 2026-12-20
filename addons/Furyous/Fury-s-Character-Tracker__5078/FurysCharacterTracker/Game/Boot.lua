@@ -3,9 +3,6 @@ local CT = FurysCharacterTracker
 local U = CT.Util
 local X = CT.TEXT
 
-ZO_CreateStringId("SI_BINDING_NAME_FURYCT_WINDOW", "Open/close the board")
-ZO_CreateStringId("SI_BINDING_NAME_FURYCT_BRAG", "Open/close the brag card")
-ZO_CreateStringId("SI_BINDING_NAME_FURYCT_TIMERS", "Open/close research timers")
 
 -- Windows -----------------------------------------------------------------------------------
 
@@ -58,7 +55,7 @@ local function ExportConfirmed() CT.RequestExport() end
 
 -- 1.5.8: the pop-up is the shared one (LibFury), the same in every Fury addon.
 function CT.ConfirmExport()
-    CT.Theme.Confirm(X.EXPORT_TITLE, X.EXPORT_BODY, "Export and reload", ExportConfirmed)
+    CT.Theme.Confirm(X.EXPORT_TITLE, X.EXPORT_BODY, GetString(FURYSCHARACTERTRACKER_EXPORT_AND_RELOAD), ExportConfirmed)
 end
 
 -- 1.5.8: in game, chat lines go through the shared chat line (LibFury). Core/Util.lua keeps
@@ -79,9 +76,9 @@ end
 
 local function ReadNow()
     if CT.Scan:Run() then
-        U.Print("Updated %s.", CT.Scan.CurrentName())
+        U.Print(GetString(FURYSCHARACTERTRACKER_UPDATED), CT.Scan.CurrentName())
     else
-        U.Print("%s is turned off in Character Tracker settings > Characters to track.", CT.Scan.CurrentName())
+        U.Print(GetString(FURYSCHARACTERTRACKER_IS_TURNED_OFF_IN_CHARACTER_TRACKER), CT.Scan.CurrentName())
     end
 end
 CT.ReadNow = ReadNow
@@ -120,7 +117,7 @@ local function Slash(arg)
     elseif arg == "ids" then
         CT.Scan:PrintIds()
     else
-        U.Print("%s v%s commands:", CT.displayName, CT.version)
+        U.Print(GetString(FURYSCHARACTERTRACKER_V_COMMANDS), CT.displayName, CT.version)
         for _, line in ipairs(X.HELP) do U.Print(line) end
     end
 end
@@ -160,7 +157,7 @@ local function OnAddOnLoaded(_, addonName)
     T.Window(FurysCharacterTracker_Text, { bg = "BG" })
     T.SkinAll(FurysCharacterTracker_Text)   -- 1.9.10: its text box in the Fury Night look
     T.Window(FurysCharacterTracker_Details, { bg = "BG", bar = 66 })
-    T.Window(FurysCharacterTracker_Brag, { bg = "BG", bar = 92, center = true, font = "$(ANTIQUE_FONT)|36|soft-shadow-thick" })
+    T.Window(FurysCharacterTracker_Brag, { bg = "BG", bar = 92, center = true, font = T.Font("$(ANTIQUE_FONT)|36|soft-shadow-thick") })
     -- 1.9.20 (Albert: the board showed through the card in his screenshot): the brag card is made
     -- for screenshots, so its middle is solid. The edges still fade like every Fury window.
     -- Its whole card also draws above the board: a window's text draws over another window's
@@ -206,7 +203,7 @@ function OnPlayerActivated()
     zo_callLater(function() CT.Window:Warm() end, 30000)   -- 2026.12.11.08: board cells ready before the first open
     if CT.sv.exportPending then
         CT.sv.exportPending = false
-        U.Print(X.EXPORT_SAVED, U.Count(#CT.sv.exportRows - 1, "character"))
+        U.Print(X.EXPORT_SAVED, U.Count(#CT.sv.exportRows - 1, GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS)))
     end
 end
 

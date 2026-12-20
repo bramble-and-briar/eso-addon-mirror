@@ -13,10 +13,22 @@
 ---@field plans integer[]|nil a full scan's (furnishing id, plan id) pairs, sorted by furnishing id
 ---@field scanMs integer      time the pass was being stepped
 ---@field scanFrames integer  frames the pass was spread over
+---@field format integer      ScanUtils.CATALOG_FORMAT when built; another is built again
+---@field datamined integer   furnishings filed under Datamined (ScanUtils.DATAMINED)
+
+---@class FurnishingCatalogTail
+---@field stamp string        client version it ran on
+---@field seedVersion string  built-in list it ran against
+---@field from integer        first id asked about (the one after the list's last)
+---@field to integer          last id asked about
+---@field lastValidId integer highest id that held any item (0 = none)
+---@field items integer       ids that held any item
+---@field found integer[]     the furnishings among them, ascending
+---@field stopped string|nil  why it stopped before the empty stretch: "item limit", "add-on memory"
 
 ---A pass in progress. A full scan's table is the one in saved variables, so it survives the UI.
 ---@class FurnishingCatalogScanProgress
----@field kind string             "seed" or "full"
+---@field kind string             "seed", "tail" or "full"
 ---@field stamp string
 ---@field nextIndex integer|nil   seed pass: next position in the built-in list
 ---@field nextId integer|nil      full scan: next item id
@@ -34,6 +46,14 @@
 ---@field startMemoryKb number|nil
 ---@field peakMemoryKb number|nil
 ---@field fullCollects integer|nil
+---@field sourcedCount integer|nil seed pass: how many of its ids are sourced; the rest are datamined
+---@field datamined integer|nil    furnishings filed under Datamined
+---@field needTail boolean|nil     seed pass: the tail check runs after the list
+---@field phase string|nil         seed pass: "tail" once the list is filed
+---@field tailFrom integer|nil     tail check: first id
+---@field tailItems integer|nil    tail check: ids that held any item
+---@field tailFound integer[]|nil  tail check: furnishings found
+---@field tailStopped string|nil   tail check: why it stopped early
 
 ---One furnishing as the item list shows it. Built per opened long list, dropped with it.
 ---@class FurnishingCatalogItem
@@ -89,6 +109,7 @@
 ---@field detail integer        how far it is expanded: a BrowseUtils.DETAIL_* (plain headers, finer ones, flat)
 ---@field hasFolders boolean|nil a category: its long list collapses back to its subcategories as folders
 ---@field folders boolean|nil   those folders are what is showing, not the long list
+---@field datamined boolean|nil the Datamined category: the header says its furnishings may not be obtainable
 ---@field items FurnishingCatalogItem[]|nil read when first shown, in the order shown
 
 ---@class FurnishingCatalogSubcategory
@@ -104,4 +125,5 @@
 ---@field name string
 ---@field icon string|nil
 ---@field count integer
+---@field sortLast boolean|nil  listed after every other category (Datamined)
 ---@field subcategories FurnishingCatalogSubcategory[]

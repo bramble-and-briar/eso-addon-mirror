@@ -147,7 +147,7 @@ end
 
 -- Hover text of a row that has not been read yet.
 function Board.UnreadTip(info)
-    local who = info.level and string.format("Level %s %s %s  ·  %s", info.level, info.race or "", info.class or "", info.alliance or "") or "On this account"
+    local who = info.level and string.format(GetString(FURYSCHARACTERTRACKER_LEVEL), info.level, info.race or "", info.class or "", info.alliance or "") or GetString(FURYSCHARACTERTRACKER_ON_THIS_ACCOUNT)
     return string.format("%s\n%s\n\n%s", info.name, who, CT.TEXT.UNREAD_TIP)
 end
 
@@ -157,7 +157,7 @@ function Board.Totals(view, columns, entries)
     for i, column in ipairs(columns) do
         local text = ""
         if i == 1 then
-            text = view.totals or "Maxed on"
+            text = view.totals or GetString(FURYSCHARACTERTRACKER_MAXED_ON)
         elseif column.foot then
             text = column.foot(entries)
         elseif column.sum then
@@ -191,30 +191,30 @@ function Board.Summary(view, entries, unread)
     for _, e in ipairs(entries) do
         if (e.c.v or 1) < CT.READ_VERSION then old = old + 1 end
     end
-    local parts = { U.Count(count, "character") }
+    local parts = { U.Count(count, GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS)) }
     if not home and CT.view then
         local saved = (data.account or {}).lastScan
-        parts[#parts + 1] = string.format("%s as saved %s", CT.ViewLabel(), saved and U.FormatDate(saved) or "at its last logout")
-        if CT.live then parts[#parts + 1] = "log in on that account to update it" end
+        parts[#parts + 1] = string.format(GetString(FURYSCHARACTERTRACKER_AS_SAVED), CT.ViewLabel(), saved and U.FormatDate(saved) or GetString(FURYSCHARACTERTRACKER_AT_ITS_LAST_LOGOUT))
+        if CT.live then parts[#parts + 1] = GetString(FURYSCHARACTERTRACKER_LOG_IN_ON_THAT_ACCOUNT_TO) end
     end
-    if count == 0 and home then parts = { "Nothing read yet. This character is read a few seconds after you log in." } end
+    if count == 0 and home then parts = { GetString(FURYSCHARACTERTRACKER_NOTHING_READ_YET_THIS_CHARACTER_IS) } end
     -- New columns of this version stay "-" until a character is read by it.
-    if old > 0 then parts[#parts + 1] = string.format("%d last read by an older version: log in on each once to fill the new columns", old) end
-    if never > 0 then parts[#parts + 1] = string.format("%d not read yet (the dim rows)%s", never, (home and old == 0) and ": log in on each once" or "") end
+    if old > 0 then parts[#parts + 1] = string.format(GetString(FURYSCHARACTERTRACKER_LAST_READ_BY_AN_OLDER_VERSION), old) end
+    if never > 0 then parts[#parts + 1] = string.format(GetString(FURYSCHARACTERTRACKER_NOT_READ_YET_THE_DIM_ROWS), never, (home and old == 0) and (GetString(FURYSCHARACTERTRACKER_LOG_IN_ON_EACH_ONCE)) or "") end
     if home and count > 0 and old == 0 and never == 0 then
-        parts[#parts + 1] = "every character on this account is here"
-        parts[#parts + 1] = "/fct unread lists the out-of-date ones"
+        parts[#parts + 1] = GetString(FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_THIS_ACCOUNT_IS)
+        parts[#parts + 1] = GetString(FURYSCHARACTERTRACKER_FCT_UNREAD_LISTS_THE_OUT_OF)
     end
     local summary = table.concat(parts, "  ·  ")
     if view.id == "wallet" then
         return CT.WalletSummary(data)
     elseif view.id == "daily" and CT.view then
         local now = GetTimeStamp()
-        summary = U.Count(count, "character") .. "  ·  writs reset at " .. os.date("%I:%M %p", CT.Daily.LastReset(CT.view.world, now) + 86400) .. " your time"
+        summary = U.Count(count, GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS)) .. GetString(FURYSCHARACTERTRACKER_WRITS_RESET_AT) .. os.date("%I:%M %p", CT.Daily.LastReset(CT.view.world, now) + 86400) .. GetString(FURYSCHARACTERTRACKER_YOUR_TIME)
         local challenges = CT.ChallengeText(data, now)
         if challenges then summary = summary .. "  ·  " .. challenges end
     elseif view.id == "weekly" then
-        summary = U.Count(count, "character") .. "  ·  " .. CT.WeeklySummary(GetTimeStamp())
+        summary = U.Count(count, GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS)) .. "  ·  " .. CT.WeeklySummary(GetTimeStamp())
     elseif view.id == "progress" and count > 0 then
         -- Until some character has a line from an earlier day, every cell is a dash: say why.
         local today, compared = CT.History.Day(GetTimeStamp()), false
@@ -223,7 +223,7 @@ function Board.Summary(view, entries, unread)
             if since and since < today then compared = true break end
         end
         if not compared then
-            summary = U.Count(count, "character") .. "  ·  nothing to compare yet: one line is saved for each day you play a character, and what it gained shows here from the next day on"
+            summary = U.Count(count, GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS)) .. GetString(FURYSCHARACTERTRACKER_NOTHING_TO_COMPARE_YET_ONE_LINE)
         end
     end
     return summary, nil

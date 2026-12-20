@@ -16,6 +16,7 @@ E.RegisterTable({
         { "num_columns", "int", "Column count" },
         { "key", "text", "Primary key column" },
         { "rows_cached", "int", "Rows in memory or ids indexed (NULL until first use)" },
+        { "saved", "bool", "Its rows are kept in LibESQL_SV" },
         { "builtin", "bool", "Comes with LibESQL; always read-only" },
         { "writable", "bool", "INSERT / UPDATE / DELETE allowed (tables you created)" },
     },
@@ -30,7 +31,7 @@ E.RegisterTable({
                 rows[#rows + 1] = {
                     name = name, kind = def.kind, description = def.desc,
                     num_columns = #def.columns, key = def.key, rows_cached = cached,
-                    builtin = builtin,
+                    saved = def.kind == "user" or E.IsSaved(name), builtin = builtin,
                     writable = not builtin and (def.kind == "user" or type(def.insert) == "function"
                         or type(def.update) == "function" or type(def.delete) == "function"),
                 }
@@ -84,6 +85,7 @@ end
 
 E.RegisterTable({
     name = "constants",
+    save = false, -- differs with the add-ons that are loaded
     desc = "Every numeric game constant (enums, flags, limits) except SI_ string ids",
     key = "name",
     columns = {
@@ -104,6 +106,7 @@ E.RegisterTable({
 
 E.RegisterTable({
     name = "events",
+    save = false, -- differs with the add-ons that are loaded
     desc = "Every EVENT_* id",
     key = "name",
     columns = { { "name", "text", "Event name" }, { "id", "int", "Event id" } },
@@ -118,6 +121,7 @@ E.RegisterTable({
 
 E.RegisterTable({
     name = "strings",
+    save = false, -- differs with the add-ons that are loaded
     desc = "Every localized string (SI_* ids) in your game language",
     key = "name",
     columns = {
@@ -136,6 +140,7 @@ E.RegisterTable({
 
 E.RegisterTable({
     name = "functions",
+    save = false, -- differs with the add-ons that are loaded
     desc = "Every global function (game API and add-on functions)",
     key = "name",
     columns = {
@@ -154,6 +159,7 @@ E.RegisterTable({
 
 E.RegisterTable({
     name = "sounds",
+    save = false, -- differs with the add-ons that are loaded
     desc = "Every entry in the SOUNDS table (PlaySound names)",
     key = "name",
     columns = { { "name", "text", "SOUNDS key" }, { "value", "text", "Sound id" } },

@@ -46,7 +46,7 @@ local ROLE_FILL = {
     [LFG_ROLE_HEAL] = { ZO_ColorDef:New("7FD8A8"), ZO_ColorDef:New("2F7F55") },
     [LFG_ROLE_DPS]  = { ZO_ColorDef:New("E89A6A"), ZO_ColorDef:New("8C4320") },
 }
-local NO_ROLE_FILL = { ZO_ColorDef:New("A08CFF"), ZO_ColorDef:New("4A3D99") }
+local NO_ROLE_FILL = { QOL.Theme.VIOLET, QOL.Theme.EDGE }   -- 2026.12.19.05: the theme's accent
 local COMPANION_FILL = { ZO_ColorDef:New("7FD8A8"), ZO_ColorDef:New("3F9A6C") }
 local BLACK = ZO_ColorDef:New("000000")
 
@@ -82,7 +82,7 @@ local gameGroupHidden, gameCompanionHidden = false, false
 ------------------------------------------------------------------------------
 local function Label(name, parent, size)
     local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
-    label:SetFont("$(ANTIQUE_FONT)|" .. size .. "|soft-shadow-thick")
+    label:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|" .. size .. "|soft-shadow-thick"))
     label:SetDrawLevel(5)
     label:SetMaxLineCount(1)
     label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
@@ -150,7 +150,7 @@ local function MakeRow(name, parent, piece, withIcon)
     end
     row.name = Label(name .. "Name", row.bar, 16)
     row.info = Label(name .. "Info", row.bar, 14)
-    QOL.Theme.Paint(row.info, ZO_ColorDef:New("D9D2FF"))
+    QOL.Theme.Paint(row.info, QOL.Theme.SUB)
     return row
 end
 
@@ -193,25 +193,25 @@ end
 -- The hover tip: character and @name, class and role, CP or level, exact health, zone.
 function MemberTip(row)
     local tag = row.tag
-    if not tag then return "A sample row, shown while you move your windows." end
+    if not tag then return GetString(FURYSQUALITYOFLIFE_A_SAMPLE_ROW_SHOWN_WHILE_YOU) end
     local display = GetUnitDisplayName(tag)
     local character = zo_strformat("<<1>>", GetUnitName(tag))
     local lines = { "|cFFFFFF" .. ((display and display ~= "") and display or character) .. "|r" }
-    if display and display ~= "" then lines[#lines + 1] = "Character: " .. character end
+    if display and display ~= "" then lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_CHARACTER) .. character end
     local class = zo_strformat("<<1>>", GetUnitClass(tag))
     local role = GetString("SI_LFGROLE", GetGroupMemberSelectedRole(tag))
-    lines[#lines + 1] = "Class: " .. class .. ". Role: " .. role .. "."
+    lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_CLASS) .. class .. GetString(FURYSQUALITYOFLIFE_ROLE_2) .. role .. "."
     local cp = GetUnitChampionPoints(tag)
-    lines[#lines + 1] = (cp and cp > 0) and ("Champion points: " .. cp) or ("Level: " .. GetUnitLevel(tag))
+    lines[#lines + 1] = (cp and cp > 0) and (GetString(FURYSQUALITYOFLIFE_CHAMPION_POINTS) .. cp) or (GetString(FURYSQUALITYOFLIFE_LEVEL) .. GetUnitLevel(tag))
     local current, max = GetUnitPower(tag, COMBAT_MECHANIC_FLAGS_HEALTH)
     if max and max > 0 then
-        lines[#lines + 1] = "Health: " .. ZO_CommaDelimitNumber(current or 0) .. " / " .. ZO_CommaDelimitNumber(max)
+        lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_HEALTH_2) .. ZO_CommaDelimitNumber(current or 0) .. " / " .. ZO_CommaDelimitNumber(max)
     end
     local zone = GetUnitZone(tag)
-    if zone and zone ~= "" then lines[#lines + 1] = "Zone: " .. zo_strformat("<<1>>", zone) end
-    if IsUnitGrouped("player") and IsUnitGroupLeader(tag) then lines[#lines + 1] = "Group leader." end
-    if HasHorn(tag) then lines[#lines + 1] = "Has horn right now." end
-    if row.offline then lines[#lines + 1] = "Offline." end
+    if zone and zone ~= "" then lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_ZONE) .. zo_strformat("<<1>>", zone) end
+    if IsUnitGrouped("player") and IsUnitGroupLeader(tag) then lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_GROUP_LEADER) end
+    if HasHorn(tag) then lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_HAS_HORN_RIGHT_NOW) end
+    if row.offline then lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_OFFLINE) end
     return table.concat(lines, "\n")
 end
 
@@ -271,8 +271,8 @@ end
 
 local function LevelText(tag)
     local cp = GetUnitChampionPoints(tag)
-    if cp and cp > 0 then return "CP " .. cp end
-    return "Lv " .. GetUnitLevel(tag)
+    if cp and cp > 0 then return GetString(FURYSQUALITYOFLIFE_CP) .. cp end
+    return GetString(FURYSQUALITYOFLIFE_LV) .. GetUnitLevel(tag)
 end
 
 -- 2026.12.12.19 (Albert: "I need to see the members health points"): health points, short:
@@ -344,10 +344,10 @@ local function PaintRow(row)
         row.fill:SetWidth(row.barW)
         row.fill:SetColor(1, 1, 1, 1)
         QOL.Theme.Fade(row.fill, BLACK, BLACK)
-        row.info:SetText(row.isCompanion and "Down" or "Dead")
+        row.info:SetText(row.isCompanion and (GetString(FURYSQUALITYOFLIFE_DOWN)) or GetString(FURYSQUALITYOFLIFE_DEAD))
     elseif row.offline then
         row.fill:SetWidth(0.01)
-        row.info:SetText("Offline")
+        row.info:SetText(GetString(FURYSQUALITYOFLIFE_OFFLINE_2))
     else
         QOL.Theme.Fade(row.fill, fillColors[1], fillColors[2])
         PaintHealth(row)
@@ -366,13 +366,13 @@ do
         for n = 1, kind[3] do
             local k = #SAMPLE_MEMBERS + 1
             SAMPLE_MEMBERS[k] = { sample = true, role = kind[1], name = "@Sample" .. kind[2] .. n,
-                level = "CP " .. (2400 - k * 37), pct = health[k], dead = health[k] == 0, leader = k == 1, horn = k == 2 or k == 6,
+                level = GetString(FURYSQUALITYOFLIFE_CP) .. (2400 - k * 37), pct = health[k], dead = health[k] == 0, leader = k == 1, horn = k == 2 or k == 6,
                 max = kind[1] == LFG_ROLE_TANK and 46800 or kind[1] == LFG_ROLE_HEAL and 27400 or 23900 }
         end
     end
     local companions = { { "Bastian", "@SampleTank1", 0.9 }, { "Mirri", "@SampleDamage3", 0.6 }, { "Isobel", "@SampleHealer2", 1 } }
     for k, c in ipairs(companions) do
-        SAMPLE_COMPANIONS[k] = { sample = true, name = c[1], owner = c[2], level = "Lv 20", pct = c[3], max = 15200 }
+        SAMPLE_COMPANIONS[k] = { sample = true, name = c[1], owner = c[2], level = GetString(FURYSQUALITYOFLIFE_LV_20), pct = c[3], max = 15200 }
     end
 end
 
@@ -400,7 +400,7 @@ local function PaintSample(row, sample)
         row.fill:SetWidth(row.barW)
         row.fill:SetColor(1, 1, 1, 1)
         QOL.Theme.Fade(row.fill, BLACK, BLACK)
-        row.info:SetText(row.isCompanion and "Down" or "Dead")
+        row.info:SetText(row.isCompanion and (GetString(FURYSQUALITYOFLIFE_DOWN)) or GetString(FURYSQUALITYOFLIFE_DEAD))
     else
         QOL.Theme.Fade(row.fill, fillColors[1], fillColors[2])
         row.fill:SetWidth(zo_max(row.barW * sample.pct, 0.01))
@@ -456,7 +456,7 @@ local function LayoutGroup()
     if not sv.groupFrames then return end
     if not groupPiece then
         groupPiece = QOL.HudPiece(PREFIX, { x = "groupX", y = "groupY", move = "groupMove" }, { TOPLEFT, TOPLEFT, 20, 220 })
-        QOL.Theme.Tip(groupPiece.win, "Fury's Quality of Life: group frames. Move them all with \"Move my windows\" at the top of the Quality of Life settings.")
+        QOL.Theme.Tip(groupPiece.win, GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_GROUP))
     end
     local list = Members()
     -- solo: show yourself with "Show when solo" on (2026.12.12.04); while moving, a full trial of samples
@@ -502,7 +502,7 @@ local function LayoutCompanions()
     if not sv.groupCompanions then return end
     if not companionPiece then
         companionPiece = QOL.HudPiece(COMPANION_PREFIX, { x = "companionX", y = "companionY", move = "companionMove" }, { TOPLEFT, TOPLEFT, 20, 560 })
-        QOL.Theme.Tip(companionPiece.win, "Fury's Quality of Life: group companions. Move them all with \"Move my windows\" at the top of the Quality of Life settings.")
+        QOL.Theme.Tip(companionPiece.win, GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_GROUP_2))
     end
     local list = Companions()
     if companionPiece.Moving() then list = SAMPLE_COMPANIONS end

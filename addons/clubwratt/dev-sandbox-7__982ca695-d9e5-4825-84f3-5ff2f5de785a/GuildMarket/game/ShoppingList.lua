@@ -43,6 +43,19 @@
 --                             "Shopping List"
 --   ShoppingList.Remove(item) takes every entry of the item off the active list (a gear item's entries of each
 --                             quality alike); how many went
+--   ShoppingList.Searching()  whether the library keeps saved searches (its API 3 or later, ShoppingList.SEARCHES)
+--   ShoppingList.Searches(into)   fills into (emptied first) with the active list's saved searches as the library
+--                             hands them over, { searchId, label, search } each a copy, in the list's order; how
+--                             many. None where the library keeps none or no list is active
+--   ShoppingList.Search(id)   the active list's saved search of that id as Searches gives it; nil for none
+--   ShoppingList.AddSearch(search)   puts a copy of a trader's search (game/TradeSearch) on the active list, a list
+--                             made first where none is active (as Add makes one). Returns added, the library's
+--                             reason, and the search's id (also where it was there already: \"already\")
+--   ShoppingList.ReplaceSearch(id, search)   the active list's search of that id becomes this one: nothing where
+--                             they are the same (true, \"same\", id); else the old taken off and the new put on (the
+--                             library keeps no change in place, so it goes to the list's end); where the library
+--                             refuses the new one, the old is put back. Returns as AddSearch
+--   ShoppingList.RemoveSearch(id)   takes the active list's search of that id off; whether it went
 --
 -- Cost: the library hands each entry over as a new table (its GetEntries), so each walk (Items) and each Remove
 -- makes one table an entry; a walk runs at the first ask after a change, a fold or the facts' growth past an entry
@@ -61,6 +74,7 @@ local Loop = GM.Loop
 local ShoppingList = {}
 
 ShoppingList.API = 2
+ShoppingList.SEARCHES = 3
 ShoppingList.CHANGED = "shopping list changed"
 local NAME = "GM Shopping List"   -- the name of a list Guild Market makes (Add)
 
@@ -154,16 +168,89 @@ local function FreeName(lib)
   return name
 end
 
-function ShoppingList.Add(link)
-  local lib = Library()
+-- The active list's id, a list made first where none is active.
+local function ActiveList(lib)
   if not lib.GetActiveListId() then
     local name = FreeName(lib)
     if lib.CreateList(name) then
       Log.Add("ui U05", "the Shopping List add-on had no list: made %s", name)
     end
   end
+  return lib.GetActiveListId()
+end
+
+function ShoppingList.Add(link)
+  local lib = Library()
+  ActiveList(lib)
   local added, reason = lib.AddItem(link)
   return added == true, reason
+end
+
+-- The library where it keeps saved searches; nil else.
+local function Searcher()
+  local lib = Library()
+  return lib and lib.API >= ShoppingList.SEARCHES and type(lib.GetSearches) == "function" and lib or nil
+end
+
+function ShoppingList.Searching()
+  return present and Searcher() ~= nil
+end
+
+function ShoppingList.Searches(into)
+  for i = #into, 1, -1 do
+    into[i] = nil
+  end
+  local lib = present and Searcher()
+  local listId = lib and lib.GetActiveListId()
+  if not listId then
+    return 0
+  end
+  local searches = lib.GetSearches(listId)
+  for i = 1, #searches do
+    into[i] = searches[i]
+  end
+  return #searches
+end
+
+function ShoppingList.Search(id)
+  local lib = present and Searcher()
+  local listId = lib and lib.GetActiveListId()
+  local searches = listId and lib.GetSearches(listId) or {}
+  for i = 1, #searches do
+    if searches[i].searchId == id then
+      return searches[i]
+    end
+  end
+  return nil
+end
+
+function ShoppingList.AddSearch(search)
+  local lib = Searcher()
+  local added, reason, id = lib.AddSearch(search, ActiveList(lib))
+  return added == true, reason, id
+end
+
+function ShoppingList.RemoveSearch(id)
+  local lib = Searcher()
+  local listId = lib.GetActiveListId()
+  return listId ~= nil and lib.RemoveSearch(id, listId) == true
+end
+
+function ShoppingList.ReplaceSearch(id, search)
+  local lib = Searcher()
+  local listId = lib.GetActiveListId()
+  local old = ShoppingList.Search(id)
+  if not old then
+    return ShoppingList.AddSearch(search)
+  elseif lib.FindSearch(search, listId) == id then
+    return true, "same", id
+  end
+  lib.RemoveSearch(id, listId)
+  local added, reason, newId = lib.AddSearch(search, listId)
+  if added ~= true and reason ~= "already" then
+    lib.AddSearch(old.search, listId, { label = old.label })
+  end
+  return added == true, reason, newId
 end
 
 function ShoppingList.Remove(item)

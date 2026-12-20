@@ -1,29 +1,53 @@
 # Ground Heal Markers (ESO addon)
 
-Draws a glowing outline on the floor where ground heals and other helpful area abilities are placed: yours, and those of group members who also have the addon. The outline sits on the exact edge of the area, so you can see whether you're standing inside it. Since 1.5 the outlines lie on the ground and tilt with slopes.
+Draws a sharp outline on the floor where ground heals and other helpful area abilities are placed. The outline sits on the exact edge of the area, so you can see whether you're standing inside it. Since 1.5 the outlines lie on the ground and tilt with slopes.
 
 ## Install
 1. Delete any older `GroundHealMarkers` folder, then copy this one to `Documents\Elder Scrolls Online\live\AddOns\`.
 2. Install **LibAddonMenu-2.0**. Get it from ESOUI or Minion.
-3. For group sharing: install **LibGroupBroadcast** (and the libraries it needs: LibAddonMenu-2.0, LibDebugLogger). Without it the addon works the same, minus sharing.
-4. In game: Add-Ons → enable *Ground Heal Markers*. If it says "out of date", tick *Allow out of date add-ons*.
+3. In game: Add-Ons → enable *Ground Heal Markers*. If it says "out of date", tick *Allow out of date add-ons*.
 
-## Group members' areas (1.6, OFF for now)
-**Switched off in 1.6.4.** All of this is built and tested but does nothing until it gets a LibGroupBroadcast id: put a free id (0-511) in `Share.PROTOCOL_ID` at the top of `Share.lua`, nothing else. While it's off, nothing is registered with LibGroupBroadcast, nothing is sent or received, ally guesses are off, and the settings section shows as a grey *Group members' abilities (OFF)* header with its settings hidden. Before publishing with it on, reserve the id on the wiki (see below).
-Only the caster's own game knows exactly where an area was placed. So since 1.6 **your game tells the group**:
+### 1.8.1: fixes itself after boss mechanics, lighter, smaller
+- **Markers no longer vanish until you port out.** In a trial, some boss mechanics (a teleport to another platform, being thrown into the air or pulled, screen effects) could leave the game's 3D drawing for addons in a broken state with no loading screen in between. Only a loading screen rebuilt it, so markers stayed invisible until you ported out. Now the addon rebuilds its 3D drawing by itself when:
+  - you jump more than 40 m at once (a teleport), or the zone changes without a loading screen,
+  - the HUD comes back after a screen effect, a menu or a cutscene,
+  - you are revived,
+  - the 3D origin moves, the camera reads back far away, or the addon's window was left hidden,
+  - you place your first marker after 15 s without any.
+  
+  It does this at most once every 2 s, and it takes a few milliseconds. If markers ever still go missing, type **`/ghm fix`** to rebuild by hand. The debug panel's bottom line shows how often it rebuilt and why.
+- **Soft texture style removed.** The 1.7 ring textures are gone, along with the *Outline style* setting; outlines are always the sharp lines. The fill textures are half the size, with the same look. The addon folder went from 22 MB to 2.5 MB.
+- **New defaults** (fresh installs only; your own settings are kept): fill 20%, outline 200% (stays solid through the first half of the fade), lines 15 cm, and Energy Orb, Necrotic/Mystic Orb and Echoing Vigor drawn as an outline without fill. Settings that 1.8.0 no longer used are removed from the saved file.
+- **Lighter.** In the same 12-player simulation as 1.7.4, the addon's time went from 353 to 250 ms per simulated second (1.7.5, with one ring texture per marker: about 285), and the calls to the game from about 16,000 to 8,200 a second:
+  - every quad of a marker is placed from one conversion of its centre, instead of one per quad;
+  - an orb's outline uses fewer pieces (as in Lite mode), is fitted to the ground 10 times a second instead of 20, and skips a refit when it would move nothing by more than 1 cm;
+  - a still marker's outline is only redrawn if its ground changed by more than 5 mm, and is fitted every 1 s instead of 0.7 s;
+  - colours are only sent for the layers that changed, and fading goes in 2% steps;
+  - outlines and glow at 0% get no quads at all;
+  - learned heights are worked out again every 2.5 s instead of 1.5 s.
+  
+  In Lite mode orbs are fitted 4 times a second (was 7) and move 30 times a second instead of every frame; still markers stay at every 2 s.
 
-- When you place an area, its spot, size, facing, time left and look (color, fill, outline, glow) go to your group through **LibGroupBroadcast**. It uses ESO's own group data channel: no internet, nothing outside the game. One cast is 20 bytes.
-- Group members who also have Ground Heal Markers (and LibGroupBroadcast) draw it **exactly where you put it**, about a second after you cast. Theirs come to you the same way.
-- **How they look** (1.6.1): *Shared areas look* → *As their caster set them up* (default) draws them with the caster's own color, fill, outline and glow, exactly as on their screen. *My ally settings* draws them all with your *Ally fill opacity*, *Ally outline opacity* (up to 200%), *Ally marker opacity* and ally color instead. Your own fill and outline settings only apply to your own areas.
-- Everyone in the group needs 1.6.1 or later: 1.6.1 ignores markers from 1.6.0, but a 1.6.0 marker can cause a Lua error on 1.6.1.
-- Every shape works: placed circles, areas at the caster's feet, Combat Prayer's rectangle (sent when it fires, with its facing), Vigor bursts, and orbs (they keep flying from where they were cast). Rune/Channeled/Restoring Focus are only for the caster and aren't sent.
-- A recast replaces that player's previous area, like in the game. Areas from a player in another zone are ignored.
-- Settings → *Group members' abilities*: *Share my areas with my group* and *Show areas group members share* (both on). LibGroupBroadcast has its own settings page, where sending can also be turned off.
-- `/ghm share` shows whether sharing is ready, and how many markers were sent and received.
+### 1.8.0: crisp lines
+The outline used to be one big ring texture (18 m across for an 8 m circle). When you look across the floor at a low angle, the GPU draws such a texture from a smaller copy of itself (mipmapping), and a thin ring in it smears. That's why outlines looked a little blurry, most on the far side of a circle.
 
-Players without the addon aren't shown (*Guess areas of allies without the addon* is off by default).
+Now the outline is drawn like **Breadcrumbs** draws its lines: a chain of thin, solid ribbons, each one flat quad lying on the ground.
+- **Sharp at any angle and distance.** A ribbon's edges are the quad's own edges. Its tiny 64×64 texture only holds the line's cross-section, with a 2-texel soft edge so it doesn't look jagged, so there's nothing in it to smear. Far away a line gets thinner, not blurrier.
+- **Same place as before.** The line lies just inside the area, with its outer side on the exact edge, so standing on the line means you're inside. Circles are made of 24-96 straight pieces (72 for an 8 m circle), never more than about 1 cm off the true circle. Rectangles are 4 straight sides with square corners.
+- **Still lies on the ground.** The ribbons follow the same learned-ground fit as before: the tilted plane, or the bumps with *Bend over bumps* on.
+- **Glow** (if you turn it on) is a soft band along the line, centred on the edge.
 
-**Before publishing on ESOUI:** LibGroupBroadcast message ids are shared between all addons and must be reserved on https://wiki.esoui.com/LibGroupBroadcast_IDs. No id is set or reserved yet. When you turn it on: pick a free block of 10 on that list (470-479 was free on 8 Dec 2026), add a row for the protocol `GroundHealMarkers` and one for the handler `GroundHealMarkers`, and put the first id in `Share.PROTOCOL_ID`. Everyone in a group needs the same id.
+New under **Appearance**:
+- **Line thickness (cm)**: 3-50, default 15. Also per skill under *Custom appearance*.
+- **Dark edge on lines**: a thin black border along both sides, for bright or busy floors. Off by default.
+
+Outline opacity: crisp lines are fully solid at 100%. Above 100% they don't get a second copy; they just stay solid longer while fading out.
+
+Cost: a circle is now ~72 small quads instead of 1-2 big ones. The engine is only told about the ones that change, so a still marker costs about the same once it has settled. Orbs move every quad each frame. Lite mode uses fewer pieces (up to 64, within ~2 cm of the circle). (1.8.1 made all of this lighter; see above.)
+
+### 1.7.5: cleanup
+- Needs LibAddonMenu-2.0 version 43 or newer. LibGroupBroadcast is no longer listed as an optional library (group sharing stays off).
+- Small code cleanups; nothing changes in game. Settings are kept.
 
 ### 1.7.4: much lighter in big groups, and Lite mode
 In a 12-player trial most of the addon's time went into one thing: every step a group member took near a marker made the learned ground there "new", so every marker redraw (orbs: every frame) worked the ground out again. Now:
@@ -51,7 +75,7 @@ A new **Memory (learned ground)** section starts with a short summary and a *Mor
 In *Skills*, every skill now has **Custom appearance** under its checkbox and color. Its settings only show while it is on (1.6.3). Turn it on and that skill gets its own fill, outline (up to 200%), glow, bright glow, size, fade-out time and height, starting from the current main look. The main *Appearance* settings stay the look for every other skill. Turning it off goes back to the main look and keeps the custom values for next time. Group members who see your areas "as their caster set them up" see the custom look too. (*Hide behind terrain and objects* stays a single main setting.)
 
 ### 1.5.7: your setup as the defaults
-New installs start with fill 0% (20% since 1.7.4, Echoing Vigor outline only), outline 200%, ally guesses off and Combat Prayer windup 0.35 s. *Bend over bumps* is marked work in progress.
+New installs start with fill 0%, outline 200%, ally guesses off and Combat Prayer windup 0.35 s. *Bend over bumps* is marked work in progress.
 
 ## Floor & slopes (1.5)
 ESO doesn't let addons ask where the ground is (there is no terrain-height or raycast function outside housing). So the addon **learns the ground**:
@@ -92,6 +116,7 @@ In 1.5.0, some clients (yours, if `/ghm probe` said *flat orientation not as exp
 In a simulated test (synthetic slopes and hills, walked paths, a bridge over a road), circles lay within about 1–2 cm of an even 23° slope and within roughly 10–25 cm of rolling hills. This was not checked in the game itself.
 
 ### If something looks off
+- **Markers went invisible** (after a boss mechanic, a teleport, a cutscene): type `/ghm fix`. Since 1.8.1 this should happen by itself.
 - **Tiled circles look jagged or the outline breaks into pieces**: the texture pieces are mirrored on your client. Type `/ghm flipu`. If it is still wrong, type `/ghm flipu` again (back) and `/ghm flipv`.
 - **Circles float or sink somewhere**: type `/ghm dots`. Walk around the spot a bit, or `/ghm forget` the zone if the saved ground there is wrong (e.g. after an area changed).
 - **`/ghm probe`** tells how your client tilts the 3D quads, and prints the raw axes it read (grey line):
@@ -115,6 +140,7 @@ In a simulated test (synthetic slopes and hills, walked paths, a bridge over a r
 | `/ghm debug` | print the ID and name of abilities you cast or receive |
 | `/ghm lite` | turn Lite mode on/off (same as *General > Lite mode*) |
 | `/ghm clear` | remove all circles |
+| `/ghm fix` | rebuild the 3D drawing, if markers went invisible |
 | `/ghm toggle` | turn the addon on/off |
 | `/ghm terrain` | how much ground is learned here and in total |
 | `/ghm dots` | show/hide the learned ground points around you (white = solid, green = few samples, yellow = several floors) |
@@ -130,7 +156,7 @@ A small movable window (drag it while the cursor is shown) with:
 - **BUFF**: tracked buffs/HoTs on you and the time left.
 - **Circles**: every circle being drawn, **INSIDE/outside** for you, and your distance compared to its radius. It also shows how the circle lies on the ground: *slope N°* (one tilted plane) or *N tiles* (bent over bumps).
 - **Ground**: learned points within 10 m, points learned per second, and whether you are *on ground* or *in the air*.
-- Bottom line: zone, and how your client tilts 3D quads (see `/ghm probe`).
+- Bottom line: zone, how often the 3D drawing was rebuilt and why (see `/ghm fix`), and how your client tilts 3D quads (see `/ghm probe`).
 
 When you're inside a circle, its heal should show ON. If a circle says INSIDE but the heal says off, the circle is in the wrong place.
 
@@ -164,7 +190,6 @@ Recasting a skill replaces your previous marker for it, like the game removes th
 - The ground is learned, not read from the game. In an area nobody has walked over yet, circles are flat at your feet until it gets mapped. Places only reached by jumping or flying aren't learned, and neither are steep cliffs nobody stands on.
 - Very sharp ground changes smaller than ~2 m (a single step, a narrow ditch) are smoothed.
 - Saved ground is capped at 40,000 points per zone and 120,000 overall; the zones you haven't visited longest are dropped first.
-- Group members' areas only show if they have this addon and LibGroupBroadcast. They arrive about a second after the cast (the game sends group data about once a second, shared with other addons that use it), so they appear slightly after the area itself.
 - Combat Prayer fires when the staff slams down, about 0.65s after the key press (measured in game). Until then the rectangle is faint and follows your character's facing. It locks when the heal lands, or after the *Combat Prayer windup* time. If it points the wrong way, use *Combat Prayer direction fix*.
 - Placement with Quickcast off is untested.
 - Skills are matched by English name and by ID. Some IDs are missing, so non-English clients may need entries under *Custom abilities*.

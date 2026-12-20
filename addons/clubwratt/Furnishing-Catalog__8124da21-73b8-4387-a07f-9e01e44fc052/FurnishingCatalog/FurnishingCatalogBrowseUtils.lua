@@ -297,6 +297,9 @@ end
 ---@param b { id: any, name: string, unnamed: boolean|nil }
 ---@return boolean
 function BrowseUtils.CompareByName(a, b)
+    if (a.sortLast == true) ~= (b.sortLast == true) then
+        return b.sortLast == true
+    end
     if (a.unnamed == true) ~= (b.unnamed == true) then
         return b.unnamed == true
     end

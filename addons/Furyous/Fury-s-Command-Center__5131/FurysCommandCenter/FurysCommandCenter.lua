@@ -25,7 +25,7 @@ local CC = FurysCommandCenter
 
 CC.name = "FurysCommandCenter"
 CC.title = "Fury's Command Center"
-CC.version = "2026.12.18.01"
+CC.version = "2026.12.19.05"
 
 ------------------------------------------------------------------------------
 -- What is registered
@@ -333,7 +333,7 @@ local function TitleIcon(name, parent, entry)
             entry.open()
         end
     end)
-    CC.Theme.Tip(icon, entry.name .. "\nLeft-click opens, right-click for settings.")
+    CC.Theme.Tip(icon, entry.name .. GetString(FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR))
     return icon
 end
 
@@ -410,7 +410,7 @@ end
 local function Chat(text) CC.Theme.Chat(text) end
 CC.Chat = Chat
 
-local HELP = "/fury opens the Command Center on the tab you last used (/fury bridge, /fury addons), /fury strip shows or hides the strip, /fury inbox opens the inbox, /fury stealth turns Stealth mode on or off, /fury start opens the Start here guide, /fury settings opens its page in Settings > Addons. The first two and Stealth mode have a key in Controls > Fury's Addons."
+local HELP = GetString(FURYSCOMMANDCENTER_FURY_OPENS_THE_COMMAND_CENTER_ON)
 
 local function Slash(text)
     local word = zo_strlower(zo_strtrim(text or ""))
@@ -435,8 +435,7 @@ local function Slash(text)
     end
 end
 
-ZO_CreateStringId("SI_BINDING_NAME_FURYSCOMMANDCENTER_VIEW", "Open or close Fury's Command Center")
-ZO_CreateStringId("SI_BINDING_NAME_FURYSCOMMANDCENTER_STRIP", "Show or hide the Command Center strip")
+-- (the key names in Controls are in lang/en.lua)
 
 local function OnActivated()
     EVENT_MANAGER:UnregisterForEvent(CC.name, EVENT_PLAYER_ACTIVATED)
@@ -453,7 +452,7 @@ local function OnActivated()
     CC.StartStrip()
     -- 1.0.31: on a new install the Start here walkthrough opens with the window the first time.
     if CC.saved.welcomed ~= true then CC.saved.walkthroughPending = true end
-    CC.Theme.Welcome(CC.saved, "welcomed", "Welcome to Fury's Command Center. The strip shows your Fury addons and what needs you; left-click an icon to open, right-click for that addon's settings, Shift+click for more. " .. HELP)
+    CC.Theme.Welcome(CC.saved, "welcomed", GetString(FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER) .. HELP)
 end
 
 local function OnLoaded(_, name)

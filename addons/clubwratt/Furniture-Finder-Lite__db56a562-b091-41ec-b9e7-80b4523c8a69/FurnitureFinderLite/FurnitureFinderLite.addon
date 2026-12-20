@@ -1,7 +1,7 @@
 ## Title: Furniture Finder Lite
 ## Author: clubwratt
-## Version: 1.0.3
-## AddOnVersion: 10003
+## Version: 1.1.0
+## AddOnVersion: 10100
 ## APIVersion: 101051 101052
 ## Description: Adds where a furnishing comes from to its tooltip: merchant, location, price, required achievement, event, plan. A light take on Furniture Finder by @Aldimar77, on the Furniture Catalogue database by wookiefriseur, manavortex and contributors, packed to use a fraction of the memory. Gamepad UI.
 ## SavedVariables: FurnitureFinderLiteSavedVars

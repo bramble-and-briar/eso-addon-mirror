@@ -25,10 +25,10 @@ local FILL_MS = 180                                   -- how long a new stack ta
 
 -- Sounds the stack tracker can play: { SOUNDS key, name in the settings }.
 QOL.STACK_SOUNDS = {
-    { "ABILITY_ULTIMATE_READY", "Ultimate ready" },
-    { "NEW_NOTIFICATION", "Notification" },
-    { "DUEL_START", "Duel horn" },
-    { "QUEST_COMPLETED", "Quest complete" },
+    { "ABILITY_ULTIMATE_READY", GetString(FURYSQUALITYOFLIFE_ULTIMATE_READY) },
+    { "NEW_NOTIFICATION", GetString(FURYSQUALITYOFLIFE_NOTIFICATION) },
+    { "DUEL_START", GetString(FURYSQUALITYOFLIFE_DUEL_HORN) },
+    { "QUEST_COMPLETED", GetString(FURYSQUALITYOFLIFE_QUEST_COMPLETE) },
 }
 
 -- The stacks we know. `buffs` and `abilities` give the most stacks for that buff or that
@@ -134,7 +134,7 @@ local function MakeRow(t)
     row.boxes = {}
     for n = 1, MOST do row.boxes[n] = MakeBox(name .. "Box" .. n, row.holder, (n - 1) * (SIZE + GAP)) end
     row.timer = WINDOW_MANAGER:CreateControl(name .. "Timer", row.control, CT_LABEL)
-    row.timer:SetFont("$(ANTIQUE_FONT)|18|thick-outline")
+    row.timer:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|18|thick-outline"))
     row.timer:SetDimensions(TIMER_W, SIZE)
     row.timer:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     row.timer:SetHidden(true)
@@ -171,7 +171,7 @@ local function Make()
     moveBox:SetAnchor(TOPLEFT, win, TOPLEFT, -4, -4)
     moveBox:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, 4, 4)
     hud = QOL.Theme.Hud(PREFIX, moveBox)
-    QOL.Theme.Tip(win, "Fury's Quality of Life: stack tracker. Move them all with \"Move my windows\" at the top of the Quality of Life settings.")
+    QOL.Theme.Tip(win, GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_STACK))
     -- only on the game screen, never in menus
     local fragment = ZO_HUDFadeSceneFragment:New(win)
     HUD_SCENE:AddFragment(fragment)

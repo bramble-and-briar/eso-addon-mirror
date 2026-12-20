@@ -52,12 +52,12 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [KillZaeler](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Blippi/KillZaeler__4543) | Blippi | PC / Mac | 1.7.0 |
 | [Kindler Beggar Liar Thief](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sshogrin/Kindler-Beggar-Liar-Thief__4321) | sshogrin | PC / Mac | 1.2.1 |
 | [KInfo - Inventory INFO \[GERMAN / ENGLISH\]](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KostiK/KInfo---Inventory-INFO-GERMAN-ENGLISH__1489) | KostiK | PC / Mac | 1.4.5 |
-| [King of the Kill](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Akalaan/King-of-the-Kill__5201) | Akalaan | PC / Mac | 19.0 |
+| [King of the Kill](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Akalaan/King-of-the-Kill__5201) | Akalaan | PC / Mac | 19.1 |
 | [Kinras Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/helixanon/Kinras-Tracker__3229) | helixanon | PC / Mac | v0 |
 | [KMailMaterials](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Konten/KMailMaterials__4934) | Konten | PC / Mac | 2.0.0 |
 | [Known Vendor Filter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ypselon/Known-Vendor-Filter__5049) | Ypselon | PC / Mac | 1.1 |
 | [KoMGuild](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/awfuldead/KoMGuild__2656) | awfuldead | PC / Mac | 1.2.3b |
-| [KoS Gaming Hub](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinisterpoet/KoS-Gaming-Hub__5247) | sinisterpoet | PC / Mac | 1.0.5 |
+| [KoS Gaming Hub](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinisterpoet/KoS-Gaming-Hub__5247) | sinisterpoet | PC / Mac | 1.0.11 |
 | [KOTATSU' STATION JP](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/fujisanndei/KOTATSU-STATION-JP__3504) | fujisanndei | PC / Mac | 1.0 |
 | [kozy-eso BuildPort](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KozyESO/kozy-eso-BuildPort__4938) | KozyESO | PC / Mac | 0.10.2 |
 | [KR Patch for Arkadius' Trade Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/whya5448/KR-Patch-for-Arkadius-Trade-Tools__2372) | whya5448 | PC / Mac | 1.0.3 |

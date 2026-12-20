@@ -30,29 +30,29 @@ local MAX_LINE = 1900      -- the game cuts saved strings off near 2000 bytes
 
 -- Event type codes -> label, group
 local TYPES = {
-    item_out   = { label = "Withdrew item",    group = "items" },
-    item_in    = { label = "Deposited item",   group = "items" },
-    gold_out   = { label = "Withdrew gold",    group = "gold" },
-    gold_in    = { label = "Deposited gold",   group = "gold" },
-    join       = { label = "Joined",           group = "roster" },
-    leave      = { label = "Left",             group = "roster" },
-    kick       = { label = "Kicked",           group = "roster" },
-    invite     = { label = "Invited",          group = "roster" },
-    promote    = { label = "Promoted",         group = "roster" },
-    demote     = { label = "Demoted",          group = "roster" },
-    app_ok     = { label = "Accepted application", group = "roster" },
-    app_no     = { label = "Declined application", group = "roster" },
-    bl_add     = { label = "Blacklisted",      group = "roster" },
-    bl_remove  = { label = "Removed from blacklist", group = "roster" },
+    item_out   = { label = GetString(FURYSGUILDTOOLSET_WITHDREW_ITEM),    group = "items" },
+    item_in    = { label = GetString(FURYSGUILDTOOLSET_DEPOSITED_ITEM),   group = "items" },
+    gold_out   = { label = GetString(FURYSGUILDTOOLSET_WITHDREW_GOLD),    group = "gold" },
+    gold_in    = { label = GetString(FURYSGUILDTOOLSET_DEPOSITED_GOLD),   group = "gold" },
+    join       = { label = GetString(FURYSGUILDTOOLSET_JOINED),           group = "roster" },
+    leave      = { label = GetString(FURYSGUILDTOOLSET_LEFT_2),             group = "roster" },
+    kick       = { label = GetString(FURYSGUILDTOOLSET_KICKED),           group = "roster" },
+    invite     = { label = GetString(FURYSGUILDTOOLSET_INVITED),          group = "roster" },
+    promote    = { label = GetString(FURYSGUILDTOOLSET_PROMOTED),         group = "roster" },
+    demote     = { label = GetString(FURYSGUILDTOOLSET_DEMOTED),          group = "roster" },
+    app_ok     = { label = GetString(FURYSGUILDTOOLSET_ACCEPTED_APPLICATION), group = "roster" },
+    app_no     = { label = GetString(FURYSGUILDTOOLSET_DECLINED_APPLICATION), group = "roster" },
+    bl_add     = { label = GetString(FURYSGUILDTOOLSET_BLACKLISTED),      group = "roster" },
+    bl_remove  = { label = GetString(FURYSGUILDTOOLSET_REMOVED_FROM_BLACKLIST), group = "roster" },
     -- 1.34.21: read from LibHistoire by the History tab when shown, never saved in the log.
-    kiosk_bid    = { label = "Bid on a trader",   group = "gold" },
-    kiosk_buy    = { label = "Hired a trader",    group = "gold" },
-    kiosk_refund = { label = "Bid refunded",      group = "gold" },
-    heraldry     = { label = "Paid for heraldry", group = "gold" },
-    sale         = { label = "Sold",              group = "trader" },
-    milestone    = { label = "Unlock",            group = "milestone" },
-    activity     = { label = "Customization",     group = "activity" },
-    ava          = { label = "Alliance War",      group = "ava" },
+    kiosk_bid    = { label = GetString(FURYSGUILDTOOLSET_BID_ON_A_TRADER),   group = "gold" },
+    kiosk_buy    = { label = GetString(FURYSGUILDTOOLSET_HIRED_A_TRADER),    group = "gold" },
+    kiosk_refund = { label = GetString(FURYSGUILDTOOLSET_BID_REFUNDED),      group = "gold" },
+    heraldry     = { label = GetString(FURYSGUILDTOOLSET_PAID_FOR_HERALDRY), group = "gold" },
+    sale         = { label = GetString(FURYSGUILDTOOLSET_SOLD),              group = "trader" },
+    milestone    = { label = GetString(FURYSGUILDTOOLSET_UNLOCK),            group = "milestone" },
+    activity     = { label = GetString(FURYSGUILDTOOLSET_CUSTOMIZATION),     group = "activity" },
+    ava          = { label = GetString(FURYSGUILDTOOLSET_ALLIANCE_WAR),      group = "ava" },
 }
 EventLog.TYPES = TYPES
 
@@ -214,9 +214,9 @@ function EventLog:ImportOldLog()
     local now = GetTimeStamp()
     if added > 0 or not sv.oldLogSince then sv.oldLogSince = now end
     if failed > 0 then
-        self.importNote = string.format("History log: %d of %d old events could not be moved to the smaller format. They are still safe in the old log, which stays in your saved file. Please report this in the addon's comments.", failed, #old)
+        self.importNote = string.format(GetString(FURYSGUILDTOOLSET_HISTORY_LOG_OF_OLD_EVENTS_COULD), failed, #old)
     elseif added > 0 then
-        self.importNote = string.format("History log: %s %s now saved in the new smaller format, each one checked. The old copy stays in your saved file as a backup for %d days.", ZO_CommaDelimitNumber(added), added == 1 and "event is" or "events are", BACKUP_DAYS)
+        self.importNote = string.format(GetString(FURYSGUILDTOOLSET_HISTORY_LOG_NOW_SAVED_IN_THE), ZO_CommaDelimitNumber(added), added == 1 and (GetString(FURYSGUILDTOOLSET_EVENT_IS)) or GetString(FURYSGUILDTOOLSET_EVENTS_ARE), BACKUP_DAYS)
     elseif now - sv.oldLogSince >= BACKUP_DAYS * 86400 then
         sv.entries, sv.oldLogSince = nil, nil
     end
@@ -400,11 +400,11 @@ end
 function EventLog.ReturnNote(r, takenTs, showNone)
     local state = EventLog.ReturnState(r)
     if state == "whole" then
-        return string.format("|c5EE6A0returned after %s|r", U.FormatDuration(r.lastTs - takenTs))
+        return string.format(GetString(FURYSGUILDTOOLSET_RETURNED_AFTER), U.FormatDuration(r.lastTs - takenTs))
     elseif state == "partial" then
-        return string.format("|cFFC857returned %d of %d|r", r.returned, r.taken)
+        return string.format(GetString(FURYSGUILDTOOLSET_RETURNED_OF), r.returned, r.taken)
     elseif showNone then
-        return "|cFF6B86not returned|r"
+        return GetString(FURYSGUILDTOOLSET_NOT_RETURNED)
     end
     return nil
 end
@@ -485,8 +485,8 @@ function EventLog:GapDone(added)
         if bank.sv.enabled then bank:AlertUncovered(oldCases) end   -- 2026.12.09.03: today's new alerts pop up
     end
     if hoppers and hoppers.sv then hoppers:RebuildFromLog(self.entries) end
-    U.Tell("history", "minor", "History gap check: %d %s LibHistoire skipped %s added from the game's own guild history.", added,
-        added == 1 and "event" or "events", added == 1 and "was" or "were")
+    U.Tell("history", "minor", GetString(FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_LIBHISTOIRE_SKIPPED_ADDED), added,
+        added == 1 and (GetString(FURYSGUILDTOOLSET_EVENT)) or GetString(FURYSGUILDTOOLSET_EVENTS), added == 1 and (GetString(FURYSGUILDTOOLSET_WAS)) or GetString(FURYSGUILDTOOLSET_WERE))
     GT.Report:RefreshIfShown()
 end
 
@@ -501,20 +501,20 @@ end
 
 function EventLog:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
-    options[#options + 1] = { type = "submenu", name = "History log and export", state = function() return sv.enabled end, controls = {
-        { type = "checkbox", name = "Keep a history log", getFunc = function() return sv.enabled end,
+    options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_HISTORY_LOG_AND_EXPORT), state = function() return sv.enabled end, controls = {
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_KEEP_A_HISTORY_LOG), getFunc = function() return sv.enabled end,
           setFunc = function(v) sv.enabled = v end, default = defaults.enabled, requiresReload = true },
-        { type = "slider", name = "Keep events for (days)", min = 7, max = 365, step = 1,
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_KEEP_EVENTS_FOR_DAYS), min = 7, max = 365, step = 1,
           getFunc = function() return sv.keepDays end, setFunc = function(v) sv.keepDays = v end, default = defaults.keepDays },
-        { type = "description", text = "The log is also saved in SavedVariables/FurysGuildToolset.lua after you log out or /reloadui, if you want the raw data. Each event is one line: guild id; event id; time; type; member; target; quantity; item link; gold; rank." },
-        { type = "button", name = "Remove old log backup",
-          tooltip = "Version 1.28.0 saves the History log in a smaller format and keeps the old copy in your saved file as a backup for " .. BACKUP_DAYS .. " days. Click to remove that backup now, so your saved file shrinks at your next logout or /reloadui. The History log itself is not touched. Asks first. Greyed out when there is no backup.",
+        { type = "description", text = GetString(FURYSGUILDTOOLSET_THE_LOG_IS_ALSO_SAVED_IN) },
+        { type = "button", name = GetString(FURYSGUILDTOOLSET_REMOVE_OLD_LOG_BACKUP),
+          tooltip = GetString(FURYSGUILDTOOLSET_VERSION_1_28_0_SAVES_THE) .. BACKUP_DAYS .. GetString(FURYSGUILDTOOLSET_DAYS_CLICK_TO_REMOVE_THAT_BACKUP),
           func = function()
-              GT.Actions.Confirm("Remove the old log backup", "Remove the old copy of the History log for good?\n\nThe log in the new format stays. This can't be undone.",
+              GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_REMOVE_THE_OLD_LOG_BACKUP), GetString(FURYSGUILDTOOLSET_REMOVE_THE_OLD_COPY_OF_THE),
                   function() self:RemoveOldLog() end)
           end,
           disabled = function() return self:OldLogCount() == 0 end,
-          isDangerous = true, warning = "Removes the old copy of the History log for good. The log in the new format stays." },
+          isDangerous = true, warning = GetString(FURYSGUILDTOOLSET_REMOVES_THE_OLD_COPY_OF_THE) },
     } }
 end
 
@@ -522,8 +522,8 @@ end
 function EventLog:BuildGuildSettings(controls, guildId)
     local g = GT:GuildSettings(self, guildId)
     controls[#controls + 1] = { type = "header", name = "Bank: put back" }
-    controls[#controls + 1] = { type = "slider", name = "Count a deposit as put back within (hours)", min = 1, max = 336, step = 1,
-        tooltip = "When a member deposits the same item they withdrew within this time, the withdrawal is marked as put back, whole or partly used. Stacks put back whole don't count toward bank alert limits. After changing this, click Rescan alerts.",
+    controls[#controls + 1] = { type = "slider", name = GetString(FURYSGUILDTOOLSET_COUNT_A_DEPOSIT_AS_PUT_BACK), min = 1, max = 336, step = 1,
+        tooltip = GetString(FURYSGUILDTOOLSET_WHEN_A_MEMBER_DEPOSITS_THE_SAME),
         getFunc = function() return g.returnHours end,
         setFunc = function(v) g.returnHours = v; self.returns = nil; GT.Report:RefreshIfShown() end,
         default = self.defaults.returnHours }

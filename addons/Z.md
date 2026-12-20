@@ -14,6 +14,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ZAM Stats Quests](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Seerah/ZAM-Stats-Quests__22) | Seerah | PC / Mac | 1.0.6 |
 | [ZeebsOffTaunt](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zbzszzzt123/ZeebsOffTaunt__3756) | zbzszzzt123 | PC / Mac | 1.0 |
 | [Zen Mode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Zen-Mode__50f4bf90-eb23-4a49-bc11-f66647088d91) | clubwratt | Console | — |
+| [Zera UI – Xbox Series (Unofficial Beta)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ElTioGrillo/Zera-UI-Xbox-Series-Unofficial-Beta__a2872b6c-b1b7-4233-bc38-cdf398e9bcce) | ElTioGrillo | Console | — |
 | [ZeraUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Zerakthion/ZeraUI__5116) | Zerakthion | PC / Mac | 1.2.16 |
 | [Zero Panel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zero.esoui/Zero-Panel__4540) | zero.esoui | PC / Mac | R1.0.0 |
 | [Zeth's Experience Scroll Reminder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zetheras/Zeth-s-Experience-Scroll-Reminder__3107) | zetheras | PC / Mac | 1.02 |

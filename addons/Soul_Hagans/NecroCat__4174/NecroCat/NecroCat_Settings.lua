@@ -655,12 +655,23 @@ RenderTabContent = function(tabId)
             currentY
         )
 
-        currentY = CreateCheckbox(scrollChild, "Кнопка телепорта в Хранилище Ненайти",
-            function() return NC.savedVars and (NC.savedVars.showVaultIcon ~= false) end,
+        currentY = CreateCheckbox(scrollChild, GetString(SI_NC_LAM_SHOW_VAULT),
+            function() return NC.savedVars and NC.savedVars.showVaultIcon end,
             function(v) 
                 if NC.savedVars then 
                     NC.savedVars.showVaultIcon = v 
                     if NC.VaultIcon then NC.VaultIcon:SetHidden(not v) end
+                end
+            end,
+            currentY
+        )
+
+        currentY = CreateCheckbox(scrollChild, GetString(SI_NC_LAM_SHOW_ARCHIVE),
+            function() return NC.savedVars and NC.savedVars.showArchiveIcon end,
+            function(v) 
+                if NC.savedVars then 
+                    NC.savedVars.showArchiveIcon = v 
+                    if NC.ArchiveIcon then NC.ArchiveIcon:SetHidden(not v) end
                 end
             end,
             currentY
@@ -679,14 +690,29 @@ RenderTabContent = function(tabId)
             end,
             currentY
         )
-        currentY = CreateSlider(scrollChild, "Позиция кнопки Хранилища (X)", 0, 800, 1,
+
+        currentY = CreateSlider(scrollChild, GetString(SI_NC_LAM_VAULT_X), 0, 800, 1,
             function() return (NC.savedVars and NC.savedVars.vaultXCoord) or 60 end,
             function(v)
                 if NC.savedVars then
                     NC.savedVars.vaultXCoord = v
-                    if NC.VaultIcon then
+                    if NC.VaultIcon and ZO_ChatWindow then
                         NC.VaultIcon:ClearAnchors()
                         NC.VaultIcon:SetAnchor(TOPRIGHT, ZO_ChatWindow, TOPRIGHT, -v, 10)
+                    end
+                end
+            end,
+            currentY
+        )
+
+        currentY = CreateSlider(scrollChild, GetString(SI_NC_LAM_ARCHIVE_X), 0, 800, 1,
+            function() return (NC.savedVars and NC.savedVars.archiveXCoord) or 90 end,
+            function(v)
+                if NC.savedVars then
+                    NC.savedVars.archiveXCoord = v
+                    if NC.ArchiveIcon and ZO_ChatWindow then
+                        NC.ArchiveIcon:ClearAnchors()
+                        NC.ArchiveIcon:SetAnchor(TOPRIGHT, ZO_ChatWindow, TOPRIGHT, -v, 10)
                     end
                 end
             end,

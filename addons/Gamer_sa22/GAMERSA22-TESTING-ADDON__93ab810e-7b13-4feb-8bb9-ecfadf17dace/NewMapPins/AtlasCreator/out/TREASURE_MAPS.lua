@@ -1,0 +1,16 @@
+return {
+    ["../textures/Treasure_1.dds"] = 1,
+    ["../textures/Treasure_2.dds"] = 2,
+    ["../textures/Treasure_3.dds"] = 3,
+    ["../textures/Treasure_4.dds"] = 4,
+    ["esoui/art/icons/gear_reach_staff_c.dds"] = 5,
+    ["esoui/art/icons/gear_reach_2hsword_c.dds"] = 6,
+    ["esoui/art/icons/gear_reach_bow_c.dds"] = 7,
+    ["esoui/art/icons/gear_reach_1haxe_c.dds"] = 8,
+    ["esoui/art/icons/gear_reach_shield_c.dds"] = 9,
+    ["esoui/art/icons/gear_reach_2haxe_c.dds"] = 10,
+    ["esoui/art/icons/gear_reach_dagger_c.dds"] = 11,
+    ["esoui/art/icons/gear_reach_1hhammer_c.dds"] = 12,
+    ["esoui/art/icons/gear_reach_1hsword_c.dds"] = 13,
+    ["esoui/art/icons/gear_reach_2hhammer_c.dds"] = 14,
+}

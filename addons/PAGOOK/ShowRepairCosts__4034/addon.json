@@ -54,7 +54,7 @@
     "ShowRepairCosts"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4034/",
-  "fingerprint": "aa97b6e8bc3e0073c468c300bc6a70317db9d04a647ea97f6a6473a0b43b3cce",
+  "fingerprint": "8c549c1825a07a92ad94b1ed475da4f84862c73d43c3d1b118754af2af7dacc7",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw16251.png",
     "https://cdn-eso.mmoui.com/preview/pvw19473.png"
@@ -65,11 +65,11 @@
   "source_id": "4034",
   "source_url": "https://www.esoui.com/downloads/info4034-ShowRepairCosts.html",
   "stats": {
-    "downloads": 1398,
+    "downloads": 1410,
     "favorites": 0,
-    "monthly_downloads": 79
+    "monthly_downloads": 87
   },
   "title": "ShowRepairCosts",
-  "updated_at": 1797544773000,
+  "updated_at": 1797726025000,
   "version": "1.0"
 }

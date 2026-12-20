@@ -19,14 +19,14 @@ local buttons, heads = {}, {}
 local lastSide          -- the text this page put in the side panel last
 
 local COLUMNS = {
-    { key = "name",  text = "Set",         group = "Group", x = 6,   w = 250, tip = "The name. The worn-gear mark in front: all of it is on now." },
-    { key = "loc",   text = "Type",        group = "Sets",  x = 262, w = 104, tip = "A set: Armor, Jewelry, Monster or Custom (the slots it holds). A group: how many sets it holds." },
-    { key = "where", text = "Where it is", x = 372, w = 210, tip = "Where its pieces are now. Your bank and storage chests are only looked at with Gear storage on." },
+    { key = "name",  text = GetString(FURYSARMORY_SET_3),         group = GetString(FURYSARMORY_GROUP_4), x = 6,   w = 250, tip = GetString(FURYSARMORY_THE_NAME_THE_WORN_GEAR_MARK) },
+    { key = "loc",   text = GetString(FURYSARMORY_TYPE_2),        group = GetString(FURYSARMORY_SETS_HEAD), x = 262, w = 104, tip = GetString(FURYSARMORY_A_SET_ARMOR_JEWELRY_MONSTER_OR) },
+    { key = "where", text = GetString(FURYSARMORY_WHERE_IT_IS), x = 372, w = 210, tip = GetString(FURYSARMORY_WHERE_ITS_PIECES_ARE_NOW_YOUR) },
 }
 local TAGS = {
     { key = "dps",  text = "DPS" },
-    { key = "heal", text = "Heal" },
-    { key = "tank", text = "Tank" },
+    { key = "heal", text = GetString(FURYSARMORY_HEAL) },
+    { key = "tank", text = GetString(FURYSARMORY_TANK) },
 }
 
 local function T() return A.Theme end
@@ -42,10 +42,10 @@ function A.ShowSetSide()
         if group then
             lastSide = A.GroupText(group)
         else
-            lastSide = ("Groups\n\n"
-                .. "A group is a list of gear sets under a name: Set 1, Set 2 and so on. Wear puts all of them on in one go, with one set check for the whole outfit. Groups are the same on all your characters.\n\n"
-                .. "To start: put on the gear you want, press New group, press From what I wear, name it and save. Or add the sets yourself.\n\n"
-                .. "A group points at your gear sets. Change a set and every group that holds it follows.")
+            lastSide = (GetString(FURYSARMORY_GROUPS)
+                .. GetString(FURYSARMORY_A_GROUP_IS_A_LIST_OF)
+                .. GetString(FURYSARMORY_TO_START_PUT_ON_THE_GEAR)
+                .. GetString(FURYSARMORY_A_GROUP_POINTS_AT_YOUR_GEAR))
         end
         A.ShowText(lastSide)
         return
@@ -54,12 +54,12 @@ function A.ShowSetSide()
     if set then
         lastSide = A.SetText(set)
     else
-        lastSide = ("Gear sets\n\n"
-            .. "A gear set is a name and the pieces for the slots you tick: Armor, Jewelry, Monster, or Custom (any 1 to 14 slots). Gear sets are one list for all your characters; each one uses its own copies of the pieces.\n\n"
-            .. "To start: press New set, pick Armor, Jewelry or Monster (or tick the slots), then pick a piece. The other slots fill in with pieces of the same set you own, and you can change any of them.\n\n"
-            .. "A variation can hold gear sets too: pick it on the Variations tab and press Gear sets under it.\n\n"
-            .. "Double-click a set to wear it. A set check runs first, before anything moves.\n\n"
-            .. "DPS, Heal and Tank are only tags to keep the list in order.")
+        lastSide = (GetString(FURYSARMORY_GEAR_SETS_3)
+            .. GetString(FURYSARMORY_A_GEAR_SET_IS_A_NAME)
+            .. GetString(FURYSARMORY_TO_START_PRESS_NEW_SET_PICK)
+            .. GetString(FURYSARMORY_A_VARIATION_CAN_HOLD_GEAR_SETS)
+            .. GetString(FURYSARMORY_DOUBLE_CLICK_A_SET_TO_WEAR)
+            .. GetString(FURYSARMORY_DPS_HEAL_AND_TANK_ARE_ONLY))
     end
     A.ShowText(lastSide)
 end
@@ -68,6 +68,7 @@ end
 -- Rows
 ------------------------------------------------------------------------------
 local function SetupRow(row, data)
+    A.ThemeRow(row, "FurysArmorySetRow")   -- 2026.12.19: ESO theme
     row:GetNamedChild("Name"):SetText((data.on and "|t18:18:EsoUI/Art/Inventory/inventory_icon_equipped.dds|t " or "") .. data.name)
     row:GetNamedChild("Loc"):SetText(data.locText)
     row:GetNamedChild("Where"):SetText(data.where)
@@ -76,6 +77,7 @@ local function SetupRow(row, data)
 end
 
 local function SetupGroup(row, data)
+    A.ThemeRow(row, "FurysArmoryGroup")   -- 2026.12.19: ESO theme
     local name, hint, line = row:GetNamedChild("Name"), row:GetNamedChild("Hint"), row:GetNamedChild("Line")
     name:SetText(data.text)
     hint:SetText(data.hint)
@@ -112,23 +114,27 @@ local function UpdateButtons()
     local id = pickedId[mode]
     local has = id ~= nil and (mode == "groups" and A.Groups() or A.Sets())[id] ~= nil
     for _, name in ipairs({ "Wear", "Edit", "Delete" }) do buttons[name]:SetEnabled(has) end
-    buttons.New:SetText(mode == "groups" and "New group" or "New set")
+    buttons.New:SetText(mode == "groups" and (GetString(FURYSARMORY_NEW_GROUP)) or GetString(FURYSARMORY_NEW_SET))
     locDrop:SetHidden(mode == "groups")
 end
 
+local MYTHIC_MAX_W = 366   -- window 1010 wide, the button starts at 628, 16 margin
 local function FillMythic()
     local mythics = A.Mythics()
     local at, worn = A.WornMythic()
-    local choices, value = { { id = "none", label = "None" } }, "none"
+    local choices, value = { { id = "none", label = GetString(FURYSARMORY_NONE_2) } }, "none"
     for i, it in ipairs(mythics) do
         choices[#choices + 1] = { id = i, label = A.PieceInfo(it.link).name, text = A.PieceInfo(it.link).name .. "  (" .. it.where .. ")" }
         if at and A.ItemSig(it.link) == A.ItemSig(worn.link) then value = i end
     end
-    T().SetDrop(mythicDrop, { prefix = "Mythic: ", choices = choices, value = value, min = 150,
-        tip = "The mythic you wear, picked on its own: it goes over any gear set, in its own slot. None puts the piece of your gear set for that slot back.",
+    T().SetDrop(mythicDrop, { prefix = GetString(FURYSARMORY_MYTHIC), choices = choices, value = value, min = 150,
+        tip = GetString(FURYSARMORY_THE_MYTHIC_YOU_WEAR_PICKED_ON),
         onPick = function(id)
             if id == "none" then A.MythicOff() else A.WearMythic(mythics[id]) end
         end })
+    -- 2026.12.19.12: a long mythic name (Russian) made the button stick out of the window. Cap it at the
+    -- room to the window's right edge; LibFury then draws the text smaller to fit.
+    if mythicDrop:GetWidth() > MYTHIC_MAX_W then mythicDrop:SetWidth(MYTHIC_MAX_W) end
 end
 
 -- force: draw the side panel too, even when it shows something else (an armory backup).
@@ -145,7 +151,7 @@ function A.RefreshSets(force)
             if on then onNow[#onNow + 1] = set.name end
             local names = A.GroupSetNames(set)
             rows[#rows + 1] = { mode = mode, id = id, name = set.name, tags = set.tags or {}, where = where, on = on,
-                                locText = zo_strformat("<<1>> <<2>>", #names, #names == 1 and "set" or "sets"),
+                                locText = zo_strformat(GetString(FURYSARMORY_COUNT_WORDS), #names, #names == 1 and (GetString(FURYSARMORY_SET_SHORT)) or GetString(FURYSARMORY_SETS_SHORT)),
                                 words = table.concat(names, " "), names = names }
         else
             local where, on = A.SetWhere(set, items)
@@ -174,20 +180,20 @@ function A.RefreshSets(force)
         end
         if #mine == 0 and not always then return end
         data[#data + 1] = ZO_ScrollList_CreateDataEntry(GROUP_TYPE, { text = text,
-            hint = zo_strformat("<<1>> <<2>>", #mine, mode == "groups" and (#mine == 1 and "group" or "groups") or (#mine == 1 and "set" or "sets")) })
+            hint = zo_strformat(GetString(FURYSARMORY_COUNT_WORDS), #mine, mode == "groups" and (#mine == 1 and (GetString(FURYSARMORY_GROUP_2)) or GetString(FURYSARMORY_GROUPS_2)) or (#mine == 1 and (GetString(FURYSARMORY_SET_4)) or GetString(FURYSARMORY_SETS))) })
         for _, r in ipairs(mine) do data[#data + 1] = ZO_ScrollList_CreateDataEntry(ROW_TYPE, r) end
     end
     for _, tag in ipairs(TAGS) do
         Group(tag.text, function(tags) return tags[tag.key] == true end, true)
     end
-    Group("No tag", function(tags) return not tags.dps and not tags.heal and not tags.tank end, false)
+    Group(GetString(FURYSARMORY_NO_TAG), function(tags) return not tags.dps and not tags.heal and not tags.tank end, false)
     ZO_ScrollList_Commit(list)
     PaintHeads()
 
-    local choices = { { id = "all", label = "All" } }
+    local choices = { { id = "all", label = GetString(FURYSARMORY_ALL) } }
     for _, l in ipairs(A.SET_KINDS) do choices[#choices + 1] = { id = l.id, label = l.label } end
-    T().SetDrop(locDrop, { prefix = "Type: ", choices = choices, value = locFilter, min = 150,
-        tip = "Show only one type of set: Armor, Custom, Jewelry or Monster.",
+    T().SetDrop(locDrop, { prefix = GetString(FURYSARMORY_TYPE), choices = choices, value = locFilter, min = 150,
+        tip = GetString(FURYSARMORY_SHOW_ONLY_ONE_TYPE_OF_SET),
         onPick = function(id)
             locFilter = id
             A.RefreshSets()
@@ -195,9 +201,9 @@ function A.RefreshSets(force)
     FillMythic()
 
     table.sort(onNow)
-    footer:SetText(zo_strformat("<<1>> <<2>>, the same on all your characters.  <<3>>", total,
-        mode == "groups" and (total == 1 and "group" or "groups") or (total == 1 and "gear set" or "gear sets"),
-        #onNow > 0 and ("On now: " .. table.concat(onNow, ", ") .. ".") or "Click a row to see it, double-click to wear it."))
+    footer:SetText(zo_strformat(GetString(FURYSARMORY_THE_SAME_ON_ALL_YOUR_CHARACTERS), total,
+        mode == "groups" and (total == 1 and (GetString(FURYSARMORY_GROUP_2)) or GetString(FURYSARMORY_GROUPS_2)) or (total == 1 and (GetString(FURYSARMORY_GEAR_SET)) or GetString(FURYSARMORY_GEAR_SETS_4)),
+        #onNow > 0 and (GetString(FURYSARMORY_ON_NOW_2) .. table.concat(onNow, ", ") .. ".") or GetString(FURYSARMORY_CLICK_A_ROW_TO_SEE_IT)))
     if pickedId[mode] and not sets[pickedId[mode]] then pickedId[mode] = nil end
     UpdateButtons()
     if mine then A.ShowSetSide() end
@@ -212,15 +218,15 @@ function A.SetRowEnter(row)
     if not data then return end
     local lines = {}
     if data.mode == "groups" then
-        lines[#lines + 1] = "Sets: " .. (#data.names > 0 and table.concat(data.names, ", ") or "none")
+        lines[#lines + 1] = GetString(FURYSARMORY_SETS_2) .. (#data.names > 0 and table.concat(data.names, ", ") or GetString(FURYSARMORY_NONE))
     else
-        lines[#lines + 1] = "Type: " .. data.locText
-        lines[#lines + 1] = zo_strformat("Pieces: <<1>>", data.pieces)
+        lines[#lines + 1] = GetString(FURYSARMORY_TYPE) .. data.locText
+        lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_PIECES_3), data.pieces)
         for _, line in ipairs(A.SetPieceLines(A.Sets()[data.id])) do lines[#lines + 1] = "   " .. line end
     end
-    lines[#lines + 1] = "Tags: " .. A.TagText(data)
-    if data.on then lines[#lines + 1] = "All of it is on now." end
-    lines[#lines + 1] = "Double-click to wear it."
+    lines[#lines + 1] = GetString(FURYSARMORY_TAGS) .. A.TagText(data)
+    if data.on then lines[#lines + 1] = GetString(FURYSARMORY_ALL_OF_IT_IS_ON_NOW) end
+    lines[#lines + 1] = GetString(FURYSARMORY_DOUBLE_CLICK_TO_WEAR_IT)
     T().ShowTip(row, { title = data.name, text = table.concat(lines, "\n") })
 end
 
@@ -274,9 +280,9 @@ local function Delete()
     if mode == "groups" then
         local group = id and A.Groups()[id]
         if not group then return end
-        T().Confirm("Delete", "Delete the group " .. group.name .. "? Its gear sets stay. This can't be undone.", "Delete", function()
+        T().Confirm(GetString(FURYSARMORY_DELETE), GetString(FURYSARMORY_DELETE_THE_GROUP) .. group.name .. GetString(FURYSARMORY_ITS_GEAR_SETS_STAY_THIS_CAN), GetString(FURYSARMORY_DELETE), function()
             A.Groups()[id] = nil
-            A.Msg("Deleted the group " .. group.name .. ".")
+            A.Msg(GetString(FURYSARMORY_DELETED_THE_GROUP) .. group.name .. ".")
             pickedId.groups = nil
             A.RefreshSets(true)
         end, nil, "danger")
@@ -293,7 +299,7 @@ local function Delete()
         return false
     end
     for _, group in pairs(A.Groups()) do
-        if Holds(group.list) then users[#users + 1] = group.name .. " (group)" end
+        if Holds(group.list) then users[#users + 1] = group.name .. GetString(FURYSARMORY_GROUP_3) end
     end
     for _, var in pairs(A.Char().vars) do
         if Holds(var.sets) then users[#users + 1] = var.name end
@@ -302,9 +308,9 @@ local function Delete()
         if Holds(var.sets) then users[#users + 1] = var.name end
     end
     table.sort(users)
-    local text = "Delete the gear set " .. set.name .. " for all your characters? Its pieces stay where they are. This can't be undone."
-    if #users > 0 then text = text .. "\n\nIt leaves: " .. table.concat(users, ", ") .. ". Variations on your other characters drop it too." end
-    T().Confirm("Delete", text, "Delete", function()
+    local text = GetString(FURYSARMORY_DELETE_THE_GEAR_SET) .. set.name .. GetString(FURYSARMORY_FOR_ALL_YOUR_CHARACTERS_ITS_PIECES)
+    if #users > 0 then text = text .. GetString(FURYSARMORY_IT_LEAVES) .. table.concat(users, ", ") .. GetString(FURYSARMORY_VARIATIONS_ON_YOUR_OTHER_CHARACTERS_DROP) end
+    T().Confirm(GetString(FURYSARMORY_DELETE), text, GetString(FURYSARMORY_DELETE), function()
         local function Drop(list)
             for i = #(list or {}), 1, -1 do
                 if list[i] == id then table.remove(list, i) end
@@ -318,7 +324,7 @@ local function Delete()
         for loc, setId in pairs(worn) do
             if setId == id then worn[loc] = nil end
         end
-        A.Msg("Deleted the gear set " .. set.name .. ".")
+        A.Msg(GetString(FURYSARMORY_DELETED_THE_GEAR_SET) .. set.name .. ".")
         pickedId.sets = nil
         A.RefreshSets(true)
     end, nil, "danger")
@@ -336,20 +342,20 @@ local function FromWorn()
 end
 
 local BUTTONS = {
-    { key = "Wear", text = "Wear", kind = "main", fn = WearPicked,
-      tip = "Puts the picked set's pieces on (a group: every set of it, in one go) and leaves the rest of what you have on alone. A set check runs first, before anything moves. With Gear storage on, pieces come out of your open bank and the ones they replace go back in." },
-    { key = "New", text = "New set", fn = function() if mode == "groups" then A.ShowGroupEdit(nil) else A.ShowSetEdit(nil) end end,
-      tip = "Gear sets: makes a new set (a name, its slots and a piece for each). Groups: makes a new group (a name and a list of gear sets)." },
-    { key = "Edit", text = "Edit", fn = function()
+    { key = "Wear", text = GetString(FURYSARMORY_WEAR), kind = "main", fn = WearPicked,
+      tip = GetString(FURYSARMORY_PUTS_THE_PICKED_SET_S_PIECES) },
+    { key = "New", text = GetString(FURYSARMORY_NEW_SET), fn = function() if mode == "groups" then A.ShowGroupEdit(nil) else A.ShowSetEdit(nil) end end,
+      tip = GetString(FURYSARMORY_GEAR_SETS_MAKES_A_NEW_SET) },
+    { key = "Edit", text = GetString(FURYSARMORY_EDIT), fn = function()
           local id = pickedId[mode]
           if not id then return end
           if mode == "groups" then A.ShowGroupEdit(id) else A.ShowSetEdit(id) end
       end,
-      tip = "Changes the picked set (name, tags, pieces) or the picked group (name, tags, sets)." },
-    { key = "Delete", text = "Delete", kind = "danger", fn = Delete,
-      tip = "Deletes the picked set or group. Pieces stay where they are, and deleting a group leaves its sets." },
-    { key = "Worn", text = "From what I wear", w = 160, fn = FromWorn,
-      tip = "Makes a gear set for every set you have on (skipping the ones already saved) and puts them all in one group, ready to wear on any character." },
+      tip = GetString(FURYSARMORY_CHANGES_THE_PICKED_SET_NAME_TAGS) },
+    { key = "Delete", text = GetString(FURYSARMORY_DELETE), kind = "danger", fn = Delete,
+      tip = GetString(FURYSARMORY_DELETES_THE_PICKED_SET_OR_GROUP) },
+    { key = "Worn", text = GetString(FURYSARMORY_FROM_WHAT_I_WEAR), w = 160, fn = FromWorn,
+      tip = GetString(FURYSARMORY_MAKES_A_GEAR_SET_FOR_EVERY_2) },
 }
 
 -- which = "vars", "sets" or "groups"
@@ -394,14 +400,14 @@ end
 
 function A.BuildSetsPage(window)
     win = window
-    tabVars = MakeTab("FurysArmoryWindowTabVars", "Variations", 110, function() ShowPage("vars") end,
-        "Your variations: skills, bars, attributes, gear and champion bar, loaded as one.")
+    tabVars = MakeTab("FurysArmoryWindowTabVars", GetString(FURYSARMORY_VARIATIONS_2), 110, function() ShowPage("vars") end,
+        GetString(FURYSARMORY_YOUR_VARIATIONS_SKILLS_BARS_ATTRIBUTES_GEAR))
     tabVars:SetAnchor(TOPLEFT, win, TOPLEFT, 14, 56)
-    tabSets = MakeTab("FurysArmoryWindowTabSets", "Gear sets", 100, function() ShowPage("sets") end,
-        "Your gear sets, the same on all your characters: worn over any variation, or held by a variation.")
+    tabSets = MakeTab("FurysArmoryWindowTabSets", GetString(FURYSARMORY_GEAR_SETS_2), 100, function() ShowPage("sets") end,
+        GetString(FURYSARMORY_YOUR_GEAR_SETS_THE_SAME_ON))
     tabSets:SetAnchor(LEFT, tabVars, RIGHT, 6, 0)
-    tabGroups = MakeTab("FurysArmoryWindowTabGroups", "Groups", 80, function() ShowPage("groups") end,
-        "Groups of gear sets, worn in one go.")
+    tabGroups = MakeTab("FurysArmoryWindowTabGroups", GetString(FURYSARMORY_GROUPS_3), 80, function() ShowPage("groups") end,
+        GetString(FURYSARMORY_GROUPS_OF_GEAR_SETS_WORN_IN))
     tabGroups:SetAnchor(LEFT, tabSets, RIGHT, 6, 0)
     T().TabActive(tabVars, true)
     T().TabActive(tabSets, false)
@@ -416,8 +422,8 @@ function A.BuildSetsPage(window)
     page:SetAnchorFill(win)
     page:SetHidden(true)
 
-    search = T().SearchBox("FurysArmoryWindowSetsSearch", page, 300, "Search", function() A.RefreshSets() end,
-        "Type part of a set's name, type, tag or where it is to show only those.")
+    search = T().SearchBox("FurysArmoryWindowSetsSearch", page, 300, GetString(FURYSARMORY_SEARCH), function() A.RefreshSets() end,
+        GetString(FURYSARMORY_TYPE_PART_OF_A_SET_S))
     search:SetAnchor(TOPLEFT, win, TOPLEFT, 16, 96)
     locDrop = T().DropDown("FurysArmoryWindowSetsLoc", page)
     locDrop:SetHeight(30)
@@ -443,7 +449,7 @@ function A.BuildSetsPage(window)
             end
             A.RefreshSets()
         end)
-        b:SetHandler("OnMouseEnter", function(self) T().ShowTip(self, col.tip .. " Click to sort; click again to turn the order around.") end)
+        b:SetHandler("OnMouseEnter", function(self) T().ShowTip(self, col.tip .. GetString(FURYSARMORY_CLICK_TO_SORT_CLICK_AGAIN_TO)) end)
         heads[col.key] = b
     end
 
@@ -468,7 +474,7 @@ function A.BuildSetsPage(window)
     end
 
     footer = WINDOW_MANAGER:CreateControl("FurysArmoryWindowSetsFooter", page, CT_LABEL)
-    footer:SetFont("$(ANTIQUE_FONT)|15|soft-shadow-thin")
+    footer:SetFont(A.Theme.Font("$(ANTIQUE_FONT)|15|soft-shadow-thin"))
     footer:SetColor(T().MUTED:UnpackRGBA())
     footer:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     footer:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -12)

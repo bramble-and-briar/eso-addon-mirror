@@ -9,7 +9,7 @@ local SL = ShoppingList
 
 SL.name = "ShoppingList"            -- the add-on's folder and manifest name, as EVENT_ADD_ON_LOADED reports it
 SL.displayName = "Shopping List"
-SL.version = "1.3.0"
+SL.version = "1.4.0"
 SL.savedVarsName = "ShoppingListSavedVars"
 SL.savedVarsVersion = 1
 -- The API's number: raised whenever a function or the change event changes what it takes or gives

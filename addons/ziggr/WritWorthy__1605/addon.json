@@ -22,7 +22,7 @@
     "WritWorthy"
   ],
   "download_url": "https://www.esoui.com/downloads/dl1605/",
-  "fingerprint": "f01de7be1aeea863b5c5177156f181391180a693430df731adb08f51f8c47537",
+  "fingerprint": "1459ab8ac8b9560d2026553b819445d73283dadd23c3a188dae9919423e59603",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw5719.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw5262.jpg",
@@ -40,11 +40,11 @@
   "source_id": "1605",
   "source_url": "https://www.esoui.com/downloads/info1605-WritWorthy.html",
   "stats": {
-    "downloads": 2630244,
+    "downloads": 2640927,
     "favorites": 993,
-    "monthly_downloads": 52065
+    "monthly_downloads": 47875
   },
   "title": "WritWorthy",
-  "updated_at": 1797188859000,
-  "version": "7.6.7"
+  "updated_at": 1797690025000,
+  "version": "7.6.8"
 }

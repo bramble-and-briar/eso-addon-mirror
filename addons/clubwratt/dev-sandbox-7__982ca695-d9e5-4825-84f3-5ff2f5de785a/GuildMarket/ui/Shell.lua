@@ -96,6 +96,7 @@ local Input = GM.Input
 local Choices = GM.Choices
 local Nav = GM.Nav
 local Views = GM.Views
+local Actions = GM.Actions
 local Bar = GM.Bar
 local Page = GM.Page
 
@@ -174,7 +175,11 @@ end
 local function Pressed(row)
   local from = stack[depth]
   local place = Nav.Place(from.name)
-  local press = place.press
+  local press = Nav.Press(place, row, Views.Get(place.view))
+  if press.run then
+    Actions.Get(press.run).run(row, from)     -- (a press that runs an action opens no place: Nav)
+    return
+  end
   local opened = Nav.Place(press.open)
   local landOnRow = press.cursor == "row"
   Push({ name = opened.name, view = opened.view, host = from.host,

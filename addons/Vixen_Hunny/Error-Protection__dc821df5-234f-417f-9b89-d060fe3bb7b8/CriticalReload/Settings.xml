@@ -1,0 +1,6 @@
+<GuiXml>
+    <Controls>
+        <!-- The game's own gamepad menu screen. Created from Settings.lua. -->
+        <TopLevelControl name="CriticalReloadGamepadTemplate" inherits="ZO_Gamepad_ParametricList_Screen" virtual="true" />
+    </Controls>
+</GuiXml>

@@ -8,6 +8,9 @@
 --                         it is computed the first time a query reads it.
 --   build(rows, def)      fills `rows` (array of row tables keyed by lower-case column names)
 --   live = true           rebuild on every query (inventory, effects, ...) instead of caching
+--   save                  keep the rows in LibESQL_SV instead of only in memory. Built-in
+--                         tables do unless save = false; other add-ons' need save = true
+--   saveKey() -> value    optional: saved rows are used only while this stays the same
 --   lookup(key) -> row    optional direct fetch by primary key
 --
 -- Other add-ons register their own tables the same way: LibESQL.RegisterTable(def).
@@ -126,16 +129,104 @@ function E.UnregisterTable(name)
 end
 
 function E.GetTable(name)
-    local key = lower(name)
-    local def = E.tables[key]
-    -- generated sv_* tables only exist after the SavedVariables scan, which
-    -- no longer runs at login: run it now, the first time one is asked for.
-    -- (No pcall: the scan ticks, and a tick may yield inside an async query.)
-    if not def and not E.svScanned and key:sub(1, 3) == "sv_" and E.EnsureSavedVariablesScanned then
-        E.EnsureSavedVariablesScanned()
-        def = E.tables[key]
+    return E.tables[lower(name)]
+end
+
+---------------------------------------------------------------------------
+-- Pulled data: rows read from the game, kept in LibESQL_SV
+--
+-- The saved table IS the cache (def.cache points at it), so there is only one
+-- copy. Lazy column values go in def.lazy, never in the saved rows: many of
+-- them change ("unlocked"), and they must be read again next session.
+---------------------------------------------------------------------------
+E.SAVE_PULLED = true                                -- false: keep pulled rows in memory only
+E.PULL_MAX_ROWS = E.isConsole and 5000 or 50000     -- bigger tables stay in memory
+local MAX_SAVED_TEXT = 1900                         -- the game can't read back longer strings
+
+-- Saved rows are only good for the game version, language and LibESQL version
+-- they were read with.
+local function pullStamp()
+    return table.concat({
+        tostring(E.Try(GetESOVersionString) or ""), tostring(E.Try(GetAPIVersion) or ""),
+        tostring(E.Try(GetCVar, "language.2") or ""), E.version,
+    }, "|")
+end
+
+-- The saved tables by name, or nil before LibESQL_SV is loaded.
+-- Throws away everything read with another game version or language.
+function E.PulledTables()
+    if not E.sv then return nil end
+    local pulled = E.sv.pulled
+    if not E.pullStamp then E.pullStamp = pullStamp() end
+    if type(pulled) ~= "table" or pulled.stamp ~= E.pullStamp or type(pulled.tables) ~= "table" then
+        pulled = { stamp = E.pullStamp, tables = {} }
+        E.sv.pulled = pulled
     end
-    return def
+    return pulled.tables
+end
+
+local function wantsSave(def)
+    if not E.SAVE_PULLED or def.kind ~= "static" then return false end
+    if builtinNames[def.name] then return def.save ~= false end
+    return def.save == true
+end
+
+-- changes when the table's columns or its saveKey do
+local function layoutOf(def)
+    local names = {}
+    for i, c in ipairs(def.columns) do names[i] = c.key end
+    return table.concat(names, ",") .. "|" .. tostring(def.saveKey and def.saveKey() or "")
+end
+
+local function useSavedRows(def, rows)
+    def.cache, def.index, def.lazy, def.savedRows = rows, nil, {}, true
+end
+
+local function loadPulled(def)
+    local tables = wantsSave(def) and E.PulledTables()
+    local entry = tables and tables[def.name]
+    if not entry then return nil end
+    if entry.layout ~= layoutOf(def) or type(entry.rows) ~= "table" then
+        tables[def.name] = nil
+        return nil
+    end
+    useSavedRows(def, entry.rows)
+    return entry.rows
+end
+
+-- Saves freshly built rows. False when they have to stay in memory: nothing
+-- was read, too many rows, or values the game can't save.
+local function savePulled(def, rows)
+    if not wantsSave(def) or #rows == 0 or #rows > E.PULL_MAX_ROWS then return false end
+    for i = 1, #rows do
+        E.Tick()
+        for _, v in next, rows[i] do
+            local tv = type(v)
+            if tv == "string" then
+                if #v > MAX_SAVED_TEXT then return false end
+            elseif tv ~= "number" and tv ~= "boolean" then
+                return false
+            end
+        end
+    end
+    local tables = E.PulledTables()
+    if not tables then return false end
+    tables[def.name] = { layout = layoutOf(def), rows = rows }
+    useSavedRows(def, rows)
+    return true
+end
+
+-- Forget a table's rows, in memory and saved
+local function dropRows(def)
+    def.cache, def.index, def.lazy, def.savedRows = nil, nil, nil, nil
+    local tables = def.kind == "static" and E.PulledTables()
+    if tables then tables[def.name] = nil end
+end
+
+-- True when the table's rows are in LibESQL_SV
+function E.IsSaved(name)
+    local tables = E.PulledTables()
+    return tables ~= nil and tables[lower(name or "")] ~= nil
 end
 
 ---------------------------------------------------------------------------
@@ -144,11 +235,13 @@ end
 function E.GetRows(def)
     if def.rows then return def.rows end -- user / temp tables
     if def.cache and not def.live then return def.cache end
+    local saved = loadPulled(def)
+    if saved then return saved end
     local rows = {}
     if def.build then
         def.build(rows, def)
     end
-    if not def.live then def.cache = rows end
+    if not def.live and not savePulled(def, rows) then def.cache = rows end
     return rows
 end
 
@@ -170,7 +263,7 @@ function E.RefreshTables(name)
     local n = 0
     for tname, def in pairs(E.tables) do
         if (not name or tname == name) and def.kind ~= "user" then
-            def.cache, def.index = nil, nil
+            dropRows(def)
             if def.onRefresh then def.onRefresh(def) end
             n = n + 1
         end
@@ -184,6 +277,21 @@ end
 -- million ids, which consoles can't handle. Kept so old callers don't break.
 ---------------------------------------------------------------------------
 function E.ResetScanFlags() end
+
+---------------------------------------------------------------------------
+-- Reading other add-ons' SavedVariables was removed: walking all of them used
+-- too much CPU time and memory. Kept so old callers don't break: nothing is read.
+---------------------------------------------------------------------------
+local SV_REMOVED = "LibESQL no longer reads other add-ons' saved variables"
+function E.ScanSavedVariables() return 0 end
+function E.EnsureSavedVariablesScanned() end
+function E.GetSavedVariables() return {} end
+function E.AddSavedVariable() return nil, SV_REMOVED end
+function E.RemoveSavedVariable() return true end
+function E.RescanSavedVariables(callback)
+    if callback then callback(nil, SV_REMOVED) end
+    return nil
+end
 
 ---------------------------------------------------------------------------
 -- Result tables (subqueries) and user tables (SELECT ... INTO, CREATE TABLE, INSERT)
@@ -437,7 +545,7 @@ function E.InsertRows(def, objs)
         saveUserTable(def)
     else
         for _, obj in ipairs(objs) do def.insert(obj, def) end
-        def.cache, def.index = nil, nil
+        dropRows(def)
     end
     E.FireCallbacks("RowsInserted", def.name, #objs)
     return #objs
@@ -466,7 +574,7 @@ function E.UpdateRows(def, updates)
             end
             def.update(u.row, changes, def)
         end
-        def.cache, def.index = nil, nil
+        dropRows(def)
     end
     E.FireCallbacks("RowsUpdated", def.name, #updates)
     return #updates
@@ -489,7 +597,7 @@ function E.DeleteRows(def, doomed)
         end
     else
         for _, r in ipairs(doomed) do def.delete(r, def) end
-        def.cache, def.index = nil, nil
+        dropRows(def)
     end
     E.FireCallbacks("RowsDeleted", def.name, #doomed)
     return #doomed

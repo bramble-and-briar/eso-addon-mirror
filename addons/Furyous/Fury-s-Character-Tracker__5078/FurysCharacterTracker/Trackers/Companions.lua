@@ -21,7 +21,7 @@ end
 
 local function WithLevel(name)
     local info = Level(name)
-    return info and string.format("%s (level %d)", name, info.level) or name
+    return info and string.format(GetString(FURYSCHARACTERTRACKER_LEVEL_4), name, info.level) or name
 end
 
 -- Game only ---------------------------------------------------------------------------------
@@ -144,20 +144,20 @@ CT.Track({
     read = Read,
     start = Start,
     columns = {
-        { key = "companions", title = "Companions", width = 100, max = function(e) return e.c.companionsTotal or CT.COMPANION_TOTAL end,
-          head = "Companions this character can summon.\nEach character has to finish a companion's first quest before it can use them.\nHover a cell for their names and levels.",
+        { key = "companions", title = GetString(FURYSCHARACTERTRACKER_COMPANIONS), width = 100, max = function(e) return e.c.companionsTotal or CT.COMPANION_TOTAL end,
+          head = GetString(FURYSCHARACTERTRACKER_COMPANIONS_THIS_CHARACTER_CAN_SUMMON_EACH),
           value = function(e) return #(e.c.companions or {}) end,
           display = function(v, e) return U.Of(v, e.c.companionsTotal or CT.COMPANION_TOTAL) end,
           tip = function(e)
               local list = e.c.companions or {}
-              if #list == 0 then return "No companions unlocked" end
+              if #list == 0 then return GetString(FURYSCHARACTERTRACKER_NO_COMPANIONS_UNLOCKED) end
               local names = {}
               for i, name in ipairs(list) do names[i] = WithLevel(name) end
-              return "Unlocked: " .. table.concat(names, ", ")
+              return GetString(FURYSCHARACTERTRACKER_UNLOCKED) .. table.concat(names, ", ")
           end },
     },
     summary = function(e)
-        return { CT.Trackers.Progress("Companions", #(e.c.companions or {}), e.c.companionsTotal or CT.COMPANION_TOTAL) }
+        return { CT.Trackers.Progress(GetString(FURYSCHARACTERTRACKER_COMPANIONS), #(e.c.companions or {}), e.c.companionsTotal or CT.COMPANION_TOTAL) }
     end,
     sections = function(e)
         local list = e.c.companions or {}
@@ -166,15 +166,15 @@ CT.Track({
         for _, name in ipairs(list) do
             local info = Level(name)
             if info then
-                items[#items + 1] = { name, "Level " .. U.Whole(info.level), done = info.level >= CT.COMPANION_LEVEL_MAX }
-                lines[#lines + 1] = string.format("%s %s of %s", name, U.Comma(info.rapport), U.Comma(info.rapportMax))
+                items[#items + 1] = { name, GetString(FURYSCHARACTERTRACKER_LEVEL_5) .. U.Whole(info.level), done = info.level >= CT.COMPANION_LEVEL_MAX }
+                lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_OF_2), name, U.Comma(info.rapport), U.Comma(info.rapportMax))
             else
-                items[#items + 1] = { name, "unlocked", dim = true }
+                items[#items + 1] = { name, GetString(FURYSCHARACTERTRACKER_UNLOCKED_2), dim = true }
             end
         end
-        local section = { title = "Companions", items = items, lines = {} }
-        if #lines > 0 then section.lines[1] = "Rapport: " .. table.concat(lines, "  ·  ") end
-        if #lines < #list then section.lines[#section.lines + 1] = "A companion's level shows here after you have had them out once with this version." end
+        local section = { title = GetString(FURYSCHARACTERTRACKER_COMPANIONS), items = items, lines = {} }
+        if #lines > 0 then section.lines[1] = GetString(FURYSCHARACTERTRACKER_RAPPORT) .. table.concat(lines, "  ·  ") end
+        if #lines < #list then section.lines[#section.lines + 1] = GetString(FURYSCHARACTERTRACKER_A_COMPANION_S_LEVEL_SHOWS_HERE) end
         return { section }
     end,
     export = {

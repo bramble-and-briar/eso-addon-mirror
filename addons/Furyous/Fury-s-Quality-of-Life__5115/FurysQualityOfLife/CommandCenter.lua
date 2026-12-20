@@ -32,15 +32,15 @@ local function Needs()
     local sv = QOL.SV()
     local list, level = {}, "warn"
     if sv.queueAlert and GetActivityFinderStatus() == ACTIVITY_FINDER_STATUS_READY_CHECK then
-        list[#list + 1] = "Your queue is ready: accept it"
+        list[#list + 1] = GetString(FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_ACCEPT_IT)
         level = "bad"
     end
     if (sv.fishAlert or sv.fishBait) and BaitLeft() == 0 then
-        list[#list + 1] = "No fishing bait left in your bag"
+        list[#list + 1] = GetString(FURYSQUALITYOFLIFE_NO_FISHING_BAIT_LEFT_IN_YOUR)
     end
     if sv.lockButtons then
         local n = UnlockedWorn()
-        if n > 0 then list[#list + 1] = string.format("%d worn %s not locked", n, n == 1 and "item is" or "items are") end
+        if n > 0 then list[#list + 1] = string.format(GetString(FURYSQUALITYOFLIFE_WORN_NOT_LOCKED), n, n == 1 and (GetString(FURYSQUALITYOFLIFE_ITEM_IS)) or GetString(FURYSQUALITYOFLIFE_ITEMS_ARE)) end
     end
     return list, level
 end
@@ -48,7 +48,7 @@ end
 CC:RegisterTile({
     id = "FurysQualityOfLife.attention",
     addon = ADDON,
-    name = "Quality of Life needs you",
+    name = GetString(FURYSQUALITYOFLIFE_QUALITY_OF_LIFE_NEEDS_YOU),
     glyph = "EsoUI/Art/Crafting/enchantment_tabIcon_deconstruction_up.dds",
     order = 10,
     count = function()
@@ -57,17 +57,17 @@ CC:RegisterTile({
     end,
     line = function()
         local list = Needs()
-        if #list == 0 then return "Nothing needs you" end
+        if #list == 0 then return GetString(FURYSQUALITYOFLIFE_NOTHING_NEEDS_YOU) end
         return table.concat(list, "; ")
     end,
-    tip = "One light for anything in this addon that needs you, from the features you turned on: a queue waiting for you to accept (queue alert), no bait left (fishing alert or right bait), and worn gear that isn't locked (lock buttons). Click to open the settings.",
+    tip = GetString(FURYSQUALITYOFLIFE_ONE_LIGHT_FOR_ANYTHING_IN_THIS),
     open = function() QOL.OpenSettings() end,
 })
 
 CC:RegisterTile({
     id = "FurysQualityOfLife.combatLog",
     addon = ADDON,
-    name = "Combat log on",
+    name = GetString(FURYSQUALITYOFLIFE_COMBAT_LOG_ON),
     glyph = "EsoUI/Art/MainMenu/menuBar_journal_up.dds",
     order = 20,
     count = function()
@@ -75,10 +75,10 @@ CC:RegisterTile({
         return 0
     end,
     line = function()
-        if IsEncounterLogEnabled() then return "The combat log is recording" end
-        return "The combat log is off"
+        if IsEncounterLogEnabled() then return GetString(FURYSQUALITYOFLIFE_THE_COMBAT_LOG_IS_RECORDING) end
+        return GetString(FURYSQUALITYOFLIFE_THE_COMBAT_LOG_IS_OFF)
     end,
-    tip = "Lights while the game's combat log (/encounterlog) is recording, however it was started. Click to open the settings, where Combat log on/off turns it off.",
+    tip = GetString(FURYSQUALITYOFLIFE_LIGHTS_WHILE_THE_GAME_S_COMBAT),
     open = function() QOL.OpenSettings() end,
 })
 

@@ -1,6 +1,6 @@
 -- LibESQL core: namespace, printing, safe calls, callbacks, cooperative jobs.
 --
--- Long work (big queries, the SavedVariables scan) runs inside coroutines. Code calls
+-- Long work (big queries) runs inside coroutines. Code calls
 -- LibESQL.Tick() in its loops; when the per-frame budget is used up the coroutine
 -- yields and resumes on the next frame, so the game never hitches.
 -- Never call Tick() inside pcall, a metamethod or a table.sort comparator:
@@ -10,8 +10,8 @@ LibESQL = LibESQL or {}
 local E = LibESQL
 
 E.name = "LibESQL"
-E.version = "1.0.0"
-E.versionNumber = 10000
+E.version = "1.1.1"
+E.versionNumber = 10101
 E.isConsole = type(IsConsoleUI) == "function" and IsConsoleUI() or false
 
 -- Operations per frame before a job yields. Console gets a smaller slice.

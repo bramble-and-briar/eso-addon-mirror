@@ -4,6 +4,18 @@
 
 --[[
 Recent Changes:
+	1.19
+	[list]
+	[*] Removed debug messages that were showing up in the chat window while using AutoInvite
+	[*] Added "qs rss" to request Capture Nine Resources quest
+	[*] Added "qs kill" to request the Kill 150 Enemy Players quest
+	[*] Added in an error message if the Imperial Fragments automation tries to open the resource bag with insufficient bag space rather than failing quietly.
+	[*] Added in the ability to auto purchase Sigils of Imperial Retreat in Imperial City
+	[*] Added a manually controlled boss timer window for Imperial City under the Quality of Life options (can also be set to a keybind)
+	[*] Added in White-Gold Tower and Imperial City Prison Trophy Vaults to the Imperial Fragments Shopping.
+	[*] Updates and improvements to the built-in manual.
+	[*] Updates and improvements to the coding.
+	[/list]
 	1.18
 	[list]
 		[*] Autoinvite strings are no longer case sensitive
@@ -28,19 +40,20 @@ local PT = PVPTools
 -------------------------------------------------------
 
 -- General
--- PT.debug = false  DEBUG STATE is now saved in the saved variables.  To turn it on/off manually in-game type /script PT.debug = true/false
+--PT.debug = true  --DEBUG STATE is now saved in the saved variables.
+PT.name 			= "PVPTools"
+PT.displayName 		= "|c00E600PVP Tools|r"
+PT.version 			= "1.19 (20261219)"
+PT.author 			= "|c787878ShadowMau / Pawprints.Shadow|r"
+PT.website			= "https://www.esoui.com/downloads/info4119-PVPTools.html"
+PT.donation			= "https://ko-fi.com/pawprintsshadow#"
+PT.requiredLAMVersion = 41
+
 PT.debugLog = {}
 PT.siegeFeeQueue = {}
 PT.guilds = {}	-- Autoinvite will be continually checking chat messages against the various guild channels.  Instead of repeatedly calling for a list of guilds, make a list of guilds and hold it.  Have a format of {[1] is the guild id and [2] is the guild name}  The function that populates the guild list should also set up a listener for if the person is added or removed from a guild and repopulate the list accordingly.
-PT.menuControls = {}
 
-PT.name 			= "PVPTools"
-PT.displayName 		= "|c00E600PVP Tools|r"
-PT.version 			= "1.18 (20260730)"
-PT.author 			= "|c787878ShadowMau / Pawprints.Shadow|r"
-PT.website			= "https://www.esoui.com/downloads/info2915-PT.html"
-PT.donation			= "https://www.paypal.com/donate/?hosted_button_id=3MACYMHKL9Q4J"
-PT.requiredLAMVersion = 41
+
 
 -- Sounds
 PT.soundDefault 		= SOUNDS.ACTIVE_SKILL_MORPH_CHOSEN
@@ -50,21 +63,11 @@ PT.soundMount			= SOUNDS.ARMORY_OPEN
 PT.soundJohnny			= SOUNDS.DAEDRIC_ARTIFACT_SPAWNED
 PT.soundWarning			= SOUNDS.ABILITY_SYNERGY_READY
 PT.soundEmergencyQueue 	= SOUNDS.QUEST_STEP_FAILED
+PT.soundTimerFinished	= SOUNDS.GROUP_ELECTION_REQUESTED
 
--- Keybinds
-ZO_CreateStringId("SI_BINDING_NAME_PVPTOOLS_SHARE_QUEST_HERE", "|c00ffffQuick Share Quest|r")
-ZO_CreateStringId("SI_BINDING_NAME_PVPTOOLS_QUEST_TIMERS", "|c00ffffDisplay Daily PVP Quest Timers|r")
-ZO_CreateStringId("SI_BINDING_NAME_PVPTOOLS_USE_MULTIMOUNTS", "|c62d27fUse Only Multimounts|r")
-ZO_CreateStringId("SI_BINDING_NAME_PVPTOOLS_RIDE_MULTIMOUNT", "|c62d27fRide Friend\'s Multimount|r")
-ZO_CreateStringId("SI_BINDING_NAME_PVPTOOLS_USE_RECALL", "|c62d27fUse Recall Stone|r")
-ZO_CreateStringId("SI_BINDING_NAME_PVPTOOLS_JOKE_SIEGE_RENTAL", "|c62d27fSend Siege Rental Fee|r")
-
--- Controls and Such for Auto Invite
-PT.dataGroupMenuKeyboardPVPToolsData = ""
-PT.controlGroupMenuKeyboardPVPToolsIcon = 0
-PT.groupMenuKeyboardFragment = {}
-PT.autoInviteListening = false
-
+-- A couple modules will be using these
+PT.hudScene = SCENE_MANAGER:GetScene("hud")
+PT.huduiScene = SCENE_MANAGER:GetScene("hudui")
 
 
 
@@ -76,7 +79,8 @@ PT.accountDefaults = {
 	-- General
 	settingsPTDebug = false,
 	settingsDailyReset = 0,
-		
+	
+	
 	-- QuestShare
 	settingsQSModuleOn 			= false,
 	settingsQSAutoShare		 	= false,
@@ -84,6 +88,7 @@ PT.accountDefaults = {
 	settingsQSTrackDaily 		= false,
 	settingsQSCenterAnnounce 	= false,
 	settingsQSAlert 			= false,
+	
 	
 	-- AutoInvite
 	settingsAIModuleOn	= false,
@@ -119,21 +124,27 @@ PT.accountDefaults = {
 	settingsQOLCenterAnnounce 			= false,
 	settingsQOLAlert					= false,
 	settingsQOLDailySiegeTable			= {},
+	settingsQOLUseBossTimer				= false,
+	settingsQOLBossWindow				= {
+		windowLocationX		= 0,
+		windowLocationY 	= 0,
+		hidden				= true,
+		locked				= true,
+		alpha				= 1,
+		halfTimer			= false,
+	},
 
 	-- Merchant and Banking
 	settingsMBUseAutoBanking		= false,
 	settingsMBUseFragmentMerchant	= false,
 	settingsMBUseAutoMerchant		= false,
 	settingsMBReserveBagSpace		= 5,
-
 	settingsMBAutoBanking = {
 		-- ["currencyType"] = 	{[1]active,	[2]minAmount,	[3]maxAmount},
 		["Gold"]			=	{false, 	50000, 			100000},
 		["Telvar"]			=	{false, 	100, 			100},
 		["Alliance Points"]	= 	{false, 	50000, 			500000},
 	},
-	
-	
 	settingsMBAutoMerchant = {
 		-- itemName = {[1]quantity, [2]useGold, [3]stackSize}
 		-- stackSize is depreciated and can be removed in the future if there is a major version bump
@@ -149,21 +160,57 @@ PT.accountDefaults = {
 		["Cyrodilic Field Tonic"]			=	{0, false, 200},
 		["Cyrodilic Field Treat"]			=	{0, false, 200},
 		["Flaming Oil"]						=	{0, false, 20},
-		["Keep Recall Stone"]				=	{0, false, 100},
+		["Keep Recall Stone"]				=	{0, false, 20},
 		["Soul Gem"]						=	{0, false, 200},
 		["Soul Gem (Empty)"]				=	{0, true, 200},
 		["Ballista"]						=	{0, false, 20},
 		["Battering Ram"]					=	{0, false, 20},
 		["Firebolt Ballista"]				=	{0, false, 20},
 		["Firepot Trebuchet"]				=	{0, false, 20},
-		["Forward Camp"]					=	{0, false, 100},
+		["Forward Camp"]					=	{0, false, 20},
 		["Iceball Trebuchet"]				=	{0, false, 20},
 		["Lightning Ballista"]				=	{0, false, 20},
 		["Meatbag Catapult"]				=	{0, false, 20},
 		["Oil Catapult"]					=	{0, false, 20},
 		["Scattershot Catapult"]			=	{0, false, 20},
 		["Stone Trebuchet"]					=	{0, false, 20},
-	}
+	},
+	settingsMBAutoICMerchant = {
+		["Sigil of Imperial Retreat"]		=	{0, false, 20},
+	},
+	settingsMBAutoVengeanceMerchant = {
+	
+	},
+	
+	
+	-- Arrows
+	settingsUseArrowsModule = false,
+	settingsArrows = {
+		["Leader"] = {
+			controlName		= "GroupLeaderArrowWindow",
+			windowLocationX	= 0,
+			windowLocationY = 0,
+			windowWidth 	= 100,
+			windowHeight	= 100,
+			windowLocked 	= true,
+			windowHidden 	= true,
+			arrowTexture 	= 1,
+			windowAlpha 	= 1,
+			resizeArrow 	= false,
+		},
+		["Callout"] = {
+			controlName		= "CalloutArrowWindow",
+			windowLocationX	= 0,
+			windowLocationY = 0,
+			windowWidth 	= 100,
+			windowHeight	= 100,
+			windowLocked 	= true,
+			windowHidden 	= true,
+			arrowTexture 	= 1,
+			windowAlpha 	= 1,
+			resizeArrow 	= false,
+		},
+	},
 }
 
 PT.characterDefaults = {
@@ -282,8 +329,11 @@ function PT.OnAddOnLoaded(event, addonName) -- Verified
 		
 		PT.debug = PT.ASV.settingsPTDebug
 		
+		PT.InitializeKeybinds()
 		PT.PopulateGuildList()
 		PVPTools.AutoInvite.Initialize()
+		-- if PVPTools.ASV.settingsUseArrowsModule then PVPTools.Arrows.InitializeArrows() end
+		if PVPTools.ASV.settingsQOLUseBossTimer then PVPTools.QOL.InitializeBossTimerControls() end
 		PT.CreateSettingsMenu()
 	end
 end
@@ -291,12 +341,17 @@ end
 
 EVENT_MANAGER:RegisterForEvent(PT.name, EVENT_ADD_ON_LOADED, PT.OnAddOnLoaded)
 
-
+-- Resume Documenting Here
 
 
 --------------------------------------------------
 -- DEBUGGING FUNCTIONS
 --------------------------------------------------
+-- Divider Function
+function PT.DIVIDER_DEBUGGING_FUNCTIONS()
+end
+
+
 
 
 --------------------------------------------------
@@ -316,29 +371,16 @@ function PT.DebugEntry(message) -- Verified
 end
 
 
---------------------------------------------------
--- ConvertBool - convert a boolean value to a string
---------------------------------------------------
-function PT.ConvertBool(boolValue) -- Verified
-	if boolValue then return "true" else return "false" end
-end
-
-
---------------------------------------------------
--- Spacer - add blanks spaces to text
---------------------------------------------------
-function PT.Spacer(width) -- Verified
-	if width == nil then width = 10 end
-	return "|u"..width..":0:: |u "
-	-- PT.Spacer()..
-end
-
-
 
 
 --------------------------------------------------
 -- EVENT REGISTRATIONS 
 --------------------------------------------------
+function PT.DIVIDER_EVENTS()
+end
+
+
+
 
 --------------------------------------------------
 -- CheckEventRegistrations - turn on or off appropriate event listeners
@@ -467,6 +509,15 @@ function PT.CheckEventRegistrations()
 		if PT.debug then PT.DebugEntry(PT.Spacer().."Muting EVENT_GROUP_MEMBER_CONNECTED_STATUS") end
 		EVENT_MANAGER:UnregisterForEvent(PT.name, EVENT_GROUP_MEMBER_CONNECTED_STATUS)
 	end
+	
+-- 	ON SCENE CHANGE
+	if (SV.settingsQOLUseBossTimer or SV.settingsUseArrowsModule) then
+		if PT.debug then PT.DebugEntry(PT.Spacer().."Listening to SceneStateChange") end
+		SCENE_MANAGER:RegisterCallback("SceneStateChanged", PT.OnSceneStateChangeCallback)
+	else
+		if PT.debug then PT.DebugEntry(PT.Spacer().."Muting SceneStateChange") end
+		SCENE_MANAGER:UnregisterCallback("SceneStateChanged", PT.OnSceneStateChangeCallback)
+	end
 end
 
 
@@ -498,7 +549,8 @@ end
 -- OnChatMessage - handler for when EVENT_CHAT_MESSAGE_CHANNEL
 --------------------------------------------------
 function PT.OnChatMessage(eventCode, msgChannel, fromName, message, isCustomerService, fromDisplayName)
-	if PT.debug then PT.DebugEntry("PVPTools.OnChatMessage") end
+	-- Because there are a number of chat messages, turn this on only when needed
+	-- if PT.debug then PT.DebugEntry("PVPTools.OnChatMessage") end
 	
 	-- This is a special case that is valid to call when not in a group or in pvp to check quest status
 	if (message == "qs timers" or message == "qs timer") and PT.IsMe(fromDisplayName) then
@@ -634,14 +686,14 @@ function PT.OnGuildMemberPlayerStatusChanged(eventCode, guildId, playerName, old
 		playerName == "@pawprints.shadow" and
 		newStatus == PLAYER_STATUS_ONLINE
 	then
-		PVPTools.AMS.DisplayCenterAnnounce("|c00E600IT'S PAWS|r", PT.soundJohnny)
+		PVPTools.AMS.DisplayCenterAnnounce("|c00E600IT'S PAWS|r", PT.soundJohnny) -- seperate sound
 	end
 	
 	if 	guildId == 344653 and 
 		playerName == "@Johnny_Guns86" and
 		newStatus == PLAYER_STATUS_ONLINE
 	then
-		PVPTools.AMS.DisplayCenterAnnounce("|c662323Heeeeerrrreeesss JOHNNY!|r", PT.soundJohnny)
+		PVPTools.AMS.DisplayCenterAnnounce("|c662323Heeeeerrrreeesss JOHNNY!|r", PT.soundJohnny) -- seperate sound
 	end
 end
 
@@ -662,40 +714,47 @@ end
 function PT.OnOpenStore(eventid)
 	if PT.debug then PT.DebugEntry("PVPTools.OnOpenStore") end
 	
+	-- /script d(GetUnitCaption("interact"))
+	-- Tel Var General Merchant
+	-- Siege Merchant
+	-- Guild Trader
+	-- IsInVengeance()
+	
+	local vendor = GetUnitCaption("interact")
+	local location = GetZoneNameByIndex(GetCurrentMapZoneIndex())
+	
 	if (IsInCyrodiil() and PT.ASV.settingsMBAutoMerchant) then
-		
-		local itemName = ""
-		local isSiegeMerchant = false
-		
-		itemName = PVPTools.MB.GetStoreItemInfo(1)
-		
-		for key, value in pairs(PVPTools.ASV.settingsMBAutoMerchant) do
-			if string.find (itemName, key) then isSiegeMerchant = true break end
+		if PT.IsInVengeance() then
+			-- vengeance shopping when it is released
+		else
+			-- may have to move this up if Vengeance also uses the same vendor names so we check the vendor first, then the instance of Cyrodiil
+			if (vendor == "Siege Merchant" or vendor == "Guild Trader") then
+				PVPTools.MB.DoShopping(PVPTools.ASV.settingsMBAutoMerchant)
+			end
 		end
-		
-		if isSiegeMerchant then PVPTools.MB.DoShopping() end
 	end
 
-	if (IsInImperialCity() and PT.ASV.settingsMBUseFragmentMerchant) then
+	if ((IsInImperialCity() or location == "White-Gold Tower" or location == "Imperial City Prison") and PT.ASV.settingsMBUseFragmentMerchant) then
 		local c = {}
 		c[1],c[2],c[3],c[4],c[5] = GetStoreUsedCurrencyTypes()
 		for key, data in ipairs(c) do
 			if  data == CURT_IMPERIAL_FRAGMENTS then
-				PVPTools.MB.DoICShopping()
+				PVPTools.MB.DoICFragmentShopping()
 			end
 		end	
+	end
+	
+	if (IsInImperialCity() and vendor == "Tel Var General Merchant") then
+		PVPTools.MB.DoShopping(PVPTools.ASV.settingsMBAutoICMerchant)
 	end
 end
 
 
-
+--------------------------------------------------
+-- OnOpenStore - handler for EVENT_GROUP_MEMBER_CONNECTED_STATUS
+--------------------------------------------------
 function PT.OnGroupMemberConnectedStatusChanged(eventCode, unitTag, isOnline)
 	if PT.debug then PT.DebugEntry("PVPTools.OnGroupMemberConnectedStatusChanged") end
-	
-	d("Group Member Connection Status Change Event Triggered")
-	d("unitTag: "..unitTag)
-	d("Unit Name: "..GetUnitDisplayName(unitTag))
-	if isOnline then d("Online") else d("Offline") end
 	
 	if not isOnline and PT.ASV.settingsAIAutoKick then
 		-- I found that unitTag can change as people enter / leave group so we will use something safer
@@ -703,129 +762,104 @@ function PT.OnGroupMemberConnectedStatusChanged(eventCode, unitTag, isOnline)
 		zo_callLater(function() PVPTools.AutoInvite.PlayerDisconnected(displayName) end, PT.ASV.settingsAIKickDelay * 1000)
 	end
 end
---------------------------------------------------
--- CHAT WINDOW FUNCTIONS
---------------------------------------------------
 
 
-
-
---------------------------------------------------
--- PreparedMessageToChat - Place a prepared message into the chat window so the user can press enter to send
---------------------------------------------------
-function PT.PreparedMessageToChat(message)
-	CHAT_SYSTEM:StartTextEntry(message)
-	ZO_ChatWindowTextEntry:SetAlpha(1)
-	ZO_ChatWindowTextEntryEditBox:SelectAll()
-	ZO_ChatWindowTextEntryEditBox:TakeFocus()
-end
-
-
-
-
---------------------------------------------------
--- GROUP FUNCTIONS
---------------------------------------------------
-
-
-
-
---------------------------------------------------
--- IsGrouped - quick test to see if the user is in a group
---------------------------------------------------
-function PT.IsGrouped() -- Verified
-	return IsUnitGrouped("player")
-end
-
-
---------------------------------------------------
--- IsLeader - quick test to see if the user is the group leader
---------------------------------------------------
-function PT.IsLeader() -- Verified
-	return IsUnitGroupLeader("player")
-end
-
-
-
-
---------------------------------------------------
--- PVP FUNCTIONS
---------------------------------------------------
-
-
-
-
---------------------------------------------------
--- IsInPVPZone - quick test to see if the user is in cyrodiil or imperial city
---------------------------------------------------
-function PT.IsPVPZone()	-- Verified
-	return IsPlayerInAvAWorld()
-end
-
-
---------------------------------------------------
--- MyAlliance - returns the player's alliance
---------------------------------------------------
-function PT.MyAlliance()
-	return GetUnitAlliance('player')
-end
-
-
---------------------------------------------------
--- IsInVengeance - returns true if the player is in Vengance
---------------------------------------------------
-function PT.IsInVengeance()
-	local campaignId = GetCurrentCampaignId()
-	local campaignName = GetCampaignName(campaignId)
+function PT.OnSceneStateChangeCallback(scene, oldState, newState)
+	if PT.debug then PT.DebugEntry("PVPTools.OnSceneStateChangeCallback") end
 	
-	if campaignName == "Vengeance" then
-		return true
-	else
-		return false
+	local hudShowing = PT.hudScene:IsShowing()
+	local huduiShowing = PT.huduiScene:IsShowing()
+	
+	if hudShowing or huduiShowing then
+		if PT.ASV.settingsUseArrowsModule then
+			if PT.controlLeaderArrowWindow then PT.controlLeaderArrowWindow:SetHidden(PT.ASV.settingsArrows["Leader"].windowHidden) end
+			if PT.controlCalloutArrowWindow then PT.controlCalloutArrowWindow:SetHidden(PT.ASV.settingsArrows["Callout"].windowHidden) end
+		end
+		if PT.ASV.settingsQOLUseBossTimer then
+			if PT.controlICBossWindow ~= 0 then PT.controlICBossWindow:SetHidden(PT.ASV.settingsQOLBossWindow.hidden) end
+		end
+	else 
+		if PT.ASV.settingsUseArrowsModule then
+			if PT.controlLeaderArrowWindow then PT.controlLeaderArrowWindow:SetHidden(true) end
+			if PT.controlCalloutArrowWindow then PT.controlCalloutArrowWindow:SetHidden(true) end
+		end
+		if PT.ASV.settingsQOLUseBossTimer then
+			if PT.controlICBossWindow ~= 0 then PT.controlICBossWindow:SetHidden(true) end
+		end
+	
 	end
-end
-
-
---------------------------------------------------
--- GetKeepId - take a supplied location name and return the cyrodiil keep id
---------------------------------------------------
-function PT.GetKeepId(location)
-	if PT.debug then PT.DebugEntry("PT.GetKeepId") end
+		
+	
 	
 	--[[
-		Because each loaction in Cyrodiil is considered a keep, we can sequence through the keep numbers until we find a locatioin that matches the supplied location.
-		Keeps, outposts, towns, resources, gates and bridges are all considered keeps.
-		Even though we sequence through 200 potential keep ids not every keep id has been assigned, and the last used keep id number appears to be #165 which is for Harlun's outpost.
-		/script
-			for keepID = 1,200 do
-				d("Keep ID: "..keepID)
-				d("Keep Name: "..GetKeepName(keepID))
-				d("Keep Alliance: "..GetKeepAlliance(keepID, BGQUERY_ASSIGNED_CAMPAIGN))
-				d("Keep Alliance Name: "..GetAllianceName(GetKeepAlliance(keepID, BGQUERY_ASSIGNED_CAMPAIGN)))
-				d("----------")
-			end
-	--]]
-	if not location then return 0 end
-	
-	for keepId = 1, 200 do
-		if location == string.lower(GetKeepName(keepId)) then
-			if PT.debug then PT.DebugEntry(PT.Spacer().."Match found for "..location..".  Keep ID is "..keepId) end
-			return keepId
+	if newState == SCENE_SHOWING then 	-- The scene is requested and beginning to transition into view
+		
+	elseif newState == SCENE_SHOWN then  -- The scene is fully active, transitions have fnished and it is on the screen
+		d(scene.." == ".. newState)
+		if (scene ~= "hud" or scene ~= "hudui") then
+			d("here in showing...scene is "..scene)
+
+			if PT.controlLeaderArrowWindow then PT.controlLeaderArrowWindow:SetHidden(false) end
+			if PT.controlCalloutArrowWindow then PT.controlCalloutArrowWindow:SetHidden(false) end
+			if PT.controlICBossWindow then PT.controlICBossWindow:SetHidden(false) end
+		end
+	elseif newState == SCENE_HIDING then  -- The scene is beginning its closing sequence to transition outpost
+		
+	elseif newState == SCENE_HIDDEN then --the scene is comletly closed and inactive
+		d(scene.." == "..newState)
+		if (scene == "hud" or scene == "hudui") then
+			d("here in hiding...scene is "..scene)
+			if PT.controlLeaderArrowWindow then PT.controlLeaderArrowWindow:SetHidden(true) end
+			if PT.controlCalloutArrowWindow then PT.controlCalloutArrowWindow:SetHidden(true) end
+			if PT.controlICBossWindow then PT.controlICBossWindow:SetHidden(true) end
 		end
 	end
-	
-	return 0
-	
+	--]]
 end
 
 
 
 
 --------------------------------------------------
--- HELPER FUNCTIONS
+-- GENERAL FUNCTIONS
 --------------------------------------------------
+function PT.DIVIDER_GENERAL_FUNCTIONS()
+end
 
 
+
+function PT.InitializeKeybinds()
+	if PT.debug then PT.DebugEntry("PVPTools.InitializeKeybinds") end
+	
+	local keybinds = {
+		[1] = {"SI_BINDING_NAME_PVPTOOLS_SHARE_QUEST_HERE", "|c00ffffQuick Share Quest|r"},
+		[2] = {"SI_BINDING_NAME_PVPTOOLS_QUEST_TIMERS", "|c00ffffDisplay Daily PVP Quest Timers|r"},
+		[3] = {"SI_BINDING_NAME_PVPTOOLS_USE_MULTIMOUNTS", "|c62d27fUse Only Multimounts|r"},
+		[4] = {"SI_BINDING_NAME_PVPTOOLS_RIDE_MULTIMOUNT", "|c62d27fRide Friend\'s Multimount|r"},
+		[5] = {"SI_BINDING_NAME_PVPTOOLS_USE_RECALL", "|c62d27fUse Recall Stone|r"},
+		[6] = {"SI_BINDING_NAME_PVPTOOLS_ICBOSS_TIMER", "|c62d27fToggle IC Boss Timer|r"},
+	}
+	
+	for key, data in ipairs(keybinds) do
+		ZO_CreateStringId(data[1], data[2])
+	end
+end
+--------------------------------------------------
+-- ConvertBool - convert a boolean value to a string
+--------------------------------------------------
+function PT.ConvertBool(boolValue) -- Verified
+	if boolValue then return "true" else return "false" end
+end
+
+
+--------------------------------------------------
+-- Spacer - add blanks spaces to text
+--------------------------------------------------
+function PT.Spacer(width) -- Verified
+	if width == nil then width = 10 end
+	return "|u"..width..":0:: |u "
+	-- PT.Spacer()..
+end
 
 
 --------------------------------------------------
@@ -902,6 +936,43 @@ end
 
 
 --------------------------------------------------
+-- FormatTime - change the number of seconds into hours:minutes:seconds
+--------------------------------------------------
+function PT.FormatTime(seconds)
+	if PT.debug then PT.DebugEntry(PVPTools.FormatTime) end
+	local timeString = ""
+	
+	if seconds < 36000 then
+		timeString = PT.FormatShortTime(seconds)
+	else
+		local hours = math.floor(seconds / 3600)
+		local minutes = math.floor((seconds %3600) / 60)
+		local sec = seconds % 60
+		
+		timeString = string.format("%02d:%02d:%02d", hours, minutes, sec)
+	end
+	
+	return timeString
+end
+
+
+--------------------------------------------------
+-- FormatShortTime - change the number of seconds into hours:minutes:seconds
+--------------------------------------------------
+function PT.FormatShortTime(seconds)
+	if PT.debug then PT.DebugEntry(PVPTools.FormatTime) end
+	
+	local minutes = math.floor((seconds %3600) / 60)
+	local sec = seconds % 60
+	
+	local timeString = string.format("%02d:%02d", minutes, sec)
+	
+	return timeString
+end
+
+
+
+--------------------------------------------------
 -- PopulateGuildList - Populate the user's list of guilds
 --------------------------------------------------
 function PT.PopulateGuildList()
@@ -934,9 +1005,110 @@ end
 
 
 --------------------------------------------------
+-- GROUP FUNCTIONS
+--------------------------------------------------
+function PT.DIVIDER_GROUP_FUNCTIONS()
+end
+
+
+
+--------------------------------------------------
+-- IsGrouped - quick test to see if the user is in a group
+--------------------------------------------------
+function PT.IsGrouped()
+	return IsUnitGrouped("player")
+end
+
+
+--------------------------------------------------
+-- IsLeader - quick test to see if the user is the group leader
+--------------------------------------------------
+function PT.IsLeader()
+	return IsUnitGroupLeader("player")
+end
+
+
+
+
+--------------------------------------------------
+-- PVP FUNCTIONS
+--------------------------------------------------
+function PT.DIVIDER_PVP_FUNCTIONS()
+end
+
+
+
+--------------------------------------------------
+-- IsInPVPZone - quick test to see if the user is in cyrodiil or imperial city
+--------------------------------------------------
+function PT.IsPVPZone()	-- Verified
+	return IsPlayerInAvAWorld()
+end
+
+
+--------------------------------------------------
+-- MyAlliance - returns the player's alliance
+--------------------------------------------------
+function PT.MyAlliance()
+	return GetUnitAlliance('player')
+end
+
+
+--------------------------------------------------
+-- IsInVengeance - returns true if the player is in Vengance
+--------------------------------------------------
+function PT.IsInVengeance()
+	local campaignId = GetCurrentCampaignId()
+	local campaignName = GetCampaignName(campaignId)
+	
+	if campaignName == "Vengeance" then
+		return true
+	else
+		return false
+	end
+end
+
+
+--------------------------------------------------
+-- GetKeepId - take a supplied location name and return the cyrodiil keep id
+--------------------------------------------------
+function PT.GetKeepId(location)
+	if PT.debug then PT.DebugEntry("PT.GetKeepId") end
+	
+	--[[
+		Because each loaction in Cyrodiil is considered a keep, we can sequence through the keep numbers until we find a locatioin that matches the supplied location.
+		Keeps, outposts, towns, resources, gates and bridges are all considered keeps.
+		Even though we sequence through 200 potential keep ids not every keep id has been assigned, and the last used keep id number appears to be #165 which is for Harlun's outpost.
+		/script
+			for keepID = 1,200 do
+				d("Keep ID: "..keepID)
+				d("Keep Name: "..GetKeepName(keepID))
+				d("Keep Alliance: "..GetKeepAlliance(keepID, BGQUERY_ASSIGNED_CAMPAIGN))
+				d("Keep Alliance Name: "..GetAllianceName(GetKeepAlliance(keepID, BGQUERY_ASSIGNED_CAMPAIGN)))
+				d("----------")
+			end
+	--]]
+	if not location then return 0 end
+	
+	for keepId = 1, 200 do
+		if location == string.lower(GetKeepName(keepId)) then
+			if PT.debug then PT.DebugEntry(PT.Spacer().."Match found for "..location..".  Keep ID is "..keepId) end
+			return keepId
+		end
+	end
+	
+	return 0
+	
+end
+
+
+
+
+--------------------------------------------------
 -- INVENTORY FUNCTIONS
 --------------------------------------------------
-
+function PT.DIVIDER_INVENTORY_FUNCTIONS()
+end
 
 
 

@@ -96,18 +96,6 @@ function MasterWritsCompanion.Plan.ForgetLinks()
   ownedLinks = nil
 end
 
--- New materials (looted, bought, withdrawn) are added on the spot (new-item events only).
-EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "OwnedLinks", EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
-  function(_, bag, slot)
-    if not ownedLinks then return end
-    local id = GetItemId(bag, slot)
-    if id ~= 0 and not ownedLinks[id] then
-      ownedLinks[id] = GetItemLink(bag, slot, LINK_STYLE_DEFAULT)
-    end
-  end)
-EVENT_MANAGER:AddFilterForEvent(MasterWritsCompanion.name .. "OwnedLinks", EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
-  REGISTER_FILTER_IS_NEW_ITEM, true)
-
 local function OwnedLinks()
   if ownedLinks then return ownedLinks end
   local links = {}
@@ -447,7 +435,7 @@ end
 
 local function FillEnchanting(group, glyphIndex, links)
   local writ = group.writs[1]
-  local text = GenerateMasterWritBaseText(group.link) or ""
+  local text = GenerateMasterWritBaseText(group.link)
   local spec, problem = MasterWritsCompanion.Enchanting.Recipe(writ)
 
   group.perWrit = MasterWritsCompanion.Enchanting.ITEMS_PER_WRIT
@@ -582,7 +570,7 @@ local function FillHistory(group)
     group.typeIcon = MasterWritsCompanion.Alchemy.IconFor(isPoison, group.effectKey)
       or (GetItemLinkInfo(isPoison and SAMPLE_POISON_LINK or SAMPLE_POTION_LINK))
   elseif group.type == "enchanting" then
-    local text = GenerateMasterWritBaseText(group.link) or ""
+    local text = GenerateMasterWritBaseText(group.link)
     local spec = MasterWritsCompanion.Enchanting.Recipe(writ)
     local glyphLink = MasterWritsCompanion.LinkFromItemId(fields[1])
     group.indexKey = spec and spec.indexKey
@@ -738,9 +726,6 @@ MasterWritsCompanion.Plan.MarkDirty = MarkDirty
 function MasterWritsCompanion.Plan.Touch()
   cachedPlan = nil
 end
-for _, event in ipairs({ EVENT_QUEST_ADDED, EVENT_QUEST_REMOVED }) do
-  EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "PlanCacheQuest" .. event, event, MasterWritsCompanion.Plan.Touch)
-end
 
 -- Item type -> the crafts it matters to. Any type not listed matters to none.
 local CRAFTS_BY_ITEM_TYPE = {}
@@ -818,29 +803,46 @@ local function OnSlotUpdate(_, bag, slot)
   MarkDirty(now)
   slots[slot] = now
 end
--- One registration per bag, filtered by the game: only items coming, going or changing.
-for bag, handler in pairs({ [BAG_BACKPACK] = OnSlotUpdate, [BAG_BANK] = OnSlotUpdate,
-    [BAG_SUBSCRIBER_BANK] = OnSlotUpdate, [BAG_VIRTUAL] = OnCraftBagUpdate }) do
-  local name = MasterWritsCompanion.name .. "PlanCacheSlots" .. bag
-  EVENT_MANAGER:RegisterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, handler)
-  EVENT_MANAGER:AddFilterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, bag,
-    REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
-end
-
 -- A craft finished at a station: that station's crafts (gear stations: all four, they share materials).
 local CRAFTS_BY_STATION = {
   [CRAFTING_TYPE_ALCHEMY] = { "alchemy" }, [CRAFTING_TYPE_ENCHANTING] = { "enchanting" },
   [CRAFTING_TYPE_PROVISIONING] = { "provisioning" },
 }
-EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "PlanCacheCraft", EVENT_CRAFT_COMPLETED, function(_, craftSkill)
-  MarkDirty(CRAFTS_BY_STATION[craftSkill] or GEAR_CRAFTS)
-end)
 
--- Rare changes of what the character knows or can do mark everything.
-for _, name in ipairs({ "EVENT_STYLE_LEARNED", "EVENT_SMITHING_TRAIT_RESEARCH_COMPLETED", "EVENT_SKILL_POINTS_CHANGED",
-    "EVENT_SKILL_RANK_UPDATE", "EVENT_RECIPE_LEARNED", "EVENT_MULTIPLE_RECIPES_LEARNED" }) do
-  if _G[name] then
-    EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "PlanCache" .. name, _G[name], MasterWritsCompanion.Plan.Invalidate)
+function MasterWritsCompanion.Plan.Init()
+  -- New materials (looted, bought, withdrawn) are added on the spot (new-item events only).
+  EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "OwnedLinks", EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+    function(_, bag, slot)
+      if not ownedLinks then return end
+      local id = GetItemId(bag, slot)
+      if id ~= 0 and not ownedLinks[id] then
+        ownedLinks[id] = GetItemLink(bag, slot, LINK_STYLE_DEFAULT)
+      end
+    end)
+  EVENT_MANAGER:AddFilterForEvent(MasterWritsCompanion.name .. "OwnedLinks", EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+    REGISTER_FILTER_IS_NEW_ITEM, true)
+  -- A quest taken or gone.
+  for _, event in ipairs({ EVENT_QUEST_ADDED, EVENT_QUEST_REMOVED }) do
+    EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "PlanCacheQuest" .. event, event, MasterWritsCompanion.Plan.Touch)
+  end
+  -- One registration per bag, filtered by the game: only items coming, going or changing.
+  for bag, handler in pairs({ [BAG_BACKPACK] = OnSlotUpdate, [BAG_BANK] = OnSlotUpdate,
+      [BAG_SUBSCRIBER_BANK] = OnSlotUpdate, [BAG_VIRTUAL] = OnCraftBagUpdate }) do
+    local name = MasterWritsCompanion.name .. "PlanCacheSlots" .. bag
+    EVENT_MANAGER:RegisterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, handler)
+    EVENT_MANAGER:AddFilterForEvent(name, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, bag,
+      REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+  end
+  EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "PlanCacheCraft", EVENT_CRAFT_COMPLETED, function(_, craftSkill)
+    MarkDirty(CRAFTS_BY_STATION[craftSkill] or GEAR_CRAFTS)
+  end)
+
+  -- Rare changes of what the character knows or can do mark everything.
+  for _, name in ipairs({ "EVENT_STYLE_LEARNED", "EVENT_SMITHING_TRAIT_RESEARCH_COMPLETED", "EVENT_SKILL_POINTS_CHANGED",
+      "EVENT_SKILL_RANK_UPDATE", "EVENT_RECIPE_LEARNED", "EVENT_MULTIPLE_RECIPES_LEARNED" }) do
+    if _G[name] then
+      EVENT_MANAGER:RegisterForEvent(MasterWritsCompanion.name .. "PlanCache" .. name, _G[name], MasterWritsCompanion.Plan.Invalidate)
+    end
   end
 end
 

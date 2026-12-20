@@ -157,8 +157,9 @@ local function BuildLines()
             GHM.sv.terrainFollow and "" or " · |cFF6644slopes off|r")
     end
 
-    out[#out + 1] = string.format("|c777777zone %d · loads %d · %s · /ghm ui to hide|r",
-        GetZoneId(GetUnitZoneIndex("player")), GHM.renderSpaceRebuilds or 0, GHM.Mesh and GHM.Mesh.probeInfo or "")
+    out[#out + 1] = string.format("|c777777zone %d · 3D rebuilt %dx (last: %s) · %s · /ghm ui to hide|r",
+        GetZoneId(GetUnitZoneIndex("player")), GHM.renderSpaceRebuilds or 0, GHM.lastRepair or "load",
+        GHM.Mesh and GHM.Mesh.probeInfo or "")
     return out
 end
 

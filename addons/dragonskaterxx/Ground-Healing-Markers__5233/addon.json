@@ -18,10 +18,10 @@
     "GroundHealMarkers"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5233/",
-  "fingerprint": "405b1a40fe43e37f451c9c882347a10c571f3532422986a470513effa7257f92",
+  "fingerprint": "5d1d57a51eacf8ea63edf86a3f5a174257f9137fd201efbe54b31a2aa9f42c89",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw19401.jpg",
-    "https://cdn-eso.mmoui.com/preview/pvw19400.jpg"
+    "https://cdn-eso.mmoui.com/preview/pvw19502.jpg",
+    "https://cdn-eso.mmoui.com/preview/pvw19501.jpg"
   ],
   "platform": "pc",
   "published": true,
@@ -29,11 +29,11 @@
   "source_id": "5233",
   "source_url": "https://www.esoui.com/downloads/info5233-GroundHealingMarkers.html",
   "stats": {
-    "downloads": 10,
+    "downloads": 31,
     "favorites": 0,
-    "monthly_downloads": 7
+    "monthly_downloads": 28
   },
   "title": "Ground Healing Markers",
-  "updated_at": 1797312510000,
-  "version": "1.7.4"
+  "updated_at": 1797667086000,
+  "version": "1.8.1"
 }

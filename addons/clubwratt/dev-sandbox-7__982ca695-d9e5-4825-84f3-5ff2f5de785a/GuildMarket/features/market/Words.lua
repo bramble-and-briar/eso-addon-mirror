@@ -21,13 +21,13 @@
 --                              List's alike
 --   Words.SeenWithin(id) -> seconds, fresh   a Seen option's span in seconds (nil for any time), and true for
 --                              Fresh: the listing the row stands for is likely still there (engine/Relevance's rule)
---   Words.Kept(value, into)    the engine's names of the categories a value of the categories set keeps in, put in
---                              `into` (emptied first, filled in place); how many. 0 where none is left out. A
---                              retired category (base/Categories) is kept in where any category split from it is, so
---                              an item whose answer is still the old one shows until the game is asked again
+--   Words.PANEL                the opener's id: "Filters" in the row, which opens the Filters panel
+--                              (market/Panel.lua) where the rest of the filters are set: the Category tree's (the
+--                              panel's filter "category", MarketTree) and a trader search's own ("search",
+--                              MarketSearch)
 --   Words.On(filters)          the filters that are on, as the empty texts name them, in full words ("Seen in 6
---                              Hours", "without Furnishings + Motifs"): the sentence that explains the row's short
---                              "6h" and "-2"
+--                              Hours", "in Furnishings / Lights", "Legendary"): the sentence that explains the
+--                              row's short "6h"
 --   Words.READING, NO_SCAN, FAILED, EMPTY_LIST, EMPTY_SHOPPING; Words.NoRoom(poolMb); Words.NoMatch(words, on, named)
 --                              the texts of a table with no row. named is how many items the words alone find
 --                              (nil: not counted)
@@ -37,9 +37,11 @@ local GM = GuildMarket
 local Text = GM.Text
 local Colours = GM.Colours
 local Views = GM.Views
-local LeftOut = GM.Filters.LeftOut
+local Tree = GM.MarketTree
 
 local Words = {}
+
+local PanelCount                -- (below: the opener's words)
 
 Words.HEADERS = {
   name = "Item", conf = "|t32:32:EsoUI/Art/Miscellaneous/check_icon_32.dds:inheritcolor|t", count = "Listings",
@@ -69,14 +71,6 @@ Words.GONE = "Gone"
 
 -- ---------------------------------------------------------------- the filters
 
--- The categories, each by the engine's name (base/Categories: those with a label, in its order); the set's value
--- names those left out. An option split from a retired category carries its id (`was`: ui/Filters).
-local CATEGORIES = {}
-for _, row in ipairs(GM.Categories.LIST) do
-  if row.label then
-    CATEGORIES[#CATEGORIES + 1] = { id = row.id, label = row.label, was = row.was }
-  end
-end
 -- A Seen option: its span, how the page's sentence of the filters in force names it, and its words in the filter
 -- row after "Seen: " and in its list: the span as the add-on writes every span (Text.Span: "30m", "24h", "7d"), so
 -- the row has room (James: "[Seen] could use our shorthand, where it's like 30m or 6h instead of the full text").
@@ -106,8 +100,17 @@ Words.FILTERS = {
   -- The two lists of the player's choose the rows alone, one at a time (Views: alone).
   { id = "buyList", kind = "tick", label = "Buy List", default = false, alone = true,
     about = "Shows only the listings you put on your Buy List (Add to Buy List on a listing's row), each a row of its own, to buy when you next stand at its trader. The count is how many it holds. While it is on, the other filters are set aside." },
-  { id = "categories", kind = "set", label = "Category", options = CATEGORIES, stays = true,   -- the click leaves them
-    about = "Which kinds of item show. Press one in its list to leave it out, and again to put it back; the row says how many are left out. Reset Search leaves your choice here as it is." },
+  -- The Filters panel's opener, where the Category filter went (James, 2026-12-19: "it could be a filters button or
+  -- something like that, which pops open all the filters that you could possibly use to browse the market"; "the
+  -- category is kind of redundant. I think you should probably move that into filters").
+  { id = "panel", kind = "open", label = "Filters",
+    words = function(values) return PanelCount(values) end,
+    open = function() GM.MarketPanel.Open() end,
+    about = "Opens every filter the Market browses by beside the list: the trader's own categories, which you can show or hide, quality, level, price and each category's own filters, and Square saves them as a search on your Shopping List. Triangle opens it too." },
+  { id = "category", kind = "panel", label = "Category", stays = true,   -- the click leaves them (James, 2026-12-11)
+    about = "Which of the trader's categories show, set in the Filters panel: a header, a category or a subcategory, each shown or hidden. Reset Search leaves your choice here as it is." },
+  { id = "search", kind = "panel", label = "Search filters",
+    about = "What the Filters panel holds a row to beside its categories: the listing's quality, level and price, and a category's own filters such as a trait." },
   { id = "seen", kind = "choice", label = "Seen", default = "any", options = SEEN,
     about = "Shows only items with a listing seen within that long, by a scan of its trader or a search. Fresh shows only items with a listing likely still there: seen standing for longer than it has gone unseen since." },
   Views.SEARCH,
@@ -116,6 +119,7 @@ Words.FILTERS = {
 -- (12)" his console's 8.2 px a letter leaves 125 px before the search box (no short words needed: ui/Filters.lua's
 -- SEARCH_WIDTH was set for it); the stand-in's wider letters are its own guess.
 Words.SHOPPING = "shoppingList"
+Words.PANEL = "panel"
 Words.WITH_SHOPPING = {}
 for i = 1, #Words.FILTERS do
   Words.WITH_SHOPPING[#Words.WITH_SHOPPING + 1] = Words.FILTERS[i]
@@ -144,32 +148,13 @@ function Words.SeenWithin(id)
   return option and option.seconds or nil, option and option.fresh or nil
 end
 
-local function Holds(list, value)
-  for i = 1, #list do
-    if list[i] == value then
-      return true
-    end
+-- How many of the panel's own filters are set: "" for none, else the count, after the opener's label.
+function PanelCount(values)
+  local n = (values.category or "") ~= "" and 1 or 0
+  for _ in string.gmatch(values.search or "", "[^;]+") do
+    n = n + 1
   end
-  return false
-end
-
-function Words.Kept(value, into)
-  for i = #into, 1, -1 do
-    into[i] = nil
-  end
-  if value == nil or value == "" then
-    return 0
-  end
-  for i = 1, #CATEGORIES do
-    local option = CATEGORIES[i]
-    if not LeftOut(value, option.id) then
-      into[#into + 1] = option.id
-      if option.was and not Holds(into, option.was) then
-        into[#into + 1] = option.was
-      end
-    end
-  end
-  return #into
+  return n > 0 and Text.Count(n) or ""
 end
 
 function Words.On(filters)
@@ -180,14 +165,13 @@ function Words.On(filters)
     end
   end
   local said = ticks
-  local out = ""
-  for i = 1, #CATEGORIES do
-    if filters.categories and filters.categories ~= "" and LeftOut(filters.categories, CATEGORIES[i].id) then
-      out = out .. (out ~= "" and " + " or "") .. CATEGORIES[i].label
-    end
+  local model = GM.TradeSearch.Present()   -- (without the game's model of the Browse tab neither filter narrows)
+  if model and (filters.category or "") ~= "" then
+    said = said .. (said ~= "" and ", " or "") .. "in " .. Tree.Words(filters.category)
   end
-  if out ~= "" then
-    said = said .. (said ~= "" and ", " or "") .. "without " .. out
+  if model and (filters.search or "") ~= "" then
+    local _, rest = GM.TradeSearch.Describe(GM.MarketSearch.Of(filters))
+    said = said .. (said ~= "" and ", " or "") .. rest
   end
   local seen = Option(SEEN, filters.seen)
   if seen and seen.said then

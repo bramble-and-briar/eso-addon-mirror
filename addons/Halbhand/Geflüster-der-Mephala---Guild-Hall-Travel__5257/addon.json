@@ -1,0 +1,97 @@
+{
+  "archive_error": "ESOUI returned an empty response",
+  "archive_path": "addons/Halbhand/Gefl\u00fcster-der-Mephala---Guild-Hall-Travel__5257",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archive_status": "unavailable",
+  "archived": false,
+  "author": "Halbhand",
+  "canonical_id": "esoui:5257",
+  "category_id": "95",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    },
+    {
+      "name": "Season Zero Pt.2",
+      "version": "12.0.0"
+    },
+    {
+      "name": "Season Zero",
+      "version": "11.3.0"
+    },
+    {
+      "name": "Seasons of the Worm Cult Pt2",
+      "version": "11.2.0"
+    },
+    {
+      "name": "Feast of Shadows",
+      "version": "11.1.0"
+    },
+    {
+      "name": " Seasons of the Worm Cult Pt1",
+      "version": "11.0.0"
+    },
+    {
+      "name": "Fallen Banners",
+      "version": "10.3.5"
+    },
+    {
+      "name": "Update 44",
+      "version": "10.2.0"
+    },
+    {
+      "name": "Update 43",
+      "version": "10.1.0"
+    },
+    {
+      "name": "Gold Road",
+      "version": "10.0.0"
+    },
+    {
+      "name": "Scions of Ithelia",
+      "version": "9.3.0"
+    },
+    {
+      "name": "Endless Archive",
+      "version": "9.2.5"
+    },
+    {
+      "name": "base-game patch",
+      "version": "9.1.5"
+    },
+    {
+      "name": "Necrom",
+      "version": "9.0.0"
+    },
+    {
+      "name": "Scribes of Fate",
+      "version": "8.3.5"
+    }
+  ],
+  "content_id": "esoui:5257",
+  "deleted": false,
+  "directories": [
+    "GuildHallTravel"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5257/",
+  "fingerprint": "03cb997211fca17f171732029eda0a9c64e7dafa15be363de4521cfeac209ed3",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5257",
+  "source_url": "https://www.esoui.com/downloads/info5257-GeflsterderMephala-GuildHallTravel.html",
+  "stats": {
+    "downloads": 20,
+    "favorites": 0,
+    "monthly_downloads": 9
+  },
+  "title": "Gefl\u00fcster der Mephala - Guild Hall Travel",
+  "updated_at": 1797755615000,
+  "version": "0.11"
+}

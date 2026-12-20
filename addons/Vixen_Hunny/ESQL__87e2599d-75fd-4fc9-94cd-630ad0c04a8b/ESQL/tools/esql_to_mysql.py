@@ -14,6 +14,8 @@ Usage (Windows: open a terminal in this folder, or double-click to use the defau
   python esql_to_mysql.py --only esql_export,notes   only these tables
   python esql_to_mysql.py --clean              strip ESO colour codes, icons and link markup
   python esql_to_mysql.py --list               show what would be exported, write nothing
+  python esql_to_mysql.py -f csv               one .csv per table in the folder esql_csv
+  python esql_to_mysql.py -f json -o data.json everything in one JSON file
 
 Then in phpMyAdmin: pick (or create) a database > Import > choose the .sql file > Go.
 
@@ -497,10 +499,81 @@ def load(sv_dir):
     return esql, libesql
 
 
+# --------------------------------------------------------------------------
+# CSV and JSON output
+# --------------------------------------------------------------------------
+
+def plain_value(v, clean=False):
+    """A value for CSV/JSON: whole floats become ints, text optionally cleaned."""
+    if isinstance(v, float):
+        if math.isnan(v) or math.isinf(v):
+            return None
+        if v.is_integer() and abs(v) < 2 ** 53:
+            return int(v)
+    if isinstance(v, str) and clean:
+        return clean_markup(v)
+    return v
+
+
+def csv_cell(v):
+    if v is None:
+        return ""
+    if v is True:
+        return "true"
+    if v is False:
+        return "false"
+    return str(v)
+
+
+def write_csv(tables, folder, clean=False):
+    """One <table>.csv per table, UTF-8 with BOM so Excel reads accents and emoji."""
+    import csv
+    os.makedirs(folder, exist_ok=True)
+    written = []
+    for t in tables:
+        path = os.path.join(folder, t["name"] + ".csv")
+        ncol = len(t["columns"])
+        with open(path, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(t["columns"])
+            for r in t["rows"]:
+                r = list(r) + [None] * (ncol - len(r))
+                w.writerow([csv_cell(plain_value(v, clean)) for v in r[:ncol]])
+        written.append(path)
+    return written
+
+
+def write_json(tables, path, clean=False, source=None):
+    """{ "tables": { name: { columns, types, comment, rows: [ {column: value}, ... ] } } }"""
+    import json
+    out = {
+        "generator": "ESQL esql_to_mysql.py",
+        "generated": datetime.datetime.now().isoformat(timespec="seconds"),
+        "source": source,
+        "tables": {},
+    }
+    for t in tables:
+        cols = t["columns"]
+        rows = []
+        for r in t["rows"]:
+            r = list(r) + [None] * (len(cols) - len(r))
+            rows.append({c: plain_value(v, clean) for c, v in zip(cols, r)})
+        out["tables"][t["name"]] = {
+            "comment": t.get("comment"), "columns": cols,
+            "types": t.get("types") or None, "rows": rows,
+        }
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(out, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    return path
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Turn ESQL / LibESQL SavedVariables into a phpMyAdmin .sql dump.")
+    ap = argparse.ArgumentParser(description="Turn ESQL / LibESQL SavedVariables into a phpMyAdmin .sql dump, CSV files or JSON.")
     ap.add_argument("--sv-dir", help="the SavedVariables folder (default: found automatically)")
-    ap.add_argument("-o", "--output", default="esql_dump.sql", help="output file (default esql_dump.sql)")
+    ap.add_argument("-f", "--format", choices=("sql", "csv", "json"), default="sql",
+                    help="sql: a phpMyAdmin dump (default); csv: one .csv per table in a folder; json: one .json file")
+    ap.add_argument("-o", "--output", help="output file, or folder for csv (default esql_dump.sql / esql_csv / esql_dump.json)")
     ap.add_argument("--database", help="also CREATE DATABASE IF NOT EXISTS and USE this database")
     ap.add_argument("--only", help="comma-separated table names to include")
     ap.add_argument("--no-exports", action="store_true", help="leave out /esql export results")
@@ -547,6 +620,17 @@ def main(argv=None):
         print("  %-30s %6d rows  %d columns" % (t["name"], len(t["rows"]), len(t["columns"])))
     if args.list:
         return 0
+    if args.format == "csv":
+        folder = args.output or "esql_csv"
+        files = write_csv(tables, folder, clean=args.clean)
+        print("Wrote %d CSV file(s) to %s (UTF-8, opens in Excel or Google Sheets)." % (len(files), os.path.abspath(folder)))
+        return 0
+    if args.format == "json":
+        path = args.output or "esql_dump.json"
+        write_json(tables, path, clean=args.clean, source=sv_dir)
+        print("Wrote %s (%d tables, %.1f KB)." % (os.path.abspath(path), len(tables), os.path.getsize(path) / 1024))
+        return 0
+    args.output = args.output or "esql_dump.sql"
     sql = dump(tables, database=args.database, drop=not args.no_drop, clean=args.clean)
     with open(args.output, "w", encoding="utf-8", newline="\n") as f:
         f.write(sql)

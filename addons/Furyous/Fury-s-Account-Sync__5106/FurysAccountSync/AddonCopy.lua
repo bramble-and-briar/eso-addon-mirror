@@ -11,12 +11,12 @@ local UNDO_DAYS = 30
 
 -- The parts of the base game's per-character saved data that hold where its windows sit.
 local LAYOUT_PARTS = {
-    { key = "Chat",                  name = "chat window" },
-    { key = "PerformanceMeters",     name = "frame rate and ping meter" },
-    { key = "ZO_HUDTracker_Manager", name = "quest tracker" },
+    { key = "Chat",                  name = GetString(FURYSACCOUNTSYNC_CHAT_WINDOW) },
+    { key = "PerformanceMeters",     name = GetString(FURYSACCOUNTSYNC_FRAME_RATE_AND_PING_METER) },
+    { key = "ZO_HUDTracker_Manager", name = GetString(FURYSACCOUNTSYNC_QUEST_TRACKER) },
     -- Where the HUD windows sit after you move them in the game's own HUD editor. The game keeps
     -- this once per account, not per character.
-    { key = "ZO_HUDManager",         name = "HUD positions", wide = true },
+    { key = "ZO_HUDManager",         name = GetString(FURYSACCOUNTSYNC_HUD_POSITIONS), wide = true },
 }
 
 local function Copy(value, depth)
@@ -43,6 +43,82 @@ local function Same(a, b, depth)
 end
 
 ------------------------------------------------------------------------------
+-- Kept parts as a tree (2026.12.19.04)
+------------------------------------------------------------------------------
+-- keep is nil (nothing kept), or a table where keep[k] == true keeps part k as each account has it
+-- and keep[k] == { ... } keeps some of the parts inside k. keep["*"] stands for every key at that
+-- step. The flat lists of earlier versions ({ log = true }) are trees one step deep.
+local function SubKeep(keep, k)
+    if type(keep) ~= "table" then return nil end
+    local own, any = keep[k], keep["*"]
+    if own == true or any == true then return true end
+    if own == nil then return any end
+    if any == nil then return own end
+    local both = {}
+    for key, v in pairs(any) do both[key] = v end
+    for key, v in pairs(own) do
+        if both[key] == nil or v == true then both[key] = v end
+    end
+    return both
+end
+
+local EMPTY = {}
+
+-- Same, leaving out the kept parts. A part that holds only kept parts counts as missing.
+local function SameExcept(a, b, keep, depth)
+    if keep == nil then return Same(a, b, depth) end
+    depth = depth or 0
+    if a == nil and type(b) == "table" then a = EMPTY end
+    if b == nil and type(a) == "table" then b = EMPTY end
+    if type(a) ~= "table" or type(b) ~= "table" then return Same(a, b, depth) end
+    if depth > 60 then return true end
+    for k, v in pairs(a) do
+        local sub = SubKeep(keep, k)
+        if sub ~= true and not SameExcept(v, b[k], sub, depth + 1) then return false end
+    end
+    for k, v in pairs(b) do
+        local sub = SubKeep(keep, k)
+        if sub ~= true and a[k] == nil and not SameExcept(nil, v, sub, depth + 1) then return false end
+    end
+    return true
+end
+
+-- The main's settings without the kept parts, plus this account's kept parts (as they are, not
+-- copied: they never leave this account). Either side can be nil. Returns nil when nothing is left.
+local function Merge(main, mine, keep, depth)
+    depth = depth or 0
+    if keep == nil then
+        if main == nil then return nil end
+        return Copy(main, depth)
+    end
+    local out = {}
+    if type(main) == "table" then
+        for k, v in pairs(main) do
+            local sub = SubKeep(keep, k)
+            if sub ~= true then
+                if type(sub) == "table" and type(v) == "table" and depth < 60 then
+                    out[k] = Merge(v, type(mine) == "table" and mine[k] or nil, sub, depth + 1) or {}
+                else
+                    out[k] = Copy(v, depth + 1)
+                end
+            end
+        end
+    end
+    if type(mine) == "table" then
+        for k, v in pairs(mine) do
+            local sub = SubKeep(keep, k)
+            if sub == true then
+                out[k] = v
+            elseif type(sub) == "table" and type(v) == "table" and out[k] == nil and depth < 60 then
+                out[k] = Merge(nil, v, sub, depth + 1)
+            end
+        end
+    end
+    if main == nil and next(out) == nil then return nil end
+    return out
+end
+
+------------------------------------------------------------------------------
 -- What was copied already (1.0.1)
 ------------------------------------------------------------------------------
 -- Some addons change their own settings a little every time they load: HarvestMap turns its pin
@@ -53,7 +129,7 @@ end
 -- kept per account: a part is listed again only when the main's own settings changed since.
 local function Fingerprint(value, keep)
     local parts = {}
-    local function walk(v, depth)
+    local function walk(v, depth, kept)
         local t = type(v)
         if t ~= "table" then
             parts[#parts + 1] = t:sub(1, 1) .. tostring(v)
@@ -62,7 +138,7 @@ local function Fingerprint(value, keep)
         if depth > 60 then return end
         local keys = {}
         for k in pairs(v) do
-            if not (depth == 0 and keep and keep[k]) then keys[#keys + 1] = k end
+            if SubKeep(kept, k) ~= true then keys[#keys + 1] = k end
         end
         table.sort(keys, function(a, b)
             local ta, tb = type(a), type(b)
@@ -73,11 +149,11 @@ local function Fingerprint(value, keep)
         parts[#parts + 1] = "{"
         for _, k in ipairs(keys) do
             parts[#parts + 1] = tostring(k) .. "="
-            walk(v[k], depth + 1)
+            walk(v[k], depth + 1, SubKeep(kept, k))
         end
         parts[#parts + 1] = "}"
     end
-    walk(value, 0)
+    walk(value, 0, keep)
     local text = table.concat(parts, ",")
     -- a short checksum, so the saved file stays small
     local h1, h2 = 0, #text
@@ -128,13 +204,14 @@ end
 -- parts that are kept.
 local function DiffParts(mainWide, myWide, keep)
     local n = 0
+    myWide = myWide or EMPTY
     for k, v in pairs(mainWide) do
-        if not keep[k] and (myWide == nil or not Same(v, myWide[k])) then n = n + 1 end
+        local sub = SubKeep(keep, k)
+        if sub ~= true and not SameExcept(v, myWide[k], sub) then n = n + 1 end
     end
-    if myWide then
-        for k in pairs(myWide) do
-            if not keep[k] and mainWide[k] == nil then n = n + 1 end
-        end
+    for k, v in pairs(myWide) do
+        local sub = SubKeep(keep, k)
+        if sub ~= true and mainWide[k] == nil and not SameExcept(nil, v, sub) then n = n + 1 end
     end
     return n
 end
@@ -271,18 +348,12 @@ function AS.CopyAddons(list, undo)
             end
             local old = mine[WIDE]
             local hadOld = type(old) == "table"
-            -- the main's settings, minus the parts every account keeps for itself
-            local new = {}
-            for k, v in pairs(mainWide) do
-                if not keep[k] then new[k] = Copy(v) end
-            end
+            -- the main's settings, minus the parts every account keeps for itself, plus this
+            -- account's kept parts
+            local new = Merge(mainWide, hadOld and old or nil, keep) or {}
+            -- for undo: this account's settings without the kept parts
             local stash = false
-            if hadOld then
-                stash = {}
-                for k, v in pairs(old) do
-                    if keep[k] then new[k] = v else stash[k] = v end
-                end
-            end
+            if hadOld then stash = Merge(old, nil, keep) or {} end
             -- A new table, not a change to the old one: the running addon keeps writing to the old
             -- one until the reload, and that must not land on top of the copy.
             mine[WIDE] = new
@@ -454,17 +525,10 @@ local function RestoreItem(item, me)
     if type(mine) ~= "table" then return false end
     local _, keep = AS.CopyRule(item.name)
     local current = mine[WIDE]
-    local restored = nil
-    if type(item.old) == "table" then restored = item.old end
+    local old = type(item.old) == "table" and item.old or nil
     -- the kept parts (stats, logs) never left, so they stay as they are now
-    if type(current) == "table" then
-        for k in pairs(keep) do
-            if current[k] ~= nil then
-                if not restored then restored = {} end
-                restored[k] = current[k]
-            end
-        end
-    end
+    local restored = Merge(old, type(current) == "table" and current or nil, keep)
+    if old and not restored then restored = {} end
     mine[WIDE] = restored
     if item.madeNode and next(mine) == nil then profile[me] = nil end
     return true

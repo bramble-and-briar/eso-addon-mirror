@@ -12,20 +12,20 @@ BankWatch.rebuildsFromLog = true   -- Rescan rebuilds it from the History log (s
 
 local SEVERITY_NONE, SEVERITY_WARN, SEVERITY_DEMOTE, SEVERITY_KICK = 0, 1, 2, 3
 local SEVERITY_LABEL = {
-    [SEVERITY_NONE] = "|c5EE6A0OK|r",
-    [SEVERITY_WARN] = "|cFFC857WARN|r",
-    [SEVERITY_DEMOTE] = "|cFFA45CDEMOTE|r",
-    [SEVERITY_KICK] = "|cFF6B86KICK|r",
+    [SEVERITY_NONE] = GetString(FURYSGUILDTOOLSET_OK),
+    [SEVERITY_WARN] = GetString(FURYSGUILDTOOLSET_WARN),
+    [SEVERITY_DEMOTE] = GetString(FURYSGUILDTOOLSET_DEMOTE),
+    [SEVERITY_KICK] = GetString(FURYSGUILDTOOLSET_KICK),
 }
 local STATUS_LABEL = {
-    open = "|cECEAF8open|r",
-    warned = "|c5EE6A0warned|r",
-    demoted = "|c5EE6A0demoted|r",
-    kicked = "|c5EE6A0kicked|r",
-    rankset = "|c5EE6A0rank set|r",
-    blacklisted = "|c5EE6A0blacklisted|r",
-    dismissed = "|c8A86B0dismissed|r",
-    returned = "|c5EE6A0under limits after returns|r",
+    open = GetString(FURYSGUILDTOOLSET_OPEN),
+    warned = GetString(FURYSGUILDTOOLSET_WARNED),
+    demoted = GetString(FURYSGUILDTOOLSET_DEMOTED_2),
+    kicked = GetString(FURYSGUILDTOOLSET_KICKED_3),
+    rankset = GetString(FURYSGUILDTOOLSET_RANK_SET),
+    blacklisted = GetString(FURYSGUILDTOOLSET_BLACKLISTED_2),
+    dismissed = GetString(FURYSGUILDTOOLSET_DISMISSED),
+    returned = GetString(FURYSGUILDTOOLSET_UNDER_LIMITS_AFTER_RETURNS),
 }
 local KEEP_CLOSED_CASES_SECONDS = 30 * 86400
 
@@ -46,8 +46,8 @@ BankWatch.defaults = {
     excludeTopRanks = 2,             -- ranks 1..2 (Guild Master and the next rank) are ignored
     openWindowOnLogin = false,
     warnMethod = "whisper",
-    warnText = "Hi <<1>>, on <<5>> you withdrew <<2>> from the <<3>> guild bank.\n\n<<6>>",
-    demoteText = "Hi <<1>>, on <<5>> you withdrew <<2>> from the <<3>> guild bank.\n\n<<6>>\n\nYou have been demoted until you contact the Guild Leader or one of the officers to discuss this.",
+    warnText = GetString(FURYSGUILDTOOLSET_HI_ON_YOU_WITHDREW_FROM_THE),
+    demoteText = GetString(FURYSGUILDTOOLSET_HI_ON_YOU_WITHDREW_FROM_THE_2),
     rulesText = "",                  -- bank rules for <<6>>; empty = use the Crier's "Guild Bank 101" message
     autoDemote = false,              -- opt-in: demote automatically at the demote threshold
     autoDemoteSince = 0,             -- only withdrawals after this time (set when auto-demote is turned on)
@@ -180,8 +180,8 @@ end
 -- unit: "stacks" or "items" (what the total counted when the case was opened)
 local function FormatAmount(kind, total, unit)
     if kind == "gold" then return U.FormatGold(total) end
-    if unit == "stacks" then return zo_strformat("<<1>> <<1[stack/stacks]>>", total) end
-    return zo_strformat("<<1>> <<1[item/items]>>", total)
+    if unit == "stacks" then return zo_strformat(GetString(FURYSGUILDTOOLSET_N_STACKS), total) end
+    return zo_strformat(GetString(FURYSGUILDTOOLSET_N_ITEMS), total)
 end
 
 local function ItemName(link)
@@ -206,10 +206,11 @@ function BankWatch:InPeriod(ts, endTs, guildId)
 end
 
 -- "per day" or "in 24h", for alerts, rules and the status line.
-function BankWatch:PeriodLabel(guildId)
+-- english: for the member's guild note, which stays in English like the rest of that line.
+function BankWatch:PeriodLabel(guildId, english)
     local g = self:G(guildId)
-    if g.windowMode == "day" then return "per day" end
-    return string.format("in %dh", g.windowHours)
+    if g.windowMode == "day" then return english and "per day" or GetString(FURYSGUILDTOOLSET_PER_DAY) end
+    return string.format(english and "in %dh" or GetString(FURYSGUILDTOOLSET_IN_HOURS), g.windowHours)
 end
 
 function BankWatch:FindCase(guildId, name, kind, ts)
@@ -523,8 +524,8 @@ function BankWatch:AlertUncovered(oldCases)
 end
 
 function BankWatch:AlertCase(case, escalated)
-    U.Alert(zo_strformat("<<1>> <<2>> withdrew <<3>> from <<4>> <<5>>. /fgt bank to review.",
-        escalated and "Escalated:" or "Bank alert:", case.name, FormatAmount(case.kind, case.total, case.unit),
+    U.Alert(zo_strformat(GetString(FURYSGUILDTOOLSET_WITHDREW_FROM_FGT_BANK_TO_REVIEW),
+        escalated and (GetString(FURYSGUILDTOOLSET_ESCALATED)) or GetString(FURYSGUILDTOOLSET_BANK_ALERT), case.name, FormatAmount(case.kind, case.total, case.unit),
         case.guildName, self:PeriodText(case)), { tab = "bank", level = "bad" })
 end
 
@@ -543,7 +544,7 @@ end
 -- reached) is announced and kept in the Auto tab with the withdrawals behind it.
 function BankWatch:DemoteRule(case)
     local _, demoteAt = self:GetThresholds(case.kind, case.guildId)
-    return zo_strformat("demote at <<1>> <<2>>", FormatAmount(case.kind, demoteAt, case.unit), self:PeriodLabel(case.guildId))
+    return zo_strformat(GetString(FURYSGUILDTOOLSET_DEMOTE_AT_RULE), FormatAmount(case.kind, demoteAt, case.unit), self:PeriodLabel(case.guildId))
 end
 
 -- The withdrawals counted in the case total (same window as OnHistoryEvent), oldest first.
@@ -584,10 +585,10 @@ function BankWatch:GetCaseReturns(case)
             local taken, name = entry.qty or 1, entry.link and ItemName(entry.link) or "item"
             if entry.ret >= taken then
                 out.whole = out.whole + 1
-                out.lines[#out.lines + 1] = string.format("|c5EE6A0%dx %s put back whole after %s|r", taken, name, U.FormatDuration(entry.retTs - entry.ts))
+                out.lines[#out.lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_X_PUT_BACK_WHOLE_AFTER), taken, name, U.FormatDuration(entry.retTs - entry.ts))
             else
                 out.partial = out.partial + 1
-                out.lines[#out.lines + 1] = string.format("|cFFC857%d of %dx %s put back, %d used or kept|r", entry.ret, taken, name, taken - entry.ret)
+                out.lines[#out.lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_OF_X_PUT_BACK_USED_OR), entry.ret, taken, name, taken - entry.ret)
             end
         end
     end
@@ -648,9 +649,9 @@ function BankWatch:AutoNote(case, entry)
     entry.noteLine = line
     if ok then
         case.notedAt = GetTimeStamp()
-        U.Tell("auto", "minor", "  Guild note: added \"%s\"", line)
+        U.Tell("auto", "minor", GetString(FURYSGUILDTOOLSET_GUILD_NOTE_ADDED_2), line)
     else
-        U.Tell("auto", "imp", "  Guild note: not added (%s). The Note button on /fgt bank tries again.", reason)
+        U.Tell("auto", "imp", GetString(FURYSGUILDTOOLSET_GUILD_NOTE_NOT_ADDED_THE_NOTE), reason)
     end
 end
 
@@ -687,16 +688,16 @@ function BankWatch:ShowLoginSummary()
 
     table.sort(newCases, function(a, b) return a.severity > b.severity end)
     if #newCases > 0 then
-        U.Alert(zo_strformat("Guild bank: <<1>> new <<1[alert/alerts]>> since your last login.", #newCases), { tab = "bank", level = "bad" })
+        U.Alert(zo_strformat(GetString(FURYSGUILDTOOLSET_GUILD_BANK_NEW_SINCE_YOUR_LAST), #newCases), { tab = "bank", level = "bad" })
         for i = 1, math.min(5, #newCases) do
             local case = newCases[i]
-            U.Print("%s %s took %s from %s", SEVERITY_LABEL[case.severity], case.name,
+            U.Print(GetString(FURYSGUILDTOOLSET_TOOK_FROM), SEVERITY_LABEL[case.severity], case.name,
                 FormatAmount(case.kind, case.total, case.unit), case.guildName)
         end
-        if #newCases > 5 then U.Print("...and %d more. Type /fgt bank to see them all.", #newCases - 5) end
+        if #newCases > 5 then U.Print(GetString(FURYSGUILDTOOLSET_AND_MORE_TYPE_FGT_BANK_TO), #newCases - 5) end
         if self.sv.openWindowOnLogin then GT.Report:Show("bank") end
     else
-        U.Print("Guild bank: %d %s you haven't looked at yet. Type /fgt bank.", openCases, openCases == 1 and "alert" or "alerts")
+        U.Print(GetString(FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED), openCases, openCases == 1 and (GetString(FURYSGUILDTOOLSET_ALERT)) or GetString(FURYSGUILDTOOLSET_ALERTS))
     end
 end
 
@@ -705,7 +706,7 @@ end
 function BankWatch:PrintStatus()
     local log = GT:GetModule("log")
     local entries = log and log.entries or {}
-    U.Print("Bank alerts (each guild has its own limits):")
+    U.Print(GetString(FURYSGUILDTOOLSET_BANK_ALERTS_EACH_GUILD_HAS_ITS))
 
     -- Item withdrawals per guild and member, oldest first.
     local byMember = {}
@@ -743,16 +744,16 @@ function BankWatch:PrintStatus()
         local top = {}
         for i = 1, math.min(3, #list) do
             local excluded = U.IsExcluded(guildId, list[i].who, g)
-            top[#top + 1] = string.format("%s %d%s", list[i].who, list[i].peak, excluded and " (ignored)" or "")
+            top[#top + 1] = string.format("%s %d%s", list[i].who, list[i].peak, excluded and (GetString(FURYSGUILDTOOLSET_IGNORED)) or "")
         end
         if GT:IsAlertGuild(guildId) then
-            U.Print("  %s: %s, ignoring top %d ranks%s.", U.GuildName(guildId), self:DescribeLimits(guildId), g.excludeTopRanks,
-                (g.excludeRanks ~= "" or g.excludeNames ~= "") and " plus your name/rank lists" or "")
+            U.Print(GetString(FURYSGUILDTOOLSET_IGNORING_TOP_RANKS), U.GuildName(guildId), self:DescribeLimits(guildId), g.excludeTopRanks,
+                (g.excludeRanks ~= "" or g.excludeNames ~= "") and (GetString(FURYSGUILDTOOLSET_PLUS_YOUR_NAME_RANK_LISTS)) or "")
         else
-            U.Print("  %s: alerts off.", U.GuildName(guildId))
+            U.Print(GetString(FURYSGUILDTOOLSET_ALERTS_OFF), U.GuildName(guildId))
         end
-        U.Print("    %d withdrawals logged. Most %s: %s", totalWithdrawals[guildId] or 0,
-            self:PeriodLabel(guildId), #top > 0 and table.concat(top, ", ") or "none")
+        U.Print(GetString(FURYSGUILDTOOLSET_WITHDRAWALS_LOGGED_MOST), totalWithdrawals[guildId] or 0,
+            self:PeriodLabel(guildId), #top > 0 and table.concat(top, ", ") or GetString(FURYSGUILDTOOLSET_NONE))
     end
 end
 
@@ -795,8 +796,8 @@ end
 -- "on November 15" per day, or "in 24h" for a rolling window.
 function BankWatch:PeriodText(case)
     local g = self:G(case.guildId)
-    if g.windowMode == "day" then return "on " .. OffenseDate(case) end
-    return string.format("in %dh", g.windowHours)
+    if g.windowMode == "day" then return string.format(GetString(FURYSGUILDTOOLSET_ON_DATE), OffenseDate(case)) end
+    return string.format(GetString(FURYSGUILDTOOLSET_IN_HOURS), g.windowHours)
 end
 
 local MAIL_MAX = 700  -- ESO's mail body limit
@@ -809,12 +810,12 @@ function BankWatch:BuildMessage(case, template)
     local body = template:gsub("<<(%d)>>", function(n) return values[tonumber(n)] or "" end)
     body = zo_strtrim(body)
     if #body > MAIL_MAX then
-        U.Print("Note: this message is %d characters; ESO mail holds %d, so shorten the text in settings.", #body, MAIL_MAX)
+        U.Print(GetString(FURYSGUILDTOOLSET_NOTE_THIS_MESSAGE_IS_CHARACTERS_ESO), #body, MAIL_MAX)
     end
     return body
 end
 
-local DEMOTE_MAIL_NOTE = "A mail explaining why will open for you to review and send."
+local DEMOTE_MAIL_NOTE = GetString(FURYSGUILDTOOLSET_A_MAIL_EXPLAINING_WHY_WILL_OPEN)
 
 -- After a confirmed demotion, open the demotion mail (you press Send).
 function BankWatch:MailDemotion(case)
@@ -851,7 +852,7 @@ function BankWatch:GetNoteLine(case)
     if case.status == "demoted" and case.autoDemoted then
         local _, demoteAt = self:GetThresholds(case.kind, case.guildId)
         status = string.format("Auto-demoted (limit %s %s)", case.kind == "gold" and ZO_CommaDelimitNumber(demoteAt) .. " gold" or tostring(demoteAt),
-            self:PeriodLabel(case.guildId))
+            self:PeriodLabel(case.guildId, true))
     end
     return text .. (status and (". " .. status .. ".") or ".")
 end
@@ -871,28 +872,28 @@ function BankWatch:GetCaseRow(case)
     end
     local state
     if case.status == "rankset" and case.rankSetTo then
-        state = "|c5EE6A0set to " .. case.rankSetTo .. "|r"
+        state = GetString(FURYSGUILDTOOLSET_SET_TO) .. case.rankSetTo .. "|r"
     elseif case.status == "demoted" and case.autoDemoted then
-        state = "|c5EE6A0auto-demoted to " .. (case.rankSetTo or "?") .. "|r"
-        if case.mailSending then state = state .. " |cB4B0D8(sending mail...)|r"
-        elseif case.mailPending then state = state .. " |cFFC857(mail not sent)|r"
-        elseif case.mailSentAt then state = state .. " |cB4B0D8(mail sent)|r" end
+        state = GetString(FURYSGUILDTOOLSET_AUTO_DEMOTED_TO) .. (case.rankSetTo or "?") .. "|r"
+        if case.mailSending then state = state .. GetString(FURYSGUILDTOOLSET_SENDING_MAIL)
+        elseif case.mailPending then state = state .. GetString(FURYSGUILDTOOLSET_MAIL_NOT_SENT)
+        elseif case.mailSentAt then state = state .. GetString(FURYSGUILDTOOLSET_MAIL_SENT_2) end
     else
         state = STATUS_LABEL[case.status] or case.status
     end
-    if not stillMember then state = state .. " |cFF6B86(left)|r" end
+    if not stillMember then state = state .. GetString(FURYSGUILDTOOLSET_LEFT_4) end
     -- 1.26.5 (Albert): the tab title counts "new" alerts (still open), so mark which ones they are.
     -- New = open and not looked at yet. Leaving the tab (or closing the window) marks them seen.
     local row = {
-        cells = { self:IsNew(case) and "|c5CC2FFNEW|r" or "", SEVERITY_LABEL[case.severity], case.name, case.guildName,
+        cells = { self:IsNew(case) and (GetString(FURYSGUILDTOOLSET_NEW)) or "", SEVERITY_LABEL[case.severity], case.name, case.guildName,
             took, stacks, back, partly, U.FormatAgo(case.lastTs), state },
         sortKeys = { [2] = case.severity, [9] = -(case.lastTs or 0) },
     }
 
     local lines = {
-        zo_strformat("<<1>> in <<2>>", case.name, case.guildName),
-        "Rank when flagged: " .. (case.rankName or "unknown"),
-        string.format("From %s to %s", U.FormatDate(case.firstTs), U.FormatDate(case.lastTs)),
+        zo_strformat(GetString(FURYSGUILDTOOLSET_IN_3), case.name, case.guildName),
+        GetString(FURYSGUILDTOOLSET_RANK_WHEN_FLAGGED) .. (case.rankName or GetString(FURYSGUILDTOOLSET_UNKNOWN)),
+        string.format(GetString(FURYSGUILDTOOLSET_FROM_TO), U.FormatDate(case.firstTs), U.FormatDate(case.lastTs)),
     }
     if case.kind == "items" then
         local items = {}
@@ -901,12 +902,12 @@ function BankWatch:GetCaseRow(case)
         for i = 1, math.min(12, #items) do
             lines[#lines + 1] = string.format("%dx %s", items[i].count, ItemName(items[i].link))
         end
-        if #items > 12 then lines[#lines + 1] = string.format("...and %d more kinds", #items - 12) end
-        lines[#lines + 1] = string.format("Counted toward your limits: %s", FormatAmount(case.kind, case.total, case.unit))
+        if #items > 12 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_AND_MORE_KINDS), #items - 12) end
+        lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_COUNTED_TOWARD_YOUR_LIMITS), FormatAmount(case.kind, case.total, case.unit))
         if returns.whole + returns.partial > 0 then
-            lines[#lines + 1] = string.format("Put back: %d whole (not counted), %d partly used (still counted)", returns.whole, returns.partial)
+            lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_PUT_BACK_WHOLE_NOT_COUNTED_PARTLY), returns.whole, returns.partial)
             for i = 1, math.min(10, #returns.lines) do lines[#lines + 1] = returns.lines[i] end
-            if #returns.lines > 10 then lines[#lines + 1] = string.format("...and %d more", #returns.lines - 10) end
+            if #returns.lines > 10 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_AND_MORE_2), #returns.lines - 10) end
         end
     end
 
@@ -933,7 +934,7 @@ function BankWatch:CaseItems(case)
     local function Add(item) items[#items + 1] = item end
     if stillMember and not handled then
         if case.mailPending then
-            Add({ label = "Send the demotion mail", fn = function()
+            Add({ label = GetString(FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL), fn = function()
                 case.mailPending = nil
                 self:MailDemotion(case)
                 GT.Report:RefreshIfShown()
@@ -941,39 +942,39 @@ function BankWatch:CaseItems(case)
         end
         -- Both ways to warn; the one picked under "Warn by" in settings comes first.
         for _, method in ipairs(g.warnMethod == "mail" and { "mail", "whisper" } or { "whisper", "mail" }) do
-            Add({ label = "Warn by " .. method, fn = function() self:WarnCase(case, method) end })
+            Add({ label = GetString(FURYSGUILDTOOLSET_WARN_BY) .. (method == "mail" and GetString(FURYSGUILDTOOLSET_BY_MAIL) or GetString(FURYSGUILDTOOLSET_BY_WHISPER)), fn = function() self:WarnCase(case, method) end })
         end
-        Add({ label = "Demote (asks first)", fn = function()
+        Add({ label = GetString(FURYSGUILDTOOLSET_DEMOTE_ASKS_FIRST), fn = function()
             A.Demote(case.guildId, case.name, g.demoteToRank, function()
                 self:CloseCase(case, "demoted")
                 self:MailDemotion(case)
             end, DEMOTE_MAIL_NOTE)
         end })
-        Add({ label = "Set rank", submenu = function()
+        Add({ label = GetString(FURYSGUILDTOOLSET_SET_RANK), submenu = function()
             return A.RankEntries(case.guildId, case.name, function(rankName, lowered)
                 case.rankSetTo = rankName
                 self:CloseCase(case, "rankset")
                 if lowered then self:MailDemotion(case) end
             end, DEMOTE_MAIL_NOTE)
         end })
-        Add({ label = (case.notedAt and "Add to guild note again" or "Add to guild note") .. " (asks first)", fn = function()
+        Add({ label = (case.notedAt and (GetString(FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_AGAIN)) or GetString(FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE)) .. GetString(FURYSGUILDTOOLSET_ASKS_FIRST), fn = function()
             A.AppendNote(case.guildId, case.name, self:GetNoteLine(case), function()
                 case.notedAt = GetTimeStamp()
                 GT.Report:RefreshIfShown()
             end)
         end })
-        Add({ label = "Kick (asks first)", fn = function() self:KickCase(case, false) end })
-        Add({ label = "Kick and blacklist (asks first)", fn = function() self:KickCase(case, true) end })
+        Add({ label = GetString(FURYSGUILDTOOLSET_KICK_ASKS_FIRST), fn = function() self:KickCase(case, false) end })
+        Add({ label = GetString(FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_ASKS_FIRST), fn = function() self:KickCase(case, true) end })
     elseif not handled then
-        Add({ label = "Kick and blacklist (asks first)", tip = "They are not in the guild any more, so this only adds them to the blacklist. A window asks first.", fn = function() self:BlacklistCase(case) end })
+        Add({ label = GetString(FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_ASKS_FIRST), tip = GetString(FURYSGUILDTOOLSET_THEY_ARE_NOT_IN_THE_GUILD), fn = function() self:BlacklistCase(case) end })
     end
     if self:IsNew(case) then
-        Add({ label = "Mark seen", fn = function() case.seen = true; GT.Report:RefreshIfShown() end })
+        Add({ label = GetString(FURYSGUILDTOOLSET_MARK_SEEN), fn = function() case.seen = true; GT.Report:RefreshIfShown() end })
     end
     if case.status == "open" then
-        Add({ label = "Dismiss alert", fn = function() self:CloseCase(case, "dismissed") end })
+        Add({ label = GetString(FURYSGUILDTOOLSET_DISMISS_ALERT), fn = function() self:CloseCase(case, "dismissed") end })
     else
-        Add({ label = "Remove from list", fn = function()
+        Add({ label = GetString(FURYSGUILDTOOLSET_REMOVE_FROM_LIST), fn = function()
             for i, c in ipairs(self.sv.cases) do
                 if c == case then table.remove(self.sv.cases, i) break end
             end
@@ -986,8 +987,8 @@ end
 -- "stacks per day: warn 6, demote 15, kick off" for one guild.
 function BankWatch:DescribeLimits(guildId)
     local g = self:G(guildId)
-    local function At(n) return n > 0 and tostring(n) or "off" end
-    return string.format("%s %s: warn %s, demote %s, kick %s", g.countMode == "withdrawals" and "stacks" or "items",
+    local function At(n) return n > 0 and tostring(n) or GetString(FURYSGUILDTOOLSET_OFF_2) end
+    return string.format(GetString(FURYSGUILDTOOLSET_WARN_DEMOTE_KICK), g.countMode == "withdrawals" and (GetString(FURYSGUILDTOOLSET_STACKS)) or GetString(FURYSGUILDTOOLSET_ITEMS),
         self:PeriodLabel(guildId), At(g.warnAt), At(g.demoteAt), At(g.kickAt))
 end
 
@@ -1036,19 +1037,19 @@ end
 -- 1.34.61: the columns, the same look as the Members tab (click a heading to sort).
 function BankWatch:TabColumns()
     local columns = {
-        { title = "New", width = 44, tip = "NEW = you haven't seen this alert yet. Leaving the tab marks it seen." },
-        { title = "Level", width = 70, tip = "Which of your limits they went over: WARN, DEMOTE or KICK." },
-        { title = "Member", width = 160 },
-        { title = "Guild", width = 140 },
-        { title = "Took", width = 100, tip = "Gold taken, or how many items were taken." },
-        { title = "Stacks", width = 64, tip = "How many stacks were taken." },
-        { title = "Back", width = 56, tip = "Stacks put back whole. They don't count toward your limits." },
-        { title = "Partly", width = 60, tip = "Stacks put back partly used. They still count." },
-        { title = "Last", width = 96, tip = "How long ago they last took something." },
+        { title = GetString(FURYSGUILDTOOLSET_NEW_2), width = 44, tip = GetString(FURYSGUILDTOOLSET_NEW_YOU_HAVEN_T_SEEN_THIS) },
+        { title = GetString(FURYSGUILDTOOLSET_ALERT_LEVEL), width = 90, tip = GetString(FURYSGUILDTOOLSET_WHICH_OF_YOUR_LIMITS_THEY_WENT) },
+        { title = GetString(FURYSGUILDTOOLSET_MEMBER), width = 160 },
+        { title = GetString(FURYSGUILDTOOLSET_GUILD_2), width = 140 },
+        { title = GetString(FURYSGUILDTOOLSET_TOOK_2), width = 100, tip = GetString(FURYSGUILDTOOLSET_GOLD_TAKEN_OR_HOW_MANY_ITEMS) },
+        { title = GetString(FURYSGUILDTOOLSET_STACKS_2), width = 64, tip = GetString(FURYSGUILDTOOLSET_HOW_MANY_STACKS_WERE_TAKEN) },
+        { title = GetString(FURYSGUILDTOOLSET_BACK), width = 56, tip = GetString(FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_THEY_DON) },
+        { title = GetString(FURYSGUILDTOOLSET_PARTLY), width = 60, tip = GetString(FURYSGUILDTOOLSET_STACKS_PUT_BACK_PARTLY_USED_THEY) },
+        { title = GetString(FURYSGUILDTOOLSET_LAST), width = 96, tip = GetString(FURYSGUILDTOOLSET_HOW_LONG_AGO_THEY_LAST_TOOK) },
     }
     local used = 0
     for _, c in ipairs(columns) do used = used + c.width + 8 end
-    columns[#columns + 1] = { title = "State", width = math.max(120, 1140 - used), tip = "What has been done about it: open, warned, demoted, kicked, dismissed. (left) = no longer in the guild." }
+    columns[#columns + 1] = { title = GetString(FURYSGUILDTOOLSET_STATE), width = math.max(120, 1140 - used), tip = GetString(FURYSGUILDTOOLSET_WHAT_HAS_BEEN_DONE_ABOUT_IT) }
     return columns
 end
 
@@ -1085,7 +1086,7 @@ function BankWatch:TodayText(guildId)
             end
         end
     end
-    return string.format("Today %d %s taken, %d put back", taken, taken == 1 and "stack" or "stacks", back)
+    return string.format(GetString(FURYSGUILDTOOLSET_TODAY_TAKEN_PUT_BACK), taken, taken == 1 and (GetString(FURYSGUILDTOOLSET_STACK)) or GetString(FURYSGUILDTOOLSET_STACKS), back)
 end
 
 -- 2026.12.11.03 (Albert): one line per ticked guild: space, today's withdrawals, last restack.
@@ -1110,23 +1111,23 @@ function BankWatch:TabSummary()
     end
     if #parts == 0 then return "" end   -- the tab says so itself (GT:FeatureOffText)
     local lines = self:GuildLines()
-    lines[#lines + 1] = table.concat(parts, ".  ") .. ".  Stacks put back whole don't count. |c5CC2FFNEW|r = not seen yet. Hover a row for details."
+    lines[#lines + 1] = table.concat(parts, ".  ") .. GetString(FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_DON_T)
     return table.concat(lines, "\n")
 end
 
 function BankWatch:RegisterTab()
     GT.Report:RegisterTab({
         id = "bank",
-            GetOffText = function() return GT:FeatureOffText(self.sv.enabled, "Bank alerts", true) end,
-        tip = "Each guild bank: how full it is, today's withdrawals, the last restack, and people who took more than your limits allow.",
-        title = function() return string.format("Bank (%d new)", self:CountNew()) end,
+            GetOffText = function() return GT:FeatureOffText(self.sv.enabled, GetString(FURYSGUILDTOOLSET_BANK_ALERTS), true) end,
+        tip = GetString(FURYSGUILDTOOLSET_EACH_GUILD_BANK_HOW_FULL_IT),
+        title = function() return string.format(GetString(FURYSGUILDTOOLSET_BANK_NEW), self:CountNew()) end,
         about = {
-            "Lists members who took more from a guild bank in one day than your limits allow.",
-            "Right-click an alert to warn, demote or kick the member, or to dismiss it. Each one asks first; nothing is automatic unless you turn on auto-demote.",
-            "Stacks a member puts back whole don't count. Limits and who to ignore are set for each guild on the Guild rules settings page.",
-            "The top lines show each guild bank: how full it was when you last opened it (Bank space), stacks taken today and how many came back whole (members you ignore are not counted), and the last restack.",
+            GetString(FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_TOOK_MORE_FROM),
+            GetString(FURYSGUILDTOOLSET_RIGHT_CLICK_AN_ALERT_TO_WARN),
+            GetString(FURYSGUILDTOOLSET_STACKS_A_MEMBER_PUTS_BACK_WHOLE),
+            GetString(FURYSGUILDTOOLSET_THE_TOP_LINES_SHOW_EACH_GUILD),
         },
-        emptyText = "No one is over your limits.",
+        emptyText = GetString(FURYSGUILDTOOLSET_NO_ONE_IS_OVER_YOUR_LIMITS),
         searchable = "rows",   -- 2026.12.11.08: search box on every list tab
         OnLeave = function() self:MarkShownSeen() end,
         GetSummary = function() return self:TabSummary() end,
@@ -1134,19 +1135,19 @@ function BankWatch:RegisterTab()
         GetRows = function() return self:TabRows() end,
         GetExportLines = function() return self:TabExportLines() end,
         footer = {
-            { label = "Rescan with settings", tip = "Checks the bank history again with your current limits.", fn = function() GT:Rescan() end },
-            { label = "Mark all seen", tip = "Takes the NEW tag off every alert without dismissing it. Leaving this tab or closing the window does the same.", fn = function()
+            { label = GetString(FURYSGUILDTOOLSET_RESCAN_WITH_SETTINGS), tip = GetString(FURYSGUILDTOOLSET_CHECKS_THE_BANK_HISTORY_AGAIN_WITH), fn = function() GT:Rescan() end },
+            { label = GetString(FURYSGUILDTOOLSET_MARK_ALL_SEEN), tip = GetString(FURYSGUILDTOOLSET_TAKES_THE_NEW_TAG_OFF_EVERY), fn = function()
                 self:MarkShownSeen()
                 GT.Report:RefreshIfShown()
             end },
-            { label = "Dismiss all open", tip = "Hides every alert you haven't dealt with yet (warned, demoted, kicked or dismissed). Asks first.", fn = function()
-                A.Confirm("Dismiss alerts", "Dismiss every bank alert you haven't dealt with yet?", function()
+            { label = GetString(FURYSGUILDTOOLSET_DISMISS_ALL_OPEN), tip = GetString(FURYSGUILDTOOLSET_HIDES_EVERY_ALERT_YOU_HAVEN_T), fn = function()
+                A.Confirm(GetString(FURYSGUILDTOOLSET_DISMISS_ALERTS), GetString(FURYSGUILDTOOLSET_DISMISS_EVERY_BANK_ALERT_YOU_HAVEN), function()
                     for _, case in ipairs(self.sv.cases) do
                         if case.status == "open" then self:CloseCase(case, "dismissed") end
                     end
                 end)
             end },
-            { label = "Clear handled", tip = "Deletes alerts that are no longer new: warned, demoted, kicked or dismissed.", fn = function()
+            { label = GetString(FURYSGUILDTOOLSET_CLEAR_HANDLED), tip = GetString(FURYSGUILDTOOLSET_DELETES_ALERTS_THAT_ARE_NO_LONGER), fn = function()
                 for i = #self.sv.cases, 1, -1 do
                     if self.sv.cases[i].status ~= "open" then table.remove(self.sv.cases, i) end
                 end
@@ -1162,93 +1163,93 @@ end
 function BankWatch:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
     local controls = {
-        { type = "checkbox", name = "Enable bank alerts", getFunc = function() return sv.enabled end,
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ENABLE_BANK_ALERTS), getFunc = function() return sv.enabled end,
           setFunc = function(v) sv.enabled = v end, default = defaults.enabled, requiresReload = true },
-        { type = "description", text = "Limits, who to ignore, mail texts and auto-demote are set for each guild in its own box on the Guild rules page." },
-        GT.Settings:RulesButton("Opens the Guild rules page, where each guild's bank limits, ignored ranks and names, warning and demotion mails, and auto-demote are set."),
-        { type = "slider", name = "Auto-demote at most per session (all guilds)", min = 1, max = 20, step = 1,
-          tooltip = "A safety cap for auto-demote, counted over all your guilds together.",
+        { type = "description", text = GetString(FURYSGUILDTOOLSET_LIMITS_WHO_TO_IGNORE_MAIL_TEXTS) },
+        GT.Settings:RulesButton(GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_3)),
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_AUTO_DEMOTE_AT_MOST_PER_SESSION), min = 1, max = 20, step = 1,
+          tooltip = GetString(FURYSGUILDTOOLSET_A_SAFETY_CAP_FOR_AUTO_DEMOTE),
           getFunc = function() return sv.autoDemoteMaxPerSession end, setFunc = function(v) sv.autoDemoteMaxPerSession = v end,
           default = defaults.autoDemoteMaxPerSession },
-        { type = "checkbox", name = "Open the report at login when there are new alerts",
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_AT_LOGIN_WHEN),
           getFunc = function() return sv.openWindowOnLogin end, setFunc = function(v) sv.openWindowOnLogin = v end,
           default = defaults.openWindowOnLogin },
     }
-    options[#options + 1] = { type = "submenu", name = "Bank alerts", state = function() return sv.enabled end, controls = controls }
+    options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_BANK_ALERTS), state = function() return sv.enabled end, controls = controls }
 end
 
 -- One guild's bank alert settings, inside that guild's Rules submenu.
 function BankWatch:BuildGuildSettings(controls, guildId)
     local defaults = self.defaults
     local g = self:G(guildId)
-    local rankChoices, rankValues = { "One rank down" }, { 0 }
+    local rankChoices, rankValues = { GetString(FURYSGUILDTOOLSET_ONE_RANK_DOWN) }, { 0 }
     for rankIndex = 1, GetNumGuildRanks(guildId) do
         rankChoices[#rankChoices + 1] = string.format("%d %s", rankIndex, GetFinalGuildRankName(guildId, rankIndex))
         rankValues[#rankValues + 1] = rankIndex
     end
     local list = {
         { type = "header", name = "Bank limits" },
-        { type = "dropdown", name = "Count by",
-          tooltip = "Stacks: taking a stack of 200 recipes counts as 1. Item quantity: it counts as 200. Either way, a stack the member puts back whole doesn't count; a partly used one does.",
-          choices = { "Item quantity", "Stacks (each withdrawal = 1)" }, choicesValues = { "quantity", "withdrawals" },
+        { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_COUNT_BY),
+          tooltip = GetString(FURYSGUILDTOOLSET_STACKS_TAKING_A_STACK_OF_200),
+          choices = { GetString(FURYSGUILDTOOLSET_ITEM_QUANTITY), GetString(FURYSGUILDTOOLSET_STACKS_EACH_WITHDRAWAL_1) }, choicesValues = { "quantity", "withdrawals" },
           getFunc = function() return g.countMode end, setFunc = function(v) g.countMode = v end, default = defaults.countMode },
-        { type = "dropdown", name = "Count per",
-          tooltip = "Calendar day: everything taken from midnight to midnight (your PC's clock) counts together, so 5 stacks Saturday night and 5 Sunday morning are 5 each day. Rolling window: everything within the hours below counts together. Click Rescan alerts after changing it.",
-          choices = { "Calendar day", "Rolling window (hours)" }, choicesValues = { "day", "rolling" },
+        { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_COUNT_PER),
+          tooltip = GetString(FURYSGUILDTOOLSET_CALENDAR_DAY_EVERYTHING_TAKEN_FROM_MIDNIGHT),
+          choices = { GetString(FURYSGUILDTOOLSET_CALENDAR_DAY), GetString(FURYSGUILDTOOLSET_ROLLING_WINDOW_HOURS) }, choicesValues = { "day", "rolling" },
           getFunc = function() return g.windowMode end, setFunc = function(v) g.windowMode = v end, default = defaults.windowMode },
-        { type = "slider", name = "Rolling window (hours)", min = 1, max = 168, step = 1,
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_ROLLING_WINDOW_HOURS), min = 1, max = 168, step = 1,
           getFunc = function() return g.windowHours end, setFunc = function(v) g.windowHours = v end, default = defaults.windowHours,
           disabled = function() return g.windowMode == "day" end },
-        { type = "slider", name = "Items: warn at (0 = never)", tooltip = "Stacks (or items, see Count by) a member takes from the guild bank, per day or rolling window, at which you get a warning alert. 0 = never.", min = 0, max = 1000, step = 1,
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_ITEMS_WARN_AT_0_NEVER), tooltip = GetString(FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY), min = 0, max = 1000, step = 1,
           getFunc = function() return g.warnAt end, setFunc = function(v) g.warnAt = v end, default = defaults.warnAt },
-        { type = "slider", name = "Items: demote at (0 = never)", tooltip = "Stacks (or items, see Count by) a member takes from the guild bank, per day or rolling window, at which the member is flagged for a demotion. 0 = never.", min = 0, max = 2000, step = 1,
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_ITEMS_DEMOTE_AT_0_NEVER), tooltip = GetString(FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY_2), min = 0, max = 2000, step = 1,
           getFunc = function() return g.demoteAt end, setFunc = function(v) g.demoteAt = v end, default = defaults.demoteAt },
-        { type = "slider", name = "Items: kick at (0 = never)", tooltip = "Stacks (or items, see Count by) a member takes from the guild bank, per day or rolling window, at which the member is flagged for a kick. 0 = never.", min = 0, max = 5000, step = 1,
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_ITEMS_KICK_AT_0_NEVER), tooltip = GetString(FURYSGUILDTOOLSET_STACKS_OR_ITEMS_SEE_COUNT_BY_3), min = 0, max = 5000, step = 1,
           getFunc = function() return g.kickAt end, setFunc = function(v) g.kickAt = v end, default = defaults.kickAt },
-        { type = "slider", name = "Gold: warn at (0 = never)", min = 0, max = 1000000, step = 1000, clampInput = false,
-          tooltip = "Gold a member takes from the guild bank, counted per day or rolling window like the items. 0 = never. You can also type a number in the box. All three gold limits at 0 = gold is not watched.",
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_GOLD_WARN_AT_0_NEVER), min = 0, max = 1000000, step = 1000, clampInput = false,
+          tooltip = GetString(FURYSGUILDTOOLSET_GOLD_A_MEMBER_TAKES_FROM_THE),
           getFunc = function() return g.goldWarnAt end, setFunc = function(v) g.goldWarnAt = v end, default = defaults.goldWarnAt },
-        { type = "slider", name = "Gold: demote at (0 = never)", min = 0, max = 5000000, step = 1000, clampInput = false,
-          tooltip = "Gold taken from the guild bank at which the member is flagged for a demotion. 0 = never. You can also type a number in the box.",
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_GOLD_DEMOTE_AT_0_NEVER), min = 0, max = 5000000, step = 1000, clampInput = false,
+          tooltip = GetString(FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK),
           getFunc = function() return g.goldDemoteAt end, setFunc = function(v) g.goldDemoteAt = v end, default = defaults.goldDemoteAt },
-        { type = "slider", name = "Gold: kick at (0 = never)", min = 0, max = 10000000, step = 1000, clampInput = false,
-          tooltip = "Gold taken from the guild bank at which the member is flagged for a kick. 0 = never. You can also type a number in the box.",
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_GOLD_KICK_AT_0_NEVER), min = 0, max = 10000000, step = 1000, clampInput = false,
+          tooltip = GetString(FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK_2),
           getFunc = function() return g.goldKickAt end, setFunc = function(v) g.goldKickAt = v end, default = defaults.goldKickAt },
         { type = "header", name = "Bank: who to ignore" },
-        { type = "slider", name = "Ignore the top N ranks", min = 0, max = 10, step = 1,
-          tooltip = "Rank 1 is the Guild Master. 2 ignores the Guild Master and the rank below. See the rank list below.",
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_IGNORE_THE_TOP_N_RANKS), min = 0, max = 10, step = 1,
+          tooltip = GetString(FURYSGUILDTOOLSET_RANK_1_IS_THE_GUILD_MASTER),
           getFunc = function() return g.excludeTopRanks end, setFunc = function(v) g.excludeTopRanks = v end, default = defaults.excludeTopRanks },
-        { type = "editbox", name = "Ignore these rank names", tooltip = "Comma separated, for example: Officer, Banker",
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_IGNORE_THESE_RANK_NAMES), tooltip = GetString(FURYSGUILDTOOLSET_COMMA_SEPARATED_FOR_EXAMPLE_OFFICER_BANKER),
           isMultiline = false, getFunc = function() return g.excludeRanks end, setFunc = function(v) g.excludeRanks = v end },
-        { type = "editbox", name = "Ignore these @names", tooltip = "Comma or line separated, for example: @Banker1, @Crafter2",
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_IGNORE_THESE_NAMES), tooltip = GetString(FURYSGUILDTOOLSET_COMMA_OR_LINE_SEPARATED_FOR_EXAMPLE),
           isMultiline = true, getFunc = function() return g.excludeNames end, setFunc = function(v) g.excludeNames = v end },
         { type = "description", text = GT.Settings:DescribeGuildRanks(guildId) },
         { type = "header", name = "Bank: actions and mail" },
-        { type = "dropdown", name = "Warn by", tooltip = "The right-click menu on a bank alert offers both ways to warn. This one is listed first.", choices = { "Whisper (you press Enter)", "Mail (you press Send)" },
+        { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_WARN_BY_2), tooltip = GetString(FURYSGUILDTOOLSET_THE_RIGHT_CLICK_MENU_ON_A), choices = { GetString(FURYSGUILDTOOLSET_WHISPER_YOU_PRESS_ENTER), GetString(FURYSGUILDTOOLSET_MAIL_YOU_PRESS_SEND) },
           choicesValues = { "whisper", "mail" }, getFunc = function() return g.warnMethod end,
           setFunc = function(v) g.warnMethod = v end, default = defaults.warnMethod },
-        { type = "editbox", name = "Warning text", isMultiline = true,
-          tooltip = "<<1>> name, <<2>> amount, <<3>> guild, <<4>> hours of the rolling window, <<5>> date of the withdrawals, <<6>> bank rules",
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_WARNING_TEXT), isMultiline = true,
+          tooltip = GetString(FURYSGUILDTOOLSET_NAME_AMOUNT_GUILD_HOURS_OF_THE),
           getFunc = function() return g.warnText end, setFunc = function(v) g.warnText = v end, default = defaults.warnText },
-        { type = "editbox", name = "Demotion mail", isMultiline = true,
-          tooltip = "Opens after you confirm Demote, or Set rank to a lower rank. Same placeholders as the warning.",
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_DEMOTION_MAIL_2), isMultiline = true,
+          tooltip = GetString(FURYSGUILDTOOLSET_OPENS_AFTER_YOU_CONFIRM_DEMOTE_OR),
           getFunc = function() return g.demoteText end, setFunc = function(v) g.demoteText = v end, default = defaults.demoteText },
-        { type = "editbox", name = "Bank rules (for <<6>>)", isMultiline = true,
-          tooltip = "Leave empty to use your Crier's \"Guild Bank 101\" message, so the warning always matches what the Crier posts.",
+        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_BANK_RULES_FOR), isMultiline = true,
+          tooltip = GetString(FURYSGUILDTOOLSET_LEAVE_EMPTY_TO_USE_YOUR_CRIER),
           getFunc = function() return g.rulesText end, setFunc = function(v) g.rulesText = v end, default = defaults.rulesText },
-        { type = "dropdown", name = "Demote to", choices = rankChoices, choicesValues = rankValues,
-          tooltip = "The rank Demote (and auto-demote) sets. One rank down moves them one step below their current rank.",
+        { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_DEMOTE_TO), choices = rankChoices, choicesValues = rankValues,
+          tooltip = GetString(FURYSGUILDTOOLSET_THE_RANK_DEMOTE_AND_AUTO_DEMOTE),
           getFunc = function() return g.demoteToRank end, setFunc = function(v) g.demoteToRank = v end, default = defaults.demoteToRank },
-        { type = "checkbox", name = "Auto-demote at the demote threshold",
-          tooltip = "Demotes automatically (no dialog) when someone in this guild reaches the demote threshold. Only withdrawals made after you turn this on count, never anyone at or above your rank, and never ignored names or ranks. Off by default. The demotion mail is only sent automatically if you also turn on 'Send the demotion mail automatically'; otherwise the alert gets a Send mail button. Kick and blacklist always need your click.",
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_AUTO_DEMOTE_AT_THE_DEMOTE_THRESHOLD),
+          tooltip = GetString(FURYSGUILDTOOLSET_DEMOTES_AUTOMATICALLY_NO_DIALOG_WHEN_SOMEONE),
           getFunc = function() return g.autoDemote end,
           setFunc = function(v) g.autoDemote = v; if v then g.autoDemoteSince = GetTimeStamp() end end, default = defaults.autoDemote },
-        { type = "checkbox", name = "Send the demotion mail automatically",
-          tooltip = "After an auto-demote, the demotion mail is sent without opening the mail window (waits until you're out of combat). If it fails, the alert gets a Send mail button.",
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL_AUTOMATICALLY),
+          tooltip = GetString(FURYSGUILDTOOLSET_AFTER_AN_AUTO_DEMOTE_THE_DEMOTION),
           getFunc = function() return g.autoDemoteMail end, setFunc = function(v) g.autoDemoteMail = v end,
           default = defaults.autoDemoteMail, disabled = function() return not g.autoDemote end },
-        { type = "checkbox", name = "Note the reason in their guild note",
-          tooltip = "After an auto-demote, adds one line to the end of their guild note, for example \"Bank Nov 18: took 41 stacks (157 items), put back 0 whole/0 partly. Auto-demoted (limit 15 per day).\" Their note is kept. Skipped if the line is already there or the note would go over the game's 254 characters. Needs the note-editing permission for your rank.",
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_NOTE_THE_REASON_IN_THEIR_GUILD),
+          tooltip = GetString(FURYSGUILDTOOLSET_AFTER_AN_AUTO_DEMOTE_ADDS_ONE),
           getFunc = function() return g.autoDemoteNote end, setFunc = function(v) g.autoDemoteNote = v end,
           default = defaults.autoDemoteNote, disabled = function() return not g.autoDemote end },
     }

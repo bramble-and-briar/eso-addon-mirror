@@ -44,7 +44,7 @@ local function OneLineWidth(label, text)
   local width = label:GetTextWidth()
   local full = label:GetStringWidth(text)
   if type(full) == "number" then
-    width = math.max(width, full / (GetUIGlobalScale and GetUIGlobalScale() or 1))
+    width = math.max(width, full / GetUIGlobalScale())
   end
   return width
 end

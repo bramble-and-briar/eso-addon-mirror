@@ -75,6 +75,7 @@ function Know:New(args)
     -- LibLazyCrafting.
 
     lack_msg = args.lack_msg, -- "Recipe not known"
+    lack_msg_colored = args.lack_msg_colored, -- true when lack_msg already has color tags
     how = args.how -- WW.Know.KNOW.MOTIF
   }
   setmetatable(o, self)
@@ -93,6 +94,9 @@ end
 function Know:TooltipText()
   if self.is_known then
     return nil
+  end
+  if self.lack_msg_colored then
+    return self.lack_msg
   end
   local color = WritWorthy.Util.COLOR_RED
   if self.is_warn then

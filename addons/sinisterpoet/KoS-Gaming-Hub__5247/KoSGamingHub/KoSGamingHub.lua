@@ -1,5 +1,5 @@
 local ADDON_NAME = "KoSGamingHub"
-local ADDON_VERSION = "1.0.5"
+local ADDON_VERSION = "1.0.11"
 
 local KOS_LOGO_DDS_PATH = "KoSGamingHub/Textures/kos_logo.dds"
 
@@ -24,6 +24,9 @@ KoSGamingHub = {
     groupPage = 1,
     zoneFilterMode = "all",
     openedWithMap = false,
+    isDockedUnderBMU = false,
+    pendingConfirmKey = nil,
+    pendingConfirmSeq = 0,
     cache = {
         targets = nil,
         targetsTime = 0,
@@ -123,6 +126,7 @@ local SPECIALTY_VENDORS = {
     {
         name = "Zanil Theran (Luxury Furnisher)",
         zoneName = "Coldharbour",
+        fallbackZoneNames = { "Coldharbour", "Hollow City", "Craglorn" },
         wayshrineNames = { "The Hollow City Wayshrine", "Hollow City Wayshrine", "Belkarth Wayshrine" },
         shortPortLabel = "Port (Hollow City / Belkarth)",
         subLocation = "The Hollow City (Cicero's) / Belkarth Festival Grounds",
@@ -143,6 +147,7 @@ local SPECIALTY_VENDORS = {
     {
         name = "Filer Ool (Infinite Archive Vendor)",
         zoneName = "Infinite Archive",
+        allowUnknownNode = true,
         wayshrineNames = { "Infinite Archive" },
         shortPortLabel = "Port (IA)",
         subLocation = "Infinite Archive — Indexer's Pavilion (Archival Fortunes)",
@@ -154,6 +159,7 @@ local SPECIALTY_VENDORS = {
     {
         name = "Filer Tezurs & Esraj (IA Class/Set Vendors)",
         zoneName = "Infinite Archive",
+        allowUnknownNode = true,
         wayshrineNames = { "Infinite Archive" },
         shortPortLabel = "Port (IA)",
         subLocation = "Infinite Archive — Indexer's Pavilion (Class Sets, Curios & Upgrades)",
@@ -243,8 +249,9 @@ local SPECIALTY_VENDORS = {
     },
     {
         name = "Aderene (Fargrave Dregs Dealer)",
-        zoneName = "The Deadlands",
-        wayshrineNames = { "Fargrave City Wayshrine", "Fargrave Wayshrine", "The Shambles Wayshrine", "Wretched Spire Wayshrine", "Deadlands Wayshrine" },
+        zoneName = "Fargrave",
+        fallbackZoneNames = { "Fargrave", "The Shambles", "The Deadlands", "Deadlands" },
+        wayshrineNames = { "Fargrave Wayshrine", "Fargrave City Wayshrine", "Fargrave Outskirts Wayshrine", "The Shambles Wayshrine", "Wretched Spire Wayshrine", "Deadlands Wayshrine" },
         shortPortLabel = "Port (Fargrave)",
         subLocation = "Fargrave City — Plaza of Portals (Dregs & Curios)",
         schedule = "Always Available",
@@ -329,7 +336,7 @@ end
 function KoS:GetCurrentZoneInfo()
     local zoneName = GetUnitZone("player")
     if zoneName == "" then zoneName = "Unknown Zone" end
-    local subZone = (GetPlayerActiveSubzoneName and GetPlayerActiveSubzoneName()) or ""
+    local subZone = GetPlayerActiveSubzoneName()
     if subZone ~= "" and subZone:lower() ~= zoneName:lower() then
         return string.format("%s — %s", zoneName, subZone), zoneName
     end
@@ -365,7 +372,8 @@ function KoS:CollectQuestAndLeadHints()
 
     local numQuests = GetNumJournalQuests()
     for q = 1, numQuests do
-        local questName, _, activeStepText, _, _, completed, _, _, _, _, _, zoneName = GetJournalQuestInfo(q)
+        local questName, _, activeStepText, _, _, completed = GetJournalQuestInfo(q)
+        local zoneName = GetJournalQuestLocationInfo(q)
         local stepDetails = {}
         local stepCount = GetJournalQuestNumSteps(q)
         for s = 1, stepCount do
@@ -491,32 +499,87 @@ local function StyleActionButton(btn, isPrimary)
 end
 
 function KoS:IsFavoriteZone(zoneName)
-    return zoneName and self.sv and self.sv.favoriteZones and self.sv.favoriteZones[zoneName] == true
+    if not zoneName or not self.sv or not self.sv.favoriteZones then return false end
+    return self.sv.favoriteZones[zoneName] == true or self.sv.favoriteZones[zoneName:lower()] == true
+end
+
+local function NormalizePlayerKey(displayName)
+    if not displayName or displayName == "" then return "" end
+    return displayName:lower():gsub("^@", "")
 end
 
 function KoS:IsFavoritePlayer(displayName)
-    return displayName and self.sv and self.sv.favoritePlayers and self.sv.favoritePlayers[displayName] == true
+    if not displayName or not self.sv or not self.sv.favoritePlayers then return false end
+    local lowerKey = displayName:lower()
+    local plainKey = NormalizePlayerKey(displayName)
+    local atKey = "@" .. plainKey
+    if self.sv.favoritePlayers[atKey] == true
+        or self.sv.favoritePlayers[lowerKey] == true
+        or self.sv.favoritePlayers[plainKey] == true
+        or self.sv.favoritePlayers[displayName] == true then
+        return true
+    end
+    for k, pinned in pairs(self.sv.favoritePlayers) do
+        if pinned == true and type(k) == "string" and NormalizePlayerKey(k) == plainKey then
+            return true
+        end
+    end
+    return false
+end
+
+local function CompareTeleportTargets(a, b)
+    if a.isFavorite ~= b.isFavorite then
+        return a.isFavorite
+    end
+    if a.priority ~= b.priority then
+        return a.priority > b.priority
+    end
+    if a.zoneName == b.zoneName then
+        return a.displayName < b.displayName
+    end
+    return a.zoneName < b.zoneName
 end
 
 function KoS:ToggleFavoriteTarget(target)
-    if not target or not self.sv then return end
-    self.sv.favoriteZones = self.sv.favoriteZones or {}
+    if not target or not self.sv or not target.displayName or target.displayName == "" then return end
     self.sv.favoritePlayers = self.sv.favoritePlayers or {}
+    self.sv.favoriteZones = self.sv.favoriteZones or {}
 
-    local zFav = self:IsFavoriteZone(target.zoneName)
-    local pFav = self:IsFavoritePlayer(target.displayName)
-
-    if zFav or pFav then
-        if target.zoneName then self.sv.favoriteZones[target.zoneName] = nil end
-        if target.displayName then self.sv.favoritePlayers[target.displayName] = nil end
-        ChatMsg(string.format("Removed |cFFD700%s|r / |c00FFAA%s|r from favorites.", target.zoneName or "Zone", target.displayName or "Player"))
+    local lowerKey = target.displayName:lower()
+    local plainKey = NormalizePlayerKey(target.displayName)
+    local atKey = "@" .. plainKey
+    local nowPinned
+    if self:IsFavoritePlayer(target.displayName) then
+        for k in pairs(self.sv.favoritePlayers) do
+            if type(k) == "string" and NormalizePlayerKey(k) == plainKey then
+                self.sv.favoritePlayers[k] = nil
+            end
+        end
+        if target.zoneName and target.zoneName ~= "" then
+            self.sv.favoriteZones[target.zoneName] = nil
+            self.sv.favoriteZones[target.zoneName:lower()] = nil
+        end
+        nowPinned = false
+        ChatMsg(string.format("Unpinned player |cFFD700%s|r from favorites.", target.displayName))
     else
-        if target.zoneName then self.sv.favoriteZones[target.zoneName] = true end
-        if target.displayName then self.sv.favoritePlayers[target.displayName] = true end
-        ChatMsg(string.format("Pinned |c00FFAA%s|r (%s) to favorites.", target.zoneName or "Zone", target.displayName or "Player"))
+        self.sv.favoritePlayers[atKey] = true
+        if lowerKey ~= atKey then self.sv.favoritePlayers[lowerKey] = nil end
+        if plainKey ~= atKey then self.sv.favoritePlayers[plainKey] = nil end
+        if target.displayName ~= atKey then self.sv.favoritePlayers[target.displayName] = nil end
+        nowPinned = true
+        ChatMsg(string.format("Pinned player |c00FFAA%s|r to favorites.", target.displayName))
     end
 
-    self:RefreshZonePorts(false)
+    target.isFavorite = nowPinned
+    if self.cache.targets then
+        for _, entry in ipairs(self.cache.targets) do
+            if entry.displayName and NormalizePlayerKey(entry.displayName) == plainKey then
+                entry.isFavorite = nowPinned
+            end
+        end
+        table.sort(self.cache.targets, CompareTeleportTargets)
+        self:RenderZonePortRows(self.cache.targets)
+    end
 end
 
 local function GetOnlineTeleportTargets(filterText, forceRefresh, filterMode)
@@ -542,7 +605,7 @@ local function GetOnlineTeleportTargets(filterText, forceRefresh, filterMode)
         if seen[displayName] then return end
         if not zoneName or zoneName == "" or zoneName == "Offline" then return end
 
-        local isFav = KoS:IsFavoriteZone(zoneName) or KoS:IsFavoritePlayer(displayName)
+        local isFav = KoS:IsFavoritePlayer(displayName)
         local isInstance = IsInstanceLikeZone(zoneName)
 
         local candidate = {
@@ -601,7 +664,7 @@ local function GetOnlineTeleportTargets(filterText, forceRefresh, filterMode)
             for m = 1, numMembers do
                 local name, _, _, playerStatus = GetGuildMemberInfo(guildId, m)
                 local isOffline = (playerStatus == PLAYER_STATUS_OFFLINE)
-                if not isOffline and GetGuildMemberCharacterInfo then
+                if not isOffline then
                     local hasChar, _, zoneName = GetGuildMemberCharacterInfo(guildId, m)
                     if hasChar and zoneName and zoneName ~= "" and zoneName ~= "Offline" then
                         TryAddTarget(name, zoneName, guildName, 5)
@@ -614,7 +677,7 @@ local function GetOnlineTeleportTargets(filterText, forceRefresh, filterMode)
     local numFriends = GetNumFriends()
     for f = 1, numFriends do
         local displayName, _, playerStatus = GetFriendInfo(f)
-        if playerStatus ~= PLAYER_STATUS_OFFLINE and GetFriendCharacterInfo then
+        if playerStatus ~= PLAYER_STATUS_OFFLINE then
             local hasChar, _, zoneName = GetFriendCharacterInfo(f)
             if hasChar and zoneName and zoneName ~= "" and zoneName ~= "Offline" then
                 TryAddTarget(displayName, zoneName, "Friend", 2)
@@ -622,20 +685,9 @@ local function GetOnlineTeleportTargets(filterText, forceRefresh, filterMode)
         end
     end
 
-    table.sort(targets, function(a, b)
-        if a.isFavorite ~= b.isFavorite then
-            return a.isFavorite
-        end
-        if a.priority ~= b.priority then
-            return a.priority > b.priority
-        end
-        if a.zoneName == b.zoneName then
-            return a.displayName < b.displayName
-        end
-        return a.zoneName < b.zoneName
-    end)
+    table.sort(targets, CompareTeleportTargets)
 
-    local timestampStr = (GetTimeString and GetTimeString()) or "Just now"
+    local timestampStr = GetTimeString()
     KoS.cache.targets = targets
     KoS.cache.targetsTime = now
     KoS.cache.lastFilter = cleanFilter
@@ -784,23 +836,7 @@ function KoS:FindClosestWayshrineForZoneOrInstance(zoneName)
         return anyZoneIdx, anyZoneName or zoneName
     end
 
-    -- 4. Prefer an unlocked wayshrine ("wayshrine" in name) rather than an arbitrary first node
-    local total = GetNumFastTravelNodes()
-    do
-        for nodeIndex = 1, total do
-            local known, name, _, _, _, _, _, _, locked = GetFastTravelNodeInfo(nodeIndex)
-            if known and name and name ~= "" and not locked and name:lower():find("wayshrine", 1, true) then
-                return nodeIndex, name
-            end
-        end
-        for nodeIndex = 1, total do
-            local known, name, _, _, _, _, _, _, locked = GetFastTravelNodeInfo(nodeIndex)
-            if known and name and name ~= "" and not locked then
-                return nodeIndex, name
-            end
-        end
-    end
-
+    -- No matching instance or zone wayshrine unlocked; return nil rather than porting randomly
     return nil, nil
 end
 
@@ -821,22 +857,24 @@ function KoS:PortToPlayer(target)
     -- send to the closest available wayshrine instead!
     if isInstance and not isGroupedWith then
         local nodeIndex, shrineName = self:FindClosestWayshrineForZoneOrInstance(target.zoneName)
-        if nodeIndex and FastTravelToNode then
+        if nodeIndex then
             ChatMsg(string.format("|cFFD700%s|r is in |c00FFAA%s|r (ungrouped instance) — porting to closest wayshrine: |cFFD700%s|r...", target.displayName, target.zoneName, shrineName or "Wayshrine"))
             self:ShowClickFeedback(nil, "Wayshrine: " .. (shrineName or "Closest"))
             FastTravelToNode(nodeIndex)
             return
         end
+        ChatMsg(string.format("|cFFD700%s|r is in |c00FFAA%s|r (ungrouped instance), and no matching zone wayshrine is unlocked yet.", target.displayName, target.zoneName))
+        return
     end
 
-    if isGroupedWith and JumpToGroupMember and target.displayName then
+    if isGroupedWith and target.displayName then
         ChatMsg(string.format("Jumping to group member |cFFD700%s|r in |c00FFAA%s|r...", target.displayName, target.zoneName))
         self:ShowClickFeedback(nil, "Group Port: " .. target.displayName)
         JumpToGroupMember(target.displayName)
         return
     end
 
-    if target.source == "Friend" and JumpToFriend then
+    if target.source == "Friend" then
         ChatMsg(string.format("Jumping to friend |cFFD700%s|r in |c00FFAA%s|r...", target.displayName, target.zoneName))
         self:ShowClickFeedback(nil, "Friend Port: " .. target.zoneName)
         JumpToFriend(target.displayName)
@@ -949,11 +987,14 @@ function KoS:ResolveVendorWayshrine(vendorInfo)
         end
     end
 
-    -- Pass 2: Check even if known flag is false (e.g., map-entry nodes like Infinite Archive)
-    for _, shrineName in ipairs(candidates) do
-        local idx, actualName = self:FindFastTravelNodeByName(shrineName, false)
-        if idx then
-            return idx, actualName or shrineName, preferredZone
+    -- Pass 2: Only allow undiscovered map-entry nodes (like Infinite Archive) where ESO permits recall without discovery.
+    -- Returning an undiscovered standard wayshrine causes FastTravelToNode() to fail silently instead of using player fallback.
+    if vendorInfo.allowUnknownNode then
+        for _, shrineName in ipairs(candidates) do
+            local idx, actualName = self:FindFastTravelNodeByName(shrineName, false)
+            if idx then
+                return idx, actualName or shrineName, preferredZone
+            end
         end
     end
 
@@ -961,9 +1002,7 @@ function KoS:ResolveVendorWayshrine(vendorInfo)
 end
 
 function KoS:QueueImperialCityCampaign()
-    if not GetNumSelectionCampaigns or not GetSelectionCampaignId or not QueueForCampaign then
-        return false
-    end
+    -- Queue directly using cached campaign selection data (refreshed on load & Vendors tab open)
 
     local bestCampaignId = nil
     local bestCampaignName = nil
@@ -1001,7 +1040,6 @@ function KoS:QueueImperialCityCampaign()
     local chosenId = bestCampaignId or fallbackCampaignId
     local chosenName = bestCampaignName or fallbackCampaignName or "Imperial City"
     if chosenId then
-        QueryCampaignSelectionData()
         QueueForCampaign(chosenId, false)
         ChatMsg(string.format("Queuing for |cFFD700%s|r (Imperial City)...", chosenName))
         return true
@@ -1011,9 +1049,7 @@ function KoS:QueueImperialCityCampaign()
 end
 
 function KoS:QueueCyrodiilCampaign()
-    if not QueueForCampaign then
-        return false
-    end
+    -- Prefer home or guest campaign before scanning selection campaigns
 
     local homeId = GetAssignedCampaignId()
     if homeId > 0 then
@@ -1067,7 +1103,6 @@ function KoS:QueueCyrodiilCampaign()
     local chosenId = bestCampaignId or fallbackCampaignId
     local chosenName = bestCampaignName or fallbackCampaignName or "Cyrodiil"
     if chosenId then
-        QueryCampaignSelectionData()
         QueueForCampaign(chosenId, false)
         ChatMsg(string.format("Queuing for |cFFD700%s|r (Cyrodiil)...", chosenName))
         return true
@@ -1101,13 +1136,11 @@ function KoS:ShowClickFeedback(control, msgText)
             toast:SetHidden(false)
             self.actionToastSeq = (self.actionToastSeq or 0) + 1
             local seq = self.actionToastSeq
-            if zo_callLater then
-                zo_callLater(function()
-                    if self.ui and self.ui.actionToast and self.actionToastSeq == seq then
-                        self.ui.actionToast:SetHidden(true)
-                    end
-                end, 1800)
-            end
+            zo_callLater(function()
+                if self.ui and self.ui.actionToast and self.actionToastSeq == seq then
+                    self.ui.actionToast:SetHidden(true)
+                end
+            end, 1800)
         end
     end
 end
@@ -1135,30 +1168,40 @@ function KoS:PortToVendor(vendorInfo)
         return
     end
 
-    -- Direct wayshrine recall to the exact closest wayshrine for this vendor!
+    -- Direct wayshrine recall to the exact closest wayshrine for this vendor
     local nodeIndex, shrineName, targetZone = self:ResolveVendorWayshrine(vendorInfo)
-    if nodeIndex and FastTravelToNode then
+    if not nodeIndex then
+        -- Refresh cached node discovery state once in case the player unlocked a wayshrine this session
+        self:GetFastTravelNodesCache(true)
+        nodeIndex, shrineName, targetZone = self:ResolveVendorWayshrine(vendorInfo)
+    end
+    if nodeIndex then
         ChatMsg(string.format("Porting directly to |cFFD700%s|r for |c00FFAA%s|r...", shrineName or "Closest Wayshrine", vendorInfo.name))
         FastTravelToNode(nodeIndex)
         return
-    else
-        ChatMsg(string.format("Could not find an unlocked wayshrine for |c00FFAA%s|r; checking online players in |cFFD700%s|r...", vendorInfo.name, targetZone or vendorInfo.zoneName))
     end
 
-    -- Fallback only if the character hasn't discovered that wayshrine yet: port to an online player in that zone
-    local searchZone = targetZone or vendorInfo.zoneName
-    local target = self:FindOnlineTargetForZone(searchZone)
+    -- Fallback only if the character hasn't discovered that wayshrine yet: check all fallback zone names for an online player
+    local fallbackZones = vendorInfo.fallbackZoneNames or { targetZone or vendorInfo.zoneName }
+    local searchZone = fallbackZones[1] or targetZone or vendorInfo.zoneName
+    local target = nil
+    for _, fZone in ipairs(fallbackZones) do
+        target = self:FindOnlineTargetForZone(fZone)
+        if target then
+            searchZone = fZone
+            break
+        end
+    end
     if target then
-        ChatMsg(string.format("Wayshrine not yet unlocked on this character—porting to |c00FFAA%s|r via |cFFD700%s|r (%s)...", searchZone, target.displayName, target.source))
+        ChatMsg(string.format("Wayshrine locked for |c00FFAA%s|r — porting to |c00FFAA%s|r via |cFFD700%s|r (%s)...", vendorInfo.name, searchZone, target.displayName, target.source))
         self:PortToPlayer(target)
         return
     end
 
-    ChatMsg(string.format("Wayshrine locked on this character and no online player in |c00FFAA%s|r. Opening |cFFD700Zone Ports|r...", searchZone))
+    ChatMsg(string.format("Wayshrine locked for |c00FFAA%s|r and no online player in |c00FFAA%s|r. Opening |cFFD700Zone Ports|r...", vendorInfo.name, searchZone))
     self:SelectTab("zoneports")
     if self.panels.zoneports and self.panels.zoneports.searchBox then
         self.panels.zoneports.searchBox:SetText(searchZone)
-        self:RefreshZonePorts(true)
     end
 end
 
@@ -1213,6 +1256,7 @@ function KoS:RefreshVendors(forceRefresh)
 
     if forceRefresh then
         self:GetFastTravelNodesCache(true)
+        QueryCampaignSelectionData()
     end
     local cachedTargets = GetOnlineTeleportTargets("", forceRefresh == true, "all")
 
@@ -1239,8 +1283,16 @@ function KoS:RefreshVendors(forceRefresh)
                 row.statusLabel:SetText("|c66FF99Wayshrine:|r " .. (shrineName or "Closest Wayshrine") .. schedTag)
                 SetVendorRowIcon(row, "wayshrine", true)
             else
-                local fallbackZone = targetZone or vendor.zoneName
-                local target = self:FindOnlineTargetForZone(fallbackZone, cachedTargets)
+                local fallbackZones = vendor.fallbackZoneNames or { targetZone or vendor.zoneName }
+                local fallbackZone = fallbackZones[1] or targetZone or vendor.zoneName
+                local target = nil
+                for _, fZone in ipairs(fallbackZones) do
+                    target = self:FindOnlineTargetForZone(fZone, cachedTargets)
+                    if target then
+                        fallbackZone = fZone
+                        break
+                    end
+                end
                 if target then
                     readyCount = readyCount + 1
                     row.statusLabel:SetText(string.format("|cFFCC66Player Port:|r %s (%s)%s", target.displayName, fallbackZone, schedTag))
@@ -1266,10 +1318,10 @@ local function GetRoleBadge(isDps, isHealer, isTank)
 end
 
 function KoS:GetMyCurrentRoleKey()
-    local isTank, isHeal, isDps = GetSelectedLFGRole()
-    if isTank then return "tank" end
-    if isHeal then return "healer" end
-    if isDps then return "dps" end
+    local role = GetSelectedLFGRole()
+    if role == LFG_ROLE_TANK then return "tank" end
+    if role == LFG_ROLE_HEAL then return "healer" end
+    if role == LFG_ROLE_DPS then return "dps" end
     return nil
 end
 
@@ -1278,7 +1330,7 @@ function KoS:GetGroupSnapshot()
     local isGrouped = IsUnitGrouped("player")
     local groupSize = isGrouped and GetGroupSize() or 0
     local leaderTag = GetGroupLeaderUnitTag()
-    local playerIsLeader = isGrouped and ((IsUnitGroupLeader and IsUnitGroupLeader("player")) or (leaderTag == "player")) or false
+    local playerIsLeader = isGrouped and (IsUnitGroupLeader("player") or leaderTag == "player") or false
     local tankCount, healCount, dpsCount = 0, 0, 0
 
     if isGrouped and groupSize > 0 then
@@ -1288,12 +1340,9 @@ function KoS:GetGroupSnapshot()
             local displayName = GetUnitDisplayName(unitTag)
             local zoneName = GetUnitZone(unitTag)
             local online = IsUnitOnline(unitTag)
-            local isLeader = (leaderTag and unitTag == leaderTag) or (IsUnitGroupLeader and IsUnitGroupLeader(unitTag)) or false
+            local isLeader = (leaderTag ~= "" and unitTag == leaderTag) or IsUnitGroupLeader(unitTag)
             local isSelf = (unitTag == "player") or AreUnitsEqual("player", unitTag)
-            local isDps, isHealer, isTank = false, false, false
-            if GetGroupMemberRoles then
-                isDps, isHealer, isTank = GetGroupMemberRoles(unitTag)
-            end
+            local isDps, isHealer, isTank = GetGroupMemberRoles(unitTag)
             if isTank then tankCount = tankCount + 1 end
             if isHealer then healCount = healCount + 1 end
             if isDps then dpsCount = dpsCount + 1 end
@@ -1322,17 +1371,33 @@ function KoS:GetGroupSnapshot()
     }
 end
 
+function KoS:RequestTwoClickConfirm(confirmKey, promptMsg)
+    if self.pendingConfirmKey == confirmKey then
+        self.pendingConfirmKey = nil
+        self.pendingConfirmSeq = self.pendingConfirmSeq + 1
+        return true
+    end
+
+    self.pendingConfirmKey = confirmKey
+    self.pendingConfirmSeq = self.pendingConfirmSeq + 1
+    local seq = self.pendingConfirmSeq
+    ChatMsg(promptMsg)
+    self:ShowClickFeedback(nil, "Click again within 5s to confirm")
+    zo_callLater(function()
+        if self.pendingConfirmSeq == seq then
+            self.pendingConfirmKey = nil
+        end
+    end, 5000)
+    return false
+end
+
 function KoS:StartReadyCheck()
     if not IsUnitGrouped("player") then
         ChatMsg("You must be in a group for this function to work.")
         return
     end
-    if BeginGroupReadyCheck then
-        BeginGroupReadyCheck()
-        ChatMsg("Started |cFFD700Ready Check|r for your group.")
-    else
-        ChatMsg("Ready Check API is unavailable on this client.")
-    end
+    BeginGroupReadyCheck()
+    ChatMsg("Started |cFFD700Ready Check|r for your group.")
 end
 
 function KoS:DisbandOrLeaveGroup()
@@ -1340,10 +1405,13 @@ function KoS:DisbandOrLeaveGroup()
         ChatMsg("You must be in a group for this function to work.")
         return
     end
-    if IsUnitGroupLeader and IsUnitGroupLeader("player") and GroupDisband then
+    if IsUnitGroupLeader("player") then
+        if not self:RequestTwoClickConfirm("disband", "Click |cFF6666Disband Group|r again within 5s to confirm disbanding.") then
+            return
+        end
         GroupDisband()
         ChatMsg("Disbanded the group.")
-    elseif GroupLeave then
+    else
         GroupLeave()
         ChatMsg("Left the group.")
     end
@@ -1361,7 +1429,7 @@ function KoS:RegroupAtLeader()
     end
     local leaderDisplay = GetUnitDisplayName(leaderTag)
     local leaderTarget = (leaderDisplay ~= "" and leaderDisplay) or GetUnitName(leaderTag)
-    if leaderTarget ~= "" and JumpToGroupMember then
+    if leaderTarget ~= "" then
         JumpToGroupMember(leaderTarget)
         ChatMsg(string.format("Traveling to group leader |cFFD700%s|r...", leaderTarget))
     else
@@ -1371,10 +1439,8 @@ end
 
 function KoS:PromoteMember(member)
     if not member or not member.unitTag or member.isSelf then return end
-    if GroupPromote then
-        GroupPromote(member.unitTag)
-        ChatMsg(string.format("Promoted |cFFD700%s|r to group leader.", member.displayName ~= "" and member.displayName or member.charName))
-    end
+    GroupPromote(member.unitTag)
+    ChatMsg(string.format("Promoted |cFFD700%s|r to group leader.", member.displayName ~= "" and member.displayName or member.charName))
 end
 
 function KoS:KickMember(member)
@@ -1383,37 +1449,55 @@ function KoS:KickMember(member)
         self:DisbandOrLeaveGroup()
         return
     end
-    if GroupKick then
-        GroupKick(member.unitTag)
-        ChatMsg(string.format("Removed |cFFD700%s|r from the group.", member.displayName ~= "" and member.displayName or member.charName))
+    local label = member.displayName ~= "" and member.displayName or member.charName
+    if not self:RequestTwoClickConfirm("kick:" .. member.unitTag, string.format("Click |cFF6666Kick|r again within 5s to remove |cFFD700%s|r.", label)) then
+        return
     end
+    GroupKick(member.unitTag)
+    ChatMsg(string.format("Removed |cFFD700%s|r from the group.", label))
 end
 
 function KoS:PortToGroupMember(member)
     if not member or member.isSelf then return end
     local targetName = (member.displayName and member.displayName ~= "" and member.displayName) or member.charName
-    if targetName and targetName ~= "" and JumpToGroupMember then
+    if targetName and targetName ~= "" then
         JumpToGroupMember(targetName)
         ChatMsg(string.format("Traveling to |cFFD700%s|r in |c00FFAA%s|r...", targetName, member.zoneName))
     end
 end
 
 function KoS:SetMyRole(roleType)
-    if not UpdatePlayerRole then
-        ChatMsg("Role update API unavailable on this client.")
+    local targetRole = nil
+    local roleLabel = nil
+    if roleType == "tank" then
+        targetRole = LFG_ROLE_TANK
+        roleLabel = "|c4DA6FFTank|r"
+    elseif roleType == "healer" then
+        targetRole = LFG_ROLE_HEAL
+        roleLabel = "|c66FF99Healer|r"
+    elseif roleType == "dps" then
+        targetRole = LFG_ROLE_DPS
+        roleLabel = "|cFF6666DPS|r"
+    end
+    if not targetRole then return end
+
+    if not CanUpdateSelectedLFGRole() then
+        ChatMsg("Cannot change your LFG role right now (queued, in combat, or locked).")
+        self:SyncRoleButtons()
         return
     end
-    if roleType == "tank" then
-        UpdatePlayerRole(LFG_ROLE_TANK)
-        ChatMsg("Set your LFG/Group role to |c4DA6FFTank|r.")
-    elseif roleType == "healer" then
-        UpdatePlayerRole(LFG_ROLE_HEAL)
-        ChatMsg("Set your LFG/Group role to |c66FF99Healer|r.")
-    elseif roleType == "dps" then
-        UpdatePlayerRole(LFG_ROLE_DPS)
-        ChatMsg("Set your LFG/Group role to |cFF6666DPS|r.")
-    end
+
+    UpdateSelectedLFGRole(targetRole)
+    PREFERRED_ROLES:RefreshRoles()
+    ZO_ACTIVITY_FINDER_ROOT_MANAGER:UpdateLocationData()
     self:SyncRoleButtons()
+
+    local actualKey = self:GetMyCurrentRoleKey()
+    if actualKey == roleType then
+        ChatMsg("Set your LFG/Group role to " .. roleLabel .. ".")
+    else
+        ChatMsg("Requested role " .. roleLabel .. ", but ESO kept your current role.")
+    end
 end
 
 function KoS:SyncRoleButtons()
@@ -1451,19 +1535,9 @@ function KoS:SyncZoneModeButtons()
     end
 end
 
-function KoS:SyncMapAutoOpenButton()
-    if not self.ui or not self.ui.mapAutoBtn then return end
-    local btn = self.ui.mapAutoBtn
-    if not btn then return end
-    local enabled = (self.sv and self.sv.autoOpenWithMap == true) and true or false
-    btn:SetText(enabled and "Auto-Open w/ Map: ON" or "Auto-Open w/ Map: OFF")
-    btn:SetNormalFontColor(enabled and 0.40 or 0.88, enabled and 1.00 or 0.88, enabled and 0.60 or 0.92, 1.0)
-end
-
 function KoS:ToggleAutoOpenWithMap()
     if not self.sv then return end
     self.sv.autoOpenWithMap = not (self.sv.autoOpenWithMap == true)
-    self:SyncMapAutoOpenButton()
     if self.mapFragment and self.mapFragment.Refresh then
         self.mapFragment:Refresh()
     end
@@ -1475,7 +1549,10 @@ end
 local function IsPledgeQuestName(name)
     if not name or name == "" then return false end
     local lower = name:lower()
-    return lower:find("pledge", 1, true) ~= nil or lower:find("undaunted", 1, true) ~= nil
+    return lower:find("pledge:", 1, true) ~= nil
+        or lower:find("pledge of ", 1, true) ~= nil
+        or lower:find("daily pledge", 1, true) ~= nil
+        or lower:find("^pledge%s") ~= nil
 end
 
 function KoS:GetDailyPledgesSnapshot()
@@ -1561,32 +1638,18 @@ function KoS:PortToUndauntedEnclave()
     self:SelectTab("zoneports")
     if self.panels.zoneports and self.panels.zoneports.searchBox then
         self.panels.zoneports.searchBox:SetText(zoneName or "Mournhold")
-        self:RefreshZonePorts(true)
     end
 end
 
 function KoS:OpenActivityFinderPledges()
-    SYSTEMS:Show("activityFinder")
+    SCENE_MANAGER:Show("groupMenuKeyboard")
     ChatMsg("Opening |cFFD700Activity Finder|r.")
 end
 
-function KoS:RefreshZonePorts(forceRefresh)
+function KoS:RenderZonePortRows(targets)
     local panel = self.panels.zoneports
-    if not panel or not panel.listContainer then return end
+    if not panel or not panel.listContainer or not targets then return end
 
-    self:SyncZoneModeButtons()
-
-    local curDisplay = self:GetCurrentZoneInfo()
-    if panel.currentZoneLabel then
-        panel.currentZoneLabel:SetText(string.format("Current Zone: |c00FFAA%s|r", curDisplay))
-    end
-
-    local filterText = ""
-    if panel.searchBox then
-        filterText = panel.searchBox:GetText() or ""
-    end
-
-    local targets = GetOnlineTeleportTargets(filterText, forceRefresh, self.zoneFilterMode)
     local rowsPerPage = 15
     local totalPages = math.max(1, math.ceil(#targets / rowsPerPage))
     if self.zonePage > totalPages then
@@ -1603,19 +1666,39 @@ function KoS:RefreshZonePorts(forceRefresh)
         if row then
             if data then
                 row.targetData = data
+                row.favBtn.targetData = data
                 local tags = ""
                 if data.isFavorite then tags = tags .. "|cFFD700*|r" end
                 if data.isInstance then tags = tags .. "|cFF8844[Inst]|r " end
                 if data.matchedHint then
                     tags = tags .. string.format("|c66FF99[%s]|r ", data.matchedHint.kind)
                 end
-                row.zoneLabel:SetText(tags .. data.zoneName)
-                row.nameLabel:SetText(string.format("%s |c888888(%s)|r", data.displayName, data.source))
-                row.favBtn:SetText(data.isFavorite and "|cFFD700Unpin|r" or "Pin")
-                row:SetHidden(false)
+                local zoneText = tags .. data.zoneName
+                local nameText = string.format("%s |c888888(%s)|r", data.displayName, data.source)
+                local favText = data.isFavorite and "|cFFD700Unpin|r" or "Pin"
+                if row.lastZoneText ~= zoneText then
+                    row.zoneLabel:SetText(zoneText)
+                    row.lastZoneText = zoneText
+                end
+                if row.lastNameText ~= nameText then
+                    row.nameLabel:SetText(nameText)
+                    row.lastNameText = nameText
+                end
+                if row.lastFavText ~= favText then
+                    row.favBtn:SetText(favText)
+                    row.lastFavText = favText
+                end
+                if row.lastHidden ~= false then
+                    row:SetHidden(false)
+                    row.lastHidden = false
+                end
             else
                 row.targetData = nil
-                row:SetHidden(true)
+                row.favBtn.targetData = nil
+                if row.lastHidden ~= true then
+                    row:SetHidden(true)
+                    row.lastHidden = true
+                end
             end
         end
     end
@@ -1647,6 +1730,26 @@ function KoS:RefreshZonePorts(forceRefresh)
     if panel.pageLabel then
         panel.pageLabel:SetText(string.format("Page %d/%d", self.zonePage, totalPages))
     end
+end
+
+function KoS:RefreshZonePorts(forceRefresh)
+    local panel = self.panels.zoneports
+    if not panel or not panel.listContainer then return end
+
+    self:SyncZoneModeButtons()
+
+    local curDisplay = self:GetCurrentZoneInfo()
+    if panel.currentZoneLabel then
+        panel.currentZoneLabel:SetText(string.format("Current Zone: |c00FFAA%s|r", curDisplay))
+    end
+
+    local filterText = ""
+    if panel.searchBox then
+        filterText = panel.searchBox:GetText() or ""
+    end
+
+    local targets = GetOnlineTeleportTargets(filterText, forceRefresh, self.zoneFilterMode)
+    self:RenderZonePortRows(targets)
     if panel.lastPortBtn then
         local last = self.sv and self.sv.lastPortTarget
         if last and last.zoneName then
@@ -2059,32 +2162,39 @@ function KoS:BuildZonePortsPanel(win, contentAnchor)
     local rowsPerPage = 15
     for i = 1, rowsPerPage do
         local row = wm:CreateControl("KoSPlayerRow" .. i, listContainer, CT_BUTTON)
-        row:SetDimensions(476, 21)
+        row:SetDimensions(470, 21)
         row:SetAnchor(TOPLEFT, listContainer, TOPLEFT, 0, (i - 1) * 22)
+        row:SetDrawLevel(2)
 
         local highlight = wm:CreateControl("KoSPlayerRowHL" .. i, row, CT_TEXTURE)
         highlight:SetAnchorFill(row)
         highlight:SetColor(1, 0.84, 0, 0.16)
+        highlight:SetDrawLevel(1)
         highlight:SetHidden(true)
 
         local zoneLabel = wm:CreateControl("KoSPlayerRowZone" .. i, row, CT_LABEL)
         zoneLabel:SetFont("ZoFontGameSmall")
-        zoneLabel:SetDimensions(222, 20)
+        zoneLabel:SetDimensions(220, 20)
         zoneLabel:SetAnchor(LEFT, row, LEFT, 6, 0)
         zoneLabel:SetColor(0.3, 0.95, 0.75, 1)
 
         local nameLabel = wm:CreateControl("KoSPlayerRowName" .. i, row, CT_LABEL)
         nameLabel:SetFont("ZoFontGameSmall")
-        nameLabel:SetDimensions(246, 20)
+        nameLabel:SetDimensions(234, 20)
         nameLabel:SetAnchor(LEFT, zoneLabel, RIGHT, 6, 0)
 
         local favBtn = wm:CreateControlFromVirtual("KoSPlayerFavBtn" .. i, listContainer, "ZO_DefaultButton")
         favBtn:SetDimensions(58, 20)
-        favBtn:SetAnchor(LEFT, row, RIGHT, 6, 0)
+        favBtn:SetAnchor(LEFT, row, RIGHT, 8, 0)
+        favBtn:SetDrawLayer(DL_CONTROLS)
+        favBtn:SetDrawLevel(5)
+        favBtn:SetMouseEnabled(true)
+        favBtn:SetHitInsets(0, 0, 0, 0)
         favBtn:SetText("Pin")
-        favBtn:SetHandler("OnClicked", function()
-            if row.targetData then
-                self:ToggleFavoriteTarget(row.targetData)
+        favBtn:SetHandler("OnClicked", function(ctrl)
+            local target = ctrl.targetData or row.targetData
+            if target then
+                self:ToggleFavoriteTarget(target)
             end
         end)
 
@@ -2189,6 +2299,7 @@ function KoS:BuildGroupToolsPanel(win, contentAnchor)
 
         local bg = wm:CreateControl("KoSRoleBG_" .. roleKey, btn, CT_BACKDROP)
         bg:SetAnchorFill(btn)
+        bg:SetDrawLevel(0)
         bg:SetCenterColor(0.11, 0.11, 0.14, 0.7)
         bg:SetEdgeColor(0.35, 0.35, 0.42, 0.5)
         bg:SetEdgeTexture("", 1, 1, 1)
@@ -2629,6 +2740,7 @@ function KoS:CreateUI()
     win:SetHidden(true)
 
     win:SetHandler("OnMoveStop", function(control)
+        if self.isDockedUnderBMU then return end
         local _, point, _, relPoint, offsetX, offsetY = control:GetAnchor(0)
         self.sv.point = point
         self.sv.relPoint = relPoint
@@ -2759,12 +2871,13 @@ function KoS:PositionUnderBeamMeUpOrDefault()
 
     local bmu = FindBeamMeUpWindow()
     if bmu then
-        local left = (bmu.GetLeft and bmu:GetLeft()) or 0
-        local bottom = (bmu.GetBottom and bmu:GetBottom()) or 0
-        local screenW = (GuiRoot and GuiRoot.GetWidth and GuiRoot:GetWidth()) or 1920
-        local screenH = (GuiRoot and GuiRoot.GetHeight and GuiRoot:GetHeight()) or 1080
-        local winW = (win.GetWidth and win:GetWidth()) or 600
-        local winH = (win.GetHeight and win:GetHeight()) or 624
+        local left = bmu:GetLeft()
+        local bottom = bmu:GetBottom()
+        local screenW = GuiRoot:GetWidth()
+        local screenH = GuiRoot:GetHeight()
+        local scale = win:GetScale()
+        local winW = win:GetWidth() * scale
+        local winH = win:GetHeight() * scale
 
         local targetX = math.max(8, math.min(left, screenW - winW - 8))
         local targetY = bottom + 8
@@ -2772,11 +2885,13 @@ function KoS:PositionUnderBeamMeUpOrDefault()
             targetY = math.max(8, screenH - winH - 8)
         end
 
+        self.isDockedUnderBMU = true
         win:ClearAnchors()
         win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, targetX, targetY)
         return true
     end
 
+    self.isDockedUnderBMU = false
     if self.sv then
         win:ClearAnchors()
         win:SetAnchor(self.sv.point or CENTER, GuiRoot, self.sv.relPoint or CENTER, self.sv.offsetX or 0, self.sv.offsetY or 0)
@@ -2789,41 +2904,34 @@ function KoS:RegisterMapIntegration()
 
     -- Use a native ZO_SimpleSceneFragment so ESO's scene manager shows/hides the window
     -- automatically with the world map scenes and cleanly releases it when leaving the map.
-    if type(ZO_SimpleSceneFragment) == "function" and not self.mapFragment then
+    if not self.mapFragment then
         local fragment = ZO_SimpleSceneFragment:New(self.ui.window)
-        if fragment.SetConditional then
-            fragment:SetConditional(function()
-                return self.sv and self.sv.autoOpenWithMap ~= false
-            end)
-        end
+        fragment:SetConditional(function()
+            return self.sv and self.sv.autoOpenWithMap ~= false
+        end)
         self.mapFragment = fragment
 
-        if fragment.RegisterCallback then
-            fragment:RegisterCallback("StateChange", function(_, newState)
-                if newState == SCENE_FRAGMENT_SHOWN or newState == SCENE_FRAGMENT_SHOWING then
-                    if not (self.sv and self.sv.autoOpenWithMap == false) then
-                        self.openedWithMap = true
-                        self:SelectTab(self.activeTab or (self.sv and self.sv.activeTab) or "guildhalls")
-                        if zo_callLater then
-                            zo_callLater(function()
-                                if self.openedWithMap and self.ui and self.ui.window then
-                                    self:PositionUnderBeamMeUpOrDefault()
-                                end
-                            end, 80)
-                            zo_callLater(function()
-                                if self.openedWithMap and self.ui and self.ui.window then
-                                    self:PositionUnderBeamMeUpOrDefault()
-                                end
-                            end, 260)
-                        else
+        fragment:RegisterCallback("StateChange", function(_, newState)
+            if newState == SCENE_FRAGMENT_SHOWING then
+                if not (self.sv and self.sv.autoOpenWithMap == false) then
+                    self.openedWithMap = true
+                    self:SelectTab(self.activeTab or (self.sv and self.sv.activeTab) or "guildhalls")
+                    zo_callLater(function()
+                        if self.openedWithMap and self.ui and self.ui.window then
                             self:PositionUnderBeamMeUpOrDefault()
                         end
-                    end
-                elseif newState == SCENE_FRAGMENT_HIDDEN or newState == SCENE_FRAGMENT_HIDING then
-                    self.openedWithMap = false
+                    end, 80)
+                    zo_callLater(function()
+                        if self.openedWithMap and self.ui and self.ui.window then
+                            self:PositionUnderBeamMeUpOrDefault()
+                        end
+                    end, 260)
                 end
-            end)
-        end
+            elseif newState == SCENE_FRAGMENT_HIDING then
+                self.openedWithMap = false
+                self.isDockedUnderBMU = false
+            end
+        end)
 
         for _, sceneName in ipairs({ "worldMap", "gamepad_worldMap" }) do
             local scene = SCENE_MANAGER:GetScene(sceneName)
@@ -2862,6 +2970,19 @@ local function OnAddonLoaded(event, addonName)
     if KoS.sv.autoOpenWithMap == nil then
         KoS.sv.autoOpenWithMap = true
     end
+    if not KoS.sv.favoritesMigratedV109 then
+        local normalizedPlayers = {}
+        if KoS.sv.favoritePlayers then
+            for name, pinned in pairs(KoS.sv.favoritePlayers) do
+                if pinned == true and type(name) == "string" and name ~= "" then
+                    normalizedPlayers[name:lower()] = true
+                end
+            end
+        end
+        KoS.sv.favoritePlayers = normalizedPlayers
+        KoS.sv.favoriteZones = {}
+        KoS.sv.favoritesMigratedV109 = true
+    end
     KoS:CreateUI()
     KoS:CreateChatButton()
     KoS:RegisterMapIntegration()
@@ -2888,10 +3009,34 @@ local function OnAddonLoaded(event, addonName)
         end
     end)
 
+    local function OnRoleStateChanged()
+        if KoS.ui.window and not KoS.ui.window:IsHidden() and KoS.activeTab == "group" then
+            KoS:SyncRoleButtons()
+        end
+    end
+
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_RoleUpdate", EVENT_GROUP_MEMBER_ROLE_CHANGED, function()
         if KoS.ui.window and not KoS.ui.window:IsHidden() and KoS.activeTab == "group" then
             KoS:RefreshGroupTools()
         end
+    end)
+
+    ZO_PostHook("UpdateSelectedLFGRole", OnRoleStateChanged)
+    ZO_PostHook(PREFERRED_ROLES, "RefreshRoles", OnRoleStateChanged)
+
+    ZO_PreHook("ZO_SceneManager_ToggleGameMenuBinding", function()
+        local win = KoS.ui.window
+        if not win or win:IsHidden() then
+            return false
+        end
+        if KoS.openedWithMap or KoS.isDockedUnderBMU then
+            return false
+        end
+        if SCENE_MANAGER:IsShowing("worldMap") or SCENE_MANAGER:IsShowing("gamepad_worldMap") then
+            return false
+        end
+        KoS:ToggleWindow(false)
+        return true
     end)
 
     local function OnQuestChanged()

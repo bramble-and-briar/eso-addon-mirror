@@ -56,6 +56,74 @@ local Util = WritWorthy.Util
 local Fail = WritWorthy.Util.Fail
 local Log = WritWorthy.Log
 
+-- Master provisioning writs ask for two crafts worth of food/drink.
+Provisioning.MASTER_WRIT_CRAFT_COUNT = 2
+
+-- Recipe item link ----------------------------------------------------------
+
+-- Everything below reads the recipe or furnishing plan item, not the
+-- character's recipe book, so it also works when this character does not
+-- know the recipe.
+
+-- Recipe or furnishing plan item for a food, drink, or furnishing item id.
+-- Returns recipe_link, recipe_item_id, or nil before LibCharacterKnowledge
+-- has initialized or when no recipe makes this item.
+function Provisioning.GetRecipeLinkFromResultItemId(result_item_id)
+  local recipe_item_id = LibCharacterKnowledge.GetSourceItemIdFromResultItem(result_item_id or 0)
+  if recipe_item_id == 0 then
+    return nil
+  end
+  local recipe_link = string.format("|H1:item:%d:1:36:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h", recipe_item_id)
+  return recipe_link, recipe_item_id
+end
+
+-- How many result items one craft makes, or nil if the recipe indices or
+-- quantity cannot be read.
+function Provisioning.GetRecipeResultPerCraft(recipe_link)
+  local recipe_list_index, recipe_index = GetItemLinkGrantedRecipeIndices(recipe_link)
+  if not (recipe_list_index and recipe_index) then
+    return nil
+  end
+  local result_per_craft = GetRecipeResultQuantity(recipe_list_index, recipe_index, 1)
+  if not result_per_craft or result_per_craft < 1 then
+    return nil
+  end
+  return result_per_craft
+end
+
+-- Ingredients for craft_count crafts of this recipe.
+function Provisioning.CreateRecipeMatList(recipe_link, craft_count)
+  local MatRow = WritWorthy.MatRow
+  local mat_list = {}
+  if craft_count < 1 then
+    return mat_list
+  end
+  for ingredient_index = 1, GetItemLinkRecipeNumIngredients(recipe_link) do
+    local _, _, required_count = GetItemLinkRecipeIngredientInfo(recipe_link, ingredient_index)
+    local ingredient_link = GetItemLinkRecipeIngredientItemLink(recipe_link, ingredient_index, LINK_STYLE_DEFAULT)
+    if 0 < required_count and ingredient_link and ingredient_link ~= "" then
+      table.insert(mat_list, MatRow:FromLink(ingredient_link, required_count * craft_count))
+    end
+  end
+  return mat_list
+end
+
+-- "Recipe not known", or with the recipe-item setting on, a precolored line:
+-- red "Recipe not known: " plus the recipe item in its display quality color.
+-- Second return is true when the line already contains color tags.
+function Provisioning.GetRecipeLackMessage(recipe_link)
+  if not (recipe_link and WritWorthy.IsTooltipRecipeItemEnabled()) then
+    return WritWorthy.Str("know_err_recipe")
+  end
+  local recipe_name = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(recipe_link))
+  local recipe_item_text = "[" .. recipe_name .. "]"
+  local display_quality = GetItemLinkDisplayQuality(recipe_link)
+  local colored_recipe_item = GetItemQualityColor(display_quality):Colorize(recipe_item_text)
+  local lack_prefix = string.format(WritWorthy.Str("know_err_recipe_item"), "")
+  local colored_lack_prefix = WritWorthy.Util.color(WritWorthy.Util.COLOR_RED, lack_prefix)
+  return colored_lack_prefix .. colored_recipe_item, true
+end
+
 -- Recipe --------------------------------------------------------------------
 
 Provisioning.Recipe = {}
@@ -78,16 +146,13 @@ function Recipe:New(args)
 end
 
 function Recipe:FromFoodDrinkItemID(fooddrink_item_id)
-  local MatRow = WritWorthy.MatRow
-
   local o = Recipe:New({ fooddrink_item_id = fooddrink_item_id })
-  local LCK = LibCharacterKnowledge
-  local recipe_item_id = LCK.GetSourceItemIdFromResultItem(fooddrink_item_id)
-  if recipe_item_id == 0 then
+  local recipe_link, recipe_item_id = Provisioning.GetRecipeLinkFromResultItemId(fooddrink_item_id)
+  if not recipe_link then
     return nil
   end
   o.recipe_item_id = recipe_item_id
-  o.recipe_link = string.format("|H1:item:%d:1:36:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h", o.recipe_item_id)
+  o.recipe_link = recipe_link
   o.fooddrink_link = GetItemLinkRecipeResultItemLink(o.recipe_link, LINK_STYLE_DEFAULT)
   o.fooddrink_name = WritWorthy.FoodDrink(GetItemLinkItemId(o.fooddrink_link))
   o.is_known = IsItemLinkRecipeKnown(o.recipe_link)
@@ -107,16 +172,7 @@ function Recipe:FromFoodDrinkItemID(fooddrink_item_id)
   log_t.fooddrink_specialized_item_type = o.fooddrink_specialized_item_type
   Log:Add(log_t)
 
-  local mat_ct = GetItemLinkRecipeNumIngredients(o.recipe_link)
-  local cook_ct = 2 -- Usually need to craft 2x batches for master writs
-  for ingr_index = 1, mat_ct do
-    local _, _, ingr_ct = GetItemLinkRecipeIngredientInfo(o.recipe_link, ingr_index)
-    local ingr_link = GetItemLinkRecipeIngredientItemLink(o.recipe_link, ingr_index, LINK_STYLE_DEFAULT)
-    if 0 < ingr_ct and ingr_link and ingr_link ~= "" then
-      local mr = MatRow:FromLink(ingr_link, ingr_ct * cook_ct)
-      table.insert(o.mat_list, mr)
-    end
-  end
+  o.mat_list = Provisioning.CreateRecipeMatList(o.recipe_link, Provisioning.MASTER_WRIT_CRAFT_COUNT)
   return o
 end
 
@@ -162,18 +218,11 @@ function Parser:ParseItemLink(item_link)
     return nil
   end
   self.requested_item_id = fields.writ1
-  local _, recipe_list_index, recipe_index = GetRecipeInfoFromItemId(fields.writ1)
-  if not (recipe_list_index and recipe_index) then
-    return nil
-  end
-  self.result_per_craft = GetRecipeResultQuantity(recipe_list_index, recipe_index, 1)
-  if self.result_per_craft < 1 then
-    return nil
-  end
-  -- Master provisioning writs ask for two crafts worth of food/drink.
-  self.needed_count = GetRecipeResultQuantity(recipe_list_index, recipe_index, 2)
-  if not self.needed_count or self.needed_count < 1 then
-    return nil
+  -- Without a per-craft yield, needed_count stays nil: the Ct column is blank
+  -- and backpack items are not counted, but materials and knowledge still show.
+  self.result_per_craft = Provisioning.GetRecipeResultPerCraft(self.recipe.recipe_link)
+  if self.result_per_craft then
+    self.needed_count = self.result_per_craft * Provisioning.MASTER_WRIT_CRAFT_COUNT
   end
   -- Food and drink: only counted from the backpack when the user opts in.
   self.result_is_consumable = true
@@ -187,9 +236,14 @@ end
 
 function Parser:SetOwnedCount(owned_count)
   self.owned_count = owned_count
+  self.craft_mat_list = nil
+  if not self.needed_count then
+    self.still_needed_count = nil
+    self.times_to_craft = Provisioning.MASTER_WRIT_CRAFT_COUNT
+    return
+  end
   self.still_needed_count = zo_max(self.needed_count - owned_count, 0)
   self.times_to_craft = zo_ceil(self.still_needed_count / self.result_per_craft)
-  self.craft_mat_list = nil
 end
 
 function Parser:ToMatList()
@@ -218,11 +272,13 @@ end
 function Parser:ToKnowList()
   Log:StartNewEvent("ToKnowList: %s", self.class)
   local Know = WritWorthy.Know
+  local lack_msg, lack_msg_colored = Provisioning.GetRecipeLackMessage(self.recipe.recipe_link)
   local k = Know:New(
     {
       name = "recipe",
       is_known = self.recipe.is_known,
-      lack_msg = WritWorthy.Str("know_err_recipe"),
+      lack_msg = lack_msg,
+      lack_msg_colored = lack_msg_colored,
       how = WritWorthy.Know.KNOW.RECIPE
     }
   )

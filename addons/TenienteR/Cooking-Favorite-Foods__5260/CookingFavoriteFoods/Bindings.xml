@@ -1,0 +1,13 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Cooking Favorite Foods">
+            <Action name="COOKING_FAVORITE_FOODS_TOGGLE">
+                <Down>return ZO_KeybindStrip_HandleKeybindDown("COOKING_FAVORITE_FOODS_TOGGLE")</Down>
+                <Up>return ZO_KeybindStrip_HandleKeybindUp("COOKING_FAVORITE_FOODS_TOGGLE")</Up>
+            </Action>
+            <Action name="COOKING_FAVORITE_FOODS_OPEN_WINDOW">
+                <Down>if CookingFavoriteFoods and CookingFavoriteFoods.ToggleWindow then CookingFavoriteFoods.ToggleWindow() end</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

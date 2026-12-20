@@ -1,0 +1,11 @@
+## Title: Error Protection
+## Description: Automatically reloads the UI when the chat can no longer open, the UI disappears or an error breaks game functions. Type /critreload for commands.
+## Author: Vixen Hunny
+## Version: 1.7.0
+## AddOnVersion: 170
+## APIVersion: 101051 101052
+## SavedVariables: CriticalReload_SV
+
+CriticalReload.lua
+Settings.xml
+Settings.lua

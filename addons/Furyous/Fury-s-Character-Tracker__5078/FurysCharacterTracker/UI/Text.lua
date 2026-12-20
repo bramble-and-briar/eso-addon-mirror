@@ -19,12 +19,12 @@ function Window:Build()
     Box():SetMultiLine(true)
     Box():SetNewLineEnabled(true)
     local parent, Button = FurysCharacterTracker_TextButtons, CT.Window.Button
-    self.selectAll = Button("FurysCharacterTracker_TextSelect", parent, "Select all", 150,
-                            "Selects all the text. Then press Ctrl+C to copy it.", function() self:Select() end)
+    self.selectAll = Button("FurysCharacterTracker_TextSelect", parent, GetString(FURYSCHARACTERTRACKER_SELECT_ALL), 150,
+                            GetString(FURYSCHARACTERTRACKER_SELECTS_ALL_THE_TEXT_THEN_PRESS), function() self:Select() end)
     self.selectAll:SetAnchor(RIGHT, parent, RIGHT, 0, 0)
-    self.save = Button("FurysCharacterTracker_TextSave", parent, "Save note", 150, "Saves the note and closes this window.", function() self:SaveNote() end)
+    self.save = Button("FurysCharacterTracker_TextSave", parent, GetString(FURYSCHARACTERTRACKER_SAVE_NOTE), 150, GetString(FURYSCHARACTERTRACKER_SAVES_THE_NOTE_AND_CLOSES_THIS), function() self:SaveNote() end)
     self.save:SetAnchor(RIGHT, parent, RIGHT, 0, 0)
-    self.clear = Button("FurysCharacterTracker_TextClear", parent, "Clear note", 150, "Removes this character's note.", function()
+    self.clear = Button("FurysCharacterTracker_TextClear", parent, GetString(FURYSCHARACTERTRACKER_CLEAR_NOTE), 150, GetString(FURYSCHARACTERTRACKER_REMOVES_THIS_CHARACTER_S_NOTE), function()
         Box():SetText("")
         self:SaveNote()
     end)
@@ -58,14 +58,14 @@ end
 
 -- `text` to copy, with `note` as the line above it.
 function Window:ShowCopy(text, note)
-    self:Open("Copy for Discord", note or "Press Ctrl+C to copy, then paste.", text, MAX_COPY_CHARS, false)
+    self:Open(GetString(FURYSCHARACTERTRACKER_COPY_FOR_DISCORD), note or GetString(FURYSCHARACTERTRACKER_PRESS_CTRL_C_TO_COPY_THEN_2), text, MAX_COPY_CHARS, false)
     Box():SelectAll()
 end
 
 function Window:ShowNote(id)
     local e = CT.Roster:Entry(id)
     if not e then return end
-    self:Open("Note for " .. e.name, string.format("Anything you want to remember about this character, up to %d letters. It shows on the Roles & gear tab and when you hover the name.", MAX_NOTE_CHARS),
+    self:Open(GetString(FURYSCHARACTERTRACKER_NOTE_FOR) .. e.name, string.format(GetString(FURYSCHARACTERTRACKER_ANYTHING_YOU_WANT_TO_REMEMBER_ABOUT), MAX_NOTE_CHARS),
               e.m.note or "", MAX_NOTE_CHARS, true)
     self.noteFor = id
 end

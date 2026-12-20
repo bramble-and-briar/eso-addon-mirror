@@ -28,7 +28,7 @@ local AA = AutoAccept
 
 AA.name        = ADDON_NAME
 AA.displayName = "Auto Accept"
-AA.version     = "1.4.2"
+AA.version     = "1.6.2"
 
 local SV_VERSION = 1
 

@@ -27,7 +27,7 @@ local buttons = {}
 local listening = false
 
 local function Bold(text)
-    return "|c5CC2FF" .. text .. "|r"
+    return "|c" .. QOL.Theme.HEX.BLUE .. text .. "|r"
 end
 
 ------------------------------------------------------------------------------
@@ -107,12 +107,12 @@ local function Picker(categoryType, title, noneIcon, noneText)
         local out = picker.Out()
         local text = Bold(title)
         if out ~= 0 then
-            text = text .. "\nOut now: " .. zo_strformat("<<1>>", GetCollectibleName(out)) .. "."
+            text = text .. GetString(FURYSQUALITYOFLIFE_OUT_NOW) .. zo_strformat("<<1>>", GetCollectibleName(out)) .. "."
         else
-            text = text .. "\nNone out."
+            text = text .. GetString(FURYSQUALITYOFLIFE_NONE_OUT)
         end
         if #picker.Owned() == 0 then return text .. "\n" .. noneText end
-        return text .. "\nClick to pick one. Picking the one that is out sends it away."
+        return text .. GetString(FURYSQUALITYOFLIFE_CLICK_TO_PICK_ONE_PICKING_THE)
     end
     function picker.Click(_, control)
         local list = picker.Owned()
@@ -122,7 +122,7 @@ local function Picker(categoryType, title, noneIcon, noneText)
         ClearMenu()
         for _, item in ipairs(list) do
             local label = zo_iconTextFormat(GetCollectibleIcon(item.id), 24, 24, item.name)
-            if item.id == out then label = label .. " (send away)" end
+            if item.id == out then label = label .. GetString(FURYSQUALITYOFLIFE_SEND_AWAY) end
             AddMenuItem(label, function() UseCollectible(item.id, PLAYER); BackToGame() end)
         end
         ShowMenu(control)
@@ -135,11 +135,11 @@ end
 -- picking the kind that is out sends it away. An assistant the game added after these lists
 -- were made still shows, under its own name.
 QOL.ASSISTANTS = {   -- A to Z (2026.12.12.07)
-    { key = "armorer",   title = "Armorer",   ids = { 9745, 10618, 11876, 13518 } },
-    { key = "banker",    title = "Banker",    ids = { 267, 6376, 8994, 9743, 11097, 12413 } },
-    { key = "merchant",  title = "Merchant",  ids = { 301, 6378, 8995, 9744, 11059, 12414 } },
-    { key = "ragpicker", title = "Ragpicker (deconstruction)", ids = { 10184, 10617, 11877, 14018 } },
-    { key = "smuggler",  title = "Smuggler (fence and launder)", ids = { 300, 14204 } },
+    { key = "armorer",   title = GetString(FURYSQUALITYOFLIFE_ARMORER),   ids = { 9745, 10618, 11876, 13518 } },
+    { key = "banker",    title = GetString(FURYSQUALITYOFLIFE_BANKER),    ids = { 267, 6376, 8994, 9743, 11097, 12413 } },
+    { key = "merchant",  title = GetString(FURYSQUALITYOFLIFE_MERCHANT),  ids = { 301, 6378, 8995, 9744, 11059, 12414 } },
+    { key = "ragpicker", title = GetString(FURYSQUALITYOFLIFE_RAGPICKER_DECONSTRUCTION), ids = { 10184, 10617, 11877, 14018 } },
+    { key = "smuggler",  title = GetString(FURYSQUALITYOFLIFE_SMUGGLER_FENCE_AND_LAUNDER), ids = { 300, 14204 } },
 }
 
 local function OwnedOfKind(kind)
@@ -151,8 +151,8 @@ local function OwnedOfKind(kind)
     return nil
 end
 
-local ASSISTANT = Picker(COLLECTIBLE_CATEGORY_TYPE_ASSISTANT, "Assistant", "/esoui/art/icons/mapkey/mapkey_bank.dds",
-    "You don't own an assistant yet. They come from the Crown Store and some events.")
+local ASSISTANT = Picker(COLLECTIBLE_CATEGORY_TYPE_ASSISTANT, GetString(FURYSQUALITYOFLIFE_ASSISTANT), "/esoui/art/icons/mapkey/mapkey_bank.dds",
+    GetString(FURYSQUALITYOFLIFE_YOU_DON_T_OWN_AN_ASSISTANT))
 
 -- The menu: one line per kind you own, then any owned assistant that is in none of the kinds.
 function ASSISTANT.Click(_, control)
@@ -172,7 +172,7 @@ function ASSISTANT.Click(_, control)
     ClearMenu()
     for _, line in ipairs(lines) do
         local label = zo_iconTextFormat(GetCollectibleIcon(line.id), 24, 24, line.name)
-        if line.id == out then label = label .. " (send away)" end
+        if line.id == out then label = label .. GetString(FURYSQUALITYOFLIFE_SEND_AWAY) end
         AddMenuItem(label, function() UseCollectible(line.id, PLAYER); BackToGame() end)
     end
     ShowMenu(control)
@@ -180,13 +180,13 @@ end
 
 local assistantTip = ASSISTANT.Tip
 function ASSISTANT.Tip()
-    return assistantTip() .. "\nWhich banker, merchant and so on: Quality of Life settings > Side panel."
+    return assistantTip() .. GetString(FURYSQUALITYOFLIFE_WHICH_BANKER_MERCHANT_AND_SO_ON)
 end
 
 -- 2026.12.14.03: the journal's companion icon (two figures) when none is out; the old one was the
 -- companion window's Character tab icon, a bag.
-local COMPANION = Picker(COLLECTIBLE_CATEGORY_TYPE_COMPANION, "Companion", "EsoUI/Art/Journal/journal_Quest_Companion.dds",
-    "You don't have a companion yet.")
+local COMPANION = Picker(COLLECTIBLE_CATEGORY_TYPE_COMPANION, GetString(FURYSQUALITYOFLIFE_COMPANION), "EsoUI/Art/Journal/journal_Quest_Companion.dds",
+    GetString(FURYSQUALITYOFLIFE_YOU_DON_T_HAVE_A_COMPANION))
 
 -- Tools button (2026.12.14.04): the tools you own from the game's Collections > Tools page
 -- (Antiquarian's Eye and the like), A to Z with their own pictures. Pick one to use it; the game
@@ -220,9 +220,9 @@ local function PaintTools(entry)
 end
 
 local function ToolsTip()
-    local text = Bold("Tools") .. "\nYour tools from Collections > Tools."
-    if #OwnedTools() == 0 then return text .. "\nYou don't own any tools yet." end
-    return text .. "\nClick to pick one to use."
+    local text = Bold(GetString(FURYSQUALITYOFLIFE_TOOLS)) .. GetString(FURYSQUALITYOFLIFE_YOUR_TOOLS_FROM_COLLECTIONS_TOOLS)
+    if #OwnedTools() == 0 then return text .. GetString(FURYSQUALITYOFLIFE_YOU_DON_T_OWN_ANY_TOOLS) end
+    return text .. GetString(FURYSQUALITYOFLIFE_CLICK_TO_PICK_ONE_TO_USE)
 end
 
 local function ClickTools(_, control)
@@ -285,12 +285,12 @@ local function PaintEmotes(entry)
 end
 
 local function EmotesTip()
-    local text = Bold("Emotes")
+    local text = Bold(GetString(FURYSQUALITYOFLIFE_EMOTES))
     local count = #FavList()
     if count == 0 then
-        return text .. "\nNo favorites yet. Click, then All emotes, and right-click an emote to add it."
+        return text .. GetString(FURYSQUALITYOFLIFE_NO_FAVORITES_YET_CLICK_THEN_ALL)
     end
-    return text .. "\n" .. count .. (count == 1 and " favorite" or " favorites") .. ". Click to pick one.\nRight-click one in the menu to take it off."
+    return text .. "\n" .. count .. (count == 1 and (GetString(FURYSQUALITYOFLIFE_FAVORITE)) or GetString(FURYSQUALITYOFLIFE_FAVORITES)) .. GetString(FURYSQUALITYOFLIFE_CLICK_TO_PICK_ONE_RIGHT_CLICK)
 end
 
 local function ClickEmotes(_, control)
@@ -299,13 +299,13 @@ local function ClickEmotes(_, control)
     ZO_ClearTable(emoteMenuLines)
     local list = FavList()
     if #list == 0 then
-        AddMenuItem("Tip: right-click an emote in All emotes to add it here", OpenEmotesWindow)
+        AddMenuItem(GetString(FURYSQUALITYOFLIFE_TIP_RIGHT_CLICK_AN_EMOTE_IN), OpenEmotesWindow)
     end
     for _, item in ipairs(list) do
         emoteMenuLines[ZO_Menu.currentIndex] = item.id
         AddMenuItem(item.name, function() PlayEmoteByIndex(item.index); BackToGame() end)
     end
-    AddMenuItem("All emotes...", OpenEmotesWindow)
+    AddMenuItem(GetString(FURYSQUALITYOFLIFE_ALL_EMOTES), OpenEmotesWindow)
     ShowMenu(control)
 end
 
@@ -332,7 +332,7 @@ local function HookEmotes()
         if button ~= MOUSE_BUTTON_INDEX_RIGHT or not upInside or not QOL.SV().panelOn then return end
         local data = control and control.data
         if not (data and data.emoteId) then return end
-        local label = Favs()[data.emoteId] and "Remove from side panel favorites" or "Add to side panel favorites"
+        local label = Favs()[data.emoteId] and (GetString(FURYSQUALITYOFLIFE_REMOVE_FROM_SIDE_PANEL_FAVORITES)) or GetString(FURYSQUALITYOFLIFE_ADD_TO_SIDE_PANEL_FAVORITES)
         AddMenuItem(label, function() ToggleFav(data.emoteId) end)
         ShowMenu(control)
     end)
@@ -348,8 +348,8 @@ local function PaintRole(entry)
 end
 
 local function RoleTip()
-    local text = Bold("Group finder role") .. "\nNow: " .. GetString("SI_LFGROLE", GetSelectedLFGRole()) .. ". Click to pick another."
-    if not CanUpdateSelectedLFGRole() then text = text .. "\nIt can't be changed right now (for example while you are queued)." end
+    local text = Bold(GetString(FURYSQUALITYOFLIFE_GROUP_FINDER_ROLE_2)) .. GetString(FURYSQUALITYOFLIFE_NOW) .. GetString("SI_LFGROLE", GetSelectedLFGRole()) .. GetString(FURYSQUALITYOFLIFE_CLICK_TO_PICK_ANOTHER)
+    if not CanUpdateSelectedLFGRole() then text = text .. GetString(FURYSQUALITYOFLIFE_IT_CAN_T_BE_CHANGED_RIGHT) end
     return text
 end
 
@@ -384,13 +384,13 @@ local function PaintDifficulty(entry)
 end
 
 local function DifficultyTip()
-    local now = IsVeteran() and "Veteran" or "Normal"
-    local other = IsVeteran() and "Normal" or "Veteran"
-    local text = Bold("Dungeon difficulty") .. "\nNow: " .. now .. ". Click for " .. other .. "."
+    local now = IsVeteran() and (GetString(FURYSQUALITYOFLIFE_VETERAN)) or GetString(FURYSQUALITYOFLIFE_NORMAL)
+    local other = IsVeteran() and (GetString(FURYSQUALITYOFLIFE_NORMAL)) or GetString(FURYSQUALITYOFLIFE_VETERAN)
+    local text = Bold(GetString(FURYSQUALITYOFLIFE_DUNGEON_DIFFICULTY)) .. GetString(FURYSQUALITYOFLIFE_NOW) .. now .. GetString(FURYSQUALITYOFLIFE_CLICK_FOR) .. other .. "."
     if not CanUnitGainChampionPoints("player") then
-        text = text .. "\nVeteran needs level 50."
+        text = text .. GetString(FURYSQUALITYOFLIFE_VETERAN_NEEDS_LEVEL_50)
     elseif not CanPlayerChangeGroupDifficulty() then
-        text = text .. "\nOnly the group leader can change it, and not inside a dungeon."
+        text = text .. GetString(FURYSQUALITYOFLIFE_ONLY_THE_GROUP_LEADER_CAN_CHANGE)
     end
     return text
 end
@@ -492,7 +492,7 @@ end
 -- With one or none of a kind, its list is greyed out: there is nothing to choose.
 QOL.assistantChoices = {}
 for _, kind in ipairs(QOL.ASSISTANTS) do
-    QOL.assistantChoices[kind.key] = { names = { "First one I own" }, values = { 0 } }
+    QOL.assistantChoices[kind.key] = { names = { GetString(FURYSQUALITYOFLIFE_FIRST_ONE_I_OWN) }, values = { 0 } }
 end
 
 function QOL.FillAssistantChoices()

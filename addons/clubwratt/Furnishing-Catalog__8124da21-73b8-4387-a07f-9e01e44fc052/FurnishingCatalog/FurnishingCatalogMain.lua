@@ -64,7 +64,8 @@ local function Initialize()
     local marker = FC.Scan and FC.Scan.TakeInterruptedMarker()
     if marker then
         d.interrupted = marker
-        FC.Chat(FC.Fmt("the UI reloaded while the catalog was being %s (at %s).", marker.kind == "full" and "scanned" or "prepared", tostring(marker.position)))
+        local doing = (marker.kind == "full" and "scanned") or (marker.kind == "tail" and "checked for new furnishings") or "prepared"
+        FC.Chat(FC.Fmt("the UI reloaded while the catalog was being %s (at %s).", doing, tostring(marker.position)))
     end
     -- A broken install should be visible.
     if #d.initErrors > 0 then
@@ -84,5 +85,14 @@ EVENT_MANAGER:RegisterForEvent(FC.name .. "_Activated", EVENT_PLAYER_ACTIVATED, 
     EVENT_MANAGER:UnregisterForEvent(FC.name .. "_Activated", EVENT_PLAYER_ACTIVATED)
     if not FC.diagnostics.initialized then
         Initialize()
+    end
+end)
+
+-- Every UI load (log-in or reload): with LibConsoleLogger installed, the tail check goes into its
+-- log. Registered after the fallback above, so the saved variables are in place first.
+EVENT_MANAGER:RegisterForEvent(FC.name .. "_Tail", EVENT_PLAYER_ACTIVATED, function()
+    EVENT_MANAGER:UnregisterForEvent(FC.name .. "_Tail", EVENT_PLAYER_ACTIVATED)
+    if FC.Scan and FC.diagnostics.initialized then
+        FC.SafeCall("TailOnLoad", FC.Scan.OnLoad)
     end
 end)

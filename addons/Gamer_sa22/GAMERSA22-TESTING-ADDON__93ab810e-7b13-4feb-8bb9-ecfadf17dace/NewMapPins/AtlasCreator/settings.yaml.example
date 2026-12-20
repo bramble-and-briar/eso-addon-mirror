@@ -1,0 +1,31 @@
+# All relative paths are resolved against the directory of the script.
+
+# Where to find the ESO installation(s). Absolute paths recommended.
+game_roots:
+  - D:\SteamLibrary\steamapps\common\Zenimax Online\The Elder Scrolls Online
+
+# Folders where extracted DDS files live. The FIRST entry is also where
+# the extractor writes new icons. If empty, "extracted" next to the script is used.
+extracted_dirs:
+  - extracted
+
+# Extractor executable: absolute, script-relative, or bare name on PATH.
+extractor: C:\Tools\ESOExtractData\ESOExtractData.exe
+# extractor: tools/ESOExtractData.exe
+# extractor: ESOExtractData.exe
+# extractor:
+#   command: tools/ESOExtractData.exe
+#   args: ["-m", "{manifest}", "-o", "{output}"]
+
+# Force skip extraction entirely (useful once extracted_dirs is populated).
+skip_extraction: false
+
+# Where the index cache is stored. Relative to the script directory.
+index_cache: icon_index.json
+
+defaults:
+  icon_size: 64
+  padding: 2
+  format: dds       # dds or png
+  output_dir: out   # relative to script dir
+  shape: null       # null = auto; otherwise "COLSxROWS"

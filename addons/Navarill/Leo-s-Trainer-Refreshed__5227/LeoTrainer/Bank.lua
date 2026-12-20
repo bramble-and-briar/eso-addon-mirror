@@ -2,6 +2,7 @@ local Bank = {}
 LeoTrainer.bank = Bank
 
 local depositQueue = {}
+local depositedCount = 0
 local isDepositing = false
 local bankOpen = false
 local pendingMove = nil
@@ -42,6 +43,11 @@ end
 
 local function StopDepositQueue()
     StopIdleWait()
+    if depositedCount > 0 then
+        local label = depositedCount == 1 and "item" or "items"
+        LeoTrainer.log("Deposited " .. depositedCount .. " " .. label .. ".")
+        depositedCount = 0
+    end
     depositQueue = {}
     pendingMove = nil
     isDepositing = false
@@ -82,6 +88,8 @@ local function OnBankSlotUpdated(_, bagId, slotId)
     if entry.uid and LeoTrainer.data and LeoTrainer.data.reservations and LeoTrainer.data.reservations[entry.uid] then
         LeoTrainer.data.reservations[entry.uid].inBank = true
     end
+
+    depositedCount = depositedCount + 1
 
     zo_callLater(ProcessNextDeposit, MOVE_DELAY_MS)
 end
@@ -147,6 +155,7 @@ function Bank.StartDepositQueue(items)
 
     if not isDepositing then
         isDepositing = true
+        depositedCount = 0
         for _, bagId in ipairs(BANK_BAGS) do
             local ns = EVENT_NAMESPACE .. "_" .. bagId
             EVENT_MANAGER:RegisterForEvent(ns, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnBankSlotUpdated)

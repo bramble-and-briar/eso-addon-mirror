@@ -1,0 +1,15 @@
+AI DISCLOSURE
+
+The code for TrialPositions was created largely with the assistance of AI using
+ChatGPT ("vibe-coded"), with only a few manual wording and language adjustments
+made by the author.
+
+The author has no programming knowledge and does not fully understand the
+underlying code or its implementation.
+
+The add-on has been tested in-game through practical use. However, the author
+cannot guarantee that the code is error-free, reliable, or fully functional in
+every situation, as the code has not been independently developed or technically
+verified by the author.
+
+Use this add-on at your own discretion.

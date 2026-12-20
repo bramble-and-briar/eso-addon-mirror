@@ -61,7 +61,7 @@ function AutoLog:OnPlayerActivated()
     end
     local n = self:CountNew()
     if n > 0 then
-        U.Tell("auto", "imp", "%d automatic %s you haven't reviewed. Type /fgt auto.", n, n == 1 and "action" or "actions")
+        U.Tell("auto", "imp", GetString(FURYSGUILDTOOLSET_AUTOMATIC_YOU_HAVEN_T_REVIEWED_TYPE), n, n == 1 and (GetString(FURYSGUILDTOOLSET_ACTION)) or GetString(FURYSGUILDTOOLSET_ACTIONS))
     end
 end
 
@@ -115,16 +115,16 @@ end
 function AutoLog:ShowAlert(entry)
     table.insert(self.alertEntries, 1, entry)
     local n = #self.alertEntries
-    FurysGuildToolset_AutoAlertTitle:SetText(n == 1 and zo_strformat("Auto-demoted <<1>>", entry.who)
-        or string.format("%d members auto-demoted", n))
+    FurysGuildToolset_AutoAlertTitle:SetText(n == 1 and zo_strformat(GetString(FURYSGUILDTOOLSET_AUTO_DEMOTED), entry.who)
+        or string.format(GetString(FURYSGUILDTOOLSET_MEMBERS_AUTO_DEMOTED), n))
     local lines = {}
     for i = 1, math.min(n, ALERT_MAX_LINES) do
         local e = self.alertEntries[i]
-        lines[#lines + 1] = zo_strformat("|cB4B0D8<<1>>|r  |cFFC857<<2>>|r: <<3>> to <<4>> in <<5>>. Took <<6>> (<<7>>).",
+        lines[#lines + 1] = zo_strformat(GetString(FURYSGUILDTOOLSET_TO_IN_TOOK),
             Time(e.ts), e.who, e.fromRank or "?", e.toRank, e.guild, e.amount, e.rule)
     end
     if n > ALERT_MAX_LINES then
-        lines[#lines + 1] = string.format("|cB4B0D8...and %d more. Open log shows them all.|r", n - ALERT_MAX_LINES)
+        lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_AND_MORE_OPEN_LOG_SHOWS_THEM), n - ALERT_MAX_LINES)
     end
     FurysGuildToolset_AutoAlertBody:SetText(table.concat(lines, "\n"))
     FurysGuildToolset_AutoAlert:SetHeight(20 + FurysGuildToolset_AutoAlertTitle:GetTextHeight() + 14 + FurysGuildToolset_AutoAlertBody:GetTextHeight() + 18 + 30 + 20)
@@ -163,23 +163,23 @@ function AutoLog:RecordDemotion(info)
     if self.sv.alertWindow then
         self:ShowAlert(entry)
     else
-        self:Notice(zo_strformat("Auto-demoted <<1>>", entry.who),
-            zo_strformat("<<1>> to <<2>> in <<3>>. Took <<4>>. /fgt auto", entry.fromRank or "?", entry.toRank, entry.guild, entry.amount),
+        self:Notice(zo_strformat(GetString(FURYSGUILDTOOLSET_AUTO_DEMOTED), entry.who),
+            zo_strformat(GetString(FURYSGUILDTOOLSET_TO_IN_TOOK_FGT_AUTO), entry.fromRank or "?", entry.toRank, entry.guild, entry.amount),
             SOUNDS.GENERAL_ALERT_ERROR)
     end
-    U.Tell("auto", "imp", "|cFFA45CAUTO-DEMOTED|r %s in %s: %s to %s.", entry.who, entry.guild, entry.fromRank or "?", entry.toRank)
-    U.Inbox(zo_strformat("Auto-demoted <<1>> in <<2>>: <<3>> to <<4>>, took <<5>>.", entry.who, entry.guild, entry.fromRank or "?", entry.toRank, entry.amount), "bad", "auto")
-    U.Tell("auto", "imp", "  Why: took %s from the guild bank between %s and %s (rule: %s).",
+    U.Tell("auto", "imp", GetString(FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO), entry.who, entry.guild, entry.fromRank or "?", entry.toRank)
+    U.Inbox(zo_strformat(GetString(FURYSGUILDTOOLSET_AUTO_DEMOTED_IN_TO_TOOK), entry.who, entry.guild, entry.fromRank or "?", entry.toRank, entry.amount), "bad", "auto")
+    U.Tell("auto", "imp", GetString(FURYSGUILDTOOLSET_WHY_TOOK_FROM_THE_GUILD_BANK),
         entry.amount, U.FormatDate(entry.firstTs), U.FormatDate(entry.lastTs), entry.rule)
     for i = 1, math.min(CHAT_WITHDRAWALS, #list) do
         U.Tell("auto", "imp", "    %s  %s", Time(list[i].ts), list[i].text)
     end
     local hidden = #list + more - CHAT_WITHDRAWALS
-    if hidden > 0 then U.Tell("auto", "imp", "    ...and %d more. Full list: /fgt auto, hover the row.", hidden) end
+    if hidden > 0 then U.Tell("auto", "imp", GetString(FURYSGUILDTOOLSET_AND_MORE_FULL_LIST_FGT_AUTO), hidden) end
     if entry.mail == "queued" then
-        U.Tell("auto", "imp", "  Mail: the demotion mail will be sent automatically. You'll get a notice when the server confirms it.")
+        U.Tell("auto", "imp", GetString(FURYSGUILDTOOLSET_MAIL_THE_DEMOTION_MAIL_WILL_BE))
     else
-        U.Tell("auto", "imp", "  Mail: automatic mail is off. Right-click it on /fgt auto or /fgt bank and pick Send the demotion mail.")
+        U.Tell("auto", "imp", GetString(FURYSGUILDTOOLSET_MAIL_AUTOMATIC_MAIL_IS_OFF_RIGHT))
     end
     return entry
 end
@@ -192,16 +192,16 @@ function AutoLog:CheckRank(entry, final)
     if rankIndex and entry.toRankIndex and rankIndex == entry.toRankIndex then
         entry.rankState = "confirmed"
         self.pendingRank[key] = nil
-        U.Tell("auto", "minor", "Rank change confirmed: %s is now %s in %s.", entry.who, entry.toRank, entry.guild)
+        U.Tell("auto", "minor", GetString(FURYSGUILDTOOLSET_RANK_CHANGE_CONFIRMED_IS_NOW_IN), entry.who, entry.toRank, entry.guild)
     elseif final then
         entry.rankState = "unconfirmed"
         self.pendingRank[key] = nil
-        local now = rankIndex and GetFinalGuildRankName(entry.g, rankIndex) or "not in the guild"
-        self:Notice(zo_strformat("Demotion of <<1>> not confirmed", entry.who),
-            zo_strformat("The roster shows <<1>> (expected <<2>>). Check the guild roster.", now, entry.toRank),
+        local now = rankIndex and GetFinalGuildRankName(entry.g, rankIndex) or GetString(FURYSGUILDTOOLSET_NOT_IN_THE_GUILD)
+        self:Notice(zo_strformat(GetString(FURYSGUILDTOOLSET_DEMOTION_OF_NOT_CONFIRMED), entry.who),
+            zo_strformat(GetString(FURYSGUILDTOOLSET_THE_ROSTER_SHOWS_EXPECTED_CHECK_THE), now, entry.toRank),
             SOUNDS.GENERAL_ALERT_ERROR)
-        U.Tell("auto", "imp", "|cFF6B86Demotion not confirmed|r: %s in %s shows as %s, expected %s.", entry.who, entry.guild, now, entry.toRank)
-        U.Inbox(string.format("Demotion of %s in %s not confirmed: the roster shows %s.", entry.who, entry.guild, now), "bad", "auto")
+        U.Tell("auto", "imp", GetString(FURYSGUILDTOOLSET_DEMOTION_NOT_CONFIRMED_IN_SHOWS_AS), entry.who, entry.guild, now, entry.toRank)
+        U.Inbox(string.format(GetString(FURYSGUILDTOOLSET_DEMOTION_OF_IN_NOT_CONFIRMED_THE), entry.who, entry.guild, now), "bad", "auto")
     end
     GT.Report:RefreshIfShown()
 end
@@ -211,16 +211,16 @@ function AutoLog:MailResult(entry, ok, reason)
     entry.mailTs = GetTimeStamp()
     if ok then
         entry.mail, entry.mailReason = "sent", nil
-        self:Notice(zo_strformat("Demotion mail sent to <<1>>", entry.who), "Confirmed by the server.", nil)
-        U.Tell("auto", "minor", "|c5EE6A0Mail sent|r: the demotion mail to %s was delivered to the server at %s.", entry.who, Time(entry.mailTs))
-        U.Inbox(string.format("Demotion mail sent to %s.", entry.who), "good", "auto")
+        self:Notice(zo_strformat(GetString(FURYSGUILDTOOLSET_DEMOTION_MAIL_SENT_TO), entry.who), GetString(FURYSGUILDTOOLSET_CONFIRMED_BY_THE_SERVER), nil)
+        U.Tell("auto", "minor", GetString(FURYSGUILDTOOLSET_MAIL_SENT_THE_DEMOTION_MAIL_TO), entry.who, Time(entry.mailTs))
+        U.Inbox(string.format(GetString(FURYSGUILDTOOLSET_DEMOTION_MAIL_SENT_TO_2), entry.who), "good", "auto")
     else
         entry.mail, entry.mailReason = "failed", reason or "unknown"
-        self:Notice(zo_strformat("Demotion mail to <<1>> FAILED", entry.who),
-            zo_strformat("<<1>>. Right-click it on /fgt auto and pick Send the demotion mail.", entry.mailReason), SOUNDS.GENERAL_ALERT_ERROR)
-        U.Tell("auto", "imp", "|cFF6B86Mail failed|r: the demotion mail to %s was not sent (%s). Right-click it on /fgt auto or /fgt bank and pick Send the demotion mail.",
+        self:Notice(zo_strformat(GetString(FURYSGUILDTOOLSET_DEMOTION_MAIL_TO_FAILED), entry.who),
+            zo_strformat(GetString(FURYSGUILDTOOLSET_RIGHT_CLICK_IT_ON_FGT_AUTO), entry.mailReason), SOUNDS.GENERAL_ALERT_ERROR)
+        U.Tell("auto", "imp", GetString(FURYSGUILDTOOLSET_MAIL_FAILED_THE_DEMOTION_MAIL_TO),
             entry.who, entry.mailReason)
-        U.Inbox(string.format("Demotion mail to %s failed (%s). Send it again from History > Auto.", entry.who, entry.mailReason), "bad", "auto")
+        U.Inbox(string.format(GetString(FURYSGUILDTOOLSET_DEMOTION_MAIL_TO_FAILED_SEND_IT), entry.who, entry.mailReason), "bad", "auto")
     end
     GT.Report:RefreshIfShown()
 end
@@ -234,13 +234,13 @@ end
 -- An auto-demote that was due but didn't happen. Logged once per reason per alert.
 function AutoLog:RecordSkipped(guildId, name, reason, amount, rule)
     self:Add({ kind = "skipped", g = guildId, guild = U.GuildName(guildId), who = name, reason = reason, amount = amount, rule = rule })
-    U.Alert(zo_strformat("Didn't auto-demote <<1>> in <<2>>: <<3>>. They took <<4>> (rule: <<5>>).", name, U.GuildName(guildId), reason, amount, rule), { tab = "auto", level = "warn" })
+    U.Alert(zo_strformat(GetString(FURYSGUILDTOOLSET_DIDN_T_AUTO_DEMOTE_IN_THEY), name, U.GuildName(guildId), reason, amount, rule), { tab = "auto", level = "warn" })
 end
 
 function AutoLog:RecordCapReached(limit)
     self:Add({ kind = "cap", reason = string.format("auto-demote limit of %d per session reached", limit) })
-    self:Notice("Auto-demote limit reached", string.format("%d this session. The rest wait in /fgt bank.", limit), SOUNDS.GENERAL_ALERT_ERROR)
-    U.Inbox(string.format("Auto-demote limit reached (%d this session). The rest wait on the Bank tab.", limit), "warn", "bank")
+    self:Notice(GetString(FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED), string.format(GetString(FURYSGUILDTOOLSET_THIS_SESSION_THE_REST_WAIT_IN), limit), SOUNDS.GENERAL_ALERT_ERROR)
+    U.Inbox(string.format(GetString(FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED_THIS_SESSION), limit), "warn", "bank")
 end
 
 -- Hopper added to the watchlist. 2026.12.13.26 (Albert, B1 + C5): kept here for the record only.
@@ -253,15 +253,15 @@ end
 
 -- 2026.12.13.26 (Albert, C1): words for the newest entry not reviewed yet, for the History line
 -- and the Command Center: "Auto-demoted @Name in Guild". nil when nothing is new.
-local KIND_WORD = { demote = "Auto-demoted", skipped = "Not demoted", cap = "Auto-demote limit reached", watchlist = "Watchlisted" }
+local KIND_WORD = { demote = GetString(FURYSGUILDTOOLSET_AUTO_DEMOTED_2), skipped = GetString(FURYSGUILDTOOLSET_NOT_DEMOTED), cap = GetString(FURYSGUILDTOOLSET_AUTO_DEMOTE_LIMIT_REACHED), watchlist = GetString(FURYSGUILDTOOLSET_WATCHLISTED) }
 function AutoLog:NewestNewText()
     local entries = self.sv.entries
     for i = #entries, 1, -1 do
         local e = entries[i]
         if e.new then
-            local text = KIND_WORD[e.kind] or e.kind or "Action"
+            local text = KIND_WORD[e.kind] or e.kind or GetString(FURYSGUILDTOOLSET_ACTION_2)
             if e.who then text = text .. " " .. e.who end
-            if e.guild then text = text .. " in " .. e.guild end
+            if e.guild then text = text .. GetString(FURYSGUILDTOOLSET_IN_2) .. e.guild end
             return text
         end
     end
@@ -277,24 +277,24 @@ end
 -- Report tab ------------------------------------------------------------------
 
 local KIND_LABEL = {
-    demote = "|cFFA45CAuto-demoted|r",
-    skipped = "|cFFC857Not demoted|r",
-    cap = "|cFFC857Limit reached|r",
-    watchlist = "|cA08CFFWatchlisted|r",
+    demote = GetString(FURYSGUILDTOOLSET_AUTO_DEMOTED_3),
+    skipped = GetString(FURYSGUILDTOOLSET_NOT_DEMOTED_2),
+    cap = GetString(FURYSGUILDTOOLSET_LIMIT_REACHED),
+    watchlist = GetString(FURYSGUILDTOOLSET_WATCHLISTED_2),
 }
 
 local function RankStateText(e)
-    if e.rankState == "confirmed" then return "|c5EE6A0rank confirmed|r" end
-    if e.rankState == "unconfirmed" then return "|cFF6B86rank NOT confirmed|r" end
-    return "|cB4B0D8waiting server|r"
+    if e.rankState == "confirmed" then return GetString(FURYSGUILDTOOLSET_RANK_CONFIRMED) end
+    if e.rankState == "unconfirmed" then return GetString(FURYSGUILDTOOLSET_RANK_NOT_CONFIRMED) end
+    return GetString(FURYSGUILDTOOLSET_WAITING_SERVER)
 end
 
 local function MailText(e)
-    if e.mail == "sent" then return "|c5EE6A0mail sent " .. Time(e.mailTs) .. "|r" end
-    if e.mail == "failed" then return "|cFF6B86mail failed: " .. (e.mailReason or "?") .. "|r" end
-    if e.mail == "queued" then return "|cB4B0D8mail sending...|r" end
-    if e.mail == "manual" then return "|cB4B0D8mail opened by you " .. Time(e.mailTs) .. "|r" end
-    return "|cFFC857auto mail off|r"
+    if e.mail == "sent" then return GetString(FURYSGUILDTOOLSET_MAIL_SENT) .. Time(e.mailTs) .. "|r" end
+    if e.mail == "failed" then return GetString(FURYSGUILDTOOLSET_MAIL_FAILED) .. (e.mailReason or "?") .. "|r" end
+    if e.mail == "queued" then return GetString(FURYSGUILDTOOLSET_MAIL_SENDING) end
+    if e.mail == "manual" then return GetString(FURYSGUILDTOOLSET_MAIL_OPENED_BY_YOU) .. Time(e.mailTs) .. "|r" end
+    return GetString(FURYSGUILDTOOLSET_AUTO_MAIL_OFF)
 end
 
 local function PlainMail(e)
@@ -308,26 +308,26 @@ end
 function AutoLog:GetTooltip(e)
     local lines = { U.FormatDate(e.ts) }
     if e.kind == "demote" then
-        lines[#lines + 1] = zo_strformat("<<1>> in <<2>>: <<3>> to <<4>>", e.who, e.guild, e.fromRank or "?", e.toRank)
-        lines[#lines + 1] = "Rule: " .. e.rule
-        lines[#lines + 1] = string.format("Took %s between %s and %s:", e.amount, U.FormatDate(e.firstTs), U.FormatDate(e.lastTs))
+        lines[#lines + 1] = zo_strformat(GetString(FURYSGUILDTOOLSET_IN_TO), e.who, e.guild, e.fromRank or "?", e.toRank)
+        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_RULE) .. e.rule
+        lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_TOOK_BETWEEN_AND), e.amount, U.FormatDate(e.firstTs), U.FormatDate(e.lastTs))
         for i = 1, math.min(25, #e.withdrawals) do
             local w = e.withdrawals[i]
             lines[#lines + 1] = string.format("  %s  %s", os.date("%m-%d %H:%M", w.ts), w.text)
         end
         local hidden = #e.withdrawals + (e.moreWithdrawals or 0) - 25
-        if hidden > 0 then lines[#lines + 1] = string.format("  ...and %d more (Export / copy shows all)", hidden) end
-        lines[#lines + 1] = "Rank change: " .. PlainRank(e)
-        lines[#lines + 1] = "Demotion mail: " .. PlainMail(e)
+        if hidden > 0 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_AND_MORE_EXPORT_COPY_SHOWS_ALL), hidden) end
+        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_RANK_CHANGE) .. PlainRank(e)
+        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_DEMOTION_MAIL) .. PlainMail(e)
         if e.note == "added" then
-            lines[#lines + 1] = "Guild note: added \"" .. (e.noteLine or "") .. "\""
+            lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_GUILD_NOTE_ADDED) .. (e.noteLine or "") .. "\""
         elseif e.note then
-            lines[#lines + 1] = "Guild note: not added (" .. e.note .. ")"
+            lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_GUILD_NOTE_NOT_ADDED) .. e.note .. ")"
         end
     elseif e.reason then
-        if e.who then lines[#lines + 1] = zo_strformat("<<1>> in <<2>>", e.who, e.guild) end
-        lines[#lines + 1] = "Why: " .. e.reason
-        if e.amount then lines[#lines + 1] = string.format("Took %s (rule: %s)", e.amount, e.rule) end
+        if e.who then lines[#lines + 1] = zo_strformat(GetString(FURYSGUILDTOOLSET_IN_3), e.who, e.guild) end
+        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_WHY) .. e.reason
+        if e.amount then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_TOOK_RULE), e.amount, e.rule) end
     end
     return table.concat(lines, "\n")
 end
@@ -346,17 +346,17 @@ function AutoLog:GetRow(e)
     -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns.
     local details
     if e.kind == "demote" then
-        details = zo_strformat("<<1>> to <<2>>, took <<3>>", e.fromRank or "?", e.toRank, e.amount)
+        details = zo_strformat(GetString(FURYSGUILDTOOLSET_TO_TOOK), e.fromRank or "?", e.toRank, e.amount)
     else
         details = e.reason or ""
     end
-    local cells = { e.new and "|c5CC2FFNEW|r" or "", U.FormatDate(e.ts), KIND_LABEL[e.kind] or e.kind, e.who or "-",
+    local cells = { e.new and (GetString(FURYSGUILDTOOLSET_NEW)) or "", U.FormatDate(e.ts), KIND_LABEL[e.kind] or e.kind, e.who or "-",
         e.guild or "-", details, e.kind == "demote" and RankStateText(e) or "-", e.kind == "demote" and MailText(e) or "-" }
     local actions = {}
     if e.kind == "demote" and e.mail ~= "sent" and e.mail ~= "queued" and U.IsMember(e.g, e.who) then
         local bank, case = FindBankCase(e)
         if case then
-            actions[#actions + 1] = { label = "Send the demotion mail", tip = "Opens the demotion mail for you to review and send.", fn = function()
+            actions[#actions + 1] = { label = GetString(FURYSGUILDTOOLSET_SEND_THE_DEMOTION_MAIL), tip = GetString(FURYSGUILDTOOLSET_OPENS_THE_DEMOTION_MAIL_FOR_YOU), fn = function()
                 case.mailPending = nil
                 bank:MailDemotion(case)
                 self:MailOpenedByHand(e)
@@ -364,12 +364,12 @@ function AutoLog:GetRow(e)
         end
     end
     if e.new then
-        actions[#actions + 1] = { label = "Mark reviewed", tip = "Marks this as reviewed so it no longer counts as new.", fn = function()
+        actions[#actions + 1] = { label = GetString(FURYSGUILDTOOLSET_MARK_REVIEWED), tip = GetString(FURYSGUILDTOOLSET_MARKS_THIS_AS_REVIEWED_SO_IT), fn = function()
             e.new = nil
             GT.Report:RefreshIfShown()
         end }
     end
-    actions[#actions + 1] = { label = "Remove from log", tip = "Deletes this entry from the log.", fn = function()
+    actions[#actions + 1] = { label = GetString(FURYSGUILDTOOLSET_REMOVE_FROM_LOG), tip = GetString(FURYSGUILDTOOLSET_DELETES_THIS_ENTRY_FROM_THE_LOG), fn = function()
         for i, x in ipairs(self.sv.entries) do
             if x == e then table.remove(self.sv.entries, i) break end
         end
@@ -381,11 +381,11 @@ end
 
 -- 2026.12.11.07 (Albert): Show, Guild and History's search box narrow the list.
 local SHOW_CHOICES = {
-    { id = "all", label = "Everything" },
-    { id = "new", label = "New" },
-    { id = "demote", label = "Auto-demoted" },
-    { id = "skipped", label = "Not demoted" },
-    { id = "watchlist", label = "Watchlisted" },
+    { id = "all", label = GetString(FURYSGUILDTOOLSET_EVERYTHING) },
+    { id = "new", label = GetString(FURYSGUILDTOOLSET_NEW_2) },
+    { id = "demote", label = GetString(FURYSGUILDTOOLSET_AUTO_DEMOTED_2) },
+    { id = "skipped", label = GetString(FURYSGUILDTOOLSET_NOT_DEMOTED) },
+    { id = "watchlist", label = GetString(FURYSGUILDTOOLSET_WATCHLISTED) },
 }
 
 function AutoLog:Filter()
@@ -424,17 +424,17 @@ end
 -- 1.34.61: the columns, the same look as the Members tab (click a heading to sort).
 function AutoLog:TabColumns()
     local columns = {
-        { title = "New", width = 44, tip = "NEW = not reviewed yet. Right-click a row and pick Mark reviewed." },
-        { title = "When", width = 140 },
-        { title = "What", width = 120, tip = "Auto-demoted, Not demoted (and why), Limit reached, or Watchlisted." },
-        { title = "Member", width = 140 },
-        { title = "Guild", width = 120 },
-        { title = "Details", width = 200, tip = "From which rank to which, and how much they took. Or why. Hover a row for everything." },
-        { title = "Rank", width = 130, tip = "Whether the server confirmed the new rank." },
+        { title = GetString(FURYSGUILDTOOLSET_NEW_2), width = 44, tip = GetString(FURYSGUILDTOOLSET_NEW_NOT_REVIEWED_YET_RIGHT_CLICK) },
+        { title = GetString(FURYSGUILDTOOLSET_WHEN), width = 140 },
+        { title = GetString(FURYSGUILDTOOLSET_WHAT), width = 120, tip = GetString(FURYSGUILDTOOLSET_AUTO_DEMOTED_NOT_DEMOTED_AND_WHY) },
+        { title = GetString(FURYSGUILDTOOLSET_MEMBER), width = 140 },
+        { title = GetString(FURYSGUILDTOOLSET_GUILD_2), width = 120 },
+        { title = GetString(FURYSGUILDTOOLSET_DETAILS), width = 200, tip = GetString(FURYSGUILDTOOLSET_FROM_WHICH_RANK_TO_WHICH_AND) },
+        { title = GetString(FURYSGUILDTOOLSET_RANK), width = 130, tip = GetString(FURYSGUILDTOOLSET_WHETHER_THE_SERVER_CONFIRMED_THE_NEW) },
     }
     local used = 0
     for _, c in ipairs(columns) do used = used + c.width + 8 end
-    columns[#columns + 1] = { title = "Mail", width = math.max(120, 1140 - used), tip = "Whether the demotion mail went out." }
+    columns[#columns + 1] = { title = GetString(FURYSGUILDTOOLSET_MAIL), width = math.max(120, 1140 - used), tip = GetString(FURYSGUILDTOOLSET_WHETHER_THE_DEMOTION_MAIL_WENT_OUT) }
     return columns
 end
 
@@ -451,7 +451,7 @@ function AutoLog:TabExportLines()
         if e.kind == "demote" then
             local w = {}
             for _, x in ipairs(e.withdrawals) do w[#w + 1] = os.date("%Y-%m-%d %H:%M", x.ts) .. " " .. x.text end
-            if (e.moreWithdrawals or 0) > 0 then w[#w + 1] = string.format("...and %d more", e.moreWithdrawals) end
+            if (e.moreWithdrawals or 0) > 0 then w[#w + 1] = string.format(GetString(FURYSGUILDTOOLSET_AND_MORE_2), e.moreWithdrawals) end
             detail = table.concat(w, "; ")
         end
         lines[#lines + 1] = (table.concat({ U.FormatDate(e.ts), e.kind, e.guild or "", e.who or "", e.fromRank or "", e.toRank or "",
@@ -462,23 +462,23 @@ function AutoLog:TabExportLines()
 end
 
 function AutoLog:TabSummary()
-    return string.format("Automatic actions, newest first, kept %d days. Hover a row for the full reason.", self.sv.keepDays)
+    return string.format(GetString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_NEWEST_FIRST_KEPT_DAYS), self.sv.keepDays)
 end
 
 -- The buttons under History > Auto (2026.12.11.05: the Auto tab's own footer before).
 function AutoLog:Footer()
     local f = self:Filter()
     return {
-        GT.Report.ChoiceButton("Show: ", SHOW_CHOICES, f.show,
-            "Show everything, or only new (not reviewed), auto-demotes, demotions that didn't happen (and why), or hoppers added to the watchlist.",
+        GT.Report.ChoiceButton(GetString(FURYSGUILDTOOLSET_SHOW), SHOW_CHOICES, f.show,
+            GetString(FURYSGUILDTOOLSET_SHOW_EVERYTHING_OR_ONLY_NEW_NOT),
             function(id) f.show = id end),
-        GT.Report.GuildChoiceButton(f.guildId, "Show every guild, or only some.", function(value) f.guildId = value end, true),
-        { label = "Mark all reviewed", tip = "Marks every entry as reviewed so none count as new.", fn = function()
+        GT.Report.GuildChoiceButton(f.guildId, GetString(FURYSGUILDTOOLSET_SHOW_EVERY_GUILD_OR_ONLY_SOME), function(value) f.guildId = value end, true),
+        { label = GetString(FURYSGUILDTOOLSET_MARK_ALL_REVIEWED), tip = GetString(FURYSGUILDTOOLSET_MARKS_EVERY_ENTRY_AS_REVIEWED_SO), fn = function()
             for _, e in ipairs(self.sv.entries) do e.new = nil end
             GT.Report:RefreshIfShown()
         end },
-        { label = "Clear log", tip = "Deletes every entry in this log. Asks first.", fn = function()
-            GT.Actions.Confirm("Clear log", "Delete every entry in the automatic actions log?", function()
+        { label = GetString(FURYSGUILDTOOLSET_CLEAR_LOG), tip = GetString(FURYSGUILDTOOLSET_DELETES_EVERY_ENTRY_IN_THIS_LOG), fn = function()
+            GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_CLEAR_LOG), GetString(FURYSGUILDTOOLSET_DELETE_EVERY_ENTRY_IN_THE_AUTOMATIC), function()
                 self.sv.entries = {}
                 GT.Report:RefreshIfShown()
             end)
@@ -489,13 +489,13 @@ end
 -- Settings ------------------------------------------------------------------
 
 function AutoLog:TestAlert()
-    self:ShowAlert({ ts = GetTimeStamp(), who = "@Example", fromRank = "Member", toRank = "Recruit",
-        guild = "Test (nothing changed)", amount = "16 stacks", rule = "demote at 15 stacks per day" })
+    self:ShowAlert({ ts = GetTimeStamp(), who = "@Example", fromRank = GetString(FURYSGUILDTOOLSET_MEMBER), toRank = GetString(FURYSGUILDTOOLSET_RECRUIT),
+        guild = GetString(FURYSGUILDTOOLSET_TEST_NOTHING_CHANGED), amount = GetString(FURYSGUILDTOOLSET_N16_STACKS), rule = GetString(FURYSGUILDTOOLSET_DEMOTE_AT_15_STACKS_PER_DAY) })
 end
 
 function AutoLog:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
-    options[#options + 1] = { type = "submenu", name = "Automatic actions",
+    options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS),
       -- 1.34.84: "on" while at least one guild you get alerts from auto-demotes.
       state = function()
           local bank = GT:GetModule("bank")
@@ -504,17 +504,17 @@ function AutoLog:BuildSettings(options)
           end
           return false
       end, controls = {
-        { type = "description", text = "Every automatic action (auto-demote, the automatic demotion mail, hoppers added to the watchlist) is announced in chat with the reason and kept in History > Auto (/fgt auto). Whether each guild auto-demotes and sends the demotion mail is set in each guild's box on the Guild rules page." },
-        GT.Settings:RulesButton("Opens the Guild rules page, where auto-demote and the automatic demotion mail are turned on or off for each guild."),
-        { type = "checkbox", name = "Alert window for auto-demotes",
-          tooltip = "Opens a big alert window when someone is auto-demoted. It stays on screen until you close it with its Close button, the X or Esc. Several demotions in a row are listed in the same window. Off: a short notice that fades by itself instead.",
+        { type = "description", text = GetString(FURYSGUILDTOOLSET_EVERY_AUTOMATIC_ACTION_AUTO_DEMOTE_THE) },
+        GT.Settings:RulesButton(GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE)),
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ALERT_WINDOW_FOR_AUTO_DEMOTES),
+          tooltip = GetString(FURYSGUILDTOOLSET_OPENS_A_BIG_ALERT_WINDOW_WHEN),
           getFunc = function() return sv.alertWindow end, setFunc = function(v) sv.alertWindow = v end, default = defaults.alertWindow },
-        { type = "button", name = "Test the alert window", tooltip = "Shows the alert window with a made-up demotion so you can see it. Nothing is changed in any guild and nothing is logged.",
+        { type = "button", name = GetString(FURYSGUILDTOOLSET_TEST_THE_ALERT_WINDOW), tooltip = GetString(FURYSGUILDTOOLSET_SHOWS_THE_ALERT_WINDOW_WITH_A),
           func = function() self:TestAlert() end },
-        { type = "checkbox", name = "Large on-screen notice",
-          tooltip = "Shows a large notice in the middle of the screen when the demotion mail is sent or fails, and when a demotion can't be confirmed (and for auto-demotes when the alert window is off).",
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_LARGE_ON_SCREEN_NOTICE),
+          tooltip = GetString(FURYSGUILDTOOLSET_SHOWS_A_LARGE_NOTICE_IN_THE),
           getFunc = function() return sv.bigNotice end, setFunc = function(v) sv.bigNotice = v end, default = defaults.bigNotice },
-        { type = "slider", name = "Keep the log for (days)", min = 7, max = 365, step = 1,
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_KEEP_THE_LOG_FOR_DAYS), min = 7, max = 365, step = 1,
           getFunc = function() return sv.keepDays end, setFunc = function(v) sv.keepDays = v end, default = defaults.keepDays },
     } }
 end

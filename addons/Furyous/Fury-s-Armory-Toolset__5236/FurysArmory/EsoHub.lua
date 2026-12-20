@@ -180,7 +180,7 @@ end
 -- "Pearlescent Ward, heavy, Sturdy, Prismatic Defense"
 function A.HubPieceText(d)
     local parts = {}
-    parts[#parts + 1] = d.set ~= 0 and Clean(GetItemSetName(d.set)) or "No set"
+    parts[#parts + 1] = d.set ~= 0 and Clean(GetItemSetName(d.set)) or GetString(FURYSARMORY_NO_SET)
     local typeName = ""
     if d.e == EQUIP_SLOT_MAIN_HAND or d.e == EQUIP_SLOT_OFF_HAND or d.e == EQUIP_SLOT_BACKUP_MAIN or d.e == EQUIP_SLOT_BACKUP_OFF then
         if d.t ~= 0 then typeName = Clean(GetString("SI_WEAPONTYPE", d.t)) end
@@ -207,13 +207,13 @@ local function Differs(d, link)
         if a ~= b then return nil end
     end
     local why = {}
-    if set ~= d.set then why[#why + 1] = "perfected or not" end
+    if set ~= d.set then why[#why + 1] = GetString(FURYSARMORY_PERFECTED_OR_NOT) end
     if d.t ~= 0 and TypeOf(link) ~= d.t then
-        why[#why + 1] = GetItemLinkItemType(link) == ITEMTYPE_WEAPON and "other weapon" or "other weight"
+        why[#why + 1] = GetItemLinkItemType(link) == ITEMTYPE_WEAPON and (GetString(FURYSARMORY_OTHER_WEAPON)) or GetString(FURYSARMORY_OTHER_WEIGHT)
     end
-    if d.tr ~= 0 and (GetItemLinkTraitInfo(link)) ~= d.tr then why[#why + 1] = "other trait" end
+    if d.tr ~= 0 and (GetItemLinkTraitInfo(link)) ~= d.tr then why[#why + 1] = GetString(FURYSARMORY_OTHER_TRAIT) end
     local want = EnchantKind(d.en)
-    if want and EnchantKind(GetItemLinkFinalEnchantId(link)) ~= want then why[#why + 1] = "other enchant" end
+    if want and EnchantKind(GetItemLinkFinalEnchantId(link)) ~= want then why[#why + 1] = GetString(FURYSARMORY_OTHER_ENCHANT) end
     return why
 end
 
@@ -262,7 +262,7 @@ function A.HubMatch(hubGear, items)
                 end
                 if best then
                     best.it.taken = true
-                    row.item, row.why, row.where = best.it, best.why, best.it.where or "Bag"
+                    row.item, row.why, row.where = best.it, best.why, best.it.where or GetString(FURYSARMORY_BAG_2)
                 end
             end
         end
@@ -291,8 +291,8 @@ function A.HubResolve(snap)
         end
     end
     local notes = {}
-    if #close > 0 then notes[#notes + 1] = "Close matches used: " .. table.concat(close, "; ") .. "." end
-    if #missing > 0 then notes[#notes + 1] = "No piece found for: " .. table.concat(missing, ", ") .. " (left as it is)." end
+    if #close > 0 then notes[#notes + 1] = GetString(FURYSARMORY_CLOSE_MATCHES_USED) .. table.concat(close, "; ") .. "." end
+    if #missing > 0 then notes[#notes + 1] = GetString(FURYSARMORY_NO_PIECE_FOUND_FOR) .. table.concat(missing, ", ") .. GetString(FURYSARMORY_LEFT_AS_IT_IS) end
     return #notes > 0 and table.concat(notes, " ") or nil
 end
 
@@ -314,7 +314,7 @@ end
 function A.HubRead(text)
     local f = Split(Bare(text), ";")
     if #f < 14 or not Num(f[1]) or not (f[4] or ""):find(":") then
-        return nil, "That isn't an ESO-Hub build. On ESO-Hub press Copy to Clipboard under Addon Export, then paste it here."
+        return nil, GetString(FURYSARMORY_THAT_ISN_T_AN_ESO_HUB)
     end
     local live = A.Capture()
     local b = { class = Num(f[1]) or 0, race = Num(Split(f[2], ",")[1]) or 0, role = Num(f[3]), skipped = {}, barNames = {}, lineSkips = 0 }
@@ -340,7 +340,7 @@ function A.HubRead(text)
             if LineUsable(n) then
                 s.lines[#s.lines + 1] = n
             else
-                b.skipped[#b.skipped + 1] = Clean(GetSkillLineNameById(n)) .. " (skill line)"
+                b.skipped[#b.skipped + 1] = Clean(GetSkillLineNameById(n)) .. GetString(FURYSARMORY_SKILL_LINE)
             end
         end
     end
@@ -356,7 +356,7 @@ function A.HubRead(text)
     end
     local function Skip(name, why)
         if name and name ~= "" then
-            local tail = why == "class" and " (class skill you can't use)" or why == "line" and " (skill line not unlocked)" or " (not found)"
+            local tail = why == "class" and (GetString(FURYSARMORY_CLASS_SKILL_YOU_CAN_T_USE)) or why == "line" and (GetString(FURYSARMORY_SKILL_LINE_NOT_UNLOCKED)) or GetString(FURYSARMORY_NOT_FOUND_2)
             b.skipped[#b.skipped + 1] = name .. tail
         end
     end
@@ -464,7 +464,7 @@ function A.HubSave(b, name)
     local id = c.nextId
     c.nextId = id + 1
     c.vars[id] = { name = name, snap = b.snap, at = os.time(), hub = true, keep = "bag" }   -- 2026.12.18.15
-    A.Msg("Saved " .. name .. " from ESO-Hub. Nothing on your character changes until you load it.")
+    A.Msg(GetString(FURYSARMORY_SAVED_3) .. name .. GetString(FURYSARMORY_FROM_ESO_HUB_NOTHING_ON_YOUR))
     A.RefreshWindow()
     return id
 end
@@ -571,20 +571,20 @@ end
 -- 2026.12.16.03 (Albert: "it should only be the code"): the build string alone
 function A.HubCopy(var)
     if not var then return end
-    A.ShowCopyText(var.name .. " for ESO-Hub",
-        "The build as ESO-Hub's addon string. Press Select all, then Ctrl+C.",
+    A.ShowCopyText(var.name .. GetString(FURYSARMORY_FOR_ESO_HUB),
+        GetString(FURYSARMORY_THE_BUILD_AS_ESO_HUB_S),
         A.HubString(var))
 end
 
 -- The top button's menu (EH1). Import stays on top; the two others name the picked variation.
 function A.HubMenu(anchor, var)
     ClearMenu()
-    AddMenuItem("Import a build from ESO-Hub...", function() A.ShowHubImport() end)
+    AddMenuItem(GetString(FURYSARMORY_IMPORT_A_BUILD_FROM_ESO_HUB_2), function() A.ShowHubImport() end)
     -- 2026.12.16.04 (Albert: "I assumed the one I was on was highlighted"): the picked variation,
     -- else the one you have on; with neither, a short note says what to do
-    local name = var and var.name or "a variation"
-    local function Need() A.Msg("Pick a variation in the list first, then use the ESO-Hub button.") end
-    AddMenuItem("Copy " .. name .. " as ESO-Hub text", function() if var then A.HubCopy(var) else Need() end end)
-    AddMenuItem("Open " .. name .. " on ESO-Hub", function() if var then A.HubOpen(var) else Need() end end)
+    local name = var and var.name or GetString(FURYSARMORY_A_VARIATION)
+    local function Need() A.Msg(GetString(FURYSARMORY_PICK_A_VARIATION_IN_THE_LIST)) end
+    AddMenuItem(GetString(FURYSARMORY_COPY) .. name .. GetString(FURYSARMORY_AS_ESO_HUB_TEXT), function() if var then A.HubCopy(var) else Need() end end)
+    AddMenuItem(GetString(FURYSARMORY_OPEN) .. name .. GetString(FURYSARMORY_ON_ESO_HUB), function() if var then A.HubOpen(var) else Need() end end)
     ShowMenu(anchor)
 end

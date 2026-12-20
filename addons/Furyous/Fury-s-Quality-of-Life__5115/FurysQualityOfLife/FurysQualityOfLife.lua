@@ -45,7 +45,14 @@ local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "2026.12.18.09"
+QOL.version = "2026.12.19.06"
+
+-- 2026.12.19.05: a word put inside a sentence in lower case. German writes nouns with a
+-- capital letter, so it stays as it is there.
+function QOL.Lower(text)
+    if GetCVar("language.2") == "de" then return text end
+    return zo_strlower(text)
+end
 
 -- Everything a new install starts with. Every switch is off; the "take" switches are extra
 -- kinds of items Select all may pick up, so off is the careful choice.
@@ -386,363 +393,363 @@ local Say = QOL.Msg
 -- than one part. "Overview" is the first entry of the menu. The window itself is T.SettingsWindow
 -- in LibFury; its gear opens the game's settings page.
 ------------------------------------------------------------------------------
-local START_INTRO = "Small comforts for everyday play. Everything starts turned off: the addon does nothing until you turn a feature on."
+local START_INTRO = GetString(FURYSQUALITYOFLIFE_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_EVERYTHING)
 
 local START_SECTIONS = {
-    { box = "Overview", title = "How it works",
+    { box = "Overview", title = GetString(FURYSQUALITYOFLIFE_HOW_IT_WORKS),
       lines = {
-          "Pick a feature on the left. On the right, what it does comes first and its settings right under it. Each feature on the left says On or Off.",
-          "Each setting has a hover tip that says what it does. The search box above the list finds a feature by any word in its text, settings or tips.",
-          "Jump to, under the search box, moves the list to a group (Combat, Gear and bags and so on). Back to top, on each group heading, moves it back up.",
-          "The gear at the top right opens the same settings in the game's own settings page (Settings > Addons > Fury's Quality of Life). A change in one shows in the other.",
+          GetString(FURYSQUALITYOFLIFE_PICK_A_FEATURE_ON_THE_LEFT),
+          GetString(FURYSQUALITYOFLIFE_EACH_SETTING_HAS_A_HOVER_TIP),
+          GetString(FURYSQUALITYOFLIFE_JUMP_TO_UNDER_THE_SEARCH_BOX),
+          GetString(FURYSQUALITYOFLIFE_THE_GEAR_AT_THE_TOP_RIGHT),
       } },
-    { box = "Deconstruct",
+    { box = GetString(FURYSQUALITYOFLIFE_DECONSTRUCT_2),
       lines = {
-          "Adds a Select all button next to the big item slot on every deconstruct screen: blacksmithing, clothing, woodworking and jewelry stations, enchanting tables (extracting glyphs) and the deconstruct-anything screen of Giladil the Ragpicker. One switch turns it on everywhere.",
-          "One click puts every item in the list you are looking at into the slot. It only selects: nothing is deconstructed until you press the game's own Deconstruct key, and the game still asks you to confirm.",
-          "The game takes up to 100 items at a time. If there are more, deconstruct and click Select all again.",
-          "Select none, right under it, empties the slot again.",
-          "Pick the screens it shows on in the settings: each smithing station, enchanting tables and the deconstruction assistant.",
-          "Keep the slot filled (its own switch): after Select all, each deconstruct is followed by the next batch, so a full bag is only a few presses of the Deconstruct key. It stops when the list is empty, when you click Select none or when you leave the station.",
+          GetString(FURYSQUALITYOFLIFE_ADDS_A_SELECT_ALL_BUTTON_NEXT),
+          GetString(FURYSQUALITYOFLIFE_ONE_CLICK_PUTS_EVERY_ITEM_IN),
+          GetString(FURYSQUALITYOFLIFE_THE_GAME_TAKES_UP_TO_100),
+          GetString(FURYSQUALITYOFLIFE_SELECT_NONE_RIGHT_UNDER_IT_EMPTIES),
+          GetString(FURYSQUALITYOFLIFE_PICK_THE_SCREENS_IT_SHOWS_ON),
+          GetString(FURYSQUALITYOFLIFE_KEEP_THE_SLOT_FILLED_ITS_OWN),
       } },
-    { box = "Deconstruct", title = "What Select all leaves alone",
+    { box = GetString(FURYSQUALITYOFLIFE_DECONSTRUCT_2), title = GetString(FURYSQUALITYOFLIFE_WHAT_SELECT_ALL_LEAVES_ALONE),
       lines = {
-          "Always: items you locked in the game, and items your item saver addon protects from deconstruction (if you use one).",
-          "Unless you allow it in the settings: gear that belongs to a set, set pieces you have not collected yet, gear with a trait this character can still research, gear made by a player, gear saved in an Armory build, and anything better than the quality you choose (Superior, blue, to begin with; armor and weapons, jewelry and glyphs each have their own).",
-          "If you turn them on: gear you can still trade with your group, bound, retraited or reconstructed gear, and gear with any trait you tick in Traits to keep (Ornate, Nirnhoned or any other).",
-          "After each click a chat line says how many items were selected and why the others were left out. You can still add any of them by hand.",
+          GetString(FURYSQUALITYOFLIFE_ALWAYS_ITEMS_YOU_LOCKED_IN_THE),
+          GetString(FURYSQUALITYOFLIFE_UNLESS_YOU_ALLOW_IT_IN_THE),
+          GetString(FURYSQUALITYOFLIFE_IF_YOU_TURN_THEM_ON_GEAR),
+          GetString(FURYSQUALITYOFLIFE_AFTER_EACH_CLICK_A_CHAT_LINE),
       } },
-    { box = "Deconstruct", title = "Auto deconstruct",
+    { box = GetString(FURYSQUALITYOFLIFE_DECONSTRUCT_2), title = GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT),
       lines = {
-          "Its own switch: when you open a deconstruct screen that is ticked, everything Select all would pick from your bag is deconstructed for you, and a chat line says what went.",
-          "A pop-up asks first, listing each item by name with its type, trait and set; untick any to keep them (you can turn the pop-up off). It has its own best quality, Fine (green) to begin with, and never goes above Select all's. Crafted gear is always left out (you can turn that off), so items made for a writ survive. Your bank too, if you turn that on.",
-          "It waits unless Meticulous Disassembly is maxed, the craft's extraction passive is maxed, your bag has room (each check can be turned off). A writ for that craft always goes first: it waits until the writ's items are made; when a check stops it, a chat line says which; every visit ends with a line saying whether it ran. If you have an addon that does this, turn it off so they don't conflict.",
+          GetString(FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_WHEN_YOU_OPEN),
+          GetString(FURYSQUALITYOFLIFE_A_POP_UP_ASKS_FIRST_LISTING),
+          GetString(FURYSQUALITYOFLIFE_IT_WAITS_UNLESS_METICULOUS_DISASSEMBLY_IS),
       } },
-    { box = "Refine all",
+    { box = GetString(FURYSQUALITYOFLIFE_REFINE_ALL),
       lines = {
-          "A Refine all button on the Refine tab of blacksmithing, clothing, woodworking and jewelry stations. One click puts every raw material you have 10 or more of into the slot, so one press of Refine does them all.",
-          "It only selects: nothing is refined until you press Refine yourself. Items you locked are left out. Select none, right under it, empties the slot again.",
-          "Auto refine (its own switch): when you open one of those stations, the raw materials of that craft are refined for you and a chat line says what. It waits unless Meticulous Disassembly is maxed, the craft's extraction passive is maxed, your bag has room (each check can be turned off). A writ for that craft always goes first: it waits until the writ's items are made; when a check stops it, a chat line says which; every visit ends with a line saying whether it ran. If you have an addon that does this, turn it off so they don't conflict.",
+          GetString(FURYSQUALITYOFLIFE_A_REFINE_ALL_BUTTON_ON_THE),
+          GetString(FURYSQUALITYOFLIFE_IT_ONLY_SELECTS_NOTHING_IS_REFINED),
+          GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_ITS_OWN_SWITCH_WHEN),
       } },
-    { box = "Auto invite",
+    { box = GetString(FURYSQUALITYOFLIFE_AUTO_INVITE),
       lines = {
-          "Invite by code: anyone who types your code in a chat you listen in (your guilds, and public chat if you tick it), or whispers it to you, gets a group invite while you lead the group or are solo.",
-          "Fill to says how far it goes: Dynamic group keeps the group full (it pauses while full and starts again when someone leaves), or IA, Group or Trial fill to 2, 4 or 12 and turn it off. Kick offline members opens the spot of anyone offline too long.",
-          "It starts turned off at every login and turns off when you leave the group. If you also use Fury's Guild Toolset, its Auto invite tab is the same thing: one setting for both. /fautoinvite or a key opens it.",
+          GetString(FURYSQUALITYOFLIFE_INVITE_BY_CODE_ANYONE_WHO_TYPES),
+          GetString(FURYSQUALITYOFLIFE_FILL_TO_SAYS_HOW_FAR_IT),
+          GetString(FURYSQUALITYOFLIFE_IT_STARTS_TURNED_OFF_AT_EVERY),
       } },
-    { box = "Leads",
+    { box = GetString(FURYSQUALITYOFLIFE_LEADS),
       lines = {
-          "A window with every antiquity lead: zone, where to find the lead, codex entries still missing, times dug, type, and when the leads you hold run out. Show what you can still find, what you hold, never dug or missing lore; one zone or all; show only the types you pick; hide treasure, finished lore and one-time leads you already dug. Click a heading to sort.",
-          "/fqol leads or a key opens it.",
+          GetString(FURYSQUALITYOFLIFE_A_WINDOW_WITH_EVERY_ANTIQUITY_LEAD),
+          GetString(FURYSQUALITYOFLIFE_FQOL_LEADS_OR_A_KEY_OPENS),
       } },
-    { box = "Survey maps",
+    { box = GetString(FURYSQUALITYOFLIFE_SURVEY_MAPS),
       lines = {
-          "A small list on screen of every zone you hold survey reports or treasure maps for (kinds of survey - survey reports / treasure maps), in your own line format. Your bag to begin with; the bank and your other characters are switches of their own.",
-          "At a survey spot: a node counter (of 6), how many reports for that spot are left, and an alert on your last one. /fqol surveys or a key hides and shows it.",
-          "Needs the game in English.",
+          GetString(FURYSQUALITYOFLIFE_A_SMALL_LIST_ON_SCREEN_OF),
+          GetString(FURYSQUALITYOFLIFE_AT_A_SURVEY_SPOT_A_NODE),
+          GetString(FURYSQUALITYOFLIFE_NEEDS_THE_GAME_IN_ENGLISH),
       } },
-    { box = "Fishing", title = "Bite alert",
+    { box = GetString(FURYSQUALITYOFLIFE_FISHING), title = GetString(FURYSQUALITYOFLIFE_BITE_ALERT),
       lines = {
-          "Plays a sound and flashes \"Fish on the line!\" across the screen the moment a fish bites, so you can look away while you wait. Press your interact key to reel in as usual; the addon never reels in for you.",
-          "The settings let you pick the sound, or no sound, and have a button to try it.",
+          GetString(FURYSQUALITYOFLIFE_PLAYS_A_SOUND_AND_FLASHES_FISH),
+          GetString(FURYSQUALITYOFLIFE_THE_SETTINGS_LET_YOU_PICK_THE),
       } },
-    { box = "Fishing", title = "The right bait",
+    { box = GetString(FURYSQUALITYOFLIFE_FISHING), title = GetString(FURYSQUALITYOFLIFE_THE_RIGHT_BAIT),
       lines = {
-          "When you look at a fishing hole, the bait that fits its water is chosen for you: Crawlers or Fish Roe for foul water, Insect Parts or Shad for rivers, Guts or Minnow for lakes, Worms or Chub for salt water. If you carry both baits for that water, the one you have the most of is used.",
-          "With neither in the bag, Simple Bait is used if you have any. The New Life Festival holes take any bait: Simple Bait is used there, or without it the bait you have the most of. At a hole whose water is not known, Simple Bait is used, since it works in any water. A chat line says what was chosen.",
-          "The bait is chosen once each time you look at a hole. If you then pick another bait by hand, yours stays until you look away.",
-          "The water is read from the English name of the fishing hole, so this part needs the game in English.",
+          GetString(FURYSQUALITYOFLIFE_WHEN_YOU_LOOK_AT_A_FISHING),
+          GetString(FURYSQUALITYOFLIFE_WITH_NEITHER_IN_THE_BAG_SIMPLE),
+          GetString(FURYSQUALITYOFLIFE_THE_BAIT_IS_CHOSEN_ONCE_EACH),
+          GetString(FURYSQUALITYOFLIFE_THE_WATER_IS_READ_FROM_THE),
       } },
-    { box = "Fishing", title = "Bag warning and rare fish",
+    { box = GetString(FURYSQUALITYOFLIFE_FISHING), title = GetString(FURYSQUALITYOFLIFE_BAG_WARNING_AND_RARE_FISH),
       lines = {
-          "Bag warning: when a fish bites and your bag has 5 free slots or fewer, a chat line and a short sound say so. It is said once, and again only after the bag had room in between.",
-          "Rare fish: when a rare fish (the kind the fishing achievements count) lands in your bag, its name flashes across the screen and a chat line links it.",
+          GetString(FURYSQUALITYOFLIFE_BAG_WARNING_WHEN_A_FISH_BITES),
+          GetString(FURYSQUALITYOFLIFE_RARE_FISH_WHEN_A_RARE_FISH),
       } },
-    { box = "Fishing", title = "Fillet all and Auto fillet",
+    { box = GetString(FURYSQUALITYOFLIFE_FISHING), title = GetString(FURYSQUALITYOFLIFE_FILLET_ALL_AND_AUTO_FILLET),
       lines = {
-          "Fillet all: a button on the inventory screen, under your weapons, that fillets every fish in your bag, one after another. The number on it says how many fish you have. Press it again to stop. Also /fqol fillet and a key you can bind.",
-          "Auto fillet (its own switch): each fish is filleted as it lands in your bag, no button needed. It waits until you stop fishing and are out of combat.",
-          "Both stop when your bag gets down to the free slots set in Containers, and skip locked fish.",
+          GetString(FURYSQUALITYOFLIFE_FILLET_ALL_A_BUTTON_ON_THE),
+          GetString(FURYSQUALITYOFLIFE_AUTO_FILLET_ITS_OWN_SWITCH_EACH),
+          GetString(FURYSQUALITYOFLIFE_BOTH_STOP_WHEN_YOUR_BAG_GETS),
       } },
-    { box = "Queue alert",
+    { box = GetString(FURYSQUALITYOFLIFE_QUEUE_ALERT),
       lines = {
-          "When the dungeon finder, a battleground queue or any other group finder queue asks if you are ready, the same sound and flash as the bite alert tell you, for longer. You still accept it yourself, unless Accept the ready check is on.",
-          "It has its own sound choice and a button to try it.",
-          "Accept the ready check (its own switch): when the queue pops, it is accepted for you after a short wait (3 seconds unless you change it). Decline it in that time to stay out. It waits while you are in combat, and a chat line says when it accepted.",
+          GetString(FURYSQUALITYOFLIFE_WHEN_THE_DUNGEON_FINDER_A_BATTLEGROUND),
+          GetString(FURYSQUALITYOFLIFE_IT_HAS_ITS_OWN_SOUND_CHOICE),
+          GetString(FURYSQUALITYOFLIFE_ACCEPT_THE_READY_CHECK_ITS_OWN),
       } },
-    { box = "Armor lock",
+    { box = GetString(FURYSQUALITYOFLIFE_ARMOR_LOCK),
       lines = {
-          "One click puts the game's own lock on every piece of gear the character has on, both weapon bars included. A locked item can't be deconstructed, sold, traded or destroyed, and Select all never picks it up.",
-          "Unlock what I'm wearing takes the locks off again. Both are buttons in the settings, /fqol lock and /fqol unlock, and keys you can bind.",
-          "Turn on \"Buttons on the inventory screen\" in the settings and both buttons also sit under your weapons on the left of the inventory screen.",
-          "It locks what is worn at that moment. After you change gear, click it again.",
+          GetString(FURYSQUALITYOFLIFE_ONE_CLICK_PUTS_THE_GAME_S),
+          GetString(FURYSQUALITYOFLIFE_UNLOCK_WHAT_I_M_WEARING_TAKES),
+          GetString(FURYSQUALITYOFLIFE_TURN_ON_BUTTONS_ON_THE_INVENTORY),
+          GetString(FURYSQUALITYOFLIFE_IT_LOCKS_WHAT_IS_WORN_AT),
       } },
-    { box = "Dungeon A to Z",
+    { box = GetString(FURYSQUALITYOFLIFE_DUNGEON_A_TO_Z),
       lines = {
-          "Puts the normal and veteran dungeon lists of the Dungeon Finder in A to Z order, by the game's own names, so it works in every language. Random dungeon stays at the top.",
-          "Its own switch shows dungeons that come with a DLC or chapter in gold.",
-          "Another switch adds \"(daily)\" after today's three Undaunted pledges, so you can see them before you pick them up. /fqol pledges says today's and tomorrow's in chat.",
+          GetString(FURYSQUALITYOFLIFE_PUTS_THE_NORMAL_AND_VETERAN_DUNGEON),
+          GetString(FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_SHOWS_DUNGEONS_THAT),
+          GetString(FURYSQUALITYOFLIFE_ANOTHER_SWITCH_ADDS_DAILY_AFTER_TODAY),
       } },
-    { box = "Stickerbook queue",
+    { box = GetString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE),
       lines = {
-          "Adds a Stickerbook queue drop-down beside the filter of the Dungeon Finder's dungeon list (Group menu > Dungeon Finder > Specific Dungeon). Pick one or more lists and the dungeons they cover get ticked. You press Join yourself.",
-          "The lists: missing set pieces (normal), missing monster helms (veteran), dungeon quests not done (normal or veteran), and today's pledges, normal or veteran.",
-          "It reads the game's own Set Collection, finished quests, so new dungeons count without an update; today's pledges come from the pledge calendar. /fqol stickerdebug shows what it finds for each dungeon.",
-          "Only the group leader, or you alone, can pick dungeons.",
+          GetString(FURYSQUALITYOFLIFE_ADDS_A_STICKERBOOK_QUEUE_DROP_DOWN),
+          GetString(FURYSQUALITYOFLIFE_THE_LISTS_MISSING_SET_PIECES_NORMAL),
+          GetString(FURYSQUALITYOFLIFE_IT_READS_THE_GAME_S_OWN),
+          GetString(FURYSQUALITYOFLIFE_ONLY_THE_GROUP_LEADER_OR_YOU),
       } },
-    { box = "Cloudrest bar swap",
+    { box = GetString(FURYSQUALITYOFLIFE_CLOUDREST_BAR_SWAP),
       lines = {
-          "In Cloudrest, Voltaic Overload hurts you each time you swap bars while it lasts. When it lands, swap once to your less important bar. After that one swap, the bar swap is locked until Voltaic Overload ends, so a second swap by habit can't happen. The game's swap button shows it locked.",
-          "It only listens inside Cloudrest. Everywhere else it does nothing.",
+          GetString(FURYSQUALITYOFLIFE_IN_CLOUDREST_VOLTAIC_OVERLOAD_HURTS_YOU),
+          GetString(FURYSQUALITYOFLIFE_IT_ONLY_LISTENS_INSIDE_CLOUDREST_EVERYWHERE),
       } },
-    { box = "Combat log",
+    { box = GetString(FURYSQUALITYOFLIFE_COMBAT_LOG),
       lines = {
-          "The game's own combat log writes every hit, heal and buff to Documents\\Elder Scrolls Online\\live\\Logs\\Encounter.log, for combat log websites.",
-          "Pick the places in the settings: group dungeons, trials, arenas, the Endless Archive, houses, battlegrounds, Cyrodiil, Imperial City. The log turns on when you arrive and off again when you leave. A log you started yourself is left alone.",
-          "Group dungeons, trials and arenas each have a normal or veteran choice: both, veteran only, or normal only. \"When you arrive\" turns it on automatically or asks each time with a small pop-up.",
-          "A LOG marker on screen (its own switch) shows while it records. /fqol log and a key turn it on or off by hand.",
-          "The file grows fast, hundreds of MB over an evening of trials. Delete old logs now and then.",
+          GetString(FURYSQUALITYOFLIFE_THE_GAME_S_OWN_COMBAT_LOG),
+          GetString(FURYSQUALITYOFLIFE_PICK_THE_PLACES_IN_THE_SETTINGS),
+          GetString(FURYSQUALITYOFLIFE_GROUP_DUNGEONS_TRIALS_AND_ARENAS_EACH),
+          GetString(FURYSQUALITYOFLIFE_A_LOG_MARKER_ON_SCREEN_ITS),
+          GetString(FURYSQUALITYOFLIFE_THE_FILE_GROWS_FAST_HUNDREDS_OF),
       } },
-    { box = "Group @names",
+    { box = GetString(FURYSQUALITYOFLIFE_GROUP_NAMES),
       lines = {
-          "Shows @names instead of character names in the group window, the leaderboards and the Emperor list, one switch each. Hover a name to see the character name.",
+          GetString(FURYSQUALITYOFLIFE_SHOWS_NAMES_INSTEAD_OF_CHARACTER_NAMES),
       } },
-    { box = "Chest and heavy sack",
+    { box = GetString(FURYSQUALITYOFLIFE_CHEST_AND_HEAVY_SACK),
       lines = {
-          "Addons can't send chat by themselves, so these only fill the group chat box: press Enter to send, or Escape to drop it. The box never opens in the middle of a fight.",
-          "Chests: when you finish picking a chest in a group dungeon or trial, the box opens with \"Chest found (Advanced)\". Its own switch adds chests in delves and out in the world while you are in a group.",
-          "Heavy sacks: when you loot a Heavy Sack while you are in a group, the box opens with \"Heavy sack here\". Needs the game in English.",
-          "You can change both texts in the settings.",
+          GetString(FURYSQUALITYOFLIFE_ADDONS_CAN_T_SEND_CHAT_BY),
+          GetString(FURYSQUALITYOFLIFE_CHESTS_WHEN_YOU_FINISH_PICKING_A),
+          GetString(FURYSQUALITYOFLIFE_HEAVY_SACKS_WHEN_YOU_LOOT_A),
+          GetString(FURYSQUALITYOFLIFE_YOU_CAN_CHANGE_BOTH_TEXTS_IN),
       } },
-    { box = "Who pulled",
+    { box = GetString(FURYSQUALITYOFLIFE_WHO_PULLED),
       lines = {
-          "In group dungeons, trials and arenas, when you go into combat, one line in your own chat window names who pulled and their role, and the boss if there is one. Nobody else sees it.",
-          "It goes by the first damage report a group member shares through LibGroupCombatStats (most trial players run an addon that uses it), so it is close, not a referee. Without that library it can't name anyone.",
-          "You can skip it when a tank pulled, keep it to boss fights, flash it on screen, or put it in the group chat box once the fight is over.",
+          GetString(FURYSQUALITYOFLIFE_IN_GROUP_DUNGEONS_TRIALS_AND_ARENAS),
+          GetString(FURYSQUALITYOFLIFE_IT_GOES_BY_THE_FIRST_DAMAGE),
+          GetString(FURYSQUALITYOFLIFE_YOU_CAN_SKIP_IT_WHEN_A),
       } },
-    { box = "Skill bars",
+    { box = GetString(FURYSQUALITYOFLIFE_SKILL_BARS),
       lines = {
-          "Our own action bar, in two rows: your front bar on top, your back bar under it, and a green arrow pointing at the bar you are on. Your quickslot sits on the left, and on the right both ultimates, front on top and back under it.",
-          "Every slot shows how long its effect has left. Your ultimate points can show once, to the right of the two ultimates, and each ultimate its cost: green when you have enough for it, yellow at 90%, red below. Each ultimate brightens from the bottom up as your points near its cost, the quickslot as its cooldown ends, and each flashes when it is ready; a ready ultimate also gets a thicker frame. The bar you are not on is dimmed. Key labels and the quickslot each have their own switch. Size it in the settings; move it with Move my windows.",
-          "It only shows: your keys still fire the game's own buttons, so a back-bar skill or the back-bar ultimate needs a bar swap first. \"Hide the game's action bar\" leaves only ours on screen.",
-          "|cFFC857The timers come from the game: keep the game's Settings > Combat > Ability Bars on and Ability Bar Timers on, or every timer stays empty (hiding the game's bar here is fine).|r",
+          GetString(FURYSQUALITYOFLIFE_OUR_OWN_ACTION_BAR_IN_TWO),
+          GetString(FURYSQUALITYOFLIFE_EVERY_SLOT_SHOWS_HOW_LONG_ITS),
+          GetString(FURYSQUALITYOFLIFE_IT_ONLY_SHOWS_YOUR_KEYS_STILL),
+          GetString(FURYSQUALITYOFLIFE_THE_TIMERS_COME_FROM_THE_GAME),
       } },
-    { box = "Group frames",
+    { box = GetString(FURYSQUALITYOFLIFE_GROUP_FRAMES),
       lines = {
-          "Our own group frames: one row per member, tanks first, then healers, then damage. Each row has the role icon in the role's color, the @name, CP (or level) and health in percent, and the bar fills in the role's color.",
-          "Up to 4 members they stand in one column; in a trial (5 to 12) in two columns of 6. With their own switches, a member out of support range fades, a death plays a sound, and the frames stay on screen when you are not in a group (your own row). A dead member's bar turns black, with a skull and \"Dead\".",
-          "\"Hide the game's group frames\" leaves only ours on screen while you are in a group. Move them with Move my windows in the settings (while you move them, 12 sample players and 3 sample companions fill the frames, like a full trial).",
+          GetString(FURYSQUALITYOFLIFE_OUR_OWN_GROUP_FRAMES_ONE_ROW),
+          GetString(FURYSQUALITYOFLIFE_UP_TO_4_MEMBERS_THEY_STAND),
+          GetString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_GROUP_FRAMES),
       } },
-    { box = "Group companions",
+    { box = GetString(FURYSQUALITYOFLIFE_GROUP_COMPANIONS),
       lines = {
-          "Every companion in your group, yours too, each with its owner's @name beside its name, its level and its health. Solo, your own companion. A downed companion's bar turns black, with a skull and \"Down\".",
-          "\"Hide the game's companion frame\" leaves only ours on screen. Move them with Move my windows in the settings.",
+          GetString(FURYSQUALITYOFLIFE_EVERY_COMPANION_IN_YOUR_GROUP_YOURS),
+          GetString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_COMPANION_FRAME),
       } },
-    { box = "Resource bars",
+    { box = GetString(FURYSQUALITYOFLIFE_RESOURCE_BARS),
       lines = {
-          "Your own frame: class icon, name and champion points in gold on top, then health, magicka and stamina (always in that order), each with current and max on the left and the percent on the right. Under them a thin bar shows how close your next champion point is (below level 50, your next level); hover it for the numbers.",
-          "\"Hide the game's resource bars\" leaves only ours on screen. Move them with Move my windows in the settings.",
+          GetString(FURYSQUALITYOFLIFE_YOUR_OWN_FRAME_CLASS_ICON_NAME),
+          GetString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_RESOURCE_BARS),
       } },
-    { box = "Side panel",
+    { box = GetString(FURYSQUALITYOFLIFE_SIDE_PANEL),
       lines = {
-          "A small upright bar of six buttons on the game screen, A to Z. Assistant: click it for a menu of the kinds you own (banker, merchant, ragpicker for deconstruction, armorer, smuggler) and pick one to summon it. Which banker, merchant and so on comes is picked in the settings, or else the first one you own.",
-          "Companion: click it for a menu of the companions you own. Both show the one you have out, and picking that one again sends it away.",
-          "Difficulty shows normal or veteran; click to switch (when you are allowed to: solo, or as group leader, and not inside a dungeon).",
-          "Emotes: click it for your favorite emotes, A to Z, and All emotes, which opens the game's Emotes window. Right-click an emote there and pick Add to side panel favorites; right-click a favorite in the menu to take it off.",
-          "Role shows your group finder role; click it to pick another.",
-          "Tools: click it for a menu of the tools you own from Collections > Tools (like the Antiquarian's Eye), A to Z. Pick one to use it.",
-          "The buttons need the mouse cursor (the game's show-cursor key). Every button has a hover tip. Move the bar with Move my windows in the settings.",
+          GetString(FURYSQUALITYOFLIFE_A_SMALL_UPRIGHT_BAR_OF_SIX),
+          GetString(FURYSQUALITYOFLIFE_COMPANION_CLICK_IT_FOR_A_MENU),
+          GetString(FURYSQUALITYOFLIFE_DIFFICULTY_SHOWS_NORMAL_OR_VETERAN_CLICK),
+          GetString(FURYSQUALITYOFLIFE_EMOTES_CLICK_IT_FOR_YOUR_FAVORITE),
+          GetString(FURYSQUALITYOFLIFE_ROLE_SHOWS_YOUR_GROUP_FINDER_ROLE),
+          GetString(FURYSQUALITYOFLIFE_TOOLS_CLICK_IT_FOR_A_MENU),
+          GetString(FURYSQUALITYOFLIFE_THE_BUTTONS_NEED_THE_MOUSE_CURSOR),
       } },
-    { box = "Crux counter",
+    { box = GetString(FURYSQUALITYOFLIFE_CRUX_COUNTER),
       lines = {
-          "For Arcanists: puts the number of crux you have on every skill that uses crux, on the game's bar and on Skill bars.",
+          GetString(FURYSQUALITYOFLIFE_FOR_ARCANISTS_PUTS_THE_NUMBER_OF),
       } },
-    { box = "Stack tracker",
+    { box = GetString(FURYSQUALITYOFLIFE_STACK_TRACKER),
       lines = {
-          "A small row for each class stack you turn on: Arcanist crux, Sorcerer Bound Armaments, Dragonknight Molten Whip, Nightblade Grim Focus, Necromancer Flame Skull and Warden Fetcher Infection. Each row has a box per stack that lights up with the skill's icon, filling in from the bottom as it comes in, framed gold when they are all full.",
-          "A row shows while its skill is slotted on either bar. Its own switches add the time left (a number, a bar or both), a warning when it is about to run out (red, pulsing, a sound), a pulse or a sound when the stacks are full, and only in combat. Size it in the settings; move it with Move my windows.",
+          GetString(FURYSQUALITYOFLIFE_A_SMALL_ROW_FOR_EACH_CLASS),
+          GetString(FURYSQUALITYOFLIFE_A_ROW_SHOWS_WHILE_ITS_SKILL),
       } },
-    { box = "Armory style",
+    { box = GetString(FURYSQUALITYOFLIFE_ARMORY_STYLE),
       lines = {
-          "Moving to Fury's Armory Toolset: with Fury's Armory Toolset on, this runs there instead (Fury's Armory Toolset settings > Armory style), with your settings and saved looks brought over by themselves. Quality of Life keeps its own copy as it was.",
-          "The game's Armory saves your gear, skills and champion points, but not your look. With this on, saving an armory build also saves what you have out: costume, hat, hair, skin, polymorph, markings, adornments, personality, mount and pet, and with their own switches your title, group finder role and the skill styles on your slotted skills.",
-          "Loading the build puts them back one at a time, waiting until the game confirms each one, and never in combat. A pet or mount you can't use where you are (a house, Cyrodiil) goes back when you next arrive where you can.",
-          "Its own switch shows \"Current build\" with the build's icon and name at the top of the armory screen: the build whose skills (both bars) and gear match what you have on now. If none matches, for example after you changed a skill or a piece of gear by hand, it says UNK.",
-          "\"Show the saved look on the armory screen\" puts small icons of what the open build keeps at the right of its header (hover one for its name and the saved title). \"Lock button for armory builds\" adds a lock next to the build's arrow: a locked build can't be saved over by accident (Save is greyed out), but still loads.",
-          "\"Sort the armory builds\" adds \"Sort:\" at the top right of the armory screen: click it to list your builds in the game's order, by name, by first saved, last saved, last loaded or group role. Only the list order changes. The game keeps no dates for builds, so the times count from the first save or load with Sort on.",
-          "\"Suggest build names\" adds \"Suggest a name\" to the armory's build settings window (where you rename a build). It fills in a short name from what the build holds: role (Tank, Heal or DPS), the classes its skills come from (Arc, DK, NB, Sorc, Plar, Den, Necro) and up to three gear sets by their common nicknames, for example \"Tank Arc/DK/NB Null/Spat/Slime\". Parts are dropped to fit the game's name limit, and you can still edit it.",
-          "Builds you saved before turning it on have no look yet: save them once. \"Show saved styles\" in the settings lists what each build keeps.",
+          GetString(FURYSQUALITYOFLIFE_MOVING_TO_FURY_S_ARMORY_TOOLSET),
+          GetString(FURYSQUALITYOFLIFE_THE_GAME_S_ARMORY_SAVES_YOUR),
+          GetString(FURYSQUALITYOFLIFE_LOADING_THE_BUILD_PUTS_THEM_BACK),
+          GetString(FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_SHOWS_CURRENT_BUILD),
+          GetString(FURYSQUALITYOFLIFE_SHOW_THE_SAVED_LOOK_ON_THE),
+          GetString(FURYSQUALITYOFLIFE_SORT_THE_ARMORY_BUILDS_ADDS_SORT),
+          GetString(FURYSQUALITYOFLIFE_SUGGEST_BUILD_NAMES_ADDS_SUGGEST_A),
+          GetString(FURYSQUALITYOFLIFE_BUILDS_YOU_SAVED_BEFORE_TURNING_IT),
       } },
-    { box = "Stickerbook bind",
+    { box = GetString(FURYSQUALITYOFLIFE_STICKERBOOK_BIND),
       lines = {
-          "Gear that binds when equipped only goes into your Set Collection once it is bound. One click binds every such piece in your bag that you haven't collected yet, after a pop-up that says how many.",
-          "Locked and stolen items are left alone, and so are items looted in a group that can still be traded, unless you turn on \"Also bind group loot you could still trade\". Of the same piece only one is bound, the lowest quality, and nothing better than the quality you pick (Epic at first).",
-          "Bound items can't be traded or sold to other players any more. \"Bind when looted\" does it as new pieces land in your bag, without asking.",
+          GetString(FURYSQUALITYOFLIFE_GEAR_THAT_BINDS_WHEN_EQUIPPED_ONLY),
+          GetString(FURYSQUALITYOFLIFE_LOCKED_AND_STOLEN_ITEMS_ARE_LEFT),
+          GetString(FURYSQUALITYOFLIFE_BOUND_ITEMS_CAN_T_BE_TRADED),
       } },
-    { box = "Hidden game settings",
+    { box = GetString(FURYSQUALITYOFLIFE_HIDDEN_GAME_SETTINGS),
       lines = {
-          "The settings page shows a few of the game's own settings that its menus don't: the frame rate limit, skipping the logos at start-up, detail texture maps and the game language.",
-          "They are saved by the game for every character and stay as you set them even without this addon. Changing the language asks first, then reloads the UI.",
+          GetString(FURYSQUALITYOFLIFE_THE_SETTINGS_PAGE_SHOWS_A_FEW),
+          GetString(FURYSQUALITYOFLIFE_THEY_ARE_SAVED_BY_THE_GAME),
       } },
-    { box = "Food",
+    { box = GetString(FURYSQUALITYOFLIFE_FOOD),
       lines = {
-          "Auto eat: eat a food yourself, and when its buff has 5 minutes or less left (you pick how many) or runs out, the same food is eaten again for you. Eat a different food and it follows that one. It never picks a food for you: with no food buff, it reminds you to eat, 3 times at most after each load screen.",
-          "With Instances only, it forgets your food when you leave the dungeon or trial, so each run starts fresh. A chat line says what it ate, or that the food ran out. /fqol fooddebug lists your food buff, the one Auto eat keeps up, and what each food in your bag gives. Experience drinks such as Psijic Ambrosia are never counted as food: Auto eat leaves them alone.",
-          "Addons can only use items outside combat, so it never eats in a fight or while dead: it eats as soon as the fight is over.",
-          "\"Where\" picks group dungeons, trials, arenas, the Endless Archive and battlegrounds only, or everywhere.",
-          "No food warning: when you arrive in a dungeon, trial, arena, the Endless Archive or a battleground without a food or drink buff, \"No food buff!\" flashes for a second with a sound, and a chat line says so. It comes back every 3 minutes (you pick how often, or only once), 3 times at most after each load screen, until you eat, never in a fight.",
-          "It knows nearly every food and drink from the first bite, through the library LibFoodDrinkBuff.",
+          GetString(FURYSQUALITYOFLIFE_AUTO_EAT_EAT_A_FOOD_YOURSELF),
+          GetString(FURYSQUALITYOFLIFE_WITH_INSTANCES_ONLY_IT_FORGETS_YOUR),
+          GetString(FURYSQUALITYOFLIFE_ADDONS_CAN_ONLY_USE_ITEMS_OUTSIDE),
+          GetString(FURYSQUALITYOFLIFE_WHERE_PICKS_GROUP_DUNGEONS_TRIALS_ARENAS),
+          GetString(FURYSQUALITYOFLIFE_NO_FOOD_WARNING_WHEN_YOU_ARRIVE),
+          GetString(FURYSQUALITYOFLIFE_IT_KNOWS_NEARLY_EVERY_FOOD_AND),
       } },
-    { box = "Research reminder",
+    { box = GetString(FURYSQUALITYOFLIFE_RESEARCH_REMINDER),
       lines = {
-          "A few seconds after you log in, it tells you when this character has an empty research slot and still has traits to learn in that craft. A craft with every trait learned is never named.",
-          "When a research finishes while you play, it says which one, and which slots are now empty.",
-          "It shows as a small pop-up with an OK button, or as a chat line if you untick \"Show it on screen as a pop-up\". Never during a fight: it waits until the fight is over. Try it shows it now.",
+          GetString(FURYSQUALITYOFLIFE_A_FEW_SECONDS_AFTER_YOU_LOG),
+          GetString(FURYSQUALITYOFLIFE_WHEN_A_RESEARCH_FINISHES_WHILE_YOU),
+          GetString(FURYSQUALITYOFLIFE_IT_SHOWS_AS_A_SMALL_POP),
       } },
-    { box = "Riding reminder",
+    { box = GetString(FURYSQUALITYOFLIFE_RIDING_REMINDER),
       lines = {
-          "A few seconds after you log in, and again the moment the wait runs out while you play, it tells you when this character can take a riding lesson. Once speed, stamina and carry are all maxed, it stays quiet for good.",
-          "Pop-up or chat line, the same as the research reminder. At login both share one pop-up.",
+          GetString(FURYSQUALITYOFLIFE_A_FEW_SECONDS_AFTER_YOU_LOG_2),
+          GetString(FURYSQUALITYOFLIFE_POP_UP_OR_CHAT_LINE_THE),
       } },
-    { box = "Auto repair",
+    { box = GetString(FURYSQUALITYOFLIFE_AUTO_REPAIR),
       lines = {
-          "When a piece of gear you have on drops to 25% durability (you pick the number), it is repaired with a repair kit from your bag. A chat line says what was repaired and how many kits are left.",
-          "A Crown Repair Kit (from the Crown Store) repairs everything you have on at once. \"Crown Repair Kits first\" uses them before the ordinary kits; otherwise they are used only when the ordinary kits are gone. Group repair kits are never used.",
-          "Of the ordinary kits, the cheapest one that brings the piece back to 100% is used.",
-          "\"Gear in your bag too\" also repairs damaged gear in your backpack (gear you took off) with ordinary kits. A Crown Repair Kit only repairs what you have on.",
-          "\"Repair at merchants\" (works without Auto repair): when you talk to a merchant who repairs, everything you have on and in your bag is repaired for gold, at any durability, and a chat line says what it cost.",
-          "It waits while you are in combat or dead, and repairs as soon as you can.",
-          "\"Where\" picks group dungeons, trials, arenas, the Endless Archive and battlegrounds only, or everywhere.",
-          "Out of kits warning: when gear needs a repair and you have no kits, or you arrive in one of those places with no kits at all, \"Out of repair kits!\" flashes for a second with a sound, and a chat line says so.",
+          GetString(FURYSQUALITYOFLIFE_WHEN_A_PIECE_OF_GEAR_YOU),
+          GetString(FURYSQUALITYOFLIFE_A_CROWN_REPAIR_KIT_FROM_THE),
+          GetString(FURYSQUALITYOFLIFE_OF_THE_ORDINARY_KITS_THE_CHEAPEST),
+          GetString(FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_TOO_ALSO),
+          GetString(FURYSQUALITYOFLIFE_REPAIR_AT_MERCHANTS_WORKS_WITHOUT_AUTO),
+          GetString(FURYSQUALITYOFLIFE_IT_WAITS_WHILE_YOU_ARE_IN),
+          GetString(FURYSQUALITYOFLIFE_WHERE_PICKS_GROUP_DUNGEONS_TRIALS_ARENAS),
+          GetString(FURYSQUALITYOFLIFE_OUT_OF_KITS_WARNING_WHEN_GEAR),
       } },
-    { box = "Auto charge weapons",
+    { box = GetString(FURYSQUALITYOFLIFE_AUTO_CHARGE_WEAPONS),
       lines = {
-          "When an enchanted weapon you have on, on your front bar or your back bar, drops to 20% charge (you pick the number), it is charged with a filled soul gem from your bag. A chat line says what was charged and how many soul gems are left.",
-          "Ordinary filled soul gems go first: the smallest one that fills the weapon. \"Crown soul gems first\" uses Crown soul gems (from the Crown Store, crown crates and rewards) before the ordinary ones; otherwise they are used only when the ordinary ones are gone.",
-          "It waits while you are in combat or dead, and charges as soon as the fight is over.",
-          "\"Where\" picks group dungeons, trials, arenas, the Endless Archive and battlegrounds only (to begin with), or everywhere. Turning it on outside those places says so in chat.",
-          "/fqol chargedebug lists your weapons' charge, the soul gems in your bag and why it did or didn't charge.",
-          "Out of soul gems warning: when a weapon needs a charge and you have no filled soul gems, or you arrive in one of those places with enchanted weapons and no filled soul gems at all, \"Out of soul gems!\" flashes for a second with a sound, and a chat line says so.",
+          GetString(FURYSQUALITYOFLIFE_WHEN_AN_ENCHANTED_WEAPON_YOU_HAVE),
+          GetString(FURYSQUALITYOFLIFE_ORDINARY_FILLED_SOUL_GEMS_GO_FIRST),
+          GetString(FURYSQUALITYOFLIFE_IT_WAITS_WHILE_YOU_ARE_IN_2),
+          GetString(FURYSQUALITYOFLIFE_WHERE_PICKS_GROUP_DUNGEONS_TRIALS_ARENAS_2),
+          GetString(FURYSQUALITYOFLIFE_FQOL_CHARGEDEBUG_LISTS_YOUR_WEAPONS_CHARGE),
+          GetString(FURYSQUALITYOFLIFE_OUT_OF_SOUL_GEMS_WARNING_WHEN),
       } },
-    { box = "Dismiss pets and companions",
+    { box = GetString(FURYSQUALITYOFLIFE_DISMISS_PETS_AND_COMPANIONS),
       lines = {
-          "In trials (and, if you pick them, group dungeons, arenas and the Endless Archive), your vanity pet and your companion are put away when you arrive. One you summon after that stays out. Pet and companion each have their own switch.",
-          "In a full group the game only hides your companion, and it pops back out when someone drops (for example goes link dead), then taunts or hits the wrong thing. This really dismisses it, hidden or not, so it can't pop back out. If you arrive during a fight, it waits until the fight is over. It can only put away your own companion, not other players'.",
-          "When you leave for anywhere else, the pet and companion you had out when you arrived come back out (as soon as you are somewhere they are allowed, and not in combat). One you dismissed yourself stays away. A chat line says what was put away or brought back.",
+          GetString(FURYSQUALITYOFLIFE_IN_TRIALS_AND_IF_YOU_PICK),
+          GetString(FURYSQUALITYOFLIFE_IN_A_FULL_GROUP_THE_GAME),
+          GetString(FURYSQUALITYOFLIFE_WHEN_YOU_LEAVE_FOR_ANYWHERE_ELSE),
       } },
-    { box = "Mail notifications",
+    { box = GetString(FURYSQUALITYOFLIFE_MAIL_NOTIFICATIONS),
       lines = {
-          "Deleting a mail with nothing attached happens at once, with no \"Delete this mail?\" box. Mail that still holds items or gold keeps the game's own warning; that one is never touched.",
+          GetString(FURYSQUALITYOFLIFE_DELETING_A_MAIL_WITH_NOTHING_ATTACHED),
       } },
-    { box = "Group notifications", title = "Leave group",
+    { box = GetString(FURYSQUALITYOFLIFE_GROUP_NOTIFICATIONS), title = GetString(FURYSQUALITYOFLIFE_LEAVE_GROUP),
       lines = {
-          "Leave group, from the group window or a menu, leaves at once without the \"Leave group?\" box.",
-          "Leaving inside a dungeon, trial or battleground throws you out of it, so there the game still asks while \"Still ask inside dungeons, trials and battlegrounds\" is on (it is to begin with).",
-          "There is also a Leave group key under Controls > Fury's Addons > Fury's Quality of Life, unbound until you set it.",
+          GetString(FURYSQUALITYOFLIFE_LEAVE_GROUP_FROM_THE_GROUP_WINDOW),
+          GetString(FURYSQUALITYOFLIFE_LEAVING_INSIDE_A_DUNGEON_TRIAL_OR),
+          GetString(FURYSQUALITYOFLIFE_THERE_IS_ALSO_A_LEAVE_GROUP),
       } },
-    { box = "Group notifications", title = "Large group",
+    { box = GetString(FURYSQUALITYOFLIFE_GROUP_NOTIFICATIONS), title = GetString(FURYSQUALITYOFLIFE_LARGE_GROUP),
       lines = {
-          "Inviting a fifth player sends the invite at once, without the \"Large Group Conversion\" box that warns some dungeons only allow four.",
-          "Its own switch hides the chat lines \"Your group is now a large group.\" and \"Your group is now a small group.\"",
+          GetString(FURYSQUALITYOFLIFE_INVITING_A_FIFTH_PLAYER_SENDS_THE),
+          GetString(FURYSQUALITYOFLIFE_ITS_OWN_SWITCH_HIDES_THE_CHAT),
       } },
-    { box = "Travel to group leader",
+    { box = GetString(FURYSQUALITYOFLIFE_TRAVEL_TO_GROUP_LEADER),
       lines = {
-          "When you join a group whose leader is somewhere else, the game asks \"Travel to group leader?\". This hides that prompt.",
-          "Group finder groups use the game's own jump and are not touched. You can still travel to the leader from the group window.",
+          GetString(FURYSQUALITYOFLIFE_WHEN_YOU_JOIN_A_GROUP_WHOSE),
+          GetString(FURYSQUALITYOFLIFE_GROUP_FINDER_GROUPS_USE_THE_GAME),
       } },
-    { box = "Friends notification",
+    { box = GetString(FURYSQUALITYOFLIFE_FRIENDS_NOTIFICATION),
       lines = {
-          "Hides the chat lines that say a friend has logged on or off. Your friends list still shows who is online.",
+          GetString(FURYSQUALITYOFLIFE_HIDES_THE_CHAT_LINES_THAT_SAY),
       } },
-    { box = "Wayshrine confirmation",
+    { box = GetString(FURYSQUALITYOFLIFE_WAYSHRINE_CONFIRMATION),
       lines = {
-          "At a wayshrine, picking a place on the map takes you there at once, without the \"Travel to ...?\" box.",
-          "Travel from the map away from a wayshrine costs gold, so it still asks unless you turn on \"Also from the map anywhere\". With a travel cooldown, or not enough gold, the game's own box shows as always.",
+          GetString(FURYSQUALITYOFLIFE_AT_A_WAYSHRINE_PICKING_A_PLACE),
+          GetString(FURYSQUALITYOFLIFE_TRAVEL_FROM_THE_MAP_AWAY_FROM),
       } },
-    { box = "Auto confirm",
+    { box = GetString(FURYSQUALITYOFLIFE_AUTO_CONFIRM),
       lines = {
-          "When you improve, retrait or enchant a locked item, the game makes you type CONFIRM. This types the word in for you. You still press Accept yourself, so the lock still stops accidents.",
-          "Keyboard interface only.",
+          GetString(FURYSQUALITYOFLIFE_WHEN_YOU_IMPROVE_RETRAIT_OR_ENCHANT),
+          GetString(FURYSQUALITYOFLIFE_KEYBOARD_INTERFACE_ONLY),
       } },
-    { box = "Sneak auto loot",
+    { box = GetString(FURYSQUALITYOFLIFE_SNEAK_AUTO_LOOT),
       lines = {
-          "While you are hidden (crouched with the eye closed, or invisible), the game's own \"Auto Loot Stolen\" setting is turned on, so stolen items are looted the way the game auto loots. The moment you are seen or stand up, it is turned off again. It is also turned off at logout and when you turn this off, so it can never stay stuck on. The game's \"Auto Loot\" must be on for it to work.",
-          "Taking stolen items can earn a bounty if someone sees you.",
+          GetString(FURYSQUALITYOFLIFE_WHILE_YOU_ARE_HIDDEN_CROUCHED_WITH),
+          GetString(FURYSQUALITYOFLIFE_TAKING_STOLEN_ITEMS_CAN_EARN_A),
       } },
-    { box = "Close books",
+    { box = GetString(FURYSQUALITYOFLIFE_CLOSE_BOOKS),
       lines = {
-          "Books, notes and letters you open in the world close at once. You still learn them: lore books and skill-line books count the moment they open.",
-          "Want to read one? Open the same book again within 10 seconds and it stays open. Books you read from the Lore Library or your bag are left alone.",
+          GetString(FURYSQUALITYOFLIFE_BOOKS_NOTES_AND_LETTERS_YOU_OPEN),
+          GetString(FURYSQUALITYOFLIFE_WANT_TO_READ_ONE_OPEN_THE),
       } },
-    { box = "Close motif books",
+    { box = GetString(FURYSQUALITYOFLIFE_CLOSE_MOTIF_BOOKS),
       lines = {
-          "When you learn a crafting motif from your bag, its book page closes at once and you are back in your bag. You still learn the motif.",
-          "Every other book you read from your bag still opens, so you can read lore books when you want to.",
+          GetString(FURYSQUALITYOFLIFE_WHEN_YOU_LEARN_A_CRAFTING_MOTIF),
+          GetString(FURYSQUALITYOFLIFE_EVERY_OTHER_BOOK_YOU_READ_FROM),
       } },
-    { box = "Containers",
+    { box = GetString(FURYSQUALITYOFLIFE_CONTAINERS_2),
       lines = {
-          "A button on the inventory screen, under your weapons (and under the lock buttons if those are on). Open all opens every container in your bag, one after another, and takes what is inside. The number on the button says how many are in your bag.",
-          "Press it again to stop. It stops by itself in combat or when your bag has 5 free slots or fewer (you pick the number). Locked items are skipped, and so are runeboxes for collectibles you already have. An item that doesn't open is skipped too and the rest still open. One chat line at the end says what was done and names anything skipped.",
-          "Also /fqol openall and a key you can bind. Addons can only use items outside combat. Fillet all and Auto fillet are in the Fishing box.",
+          GetString(FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN),
+          GetString(FURYSQUALITYOFLIFE_PRESS_IT_AGAIN_TO_STOP_IT),
+          GetString(FURYSQUALITYOFLIFE_ALSO_FQOL_OPENALL_AND_A_KEY),
       } },
-    { box = "Containers", title = "Bonus containers",
+    { box = GetString(FURYSQUALITYOFLIFE_CONTAINERS_2), title = GetString(FURYSQUALITYOFLIFE_BONUS_CONTAINERS_2),
       lines = {
-          "Open bonus containers as they land (its own switch): Crow-Touched Clockwork Coffers, Mirri's Hidden Treasure Bags, Pelinal's Boon Boxes, Toxin Satchels, Wet Gunny Sacks, Zenithar's Bounty and Zenithar's Delightful Parcels are opened about a second after they land in your bag. Each has its own tick.",
-          "Only out of combat, when you are not talking to anyone or using a station, and while your bag has more free slots than \"Stop when free bag slots drop to\". Locked ones are skipped. A chat line says what was opened. Needs the game in English.",
+          GetString(FURYSQUALITYOFLIFE_OPEN_BONUS_CONTAINERS_AS_THEY_LAND),
+          GetString(FURYSQUALITYOFLIFE_ONLY_OUT_OF_COMBAT_WHEN_YOU),
       } },
-    { box = "Destroy event writs",
+    { box = GetString(FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_2),
       lines = {
-          "A button on the inventory screen, under your weapons (under Open all and Fillet all if those are on). One press destroys every event writ in your bag: Deep Winter, Imperial, New Life and Witches Festival charity writs. The number on the button says how many are in your bag.",
-          "No pop-up asks first, and destroyed is gone for good. Locked items are left alone, and so is your bank. One chat line says how many went. Also /fqol destroywrits.",
+          GetString(FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_2),
+          GetString(FURYSQUALITYOFLIFE_NO_POP_UP_ASKS_FIRST_AND),
       } },
-    { box = "Companion rapport",
+    { box = GetString(FURYSQUALITYOFLIFE_COMPANION_RAPPORT),
       lines = {
-          "One chat line each time your companion likes or dislikes something you did, for example \"Mirri liked that: rapport up 45 (1,250, Friendly).\" The new total and level are their own tick.",
+          GetString(FURYSQUALITYOFLIFE_ONE_CHAT_LINE_EACH_TIME_YOUR),
       } },
-    { box = "Skip the first dialog",
+    { box = GetString(FURYSQUALITYOFLIFE_SKIP_THE_FIRST_DIALOG),
       lines = {
-          "Talking to a banker, merchant, stable master and so on opens what they offer at once, without their greeting and list of choices. Each service has its own switch: Armory, Bank, Deconstruct, Fence, Launder, Merchant, Stables. Assistants count too.",
-          "Hold Shift as you start talking to see the full dialog as usual. Someone with a quest for you always shows the dialog. When a person offers more than one service you switched on, Bank comes first, then Merchant, Fence, Launder, Armory, Deconstruct and Stables. At a fence the Merchant switch does nothing. If you have an addon that does this, turn it off so they don't conflict.",
+          GetString(FURYSQUALITYOFLIFE_TALKING_TO_A_BANKER_MERCHANT_STABLE),
+          GetString(FURYSQUALITYOFLIFE_HOLD_SHIFT_AS_YOU_START_TALKING),
       } },
-    { box = "Tome challenges",
+    { box = GetString(FURYSQUALITYOFLIFE_TOME_CHALLENGES),
       lines = {
-          "When a Tamriel Tomes challenge (weekly or seasonal) is done, its Tome Points are claimed at once, so the \"claim your reward\" prompt doesn't stay on screen. Anything left to claim when you log in is claimed too.",
-          "One chat line says what was claimed, for example \"Claimed 2 Tome challenges: 300 Tome Points.\" The game may still play its reward sound for a moment before the claim goes through.",
+          GetString(FURYSQUALITYOFLIFE_WHEN_A_TAMRIEL_TOMES_CHALLENGE_WEEKLY),
+          GetString(FURYSQUALITYOFLIFE_ONE_CHAT_LINE_SAYS_WHAT_WAS),
       } },
-    { box = "Gear check",
+    { box = GetString(FURYSQUALITYOFLIFE_GEAR_CHECK),
       lines = {
-          "When you arrive in a group dungeon, trial or arena, one small pop-up lists anything about your gear that looks wrong: an empty slot, a set one piece short (4 of 5) or over (6 of 5), no mundus stone. When nothing is wrong, you see nothing.",
-          "Armor weight for my role (its own tick, off to begin with): as Tank it warns when fewer than 4 of your 7 armor pieces are heavy; as Damage or Healer when 4 or more are heavy (still in tank gear?), and otherwise it wants most pieces medium when Stamina is your highest, light when Magicka is.",
-          "Also when the queue pops (its own tick): then in chat with a short flash, since the ready check is on screen. It waits for the end of a fight. Check now, or /fqol gearcheck, checks wherever you are. The mundus check needs the game in English.",
+          GetString(FURYSQUALITYOFLIFE_WHEN_YOU_ARRIVE_IN_A_GROUP),
+          GetString(FURYSQUALITYOFLIFE_ARMOR_WEIGHT_FOR_MY_ROLE_ITS),
+          GetString(FURYSQUALITYOFLIFE_ALSO_WHEN_THE_QUEUE_POPS_ITS),
       } },
-    { box = "Quest tracker in trials",
+    { box = GetString(FURYSQUALITYOFLIFE_QUEST_TRACKER_IN_TRIALS),
       lines = {
-          "Hides the quest tracker (top right) while you are in a trial, and with its own tick in group dungeons and arenas too. It comes back the moment you leave. Your tracked quest stays the same.",
+          GetString(FURYSQUALITYOFLIFE_HIDES_THE_QUEST_TRACKER_TOP_RIGHT),
       } },
-    { box = "Quickslot picker",
+    { box = GetString(FURYSQUALITYOFLIFE_QUICKSLOT_PICKER),
       lines = {
-          "Small boxes on the game screen, one for each slot of your quickslot wheel, with the item's icon and count. The current one has a violet frame. Click a box to make it your quickslot. It only picks it: you still use it with your own key.",
-          "Up and down or side by side, size, empty slots hidden, and only in group dungeons, trials and arenas are in its settings. Clicking needs the mouse cursor. Placed with Move my windows.",
+          GetString(FURYSQUALITYOFLIFE_SMALL_BOXES_ON_THE_GAME_SCREEN),
+          GetString(FURYSQUALITYOFLIFE_UP_AND_DOWN_OR_SIDE_BY),
       } },
-    { box = "Chat windows",
+    { box = GetString(FURYSQUALITYOFLIFE_CHAT_WINDOWS),
       lines = {
-          "Up to three extra windows, each showing one of your chat tabs, so you can keep, for example, Guild and Tells on screen next to your main chat. Pick the tab for each window in the settings; the window shows the channels you picked for that tab in the game's own chat options.",
-          "First make the tabs: a window can only copy a chat tab you already have. Right-click a tab of your chat > Create New Tab, name it, then right-click it > Options and tick the channels it shows. Then pick it in the settings.",
-          "Each window is a copy: the tab stays in your main chat too, and nothing in the main chat changes, so chat addons keep working. Item, achievement and name links work: click a name to whisper or invite. You type in the main chat as usual.",
-          "The windows look torn off your main chat: the same tab, background color, opacity and font size (Settings > Social). Right-click a window's tab for the game's own tab menu, for example Options to pick its channels.",
-          "Drag the tab on top to move a window, and an edge to resize it. \"Lock windows\" stops that. Like the game's chat, the background fades when the mouse is away and lines fade after a while; hover to bring them back, scroll with the mouse wheel.",
-          "History: the lines of the last 3 hours (you pick, up to 24, or 0 for none) come back after a reload or login, 500 lines at most per tab. They are kept for each account apart. Lines from before you turned this on were never copied.",
+          GetString(FURYSQUALITYOFLIFE_UP_TO_THREE_EXTRA_WINDOWS_EACH),
+          GetString(FURYSQUALITYOFLIFE_FIRST_MAKE_THE_TABS_A_WINDOW),
+          GetString(FURYSQUALITYOFLIFE_EACH_WINDOW_IS_A_COPY_THE),
+          GetString(FURYSQUALITYOFLIFE_THE_WINDOWS_LOOK_TORN_OFF_YOUR),
+          GetString(FURYSQUALITYOFLIFE_DRAG_THE_TAB_ON_TOP_TO),
+          GetString(FURYSQUALITYOFLIFE_HISTORY_THE_LINES_OF_THE_LAST),
       } },
-    { box = "Overview", title = "If other addons do the same",
+    { box = "Overview", title = GetString(FURYSQUALITYOFLIFE_IF_OTHER_ADDONS_DO_THE_SAME),
       lines = {
-          "If any other addons have the same thing turned on, turn it off there so only one of them does it. Each feature's page says so where it matters.",
+          GetString(FURYSQUALITYOFLIFE_IF_ANY_OTHER_ADDONS_HAVE_THE),
       } },
-    { box = "Overview", title = "Commands and keys",
+    { box = "Overview", title = GetString(FURYSQUALITYOFLIFE_COMMANDS_AND_KEYS),
       lines = {
-          "/fqol opens or closes this window. /fqol settings opens the game's settings page. /fqol help lists the commands. /furyqol does the same if another addon uses /fqol.",
-          "/fqol log turns the combat log on or off. /fqol gearcheck checks your gear now. /fqol openall and /fqol fillet open your containers and fillet your fish. /fqol bind binds your uncollected set pieces (it asks first). /fqol styles lists the look saved with each armory build. /fqol armorycheck says why a build does or doesn't count as the one you have on.",
-          "Under Controls > Fury's Addons > Fury's Quality of Life you can give this window, Select all, Lock, Unlock, the combat log, Stickerbook bind, Open all, Fillet all and Leave group their own keys.",
-          "The Select all buttons are part of the keyboard and mouse interface. In gamepad mode they are not added.",
+          GetString(FURYSQUALITYOFLIFE_FQOL_OPENS_OR_CLOSES_THIS_WINDOW),
+          GetString(FURYSQUALITYOFLIFE_FQOL_LOG_TURNS_THE_COMBAT_LOG),
+          GetString(FURYSQUALITYOFLIFE_UNDER_CONTROLS_FURY_S_ADDONS_FURY),
+          GetString(FURYSQUALITYOFLIFE_THE_SELECT_ALL_BUTTONS_ARE_PART),
       } },
 }
 
@@ -785,32 +792,32 @@ end
 -- Slash commands
 ------------------------------------------------------------------------------
 local function Help()
-    Say(QOL.title .. " v" .. QOL.version .. " commands:")
-    Say("/fqol  open or close the main window (what each feature does, and its settings)")
-    Say("/fqol start  the Start here guide: the first setup, one step at a time")
-    Say("/fqol settings  open the settings in the game's Settings > Addons")
-    Say("/fqol select  Select all on the deconstruct screen you have open")
-    Say("/fqol lock  lock everything you are wearing")
-    Say("/fqol unlock  unlock everything you are wearing")
-    Say("/fqol log  turn the combat log on or off")
-    Say("/fqol bind  bind your uncollected set pieces (asks first)")
-    Say("/fqol binddebug  your bind switches, and why each set piece in your bag would or wouldn't be bound")
-    Say("/fqol openall  open every container in your bag")
-    Say("/fqol fillet  fillet every fish in your bag")
-    Say("/fqol destroywrits  destroy every event writ in your bag (no pop-up)")
-    Say("/fqol styles  the look saved with each armory build")
-    Say("/fqol armorycheck  why each armory build does or doesn't match what you have on")
-    Say("/fqol gearcheck  check your gear now: empty slots, set pieces, mundus, armor weight")
-    Say("/fqol fooddebug  your food buff and what each food in your bag gives")
-    Say("/fqol chargedebug  your weapons' charge, your soul gems and why Auto charge did or didn't charge")
-    Say("/fqol writcheck  each step of your crafting writs, and which one auto refine and auto deconstruct wait for")
-    Say("/fqol sackdebug  show each step of the heavy sack callout in chat")
-    Say("/fqol surveys  show or hide the Survey maps list")
-    Say("/fqol leads  open or close the Leads window")
-    Say("/fautoinvite  open or close the Auto invite window (/fautoinvite on, /fautoinvite off)")
-    Say("/fqol pledges  today's and tomorrow's Undaunted pledges")
-    Say("/fqol stickerdebug  what the Stickerbook queue finds for each dungeon")
-    Say("/fqol help  this list")
+    Say(QOL.title .. " v" .. QOL.version .. GetString(FURYSQUALITYOFLIFE_COMMANDS))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_OPEN_OR_CLOSE_THE_MAIN))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_START_THE_START_HERE_GUIDE))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_SETTINGS_OPEN_THE_SETTINGS_IN))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_SELECT_SELECT_ALL_ON_THE))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_LOCK_LOCK_EVERYTHING_YOU_ARE))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_UNLOCK_UNLOCK_EVERYTHING_YOU_ARE))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_LOG_TURN_THE_COMBAT_LOG))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_BIND_BIND_YOUR_UNCOLLECTED_SET))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_BINDDEBUG_YOUR_BIND_SWITCHES_AND))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_OPENALL_OPEN_EVERY_CONTAINER_IN))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_FILLET_FILLET_EVERY_FISH_IN))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_DESTROYWRITS_DESTROY_EVERY_EVENT_WRIT))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_STYLES_THE_LOOK_SAVED_WITH))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_ARMORYCHECK_WHY_EACH_ARMORY_BUILD))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_GEARCHECK_CHECK_YOUR_GEAR_NOW))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_FOODDEBUG_YOUR_FOOD_BUFF_AND))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_CHARGEDEBUG_YOUR_WEAPONS_CHARGE_YOUR))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_WRITCHECK_EACH_STEP_OF_YOUR))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_SACKDEBUG_SHOW_EACH_STEP_OF))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_SURVEYS_SHOW_OR_HIDE_THE))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_LEADS_OPEN_OR_CLOSE_THE))
+    Say(GetString(FURYSQUALITYOFLIFE_FAUTOINVITE_OPEN_OR_CLOSE_THE_AUTO))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_PLEDGES_TODAY_S_AND_TOMORROW))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_STICKERDEBUG_WHAT_THE_STICKERBOOK_QUEUE))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_HELP_THIS_LIST))
 end
 
 local function Slash(args)
@@ -845,7 +852,7 @@ local function Slash(args)
         QOL.BindDebug()
     elseif (cmd == "styles" or cmd == "armorycheck") and QOL.ArmoryMoved() then
         -- 2026.12.16.05: Armory style runs in Fury's Armory Toolset while that is on
-        QOL.Msg("Armory style has moved to Fury's Armory Toolset: type /farmory " .. cmd .. ".")
+        QOL.Msg(GetString(FURYSQUALITYOFLIFE_ARMORY_STYLE_HAS_MOVED_TO_FURY) .. cmd .. ".")
     elseif cmd == "styles" then
         QOL.ShowArmoryLooks()
     elseif cmd == "armorycheck" then
@@ -883,7 +890,7 @@ end
 local function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(QOL.name, EVENT_PLAYER_ACTIVATED)
     -- 1.0.48: on a new install the first /qol opens the Start here walkthrough.
-    if QOL.Theme.Welcome(sv, "welcomed", "Welcome! Everything starts turned off. Type /fqol: a short Start here guide walks you through what it can do.") then
+    if QOL.Theme.Welcome(sv, "welcomed", GetString(FURYSQUALITYOFLIFE_WELCOME_EVERYTHING_STARTS_TURNED_OFF_TYPE)) then
         sv.walkthroughPending = true
     end
 end
@@ -906,17 +913,6 @@ local function OnAddOnLoaded(_, name)
     QOL.StartGameWindows()   -- 2026.12.12.28: the game's prompts, revive bar, death panel where you put them
     QOL.AddGameWindowsButton()   -- 2026.12.12.29: Game windows shown/hidden on the move banner
 
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_SELECT_ALL", "Select all (deconstruct screens)")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_GUIDE", "Open/close Quality of Life")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_LOCK", "Lock what I'm wearing")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_UNLOCK", "Unlock what I'm wearing")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_COMBAT_LOG", "Combat log on/off")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_BIND", "Stickerbook bind: bind set pieces")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_OPEN_ALL", "Open all containers")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_FILLET_ALL", "Fillet all fish")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_LEAVE_GROUP", "Leave group")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_SURVEYS", "Show/hide the Survey maps list")
-    ZO_CreateStringId("SI_BINDING_NAME_FURYSQUALITYOFLIFE_LEADS", "Open/close the Leads window")
 
     -- 2026.12.17.01: the Intricate gear and Ornate gear switches became Traits to keep; one that
     -- was on starts ticked there

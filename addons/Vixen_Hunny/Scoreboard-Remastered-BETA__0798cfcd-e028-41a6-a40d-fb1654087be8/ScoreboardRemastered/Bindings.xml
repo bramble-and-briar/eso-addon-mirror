@@ -74,12 +74,12 @@
                 <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
                 <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
             </Action>
-            <!-- Y / Triangle: leave, on the end-of-match scoreboard only (no button claims it during a match) -->
+            <!-- Y / Triangle: leave, on the end-of-match scoreboard -->
             <Action name="SBR_SCOREBOARD_LEAVE" inheritsBindFrom="UI_SHORTCUT_TERTIARY" hideAction="true">
                 <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
                 <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>
             </Action>
-            <!-- the same on a keyboard: Y, set in UI/Replace.lua -->
+            <!-- on a keyboard: Y, also during a match, which asks first -->
             <Action name="SBR_SCOREBOARD_LEAVE_KEY" hideAction="true">
                 <Down>return ZO_KeybindStrip_HandleKeybindDown(keybind)</Down>
                 <Up>return ZO_KeybindStrip_HandleKeybindUp(keybind)</Up>

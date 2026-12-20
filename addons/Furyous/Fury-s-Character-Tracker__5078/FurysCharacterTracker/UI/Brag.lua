@@ -17,7 +17,7 @@ local DIM = T.RGB.MUTED
 
 local function Label(name, parent, font, rgb)
     local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
-    label:SetFont(font)
+    label:SetFont(CT.Theme.Font(font))
     label:SetColor(rgb[1], rgb[2], rgb[3], 1)
     label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
@@ -111,7 +111,7 @@ function Brag:Refresh()
         if class then
             local parts = {}
             for r, role in ipairs(class.roles) do
-                parts[r] = (role.on and "|cA08CFF" or "|c8A86B0") .. role.key .. "|r"
+                parts[r] = (role.on and "|c" .. CT.Theme.HEX.VIOLET or "|c" .. CT.Theme.HEX.MUTED) .. CT.Roster.PickText(role.key) .. "|r"
             end
             slot.name:SetText(class.name)
             slot.roles:SetText(table.concat(parts, "  "))

@@ -32,7 +32,7 @@ The addon is made for keyboard and mouse. It is not built or tested for gamepad 
 1. Install the addon and the three libraries, then start the game.
 2. Type `/farmory` in chat and press Enter. Fury's Armory Toolset starts turned off, so the **Start here** guide opens.
 3. In the first step, tick **Turn on Fury's Armory Toolset**.
-4. Already have armory builds? Click **Back up armory**, then **From armory**.
+4. Already have armory builds? Click **Set up my bases** and let the guide do the work (see below).
 5. Set up your character the way you like, type `/farmory`, and click **Save new**.
 
 ## The Start here guide
@@ -74,13 +74,25 @@ No guild hall handy? Get the Armory Station free in the Crown Store and place it
 
 **The Bases list** (in the window, or `/farmory bases`) shows which bases your variations use, which armory build holds each one, which slots you could free up, and whether a base still has champion points spent in it. Spare slots hold Clean bases too, so you only need the Crown Store cure and a mundus stone when you run out of slots.
 
+## Set up my bases (the guide does it for you)
+
+Open it from Start here, with `/farmory setup`, or say yes when it is offered the first time you open the window. The addon does every step the game lets an addon do. You only do what it isn't allowed to: use a mundus stone, get a curse if you have none, and answer yes when something costs gold or overwrites an armory slot.
+
+1. **Back up**: a written copy of your armory, a variation from each armory build, and a variation called "Before base setup" of what you have on now.
+2. **Keep your curse**: only if you are a Vampire or Werewolf and no armory build holds that curse. That base is made first, because loading your other builds would take the curse away.
+3. **Save each build's passives**: open an armory station (or summon your armory assistant) and the addon loads each armory build once and copies every passive.
+4. **Choose your bases**: the bases your variations use, one armory slot each. With two or more slots a Vampire base and a Werewolf base come first, so any variation can go either way. Picks in Auridon, Glenumbra and Stonefalls) and waits as long as the quest takes.
+5. **Make each base**, one at a time: the addon loads the armory build that holds the curse. If no build holds it, the guide says where to get it (the Update 49 shrines in Auridon, Glenumbra and Stonefalls) and waits as long as the quest takes. You can only carry one curse, so before the second one it loads a build with no curse to take the first off. Then it sends you to a mundus stone (most guild halls have all of them; the nUber guild hall button is there if yours doesn't), clears your skill, attribute and champion points with the game's respec where you stand, and saves the base to its armory slot.
+
+Close it any time; it opens again at the same step.
+
 ## Already using the armory? You lose nothing.
 
 1. Click **Back up armory**. It writes down every armory build you have. Your first copy is kept for good.
 2. Click **From armory**. It makes one variation from each armory build. Empty slots make one variation called Blank.
 3. Load each armory build at the armory once. The game doesn't tell addons which passives a build bought, so Fury's Armory Toolset copies them a few seconds after you load it.
 
-Putting a build back into the armory is up to you: the game doesn't let addons save armory builds. Set it up by hand from the backup, then click Save at the armory. **Careful:** loading a blank armory build resets everything on that character.
+Putting a build back into the armory: load its variation, then click Save at the armory (or let **Set up my bases** save your bases for you). **Careful:** loading a blank armory build resets everything on that character.
 
 ## Save a variation
 
@@ -92,7 +104,7 @@ A good start: one DPS variation and one Crafting variation (crafting passives on
 
 ## Load a variation
 
-1. Pick a variation in the list.
+1. Pick a variation in the list. The side panel shows its skill bars, champion bar and gear as icons; hover one for the game's tooltip. The View drop-down above it switches to a text list.
 2. Click **Load**, or double-click it.
 3. A checklist opens: Armory, Curse, Mundus, Champion points, Skills and bars, Gear, Attributes.
 4. Steps that are already right tick themselves. The next step is lit up with what to do.
@@ -106,6 +118,7 @@ Good to know:
 - **Attributes**: when a variation only adds your unspent points, they are spent with no respec and no wait.
 - **Skip**: each step except Skills has a Skip button, to load the rest as it is.
 - **Base check**: the checklist tells you when an armory base holds more than a curse and mundus, and what to take off.
+- **Scribed skills**: when a variation's scribed skills on the bars need other scripts than yours, open a scribing altar. A pop-up names them and the ink it uses, and scribes them when you click Scribe. Nothing is scribed without that click. (Idea from Caro's Skill Point Saver by Irniben.)
 - **Cure**: when a variation needs Clean and no armory build has it, the checklist opens the Crown Store at the free cure. You buy it yourself. Addons never buy anything.
 
 ## No champion point respec fees, ever\*
@@ -175,6 +188,7 @@ Both optional, off until you turn them on.
 
 - **Auto load the base at the armory**: open an armory station or your armory assistant, and the base the checklist needs loads by itself.
 - **Summon my armory assistant**: when a load waits on the armory, your assistant is called, so you only have to talk to it. The checklist also has a button for this.
+- **Summon my banker assistant**: when the checklist's Gear step waits on your bank, your banker assistant is called, so you only have to talk to it. The Gear step also has a button for this.
 
 ## Shared builds
 
@@ -188,7 +202,7 @@ One build for all your characters, on every account on this PC.
 - Made on another class? A pop-up says which class skills are left off and which gear was found.
 - Change it on another character and click **Save new**: it becomes that character's own variation of it.
 - **Update** on a shared build asks first, because every character gets the change.
-- **Unshare** moves it back into one character's list.
+- **Unshare** moves it back to the character that shared it.
 - A **Class** column shows what each build was made on.
 
 ## ESO-Hub builds
@@ -229,6 +243,7 @@ Its saved builds come over by themselves the first time, as shared builds (bars,
 
 - `/farmory` opens the window. While Fury's Armory Toolset is off, it opens Start here.
 - `/farmory start` opens the Start here guide.
+- `/farmory setup` opens Set up my bases.
 - `/farmory bases` shows the Bases list.
 - `/farmory undo` undoes the last load.
 - `/farmory backup` backs up your armory. `/farmory copy` and `/farmory copyfirst` show the backups as text.

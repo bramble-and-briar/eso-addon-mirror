@@ -26,7 +26,11 @@
     Our packet (data1, a 32-bit number):
         0xBB  | protocol (1) | flags | percent
         bits 31-24 bits 23-16 15-8    7-0
-      flags bit 0 = ult is full. data2 = ultimate ability id (unused yet).
+      flags bit 0 = ult is full. data2 = ultimate ability id (bar in use).
+    1.4.3 adds both bars (older copies only read data1, so they still work):
+        data3 = 0xBC | bar in use (1 front, 2 back) | ult points (16 bits)
+        data4 = front ult ability id, data5 = back ult ability id
+        data6 = front cost (16 bits) | back cost (16 bits)
 
     Lines marked "GUESS:" are not confirmed in game yet.
 ]]
@@ -38,13 +42,14 @@ local UT = UltTracker
 
 UT.name        = ADDON_NAME
 UT.displayName = "Ult Tracker"
-UT.version     = "1.4.2"
+UT.version     = "1.6.2"
 
 local SV_VERSION = 1
 
 local TEX_ICON   = "BadBatch/textures/bb_ult.dds"
 local TEX_CHECK  = "BadBatch/textures/bb_check.dds"
 local TEX_CIRCLE = "BadBatch/textures/bb_circle.dds"
+local TEX_WHITE  = "BadBatch/textures/bb_white.dds"
 
 local MAGIC     = 0xBB
 local PROTOCOL  = 1
@@ -55,6 +60,7 @@ local HEARTBEAT_S    = 8      -- resend even if nothing changed, so others know 
 local STALE_S        = 40     -- no packet for this long = treat as not installed
 local GRACE_S        = 25     -- don't flag "Get BB" until we've been grouped this long
 local MIN_STEP       = 5      -- resend early when the % moved this much
+local MAGIC2         = 0xBC   -- 1.4.3 second word: both bars
 
 local MAX_GROUP = 12
 
@@ -66,6 +72,8 @@ UT.defaults = {
     scale    = 100,       -- % size of the pills
     place    = "inside",  -- "auto", "inside" or "beside" the game's frame (0.6.5; 0.8.3 first-time default: inside)
     bigBars  = true,      -- 1.0.7: use the large-group bar look for groups of 2-4 too
+    smallSize = 135,      -- 1.4.3: % size of those bars for 2-4 players, in one column
+    iconStyle = "minimal", -- 1.5.1: "minimal" (stacked) or "large" (side by side, bar height each)
 }
 
 local function Hex(hex, a)
@@ -137,6 +145,29 @@ function UT:MyUlt()
     return pct, current >= cost, abilityId or 0
 end
 
+-- 1.4.3 both bars: { points, active = 1 front / 2 back,
+--   [1] = { id, cost }, [2] = { id, cost } }
+function UT:MyBars()
+    local mech = COMBAT_MECHANIC_FLAGS_ULTIMATE
+    local out = { points = mech and (GetUnitPower("player", mech) or 0) or 0, active = 1 }
+    local cats = { HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }
+    local bar = GetActiveHotbarCategory and GetActiveHotbarCategory() or nil
+    if bar ~= nil and bar == HOTBAR_CATEGORY_BACKUP then out.active = 2 end
+    for i, cat in ipairs(cats) do
+        local id, cost = 0, 0
+        if cat ~= nil then
+            local okId, v = pcall(GetSlotBoundId, ULT_SLOT, cat)
+            if okId then id = tonumber(v) or 0 end
+            if mech then
+                local okC, c = pcall(GetSlotAbilityCost, ULT_SLOT, mech, cat)
+                if okC then cost = tonumber(c) or 0 end
+            end
+        end
+        out[i] = { id = id, cost = cost }
+    end
+    return out
+end
+
 ---------------------------------------------------------------------------
 -- Sharing
 ---------------------------------------------------------------------------
@@ -179,6 +210,32 @@ function UT:Unpack(v)
     return math.min(pct, 100), (flags % 2) == 1
 end
 
+local function U32(v)
+    v = tonumber(v)
+    if not v then return nil end
+    if v < 0 then v = v + 0x100000000 end
+    return v
+end
+
+-- 1.4.3 second word set (data3 .. data6), or nil from an older copy.
+function UT:PackBars(b)
+    local d3 = MAGIC2 * 0x1000000 + (b.active or 1) * 0x10000 + zo_clamp(b.points or 0, 0, 0xFFFF)
+    local d6 = zo_clamp(b[1].cost or 0, 0, 0xFFFF) * 0x10000 + zo_clamp(b[2].cost or 0, 0, 0xFFFF)
+    return d3, b[1].id or 0, b[2].id or 0, d6
+end
+
+function UT:UnpackBars(d3, d4, d5, d6)
+    d3, d6 = U32(d3), U32(d6)
+    if not d3 or math.floor(d3 / 0x1000000) % 0x100 ~= MAGIC2 then return nil end
+    local active = math.floor(d3 / 0x10000) % 0x100
+    return {
+        points = d3 % 0x10000,
+        active = (active == 2) and 2 or 1,
+        { id = U32(d4) or 0, cost = d6 and math.floor(d6 / 0x10000) or 0 },
+        { id = U32(d5) or 0, cost = d6 and d6 % 0x10000 or 0 },
+    }
+end
+
 function UT:MasterOn()
     return not (BadBatch and BadBatch.IsEnabled) or BadBatch:IsEnabled()
 end
@@ -187,26 +244,41 @@ function UT:MaybeSend()
     if not self.authKey or not self.sv.share or not self:MasterOn() then return end
     if not IsUnitGrouped("player") then return end
     local pct, full, abilityId = self:MyUlt()
+    local bars = self:MyBars()
+    -- 1.4.3: also resend when the bar in use or a slotted ult changes, or
+    -- when the back-bar ult crosses 5% or becomes ready.
+    local sig = string.format("%d:%d:%d", bars.active, bars[1].id, bars[2].id)
+    local function BarPct(i)
+        local c = bars[i].cost
+        return c > 0 and math.min(100, math.floor(bars.points * 100 / c)) or 0
+    end
+    local other = BarPct(bars.active == 1 and 2 or 1)
     local t = Now()
     local changed = self.lastPct == nil or full ~= self.lastFull or math.abs(pct - self.lastPct) >= MIN_STEP
+        or sig ~= self.lastSig or math.abs(other - (self.lastOther or 0)) >= MIN_STEP
+        or ((other >= 100) ~= ((self.lastOther or 0) >= 100))
     if not changed and self.lastSent and t - self.lastSent < HEARTBEAT_S then return end
     if GetGroupAddOnDataBroadcastCooldownRemainingMS and GetGroupAddOnDataBroadcastCooldownRemainingMS() > 0 then return end
-    local ok, result = pcall(BroadcastAddOnDataToGroup, self.authKey, self:Pack(pct, full), abilityId or 0)
+    local d3, d4, d5, d6 = self:PackBars(bars)
+    local ok, result = pcall(BroadcastAddOnDataToGroup, self.authKey, self:Pack(pct, full), abilityId or 0, d3, d4, d5, d6)
     self.lastResult = ok and result or ("error " .. tostring(result))
     if ok and (result == nil or result == GROUP_ADD_ON_DATA_BROADCAST_RESULT_SUCCESS) then
         self.lastPct, self.lastFull, self.lastSent = pct, full, t
+        self.lastSig, self.lastOther = sig, other
         self.sentCount = (self.sentCount or 0) + 1
     end
 end
 
 -- EVENT_GROUP_ADD_ON_DATA_RECEIVED (senderTag, data1 .. data8)
-function UT:OnData(senderTag, d1)
+function UT:OnData(senderTag, d1, d2, d3, d4, d5, d6)
     self.packetsSeen = (self.packetsSeen or 0) + 1
     local pct, full = self:Unpack(d1)
     if not pct then return end
     local name = senderTag and GetUnitDisplayName(senderTag)
     if not name or name == "" or name == GetDisplayName() then return end
-    self.data[name] = { pct = pct, full = full, t = Now() }
+    local bars = self:UnpackBars(d3, d4, d5, d6)
+    self.data[name] = { pct = pct, full = full, t = Now(), id = U32(d2) or 0, bars = bars }
+    if bars then self.twinPackets = (self.twinPackets or 0) + 1 end
     self.ourPackets = (self.ourPackets or 0) + 1
 end
 
@@ -254,6 +326,92 @@ local function MakePill(name, parent)
     return p
 end
 
+-- 1.4.3 Twin icons (RustedHulk, mockup round 4 option 1): front and back
+-- ult icons, flush on the right end of the frame and as tall as it, front
+-- then back. Each fills from the bottom as it charges, gets a gold edge when
+-- ready, and the bar not in use is dimmed while it charges (ready = full
+-- colour). "?" = a teammate on an older Bad Batch (only the bar in use known).
+local C_VEIL  = Hex("0B0706", 0.72)
+local C_LINE  = Hex("0B0706")
+local C_UNK   = Hex("2A1A14")
+local C_FAINT = Hex("8A766C")
+
+local function MakeCell(name, parent)
+    local c = wm:CreateControl(name, parent, CT_CONTROL)
+    local function T(suffix, level)
+        local t = wm:CreateControl(name .. suffix, c, CT_TEXTURE)
+        t:SetDrawLevel(level)
+        return t
+    end
+    c.bg = T("Bg", 1); c.bg:SetTexture(TEX_WHITE); c.bg:SetAnchorFill(c)
+    c.icon = T("Icon", 2); c.icon:SetAnchorFill(c)
+    c.veil = T("Veil", 3); c.veil:SetTexture(TEX_WHITE); Paint(c.veil, C_VEIL)
+    c.veil:SetAnchor(TOPLEFT, c, TOPLEFT, 0, 0); c.veil:SetAnchor(TOPRIGHT, c, TOPRIGHT, 0, 0)
+    c.line = T("Line", 4); c.line:SetTexture(TEX_WHITE); Paint(c.line, C_LINE)
+    c.line:SetAnchor(TOPLEFT, c, TOPLEFT, 0, 0); c.line:SetAnchor(BOTTOMLEFT, c, BOTTOMLEFT, 0, 0); c.line:SetWidth(1)
+    c.gold = {}
+    local sides = { { TOPLEFT, TOPRIGHT }, { BOTTOMLEFT, BOTTOMRIGHT }, { TOPLEFT, BOTTOMLEFT }, { TOPRIGHT, BOTTOMRIGHT } }
+    for i, pts in ipairs(sides) do
+        local g = T("Gold" .. i, 5); g:SetTexture(TEX_WHITE); Paint(g, C_GOLD)
+        g:SetAnchor(pts[1], c, pts[1], 0, 0); g:SetAnchor(pts[2], c, pts[2], 0, 0)
+        g.horizontal = i <= 2
+        c.gold[i] = g
+    end
+    -- 1.4.9 (RustedHulk): ready = solid gold tile with a white check
+    c.check = T("Check", 6); c.check:SetTexture(TEX_CHECK)
+    c.check:SetAnchor(CENTER, c, CENTER, 0, 0); Paint(c.check, { 1, 1, 1, 1 })
+    c.q = wm:CreateControl(name .. "Q", c, CT_LABEL)
+    c.q:SetFont(Font("ZoFontGamepadBold22")); c.q:SetAnchorFill(c); c.q:SetDrawLevel(6)
+    c.q:SetHorizontalAlignment(TEXT_ALIGN_CENTER); c.q:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    c.q:SetText("?"); Paint(c.q, C_FAINT)
+    return c
+end
+
+-- cell = { id, pct 0-100, ready, dim, unknown }
+local function DrawCell(c, cell, size)
+    c:SetDimensions(size, size)
+    local edge = math.max(2, math.floor(size / 16 + 0.5))
+    for _, g in ipairs(c.gold) do
+        if g.horizontal then g:SetHeight(edge) else g:SetWidth(edge) end
+    end
+    local unknown = cell.unknown or (cell.id or 0) == 0
+    local icon = (not unknown) and GetAbilityIcon and GetAbilityIcon(cell.id) or nil
+    if not unknown and (not icon or icon == "") then unknown = true end
+    local ready = cell.ready and not unknown
+    Paint(c.bg, unknown and C_UNK or (ready and C_GOLD or C_LINE))
+    c.q:SetHidden(not cell.unknown)
+    c.icon:SetHidden(unknown or ready)
+    for _, g in ipairs(c.gold) do g:SetHidden(true) end
+    c.check:SetHidden(not ready)
+    if ready then
+        local k = math.floor(size * 0.72 + 0.5)
+        c.check:SetDimensions(k, k)
+    end
+    if unknown or ready then c.veil:SetHidden(true); return end
+    c.icon:SetTexture(icon)
+    local dim = cell.dim and not cell.ready
+    if c.icon.SetDesaturation then c.icon:SetDesaturation(dim and 0.65 or 0) end
+    local v = dim and 0.75 or 1
+    c.icon:SetColor(v, v, v, 1)
+    local p = zo_clamp(cell.pct or 0, 0, 100) / 100
+    local veil = cell.ready and 0 or math.floor(size * (1 - p) + 0.5)
+    c.veil:SetHidden(veil <= 0)
+    if veil > 0 then c.veil:SetHeight(veil) end
+end
+
+local STACK_GAP   = 1   -- between the two icons
+local STACK_AFTER = 3   -- from the bar's right edge
+
+local function MakeTwin(name, parent)
+    local t = wm:CreateControl(name, parent, CT_CONTROL)
+    t.cells = { MakeCell(name .. "F", t), MakeCell(name .. "B", t) }
+    -- 1.4.7 (RustedHulk): stacked, front bar on top, back bar under it.
+    t.cells[1]:SetAnchor(TOPLEFT, t, TOPLEFT, 0, 0)
+    t.cells[2]:SetAnchor(BOTTOMLEFT, t, BOTTOMLEFT, 0, 0)
+    t:SetHidden(true)
+    return t
+end
+
 function UT:CreateDisplay()
     local tlw = wm:CreateTopLevelWindow(ADDON_NAME .. "_TLW")
     tlw:SetMouseEnabled(false)
@@ -262,12 +420,23 @@ function UT:CreateDisplay()
     tlw:SetDrawTier(DT_HIGH) -- above the game's group frames (we hide it in menus ourselves)
     self.tlw = tlw
     self.pills = {}
+    self.twins = {}
     for i = 1, MAX_GROUP do
         self.pills[i] = MakePill(ADDON_NAME .. "_Pill" .. i, tlw)
+        self.twins[i] = MakeTwin(ADDON_NAME .. "_Twin" .. i, tlw)
     end
 end
 
 -- The game's frame control for a group member, or nil.
+-- The coloured health bar inside a member's game frame, or nil.
+local function HealthBarControl(tag)
+    local uf = UNIT_FRAMES and UNIT_FRAMES.GetFrame and UNIT_FRAMES:GetFrame(tag)
+    local bar = uf and uf.healthBar
+    local c = bar and bar.barControls and bar.barControls[1]
+    if c and not c:IsHidden() then return c end
+    return nil
+end
+
 local function GameFrame(tag)
     local uf = UNIT_FRAMES and UNIT_FRAMES.GetFrame and UNIT_FRAMES:GetFrame(tag)
     if not uf or not uf.frame then return nil end
@@ -296,92 +465,163 @@ function UT:FlagMissing()
     return IsUnitGroupLeader("player")
 end
 
--- What one player's pill should say: "full", "pct", "dead", "missing" or nil (hide).
+local function CellsFromBars(b)
+    local cells = {}
+    for i = 1, 2 do
+        local cost = b[i].cost or 0
+        local pct = cost > 0 and math.min(100, math.floor((b.points or 0) * 100 / cost)) or 0
+        cells[i] = { id = b[i].id or 0, pct = pct, ready = cost > 0 and (b.points or 0) >= cost, dim = b.active ~= i }
+    end
+    return cells
+end
+
+-- One player: "twin" with two cells, "missing", or nil (hide).
 function UT:StateFor(tag, t)
     local name = GetUnitDisplayName(tag)
-    local pct, full
+    local cells
     if AreUnitsEqual and AreUnitsEqual(tag, "player") or name == GetDisplayName() then
-        pct, full = self:MyUlt()
+        cells = CellsFromBars(self:MyBars())
     else
         local d = self.data[name]
         if d and t - d.t <= STALE_S then
-            pct, full = d.pct, d.full
+            if d.bars then
+                cells = CellsFromBars(d.bars)
+            else
+                -- Older Bad Batch: only the bar in use is known.
+                cells = { { id = d.id or 0, pct = d.pct, ready = d.full }, { unknown = true } }
+            end
         end
     end
-    if pct == nil then
+    if not cells then
         if not IsUnitOnline(tag) then return nil end
         if self.groupedSince and t - self.groupedSince < GRACE_S then return nil end
-        return self:FlagMissing() and "missing" or nil
+        return nil -- 1.4.7: no icons = no Bad Batch (Get BB pill removed, RustedHulk)
     end
-    if IsUnitDead(tag) then return "dead", pct end
-    return full and "full" or "pct", pct
+    return "twin", cells
+end
+
+-- 1.4.5 (RustedHulk): the player's name stops before the ult icons instead
+-- of running under them. Keeps the name's first anchor (the game's or Bars'),
+-- and makes its right edge the icons' left edge.
+function UT:FitName(tag, twin)
+    local uf = UNIT_FRAMES and UNIT_FRAMES.GetFrame and UNIT_FRAMES:GetFrame(tag)
+    local name = uf and (uf.nameLabel or (uf.frame and uf.frame:GetNamedChild("Name")))
+    if not name then return end
+    local ok1, point, rel, relPoint, ox, oy = name:GetAnchor(0)
+    local ok2, _, rel2 = name:GetAnchor(1)
+    if not ok1 or (ok2 and rel2 == twin) then return end
+    name:ClearAnchors()
+    name:SetAnchor(point, rel, relPoint, ox, oy)
+    name:SetAnchor(RIGHT, twin, LEFT, -4, 0, ANCHOR_CONSTRAINS_X)
+    self.fitted = self.fitted or {}
+    self.fitted[name] = uf.frame
+end
+
+-- Gives names their right edge back when the icons go away.
+function UT:UnfitNames(keep)
+    for name, frame in pairs(self.fitted or {}) do
+        if not keep[name] then
+            local ok1, point, rel, relPoint, ox, oy = name:GetAnchor(0)
+            if ok1 then
+                name:ClearAnchors()
+                name:SetAnchor(point, rel, relPoint, ox, oy)
+                name:SetAnchor(RIGHT, frame, RIGHT, -34, 0, ANCHOR_CONSTRAINS_X)
+            end
+            self.fitted[name] = nil
+        end
+    end
 end
 
 function UT:Render()
     if not self.tlw then return end
     local show = self:Showing()
     self.tlw:SetHidden(not show)
-    if not show then return end
+    if not show then self:UnfitNames({}); return end
     local t = Now()
-    local scale = (self.sv.scale or 100) / 100
-    local place = self.sv.place
-    if place ~= "inside" and place ~= "beside" then place = LargeGroup() and "inside" or "beside" end
-    local inside = place == "inside"
+    local large = LargeGroup()
     local used = {}
+    local keepNames = {}
     for i = 1, GetGroupSize() do
         local tag = GetGroupUnitTagByIndex(i)
-        local pill = self.pills[i]
+        local pill, twin = self.pills[i], self.twins[i]
         if pill then
             local frame = tag and GameFrame(tag)
-            local state, pct
-            if frame then state, pct = self:StateFor(tag, t) end
-            if not state then
+            local state, cells
+            if frame then state, cells = self:StateFor(tag, t) end
+            local far = IsUnitInGroupSupportRange and not IsUnitInGroupSupportRange(tag)
+            local alpha = ((tag and IsUnitDead(tag)) or far) and FADE or 1
+            if state == "twin" then
                 pill:SetHidden(true)
-            else
+                -- 1.4.7 (RustedHulk, mockup round 6): two square icons stacked
+                -- just after the bar, together exactly as tall as the bar.
+                -- Heights are read on screen (GetHeight includes the scale).
+                -- 1.5.7 (RustedHulk): match the coloured health bar, not the
+                -- frame around it (the frame has a border, so the pair stood
+                -- out above and below the bar).
+                local hb = HealthBarControl(tag) or frame
+                local top, bottom = hb:GetTop(), hb:GetBottom()
+                local h = (type(top) == "number" and type(bottom) == "number") and (bottom - top) or 0
+                if h <= 0 then hb = frame; h = tonumber(frame:GetHeight()) or 40 end
+                h = math.floor(h + 0.5)
+                local dx = 0
+                if hb ~= frame then dx = math.max(0, (frame:GetRight() or 0) - (hb:GetRight() or 0)) end
+                -- 1.5.1 Ult icons "Large": side by side, each as tall as the bar.
+                local large2 = self.sv.iconStyle == "large"
+                local size = large2 and h or math.max(8, math.floor((h - STACK_GAP) / 2))
+                if twin.anchoredTo ~= hb or twin.size ~= size or twin.style ~= large2 or twin.h ~= h then
+                    twin:ClearAnchors()
+                    twin:SetAnchor(TOPLEFT, hb, TOPRIGHT, STACK_AFTER + dx, 0)
+                    local c1, c2 = twin.cells[1], twin.cells[2]
+                    c2:ClearAnchors()
+                    if large2 then
+                        twin:SetDimensions(size * 2 + STACK_GAP, h)
+                        c2:SetAnchor(TOPLEFT, c1, TOPRIGHT, STACK_GAP, 0)
+                    else
+                        twin:SetDimensions(size, h)
+                        c2:SetAnchor(BOTTOMLEFT, twin, BOTTOMLEFT, 0, 0)
+                    end
+                    twin.anchoredTo, twin.size, twin.style, twin.h = hb, size, large2, h
+                end
+                DrawCell(twin.cells[1], cells[1], size)
+                DrawCell(twin.cells[2], cells[2], size)
+                twin:SetAlpha(alpha)
+                twin:SetHidden(false)
                 used[i] = true
-                local s = inside and scale * INSIDE_SCALE or scale
-                if pill.anchoredTo ~= frame or pill.anchoredInside ~= inside or pill.anchoredScale ~= s then
+            elseif state == "missing" then
+                twin:SetHidden(true)
+                local s = large and INSIDE_SCALE or 1
+                if pill.anchoredTo ~= frame or pill.anchoredInside ~= large then
                     pill:ClearAnchors()
-                    -- GUESS: anchor offsets scale with the control, so divide them back out.
-                    if inside then
+                    if large then
                         pill:SetAnchor(RIGHT, frame, RIGHT, -INSIDE_PAD / s, 0)
                     else
                         pill:SetAnchor(LEFT, frame, RIGHT, GAP / s, 0)
                     end
-                    pill.anchoredTo, pill.anchoredInside, pill.anchoredScale = frame, inside, s
+                    pill.anchoredTo, pill.anchoredInside = frame, large
                 end
                 pill:SetScale(s)
-                local far = IsUnitInGroupSupportRange and not IsUnitInGroupSupportRange(tag)
-                pill:SetAlpha((state == "dead" or far) and FADE or 1)
-                if state == "full" then
-                    pill:Fill(C_GOLD)
-                    pill.text:SetHidden(true)
-                    pill.check:SetHidden(false)
-                elseif state == "missing" then
-                    pill:Fill(C_RUST)
-                    pill.check:SetHidden(true)
-                    pill.text:SetHidden(false)
-                    pill.text:SetText("Get BB")
-                    Paint(pill.text, C_TEXT)
-                else
-                    pill:Fill(C_BG)
-                    pill.check:SetHidden(true)
-                    pill.text:SetHidden(false)
-                    if state == "dead" then
-                        pill.text:SetText("DEAD")
-                        Paint(pill.text, C_MUTED)
-                    else
-                        pill.text:SetText(string.format("%d%%", pct or 0))
-                        Paint(pill.text, C_TEXT)
-                    end
-                end
+                pill:SetAlpha(alpha)
+                pill:Fill(C_RUST)
+                pill.check:SetHidden(true)
+                pill.text:SetHidden(false)
+                pill.text:SetText("Get BB")
+                Paint(pill.text, C_TEXT)
                 pill:SetHidden(false)
+                used[i] = true
+            else
+                pill:SetHidden(true); twin:SetHidden(true)
             end
         end
     end
     for i = 1, MAX_GROUP do
-        if not used[i] then self.pills[i]:SetHidden(true) end
+        if not used[i] then self.pills[i]:SetHidden(true); self.twins[i]:SetHidden(true) end
     end
+    self:UnfitNames(keepNames)
+end
+
+function UT:Unanchor()
+    for _, p in ipairs(self.pills or {}) do p.anchoredTo = nil end
+    for _, p in ipairs(self.twins or {}) do p.anchoredTo = nil end
 end
 
 function UT:Tick()
@@ -389,6 +629,10 @@ function UT:Tick()
     if grouped and not self.groupedSince then self.groupedSince = Now() end
     if not grouped then self.groupedSince = nil end
     self:MaybeSend()
+    local ok, err = pcall(self.LayoutSmall, self)
+    if not ok then self.lastError = "Small group: " .. tostring(err) end
+    ok, err = pcall(self.LayoutColumns, self)
+    if not ok then self.lastError = "Columns: " .. tostring(err) end
     self:Render()
 end
 
@@ -455,7 +699,194 @@ function UT:ApplyBigBars()
         self.lastError = "Big bars: " .. tostring(err)
         if rawget(uf, "GetCombinedGroupSize") == BigBarsSize and not want then uf.GetCombinedGroupSize = nil end
     end
-    for _, p in ipairs(self.pills or {}) do p.anchoredTo = nil end
+    self:Unanchor()
+end
+
+---------------------------------------------------------------------------
+-- 1.4.3 Small groups (2-4) look like the large-group bars, just bigger
+-- (RustedHulk, after player feedback): the slim frames at "Small group size"
+-- (default 135%) in ONE column, top left where the game puts column 1.
+-- Leader first follows the Bars setting. 5+ players: the game's own
+-- two-column layout at normal size.
+-- GUESS: SetScale on the game's raid frame controls is allowed on PS5, and
+-- anchoring TOPLEFT to TOPLEFT keeps a scaled frame's corner in place.
+---------------------------------------------------------------------------
+
+local SMALL_GAP = 2
+
+-- 1.5.7 (PS5 photo, RustedHulk, group of 3 with big shields): the shield on
+-- the group bars still drew wrong. Real causes, from the game's own code
+-- (unitattributevisualizer/modules/powershield.lua + powershield.xml):
+--   * Raid frames use ZO_PowerShieldBarRaidFrameOverlay, 45 tall on gamepad,
+--     on a health bar only 38 tall, anchored by its LEFT / RIGHT points, so
+--     it pokes out above and below the bar.
+--   * ApplyValueToBar sizes it with GetWidth() and an anchor offset. On our
+--     135% frames those two use different scales; 1.4.6-1.5.6 divided by a
+--     scale that was counted twice, so the shield started about a quarter of
+--     the way in (photo: 0.74 of the bar).
+-- 1.5.9 (PS5 error in 1.5.7, RustedHulk): setting the pieces' status-bar
+-- value fired the game's own value handlers, which errored (x65). So no
+-- SetValue: we place each piece with anchors only.
+-- Width rule worked out from the two PS5 photos: GetWidth() on a piece of a
+-- frame we scaled already includes that scale once, and anchor offsets are
+-- scaled once, so the bar's own width in offset units = GetWidth() / the
+-- frame's scale (Small group size, 135% default). 1.4.6-1.5.6 divided by the
+-- scale twice (the shield came out 0.74 of the bar). Top and bottom are
+-- pinned to the bar, so the piece is exactly as tall as the bar.
+-- Colours: see Bars (Bars:StyleShield).
+local RAID_SHIELD_TEMPLATE = "ZO_PowerShieldBarRaidFrameOverlay"
+
+local function FillOver(control, bar, pct, frameScale)
+    local w = (bar:GetWidth() or 0) / frameScale
+    local off = w * (1 - pct)
+    control:ClearAnchors()
+    control:SetAnchor(TOPLEFT, bar, TOPLEFT, 0, 0)
+    control:SetAnchor(BOTTOMRIGHT, bar, BOTTOMRIGHT, -off, 0)
+end
+
+function UT:PatchShieldOverlay()
+    local M = ZO_UnitVisualizer_PowerShieldModule
+    if self.shieldPatched or not (M and M.ApplyValueToBar) then return end
+    local original = M.ApplyValueToBar
+    M.ApplyValueToBar = function(module, attributeBar, barInfo, leftControl, rightControl, value, ...)
+        original(module, attributeBar, barInfo, leftControl, rightControl, value, ...)
+        local ok, err = pcall(function()
+            local layout = module and module.layoutData
+            if not (layout and layout.barLeftOverlayTemplate == RAID_SHIELD_TEMPLATE) then return end
+            if rightControl or not leftControl or leftControl:IsHidden() then return end
+            local bar = attributeBar and attributeBar.barControls and attributeBar.barControls[1]
+            local maxV = barInfo and barInfo.attributeMax or 0
+            if not bar or maxV <= 0 then return end
+            -- the scale we put on this member's frame (LayoutSmall), else 1
+            local fs
+            local tag = module.GetUnitTag and module:GetUnitTag()
+            local uf = tag and UNIT_FRAMES and UNIT_FRAMES.GetFrame and UNIT_FRAMES:GetFrame(tag)
+            if uf and uf.frame and uf.frame.GetScale then fs = tonumber(uf.frame:GetScale()) end
+            if not fs or fs <= 0 then fs = UT:SmallLayoutScale() or 1 end
+            FillOver(leftControl, bar, zo_clamp(value / maxV, 0, 1), fs)
+        end)
+        if not ok then UT.lastError = "Shield fix: " .. tostring(err) end
+    end
+    self.shieldPatched = true
+end
+
+function UT:SmallLayoutScale()
+    if not BigBarsWanted() then return nil end
+    if rawget(UNIT_FRAMES or {}, "GetCombinedGroupSize") ~= BigBarsSize then return nil end
+    local n = GetGroupSize and GetGroupSize() or 0
+    if n < 2 or n > (STANDARD_GROUP_SIZE_THRESHOLD or 4) then return nil end
+    return zo_clamp(tonumber(self.sv.smallSize) or 135, 100, 150) / 100
+end
+
+local function GroupTags()
+    local tags = {}
+    for i = 1, GetGroupSize() do
+        local tag = GetGroupUnitTagByIndex(i)
+        if tag then tags[#tags + 1] = tag end
+    end
+    local leaderFirst = Bars and Bars.sv and Bars.GroupOn and Bars:GroupOn() and Bars.sv.leaderFirst
+    if leaderFirst and GetGroupLeaderUnitTag then
+        local leader = GetGroupLeaderUnitTag()
+        for i, tag in ipairs(tags) do
+            if tag == leader and i > 1 then
+                table.remove(tags, i)
+                table.insert(tags, 1, tag)
+                break
+            end
+        end
+    end
+    return tags
+end
+
+local function SetAnchorIfNew(frame, target, relPoint, y)
+    local _, point, rel, rp, ox, oy = frame:GetAnchor(0)
+    if point ~= TOPLEFT or rel ~= target or rp ~= relPoint or ox ~= 0 or oy ~= y or frame:GetAnchor(1) then
+        frame:ClearAnchors()
+        frame:SetAnchor(TOPLEFT, target, relPoint, 0, y)
+        return true
+    end
+end
+
+function UT:LayoutSmall()
+    local uf = UNIT_FRAMES
+    if not (uf and uf.raidFrames) then return end
+    local scale = self:SmallLayoutScale()
+    if scale then
+        local prev
+        local first = _G["ZO_LargeGroupAnchorFrame1"]
+        for _, tag in ipairs(GroupTags()) do
+            local fo = uf.raidFrames[tag]
+            local frame = fo and fo.frame
+            if frame then
+                if math.abs((frame:GetScale() or 1) - scale) > 0.001 then frame:SetScale(scale); self:Unanchor() end
+                if prev then
+                    SetAnchorIfNew(frame, prev, BOTTOMLEFT, SMALL_GAP)
+                elseif first then
+                    SetAnchorIfNew(frame, first, TOPLEFT, 0)
+                end
+                prev = frame
+            end
+        end
+        self.smallStatus = string.format("on, %d%%, one column", math.floor(scale * 100 + 0.5))
+        self.smallOn = true
+    elseif self.smallOn then
+        -- Back to normal size and the game's two-column grid.
+        for _, fo in pairs(uf.raidFrames) do
+            if fo.frame and fo.frame.SetScale then fo.frame:SetScale(1) end
+        end
+        local slot = 0
+        for _, tag in ipairs(GroupTags()) do
+            local fo = uf.raidFrames[tag]
+            if fo and fo.frame then
+                slot = slot + 1
+                local target = _G["ZO_LargeGroupAnchorFrame" .. ((slot - 1) % 2 + 1)]
+                if target then SetAnchorIfNew(fo.frame, target, TOPLEFT, math.floor((slot - 1) / 2) * 42) end
+            end
+        end
+        self:Unanchor()
+        self.smallOn = nil
+        self.smallStatus = "off"
+    else
+        self.smallStatus = "off"
+    end
+end
+
+-- 1.4.7: in a large group the icons sit after each bar, so the right column
+-- of bars moves right by one icon width plus gaps; put back when no icons.
+-- GUESS: re-anchoring ZO_LargeGroupAnchorFrame2 is allowed on PS5 and the
+-- game doesn't move it back between our checks.
+local function ColumnShift()
+    -- minimal: one 19 icon + 3 gap; large: two 40 icons + 1 + 3 gap
+    return (UT.sv and UT.sv.iconStyle == "large") and 84 or 22
+end
+
+function UT:LayoutColumns()
+    local a1, a2 = _G["ZO_LargeGroupAnchorFrame1"], _G["ZO_LargeGroupAnchorFrame2"]
+    if not (a1 and a2) then return end
+    local want = self:Showing() and LargeGroup() and not self:SmallLayoutScale()
+    if want then
+        if not self.col2Home then
+            local ok, point, rel, relPoint, ox, oy = a2:GetAnchor(0)
+            if not ok then return end
+            self.col2Home = { point, rel, relPoint, ox, oy }
+            self.col2Left = (a2:GetLeft() or 0) - (a1:GetLeft() or 0)
+        end
+        local ok, point, rel, relPoint, ox, oy = a2:GetAnchor(0)
+        local x = (self.col2Left or 211) + ColumnShift()
+        if not (ok and point == TOPLEFT and rel == a1 and relPoint == TOPLEFT and ox == x and oy == 0) then
+            a2:ClearAnchors()
+            a2:SetAnchor(TOPLEFT, a1, TOPLEFT, x, 0)
+            self:Unanchor()
+        end
+        self.columnStatus = "right column moved " .. ColumnShift()
+    elseif self.col2Home then
+        local h = self.col2Home
+        a2:ClearAnchors()
+        a2:SetAnchor(h[1], h[2], h[3], h[4], h[5])
+        self.col2Home, self.col2Left = nil, nil
+        self:Unanchor()
+        self.columnStatus = "normal"
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -477,20 +908,20 @@ function UT:RegisterEvents()
 
     if EVENT_GROUP_ADD_ON_DATA_RECEIVED then
         em:RegisterForEvent(ADDON_NAME .. "_Data", EVENT_GROUP_ADD_ON_DATA_RECEIVED,
-            function(_, senderTag, d1) self:OnData(senderTag, d1) end)
+            function(_, senderTag, d1, d2, d3, d4, d5, d6) self:OnData(senderTag, d1, d2, d3, d4, d5, d6) end)
         self.receiving = true
     end
 
     -- Someone joined or left: start the "Get BB" grace period again.
     local function Roster()
         self.groupedSince = IsUnitGrouped("player") and Now() or nil
-        for _, p in ipairs(self.pills) do p.anchoredTo = nil end
+        self:Unanchor()
         self.lastSent = nil -- tell the new member about us soon
     end
     if EVENT_GROUP_MEMBER_JOINED then em:RegisterForEvent(ADDON_NAME .. "_Join", EVENT_GROUP_MEMBER_JOINED, Roster) end
     if EVENT_GROUP_MEMBER_LEFT then em:RegisterForEvent(ADDON_NAME .. "_Left", EVENT_GROUP_MEMBER_LEFT, Roster) end
     if EVENT_GROUP_UPDATE then em:RegisterForEvent(ADDON_NAME .. "_Upd", EVENT_GROUP_UPDATE, function()
-        for _, p in ipairs(self.pills) do p.anchoredTo = nil end
+        self:Unanchor()
     end) end
 
     if SCENE_MANAGER and SCENE_MANAGER.RegisterCallback then
@@ -550,49 +981,38 @@ function UT:RegisterBadBatchMenu()
         name = "Ult Tracker",
         order = 60,
         isOn = function() return sv.enabled end,
-        description = "Shows each group member's ultimate beside their group frame. Gold with a check means it's full.",
+        description = "Shows both ultimates of each group member, front bar over back bar, just after their group bar. Icons fill as they charge and get a gold edge when ready.",
         pages = {
             {
                 name = "Tracker",
-                description = "Ult charge beside each player in the group list. Teammates need The Bad Batch too.",
+                description = "Front and back bar ults after each player's group bar. No icons means they don't have The Bad Batch; ? means an older version.",
                 options = {
                     { type = "toggle", label = "Enabled", default = def.enabled,
-                      tooltip = "Shows a pill beside each group member's frame: their ult %, or a gold check when it's full.",
+                      tooltip = "Shows two ult icons just after each group member's bar, front bar on top, back bar below. They fill as they charge, get a gold edge when ready, and the bar not in use is dimmed until ready. No icons means that player doesn't run The Bad Batch.",
                       get = function() return sv.enabled end,
                       set = function(v) sv.enabled = v; self:Render() end },
                     { type = "toggle", label = "Share my ult", default = def.share,
-                      tooltip = "Sends your ult charge to your group so their Bad Batch can show it. Works even with the pills turned off.",
+                      tooltip = "Sends your ult charge to your group so their Bad Batch can show it. Works even with the icons turned off.",
                       get = function() return sv.share end,
                       set = function(v) sv.share = v end },
-                    { type = "choice", label = "Flag missing add-on", default = def.flagMode,
-                      tooltip = "Who sees a rust Get BB pill on players who don't have The Bad Batch (no ult data from them).",
+                    { type = "choice", label = "Ult icons", default = def.iconStyle,
+                      tooltip = "Minimal: the two icons stacked after the bar, together as tall as it. Large: the two icons side by side after the bar, each as tall as it.",
                       choices = {
-                          { name = "Crown only", data = "crown" },
-                          { name = "Everyone", data = "all" },
-                          { name = "Off", data = "off" },
+                          { name = "Minimal", data = "minimal" },
+                          { name = "Large", data = "large" },
                       },
-                      get = function() return sv.flagMode end,
-                      set = function(v) sv.flagMode = v; self:Render() end,
-                      disabled = Off },
-                    { type = "choice", label = "Placement", default = def.place,
-                      tooltip = "Where the pill sits. Auto puts it inside the right end of each frame in a large group (two columns of frames), and beside the frame in a group of 4 or fewer.",
-                      choices = {
-                          { name = "Auto", data = "auto" },
-                          { name = "Inside frame", data = "inside" },
-                          { name = "Beside frame", data = "beside" },
-                      },
-                      get = function() return sv.place end,
-                      set = function(v) sv.place = v; self:Render() end,
-                      disabled = Off },
-                    { type = "slider", label = "Size", default = def.scale, min = 60, max = 150, step = 10, unit = "%",
-                      tooltip = "How big the pills are.",
-                      get = function() return sv.scale end,
-                      set = function(v) sv.scale = v; self:Render() end,
+                      get = function() return sv.iconStyle end,
+                      set = function(v) sv.iconStyle = v; self:Tick() end,
                       disabled = Off },
                     { type = "toggle", label = "Large group bars", default = def.bigBars,
-                      tooltip = "Uses the game's slim large-group bars (two columns, top left) for groups of 2 to 4 as well. Works even with the pills turned off.",
+                      tooltip = "Uses the slim large-group bars for groups of 2 to 4 as well, bigger and in one column. Works even with the ult icons turned off.",
                       get = function() return sv.bigBars end,
-                      set = function(v) sv.bigBars = v; self:ApplyBigBars(); self:Render() end },
+                      set = function(v) sv.bigBars = v; self:ApplyBigBars(); self:Tick() end },
+                    { type = "slider", label = "Small group size", default = def.smallSize, min = 100, max = 150, step = 5, unit = "%",
+                      tooltip = "How big the bars are for a group of 2 to 4. They sit in one column. 5 or more players use the normal size.",
+                      get = function() return sv.smallSize end,
+                      set = function(v) sv.smallSize = v; self:Tick() end,
+                      disabled = function() return not sv.bigBars end },
                     { type = "toggle", label = "Only in PvP zones", default = def.pvpOnly,
                       tooltip = "Shows the pills only in Cyrodiil, Imperial City and battlegrounds. Sharing works everywhere.",
                       get = function() return sv.pvpOnly end,
@@ -603,13 +1023,20 @@ function UT:RegisterBadBatchMenu()
                         return self.keyStatus or "Starting..." end },
                     { type = "info", label = "Sending", diag = true, value = function() return self:SendersText() end },
                     { type = "info", label = "My ult", diag = true, value = function()
-                        local pct, full = self:MyUlt()
-                        return full and "full" or (tostring(pct) .. "%") end },
+                        local b = self:MyBars()
+                        return string.format("%d points, front %d (cost %d), back %d (cost %d), using %s",
+                            b.points, b[1].id, b[1].cost, b[2].id, b[2].cost, b.active == 2 and "back" or "front") end },
                     { type = "info", label = "Sent / received", diag = true, value = function()
                         return string.format("%d / %d (packets seen %d, last result %s)", self.sentCount or 0,
                             self.ourPackets or 0, self.packetsSeen or 0, tostring(self.lastResult or "-")) end },
                     { type = "info", label = "Large group bars", diag = true, value = function()
                         return self.bigBarsStatus or "not applied yet" end },
+                    { type = "info", label = "Small group layout", diag = true, value = function()
+                        return self.smallStatus or "not applied yet" end },
+                    { type = "info", label = "Large group columns", diag = true, value = function()
+                        return self.columnStatus or "normal" end },
+                    { type = "info", label = "Both bars from", diag = true, value = function()
+                        return string.format("%d packets (older Bad Batch shows ?)", self.twinPackets or 0) end },
                     { type = "info", label = "Last error", diag = true, value = function() return self.lastError or "none" end },
                 },
             },
@@ -627,11 +1054,15 @@ function UT:Initialize()
     if sv.flagMode ~= "crown" and sv.flagMode ~= "all" and sv.flagMode ~= "off" then sv.flagMode = self.defaults.flagMode end
     if sv.place ~= "auto" and sv.place ~= "inside" and sv.place ~= "beside" then sv.place = "auto" end
     sv.scale = zo_clamp(tonumber(sv.scale) or self.defaults.scale, 60, 150)
+    if sv.iconStyle ~= "minimal" and sv.iconStyle ~= "large" then sv.iconStyle = "minimal" end
+    sv.smallSize = zo_clamp(tonumber(sv.smallSize) or self.defaults.smallSize, 100, 150)
 
     self:CreateDisplay()
     self:RegisterBadBatchMenu()
     self:RegisterEvents()
     self:ApplyBigBars()
+    local ok, err = pcall(self.PatchShieldOverlay, self)
+    if not ok then self.lastError = "Shield fix: " .. tostring(err) end
 end
 
 local HOST_ADDON = "BadBatch"

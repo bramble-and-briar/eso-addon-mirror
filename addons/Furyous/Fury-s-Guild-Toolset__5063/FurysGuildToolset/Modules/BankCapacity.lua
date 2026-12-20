@@ -74,7 +74,7 @@ function BankCapacity:Check(guildId)
     if percent >= alertAt then
         if not self.sv.alerted[guildId] then
             self.sv.alerted[guildId] = true
-            U.Alert(zo_strformat("<<1>> guild bank is <<2>>% full (<<3>>/<<4>> slots).", U.GuildName(guildId), percent,
+            U.Alert(zo_strformat(GetString(FURYSGUILDTOOLSET_GUILD_BANK_IS_FULL_SLOTS), U.GuildName(guildId), percent,
                 used, size), { tab = "bank", level = "warn" })
         end
     elseif percent < alertAt - REARM_BELOW_POINTS then
@@ -84,10 +84,10 @@ end
 
 function BankCapacity:DescribeGuild(guildId)
     local used, size, ts = self:GetCount(guildId)
-    if not used then return "unknown, open this guild bank once so it can be counted" end
+    if not used then return GetString(FURYSGUILDTOOLSET_UNKNOWN_OPEN_THIS_GUILD_BANK_ONCE) end
     local percent = math.floor(used * 100 / size)
     local color = percent >= self:AlertAt(guildId) and "FF6666" or "FFFFFF"
-    return string.format("|c%s%d%%|r  (%d/%d slots)  counted %s", color, percent, used, size, U.FormatAgo(ts))
+    return string.format(GetString(FURYSGUILDTOOLSET_C_SLOTS_COUNTED), color, percent, used, size, U.FormatAgo(ts))
 end
 
 -- 2026.12.11.03 (Albert: a whole tab for one or two lines was a waste): no Bank space tab any
@@ -96,18 +96,18 @@ end
 function BankCapacity:SpaceText(guildId)
     if not self.sv.enabled then return nil end
     local used, size, ts = self:GetCount(guildId)
-    if not used then return "space not counted yet: open its guild bank once" end
+    if not used then return GetString(FURYSGUILDTOOLSET_SPACE_NOT_COUNTED_YET_OPEN_ITS) end
     local percent = math.floor(used * 100 / size)
     local full = percent >= self:AlertAt(guildId)
-    return string.format("%s (%d of %d, counted %s)",
-        full and string.format("|cFF6666%d%% full, nearly full|r", percent) or (percent .. "% full"), used, size, U.FormatAgo(ts))
+    return string.format(GetString(FURYSGUILDTOOLSET_OF_COUNTED),
+        full and string.format(GetString(FURYSGUILDTOOLSET_FULL_NEARLY_FULL), percent) or (percent .. GetString(FURYSGUILDTOOLSET_FULL)), used, size, U.FormatAgo(ts))
 end
 
 function BankCapacity:PrintStatus()
-    U.Print("Guild bank space:")
+    U.Print(GetString(FURYSGUILDTOOLSET_GUILD_BANK_SPACE))
     for _, guildId in ipairs(U.GetGuildIds()) do
         if GT:IsAlertGuild(guildId) then
-            U.Print("  %s (alert at %d%%): %s", U.GuildName(guildId), self:AlertAt(guildId), self:DescribeGuild(guildId))
+            U.Print(GetString(FURYSGUILDTOOLSET_ALERT_AT), U.GuildName(guildId), self:AlertAt(guildId), self:DescribeGuild(guildId))
         else
             U.Print("  %s: %s", U.GuildName(guildId), self:DescribeGuild(guildId))
         end
@@ -116,11 +116,11 @@ end
 
 function BankCapacity:BuildSettings(options)
     local sv, defaults = self.sv, self.defaults
-    options[#options + 1] = { type = "submenu", name = "Bank space", state = function() return sv.enabled end, controls = {
-        { type = "checkbox", name = "Alert when a guild bank is nearly full", getFunc = function() return sv.enabled end,
+    options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_BANK_SPACE), state = function() return sv.enabled end, controls = {
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ALERT_WHEN_A_GUILD_BANK_IS), getFunc = function() return sv.enabled end,
           setFunc = function(v) sv.enabled = v; self:Listen() end, default = defaults.enabled },
-        { type = "description", text = "The game only shows guild bank slots while the bank is open, so the count is taken each time you open a guild bank. Between visits the Bank tab shows the last count and how long ago it was taken. How full counts as nearly full is set for each guild in its own box on the Guild rules page." },
-        GT.Settings:RulesButton("Opens the Guild rules page, where each guild's \"nearly full\" level is set."),
+        { type = "description", text = GetString(FURYSGUILDTOOLSET_THE_GAME_ONLY_SHOWS_GUILD_BANK) },
+        GT.Settings:RulesButton(GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_2)),
     } }
 end
 
@@ -129,7 +129,7 @@ function BankCapacity:BuildGuildSettings(controls, guildId)
     local sv, defaults = self.sv, self.defaults
     local g = GT:GuildSettings(self, guildId)
     controls[#controls + 1] = { type = "header", name = "Bank space" }
-    controls[#controls + 1] = { type = "slider", name = "Alert when the bank is this full (%)", min = 50, max = 100, step = 1,
+    controls[#controls + 1] = { type = "slider", name = GetString(FURYSGUILDTOOLSET_ALERT_WHEN_THE_BANK_IS_THIS), min = 50, max = 100, step = 1,
         getFunc = function() return g.alertAtPercent end,
         setFunc = function(v) g.alertAtPercent = v; sv.alerted[guildId] = nil end, default = defaults.alertAtPercent,
         disabled = function() return not sv.enabled end }

@@ -15,6 +15,10 @@
 --     },
 --     keep    = true,                            -- its last list is kept as it is left for another place, and
 --                                                -- shown at once at its return (ui/Page.lua: Kept)
+--     kinds   = {                                -- another press and hold for a row of another kind: by what
+--       search = { press = { ... }, hold = { ... } },   -- get(row, "what") answers, in place of the place's own
+--     },                                         -- (a press may `run` an action by its id, with its `label`, in
+--                                                -- place of `open`: it opens no place)
 --     hold    = {                                -- what the action `viewListings` (Square held) opens from a row
 --       open   = "itemListings",                 -- the place it opens
 --       needs  = "item",                         -- it shows where the row answers this name (the view's get)
@@ -55,6 +59,8 @@
 --   Nav.Tabs()             the tab places' names, in order
 --   Nav.Lenses(overlay)    the names of an overlay's pages, left to right; nil where none are listed
 --   Nav.Note(place, given) the words of a place's `note` for what it was given; nil for none
+--   Nav.Press(place, row, view), Nav.Hold(place, row, view)   the press and the hold for a row: its kind's (the
+--                          place's `kinds` by get(row, "what")), else the place's own; nil for none
 --   Nav.Filter(press, row, view, given)   the table a press (or a hold) hands the place it opens
 --   Nav.Check()            throws, naming every fault at once, where a place names a view or an action nobody
 --                          declared, a press or a hold opens no place, a tab is no place or is in an overlay, an
@@ -87,8 +93,12 @@ local GUILD = { guild = "row.guild", guildName = "row.guildName" }
 local AT_GUILD = { item = "row.item", kind = "row.kind", guild = "given.guild", guildName = "given.guildName" }
 local SAME_ITEM = { item = "given.item", guild = "given.guild", guildName = "given.guildName" }
 local PLACES = {
-  market = { view = "market", tab = "Market", actions = { "buy", "viewListings", "preview" }, keep = true,
-    press = { open = "itemSales", label = "View Sales", filter = { item = "row.item" } } },
+  market = { view = "market", tab = "Market", actions = { "buy", "viewListings", "preview", "filters" }, keep = true,
+    press = { open = "itemSales", label = "View Sales", filter = { item = "row.item" } },
+    -- A saved search's row fills the Market's filters with it (James, 2026-12-19: "When you click on a saved
+    -- search, it should pretty much populate all of the filters so that just those items are shown in the regular
+    -- market browser"): its press runs an action, opening no place.
+    kinds = { search = { press = { run = "applySearch", label = "Show Items" } } } },
   scans = { view = "scans", tab = "Scans", actions = { "districts", "viewListings", "reloadUI" },
     press = { open = "guildSales", label = "View Sales", filter = GUILD },
     hold = { open = "guildListings", needs = "guild", filter = GUILD } },
@@ -172,6 +182,21 @@ local function Value(source, row, view, given)
   return source
 end
 
+local function Kind(place, row, view)
+  local what = place.kinds and row ~= nil and view and view.get and view.get(row, "what")
+  return what and place.kinds[what] or nil
+end
+
+function Nav.Press(place, row, view)
+  local kind = Kind(place, row, view)
+  return kind and kind.press or place.press
+end
+
+function Nav.Hold(place, row, view)
+  local kind = Kind(place, row, view)
+  return kind and kind.hold or place.hold
+end
+
 function Nav.Filter(press, row, view, given)
   local out = {}
   for name, source in pairs(press.filter or {}) do
@@ -208,11 +233,20 @@ local function CheckPlace(name, place, faults)
     Say("has an overlay that is no name, or is a tab in an overlay")
   end
   local press, hold = place.press, place.hold
-  if press and not places[press.open] then
+  if press and not places[press.open] and not press.run then
     Say("opens the place \"" .. tostring(press.open) .. "\" on a press, which is no place")
   end
   if hold and not places[hold.open] then
     Say("opens the place \"" .. tostring(hold.open) .. "\" on a hold, which is no place")
+  end
+  for what, kind in pairs(place.kinds or {}) do
+    for _, line in pairs(kind) do
+      if line.run and not Actions.Get(line.run) then
+        Say("runs the action \"" .. tostring(line.run) .. "\" for a row of the kind " .. what .. ", which nobody declared")
+      elseif not line.run and not places[line.open] then
+        Say("opens the place \"" .. tostring(line.open) .. "\" for a row of the kind " .. what .. ", which is no place")
+      end
+    end
   end
   local lenses = type(place.overlay) == "string" and overlays[place.overlay]
   if lenses then
@@ -248,6 +282,11 @@ local function CheckUsed(faults)
     shown[place.view or ""] = true
     for i = 1, #(place.actions or {}) do
       sits[place.actions[i]] = true
+    end
+    for _, kind in pairs(place.kinds or {}) do
+      for _, line in pairs(kind) do
+        sits[line.run or ""] = true
+      end
     end
   end
   local views, ids = Views.Names(), Actions.Ids()

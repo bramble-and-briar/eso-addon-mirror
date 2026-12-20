@@ -82,19 +82,38 @@ local function registerAlerts()
 end
 
 --print zone id
-local function printTrialZoneId()
+local function printZoneId()
     local zoneIndex = GetUnitZoneIndex("player")
     local zoneId = GetZoneId(zoneIndex)
 	if not zoneId then return end
     printMessage("Current Zone ID: " .. tostring(zoneId))
 end
 
---print boss name and max health
-local function printBossMaxHealth(unitTag)
-    if not DoesUnitExist(unitTag) then return end
-    local bossName = GetUnitName(unitTag)
-    local maxHealth = GetUnitMaxHealth(unitTag)
-    printMessage("Boss: " .. bossName .. " | Max Health: " .. tostring(maxHealth))
+local lastMaxHealth = {}
+
+local function logBossMaxHealth(bossTag)
+    if not DoesUnitExist(bossTag) then
+        lastMaxHealth[bossTag] = nil
+        return
+    end
+
+    local bossName = zo_strformat("<<1>>", GetUnitName(bossTag))
+    local _, maxHealth = GetUnitPower(bossTag, COMBAT_MECHANIC_FLAGS_HEALTH)
+
+    if maxHealth > 0 and lastMaxHealth[bossTag] ~= maxHealth then
+        lastMaxHealth[bossTag] = maxHealth
+        printMessage("Boss detected: " .. bossName .. " (" .. bossTag .. ") | Max Health: " .. tostring(maxHealth))
+    end
+end
+
+local function onBossesChanged()
+    for i = 1, 6 do
+        logBossMaxHealth("boss" .. i)
+    end
+end
+
+local function onPowerUpdate(_, unitTag, _, _, _, powerMax)
+    logBossMaxHealth(unitTag)
 end
 
 --an addon has loaded
@@ -111,15 +130,16 @@ local function onAddOnLoaded(event, name)
 	--notify that add-on has been loaded
 	zo_callLater(function() printMessage("add-on loaded") end, 500)
 
+	--register for boss detection
+	EVENT_MANAGER:RegisterForEvent("esoReportBossesChanged", EVENT_BOSSES_CHANGED, onBossesChanged)
+EVENT_MANAGER:RegisterForEvent("esoReportPowerUpdate", EVENT_POWER_UPDATE, onPowerUpdate)
+EVENT_MANAGER:AddFilterForEvent("esoReportPowerUpdate", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
+EVENT_MANAGER:AddFilterForEvent("esoReportPowerUpdate", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH)
     registerAlerts()
 	
-	zo_callLater(function() printTrialZoneId() end, 2000)
-	zo_callLater(function() printBossMaxHealth("boss1") end, 3000)
-	zo_callLater(function() printBossMaxHealth("boss2") end, 3100)
-	zo_callLater(function() printBossMaxHealth("boss3") end, 3200)
-	zo_callLater(function() printBossMaxHealth("boss4") end, 3300)
-	zo_callLater(function() printBossMaxHealth("boss5") end, 3400)
-	zo_callLater(function() printBossMaxHealth("boss6") end, 3500)
+	--print zone id
+	zo_callLater(function() printZoneId() end, 2000)
+
 end
 
 --register for notification that an addon has been loaded

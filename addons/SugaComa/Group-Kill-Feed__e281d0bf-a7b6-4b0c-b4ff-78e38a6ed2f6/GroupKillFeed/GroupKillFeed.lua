@@ -1,11 +1,11 @@
 -- GroupKillFeed.lua
 -- Author: SugaComa
--- Version: 1.4.6
+-- Version: 1.7.2
 -- PvP kill feed filtered to only you and your group (console safe)
 
 GroupKillFeed = GroupKillFeed or {}
 GroupKillFeed.name = "GroupKillFeed"
-GroupKillFeed.version = "1.4.6"
+GroupKillFeed.version = "1.7.2"
 
 -- Default state
 GroupKillFeed.enabled = true
@@ -18,6 +18,7 @@ GroupKillFeed.popupYOffset = 0
 GroupKillFeed.popupDurationMs = 6000
 GroupKillFeed.popupDurationSec = 6.0
 GroupKillFeed.totOutputMode = "fancy" -- "fancy" | "chat" | "both"
+GroupKillFeed.iconMode = "disabled" -- "disabled" | "rank" | "symbol" | "symbolAndRank"
 
 local DEFAULTS = {
     popupXOffset = 0,
@@ -30,6 +31,7 @@ local DEFAULTS = {
     useCustomSettings = true,
     funKillFeedEnabled = false,
     thisOneTeachesEnabled = false,
+    iconMode = "disabled",
 }
 
 local MODE_ITEMS = {
@@ -43,6 +45,13 @@ local TOT_OUTPUT_ITEMS = {
     { name = "Both",        data = "both"  },
 }
 
+local ICON_MODE_ITEMS = {
+    { name = "Disabled",                 data = "disabled"      },
+    { name = "Alliance Rank",            data = "rank"          },
+    { name = "Alliance Symbol",          data = "symbol"        },
+    { name = "Alliance Symbol and Rank", data = "symbolAndRank" },
+}
+
 local function ModeToName(mode)
     return (mode == "solo") and "Solo" or "Group"
 end
@@ -51,6 +60,21 @@ local function NameOrDataToMode(value)
     value = tostring(value or "group")
     if value == "Solo" or value == "solo" then return "solo" end
     return "group"
+end
+
+local function IconModeToName(mode)
+    if mode == "rank" then return "Alliance Rank" end
+    if mode == "symbol" then return "Alliance Symbol" end
+    if mode == "symbolAndRank" then return "Alliance Symbol and Rank" end
+    return "Disabled"
+end
+
+local function NameOrDataToIconMode(value)
+    value = tostring(value or "disabled")
+    if value == "rank" or value == "Alliance Rank" then return "rank" end
+    if value == "symbol" or value == "Alliance Symbol" then return "symbol" end
+    if value == "symbolAndRank" or value == "Alliance Symbol and Rank" then return "symbolAndRank" end
+    return "disabled"
 end
 
 local function GetDropdownValue(control, itemName, itemData)
@@ -247,6 +271,7 @@ local function SaveState()
     SV.popupDurationMs = GroupKillFeed.popupDurationMs
     SV.popupDurationSec = GroupKillFeed.popupDurationSec
     SV.totOutputMode = GroupKillFeed.totOutputMode
+    SV.iconMode = GroupKillFeed.iconMode
 end
 
 local function ApplyDefaults()
@@ -259,8 +284,80 @@ local function ApplyDefaults()
     GroupKillFeed.popupYOffset = DEFAULTS.popupYOffset
     GroupKillFeed.popupDurationSec = DEFAULTS.popupDurationSec
     GroupKillFeed.totOutputMode = DEFAULTS.totOutputMode
+    GroupKillFeed.iconMode = DEFAULTS.iconMode
     GroupKillFeed.popupDurationMs = math.floor((GroupKillFeed.popupDurationSec or DEFAULTS.popupDurationSec) * 1000 + 0.5)
     SaveState()
+end
+
+--------------------------------------------------------
+-- Native PvP icon formatting
+--------------------------------------------------------
+local PVP_ICON_SIZE = 40
+
+local VALID_ALLIANCES = {
+    [ALLIANCE_ALDMERI_DOMINION] = true,
+    [ALLIANCE_DAGGERFALL_COVENANT] = true,
+    [ALLIANCE_EBONHEART_PACT] = true,
+}
+
+local function ColorizeIcon(path, color)
+    if type(path) ~= "string" or path == "" then return "" end
+    if type(zo_iconFormatInheritColor) ~= "function" then return "" end
+    if not color or type(color.Colorize) ~= "function" then return "" end
+
+    return color:Colorize(zo_iconFormatInheritColor(path, PVP_ICON_SIZE, PVP_ICON_SIZE))
+end
+
+local function GetPvPRankIcon(rank, color)
+    rank = tonumber(rank)
+    if not rank or rank < 0 or type(GetAvARankIcon) ~= "function" then return "" end
+
+    return ColorizeIcon(GetAvARankIcon(rank), color)
+end
+
+local function GetPvPSymbolIcon(side, isBattleground, color)
+    local path
+    if isBattleground then
+        if type(ZO_GetBattlegroundTeamIcon) == "function" then
+            path = ZO_GetBattlegroundTeamIcon(side)
+        end
+    elseif VALID_ALLIANCES[side] and type(ZO_GetAllianceSymbolIcon) == "function" then
+        path = ZO_GetAllianceSymbolIcon(side)
+    end
+
+    return ColorizeIcon(path, color)
+end
+
+local function BuildPvPIconPrefix(side, rank)
+    local mode = GroupKillFeed.iconMode or DEFAULTS.iconMode
+    if mode == "disabled" then return "" end
+
+    local isBattleground = IsInBattlegroundSafe()
+    local color
+    if isBattleground and type(GetBattlegroundTeamColor) == "function" then
+        color = GetBattlegroundTeamColor(side)
+    elseif not isBattleground and VALID_ALLIANCES[side] and type(GetAllianceColor) == "function" then
+        color = GetAllianceColor(side)
+    end
+
+    if not color then return "" end
+
+    local icons = {}
+    if mode == "symbol" or mode == "symbolAndRank" then
+        local symbol = GetPvPSymbolIcon(side, isBattleground, color)
+        if symbol ~= "" then
+            icons[#icons + 1] = symbol
+        end
+    end
+    if mode == "rank" or mode == "symbolAndRank" then
+        local rankIcon = GetPvPRankIcon(rank, color)
+        if rankIcon ~= "" then
+            icons[#icons + 1] = rankIcon
+        end
+    end
+
+    if #icons == 0 then return "" end
+    return table.concat(icons, " ") .. " "
 end
 
 
@@ -456,24 +553,26 @@ local g_killRecurrenceTracker = ZO_RecurrenceTracker:New(5000, 5000)
 -- FunKillFeed and ThisOneTeaches no longer wrap BuildMessage.
 -- This prevents wrapper recursion when both optional modes are disabled.
 --------------------------------------------------------
-function GroupKillFeed.BuildBaseMessage(killerDisplayName, killerAlliance, victimDisplayName, victimAlliance, location)
+function GroupKillFeed.BuildBaseMessage(killerDisplayName, killerAlliance, killerRank, victimDisplayName, victimAlliance, victimRank, location)
     local playerName     = CleanName(GetUnitDisplayName("player"))
     local playerAlliance = GetUnitAlliance("player")
     local playerColor    = FACTION_COLORS[playerAlliance] or "|cFFFFFF"
 
     local killerColor = FACTION_COLORS[killerAlliance] or "|cFFFFFF"
     local victimColor = FACTION_COLORS[victimAlliance] or "|cFFFFFF"
+    local killerIconPrefix = BuildPvPIconPrefix(killerAlliance, killerRank)
+    local victimIconPrefix = BuildPvPIconPrefix(victimAlliance, victimRank)
 
     if killerDisplayName == playerName then
-        return playerColor .. "You|r killed " .. victimColor .. victimDisplayName .. "|r near " .. location
+        return killerIconPrefix .. playerColor .. "You|r killed " .. victimIconPrefix .. victimColor .. victimDisplayName .. "|r near " .. location
     elseif victimDisplayName == playerName then
-        return playerColor .. "You|r died to " .. killerColor .. killerDisplayName .. "|r near " .. location
+        return victimIconPrefix .. playerColor .. "You|r died to " .. killerIconPrefix .. killerColor .. killerDisplayName .. "|r near " .. location
     else
-        return killerColor .. killerDisplayName .. "|r → " .. victimColor .. victimDisplayName .. "|r near " .. location
+        return killerIconPrefix .. killerColor .. killerDisplayName .. "|r → " .. victimIconPrefix .. victimColor .. victimDisplayName .. "|r near " .. location
     end
 end
 
-function GroupKillFeed.BuildMessage(killerDisplayName, killerAlliance, victimDisplayName, victimAlliance, location)
+function GroupKillFeed.BuildMessage(killerDisplayName, killerAlliance, killerRank, victimDisplayName, victimAlliance, victimRank, location)
     local mode = GroupKillFeed.GetEffectiveMode()
 
     -- This One Teaches has first priority and is solo-only.
@@ -502,10 +601,23 @@ function GroupKillFeed.BuildMessage(killerDisplayName, killerAlliance, victimDis
         and FunKillFeed
         and type(FunKillFeed.BuildMessage) == "function"
     then
+        local killerIconPrefix = BuildPvPIconPrefix(killerAlliance, killerRank)
+        local victimIconPrefix = BuildPvPIconPrefix(victimAlliance, victimRank)
+        local killerWithIcons = killerDisplayName
+        local victimWithIcons = victimDisplayName
+        if killerIconPrefix ~= "" then
+            -- FunKillFeed wraps the complete replacement in green. Reopen that
+            -- colour after the explicitly faction-coloured icon markup resets it.
+            killerWithIcons = killerIconPrefix .. "|c00FF00" .. killerDisplayName
+        end
+        if victimIconPrefix ~= "" then
+            -- FunKillFeed uses red for its victim replacement.
+            victimWithIcons = victimIconPrefix .. "|cFF0000" .. victimDisplayName
+        end
         local ok, message = pcall(
             FunKillFeed.BuildMessage,
-            killerDisplayName, killerAlliance,
-            victimDisplayName, victimAlliance,
+            killerWithIcons, killerAlliance,
+            victimWithIcons, victimAlliance,
             location
         )
         if ok and message and message ~= "" then
@@ -518,8 +630,8 @@ function GroupKillFeed.BuildMessage(killerDisplayName, killerAlliance, victimDis
 
     -- Default path: no optional addon processing at all.
     return GroupKillFeed.BuildBaseMessage(
-        killerDisplayName, killerAlliance,
-        victimDisplayName, victimAlliance,
+        killerDisplayName, killerAlliance, killerRank,
+        victimDisplayName, victimAlliance, victimRank,
         location
     )
 end
@@ -566,8 +678,8 @@ local function OnKillFeed(_, killLocation, killerDisplayName, killerCharacterNam
 
     -- Message
     local msg = GroupKillFeed.BuildMessage(
-        killerDisplayName, killerAlliance, 
-        victimDisplayName, victimAlliance, 
+        killerDisplayName, killerAlliance, killerRank,
+        victimDisplayName, victimAlliance, victimRank,
         location
     )
 
@@ -624,6 +736,23 @@ local function SetupSettingsMenu()
             local selected = GetDropdownValue(control, itemName, itemData)
             GroupKillFeed.mode = NameOrDataToMode(selected)
             GroupKillFeed.useCustomSettings = true
+            SaveState()
+            ForceSave()
+        end,
+    })
+
+    settings:AddSetting({
+        type = LibHarvensAddonSettings.ST_DROPDOWN,
+        label = "PvP Name Icons",
+        tooltip = "Adds larger native PvP icons before killer and victim names. In Battlegrounds, alliance symbols and colours automatically become Fire Drakes, Pit Daemons or Storm Lords team artwork and colours.",
+        default = IconModeToName(DEFAULTS.iconMode),
+        items = ICON_MODE_ITEMS,
+        getFunction = function()
+            return IconModeToName(GroupKillFeed.iconMode)
+        end,
+        setFunction = function(control, itemName, itemData)
+            local selected = GetDropdownValue(control, itemName, itemData)
+            GroupKillFeed.iconMode = NameOrDataToIconMode(selected)
             SaveState()
             ForceSave()
         end,
@@ -769,6 +898,21 @@ settings:AddSetting({
         end,
         disable = function() return not (IsThisOneTeachesInstalled() and ThisOneTeaches and ThisOneTeaches.enabled) end,
     })
+
+    ----------------------------------------------------------
+    -- SugaComa signature and contact
+    ----------------------------------------------------------
+    settings:AddSetting({
+        type = LibHarvensAddonSettings.ST_SECTION,
+        subMenu = false,
+        label = "|cFFD700Built on tea, toast and ADHD – tested live on PS5.|r\n" ..
+                "|cB427D3Su|c546D6Aga|c889764Co|cDA34CDma|r",
+    })
+    settings:AddSetting({
+        type = LibHarvensAddonSettings.ST_LABEL,
+        label = "Contact",
+        tooltip = "Found an error or need to contact me about Group Kill Feed?\n\nPlayStation User / PSN: SugaComa\nEmail: eso.addons@rik-sprint.co.uk or use the contact form at www.rik-sprint.co.uk/contact",
+    })
 end
 --------------------------------------------------------
 -- On Addon Loaded
@@ -792,6 +936,7 @@ local function OnAddonLoaded(_, addonName)
         GroupKillFeed.popupDurationMs = tonumber(SV.popupDurationMs) or DEFAULTS.popupDurationMs
         GroupKillFeed.popupDurationSec = tonumber(SV.popupDurationSec) or (GroupKillFeed.popupDurationMs / 1000) or DEFAULTS.popupDurationSec
         GroupKillFeed.totOutputMode = SV.totOutputMode or DEFAULTS.totOutputMode
+        GroupKillFeed.iconMode = NameOrDataToIconMode(SV.iconMode or DEFAULTS.iconMode)
     else
         SV = nil
         ApplyDefaults()
@@ -830,7 +975,7 @@ local function OnAddonLoaded(_, addonName)
     end)
     EVENT_MANAGER:UnregisterForEvent(GroupKillFeed.name, EVENT_ADD_ON_LOADED)
 
-    Print("GroupKillFeed v" .. GroupKillFeed.version .. " active.")
+    Print("GroupKillFeed active.")
 end
 
 --------------------------------------------------------

@@ -264,8 +264,64 @@ end
 
 -- ---------------------------------------------------------------- public: searches
 
+---The game's description of a trader category, by its key (ZO_TRADING_HOUSE_CATEGORY_KEY_TO_PARAMS,
+---made at UI load whether a trader is open or not); nil where the game has no such key.
+local function CategoryParams(key)
+    local map = rawget(_G, "ZO_TRADING_HOUSE_CATEGORY_KEY_TO_PARAMS")
+    return type(map) == "table" and key ~= nil and map[key] or nil
+end
+
+---A search as a list keeps it: a copy, checked against the game's categories as the game's Search
+---History checks its own (IsSearchTableValid, tradinghousesearchhistory_manager.lua:88-97), with the
+---category's first subcategory filled in where a search made by hand names none (the game's
+---Browse tab opens a category on its first, gamepad/tradinghousecategories_gamepad.lua:97).
+---@param search any
+---@return table|nil search, string|nil reason "not a search", "whole store", "unknown category", "unknown subcategory"
+function Store.CheckSearch(search)
+    if type(search) ~= "table" then
+        return nil, "not a search"
+    end
+    local copy = StoreUtils.CopySearch(search)
+    if not StoreUtils.Narrows(copy) then
+        return nil, "whole store"
+    end
+    local key = copy.SearchCategory
+    if key ~= nil and rawget(_G, "ZO_TRADING_HOUSE_CATEGORY_KEY_TO_PARAMS") then
+        local params = CategoryParams(key)
+        if not params then
+            return nil, "unknown category"
+        end
+        if copy.SearchSubcategory == nil then
+            copy.SearchSubcategory = params:GetSubcategoryKey(1)
+        elseif not params:GetSubcategoryIndexForKey(copy.SearchSubcategory) then
+            return nil, "unknown subcategory"
+        end
+    end
+    return copy, nil
+end
+
+---A category's words for the player, as the game's short description gives them
+---(GetCategoryDescriptionFromTable, tradinghousecategories_shared.lua:77-99): its name, and its
+---subcategory's where that is not the first ("all") one.
+local function CategoryWords(search)
+    local params = CategoryParams(search.SearchCategory)
+    if not params then
+        return tostring(search.SearchCategory)
+    end
+    local ok, text = pcall(function()
+        local parts = { params:GetFormattedName() }
+        local index = params:GetSubcategoryIndexForKey(search.SearchSubcategory)
+        if index and index ~= 1 then
+            parts[#parts + 1] = params:GetSubcategoryName(index)
+        end
+        return table.concat(parts, ", ")
+    end)
+    return ok and text or tostring(search.SearchCategory)
+end
+
 ---The words a search is shown by: the game's own short description at an open trader (its words
----and category, as Search History shows them), else its words and category key as saved.
+---and category, as Search History shows them), else its words and its category's name, read from
+---the game's categories, which need no trader.
 ---@param search table
 ---@return string
 function SL.DescribeSearch(search)
@@ -282,7 +338,7 @@ function SL.DescribeSearch(search)
         parts[#parts + 1] = search.NameSearch
     end
     if search.SearchCategory and search.SearchCategory ~= StoreUtils.ALL_ITEMS then
-        parts[#parts + 1] = tostring(search.SearchCategory)
+        parts[#parts + 1] = CategoryWords(search)
     end
     return #parts > 0 and table.concat(parts, ", ") or "search"
 end
@@ -312,15 +368,14 @@ end
 ---@param listId integer|nil nil: the active list; with no list at all, one named "Shopping List" is made
 ---@param options table|nil { label = string }: the words it is shown by (else SL.DescribeSearch)
 ---@return boolean added
----@return string reason "added", "already", "not a search", "whole store" (no words and no category), "no such list", "not loaded yet"
+---@return string reason "added", "already", "not a search", "whole store" (no words and no category), "unknown category", "unknown subcategory", "no such list", "not loaded yet"
 ---@return integer|nil searchId
 function SL.AddSearch(search, listId, options)
-    if type(search) ~= "table" then
-        return false, "not a search", nil
+    local checked, refused = Store.CheckSearch(search)
+    if not checked then
+        return false, refused, nil
     end
-    if not StoreUtils.Narrows(search) then
-        return false, "whole store", nil
-    end
+    search = checked
     if not SL.state.savedVars then
         return false, NOT_LOADED, nil
     end
@@ -340,7 +395,7 @@ function SL.AddSearch(search, listId, options)
     local searchId = book.nextQueryId or 1
     book.nextQueryId = searchId + 1
     local label = StoreUtils.CleanNote(options.label) or SL.DescribeSearch(search)
-    list.entries[#list.entries + 1] = { queryId = searchId, label = label, query = StoreUtils.CopySearch(search) }
+    list.entries[#list.entries + 1] = { queryId = searchId, label = label, query = search }
     Changed("search added", list.id, searchId)
     return true, "added", searchId
 end
@@ -350,7 +405,8 @@ end
 ---@param listId integer|nil nil: the active list
 ---@return integer|nil searchId
 function SL.FindSearch(search, listId)
-    local list = type(search) == "table" and ListFor(listId)
+    search = Store.CheckSearch(search)
+    local list = search and ListFor(listId)
     local entry = list and StoreUtils.FindQuery(list, search)
     return entry and entry.queryId or nil
 end

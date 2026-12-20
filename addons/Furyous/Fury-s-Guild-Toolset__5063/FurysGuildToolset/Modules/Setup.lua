@@ -67,111 +67,111 @@ end
 --   settings    opens its settings
 local FEATURES = {
     {
-        id = "members", name = "Members", always = true, tab = "members",
-        text = "Everyone in your guilds: rank, time in guild, time at rank, last online and note. Search, sort and export.",
-        tip = "Always on. Right-click a member there to whisper, mail, set their rank or kick them (every change asks first).",
+        id = "members", name = GetString(FURYSGUILDTOOLSET_MEMBERS_5), always = true, tab = "members",
+        text = GetString(FURYSGUILDTOOLSET_EVERYONE_IN_YOUR_GUILDS_RANK_TIME),
+        tip = GetString(FURYSGUILDTOOLSET_ALWAYS_ON_RIGHT_CLICK_A_MEMBER),
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "bank", suggested = true, name = "Bank alerts", reload = true, perGuild = true, tab = "bank",
-        text = "Lists members who take more from a guild bank in one day than your limits allow.",
-        tip = "You decide what happens: warn, demote, kick or dismiss, each with your click. Stacks put back whole don't count.\nLimits and who to ignore are set for each guild on the Guild rules page.",
+        id = "bank", suggested = true, name = GetString(FURYSGUILDTOOLSET_BANK_ALERTS), reload = true, perGuild = true, tab = "bank",
+        text = GetString(FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_TAKE_MORE_FROM),
+        tip = GetString(FURYSGUILDTOOLSET_YOU_DECIDE_WHAT_HAPPENS_WARN_DEMOTE),
         get = function() return Module("bank").sv.enabled end,
         set = function(on) Module("bank").sv.enabled = on end,
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "log", suggested = true, name = "History log", reload = true, tab = "log",
-        text = "Keeps a searchable record of bank items, bank gold and roster changes in your ticked guilds, with export.",
-        tip = "Bank alerts and Bank hoppers use this log when you click Rescan, so it is worth turning on with them.\nHow long events are kept is in the settings.",
+        id = "log", suggested = true, name = GetString(FURYSGUILDTOOLSET_HISTORY_LOG), reload = true, tab = "log",
+        text = GetString(FURYSGUILDTOOLSET_KEEPS_A_SEARCHABLE_RECORD_OF_BANK),
+        tip = GetString(FURYSGUILDTOOLSET_BANK_ALERTS_AND_BANK_HOPPERS_USE),
         get = function() return Module("log").sv.enabled end,
         set = function(on) Module("log").sv.enabled = on end,
         settings = function() GT.Settings:Open() end,
     },
     {
-        id = "inactive", suggested = true, name = "Inactive members", perGuild = true, tab = "inactive",
-        text = "Lists members who have been offline longer than the limit for their rank, so you can free up slots.",
-        tip = "Turns inactivity alerts on or off for all your guilds at once. Limits start at 30 days for officers, 21 for members and 14 for recruits.\nTo turn it on for one guild only, or to change a guild's limits, use the Guild rules page.",
+        id = "inactive", suggested = true, name = GetString(FURYSGUILDTOOLSET_INACTIVE_MEMBERS), perGuild = true, tab = "inactive",
+        text = GetString(FURYSGUILDTOOLSET_LISTS_MEMBERS_WHO_HAVE_BEEN_OFFLINE),
+        tip = GetString(FURYSGUILDTOOLSET_TURNS_INACTIVITY_ALERTS_ON_OR_OFF),
         get = InactiveOn,
         set = SetInactive,
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "hoppers", suggested = true, name = "Bank hoppers", reload = true, perGuild = true, tab = "watchlist",
-        text = "Lists people who join a guild and leave again soon after, often to empty the bank, on the Bad Guys tab with your watchlist and your guilds' blacklists.",
-        tip = "Right-click a hopper to blacklist them or add them to your watchlist.\nHow soon counts as a hop (48 hours to start) is set for each guild on the Guild rules page.",
+        id = "hoppers", suggested = true, name = GetString(FURYSGUILDTOOLSET_BANK_HOPPERS), reload = true, perGuild = true, tab = "watchlist",
+        text = GetString(FURYSGUILDTOOLSET_LISTS_PEOPLE_WHO_JOIN_A_GUILD),
+        tip = GetString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_HOPPER_TO_BLACKLIST),
         get = function() return Module("hoppers").sv.enabled end,
         set = SetHoppers,
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "capacity", suggested = true, name = "Bank space", perGuild = true, tab = "bank",
-        text = "Alerts you when a guild bank is nearly full.",
-        tip = "The game only lets an addon count a guild bank while it is open, so open each guild bank once to get its first count.\nHow full counts as nearly full (90% to start) is set for each guild on the Guild rules page.",
+        id = "capacity", suggested = true, name = GetString(FURYSGUILDTOOLSET_BANK_SPACE), perGuild = true, tab = "bank",
+        text = GetString(FURYSGUILDTOOLSET_ALERTS_YOU_WHEN_A_GUILD_BANK),
+        tip = GetString(FURYSGUILDTOOLSET_THE_GAME_ONLY_LETS_AN_ADDON),
         get = function() return Module("capacity").sv.enabled end,
         set = function(on) Module("capacity").sv.enabled = on; Module("capacity"):Listen() end,
         settings = function() GT.Settings:OpenRules() end,
     },
     {
-        id = "trader", name = "Trader and sales", reload = true, tab = "trader",
-        text = "Weekly totals: what the guild trader cost, every bid, sales tax earned, and what each member sold, gave or took.",
-        tip = "Fills the Trader tab from the guild history LibHistoire has saved.",
+        id = "trader", name = GetString(FURYSGUILDTOOLSET_TRADER_AND_SALES), reload = true, tab = "trader",
+        text = GetString(FURYSGUILDTOOLSET_WEEKLY_TOTALS_WHAT_THE_GUILD_TRADER),
+        tip = GetString(FURYSGUILDTOOLSET_FILLS_THE_TRADER_TAB_FROM_THE),
         get = function() return Module("trader").sv.enabled end,
         set = function(on) Module("trader").sv.enabled = on end,
         settings = function() GT.Settings:Open() end,
     },
     {
-        id = "recruit", name = "Recruiting", tab = "recruit",
-        text = "Zone ads with cooldowns and a tour from zone to zone. The ad waits in your chat box for your Enter.",
-        tip = "This switch is for Auto recruit: zone ads and the zone tour. Welcome messages, welcome mails and whisper leads are turned on separately on the Recruiting settings page.",
+        id = "recruit", name = GetString(FURYSGUILDTOOLSET_RECRUITING), tab = "recruit",
+        text = GetString(FURYSGUILDTOOLSET_ZONE_ADS_WITH_COOLDOWNS_AND_A),
+        tip = GetString(FURYSGUILDTOOLSET_THIS_SWITCH_IS_FOR_AUTO_RECRUIT),
         get = function() return Module("recruit").sv.enabled end,
         set = SetRecruit,
         settings = function() OpenPanel(Module("recruit").panel) end,
     },
     {
-        id = "events", name = "Events", tab = "events",
-        text = "Paste a Discord sign-up sheet and see who is in your group, who is missing and which slots are open.",
-        tip = "Works with sesh posts or any guild's own sign-up sheet. From the tab you can invite everyone online, advertise open slots and list the group in Group Finder.",
+        id = "events", name = GetString(FURYSGUILDTOOLSET_EVENTS_2), tab = "events",
+        text = GetString(FURYSGUILDTOOLSET_PASTE_A_DISCORD_SIGN_UP_SHEET),
+        tip = GetString(FURYSGUILDTOOLSET_WORKS_WITH_SESH_POSTS_OR_ANY),
         get = function() return Module("events").sv.enabled end,
         set = function(on) Module("events"):SetEnabled(on) end,
         settings = function() OpenPanel(Module("events").panel) end,
     },
     {
-        id = "raffle", name = "Raffle", reload = true, tab = "raffle",
-        text = "Runs a guild raffle: tickets bought with gold put in a guild bank or mailed to you, and a winners draw.",
-        tip = "The prize, ticket price and sale times are on the Raffle settings page.",
+        id = "raffle", name = GetString(FURYSGUILDTOOLSET_RAFFLE_2), reload = true, tab = "raffle",
+        text = GetString(FURYSGUILDTOOLSET_RUNS_A_GUILD_RAFFLE_TICKETS_BOUGHT),
+        tip = GetString(FURYSGUILDTOOLSET_THE_PRIZE_TICKET_PRICE_AND_SALE),
         get = function() return Module("raffle").sv.enabled end,
         set = function(on) Module("raffle").sv.enabled = on end,
         settings = function() OpenPanel(Module("raffle").panel) end,
     },
     {
-        id = "milestones", suggested = true, name = "Member anniversaries", reload = true, perGuild = true, tab = "members",
-        text = "When a member reaches 30, 90 or 365 days in the guild, a congratulation waits in guild chat for your Enter.",
-        tip = "Uses the join dates from roster history (Time in guild on the Members tab). The milestones and the message are in the settings under Member anniversaries.",
+        id = "milestones", suggested = true, name = GetString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), reload = true, perGuild = true, tab = "members",
+        text = GetString(FURYSGUILDTOOLSET_WHEN_A_MEMBER_REACHES_30_90),
+        tip = GetString(FURYSGUILDTOOLSET_USES_THE_JOIN_DATES_FROM_ROSTER),
         get = function() return Module("milestones").sv.enabled end,
         set = function(on) Module("milestones").sv.enabled = on end,
         settings = function() GT.Settings:Open() end,
     },
     {
-        id = "bankjunk", name = "Guild bank junk",
-        text = "Right-click a guild bank item to mark it as junk; a button at the guild bank takes every marked stack out and deconstructs, sells or destroys it.",
-        tip = "Deconstructable items wait for your next crafting station, items a merchant buys are marked as junk in your bag, the rest is destroyed. Each stack taken out shows in guild history as a withdrawal by you.",
+        id = "bankjunk", name = GetString(FURYSGUILDTOOLSET_GUILD_BANK_JUNK),
+        text = GetString(FURYSGUILDTOOLSET_RIGHT_CLICK_A_GUILD_BANK_ITEM),
+        tip = GetString(FURYSGUILDTOOLSET_DECONSTRUCTABLE_ITEMS_WAIT_FOR_YOUR_NEXT),
         get = function() return Module("bankjunk").sv.enabled end,
         set = function(on) Module("bankjunk").sv.enabled = on; Module("bankjunk"):Listen() end,
         settings = function() GT.Settings:Open() end,
     },
     {
-        id = "restack", name = "Guild bank restack",
-        text = "A Restack button at the guild bank puts part stacks of the same item back together, to free bank slots.",
-        tip = "Each move shows in guild history as a withdrawal and a deposit by you; Bank alerts count a stack put back whole as returned. Items you carry stay yours.",
+        id = "restack", name = GetString(FURYSGUILDTOOLSET_GUILD_BANK_RESTACK),
+        text = GetString(FURYSGUILDTOOLSET_A_RESTACK_BUTTON_AT_THE_GUILD),
+        tip = GetString(FURYSGUILDTOOLSET_EACH_MOVE_SHOWS_IN_GUILD_HISTORY),
         get = function() return Module("restack").sv.enabled end,
         set = function(on) Module("restack").sv.enabled = on; Module("restack"):Listen() end,
         settings = function() GT.Settings:Open() end,
     },
     {
         id = "crier", name = "Guild Crier", always = true, tab = "crier",
-        text = "Your saved guild, zone and whisper messages (click one to load it into chat; you press Enter), and the weekly guild mail.",
-        tip = "Always on. Open it from the Communications tab, with /fcrier or with a keybind.",
+        text = GetString(FURYSGUILDTOOLSET_YOUR_SAVED_GUILD_ZONE_AND_WHISPER),
+        tip = GetString(FURYSGUILDTOOLSET_ALWAYS_ON_OPEN_IT_FROM_THE),
         settings = OpenCrierSettings,
     },
 }
@@ -193,15 +193,15 @@ function Setup:OpenSettingsForTab(tabId)
 end
 
 -- Name of the settings page the gear opens for a tab, for its hover tip.
-local PAGE_NAMES = { rules = "Guild rules", recruit = "Recruiting", events = "Events", raffle = "Raffle", crier = "Guild Crier" }
+local PAGE_NAMES = { rules = GetString(FURYSGUILDTOOLSET_GUILD_RULES), recruit = GetString(FURYSGUILDTOOLSET_RECRUITING), events = GetString(FURYSGUILDTOOLSET_EVENTS_2), raffle = GetString(FURYSGUILDTOOLSET_RAFFLE_2), crier = "Guild Crier" }
 local RULES_TABS = { members = true, inactive = true, bank = true, watchlist = true, capacity = true }
 
 function Setup:SettingsPageForTab(tabId)
     local feature = FeatureForTab(tabId)
-    if not feature then return "the main settings page" end
+    if not feature then return GetString(FURYSGUILDTOOLSET_THE_MAIN_SETTINGS_PAGE) end
     local page = RULES_TABS[feature.tab] and PAGE_NAMES.rules or PAGE_NAMES[feature.tab]
-    if page then return "the " .. page .. " settings page" end
-    return "the main settings page"
+    if page then return GetString(FURYSGUILDTOOLSET_THE) .. page .. GetString(FURYSGUILDTOOLSET_SETTINGS_PAGE) end
+    return GetString(FURYSGUILDTOOLSET_THE_MAIN_SETTINGS_PAGE)
 end
 
 function Setup:Initialize(sv)
@@ -272,7 +272,7 @@ function Setup:WaitingNames()
 end
 
 function Setup:Reload()
-    GT.Actions.Confirm("Reload to apply", "Reload the UI now (a few seconds) so what you changed starts? Your choices are already saved.",
+    GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_RELOAD_TO_APPLY), GetString(FURYSGUILDTOOLSET_RELOAD_THE_UI_NOW_A_FEW),
         function() ReloadUI("ingame") end)
 end
 
@@ -283,8 +283,8 @@ function Setup:AskReload()
     local key = self:WaitingKey()
     if key == self.askedKey then return end
     self.askedKey = key
-    GT.Actions.Confirm("Reload to apply",
-        "These start or stop after a reload: " .. self:WaitingNames() .. ".\nReload the UI now (a few seconds)? Your choices are already saved. Cancel to reload later.",
+    GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_RELOAD_TO_APPLY),
+        GetString(FURYSGUILDTOOLSET_THESE_START_OR_STOP_AFTER_A) .. self:WaitingNames() .. GetString(FURYSGUILDTOOLSET_RELOAD_THE_UI_NOW_A_FEW_2),
         function() ReloadUI("ingame") end)
 end
 
@@ -313,10 +313,10 @@ end
 -- groups (the bank, your people, the trader, recruiting and events) instead of one long list,
 -- and new steps show the report window, the Guild tab, guild mail and Trader bidding.
 ------------------------------------------------------------------------------
-local NOTE_FIRST = "This guide shows you every part of Guild Toolset, one step at a time. Back, Next and Skip are at the bottom. Every switch here is the real one: what you set here is set."
-local NOTE_MIDDLE = "Rest your mouse on a switch to see what it does. Some only start after a reload: the last step has a Reload button for that."
-local NOTE_GUILD = "These are only the basics. Each guild's full rules are on the Guild rules settings page; the next step shows what is there."
-local NOTE_LAST = "You can open this guide again at any time with Start here in the report window's title bar, or by typing /fgt start."
+local NOTE_FIRST = GetString(FURYSGUILDTOOLSET_THIS_GUIDE_SHOWS_YOU_EVERY_PART)
+local NOTE_MIDDLE = GetString(FURYSGUILDTOOLSET_REST_YOUR_MOUSE_ON_A_SWITCH)
+local NOTE_GUILD = GetString(FURYSGUILDTOOLSET_THESE_ARE_ONLY_THE_BASICS_EACH)
+local NOTE_LAST = GetString(FURYSGUILDTOOLSET_YOU_CAN_OPEN_THIS_GUIDE_AGAIN)
 
 -- The guild the "Set up one guild" step shows: the one picked there, else the first guild you get alerts from.
 function Setup:WalkGuild()
@@ -346,8 +346,8 @@ local function FeatureSwitch(id)
     return { type = "checkbox", name = f.name, suggested = f.suggested,
         tooltip = function()
             local tip = f.text
-            if f.perGuild then tip = tip .. "\nOnly in the guilds you ticked in step 2." end
-            if f.reload then tip = tip .. "\nStarts or stops after a reload." end
+            if f.perGuild then tip = tip .. GetString(FURYSGUILDTOOLSET_ONLY_IN_THE_GUILDS_YOU_TICKED) end
+            if f.reload then tip = tip .. GetString(FURYSGUILDTOOLSET_STARTS_OR_STOPS_AFTER_A_RELOAD) end
             return tip
         end,
         getFunc = function() return f.get() == true end,
@@ -363,47 +363,47 @@ end
 
 function Setup:StepWelcome()
     local controls = Lines({
-        "Welcome, officer. This addon helps you run your guilds: it watches the bank and the roster, keeps your trader weeks, and helps you recruit, run events and raffles.",
-        "Everything starts turned off. You pick what you want, one step at a time.",
-        "Some switches say (suggested). Those make a good first setup for an officer. But nothing turns on unless you click it.",
-        "Nothing ever happens to a member without your click. Chat text waits in your chat box until you press Enter.",
-        "You work in the report window. Type /fgt to open it. Want a key for it? Press Esc, click Controls, then click Fury's Addons.",
+        GetString(FURYSGUILDTOOLSET_WELCOME_OFFICER_THIS_ADDON_HELPS_YOU),
+        GetString(FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_YOU_PICK),
+        GetString(FURYSGUILDTOOLSET_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE),
+        GetString(FURYSGUILDTOOLSET_NOTHING_EVER_HAPPENS_TO_A_MEMBER),
+        GetString(FURYSGUILDTOOLSET_YOU_WORK_IN_THE_REPORT_WINDOW),
     })
-    controls[#controls + 1] = { type = "button", name = "Open the report window", width = "half",
-        tooltip = "Opens the report window (/fgt) so you can look at it while you read.",
+    controls[#controls + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW), width = "half",
+        tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_SO),
         func = function() GT.Report:Show() end }
-    return { title = "Welcome to Fury's Guild Toolset", note = NOTE_FIRST, controls = controls }
+    return { title = GetString(FURYSGUILDTOOLSET_WELCOME_TO_FURY_S_GUILD_TOOLSET), note = NOTE_FIRST, controls = controls }
 end
 
 function Setup:StepGuilds()
     local controls = {}
     local guildIds = U.GetGuildIds()
     if #guildIds == 0 then
-        controls[1] = { type = "description", text = "You aren't in a guild on this account. Join one, then click Start here again." }
+        controls[1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD_2) }
     end
     for _, guildId in ipairs(guildIds) do
         local gid = guildId
         controls[#controls + 1] = { type = "checkbox", name = U.GuildName(gid),
-            tooltip = "Get alerts from this guild. Its history is read only while this is on.",
+            tooltip = GetString(FURYSGUILDTOOLSET_GET_ALERTS_FROM_THIS_GUILD_ITS),
             getFunc = function() return GT:IsAlertGuild(gid) end,
             setFunc = function() self:ToggleGuild(gid) end }
     end
-    controls[#controls + 1] = { type = "description", text = "Bank alerts, bank hoppers, inactive members and bank space only look at the guilds you tick here. The addon reads no history from the others, so it stays light." }
-    return { title = "Pick your guilds",
-        intro = "Tick the guilds you look after.",
+    controls[#controls + 1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_BANK_ALERTS_BANK_HOPPERS_INACTIVE_MEMBERS) }
+    return { title = GetString(FURYSGUILDTOOLSET_PICK_YOUR_GUILDS),
+        intro = GetString(FURYSGUILDTOOLSET_TICK_THE_GUILDS_YOU_LOOK_AFTER),
         controls = controls }
 end
 
 function Setup:StepBank()
     local controls = {}
     Feature(controls, "bank")
-    controls[#controls + 1] = { type = "description", text = "You decide what happens: warn, demote, kick or dismiss, each with your click. A stack put back whole doesn't count." }
+    controls[#controls + 1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_YOU_DECIDE_WHAT_HAPPENS_WARN_DEMOTE_2) }
     Feature(controls, "log")
     Feature(controls, "capacity")
     Feature(controls, "bankjunk")
     Feature(controls, "restack")
-    return { title = "Watch the guild bank", note = NOTE_MIDDLE,
-        intro = "Five switches for the guild bank. Bank alerts and the History log work best together.",
+    return { title = GetString(FURYSGUILDTOOLSET_WATCH_THE_GUILD_BANK), note = NOTE_MIDDLE,
+        intro = GetString(FURYSGUILDTOOLSET_FIVE_SWITCHES_FOR_THE_GUILD_BANK),
         controls = controls }
 end
 
@@ -412,9 +412,9 @@ function Setup:StepPeople()
     Feature(controls, "inactive")
     Feature(controls, "hoppers")
     Feature(controls, "milestones")
-    controls[#controls + 1] = { type = "description", text = "The Members tab is always on: your whole roster with rank, time in guild, last online and notes." }
-    return { title = "Watch your members", note = NOTE_MIDDLE,
-        intro = "Three switches for the people in your guilds.",
+    controls[#controls + 1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_THE_MEMBERS_TAB_IS_ALWAYS_ON) }
+    return { title = GetString(FURYSGUILDTOOLSET_WATCH_YOUR_MEMBERS), note = NOTE_MIDDLE,
+        intro = GetString(FURYSGUILDTOOLSET_THREE_SWITCHES_FOR_THE_PEOPLE_IN),
         controls = controls }
 end
 
@@ -422,33 +422,33 @@ function Setup:StepTrader()
     local controls = {}
     Feature(controls, "trader")
     for _, control in ipairs(Lines({
-        "Then open the Trader tab and use View to pick a list: your weeks, each trader's cost, top sellers, top items and more.",
-        "Trader bidding (View: Bids): make your own list of traders and amounts. The addon checks that your bids went in as planned. Next trader takes you to the next one you still have to bid on.",
-        "Member sales: what each member sold this week. Right-click a seller to thank them.",
+        GetString(FURYSGUILDTOOLSET_THEN_OPEN_THE_TRADER_TAB_AND),
+        GetString(FURYSGUILDTOOLSET_TRADER_BIDDING_VIEW_BIDS_MAKE_YOUR),
+        GetString(FURYSGUILDTOOLSET_MEMBER_SALES_WHAT_EACH_MEMBER_SOLD),
     })) do controls[#controls + 1] = control end
-    return { title = "Your guild trader", note = NOTE_MIDDLE,
-        intro = "Weekly numbers for your guild trader and guild store.",
+    return { title = GetString(FURYSGUILDTOOLSET_YOUR_GUILD_TRADER), note = NOTE_MIDDLE,
+        intro = GetString(FURYSGUILDTOOLSET_WEEKLY_NUMBERS_FOR_YOUR_GUILD_TRADER),
         controls = controls }
 end
 
 function Setup:StepCommunity()
     local controls = {}
     Feature(controls, "recruit")
-    controls[#controls + 1] = { type = "description", text = "Welcome messages, welcome mails and the Applications list are on the Recruit tab and its settings page." }
+    controls[#controls + 1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_WELCOME_MESSAGES_WELCOME_MAILS_AND_THE) }
     Feature(controls, "events")
     Feature(controls, "raffle")
-    return { title = "Recruit, events and raffles", note = NOTE_MIDDLE,
-        intro = "Three switches for growing your guild and keeping it busy.",
+    return { title = GetString(FURYSGUILDTOOLSET_RECRUIT_EVENTS_AND_RAFFLES), note = NOTE_MIDDLE,
+        intro = GetString(FURYSGUILDTOOLSET_THREE_SWITCHES_FOR_GROWING_YOUR_GUILD),
         controls = controls }
 end
 
 function Setup:StepAlwaysOn()
-    return { title = "Always on: Guild tab and Communications",
-        intro = "Two tabs need no switch. They work right away.",
+    return { title = GetString(FURYSGUILDTOOLSET_ALWAYS_ON_GUILD_TAB_AND_COMMUNICATIONS),
+        intro = GetString(FURYSGUILDTOOLSET_TWO_TABS_NEED_NO_SWITCH_THEY),
         controls = Lines({
-            "Guild tab: your message of the day and About us, your guild finder listing, and your ranks with every permission. Edit them right there. Every change asks first.",
-            "Communications tab: the Guild Crier (your saved guild, zone and whisper messages: click one and it waits in chat for your Enter) and Guild mail (see every guild mail that is out, write a new one, or send the week's events).",
-            "You can only change what your guild rank allows, the same as in the game.",
+            GetString(FURYSGUILDTOOLSET_GUILD_TAB_YOUR_MESSAGE_OF_THE),
+            GetString(FURYSGUILDTOOLSET_COMMUNICATIONS_TAB_THE_GUILD_CRIER_YOUR),
+            GetString(FURYSGUILDTOOLSET_YOU_CAN_ONLY_CHANGE_WHAT_YOUR),
         }) }
 end
 
@@ -460,10 +460,10 @@ function Setup:StepOneGuild()
     local function InactiveOff() return Off() or not M().inactiveEnabled end
     local controls = {
         { type = "description", text = function()
-            if Off() then return "Tick a guild in step 2 first (Back)." end
-            return "Pick the guild to set up. The others start the same way; set each one on the Guild rules page."
+            if Off() then return GetString(FURYSGUILDTOOLSET_TICK_A_GUILD_IN_STEP_2) end
+            return GetString(FURYSGUILDTOOLSET_PICK_THE_GUILD_TO_SET_UP)
           end },
-        { type = "dropdown", name = "Guild",
+        { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_GUILD_2),
           choices = function()
               local names = {}
               for _, guildId in ipairs(U.GetGuildIds()) do
@@ -481,84 +481,84 @@ function Setup:StepOneGuild()
           getFunc = function() return self:WalkGuild() end,
           setFunc = function(v) self.walkGuild = v end,
           disabled = Off },
-        { type = "header", name = "Inactive members" },
-        { type = "checkbox", name = "Inactivity alerts", suggested = true, tooltip = "Lists members offline longer than the limit for their rank.",
+        { type = "header", name = GetString(FURYSGUILDTOOLSET_INACTIVE_MEMBERS) },
+        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_INACTIVITY_ALERTS), suggested = true, tooltip = GetString(FURYSGUILDTOOLSET_LISTS_MEMBERS_OFFLINE_LONGER_THAN_THE),
           getFunc = function() return not Off() and M().inactiveEnabled == true end,
           setFunc = function(v) M().inactiveEnabled = v Refresh() end, disabled = Off },
-        { type = "slider", name = "Officers: offline after (days)", min = 1, max = 180, step = 1,
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_OFFICERS_OFFLINE_AFTER_DAYS), min = 1, max = 180, step = 1,
           getFunc = function() return Off() and 30 or M().officerDays end,
           setFunc = function(v) M().officerDays = v Refresh() end, disabled = InactiveOff },
-        { type = "slider", name = "Members: offline after (days)", min = 1, max = 180, step = 1,
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_MEMBERS_OFFLINE_AFTER_DAYS), min = 1, max = 180, step = 1,
           getFunc = function() return Off() and 21 or M().memberDays end,
           setFunc = function(v) M().memberDays = v Refresh() end, disabled = InactiveOff },
-        { type = "slider", name = "Recruits: offline after (days)", min = 1, max = 180, step = 1,
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_RECRUITS_OFFLINE_AFTER_DAYS), min = 1, max = 180, step = 1,
           getFunc = function() return Off() and 14 or M().recruitDays end,
           setFunc = function(v) M().recruitDays = v Refresh() end, disabled = InactiveOff },
-        { type = "header", name = "Bank alerts: stacks taken in one day" },
-        { type = "slider", name = "Warn at (0 = never)", min = 0, max = 200, step = 1,
-          tooltip = "Stacks a member takes from the guild bank in one day before you get a warning. Bank alerts must be on (step 3).",
+        { type = "header", name = GetString(FURYSGUILDTOOLSET_BANK_ALERTS_STACKS_TAKEN_IN_ONE) },
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_WARN_AT_0_NEVER), min = 0, max = 200, step = 1,
+          tooltip = GetString(FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_FROM_THE),
           getFunc = function() return Off() and 0 or B().warnAt end,
           setFunc = function(v) B().warnAt = v end, disabled = Off },
-        { type = "slider", name = "Demote at (0 = never)", min = 0, max = 200, step = 1,
-          tooltip = "Stacks a member takes in one day before they are flagged for a demotion. Nothing happens without your click.",
+        { type = "slider", name = GetString(FURYSGUILDTOOLSET_DEMOTE_AT_0_NEVER), min = 0, max = 200, step = 1,
+          tooltip = GetString(FURYSGUILDTOOLSET_STACKS_A_MEMBER_TAKES_IN_ONE),
           getFunc = function() return Off() and 0 or B().demoteAt end,
           setFunc = function(v) B().demoteAt = v end, disabled = Off },
     }
-    return { title = "Set up one guild", note = NOTE_GUILD, controls = controls }
+    return { title = GetString(FURYSGUILDTOOLSET_SET_UP_ONE_GUILD), note = NOTE_GUILD, controls = controls }
 end
 
 -- 1.34.84 (Albert: "a lot more about the per guild settings pages"): what is on the Guild
 -- rules page, part by part, in the order the page shows them.
 function Setup:StepRules()
     local parts = {
-        { "Bank limits", "How many stacks, or how much gold, a member may take in a day before a warning, a demotion flag or a kick flag." },
-        { "Bank: who to ignore", "Ranks and people the bank alerts never flag, such as officers and your bank alts." },
-        { "Bank: actions and mail", "What Warn and Demote do, the texts they send, and auto-demote. Auto-demote is the only thing the toolset ever does by itself, and only if you turn it on." },
-        { "Bank space", "How full counts as nearly full." },
-        { "Bank hoppers and watchlist", "How soon after joining a leave counts as a hop." },
-        { "Inactive members", "Days offline for each rank, and which ranks are not checked." },
-        { "Contact texts and mails", "The whisper and mail texts for this guild, and the mail sent when you kick or blacklist." },
+        { GetString(FURYSGUILDTOOLSET_BANK_LIMITS), GetString(FURYSGUILDTOOLSET_HOW_MANY_STACKS_OR_HOW_MUCH) },
+        { GetString(FURYSGUILDTOOLSET_BANK_WHO_TO_IGNORE), GetString(FURYSGUILDTOOLSET_RANKS_AND_PEOPLE_THE_BANK_ALERTS) },
+        { GetString(FURYSGUILDTOOLSET_BANK_ACTIONS_AND_MAIL), GetString(FURYSGUILDTOOLSET_WHAT_WARN_AND_DEMOTE_DO_THE) },
+        { GetString(FURYSGUILDTOOLSET_BANK_SPACE), GetString(FURYSGUILDTOOLSET_HOW_FULL_COUNTS_AS_NEARLY_FULL) },
+        { GetString(FURYSGUILDTOOLSET_BANK_HOPPERS_AND_WATCHLIST), GetString(FURYSGUILDTOOLSET_HOW_SOON_AFTER_JOINING_A_LEAVE) },
+        { GetString(FURYSGUILDTOOLSET_INACTIVE_MEMBERS), GetString(FURYSGUILDTOOLSET_DAYS_OFFLINE_FOR_EACH_RANK_AND) },
+        { GetString(FURYSGUILDTOOLSET_CONTACT_TEXTS_AND_MAILS), GetString(FURYSGUILDTOOLSET_THE_WHISPER_AND_MAIL_TEXTS_FOR) },
     }
     local controls = {}
     for _, part in ipairs(parts) do
         controls[#controls + 1] = { type = "description", title = part[1], text = part[2] }
     end
-    controls[#controls + 1] = { type = "description", text = "Set one guild the way you like it, then use Copy rules from in the next guild's box. After changing bank limits, click Rescan alerts on that page." }
-    controls[#controls + 1] = { type = "button", name = "Open Guild rules", width = "half",
-        tooltip = "Opens the Guild rules settings page. Each guild you ticked has its own box there (a guild ticked just now gets its box after a reload).",
+    controls[#controls + 1] = { type = "description", text = GetString(FURYSGUILDTOOLSET_SET_ONE_GUILD_THE_WAY_YOU) }
+    controls[#controls + 1] = { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_GUILD_RULES), width = "half",
+        tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE),
         func = function() GT.Settings:OpenRules() end }
-    return { title = "Each guild has its own rules",
-        intro = "What you just set is a small part of one guild's rules. Every guild you ticked has its own full set on the Guild rules settings page, so a strict trading guild and a relaxed social guild can run side by side. Here is what is on that page for each guild.",
+    return { title = GetString(FURYSGUILDTOOLSET_EACH_GUILD_HAS_ITS_OWN_RULES),
+        intro = GetString(FURYSGUILDTOOLSET_WHAT_YOU_JUST_SET_IS_A),
         controls = controls }
 end
 
 function Setup:StepLibHistoire()
     local lines = {
-        "1. Open the Guild window (G), then History. LibHistoire's window opens beside it.",
-        "2. Click a guild, then the gear at the right end of a category's row, then Request Mode.",
-        "3. In the guilds you look after: Roster, Bank Items, Bank Gold and Trader on Automatic.",
-        "4. Unlocks, Customization and Alliance War: Force off.",
-        "5. Guilds you don't look after: Force off, unless another addon of yours needs them.",
-        "6. LibHistoire keeps these choices for each account: do it once on every account you play.",
+        GetString(FURYSGUILDTOOLSET_N1_OPEN_THE_GUILD_WINDOW_G),
+        GetString(FURYSGUILDTOOLSET_N2_CLICK_A_GUILD_THEN_THE),
+        GetString(FURYSGUILDTOOLSET_N3_IN_THE_GUILDS_YOU_LOOK),
+        GetString(FURYSGUILDTOOLSET_N4_UNLOCKS_CUSTOMIZATION_AND_ALLIANCE_WAR),
+        GetString(FURYSGUILDTOOLSET_N5_GUILDS_YOU_DON_T_LOOK),
+        GetString(FURYSGUILDTOOLSET_N6_LIBHISTOIRE_KEEPS_THESE_CHOICES_FOR),
     }
     local controls = {}
     for _, line in ipairs(lines) do controls[#controls + 1] = { type = "description", text = line } end
-    return { title = "Set up LibHistoire (recommended)",
-        intro = "LibHistoire fetches the guild history the toolset reads. It keeps up faster when it only fetches what you use. This part happens in LibHistoire's own window, so there are no switches here.",
+    return { title = GetString(FURYSGUILDTOOLSET_SET_UP_LIBHISTOIRE_RECOMMENDED),
+        intro = GetString(FURYSGUILDTOOLSET_LIBHISTOIRE_FETCHES_THE_GUILD_HISTORY_THE),
         controls = controls }
 end
 
 -- 1.34.84: how to use the addon once it is set up.
 function Setup:StepUse()
-    return { title = "How to use the report window", intro = "The report window is where you work. Type /fgt to open it.",
+    return { title = GetString(FURYSGUILDTOOLSET_HOW_TO_USE_THE_REPORT_WINDOW), intro = GetString(FURYSGUILDTOOLSET_THE_REPORT_WINDOW_IS_WHERE_YOU),
         controls = Lines({
-            "1. Each tab is one feature. A tab that isn't turned on has a dim name, and a Set up button inside.",
-            "2. Right-click any row to see what you can do with that member: whisper, mail, set rank, kick. Every change asks first.",
-            "3. Rest your mouse on any button, tab or row for a short tip.",
-            "4. Export / copy on each tab copies the list, ready to paste into Excel, Google Sheets or Discord.",
-            "5. The gear at the top right opens the settings of the tab you are on.",
-            "6. Alerts come to you in chat and on screen while you play.",
-            "7. A guild acting differently from the others? Its rules are different. Open Guild rules, then that guild's box.",
+            GetString(FURYSGUILDTOOLSET_N1_EACH_TAB_IS_ONE_FEATURE),
+            GetString(FURYSGUILDTOOLSET_N2_RIGHT_CLICK_ANY_ROW_TO),
+            GetString(FURYSGUILDTOOLSET_N3_REST_YOUR_MOUSE_ON_ANY),
+            GetString(FURYSGUILDTOOLSET_N4_EXPORT_COPY_ON_EACH_TAB),
+            GetString(FURYSGUILDTOOLSET_N5_THE_GEAR_AT_THE_TOP),
+            GetString(FURYSGUILDTOOLSET_N6_ALERTS_COME_TO_YOU_IN),
+            GetString(FURYSGUILDTOOLSET_N7_A_GUILD_ACTING_DIFFERENTLY_FROM),
         }) }
 end
 
@@ -581,42 +581,42 @@ function Setup:StepDone()
             end
             local text
             if guilds == 0 and on == 0 then
-                text = "Nothing is on yet, so the toolset won't alert you about anything. The Members tab and the Guild Crier still work. Click Back to pick guilds and features, or come back later with Start here."
+                text = GetString(FURYSGUILDTOOLSET_NOTHING_IS_ON_YET_SO_THE)
             elseif on == 0 then
-                text = string.format("Alerts from %d %s, but no feature is on yet, so there is nothing to alert you about. Click Back to pick some.", guilds, guilds == 1 and "guild" or "guilds")
+                text = string.format(GetString(FURYSGUILDTOOLSET_ALERTS_FROM_BUT_NO_FEATURE_IS), guilds, guilds == 1 and (GetString(FURYSGUILDTOOLSET_GUILD_4)) or GetString(FURYSGUILDTOOLSET_GUILDS_2))
             else
-                text = string.format("Alerts from %d %s. %d of %d features on: %s.", guilds, guilds == 1 and "guild" or "guilds", on, total, table.concat(names, ", "))
-                if guilds == 0 then text = text .. "\n|cFFC857No guild is ticked, so the bank, hopper, inactivity and bank space alerts have nowhere to look. Click Back to step 2.|r" end
+                text = string.format(GetString(FURYSGUILDTOOLSET_ALERTS_FROM_OF_FEATURES_ON), guilds, guilds == 1 and (GetString(FURYSGUILDTOOLSET_GUILD_4)) or GetString(FURYSGUILDTOOLSET_GUILDS_2), on, total, table.concat(names, ", "))
+                if guilds == 0 then text = text .. GetString(FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_SO_THE) end
             end
             if self:NeedsReload() then
-                return text .. "\n|cFFC857Waiting for a reload: " .. self:WaitingNames() .. ".|r"
+                return text .. GetString(FURYSGUILDTOOLSET_WAITING_FOR_A_RELOAD) .. self:WaitingNames() .. ".|r"
             end
-            return text .. "\nNothing is waiting for a reload."
+            return text .. GetString(FURYSGUILDTOOLSET_NOTHING_IS_WAITING_FOR_A_RELOAD)
           end },
-        { type = "button", name = "Reload to apply", width = "half",
-          tooltip = "Reloads the interface (a few seconds) so what you changed starts, after a pop-up that lets you cancel.",
+        { type = "button", name = GetString(FURYSGUILDTOOLSET_RELOAD_TO_APPLY), width = "half",
+          tooltip = GetString(FURYSGUILDTOOLSET_RELOADS_THE_INTERFACE_A_FEW_SECONDS),
           func = function() self:Reload() end, disabled = function() return not self:NeedsReload() end },
-        { type = "button", name = "Open the report window", width = "half",
-          tooltip = "Opens the report window (/fgt), where you work: one tab per feature.",
+        { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_THE_REPORT_WINDOW), width = "half",
+          tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_REPORT_WINDOW_FGT_WHERE),
           func = function() GT.Report:Show() end },
-        { type = "button", name = "Open settings", width = "half",
-          tooltip = "Opens Guild Toolset settings, where every feature has its own box with all its details.",
+        { type = "button", name = GetString(FURYSGUILDTOOLSET_OPEN_SETTINGS), width = "half",
+          tooltip = GetString(FURYSGUILDTOOLSET_OPENS_GUILD_TOOLSET_SETTINGS_WHERE_EVERY),
           func = function() GT.Settings:Open() end },
-        { type = "button", name = "Guild rules", width = "half",
-          tooltip = "Opens the Guild rules settings page: each guild's own box with its bank limits, who to ignore, inactivity limits, mail texts and more.",
+        { type = "button", name = GetString(FURYSGUILDTOOLSET_GUILD_RULES), width = "half",
+          tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_SETTINGS_PAGE_2),
           func = function() GT.Settings:OpenRules() end },
-        { type = "button", name = "Video tutorial", width = "half",
-          tooltip = "Opens the video tutorial in your web browser. The game asks first.",
+        { type = "button", name = GetString(FURYSGUILDTOOLSET_VIDEO_TUTORIAL), width = "half",
+          tooltip = GetString(FURYSGUILDTOOLSET_OPENS_THE_VIDEO_TUTORIAL_IN_YOUR),
           func = function() RequestOpenUnsafeURL(VIDEO_URL) end },
-        { type = "description", text = "Type /fgt help to see every chat command." },
+        { type = "description", text = GetString(FURYSGUILDTOOLSET_TYPE_FGT_HELP_TO_SEE_EVERY) },
     }
-    return { title = "You're set", note = NOTE_LAST, controls = controls }
+    return { title = GetString(FURYSGUILDTOOLSET_YOU_RE_SET), note = NOTE_LAST, controls = controls }
 end
 
 function Setup:ShowWalkthrough()
     if not self.walk then
         self.walk = GT.Theme.SettingsWindow(nil, {
-            title = "Fury's Guild Toolset: Start here", version = GT.version,
+            title = GetString(FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_START_HERE), version = GT.version,
             steps = { self:StepWelcome(), self:StepGuilds(), self:StepBank(), self:StepPeople(), self:StepOneGuild(), self:StepRules(),
                 self:StepTrader(), self:StepCommunity(), self:StepAlwaysOn(), self:StepLibHistoire(), self:StepUse(), self:StepDone() },
             onDone = function()

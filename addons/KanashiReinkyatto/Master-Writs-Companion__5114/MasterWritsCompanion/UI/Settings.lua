@@ -146,11 +146,7 @@ function MasterWritsCompanion.Settings.MailAuthors()
   -- The mail window is a game window: ours would cover it.
   MasterWritsCompanion.UI.StepAside()
   local subject = "MasterWrits Companion " .. MasterWritsCompanion.VERSION
-  if MAIL_SEND and MAIL_SEND.ComposeMailTo then
-    MAIL_SEND:ComposeMailTo(FEEDBACK_TO, subject)
-  else
-    SCENE_MANAGER:Show("mailSend")
-  end
+  MAIL_SEND:ComposeMailTo(FEEDBACK_TO, subject)
 end
 
 function MasterWritsCompanion.Settings.OnMailEnter(control)

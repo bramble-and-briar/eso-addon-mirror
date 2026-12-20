@@ -6,7 +6,7 @@
 --   Table.New({ screen = name, rows = n })   a table on the screen control of that name (its Headers, Rows and
 --                                 Empty children, src/ui/Screen.xml), with n rows in sight
 --   tbl:Columns(columns, place, marks)   the columns of a view (Views.Declare), the place handed to each cell,
---                                 and the view's marks on a row: marks.frame, marks.heading and marks.group
+--                                 and the view's marks on a row: marks.frame, marks.heading, marks.group and marks.span
 --                                 (nil: none; ui/TableSections.lua says how a table falls into sections). The
 --                                 columns are laid out across the row by ui/TableDraw.lua's rule (its Columns)
 --   tbl:Sorted(columnId, order)   which header carries the mark of the order asked for ("up" or "down"). A
@@ -223,7 +223,7 @@ function Table.New(options)
     control:SetHidden(true)
     local slot = { control = control, cells = {}, words = {}, wide = {}, aligned = {}, why = {}, row = nil, shown = false, stale = false, final = nil, line = 0,
       parts = { frame = control:GetNamedChild("Frame"), icon = control:GetNamedChild("Icon"),
-        heading = control:GetNamedChild("Heading"), line = control:GetNamedChild("Line") }, shows = {} }
+        heading = control:GetNamedChild("Heading"), line = control:GetNamedChild("Line"), span = control:GetNamedChild("Span") }, shows = {} }
     Controls.Color(slot.parts.heading, "normal")   -- the game's gold of a list's section heading
     for c = 1, CELLS do
       slot.cells[c] = control:GetNamedChild("Cell" .. c)
@@ -272,6 +272,7 @@ function Table:Columns(columns, place, marks)
   end
   self.columns, self.columnCount, self.place = columns, #columns, place
   self.frameOf, self.headingOf, self.groupOf = marks and marks.frame, marks and marks.heading, marks and marks.group
+  self.spanOf = marks and marks.span
   self.groupsTold = nil
   self.iconAt, self.byText, self.keys, self.back.keys = nil, nil, nil, nil
   for c = 1, self.columnCount do

@@ -1,0 +1,13 @@
+## Title: FocusAbilities
+## Description: Shows which skill to use when, as an arc around your character. / Zeigt als Bogen um den Charakter, welche Fertigkeit wann dran ist.
+## Author: @leahciM70
+## Version: 1.0.2
+## AddOnVersion: 10002
+## APIVersion: 101051 101052
+## DependsOn: LibAddonMenu-2.0>=43
+## SavedVariables: FocusAbilitiesSV
+
+lang/en.lua
+lang/$(language).lua
+FocusAbilities.lua
+Settings.lua

@@ -159,6 +159,7 @@ end
 
 E.RegisterTable({
     name = "classes",
+    saveKey = playerGender, -- the names can depend on it
     desc = "Playable classes and their skill lines",
     key = "id",
     columns = {
@@ -193,6 +194,7 @@ E.RegisterTable({
 
 E.RegisterTable({
     name = "class_skill_lines",
+    saveKey = playerGender, -- the names can depend on it
     desc = "Skill lines of every class, including classes you don't play",
     key = "id",
     columns = {
@@ -224,6 +226,7 @@ E.RegisterTable({
 
 E.RegisterTable({
     name = "races",
+    saveKey = playerGender, -- the names can depend on it
     desc = "Playable races",
     key = "id",
     columns = { { "id", "int", "Race id" }, { "name", "text", "Race name" } },

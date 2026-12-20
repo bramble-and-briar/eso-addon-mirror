@@ -21,7 +21,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [GamePadHelper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/olegbl/GamePadHelper__3268) | olegbl | PC / Mac | 1.06.19 |
 | [GamePadHelper (11.1.0)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/quelron/GamePadHelper-11.1.0__4253) | quelron | PC / Mac | 1.03 |
 | [GamepadHUDCustomizer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Wayzminn/GamepadHUDCustomizer__9a1d3850-22ef-484a-baa5-b7c30d0f31a2) | Wayzminn | Console | — |
-| [Gamer_sa22 Addon Testing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gamer_sa22/Gamer_sa22-Addon-Testing__93ab810e-7b13-4feb-8bb9-ecfadf17dace) | Gamer_sa22 | Console | — |
+| [GAMERSA22 TESTING ADDON](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Gamer_sa22/GAMERSA22-TESTING-ADDON__93ab810e-7b13-4feb-8bb9-ecfadf17dace) | Gamer_sa22 | Console | — |
 | [Gamma](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/FiNk3F13/Gamma__202b48d5-1fa7-42bb-aeed-fc06f01a7874) | FiNk3F13 | Console | — |
 | [GammaScry](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Latetide/GammaScry__3991) | Latetide | PC / Mac | 1.0.2 |
 | [GampeadChatNoFade](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Baertram/GampeadChatNoFade__3224) | Baertram | PC / Mac | 2 |
@@ -38,6 +38,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [GearSetsSort](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/megawriter/GearSetsSort__1608) | megawriter | PC / Mac | 2.0.0.5 |
 | [Gearswap](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Adalan/Gearswap__961) | Adalan | PC / Mac | 1.46 |
 | [GearTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/thewizadt/GearTracker__fa5da270-ccfe-454b-ba19-4599992e272a) | thewizadt | Console | — |
+| [Geflüster der Mephala - Guild Hall Travel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Halbhand/Geflüster-der-Mephala---Guild-Hall-Travel__5257) | Halbhand | PC / Mac | 0.11 |
 | [GeldisBarsRestyle](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geldis/GeldisBarsRestyle__3968) | Geldis | PC / Mac | 1.04 |
 | [GeodeOpener](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Deividgp/GeodeOpener__2922) | Deividgp | PC / Mac | 0.9.3 |
 | [Geurts Build Snapshot](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Geurtsy/Geurts-Build-Snapshot__5173) | Geurtsy | PC / Mac | 1.3.13 |
@@ -65,7 +66,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Go Fast Don't Die](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Drezzek/Go-Fast-Don-t-Die__3332) | Drezzek | PC / Mac | 1.4 |
 | [Go Home](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/static_recharge/Go-Home__1604) | static_recharge | PC / Mac | 8.0.0 |
 | [GoA_DolgubonsLazyWritCreatorUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_DolgubonsLazyWritCreatorUAPatch__4703) | Iriya_Altmer | PC / Mac | 1.77 |
-| [GoA_ESO_UA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_ESO_UA__4702) | Iriya_Altmer | PC / Mac | 1.48.44 |
+| [GoA_ESO_UA](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_ESO_UA__4702) | Iriya_Altmer | PC / Mac | 1.48.47 |
 | [GoA_FCOLockpickerUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_FCOLockpickerUAPatch__4733) | Iriya_Altmer | PC / Mac | 1.0 |
 | [GoA_HarvestMapUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_HarvestMapUAPatch__4707) | Iriya_Altmer | PC / Mac | 1.1 |
 | [GoA_TamrielTradeCentreUAPatch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Iriya_Altmer/GoA_TamrielTradeCentreUAPatch__4705) | Iriya_Altmer | PC / Mac | 1.4 |
@@ -106,6 +107,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [GridList Clean Skin](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tonyleila/GridList-Clean-Skin__2299) | Tonyleila | PC / Mac | 02 |
 | [GridList Skins](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KLISK/GridList-Skins__2304) | KLISK | PC / Mac | 0.2 |
 | [GRILLO CRAFT](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ElTioGrillo/GRILLO-CRAFT__363e551a-25d0-463d-8c1e-2c96e7fcd77b) | ElTioGrillo | Console | — |
+| [Grillo UI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ElTioGrillo/Grillo-UI__4e3c5175-19fd-4274-b147-6e0fa81a803a) | ElTioGrillo | Console | — |
 | [Grim Focus Counter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/g4rr3t/Grim-Focus-Counter__1918) | g4rr3t | PC / Mac | 1.6.0 |
 | [Grim Focus Counter but it counts to 10](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/montewtf/Grim-Focus-Counter-but-it-counts-to-10__4426) | montewtf | PC / Mac | 2.0 |
 | [Grim Focus Counter U47 Update](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Asquart/Grim-Focus-Counter-U47-Update__4223) | Asquart | PC / Mac | 1.8.1 |

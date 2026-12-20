@@ -12,6 +12,28 @@ ScanUtils.MIN_LAST_ID = 240000
 ScanUtils.EMPTY_GAP = 30000
 ScanUtils.HARD_CAP = 1000000
 
+-- The catalog's own category for the furnishings the database gives no source: the built-in
+-- list's datamined ids (the database's "rumour" records) and what the tail check finds. Inside it
+-- the game's categories are its subcategories. Its key is a whole number far above the game's
+-- category ids (two and three digits): 2.0.0's -1 is the one new key shape that build saved, and the
+-- console raised its corrupt-save error at that build's first save of a catalog (2026-12-18), so
+-- every key saved stays a whole number of 0 or more, as 1.x saved.
+ScanUtils.DATAMINED = 1000000
+-- The tail check walks the ids past the built-in list's last one, where a patch adds its items,
+-- and stops after TAIL_EMPTY_GAP ids in a row that hold no item. An id that holds nothing costs
+-- no pool (0.9.1 field notes); an item met for the first time costs about 0.8 KB that the game
+-- keeps, so it also stops after TAIL_MAX_ITEMS items of any type (about 4 MB).
+ScanUtils.TAIL_EMPTY_GAP = 5000
+ScanUtils.TAIL_MAX_ITEMS = 5000
+-- The tail check runs only while this much of the add-on pool is free: 30 MB keeps it under the
+-- game's 70 MB warning, since it may run at load with no screen open and no player asking.
+ScanUtils.TAIL_RESERVE_MB = 30
+-- A saved catalog of another shape is built again (2: the Datamined category under -1, 2.0.0;
+-- 3: under ScanUtils.DATAMINED).
+ScanUtils.CATALOG_FORMAT = 3
+ScanUtils.STOPPED_MEMORY = "add-on memory"
+ScanUtils.STOPPED_ITEMS = "item limit"
+
 -- Item link: |H<style>:item:<id>:<subtype>:<level>: then 18 more fields. Furnishing links the game
 -- hands out carry the quality (1-5) in subtype and level 1 (console log, Preview Anywhere 0.3.0:
 -- "|H0:item:120648:2:1:0:...|h|h"). Lookups ask with subtype 0; the list builds the game's form.
@@ -89,6 +111,87 @@ function ScanUtils.ExpandRanges(ranges)
         end
     end
     return ids
+end
+
+---Whether an id is in (first id, run length) pairs sorted by first id.
+---@param ranges integer[]|nil
+---@param itemId integer
+---@return boolean
+function ScanUtils.InRanges(ranges, itemId)
+    if type(ranges) ~= "table" then
+        return false
+    end
+    local low, high = 1, math.floor(#ranges / 2)
+    while low <= high do
+        local middle = math.floor((low + high) / 2)
+        local first = ranges[middle * 2 - 1]
+        if itemId < first then
+            high = middle - 1
+        elseif itemId >= first + ranges[middle * 2] then
+            low = middle + 1
+        else
+            return true
+        end
+    end
+    return false
+end
+
+---Last id of (first id, run length) pairs sorted by first id (0 when there are none).
+---@param ranges integer[]|nil
+---@return integer
+function ScanUtils.LastRangeId(ranges)
+    if type(ranges) ~= "table" or #ranges < 2 then
+        return 0
+    end
+    return ranges[#ranges - 1] + ranges[#ranges] - 1
+end
+
+---First id the tail check asks about: the one after the built-in list's last, sourced or datamined.
+---@param seed table|nil FurnishingCatalog.Seed
+---@return integer
+function ScanUtils.TailFrom(seed)
+    seed = seed or {}
+    local last = math.max(ScanUtils.LastRangeId(seed.ranges), ScanUtils.LastRangeId(seed.datamined))
+    return last > 0 and last + 1 or ScanUtils.FIRST_ID
+end
+
+---Whether the tail check is done after having checked every id up to and including lastScannedId.
+---@param lastScannedId integer
+---@param lastValidId integer highest id so far that held any item (0 = none yet)
+---@param fromId integer the first id the check asked about
+---@return boolean
+function ScanUtils.IsTailDone(lastScannedId, lastValidId, fromId)
+    return (lastScannedId - math.max(lastValidId, fromId - 1)) >= ScanUtils.TAIL_EMPTY_GAP or lastScannedId >= ScanUtils.HARD_CAP
+end
+
+---A saved tail check holds for the client version and the built-in list it ran against; one cut
+---short by add-on memory does not, so a later load or open runs it again.
+---@param tail any
+---@param stamp string
+---@param seedVersion string
+---@return boolean
+function ScanUtils.IsTailUsable(tail, stamp, seedVersion)
+    return type(tail) == "table" and tail.stamp == stamp and tail.seedVersion == seedVersion and type(tail.found) == "table" and tail.stopped ~= ScanUtils.STOPPED_MEMORY
+end
+
+---Log lines naming found furnishings, a few to a line: "227223 Sun Bird Rebirth Fountain; ...".
+---@param ids integer[]
+---@param nameOf fun(itemId: integer): string
+---@param perLine integer
+---@return string[]
+function ScanUtils.FoundLines(ids, nameOf, perLine)
+    local lines, parts = {}, {}
+    for _, itemId in ipairs(ids) do
+        parts[#parts + 1] = tostring(itemId) .. " " .. tostring(nameOf(itemId))
+        if #parts == perLine then
+            lines[#lines + 1] = table.concat(parts, "; ")
+            parts = {}
+        end
+    end
+    if #parts > 0 then
+        lines[#lines + 1] = table.concat(parts, "; ")
+    end
+    return lines
 end
 
 ---The value listed for a key in the built-in list's flat (key, value) pairs.
@@ -216,7 +319,7 @@ end
 ---@param seedVersion string
 ---@return boolean
 function ScanUtils.IsCatalogUsable(catalog, stamp, seedVersion)
-    if type(catalog) ~= "table" or catalog.stamp ~= stamp or type(catalog.tree) ~= "table" then
+    if type(catalog) ~= "table" or catalog.stamp ~= stamp or type(catalog.tree) ~= "table" or catalog.format ~= ScanUtils.CATALOG_FORMAT then
         return false
     end
     if type(catalog.total) ~= "number" or catalog.total <= 0 then
@@ -225,13 +328,15 @@ function ScanUtils.IsCatalogUsable(catalog, stamp, seedVersion)
     return catalog.source == "full" or catalog.seedVersion == seedVersion
 end
 
----Saved progress of a full scan can be continued when it is from this client version.
+---Saved progress of a full scan can be continued when it is from this client version and files
+---into this catalog shape (one paused before Datamined would mix the two).
 ---@param progress any
 ---@param stamp string
 ---@return boolean
 function ScanUtils.IsProgressUsable(progress, stamp)
     return type(progress) == "table"
         and progress.kind == "full"
+        and progress.format == ScanUtils.CATALOG_FORMAT
         and progress.stamp == stamp
         and type(progress.tree) == "table"
         and type(progress.nextId) == "number"

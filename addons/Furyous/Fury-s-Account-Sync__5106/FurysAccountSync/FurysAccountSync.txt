@@ -1,13 +1,15 @@
-## Title: |cA08CFFFury's Account Sync|r |c8A86B0v2026.12.18.03|r
+## Title: |cA08CFFFury's Account Sync|r |c8A86B0v2026.12.19.05|r
 ## Description: Make your other accounts on this PC match your main one: game settings, keybinds, chat look, addon settings and window layout, plus character builds you can load onto any character.
 ## Author: Furyous
-## Version: 2026.12.18.03
-## AddOnVersion: 2026121803
+## Version: 2026.12.19.05
+## AddOnVersion: 2026121905
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysAccountSync_SV
-## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026121706
+## DependsOn: LibAddonMenu-2.0>=43 LibFury>=2026121909
 ## OptionalDependsOn: FurysCommandCenter
 
+lang/en.lua
+lang/$(language).lua
 FurysAccountSync.lua
 Rules.lua
 AddonCopy.lua

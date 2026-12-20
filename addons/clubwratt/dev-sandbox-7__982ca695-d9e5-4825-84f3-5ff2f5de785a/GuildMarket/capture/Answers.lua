@@ -1,16 +1,22 @@
 -- Questions: what the game is asked about items, and when. Items marks a link its own fields cannot settle as an
 -- item of its own and says "item unknown" (item, item id); this asks the game about that id once in the life of
 -- the saved data, keeps the answer (facts/Answers) and hands it to Items, which settles the item or folds it into
--- the item its id or its name already is.
+-- the item its id or its name already is. The answer holds where a trader's Browse tab files the item
+-- (TradeSearch.Filed), asked of the same link in the same step, so the Market's Category filter can hold the
+-- trader's own categories (features/market) at no question of its own.
 --
 --   Questions.MOST_A_SESSION   2,500: ids asked at most in one session (each costs about 0.8 KB of the pool until
 --                              the game restarts: 2 MB). What is left waits for the next session
 --   Questions.A_STEP           4: ids asked at most in one step of the job
 --   Questions.Asked()          how many ids were asked this session
+--   Questions.FILINGS_A_SESSION   1,500: answers kept before the filing was asked (facts/Answers: filing 0) that
+--                              one session queues to be asked again, so a session's questions still leave 1,000
+--                              for the items new to it
 --   Questions.CATEGORIES_A_SESSION   300: categories asked for at most in one session
 --   Questions.Category(item)   a screen wants the category of an item its link settled (a material, a writ:
---                              nothing was asked, so it has none): the item is queued and asked like the rest.
---                              True where it was queued; false where its id has an answer, failed this session
+--                              nothing was asked, so it has none), or the trader's filing of one answered before
+--                              filings were asked: the item is queued and asked like the rest.
+--                              True where it was queued; false where its id has a whole answer, failed this session
 --                              or waits already, where the item waits for its first answer anyway, or where
 --                              CATEGORIES_A_SESSION were queued. Once the answer is kept the item is touched,
 --                              so what was derived from it is made anew
@@ -29,10 +35,12 @@
 -- What: only an id no answer is kept for. A failed or empty answer (the game holds no item of the id, a question
 -- that throws) is kept as nothing: the id is passed over for the rest of the session and asked again in the next.
 -- At his first need of the add-on once settled (Loop.Needed) the items still waiting from earlier sessions are
--- found by one walk of the items, in steps, then the answers kept with a retired category (base/Categories:
--- recipes and furnishing plans as one, before they were told apart) by one walk of the answers, a bucket a step:
--- each such id's item is asked again like the rest, and the game's new answer takes the old one's place. A UI
--- load in which he only plays walks nothing.
+-- found by one walk of the items, in steps, then the answers to ask again by one walk of the answers, a bucket a
+-- step (facts/Answers.Again: a retired category, base/Categories: recipes and furnishing plans as one, before they
+-- were told apart; or no filing, FILINGS_A_SESSION of those at most, and only with the game's model of the Browse
+-- tab there): each such id's item is asked again like the rest, and the game's new answer takes the old one's place.
+-- The walk finds an id's one item (Items.OfId), so a gear, whose id is many items, is filed where a screen wants
+-- it (Questions.Category). A UI load in which he only plays walks nothing.
 -- Folds that answers queue are done by a BACKGROUND job (Items.FoldStep), which waits while a whole read is open.
 --
 -- The log: one "mem:" line for every
@@ -46,13 +54,16 @@ local Work = GM.Work
 local Room = GM.Room
 local Loop = GM.Loop
 local ItemInfo = GM.ItemInfo
+local TradeSearch = GM.TradeSearch
 local Saved = GM.Saved
 local Items = GM.Items
 local Answers = GM.Answers
+local Categories = GM.Categories
 
 local Questions = {}
 
 Questions.MOST_A_SESSION = 2500
+Questions.FILINGS_A_SESSION = 1500
 Questions.CATEGORIES_A_SESSION = 300
 Questions.A_STEP = 4
 local ROOM_MB = 1              -- what a step of questions may take of the pool, at most
@@ -70,7 +81,8 @@ end
 local waitItem, waitId, head, tail = {}, {}, 1, 0     -- the items waiting, by position
 local failed = {}              -- ids the game gave no answer for this session
 local wanted = {}              -- ids queued for their category though their items are settled
-local again = {}               -- ids queued to be asked again: their answer's category is retired
+local again = {}               -- ids queued to be asked again: their answer's category is retired, or it has no filing
+local filings = 0              -- how many of those queued this session
 local retired = {}             -- the walk's scratch: the ids of one bucket
 local categories, wanting = 0, false   -- how many of those this session; whether a screen wants them now
 local asked, settled = 0, false
@@ -115,7 +127,7 @@ local function Ask(item, itemId)
   local link = Items.Link(item, 1)
   local sort, category, own, companion, piece = ItemInfo.Ask(link)
   asked, jobAsked = asked + 1, jobAsked + 1
-  if not (sort and Answers.Put(itemId, SORT[sort], CODE[category], own, companion, piece)) then
+  if not (sort and Answers.Put(itemId, SORT[sort], CODE[category], own, companion, piece, TradeSearch.Filed(link))) then
     failed[itemId] = true
     return
   end
@@ -150,7 +162,7 @@ local function Next()
   if (Items.Sort(item) ~= Items.UNKNOWN and not wanted[itemId]) or failed[itemId] then
     return false
   end
-  if Answers.Has(itemId) then
+  if Answers.Has(itemId) and not (wanted[itemId] and select(6, Answers.Of(itemId)) == 0) then
     Settle(item, itemId)
     return false
   end
@@ -218,7 +230,7 @@ function Questions.Category(item)
     return false
   end
   local itemId = Items.Kind(1)
-  if Answers.Has(itemId) or failed[itemId] or wanted[itemId] then
+  if failed[itemId] or wanted[itemId] or again[itemId] or (Answers.Has(itemId) and select(6, Answers.Of(itemId)) ~= 0) then
     return false
   end
   wanted[itemId], categories = true, categories + 1
@@ -244,21 +256,25 @@ function Questions.Icon(item, kind)
   return path
 end
 
--- BUCKETS_A_PIECE buckets of the answers: each id whose answer's category is retired, and whose item is that id's
--- one item, is queued to be asked again.
+-- BUCKETS_A_PIECE buckets of the answers: each id whose answer is to be asked again, and whose item is that id's
+-- one item, is queued; one with no filing only while the session's FILINGS_A_SESSION allow (the walk ends there),
+-- and only where the game's model of the Browse tab is there to file it.
 local function AgainPiece(job)
   for bucket = job.bucket, math.min(job.bucket + BUCKETS_A_PIECE - 1, Answers.BUCKETS) do
-    for i = 1, Answers.Retired(bucket, retired) do
+    for i = 1, Answers.Again(bucket, retired) do
       local itemId = retired[i]
       local item = Items.OfId(itemId)
-      if item and not again[itemId] then
+      local unfiled = not Categories.Again(Answers.Category(itemId), Answers.Own(itemId))
+      if item and not again[itemId] and not (unfiled and (filings >= Questions.FILINGS_A_SESSION
+          or not TradeSearch.Present())) then
         again[itemId] = true
+        filings = filings + (unfiled and 1 or 0)
         Push(item, itemId)
       end
     end
   end
   job.bucket = job.bucket + BUCKETS_A_PIECE
-  return job.bucket > Answers.BUCKETS
+  return job.bucket > Answers.BUCKETS or filings >= Questions.FILINGS_A_SESSION
 end
 
 -- The walk at his first need of the add-on once settled (Loop.Needed): every item still waiting for an answer, from

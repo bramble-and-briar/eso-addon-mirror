@@ -17,9 +17,9 @@ local function OnRapport(_, companionId, previous, current)
     local name = zo_strformat("<<1>>", GetCompanionName(companionId))
     local text
     if change > 0 then
-        text = string.format("%s liked that: rapport |c7ED36Fup %s|r", name, ZO_CommaDelimitNumber(change))
+        text = string.format(GetString(FURYSQUALITYOFLIFE_LIKED_THAT_RAPPORT_UP), name, ZO_CommaDelimitNumber(change))
     else
-        text = string.format("%s didn't like that: rapport |cFF8A65down %s|r", name, ZO_CommaDelimitNumber(-change))
+        text = string.format(GetString(FURYSQUALITYOFLIFE_DIDN_T_LIKE_THAT_RAPPORT_DOWN), name, ZO_CommaDelimitNumber(-change))
     end
     if QOL.SV().rapportTotal then
         text = text .. string.format(" (%s, %s)", ZO_CommaDelimitNumber(current),

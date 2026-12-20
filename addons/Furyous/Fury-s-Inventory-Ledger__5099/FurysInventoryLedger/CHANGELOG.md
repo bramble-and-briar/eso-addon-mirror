@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026.12.19.04
+- ESO theme: the Gold over time bars are the game's grey-tan instead of solid white (today stays gold).
+
+## 2026.12.19.03
+- **German texts reviewed.** German wording corrected after a review, so terms match the game's own German. Every English text now carries a short note for translators. English is unchanged.
+
+## 2026.12.19.02
+- **New: Theme box.** Pick "Fury's theme" or the "ESO theme" (the game's own look) for all Fury addons at once, or for Inventory Ledger alone. Its windows, rows and chat lines follow it after a reload of the UI. Needs LibFury 2026.12.19.05.
+
+## 2026.12.19.01
+- **New: German, French, Spanish, Russian, Japanese and Chinese.** The addon now shows its texts in the language your game client uses. Every text moved into lang/en.lua, with one file per language next to it. These are first translations, using the game's own terms where possible; better wording is welcome. English is unchanged.
+- Saved data and exports keep their English place names and column headers (they are keys); the windows show them in your language.
+- Needs a full game restart (not just /reloadui) the first time, because new files were added. Needs LibFury 2026.12.19.04 or newer.
+
 ## 2026.12.18.01
 - **Start here guide rewritten.** Plain words, 10 steps: filling the ledger, the summary, finding items and tooltips, the inventory window and its docks, guild banks, market value, Excel export. Try-it buttons open the summary and inventory window.
 - **Keys:** texts now point to Controls > Fury's Addons.

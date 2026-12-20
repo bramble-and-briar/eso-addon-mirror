@@ -4,6 +4,7 @@ local A=PBS_TRANSLATE
 if not A then return end
 local T=A.engine
 local actions={
+	burn={"燃やす","5"},lift={"持ち上げる","1"},fold={"折り畳む","5"},deliver={"届ける","1"},mend={"繕う","5"},
 	bury={"埋める","1"},store={"保管する","s"},place={"置く","5"},
 	give={"与える","1"},build={"建てる","1"},ring={"鳴らす","5"},taste={"味わう","5"},forget={"忘れる","1"},
 	lock={"施錠する","s"},sharpen={"研ぐ","5"},bind={"縛る","5"},tear={"破る","5"},

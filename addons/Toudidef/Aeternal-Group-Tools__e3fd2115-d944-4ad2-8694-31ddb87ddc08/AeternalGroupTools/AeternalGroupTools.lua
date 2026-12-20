@@ -38,7 +38,7 @@ local STR = {
 
 local AeternalGroupTools = {
     name = ADDON_NAME,
-    version = "1.9.2",
+    version = "2.0.4",
     mainInterval = 250,         -- Suivi rez / zone : 4 Hz (zone vérifiée à 0.5 Hz)
     pulseInterval = 50,         -- Pulsation fluide des alertes critiques : 20 Hz (uniquement si active)
     loop3DInterval = 16,        -- Mise à jour fluide des éléments 3D (~60 Hz)
@@ -65,6 +65,8 @@ local AeternalGroupTools = {
     inCombat = false,
     lgcs = nil,
     groupResources = nil,
+    lgbHandler = nil,
+    lamPanel = nil,
     activeBarProtocol = nil,
     barSyncPending = false,
     hookedScenes = {},
@@ -80,6 +82,7 @@ local AeternalGroupTools = {
     marker3D = nil,
     ground3D = nil,
 }
+_G.AeternalGroupTools = AeternalGroupTools
 
 -- Espaces de noms locaux pour rester largement sous la limite des 200 locales Lua 5.1
 -- (les callbacks enregistrés sont passés par référence directe : zéro surcoût en combat)
@@ -533,6 +536,36 @@ local defaults = {
         fontStyle = "Outline",
         inCombatColor = { r = 1.00, g = 0.20, b = 0.20, a = 1 },
         outOfCombatColor = { r = 0.20, g = 0.95, b = 0.25, a = 1 },
+    },
+    sessionHud = {
+        enabled = true,
+        x = 0,
+        y = -580,
+        height = 28,
+        bgOpacity = 0.9,
+        borderPosition = "Left & Right",
+        borderColor = { r = 1.00, g = 0.35, b = 0.00, a = 1 },
+        font = "Gamepad Bold",
+        fontSize = 18,
+        fontStyle = "Outline",
+        textColor = { r = 1, g = 1, b = 1, a = 1 },
+    },
+    sessionState = {
+        status = "IDLE", -- "IDLE", "RUNNING", "PAUSED", "ENDED"
+        elapsedSec = 0,
+        segmentStartTs = 0,
+        lastHeartbeatTs = 0,
+        totalGroupKills = 0,
+        apGained = 0,
+        members = {},
+        victims = {},
+        victimCount = 0,
+    },
+    localCounters = {
+        kb = 0,
+        assists = 0,
+        deaths = 0,
+        gems = 0,
     },
 }
 
@@ -2648,13 +2681,19 @@ RefreshScreenAlerts = function()
     local leaderCrit, healCrit, tankCrit, ddCrit = false, false, false, false
     local threshold = alertCfg.threshold or 50
 
+    -- Priorité exclusive au Leader si monitorLeader est actif ; sinon suivi normal par rôle
     for i = 1, MAX_GROUP_SLOTS do
         local d = AeternalGroupTools.slotData[i]
         if d.active and d.isOnline and not d.isDead and d.hpPct > 0 and d.hpPct <= threshold then
-            if alertCfg.monitorLeader and d.isLeader then leaderCrit = true end
-            if alertCfg.monitorHealer and d.role == ROLE_HEAL then healCrit = true end
-            if alertCfg.monitorTank and d.role == ROLE_TANK then tankCrit = true end
-            if alertCfg.monitorDD and d.role == ROLE_DPS then ddCrit = true end
+            if alertCfg.monitorLeader and d.isLeader then
+                leaderCrit = true
+            elseif alertCfg.monitorHealer and d.role == ROLE_HEAL then
+                healCrit = true
+            elseif alertCfg.monitorTank and d.role == ROLE_TANK then
+                tankCrit = true
+            elseif alertCfg.monitorDD and d.role == ROLE_DPS then
+                ddCrit = true
+            end
         end
     end
 
@@ -3039,6 +3078,9 @@ RefreshGroupRoster = function()
         end
         AeternalGroupTools.groupActiveCount = 0
         RefreshAllSlotVisuals()
+        if AeternalGroupTools.Session and AeternalGroupTools.Session.OnGroupRosterUpdated then
+            AeternalGroupTools.Session.OnGroupRosterUpdated()
+        end
         return
     end
 
@@ -3138,6 +3180,9 @@ RefreshGroupRoster = function()
 
     AeternalGroupTools.groupActiveCount = activeCount
     RefreshAllSlotVisuals()
+    if AeternalGroupTools.Session and AeternalGroupTools.Session.OnGroupRosterUpdated then
+        AeternalGroupTools.Session.OnGroupRosterUpdated()
+    end
 end
 
 -- ============================================================================
@@ -3200,11 +3245,12 @@ function Events.SetupActiveBarProtocol()
         return LibGroupBroadcast:RegisterHandler(ADDON_NAME)
     end)
     if not ok or not handler then return end
+    AeternalGroupTools.lgbHandler = handler
 
     handler:SetDisplayName("Aeternal Group Tools")
     handler:SetDescription(T(
-        "Shares active weapon bar state for exact ultimate readiness.",
-        "Partage la barre d'arme active pour la disponibilité exacte des ultimes."
+        "Shares active weapon bar state and outing stats (kills, assists, deaths, soul gems).",
+        "Partage la barre d'arme active et les stats de sortie (kills, assists, morts, pierres d'âme)."
     ))
 
     local okProto, proto = pcall(function()
@@ -3645,6 +3691,10 @@ RefreshVisibilityAndLoops = function()
     RefreshScreenAlerts()
     RefreshAlertPulseLoopState()
     Update3DLoopState()
+
+    if AeternalGroupTools.Session and AeternalGroupTools.Session.OnVisibilityChanged then
+        AeternalGroupTools.Session.OnVisibilityChanged(hideCombat)
+    end
 end
 
 -- ============================================================================
@@ -3973,6 +4023,9 @@ function Events.OnPlayerActivated()
     if IsUnitGrouped("player") then
         SendActiveBarState(true)
     end
+    if AeternalGroupTools.Session and AeternalGroupTools.Session.OnPlayerActivated then
+        AeternalGroupTools.Session.OnPlayerActivated()
+    end
 end
 
 -- ============================================================================
@@ -3983,7 +4036,7 @@ function UI.BuildSettingsMenu()
     local LAM = LibAddonMenu2
     if not LAM then return end
 
-    LAM:RegisterAddonPanel("AeternalGroupToolsOptions", {
+    AeternalGroupTools.lamPanel = LAM:RegisterAddonPanel("AeternalGroupToolsOptions", {
         type = "panel",
         name = "Aeternal Group Tools",
         displayName = "|cff5900Aeternal Group Tools|r",
@@ -5071,6 +5124,11 @@ function UI.BuildSettingsMenu()
         },
     }
 
+    -- Submenu du suivi de sortie placé tout en bas du menu LAM2
+    if AeternalGroupTools.Session and AeternalGroupTools.Session.BuildLAMSubmenu then
+        options[#options + 1] = AeternalGroupTools.Session.BuildLAMSubmenu()
+    end
+
     LAM:RegisterOptionControls("AeternalGroupToolsOptions", options)
 end
 
@@ -5139,7 +5197,23 @@ function Events.OnAddOnLoaded(_, addonName)
         end
     end
 
+    -- Partage des utilitaires communs avec le module Session
+    AeternalGroupTools.Shared = {
+        T = T,
+        CFG = CFG,
+        UI = UI,
+        GetRGBA = GetRGBA,
+        SetColorInPlace = SetColorInPlace,
+        SetHiddenIfChanged = SetHiddenIfChanged,
+        BuildFontString = BuildFontString,
+        IsBaseHudSceneHidden = IsBaseHudSceneHidden,
+    }
+
     Events.SetupActiveBarProtocol()
+    if AeternalGroupTools.Session and AeternalGroupTools.Session.Init then
+        AeternalGroupTools.Session.Init()
+    end
+
     Camp.Setup()
     Events.HookHudScenes()
     UI.ApplyBaseUnitFramesSuppression()

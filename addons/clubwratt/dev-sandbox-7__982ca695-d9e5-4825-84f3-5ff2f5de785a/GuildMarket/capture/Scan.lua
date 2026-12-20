@@ -46,7 +46,8 @@
 --                              trader open by its id from any page (console.log 20992, the old add-on's probe on
 --                              his console: a listing seen on page 2, page 1 in hand, bought), so a purchase of it
 --                              needs no search: the scan, held, owes the page read last (below). Nothing where no
---                              scan of that trader runs or its read was shown none such
+--                              scan of that trader runs or its read was shown none such, or where the game refused
+--                              a purchase of that id as gone (the item's own search then looks for it)
 --
 -- On the bar (Work.Show), its picture of past reads, its words and fraction: capture/ScanBar. In the log: one "scan:"
 -- line as it ends, with what it read, and, where he bought at the trader during it, how many pages it read again.
@@ -134,6 +135,7 @@ local Flow = GM.Flow
 local Work = GM.Work
 local Room = GM.Room
 local TradingHouse = GM.TradingHouse
+local Dealings = GM.Dealings
 local Saved = GM.Saved
 local Reads = GM.Reads
 local Traders = GM.Traders
@@ -172,6 +174,7 @@ local arrival = nil             -- the function of the feature that owns the arr
 -- The scan under way: its flow's context, one table used again by each scan.
 local c = {}
 local seen = {}                 -- the listings this read took, by the game's id of each (TraderPage.Take)
+local refused = {}              -- of those, the ones a purchase by its id was refused as gone: never Shown again
 -- The trader open: the time its newest listings are counted from (its last read before this visit, then the
 -- beginning of the last scan of this visit); 0 where it was never read.
 local visit = { guildId = nil, since = 0 }
@@ -334,6 +337,9 @@ local function OpenRead(guildId, guildName)
   if not c.same then
     for k in pairs(seen) do
       seen[k] = nil
+    end
+    for k in pairs(refused) do
+      refused[k] = nil
     end
     Reads.Begin(guildId, guildName, Clock.Seconds(), TraderPage.Me())
     c.read = Reads.Number()
@@ -633,7 +639,7 @@ function Scan.Shown(seek)
     return nil
   end
   for id, at in pairs(seen) do
-    if at == place then
+    if at == place and not refused[id] then
       return { id = id, price = seek.price, link = Items.Link(seek.item, seek.kind), stack = seek.stack,
         secondsLeft = Saved.OfHours(hour) - Clock.Seconds(), seller = seller, name = Items.Name(seek.item) }
     end
@@ -724,9 +730,13 @@ local function Moved(id, bought)
   end
 end
 
-Signal.On("purchase answered", function(bought, guildId, _, _, _, _, _, id)
+-- A purchase refused as gone (his console, console.log 122195-122225: refused, and the next press offered the same
+-- id again): the read still holds the listing as standing, as it was shown, but it is never offered by its id again.
+Signal.On("purchase answered", function(bought, guildId, _, _, _, _, _, id, _, _, _, why)
   if bought and Flow.Running(Scan.FLOW) and guildId == c.guildId and id ~= nil then
     Moved(id, true)
+  elseif why == Dealings.GONE and id ~= nil and seen[id] ~= nil then
+    refused[id] = true
   end
 end)
 

@@ -1,0 +1,11 @@
+# Changelog
+
+## 1.0.0
+
+- Initial release.
+- New "Favorites" tab at the cooking station for your food and drink recipes, filtered by "Have Ingredients" and "Have Skills".
+- Add or remove the selected recipe with a button on the keybind bar.
+- New `/cff` command (also `/cookingfavoritefoods`): opens a window with your favorites from anywhere, with ingredients, owned amounts and a food or drink filter.
+- Link a dish in chat from the window, and add crafted food or drinks to your favorites from their item links.
+- Optional keybinds (Controls > Add-ons) to add or remove a recipe and to open the window.
+- English and Spanish.

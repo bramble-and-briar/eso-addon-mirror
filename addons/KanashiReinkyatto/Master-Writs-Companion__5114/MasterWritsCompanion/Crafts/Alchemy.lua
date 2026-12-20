@@ -246,7 +246,7 @@ end
 -- "Craft a Damage Health Poison IX with the following Traits: ..." -> "Damage Health Poison IX". Shown only:
 -- nothing is decided by it.
 function MasterWritsCompanion.Alchemy.WritPotionName(writLink)
-  local text = GenerateMasterWritBaseText(writLink) or ""
+  local text = GenerateMasterWritBaseText(writLink)
   return MasterWritsCompanion.WritItemName(text, L.ALCHEMY_NAME_PATTERN)
 end
 

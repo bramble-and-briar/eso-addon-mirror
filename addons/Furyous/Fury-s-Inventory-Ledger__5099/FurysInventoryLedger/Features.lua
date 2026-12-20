@@ -5,18 +5,32 @@ local FIL = FurysInventoryLedger
 
 local WALLETS = { ["Wallet"] = true, ["Bank Wallet"] = true, ["Account Wallet"] = true }
 
+-- The saved place names stay in English in the saved data and the exports (they are keys);
+-- this gives the player's language for the screen. Names it doesn't know (houses, coffers) pass through.
+local PLACE_IDS = {
+    ["Character"] = FURYSINVENTORYLEDGER_LOC_CHARACTER, ["Companion"] = FURYSINVENTORYLEDGER_LOC_COMPANION,
+    ["Bank"] = FURYSINVENTORYLEDGER_LOC_BANK, ["Craft Bag"] = FURYSINVENTORYLEDGER_LOC_CRAFT_BAG,
+    ["House Storage"] = FURYSINVENTORYLEDGER_LOC_HOUSE_STORAGE, ["Furniture Vault"] = FURYSINVENTORYLEDGER_LOC_FURNITURE_VAULT,
+    ["Placed in House"] = FURYSINVENTORYLEDGER_LOC_PLACED_IN_HOUSE,
+}
+function FIL.PlaceText(name)
+    local id = PLACE_IDS[name]
+    if id then return GetString(id) end
+    return name
+end
+
 -- Short name for the place a container is: "Bank", "Vexating", "Vexating (worn)", a coffer or house name.
 local function PlaceLabel(cont)
     if cont.owner == FIL.ACCOUNT_OWNER then
-        if cont.location == "Guild Bank" then return cont.container .. " (guild bank)" end
+        if cont.location == "Guild Bank" then return cont.container .. GetString(FURYSINVENTORYLEDGER_GUILD_BANK) end
         if cont.location == "Placed in House" then
             -- 2026.12.08.08: the game's own house name only; the saved "Nickname (House)" is too long to read
-            return (cont.container:match("%(([^()]+)%)$") or cont.container) .. " (placed)"
+            return (cont.container:match("%(([^()]+)%)$") or cont.container) .. GetString(FURYSINVENTORYLEDGER_PLACED)
         end
-        return cont.container
+        return FIL.PlaceText(cont.container)
     end
     if cont.container == "Backpack" or cont.container == "Wallet" then return cont.owner end
-    if cont.container == "Equipped" then return cont.owner .. " (worn)" end
+    if cont.container == "Equipped" then return cont.owner .. GetString(FURYSINVENTORYLEDGER_WORN_2) end
     return cont.owner .. ": " .. cont.container
 end
 FIL.PlaceLabel = PlaceLabel
@@ -90,7 +104,7 @@ local function PlacesText(entry, maxPlaces)
     local parts = {}
     for i, p in ipairs(entry.places) do
         if maxPlaces and i > maxPlaces then
-            parts[#parts + 1] = zo_strformat("+<<1>> more", #entry.places - maxPlaces)
+            parts[#parts + 1] = zo_strformat(GetString(FURYSINVENTORYLEDGER_MORE), #entry.places - maxPlaces)
             break
         end
         parts[#parts + 1] = p.label .. " " .. ZO_CommaDelimitNumber(p.qty)
@@ -149,23 +163,23 @@ local CHAT_ROWS = 12
 function FIL.FindToChat(text)
     text = zo_strtrim(text or "")
     if text == "" then
-        FIL.Msg("Usage: /fledger find <part of an item or set name>")
+        FIL.Msg(GetString(FURYSINVENTORYLEDGER_USAGE_FLEDGER_FIND_PART_OF_AN))
         return
     end
     local list = FIL.Find(text)
     if #list == 0 then
-        FIL.Msg("Nothing you own matches <<1>>. Places not read yet are listed under Still to read on the summary.", text)
+        FIL.Msg(GetString(FURYSINVENTORYLEDGER_NOTHING_YOU_OWN_MATCHES_PLACES_NOT), text)
         return
     end
     local total = 0
     for _, entry in ipairs(list) do total = total + entry.qty end
-    FIL.Msg("<<1>> matches, <<2>> items for <<3>>:", #list, ZO_CommaDelimitNumber(total), text)
+    FIL.Msg(GetString(FURYSINVENTORYLEDGER_MATCHES_ITEMS_FOR), #list, ZO_CommaDelimitNumber(total), text)
     for i, entry in ipairs(list) do
         if i > CHAT_ROWS then
-            FIL.Msg("  and <<1>> more. The Find box on the summary (/fledger) shows them all.", #list - CHAT_ROWS)
+            FIL.Msg(GetString(FURYSINVENTORYLEDGER_AND_MORE_THE_FIND_BOX_ON), #list - CHAT_ROWS)
             break
         end
-        FIL.Msg("  <<1>> x<<2>>: <<3>>", entry.name, ZO_CommaDelimitNumber(entry.qty), PlacesText(entry, 5))
+        FIL.Msg(GetString(FURYSINVENTORYLEDGER_X), entry.name, ZO_CommaDelimitNumber(entry.qty), PlacesText(entry, 5))
     end
 end
 
@@ -342,9 +356,9 @@ local function AddOwnedLine(tooltip, link)
     local r, g, b = FIL.Theme.VIOLET:UnpackRGB()
     if not FIL.GetSettings().tooltipLines then
         if entry.qty > 0 then
-            tooltip:AddLine(zo_strformat("You own <<1>>: <<2>>", ZO_CommaDelimitNumber(entry.qty), PlacesText(entry, 6)), TIP_FONT, r, g, b)
+            tooltip:AddLine(zo_strformat(GetString(FURYSINVENTORYLEDGER_YOU_OWN), ZO_CommaDelimitNumber(entry.qty), PlacesText(entry, 6)), TIP_FONT, r, g, b)
         else
-            tooltip:AddLine("In guild banks: " .. PlacesText(entry, 6), TIP_FONT, r, g, b)
+            tooltip:AddLine(GetString(FURYSINVENTORYLEDGER_IN_GUILD_BANKS) .. PlacesText(entry, 6), TIP_FONT, r, g, b)
         end
         return
     end
@@ -354,13 +368,13 @@ local function AddOwnedLine(tooltip, link)
     for _, p in ipairs(entry.places) do
         if p.acct and not accounts[p.acct] then accounts[p.acct] = true; n = n + 1 end
     end
-    local head = n > 1 and zo_strformat("You own <<1>> on <<2>> accounts", ZO_CommaDelimitNumber(entry.qty), n)
-        or zo_strformat("You own <<1>>", ZO_CommaDelimitNumber(entry.qty))
-    if entry.qty == 0 then head = "In guild banks" end
+    local head = n > 1 and zo_strformat(GetString(FURYSINVENTORYLEDGER_YOU_OWN_ON_ACCOUNTS), ZO_CommaDelimitNumber(entry.qty), n)
+        or zo_strformat(GetString(FURYSINVENTORYLEDGER_YOU_OWN_2), ZO_CommaDelimitNumber(entry.qty))
+    if entry.qty == 0 then head = GetString(FURYSINVENTORYLEDGER_IN_GUILD_BANKS_2) end
     tooltip:AddLine(head, TIP_FONT, r, g, b)
     for i, p in ipairs(entry.places) do
         if i > TIP_MAX_PLACES then
-            tooltip:AddLine(zo_strformat("and <<1>> more places", #entry.places - TIP_MAX_PLACES), TIP_FONT, r, g, b)
+            tooltip:AddLine(zo_strformat(GetString(FURYSINVENTORYLEDGER_AND_MORE_PLACES), #entry.places - TIP_MAX_PLACES), TIP_FONT, r, g, b)
             break
         end
         local icon = KIND_ICON[p.kind]

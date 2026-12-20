@@ -246,7 +246,7 @@ function C.Init()
     add({
         type = LHAS.ST_EDIT,
         label = "SQL (alternative input)",
-        tooltip = "Type a query, e.g. SELECT * FROM abilities WHERE name LIKE '%rune%' LIMIT 50",
+        tooltip = "Type a query, e.g. SELECT name, ability_id, line_name FROM skills WHERE name LIKE '%rune%'",
         getFunction = function() return C.query or "" end,
         setFunction = function(v) C.query = v end,
         maxChars = 1500,
@@ -439,6 +439,51 @@ function C.Init()
         clickHandler = function() E.ExportLast(C.exportName) end,
     })
 
+    -- QR codes: the way to get data off a console (no files, no clipboard)
+    local Q = UI.QRCodes
+    add({ type = LHAS.ST_SECTION, label = "QR codes (save the result to your phone)" })
+    add({
+        type = LHAS.ST_BUTTON, label = "Show last result as QR codes", buttonText = "Show / hide",
+        tooltip = "The whole result becomes one .csv or .json file. A big one is compressed and carried by several codes that change by themselves: open ESQL/tools/qr_receiver.html on your phone and point it at the screen. It collects them in any order and saves the one file. A small result fits in one code that the camera app reads.",
+        clickHandler = function() UI.ToggleQR(); C.Refresh() end,
+    })
+    add({ type = LHAS.ST_LABEL, label = function() return Q.Status() end })
+    add({ type = LHAS.ST_BUTTON, label = "Next code", buttonText = "Next", clickHandler = function() Q.Step(1) end })
+    add({ type = LHAS.ST_BUTTON, label = "Previous code", buttonText = "Previous", clickHandler = function() Q.Step(-1) end })
+    add({
+        type = LHAS.ST_DROPDOWN, label = "Format",
+        tooltip = "CSV opens in Excel or Google Sheets. JSON is for other tools.",
+        items = function()
+            local items = {}
+            for i, f in ipairs(Q.FORMATS) do items[i] = { name = f.label, data = f.key } end
+            return items
+        end,
+        getFunction = function() return Q.Format().label end,
+        setFunction = function(...) local item = itemFromArgs(...); if item then Q.SetFormat(item.data) end; C.Refresh() end,
+    })
+    add({
+        type = LHAS.ST_DROPDOWN, label = "Code size",
+        tooltip = "Denser codes hold more, so there are fewer to scan, but need a steadier phone and a closer look. Pick Easy to scan if your phone struggles.",
+        items = function()
+            local items = {}
+            for i, s in ipairs(Q.SIZES) do items[i] = { name = s.label, data = s.key } end
+            return items
+        end,
+        getFunction = function() return Q.Size().label end,
+        setFunction = function(...) local item = itemFromArgs(...); if item then Q.SetSize(item.data) end; C.Refresh() end,
+    })
+    add({
+        type = LHAS.ST_DROPDOWN, label = "Next code every",
+        tooltip = "How long each code stays on screen before the next one. Off: use Next code.",
+        items = function()
+            local items = {}
+            for i, ms in ipairs(Q.SPEEDS) do items[i] = { name = ms == 0 and "Off" or format("%g seconds", ms / 1000), data = ms } end
+            return items
+        end,
+        getFunction = function() local ms = Q.Speed(); return ms == 0 and "Off" or format("%g seconds", ms / 1000) end,
+        setFunction = function(...) local item = itemFromArgs(...); if item then Q.SetSpeed(item.data) end; C.Refresh() end,
+    })
+
     add({ type = LHAS.ST_SECTION, label = "Data collection" })
     add({
         type = LHAS.ST_CHECKBOX, label = "Track effects seen",
@@ -454,18 +499,13 @@ function C.Init()
     })
     add({ type = LHAS.ST_BUTTON, label = "Clear combat log", buttonText = "Clear", clickHandler = function() E.ClearCombatLog() end })
     add({
-        type = LHAS.ST_BUTTON, label = "Re-index ability ids", buttonText = "Scan",
-        tooltip = "Rebuilds the list of every ability id. Runs in the background.",
-        clickHandler = function() C.query = "SCAN abilities"; run() end,
-    })
-    add({
         type = LHAS.ST_BUTTON, label = "Rescan other add-ons' saved data", buttonText = "Scan",
         tooltip = "Finds other add-ons' SavedVariables again and turns their lists into tables (see sv_tables).",
         clickHandler = function() C.query = "SCAN savedvariables"; run() end,
     })
     add({
-        type = LHAS.ST_BUTTON, label = "Index item ids", buttonText = "Scan",
-        tooltip = "Builds the list of every item id for the items table. Runs in the background.",
-        clickHandler = function() C.query = "SCAN items"; run() end,
+        type = LHAS.ST_BUTTON, label = "Remove old ability / item id data", buttonText = "Purge",
+        tooltip = "Drops anything left of the old abilities and items id scan from memory and from saved data, and frees the memory now. This also happens by itself at every load.",
+        clickHandler = function() E.PurgeOldScanData(); C.Refresh() end,
     })
 end

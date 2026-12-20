@@ -5,7 +5,7 @@ local CT = FurysCharacterTracker
 local U = CT.Util
 
 local function Known(what, value, total)
-    return string.format("%s: %s%s", what, U.Comma(value), total and (" of " .. U.Comma(total)) or "")
+    return string.format("%s: %s%s", what, U.Comma(value), total and (GetString(FURYSCHARACTERTRACKER_OF_3) .. U.Comma(total)) or "")
 end
 
 -- Game only -------------------------------------------------------------------------------------
@@ -75,18 +75,18 @@ CT.Track({
     read = ReadRecipes,
     events = { EVENT_RECIPE_LEARNED, EVENT_MULTIPLE_RECIPES_LEARNED },
     columns = {
-        { key = "recipes", title = "Recipes", width = 84, max = function(e) return e.c.recipesTotal end,
-          head = "Recipes: provisioning recipes (food and drink) this character knows.",
+        { key = "recipes", title = GetString(FURYSCHARACTERTRACKER_RECIPES), width = 84, max = function(e) return e.c.recipesTotal end,
+          head = GetString(FURYSCHARACTERTRACKER_RECIPES_PROVISIONING_RECIPES_FOOD_AND_DRINK),
           value = function(e) return e.c.recipes or 0 end,
-          tip = function(e) return Known("Provisioning recipes known", e.c.recipes or 0, e.c.recipesTotal) end },
-        { key = "plans", title = "Furnishing", width = 92, max = function(e) return e.c.furnishingsTotal end,
-          head = "Furnishing: furnishing plans this character knows (blueprints, patterns, designs and the rest).",
+          tip = function(e) return Known(GetString(FURYSCHARACTERTRACKER_PROVISIONING_RECIPES_KNOWN), e.c.recipes or 0, e.c.recipesTotal) end },
+        { key = "plans", title = GetString(FURYSCHARACTERTRACKER_FURNISHING), width = 92, max = function(e) return e.c.furnishingsTotal end,
+          head = GetString(FURYSCHARACTERTRACKER_FURNISHING_FURNISHING_PLANS_THIS_CHARACTER_KNOWS),
           value = function(e) return e.c.furnishings or 0 end,
-          tip = function(e) return Known("Furnishing plans known", e.c.furnishings or 0, e.c.furnishingsTotal) end },
+          tip = function(e) return Known(GetString(FURYSCHARACTERTRACKER_FURNISHING_PLANS_KNOWN), e.c.furnishings or 0, e.c.furnishingsTotal) end },
     },
     summary = function(e)
         local P = CT.Trackers.Progress
-        return { P("Recipes", e.c.recipes, e.c.recipesTotal), P("Furnishing plans", e.c.furnishings, e.c.furnishingsTotal) }
+        return { P(GetString(FURYSCHARACTERTRACKER_RECIPES), e.c.recipes, e.c.recipesTotal), P(GetString(FURYSCHARACTERTRACKER_FURNISHING_PLANS), e.c.furnishings, e.c.furnishingsTotal) }
     end,
     export = {
         { "Recipes", function(e) return e.c.recipes end }, { "Recipes total", function(e) return e.c.recipesTotal end },
@@ -99,15 +99,15 @@ CT.Track({
     read = ReadMotifs,
     events = { EVENT_STYLE_LEARNED },
     columns = {
-        { key = "motifs", title = "Motifs", width = 72, max = function(e) return e.c.motifsTotal end,
-          head = "Motifs: crafting styles this character knows in full.",
+        { key = "motifs", title = GetString(FURYSCHARACTERTRACKER_MOTIFS), width = 72, max = function(e) return e.c.motifsTotal end,
+          head = GetString(FURYSCHARACTERTRACKER_MOTIFS_CRAFTING_STYLES_THIS_CHARACTER_KNOWS),
           value = function(e) return e.c.motifs or 0 end,
           tip = function(e)
-              return Known("Motif styles known in full", e.c.motifs or 0, e.c.motifsTotal) ..
-                     "\nThe game's own count; it can be off by one or two from crafting addons."
+              return Known(GetString(FURYSCHARACTERTRACKER_MOTIF_STYLES_KNOWN_IN_FULL), e.c.motifs or 0, e.c.motifsTotal) ..
+                     GetString(FURYSCHARACTERTRACKER_THE_GAME_S_OWN_COUNT_IT)
           end },
     },
-    summary = function(e) return { CT.Trackers.Progress("Motif styles", e.c.motifs, e.c.motifsTotal) } end,
+    summary = function(e) return { CT.Trackers.Progress(GetString(FURYSCHARACTERTRACKER_MOTIF_STYLES), e.c.motifs, e.c.motifsTotal) } end,
     export = { { "Motif styles", function(e) return e.c.motifs end }, { "Motif styles total", function(e) return e.c.motifsTotal end } },
 })
 
@@ -116,22 +116,22 @@ CT.Track({
     read = ReadScribing,
     events = { EVENT_CRAFTED_ABILITY_LOCK_STATE_CHANGED, EVENT_CRAFTED_ABILITY_SCRIPT_LOCK_STATE_CHANGED },
     columns = {
-        { key = "scribing", title = "Scribing", width = 80, max = function(e) return e.c.scriptsTotal or CT.SCRIPTS_TOTAL end,
-          head = "Scribing: grimoires and scripts this character has learned.",
+        { key = "scribing", title = GetString(FURYSCHARACTERTRACKER_SCRIBING), width = 80, max = function(e) return e.c.scriptsTotal or CT.SCRIPTS_TOTAL end,
+          head = GetString(FURYSCHARACTERTRACKER_SCRIBING_GRIMOIRES_AND_SCRIPTS_THIS_CHARACTER),
           value = function(e) return e.c.scripts or 0 end,
           tip = function(e)
               local c = e.c
-              local text = string.format("Scribing learned: %d of %d (grimoires + scripts)", c.scripts or 0, c.scriptsTotal or CT.SCRIPTS_TOTAL)
+              local text = string.format(GetString(FURYSCHARACTERTRACKER_SCRIBING_LEARNED_OF_GRIMOIRES_SCRIPTS), c.scripts or 0, c.scriptsTotal or CT.SCRIPTS_TOTAL)
               if c.grimoires then
-                  text = text .. string.format("\nGrimoires %d / %d\nScripts %d / %d", c.grimoires, c.grimoiresTotal, c.scriptsOnly, c.scriptsOnlyTotal)
+                  text = text .. string.format(GetString(FURYSCHARACTERTRACKER_GRIMOIRES_SCRIPTS), c.grimoires, c.grimoiresTotal, c.scriptsOnly, c.scriptsOnlyTotal)
               end
               return text
           end },
     },
     summary = function(e)
         local P, c = CT.Trackers.Progress, e.c
-        return { P("Scribing", c.scripts, c.scriptsTotal or CT.SCRIPTS_TOTAL), P("Grimoires", c.grimoires, c.grimoiresTotal),
-                 P("Scripts", c.scriptsOnly, c.scriptsOnlyTotal) }
+        return { P(GetString(FURYSCHARACTERTRACKER_SCRIBING), c.scripts, c.scriptsTotal or CT.SCRIPTS_TOTAL), P(GetString(FURYSCHARACTERTRACKER_GRIMOIRES), c.grimoires, c.grimoiresTotal),
+                 P(GetString(FURYSCHARACTERTRACKER_SCRIPTS), c.scriptsOnly, c.scriptsOnlyTotal) }
     end,
     export = { { "Scribing (grimoires + scripts)", function(e) return e.c.scripts end } },
 })

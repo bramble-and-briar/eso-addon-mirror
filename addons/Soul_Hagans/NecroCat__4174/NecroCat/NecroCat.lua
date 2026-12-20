@@ -328,6 +328,10 @@ function NecroCat.TeleportToVault()
     FastTravelToNode(640)
 end
 
+function NecroCat.TeleportToArchive()
+    FastTravelToNode(550)
+end
+
 ---------------------------------------------------------
 -- AUTO-RECHARGE & AUTO-REPAIR: ПОИСК РАСХОДНИКОВ
 ---------------------------------------------------------
@@ -5049,9 +5053,13 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
         vrxCoord        = 136,
         noteXCoord      = 170,
         vivecXCoord     = 204,
+        vaultXCoord     = 60,
+        archiveXCoord   = 90,
         showIcon        = true,
         showNoteIcon    = false,
         showVivecIcon   = false,
+        showVaultIcon   = false,
+        showArchiveIcon = false,
         guildHomeVisibility = 1,
         pinned          = {},
         whisperAlert    = false,
@@ -5352,6 +5360,23 @@ function NC.OnAddOnLoaded(eventCode, addOnName)
         SetTooltipText(InformationTooltip, "Хранилище Ненайти")
     end)
     NC.VaultIcon:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
+
+-- Кнопка телепорта в Бесконечный архив
+    local _, archiveName, _, _, archiveTexture = GetFastTravelNodeInfo(550)
+    NC.ArchiveIcon = WINDOW_MANAGER:CreateControl("NecroCatArchiveTeleport", ZO_ChatWindow, CT_BUTTON)
+    NC.ArchiveIcon:SetDimensions(25, 25)
+    NC.ArchiveIcon:SetNormalTexture(archiveTexture)
+    NC.ArchiveIcon:SetHidden(not (NC.savedVars and NC.savedVars.showArchiveIcon))
+    local archiveX = (NC.savedVars and NC.savedVars.archiveXCoord) or 90
+    NC.ArchiveIcon:SetAnchor(TOPRIGHT, ZO_ChatWindow, TOPRIGHT, -archiveX, 10)
+    NC.ArchiveIcon:SetHandler("OnClicked", function()
+        NC.TeleportToArchive()
+    end)
+    NC.ArchiveIcon:SetHandler("OnMouseEnter", function(ctrl)
+        InitializeTooltip(InformationTooltip, ctrl, TOP, 0, 5)
+        SetTooltipText(InformationTooltip, archiveName)
+    end)
+    NC.ArchiveIcon:SetHandler("OnMouseExit", function() ClearTooltip(InformationTooltip) end)
     
     NC.isReady = false
     zo_callLater(function() NC.isReady = true end, 5000) 

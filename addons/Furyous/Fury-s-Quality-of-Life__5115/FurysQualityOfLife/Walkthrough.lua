@@ -10,9 +10,9 @@
 
 local QOL = FurysQualityOfLife
 
-local NOTE_FIRST = "This guide shows you every part of Quality of Life, one step at a time. Back, Next and Skip are at the bottom. Every switch here is the real one: what you set here is set."
-local NOTE_MIDDLE = "Only each feature's main switch is here. Rest your mouse on a switch to see what it does. More choices are in the main window (/fqol)."
-local NOTE_LAST = "You can open this guide again at any time with Start here in the main window's title bar, or by typing /fqol start."
+local NOTE_FIRST = GetString(FURYSQUALITYOFLIFE_THIS_GUIDE_SHOWS_YOU_EVERY_PART)
+local NOTE_MIDDLE = GetString(FURYSQUALITYOFLIFE_ONLY_EACH_FEATURE_S_MAIN_SWITCH)
+local NOTE_LAST = GetString(FURYSQUALITYOFLIFE_YOU_CAN_OPEN_THIS_GUIDE_AGAIN)
 -- The place of the "Put things on screen" step in the list in QOL.ShowWalkthrough: its button
 -- puts the guide away and brings it back on the same step.
 local MOVE_STEP = 7
@@ -29,191 +29,191 @@ local function Text(text) return { type = "description", text = text } end
 
 -- The stack row of the class you are on: class id = { saved field, what the row is called }.
 local CLASS_STACK = {
-    [1] = { "stackMW", "Molten Whip" }, [2] = { "stackBA", "Bound Armaments" }, [3] = { "stackGF", "Grim Focus" },
-    [4] = { "stackFI", "Fetcher Infection" }, [5] = { "stackFS", "Flame Skull" }, [117] = { "stackCrux", "Crux" },
+    [1] = { "stackMW", GetString(FURYSQUALITYOFLIFE_MOLTEN_WHIP) }, [2] = { "stackBA", GetString(FURYSQUALITYOFLIFE_BOUND_ARMAMENTS) }, [3] = { "stackGF", GetString(FURYSQUALITYOFLIFE_GRIM_FOCUS) },
+    [4] = { "stackFI", GetString(FURYSQUALITYOFLIFE_FETCHER_INFECTION) }, [5] = { "stackFS", GetString(FURYSQUALITYOFLIFE_FLAME_SKULL) }, [117] = { "stackCrux", GetString(FURYSQUALITYOFLIFE_CRUX) },
 }
 
 local function StepWelcome()
-    return { title = "Welcome to Fury's Quality of Life", note = NOTE_FIRST,
-        intro = "Think of it as a drawer full of small comforts: little things that make the game easier every day.",
+    return { title = GetString(FURYSQUALITYOFLIFE_WELCOME_TO_FURY_S_QUALITY_OF), note = NOTE_FIRST,
+        intro = GetString(FURYSQUALITYOFLIFE_THINK_OF_IT_AS_A_DRAWER),
         controls = {
-            Text("Nothing is turned on yet, so nothing changes until you say so."),
-            Text("Each step shows a few features with their switch. Some say (suggested). Those are a good first try. But nothing turns on unless you click it."),
-            Text("Rest your mouse on any switch to see what it does. Nothing here needs a reload."),
-            Text("Later, type /fqol to open the main window. Every feature is there, with all its choices."),
-            Text("Click Next to start."),
+            Text(GetString(FURYSQUALITYOFLIFE_NOTHING_IS_TURNED_ON_YET_SO)),
+            Text(GetString(FURYSQUALITYOFLIFE_EACH_STEP_SHOWS_A_FEW_FEATURES)),
+            Text(GetString(FURYSQUALITYOFLIFE_REST_YOUR_MOUSE_ON_ANY_SWITCH)),
+            Text(GetString(FURYSQUALITYOFLIFE_LATER_TYPE_FQOL_TO_OPEN_THE)),
+            Text(GetString(FURYSQUALITYOFLIFE_CLICK_NEXT_TO_START)),
         } }
 end
 
 local function StepGear()
-    return { title = "Gear and bags", note = NOTE_MIDDLE,
-        intro = "Taking things apart, opening containers and keeping your gear safe.",
+    return { title = GetString(FURYSQUALITYOFLIFE_GEAR_AND_BAGS), note = NOTE_MIDDLE,
+        intro = GetString(FURYSQUALITYOFLIFE_TAKING_THINGS_APART_OPENING_CONTAINERS_AND),
         controls = {
-            W("selectAll", "Select all and Select none buttons when you deconstruct", true),
-            W("refineAll", "Refine all button at crafting stations"),
-            W("lockButtons", "Lock what I'm wearing: buttons on the inventory screen", true),
-            W("openAll", "Open all button on the inventory screen"),
-            W("bonusOpen", "Open bonus containers as they land"),
-            W("destroyWrits", "Destroy event writs button on the inventory screen"),
-            W("gearCheck", "Gear check when I arrive in a dungeon, trial or arena"),
-            W("lockedConfirm", "Locked items: type CONFIRM for me"),
-            W("bindOnLoot", "Bind uncollected set pieces when I loot them"),
-            Text("Deconstruct also has Traits to keep: pick the traits you never want taken apart. It's in the main window > Deconstruct."),
+            W("selectAll", GetString(FURYSQUALITYOFLIFE_SELECT_ALL_AND_SELECT_NONE_BUTTONS_2), true),
+            W("refineAll", GetString(FURYSQUALITYOFLIFE_REFINE_ALL_BUTTON_AT_CRAFTING_STATIONS)),
+            W("lockButtons", GetString(FURYSQUALITYOFLIFE_LOCK_WHAT_I_M_WEARING_BUTTONS), true),
+            W("openAll", GetString(FURYSQUALITYOFLIFE_OPEN_ALL_BUTTON_ON_THE_INVENTORY)),
+            W("bonusOpen", GetString(FURYSQUALITYOFLIFE_OPEN_BONUS_CONTAINERS_AS_THEY_LAND_2)),
+            W("destroyWrits", GetString(FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_BUTTON_ON_THE)),
+            W("gearCheck", GetString(FURYSQUALITYOFLIFE_GEAR_CHECK_WHEN_I_ARRIVE_IN)),
+            W("lockedConfirm", GetString(FURYSQUALITYOFLIFE_LOCKED_ITEMS_TYPE_CONFIRM_FOR_ME)),
+            W("bindOnLoot", GetString(FURYSQUALITYOFLIFE_BIND_UNCOLLECTED_SET_PIECES_WHEN_I)),
+            Text(GetString(FURYSQUALITYOFLIFE_DECONSTRUCT_ALSO_HAS_TRAITS_TO_KEEP)),
         } }
 end
 
 local function StepGroups()
-    return { title = "Groups and dungeons", note = NOTE_MIDDLE,
-        intro = "Queues, the Dungeon Finder and being a good group mate.",
+    return { title = GetString(FURYSQUALITYOFLIFE_GROUPS_AND_DUNGEONS), note = NOTE_MIDDLE,
+        intro = GetString(FURYSQUALITYOFLIFE_QUEUES_THE_DUNGEON_FINDER_AND_BEING),
         controls = {
-            W("queueAlert", "Alert when a queue is ready", true),
-            W("dungeonSort", "Dungeon Finder: dungeons in A to Z order", true),
-            W("groupNames", "@names in the group window", true),
-            W("chestCallout", "Say in group chat when I find a chest"),
-            W("petsAway", "Put my pet away in groups"),
-            W("companionAway", "Put my companion away in groups"),
-            W("leaveNoAsk", "Leave group without asking"),
-            W("largeNoAsk", "Invite into a large group without asking"),
-            W("leaderNoPrompt", "No travel to group leader prompt"),
-            W("trackerHide", "Hide the quest tracker in trials"),
-            W("stickerQueue", "Stickerbook queue drop-down"),
-            W("cloudrestSwap", "Cloudrest: lock the bar swap during Voltaic Overload"),
-            Text("Auto invite (invite anyone who types your code) has its own window: type /fautoinvite."),
+            W("queueAlert", GetString(FURYSQUALITYOFLIFE_ALERT_WHEN_A_QUEUE_IS_READY), true),
+            W("dungeonSort", GetString(FURYSQUALITYOFLIFE_DUNGEON_FINDER_DUNGEONS_IN_A_TO), true),
+            W("groupNames", GetString(FURYSQUALITYOFLIFE_NAMES_IN_THE_GROUP_WINDOW), true),
+            W("chestCallout", GetString(FURYSQUALITYOFLIFE_SAY_IN_GROUP_CHAT_WHEN_I)),
+            W("petsAway", GetString(FURYSQUALITYOFLIFE_PUT_MY_PET_AWAY_IN_GROUPS)),
+            W("companionAway", GetString(FURYSQUALITYOFLIFE_PUT_MY_COMPANION_AWAY_IN_GROUPS)),
+            W("leaveNoAsk", GetString(FURYSQUALITYOFLIFE_LEAVE_GROUP_WITHOUT_ASKING)),
+            W("largeNoAsk", GetString(FURYSQUALITYOFLIFE_INVITE_INTO_A_LARGE_GROUP_WITHOUT)),
+            W("leaderNoPrompt", GetString(FURYSQUALITYOFLIFE_NO_TRAVEL_TO_GROUP_LEADER_PROMPT)),
+            W("trackerHide", GetString(FURYSQUALITYOFLIFE_HIDE_THE_QUEST_TRACKER_IN_TRIALS)),
+            W("stickerQueue", GetString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_DROP_DOWN)),
+            W("cloudrestSwap", GetString(FURYSQUALITYOFLIFE_CLOUDREST_LOCK_THE_BAR_SWAP_DURING)),
+            Text(GetString(FURYSQUALITYOFLIFE_AUTO_INVITE_INVITE_ANYONE_WHO_TYPES)),
         } }
 end
 
 local function StepScreen()
     local controls = {
-        W("barWidget", "Skill bars: front and back bar on screen together"),
-        Text("Skill bar timers need the game's own timers on: press Esc, click Settings, click Combat, and turn on Ability Bars and Ability Bar Timers."),
-        W("groupFrames", "Group frames"),
-        W("groupCompanions", "Group companions"),
-        W("resBars", "Resource bars (health, magicka, stamina)"),
-        W("cruxCounter", "Crux counter (Arcanist)"),
+        W("barWidget", GetString(FURYSQUALITYOFLIFE_SKILL_BARS_FRONT_AND_BACK_BAR)),
+        Text(GetString(FURYSQUALITYOFLIFE_SKILL_BAR_TIMERS_NEED_THE_GAME)),
+        W("groupFrames", GetString(FURYSQUALITYOFLIFE_GROUP_FRAMES)),
+        W("groupCompanions", GetString(FURYSQUALITYOFLIFE_GROUP_COMPANIONS)),
+        W("resBars", GetString(FURYSQUALITYOFLIFE_RESOURCE_BARS_HEALTH_MAGICKA_STAMINA)),
+        W("cruxCounter", GetString(FURYSQUALITYOFLIFE_CRUX_COUNTER_ARCANIST)),
     }
     local stack = CLASS_STACK[GetUnitClassId("player")]
     if stack then
-        controls[#controls + 1] = W(stack[1], "Stack tracker: " .. stack[2] .. ", the row for this character's class")
+        controls[#controls + 1] = W(stack[1], GetString(FURYSQUALITYOFLIFE_STACK_TRACKER_2) .. stack[2] .. GetString(FURYSQUALITYOFLIFE_THE_ROW_FOR_THIS_CHARACTER_S))
     end
-    controls[#controls + 1] = W("quickPicker", "Quickslot picker: click a box to pick your quickslot")
-    controls[#controls + 1] = Text("Each one replaces or adds a window on your screen. In two steps you can place them all.")
-    return { title = "Windows on your screen", note = NOTE_MIDDLE,
-        intro = "Your own skill bars, group frames and resource bars, in the Fury look.",
+    controls[#controls + 1] = W("quickPicker", GetString(FURYSQUALITYOFLIFE_QUICKSLOT_PICKER_CLICK_A_BOX_TO))
+    controls[#controls + 1] = Text(GetString(FURYSQUALITYOFLIFE_EACH_ONE_REPLACES_OR_ADDS_A))
+    return { title = GetString(FURYSQUALITYOFLIFE_WINDOWS_ON_YOUR_SCREEN), note = NOTE_MIDDLE,
+        intro = GetString(FURYSQUALITYOFLIFE_YOUR_OWN_SKILL_BARS_GROUP_FRAMES),
         controls = controls }
 end
 
 local function StepCombat()
-    return { title = "Combat", note = NOTE_MIDDLE,
-        intro = "Who pulled the boss, and your combat log.",
+    return { title = GetString(FURYSQUALITYOFLIFE_COMBAT), note = NOTE_MIDDLE,
+        intro = GetString(FURYSQUALITYOFLIFE_WHO_PULLED_THE_BOSS_AND_YOUR),
         controls = {
-            W("pullCallout", "Who pulled: say who started the fight"),
-            W("logDungeons", "Combat log on by itself in group dungeons"),
-            W("logTrials", "Combat log on by itself in trials"),
-            Text("The combat log saves your fights for sites like ESO Logs. More places (arenas, houses, Cyrodiil and more) are in the main window > Combat log."),
+            W("pullCallout", GetString(FURYSQUALITYOFLIFE_WHO_PULLED_SAY_WHO_STARTED_THE)),
+            W("logDungeons", GetString(FURYSQUALITYOFLIFE_COMBAT_LOG_ON_BY_ITSELF_IN)),
+            W("logTrials", GetString(FURYSQUALITYOFLIFE_COMBAT_LOG_ON_BY_ITSELF_IN_2)),
+            Text(GetString(FURYSQUALITYOFLIFE_THE_COMBAT_LOG_SAVES_YOUR_FIGHTS)),
         } }
 end
 
 local function StepUpkeep()
-    return { title = "Upkeep", note = NOTE_MIDDLE,
-        intro = "Staying fed, repaired and charged, and reminded about research and riding lessons.",
+    return { title = GetString(FURYSQUALITYOFLIFE_UPKEEP), note = NOTE_MIDDLE,
+        intro = GetString(FURYSQUALITYOFLIFE_STAYING_FED_REPAIRED_AND_CHARGED_AND),
         controls = {
-            W("foodWarn", "No food warning", true),
-            W("foodEat", "Auto eat"),
-            W("repairKits", "Auto repair with repair kits"),
-            W("repairMerchant", "Repair at merchants"),
-            W("chargeWeapons", "Auto charge weapons"),
-            W("researchRemind", "Research reminder"),
-            W("ridingRemind", "Riding reminder"),
+            W("foodWarn", GetString(FURYSQUALITYOFLIFE_NO_FOOD_WARNING), true),
+            W("foodEat", GetString(FURYSQUALITYOFLIFE_AUTO_EAT)),
+            W("repairKits", GetString(FURYSQUALITYOFLIFE_AUTO_REPAIR_WITH_REPAIR_KITS)),
+            W("repairMerchant", GetString(FURYSQUALITYOFLIFE_REPAIR_AT_MERCHANTS)),
+            W("chargeWeapons", GetString(FURYSQUALITYOFLIFE_AUTO_CHARGE_WEAPONS)),
+            W("researchRemind", GetString(FURYSQUALITYOFLIFE_RESEARCH_REMINDER)),
+            W("ridingRemind", GetString(FURYSQUALITYOFLIFE_RIDING_REMINDER)),
         } }
 end
 
 local function StepMove()
-    return { title = "Put things on screen",
-        intro = "Turned on skill bars, group frames or another window? Put each one where you like it.",
+    return { title = GetString(FURYSQUALITYOFLIFE_PUT_THINGS_ON_SCREEN),
+        intro = GetString(FURYSQUALITYOFLIFE_TURNED_ON_SKILL_BARS_GROUP_FRAMES),
         controls = {
-            { type = "button", name = "Move my windows",
-              tooltip = "Puts this guide away and shows every Quality of Life window you have turned on, unlocked, so you can drag them. The game's own prompts and Edit HUD windows can be dragged too. Click Done or press Esc when you are done: they lock where they are and this guide opens again.\n(also /fqol move)",
+            { type = "button", name = GetString(FURYSQUALITYOFLIFE_MOVE_MY_WINDOWS),
+              tooltip = GetString(FURYSQUALITYOFLIFE_PUTS_THIS_GUIDE_AWAY_AND_SHOWS),
               func = function()
                   walk:Hide()
                   if QOL.Theme.IsMoving() then QOL.Theme.StopMoving() end
                   QOL.Theme.StartMoving(function() walk:Show(MOVE_STEP) end)
               end },
-            Text("1. Drag each window with the mouse."),
-            Text("2. When you are happy, click Done or press Esc."),
-            Text("3. Everything locks in place, and this guide comes back."),
-            Text("Made a mess? Quality of Life settings > Reset places puts them all back (it asks first)."),
+            Text(GetString(FURYSQUALITYOFLIFE_N1_DRAG_EACH_WINDOW_WITH_THE)),
+            Text(GetString(FURYSQUALITYOFLIFE_N2_WHEN_YOU_ARE_HAPPY_CLICK)),
+            Text(GetString(FURYSQUALITYOFLIFE_N3_EVERYTHING_LOCKS_IN_PLACE_AND)),
+            Text(GetString(FURYSQUALITYOFLIFE_MADE_A_MESS_QUALITY_OF_LIFE)),
         } }
 end
 
 local function StepFishing()
-    return { title = "Fishing, surveys and leads", note = NOTE_MIDDLE,
-        intro = "For gatherers and treasure hunters.",
+    return { title = GetString(FURYSQUALITYOFLIFE_FISHING_SURVEYS_AND_LEADS), note = NOTE_MIDDLE,
+        intro = GetString(FURYSQUALITYOFLIFE_FOR_GATHERERS_AND_TREASURE_HUNTERS),
         controls = {
-            W("fishAlert", "Fishing: bite alert", true),
-            W("fishBait", "Fishing: choose the right bait"),
-            W("fishRare", "Fishing: rare fish callout"),
-            W("filletButton", "Fillet all button"),
-            { type = "checkbox", name = "Survey maps list on screen",
-              tooltip = "A small list of every zone you hold survey reports or treasure maps for. At a survey spot it counts the nodes you dig. Needs the game in English.\n(also /fqol surveys)",
+            W("fishAlert", GetString(FURYSQUALITYOFLIFE_FISHING_BITE_ALERT), true),
+            W("fishBait", GetString(FURYSQUALITYOFLIFE_FISHING_CHOOSE_THE_RIGHT_BAIT)),
+            W("fishRare", GetString(FURYSQUALITYOFLIFE_FISHING_RARE_FISH_CALLOUT)),
+            W("filletButton", GetString(FURYSQUALITYOFLIFE_FILLET_ALL_BUTTON)),
+            { type = "checkbox", name = GetString(FURYSQUALITYOFLIFE_SURVEY_MAPS_LIST_ON_SCREEN),
+              tooltip = GetString(FURYSQUALITYOFLIFE_A_SMALL_LIST_OF_EVERY_ZONE),
               getFunc = function() return QOL.SV().surveys end,
               setFunc = function(value) QOL.SV().surveys = value; QOL.SV().surveysShown = true; QOL.RefreshSurveys() end },
-            { type = "checkbox", name = "Leads window",
-              tooltip = "A window with every antiquity lead: where to find it, codex entries still missing, and when the leads you hold run out.\n(open it with /fqol leads)",
+            { type = "checkbox", name = GetString(FURYSQUALITYOFLIFE_LEADS_WINDOW),
+              tooltip = GetString(FURYSQUALITYOFLIFE_A_WINDOW_WITH_EVERY_ANTIQUITY_LEAD_3),
               getFunc = function() return QOL.SV().leads end,
               setFunc = function(value) QOL.SV().leads = value end },
         } }
 end
 
 local function StepFewerClicks()
-    return { title = "Fewer pop-ups and clicks", note = NOTE_MIDDLE,
-        intro = "Skip the questions you always answer the same way.",
+    return { title = GetString(FURYSQUALITYOFLIFE_FEWER_POP_UPS_AND_CLICKS), note = NOTE_MIDDLE,
+        intro = GetString(FURYSQUALITYOFLIFE_SKIP_THE_QUESTIONS_YOU_ALWAYS_ANSWER),
         controls = {
-            W("wayshrineNoAsk", "Wayshrine travel without asking"),
-            W("mailNoAsk", "Delete empty mail without asking"),
-            W("booksClose", "Close books at once"),
-            W("motifBooksClose", "Close motif books at once"),
-            W("friendLines", "Hide friend online and offline lines"),
-            W("stolenSneak", "Take stolen items while hidden"),
-            W("tomeClaim", "Claim Tome points at once"),
-            { type = "header", name = "Skip the first dialog" },
-            Text("Talk to someone and go straight to what they offer, without their greeting. Hold Shift as you start talking to see the greeting."),
-            W("skipBank", "Banker"),
-            W("skipMerchant", "Merchant"),
-            W("skipStable", "Stablemaster"),
-            W("skipFence", "Fence"),
-            W("skipLaunder", "Launder"),
-            W("skipDecon", "Deconstruct assistant"),
+            W("wayshrineNoAsk", GetString(FURYSQUALITYOFLIFE_WAYSHRINE_TRAVEL_WITHOUT_ASKING)),
+            W("mailNoAsk", GetString(FURYSQUALITYOFLIFE_DELETE_EMPTY_MAIL_WITHOUT_ASKING)),
+            W("booksClose", GetString(FURYSQUALITYOFLIFE_CLOSE_BOOKS_AT_ONCE)),
+            W("motifBooksClose", GetString(FURYSQUALITYOFLIFE_CLOSE_MOTIF_BOOKS_AT_ONCE)),
+            W("friendLines", GetString(FURYSQUALITYOFLIFE_HIDE_FRIEND_ONLINE_AND_OFFLINE_LINES)),
+            W("stolenSneak", GetString(FURYSQUALITYOFLIFE_TAKE_STOLEN_ITEMS_WHILE_HIDDEN)),
+            W("tomeClaim", GetString(FURYSQUALITYOFLIFE_CLAIM_TOME_POINTS_AT_ONCE)),
+            { type = "header", name = GetString(FURYSQUALITYOFLIFE_SKIP_THE_FIRST_DIALOG) },
+            Text(GetString(FURYSQUALITYOFLIFE_TALK_TO_SOMEONE_AND_GO_STRAIGHT)),
+            W("skipBank", GetString(FURYSQUALITYOFLIFE_BANKER)),
+            W("skipMerchant", GetString(FURYSQUALITYOFLIFE_MERCHANT)),
+            W("skipStable", GetString(FURYSQUALITYOFLIFE_STABLEMASTER)),
+            W("skipFence", GetString(FURYSQUALITYOFLIFE_FENCE)),
+            W("skipLaunder", GetString(FURYSQUALITYOFLIFE_LAUNDER)),
+            W("skipDecon", GetString(FURYSQUALITYOFLIFE_DECONSTRUCT_ASSISTANT)),
         } }
 end
 
 local function StepWorld()
-    return { title = "Around the world", note = NOTE_MIDDLE,
-        intro = "Companions, chat and your loot.",
+    return { title = GetString(FURYSQUALITYOFLIFE_AROUND_THE_WORLD), note = NOTE_MIDDLE,
+        intro = GetString(FURYSQUALITYOFLIFE_COMPANIONS_CHAT_AND_YOUR_LOOT),
         controls = {
-            W("rapportLines", "Companion rapport in chat"),
-            W("chatWindows", "Chat windows of your own"),
-            W("lootHist", "Fury's Loot History window"),
-            W("panelOn", "Side panel: buttons for your assistants, tools and emotes"),
-            Text("The main window also has Hidden game settings: game settings the menus don't show."),
+            W("rapportLines", GetString(FURYSQUALITYOFLIFE_COMPANION_RAPPORT_IN_CHAT)),
+            W("chatWindows", GetString(FURYSQUALITYOFLIFE_CHAT_WINDOWS_OF_YOUR_OWN)),
+            W("lootHist", GetString(FURYSQUALITYOFLIFE_FURY_S_LOOT_HISTORY_WINDOW)),
+            W("panelOn", GetString(FURYSQUALITYOFLIFE_SIDE_PANEL_BUTTONS_FOR_YOUR_ASSISTANTS)),
+            Text(GetString(FURYSQUALITYOFLIFE_THE_MAIN_WINDOW_ALSO_HAS_HIDDEN)),
         } }
 end
 
 local function StepUse()
-    return { title = "How to use the main window", intro = "Most features simply work once they are on. When you want more choices, use the main window.",
+    return { title = GetString(FURYSQUALITYOFLIFE_HOW_TO_USE_THE_MAIN_WINDOW), intro = GetString(FURYSQUALITYOFLIFE_MOST_FEATURES_SIMPLY_WORK_ONCE_THEY),
         controls = {
-            Text("1. Type /fqol. The main window opens. Want a key for it? Press Esc, click Controls, then click Fury's Addons."),
-            Text("2. The features are listed on the left in five groups, each marked On or Off."),
-            Text("3. Too many to scroll? Jump to, under the search box, moves the list to a group. Back to top, on each group heading, moves it back up."),
-            Text("4. Or type in the search box to find a feature by name."),
-            Text("5. Click a feature: what it does comes first, all its choices right under it."),
-            { type = "button", name = "Open the main window", width = "half",
-              tooltip = "Opens Quality of Life's main window next to this guide.\n(also /fqol)",
+            Text(GetString(FURYSQUALITYOFLIFE_N1_TYPE_FQOL_THE_MAIN_WINDOW)),
+            Text(GetString(FURYSQUALITYOFLIFE_N2_THE_FEATURES_ARE_LISTED_ON)),
+            Text(GetString(FURYSQUALITYOFLIFE_N3_TOO_MANY_TO_SCROLL_JUMP)),
+            Text(GetString(FURYSQUALITYOFLIFE_N4_OR_TYPE_IN_THE_SEARCH)),
+            Text(GetString(FURYSQUALITYOFLIFE_N5_CLICK_A_FEATURE_WHAT_IT)),
+            { type = "button", name = GetString(FURYSQUALITYOFLIFE_OPEN_THE_MAIN_WINDOW), width = "half",
+              tooltip = GetString(FURYSQUALITYOFLIFE_OPENS_QUALITY_OF_LIFE_S_MAIN_2),
               func = function() QOL.settingsWindow:Show() end },
         } }
 end
 
 local function StepDone()
-    return { title = "You're set", note = NOTE_LAST,
+    return { title = GetString(FURYSQUALITYOFLIFE_YOU_RE_SET), note = NOTE_LAST,
         controls = {
             { type = "description", text = function()
                 local on, total = {}, 0
@@ -222,17 +222,17 @@ local function StepDone()
                     if feature.state() then on[#on + 1] = feature.name end
                 end
                 if #on == 0 then
-                    return "Nothing is turned on yet, so the addon won't do anything. Click Back to go to the switches, or pick features later in the main window (/fqol)."
+                    return GetString(FURYSQUALITYOFLIFE_NOTHING_IS_TURNED_ON_YET_SO_2)
                 end
-                return string.format("%d of %d features have something turned on: %s.", #on, total, table.concat(on, ", "))
+                return string.format(GetString(FURYSQUALITYOFLIFE_OF_FEATURES_HAVE_SOMETHING_TURNED_ON), #on, total, table.concat(on, ", "))
               end },
-            { type = "button", name = "Open the main window", width = "half",
-              tooltip = "Opens Quality of Life's main window: what each feature does, with all its settings.\n(also /fqol)",
+            { type = "button", name = GetString(FURYSQUALITYOFLIFE_OPEN_THE_MAIN_WINDOW), width = "half",
+              tooltip = GetString(FURYSQUALITYOFLIFE_OPENS_QUALITY_OF_LIFE_S_MAIN_3),
               func = function() walk:Hide() QOL.settingsWindow:Show() end },
-            { type = "button", name = "Open settings", width = "half",
-              tooltip = "Opens the same settings in the game's settings page.\n(also /fqol settings)",
+            { type = "button", name = GetString(FURYSQUALITYOFLIFE_OPEN_SETTINGS), width = "half",
+              tooltip = GetString(FURYSQUALITYOFLIFE_OPENS_THE_SAME_SETTINGS_IN_THE),
               func = function() walk:Hide() QOL.OpenSettings() end },
-            Text("Type /fqol help to see every chat command."),
+            Text(GetString(FURYSQUALITYOFLIFE_TYPE_FQOL_HELP_TO_SEE_EVERY)),
         } }
 end
 
@@ -241,7 +241,7 @@ function QOL.ShowWalkthrough()
     -- 1.0.51: the main window stays open behind the guide, as in the other Fury addons.
     if not walk then
         walk = QOL.Theme.SettingsWindow(nil, {
-            title = "Fury's Quality of Life: Start here", version = QOL.version,
+            title = GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_START), version = QOL.version,
             -- MOVE_STEP (top of the file) is the place of StepMove here.
             steps = { StepWelcome(), StepGear(), StepGroups(), StepScreen(), StepCombat(), StepUpkeep(), StepMove(),
                 StepFishing(), StepFewerClicks(), StepWorld(), StepUse(), StepDone() },

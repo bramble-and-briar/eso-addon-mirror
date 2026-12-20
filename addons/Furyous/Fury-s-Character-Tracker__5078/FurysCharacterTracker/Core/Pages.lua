@@ -14,14 +14,14 @@ CT.Pages = Pages
 
 function Pages.DetailsHeader(e)
     local c = e.c
-    return e.name, string.format("%s  ·  Level %s %s %s  ·  %s  ·  read from the game %s (%s)", CT.ViewLabel(), c.level or "?",
+    return e.name, string.format(GetString(FURYSCHARACTERTRACKER_LEVEL_READ_FROM_THE_GAME), CT.ViewLabel(), c.level or "?",
                                  c.race or "", c.class or "", c.alliance or "", U.Ago(c.lastScan), U.FormatDate(c.lastScan))
 end
 
 -- Every file in Trackers/ adds its own: `summary` items go into the Progress block, `sections`
 -- become blocks of their own. Two trackers that give a section the same `id` share one block.
 function Pages.Details(e)
-    local progress = { title = "Progress", items = {}, order = 2 }
+    local progress = { title = GetString(FURYSCHARACTERTRACKER_PROGRESS), items = {}, order = 2 }
     local sections, byId = { progress }, {}
     for _, tracker in ipairs(CT.Trackers.list) do
         for _, item in ipairs(tracker.summary and tracker.summary(e) or {}) do progress.items[#progress.items + 1] = item end
@@ -61,11 +61,11 @@ function Pages.Start()
         if def.switches and CT.live then
             for _, switch in ipairs(CT.TEXT.SWITCHES) do
                 local on = Pages.SwitchOn(switch)
-                section.lines[#section.lines + 1] = { string.format("[ %s ]  %s: %s  Click to turn it %s.", on and "ON" or "off", switch.label,
-                                                                    switch.about, on and "off" or "on"), switch = switch }
+                section.lines[#section.lines + 1] = { string.format(GetString(FURYSCHARACTERTRACKER_CLICK_TO_TURN_IT), on and (GetString(FURYSCHARACTERTRACKER_ON)) or GetString(FURYSCHARACTERTRACKER_OFF), switch.label,
+                                                                    switch.about, on and (GetString(FURYSCHARACTERTRACKER_OFF)) or GetString(FURYSCHARACTERTRACKER_ON_2)), switch = switch }
             end
         elseif def.switches then
-            section.title = "4. Alerts"
+            section.title = GetString(FURYSCHARACTERTRACKER_N4_ALERTS)
             section.lines[1] = CT.TEXT.START_VIEWER
         else
             for _, line in ipairs(def.lines) do
@@ -80,7 +80,7 @@ function Pages.Start()
     if CT.live then
         local more = { title = "6. " .. CT.Theme.MORE_TITLE, lines = {} }
         for _, entry in ipairs(CT.Theme.More()) do
-            more.lines[#more.lines + 1] = { entry.name .. ": " .. entry.about .. "  Click for its ESOUI page (the game asks first).", more = entry.url }
+            more.lines[#more.lines + 1] = { entry.name .. ": " .. entry.about .. GetString(FURYSCHARACTERTRACKER_CLICK_FOR_ITS_ESOUI_PAGE_THE), more = entry.url }
         end
         more.lines[#more.lines + 1] = CT.Theme.MORE_FOOT
         sections[#sections + 1] = more
@@ -90,21 +90,21 @@ end
 
 function Pages.StartHeader()
     -- 1.9.26: in game, Start here is the walkthrough; this page is "How the board works".
-    return CT.live and "How the board works" or "Start here", "Fury's Character Tracker v" .. CT.version .. "  ·  " .. (CT.live and "open this page again from the last step of Start here, or /fct guide" or "open this page again with the Start here button on the board")
+    return CT.live and (GetString(FURYSCHARACTERTRACKER_HOW_THE_BOARD_WORKS)) or GetString(FURYSCHARACTERTRACKER_START_HERE), "Fury's Character Tracker v" .. CT.version .. "  ·  " .. (CT.live and (GetString(FURYSCHARACTERTRACKER_OPEN_THIS_PAGE_AGAIN_FROM_THE)) or GetString(FURYSCHARACTERTRACKER_OPEN_THIS_PAGE_AGAIN_WITH_THE))
 end
 
 -- Research timers -----------------------------------------------------------------------------
 
 function Pages.TimersSummary(rows)
     if #rows == 0 then
-        return "Nothing to show: every character here knows every trait, or none has been read yet (log in on each once)."
+        return GetString(FURYSCHARACTERTRACKER_NOTHING_TO_SHOW_EVERY_CHARACTER_HERE)
     end
     local running, waiting = 0, 0
     for _, row in ipairs(rows) do
         if row.kind == "timer" then running = running + 1 else waiting = waiting + (row.count or 1) end
     end
-    local summary = string.format("%d researching  ·  %s free", running, U.Count(waiting, "slot"))
-    if not CT.IsHome() then summary = summary .. "  ·  as saved at that account's last logout" end
+    local summary = string.format(GetString(FURYSCHARACTERTRACKER_RESEARCHING_FREE), running, U.Count(waiting, GetString(FURYSCHARACTERTRACKER_SLOT), GetString(FURYSCHARACTERTRACKER_SLOTS)))
+    if not CT.IsHome() then summary = summary .. GetString(FURYSCHARACTERTRACKER_AS_SAVED_AT_THAT_ACCOUNT_S) end
     return summary
 end
 
@@ -121,10 +121,10 @@ function Pages.TimerRow(row, now)
         return { name = row.name, craft = row.craftName, item = row.item, trait = row.trait,
                  left = U.Duration(row.endsAt - now), ends = Pages.When(row.endsAt), waiting = false }
     elseif row.kind == "done" then
-        return { name = row.name, craft = row.craftName, item = row.item, trait = row.trait, left = "Done", ends = "slot free: start more", waiting = true }
+        return { name = row.name, craft = row.craftName, item = row.item, trait = row.trait, left = GetString(FURYSCHARACTERTRACKER_DONE), ends = GetString(FURYSCHARACTERTRACKER_SLOT_FREE_START_MORE), waiting = true }
     end
-    return { name = row.name, craft = row.craftName, item = U.Count(row.count, "slot") .. " free", trait = "", left = "Idle",
-             ends = "nothing researching", waiting = true }
+    return { name = row.name, craft = row.craftName, item = U.Count(row.count, GetString(FURYSCHARACTERTRACKER_SLOT), GetString(FURYSCHARACTERTRACKER_SLOTS)) .. GetString(FURYSCHARACTERTRACKER_FREE), trait = "", left = GetString(FURYSCHARACTERTRACKER_IDLE),
+             ends = GetString(FURYSCHARACTERTRACKER_NOTHING_RESEARCHING), waiting = true }
 end
 
 -- Brag card -----------------------------------------------------------------------------------
@@ -205,32 +205,32 @@ function Pages.Brag()
         achTotal = GetTotalAchievementPoints()
     end
     local years = s.hours / 24 / 365.25
-    local timeNote = years >= 1 and string.format("%.1f years, nonstop", years) or string.format("%s days, nonstop", U.Comma(s.hours / 24))
+    local timeNote = years >= 1 and string.format(GetString(FURYSCHARACTERTRACKER_YEARS_NONSTOP), years) or string.format(GetString(FURYSCHARACTERTRACKER_DAYS_NONSTOP), U.Comma(s.hours / 24))
     local function OfAll(count) return string.format("%d / %d", count, n) end
     local tiles = {
-        { value = U.Comma(s.hours), label = "Hours played", note = timeNote },
-        { value = cp and U.Comma(cp) or "?", label = "Champion Points",
-          note = cp and ("of " .. U.Comma(CT.CP_MAX) .. ", account-wide") or "log in to read", pct = cp and Pct(cp, CT.CP_MAX) or nil },
-        { value = U.Comma(s.bestAch), label = "Most achievement points", note = s.bestAchName, pct = Pct(s.bestAch, achTotal) },
-        { value = U.Comma(s.skillPoints), label = "Skill points earned", note = "across " .. U.Count(n, "character"),
+        { value = U.Comma(s.hours), label = GetString(FURYSCHARACTERTRACKER_HOURS_PLAYED), note = timeNote },
+        { value = cp and U.Comma(cp) or "?", label = GetString(FURYSCHARACTERTRACKER_CHAMPION_POINTS),
+          note = cp and (GetString(FURYSCHARACTERTRACKER_OF) .. U.Comma(CT.CP_MAX) .. GetString(FURYSCHARACTERTRACKER_ACCOUNT_WIDE)) or GetString(FURYSCHARACTERTRACKER_LOG_IN_TO_READ), pct = cp and Pct(cp, CT.CP_MAX) or nil },
+        { value = U.Comma(s.bestAch), label = GetString(FURYSCHARACTERTRACKER_MOST_ACHIEVEMENT_POINTS), note = s.bestAchName, pct = Pct(s.bestAch, achTotal) },
+        { value = U.Comma(s.skillPoints), label = GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED), note = GetString(FURYSCHARACTERTRACKER_ACROSS) .. U.Count(n, GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS)),
           pct = Pct(s.skillPoints, n * CT.SKILL_POINTS_MAX) },
-        { value = U.Comma(s.linesMaxed), label = "Skill lines maxed", note = "of " .. U.Comma(s.linesTotal) .. " tracked",
+        { value = U.Comma(s.linesMaxed), label = GetString(FURYSCHARACTERTRACKER_SKILL_LINES_MAXED), note = GetString(FURYSCHARACTERTRACKER_OF) .. U.Comma(s.linesTotal) .. GetString(FURYSCHARACTERTRACKER_TRACKED),
           pct = Pct(s.linesMaxed, s.linesTotal) },
-        { value = U.Comma(s.research), label = "Traits researched", note = string.format("%d know every trait", s.researchAll),
+        { value = U.Comma(s.research), label = GetString(FURYSCHARACTERTRACKER_TRAITS_RESEARCHED), note = string.format(GetString(FURYSCHARACTERTRACKER_KNOW_EVERY_TRAIT), s.researchAll),
           pct = Pct(s.research, s.researchTotal) },
-        { value = OfAll(s.grandmasters), label = "Grandmaster crafters", note = "7 crafts at 50 + every trait", pct = Pct(s.grandmasters, n) },
-        { value = OfAll(s.vampWolf), label = "Vampire + Werewolf", note = "both lines maxed", pct = Pct(s.vampWolf, n) },
-        { value = OfAll(s.scribing), label = "Scribing complete", note = "every grimoire and script", pct = Pct(s.scribing, n) },
-        { value = OfAll(s.companions), label = "All companions", note = "every one unlocked", pct = Pct(s.companions, n) },
-        { value = OfAll(s.riding), label = "Riding maxed", note = "speed, stamina, carry", pct = Pct(s.riding, n) },
-        { value = U.Comma(s.bestRecipes), label = "Most recipes known", note = s.bestRecipesName, pct = Pct(s.bestRecipes, s.recipesTotal) },
-        { value = U.Comma(s.bestPlans), label = "Most furnishing plans", note = s.bestPlansName, pct = Pct(s.bestPlans, s.plansTotal) },
-        { value = U.Comma(s.bestMotifs), label = "Most motif styles", note = s.bestMotifsName, pct = Pct(s.bestMotifs, s.motifsTotal) },
-        { value = U.Comma(account.setPieces), label = "Set items collected",
-          note = account.setPiecesTotal and ("of " .. U.Comma(account.setPiecesTotal) .. " (sticker book)") or "log in to read",
+        { value = OfAll(s.grandmasters), label = GetString(FURYSCHARACTERTRACKER_GRANDMASTER_CRAFTERS), note = GetString(FURYSCHARACTERTRACKER_N7_CRAFTS_AT_50_EVERY_TRAIT), pct = Pct(s.grandmasters, n) },
+        { value = OfAll(s.vampWolf), label = GetString(FURYSCHARACTERTRACKER_VAMPIRE_WEREWOLF), note = GetString(FURYSCHARACTERTRACKER_BOTH_LINES_MAXED), pct = Pct(s.vampWolf, n) },
+        { value = OfAll(s.scribing), label = GetString(FURYSCHARACTERTRACKER_SCRIBING_COMPLETE), note = GetString(FURYSCHARACTERTRACKER_EVERY_GRIMOIRE_AND_SCRIPT), pct = Pct(s.scribing, n) },
+        { value = OfAll(s.companions), label = GetString(FURYSCHARACTERTRACKER_ALL_COMPANIONS), note = GetString(FURYSCHARACTERTRACKER_EVERY_ONE_UNLOCKED), pct = Pct(s.companions, n) },
+        { value = OfAll(s.riding), label = GetString(FURYSCHARACTERTRACKER_RIDING_MAXED), note = GetString(FURYSCHARACTERTRACKER_SPEED_STAMINA_CARRY), pct = Pct(s.riding, n) },
+        { value = U.Comma(s.bestRecipes), label = GetString(FURYSCHARACTERTRACKER_MOST_RECIPES_KNOWN), note = s.bestRecipesName, pct = Pct(s.bestRecipes, s.recipesTotal) },
+        { value = U.Comma(s.bestPlans), label = GetString(FURYSCHARACTERTRACKER_MOST_FURNISHING_PLANS), note = s.bestPlansName, pct = Pct(s.bestPlans, s.plansTotal) },
+        { value = U.Comma(s.bestMotifs), label = GetString(FURYSCHARACTERTRACKER_MOST_MOTIF_STYLES), note = s.bestMotifsName, pct = Pct(s.bestMotifs, s.motifsTotal) },
+        { value = U.Comma(account.setPieces), label = GetString(FURYSCHARACTERTRACKER_SET_ITEMS_COLLECTED),
+          note = account.setPiecesTotal and (GetString(FURYSCHARACTERTRACKER_OF) .. U.Comma(account.setPiecesTotal) .. GetString(FURYSCHARACTERTRACKER_STICKER_BOOK)) or GetString(FURYSCHARACTERTRACKER_LOG_IN_TO_READ),
           pct = Pct(account.setPieces, account.setPiecesTotal) },
-        { value = U.Comma(account.outfitStyles), label = "Outfit styles",
-          note = account.outfitStylesTotal and ("of " .. U.Comma(account.outfitStylesTotal)) or "log in to read",
+        { value = U.Comma(account.outfitStyles), label = GetString(FURYSCHARACTERTRACKER_OUTFIT_STYLES),
+          note = account.outfitStylesTotal and (GetString(FURYSCHARACTERTRACKER_OF) .. U.Comma(account.outfitStylesTotal)) or GetString(FURYSCHARACTERTRACKER_LOG_IN_TO_READ),
           pct = Pct(account.outfitStyles, account.outfitStylesTotal) },
     }
     for _, tile in ipairs(tiles) do
@@ -256,13 +256,13 @@ function Pages.Brag()
     end
 
     local onAccount = #CT.Roster:AccountRoster()
-    local count = (n < onAccount) and string.format("%d of %d characters read%s", n, onAccount, CT.live and " (/fct unread)" or "")
-                                  or U.Count(n, "character")
+    local count = (n < onAccount) and string.format(GetString(FURYSCHARACTERTRACKER_OF_CHARACTERS_READ), n, onAccount, CT.live and (GetString(FURYSCHARACTERTRACKER_FCT_UNREAD)) or "")
+                                  or U.Count(n, GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS))
     return {
         title = CT.view and CT.Theme.Account(CT.view.account) or "",
-        subtitle = string.format("%s  ·  %d of %d classes  ·  %s", count, #s.classOrder, CLASS_COUNT, CT.view and CT.view.world or ""),
+        subtitle = string.format(GetString(FURYSCHARACTERTRACKER_OF_CLASSES), count, #s.classOrder, CLASS_COUNT, CT.view and CT.view.world or ""),
         tiles = tiles, classes = classes, classCount = CLASS_COUNT,
-        coverageTitle = everything and "Every class. Every role." or "Classes & roles",
+        coverageTitle = everything and (GetString(FURYSCHARACTERTRACKER_EVERY_CLASS_EVERY_ROLE)) or GetString(FURYSCHARACTERTRACKER_CLASSES_ROLES),
         date = os.date("%B %d, %Y", GetTimeStamp()), credit = "Fury's Character Tracker v" .. CT.version,
     }
 end
@@ -300,9 +300,9 @@ function Pages.DiscordTable(viewId)
     end
     lines[#lines + 1] = "```"
     local text = table.concat(lines, "\n")
-    local note = string.format("%s characters. Press Ctrl+C to copy, then paste into Discord.", U.Comma(#text))
+    local note = string.format(GetString(FURYSCHARACTERTRACKER_CHARACTERS_PRESS_CTRL_C_TO_COPY), U.Comma(#text))
     if #text > DISCORD_LIMIT then
-        note = string.format("%s characters: more than the %s one Discord message takes without Nitro. Paste it in two parts, or copy a narrower tab.",
+        note = string.format(GetString(FURYSCHARACTERTRACKER_CHARACTERS_MORE_THAN_THE_ONE_DISCORD),
                              U.Comma(#text), U.Comma(DISCORD_LIMIT))
     end
     return text, note
@@ -312,20 +312,20 @@ end
 function Pages.DiscordCharacter(e)
     local c, Column, Cell = e.c, CT.Trackers.Column, CT.Board.Cell
     local function Text(key) return Cell(Column(key), e).text end
-    local lines = { string.format("**%s**  ·  Level %s %s %s  ·  %s", e.name, c.level or "?", c.race or "", c.class or "", c.alliance or "") }
+    local lines = { string.format(GetString(FURYSCHARACTERTRACKER_LEVEL_2), e.name, c.level or "?", c.race or "", c.class or "", c.alliance or "") }
     local first = {}
-    if e.m.role then first[#first + 1] = "Role: " .. e.m.role end
-    first[#first + 1] = string.format("%s / %s skill points", U.Comma(c.skillPoints), U.Comma(CT.SKILL_POINTS_MAX))
-    first[#first + 1] = U.Comma(c.achievementPoints) .. " achievement points"
-    first[#first + 1] = U.Comma(c.playedHours) .. " hours"
+    if e.m.role then first[#first + 1] = GetString(FURYSCHARACTERTRACKER_ROLE) .. CT.Roster.PickText(e.m.role) end
+    first[#first + 1] = string.format(GetString(FURYSCHARACTERTRACKER_SKILL_POINTS), U.Comma(c.skillPoints), U.Comma(CT.SKILL_POINTS_MAX))
+    first[#first + 1] = U.Comma(c.achievementPoints) .. GetString(FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS)
+    first[#first + 1] = U.Comma(c.playedHours) .. GetString(FURYSCHARACTERTRACKER_HOURS)
     lines[#lines + 1] = table.concat(first, "  ·  ")
     local maxed = {}
     for _, group in ipairs(CT.GROUPS) do maxed[#maxed + 1] = group.title .. " " .. Text("group." .. group.id) end
-    lines[#lines + 1] = "Lines maxed: " .. table.concat(maxed, "  ·  ")
-    lines[#lines + 1] = string.format("Research %s / %s  ·  Riding %s / %s  ·  Companions %s", U.Whole(c.research or 0), U.Whole(c.researchTotal or CT.RESEARCH_TOTAL),
+    lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_LINES_MAXED) .. table.concat(maxed, "  ·  ")
+    lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_RESEARCH_RIDING_COMPANIONS), U.Whole(c.research or 0), U.Whole(c.researchTotal or CT.RESEARCH_TOTAL),
                                       U.Whole(c.riding or 0), U.Whole(c.ridingMax or CT.RIDING_MAX), Text("companions"))
     local sets = CT.GearSets(c, "  ·  ")
-    if sets ~= "" then lines[#lines + 1] = "Wearing: " .. sets end
-    if e.m.note then lines[#lines + 1] = "Note: " .. e.m.note end
-    return table.concat(lines, "\n"), "Press Ctrl+C to copy, then paste into Discord."
+    if sets ~= "" then lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_WEARING) .. sets end
+    if e.m.note then lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_NOTE) .. e.m.note end
+    return table.concat(lines, "\n"), GetString(FURYSCHARACTERTRACKER_PRESS_CTRL_C_TO_COPY_THEN)
 end

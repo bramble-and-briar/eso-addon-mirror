@@ -9,8 +9,83 @@ if not PVPTools then PVPTools = {} end
 if not PVPTools.QOL then PVPTools.QOL = {} end
 local PT = PVPTools
 local QOL = PVPTools.QOL
+local WM = WINDOW_MANAGER
+
 QOL.multiMountsList = {}
-local QOLTag = "|c62d27f[QOL] |r"
+PT.controlICBossWindow 	= 0
+PT.controlICBossBG		= 0
+PT.controlsICBoss = {
+	[1] = {
+		fullName = "Temple",
+		controlBossIcon = 0,
+		controlLabel 	= 0,
+		controlName 	= "Temple",
+		controlTimer 	= 0,
+		controlReset	= 0,
+	},
+	[2] = {
+		fullName = "Nobles",
+		controlBossIcon = 0,
+		controlLabel 	= 0,
+		controlName		= "Nobles",
+		controlTimer	= 0,
+		controlReset 	= 0,
+		controlLocation	= 0,
+		northSpawn		= false,
+	},
+	[3] = {
+		fullName = "Elven Gardens",
+		controlBossIcon = 0,
+		controlLabel	= 0,
+		controlName 	= "Elven",
+		controlTimer 	= 0,
+		controlReset 	= 0,
+	},
+	[4] = {
+		fullName = "Memorial",
+		controlBossIcon = 0,
+		controlLabel	= 0,
+		controlName 	= "Memorial",
+		controlTimer 	= 0,
+		controlReset 	= 0,
+	},
+	[5] = {
+		fullName = "Arena",
+		controlBossIcon = 0,
+		controlLabel	= 0,
+		controlName 	= "Arena",
+		controlTimer 	= 0,
+		controlReset 	= 0,
+	},
+	[6] = {
+		fullName = "Arboretum",
+		controlBossIcon = 0,
+		controlLabel	= 0,
+		controlName 	= "Arbo",
+		controlTimer 	= 0,
+		controlReset 	= 0,
+	},
+	[7]= {
+		fullName = "Molag Bal",
+		controlBossIcon = 0,
+		controlLabel	= 0,
+		controlName 	= "Bal",
+		controlTimer 	= 0,
+		controlReset 	= 0,
+		controlDivider	= 0,
+	},
+	
+}
+
+PT.ICBossTimers = {
+	[1] = 0,
+	[2] = 0,
+	[3]	= 0,
+	[4]	= 0,
+	[5] = 0,
+	[6] = 0,
+	[7] = 0,
+}
 
 
 --------------------------------------------------
@@ -48,7 +123,7 @@ function QOL.ToggleMultiMountOnly(hotkey)
 		PVPTools.ASV.settingsQOLMultimountOn = false
 		QOL.ResetCharacterMountInfo()
 		PT.CheckEventRegistrations()
-		PT.AMS.DisplayMessage("|c62d27f[QOL] keybind passed to FavoriteMount|r")
+		PT.AMS.DisplayMessage("keybind passed to FavoriteMount", "qol")
 		FavoriteMount.SetOnlyMultimount(not FavoriteMount.CSV.onlyMultiMount, true)
 	else
 		PVPTools.ASV.settingsQOLMultimountOn = not PVPTools.ASV.settingsQOLMultimountOn
@@ -57,7 +132,7 @@ function QOL.ToggleMultiMountOnly(hotkey)
 			QOL.SaveCharacterMountInfo()
 			PT.CheckEventRegistrations()
 			QOL.SwitchMount(false)
-			PVPTools.AMS.DisplayMessage("|c62d27fStart using multimounts only|r", "qol")
+			PVPTools.AMS.DisplayMessage("Start using multimounts only", "qol")
 		else
 			if PVPTools.CSV.randomMountType == RANDOM_MOUNT_TYPE_NONE then
 				UseCollectible(PVPTools.CSV.savedMount, GAMEPLAY_ACTOR_CATEGORY_PLAYER)
@@ -67,7 +142,7 @@ function QOL.ToggleMultiMountOnly(hotkey)
 			
 			QOL.ResetCharacterMountInfo()
 			PT.CheckEventRegistrations()
-			PVPTools.AMS.DisplayMessage("|c62d27fStop using multimounts only|r", "qol")		
+			PVPTools.AMS.DisplayMessage("Stop using multimounts only", "qol")		
 		end
 		if hotkey then PlaySound(SOUNDS.ARMORY_OPEN) end
 	end
@@ -234,7 +309,7 @@ function QOL.UseRecallStone()
 		local recallStoneId = 141731 --https://esoitem.uesp.net/itemLink.php?&itemid=141731&quality=5
 		local bag = BAG_BACKPACK
 		local slot = ZO_GetNextBagSlotIndex(bag)
-	
+				
 		while slot do
 			if GetItemId(bag, slot) == recallStoneId then break end
 			-- GetSlotStackSize(bagid, slotindex)
@@ -244,7 +319,7 @@ function QOL.UseRecallStone()
 		if slot then
 			local remaining = GetItemTotalCount(bag, slot) - 1
 			if remaining < 5 then
-				PT.AMS.DisplayMessage("|cFFFF00You have "..remaining.." Keep Recall Stones left|r", "qol")
+				PT.AMS.DisplayMessage("You have "..remaining.." Keep Recall Stones left", "warning")
 				PlaySound(PT.soundWarning)
 			end
 			if IsProtectedFunction("UseItem") then
@@ -253,7 +328,7 @@ function QOL.UseRecallStone()
 				UseItem(bag, slot)
 			end
 		else
-			PT.AMS.DisplayMessage("|cFFFF00You have NO Keep Recall Stones left|r", "qol")
+			PT.AMS.DisplayMessage("You have NO Keep Recall Stones left", "warning")
 			PlaySound(PT.soundWarning)
 		end
 	end
@@ -272,7 +347,7 @@ function QOL.UseRecallStone()
 		if slot then
 			local remaining = GetItemTotalCount(bag, slot) - 1
 			if remaining < 5 then
-				PT.AMS.DisplayMessage("|cFFFF00You have "..remaining.." Sigil of Imperial Retreat left|r", "qol")
+				PT.AMS.DisplayMessage("You have "..remaining.." Sigil of Imperial Retreat left|r", "warning")
 				PlaySound(PT.soundWarning)
 			end
 			if IsProtectedFunction("UseItem") then
@@ -281,7 +356,7 @@ function QOL.UseRecallStone()
 				UseItem(bag, slot)
 			end
 		else
-			PT.AMS.DisplayMessage("|cFFFF00You have NO Sigil of Imperial Retreat left|r", "qol")
+			PT.AMS.DisplayMessage("You have NO Sigil of Imperial Retreat left|r", "warning")
 			PlaySound(PT.soundWarning)
 
 		end
@@ -467,5 +542,230 @@ function QOL.IsInDailyFeeTable(name)
 	
 	return false
 end
+
+
+--------------------------------------------------
+-- ToggleImperialCityBossTimer - called from the settings menu to toggle on or off the boss timer module
+--------------------------------------------------
+function QOL.ToggleImperialCityBossTimer()
+	if PT.debug then PT.DebugEntry("PVPTools.QOL.ToggleImperialCityBossTimer") end
+	
+	PVPTools.ASV.settingsQOLUseBossTimer = not PVPTools.ASV.settingsQOLUseBossTimer
+	
+	
+	
+	if PVPTools.ASV.settingsQOLUseBossTimer then
+		PVPTools.ASV.settingsQOLBossWindow.hidden = false
+		QOL.InitializeBossTimerControls()
+	else
+		PVPTools.ASV.settingsQOLBossWindow.hidden = true
+		PT.controlICBossWindow:SetHidden(PVPTools.ASV.settingsQOLBossWindow.hidden)
+		PT.controlICBossBG:SetHidden(PVPTools.ASV.settingsQOLBossWindow.hidden)
+		EVENT_MANAGER:UnregisterForUpdate("PVPToolsICBossTimer")
+		for key, value in ipairs(PT.ICBossTimers) do
+			PT.ICBossTimers[key] = 0
+		end
+	end
+	
+	PVPTools.CheckEventRegistrations()
+	CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", PT.LAMpanel)
+
+end
+
+function QOL.ToggleBossWindowMovable()
+	if PT.debug then PT.DebugEntry("PVPTools.QOL.ToggleBossWindowMovable") end
+	
+	PVPTools.ASV.settingsQOLBossWindow.locked = not PVPTools.ASV.settingsQOLBossWindow.locked
+	
+	if PVPTools.ASV.settingsQOLBossWindow.locked then
+		PT.controlICBossWindow:SetMovable(false)
+	else
+		PT.controlICBossWindow:SetMovable(true)
+		PT.controlICBossWindow:SetMouseEnabled(true)
+		PT.controlICBossWindow:SetHandler("OnMoveStop", function() PVPTools.QOL.OnBossTimerWindowMoveStop() end)
+	end
+	
+	
+end
+
+function QOL.OnBossTimerWindowMoveStop()
+	PVPTools.ASV.settingsQOLBossWindow.windowLocationX = PT.controlICBossWindow:GetLeft()
+	PVPTools.ASV.settingsQOLBossWindow.windowLocationY = PT.controlICBossWindow:GetTop()
+
+end
+
+--------------------------------------------------
+-- InitializeBossTimerControls - Initializes all controls associated with the Imperial City Boss Timer Window
+--------------------------------------------------
+function QOL.InitializeBossTimerControls()
+	if PT.debug then PT.DebugEntry("PVPTools.QOL.InitializeBossTimerControls") end
+	
+	local doneColor = {1,1,1,1}
+	local data = PVPTools.ASV.settingsQOLBossWindow
+	
+	data.locked = true
+	
+	if PT.controlICBossWindow == 0 then PT.controlICBossWindow = WM:CreateTopLevelWindow("PVPTools_ICBossWindow") end
+	local window = PT.controlICBossWindow
+	
+	window:SetClampedToScreen(true)
+	window:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, data.windowLocationX, data.windowLocationY)
+	window:SetDimensions(265,220)
+	window:SetHidden(data.hidden)
+	window:SetMovable(data.locked)
+	window:SetAlpha(1)
+	
+	if PT.controlICBossBG == 0 then PT.controlICBossBG = WM:CreateControlFromVirtual("PVPTools_ICBossWindowBackground", window, "ZO_DefaultBackdrop") end
+	local background = PT.controlICBossBG
+	background:SetAnchorFill(window)
+	background:SetDrawLayer(DL_BACKGROUND)
+	background:SetHidden(data.hidden)
+	background:SetAlpha(data.alpha)
+	background:SetEdgeColor(0,0,0,1)
+	
+	for key, data in ipairs(PT.controlsICBoss) do
+		local target = ""
+		local font = ""
+		
+		
+		
+		if key == 1 then 
+			target = PT.controlICBossWindow
+		else
+			target = PT.controlsICBoss[key-1].controlBossIcon
+		end
+
+		if key == 7 then
+			if data.controlDivider == 0 then data.controlDivider = WM:CreateControl(data.controlName.."Divider", window, CT_TEXTURE)end
+			data.controlDivider:SetAnchor(TOPLEFT, target, TOPLEFT, 0 ,28)
+			data.controlDivider:SetHidden(false)
+			data.controlDivider:SetDimensions(260, 6)
+			data.controlDivider:SetTexture("/esoui/art/miscellaneous/centerscreen_topdivider.dds")
+			data.controlDivider:SetAlpha(1)
+			data.controlDivider:SetColor(unpack(doneColor))
+			d("Draw Divider")
+		end
+
+		
+		if data.controlBossIcon == 0 then data.controlBossIcon = WM:CreateControl(data.controlName.."Icon", window, CT_TEXTURE) end
+		data.controlBossIcon:SetDimensions(32, 32)
+		if target == PT.controlICBossWindow then
+		data.controlBossIcon:SetAnchor(TOPLEFT, target, TOPLEFT, 10, 0) else data.controlBossIcon:SetAnchor(TOPLEFT, target, TOPLEFT, 0, 32) end
+		data.controlBossIcon:SetHidden(true)
+		data.controlBossIcon:SetTexture("/esoui/art/lfg/gamepad/gp_lfg_menuicon_normaldungeon.dds")
+		data.controlBossIcon:SetAlpha(1)
+		
+
+		
+		if data.controlLabel == 0 then data.controlLabel = WM:CreateControl(data.controlName.."Label", window, CT_LABEL) end
+		data.controlLabel:SetDimensions(100, 32)
+		data.controlLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+		data.controlLabel:SetAnchor(LEFT, data.controlBossIcon, RIGHT, 5, 0)
+		data.controlLabel:SetHidden(false)
+		data.controlLabel:SetFont("ZoFontGameBold")
+		data.controlLabel:SetText(data.fullName)
+		data.controlLabel:SetColor(unpack(doneColor))
+		
+		
+		
+		
+		if data.controlTimer == 0 then data.controlTimer = WM:CreateControl(data.controlName.."Timer", window, CT_LABEL) end
+		data.controlTimer:SetDimensions (50, 32)
+		data.controlTimer:SetVerticalAlignment(CENTER)
+		data.controlTimer:SetHorizontalAlignment(CENTER)
+		data.controlTimer:SetAnchor(LEFT, data.controlLabel, RIGHT, 10, 0)
+		data.controlTimer:SetHidden(false)
+		data.controlTimer:SetFont("ZoFontGameBold")
+		data.controlTimer:SetText("00:00")
+		
+		if data.controlReset == 0 then data.controlReset = WM:CreateControl(data.controlName.."Reset", window, CT_BUTTON) end
+		data.controlReset:SetDimensions(32, 32)
+		data.controlReset:SetAnchor(LEFT, data.controlTimer, RIGHT, 5, 0)
+		data.controlReset:SetHidden(false)
+		data.controlReset:SetNormalTexture("/esoui/art/guild/tabicon_history_up.dds")
+		data.controlReset:SetHandler("OnClicked", function() QOL.ResetBossTimer(key) end)
+		
+		if key == 2 then
+			if data.controlLocation == 0 then data.controlLocation = WM:CreateControl(data.controlName.."Location", window, CT_LABEL) end
+			data.controlLocation:SetDimensions(15, 32)
+			data.controlLocation:SetAnchor(LEFT, data.controlReset, RIGHT, 5, 5)
+			data.controlLocation:SetHidden(false)
+			data.controlLocation:SetFont("ZoFontGameBold")
+			if data.northSpawn then data.controlLocation:SetText("N") else data.controlLocation:SetText("S") end
+		end
+
+	end
+	
+	-- Just in case it is hanging around in memory for some reason make sure it is turned off before we turn it back on
+	EVENT_MANAGER:UnregisterForUpdate("PVPToolsICBossTimer")
+	EVENT_MANAGER:RegisterForUpdate("PVPToolsICBossTimer", 1000, PVPTools.QOL.UpdateTimers)
+	
+end
+
+
+--------------------------------------------------
+-- ResetBossTimer - resets the boss timer
+--------------------------------------------------
+function QOL.ResetBossTimer(key)
+	if PT.debug then PT.DebugEntry("PVPTools.QOL.ResetBossTimer") end
+	
+	local runningColor = {34/255, 139/255, 34/255,1}
+	
+	PT.ICBossTimers[key] = GetTimeStamp()
+	PT.controlsICBoss[key].controlLabel:SetColor(unpack(runningColor))
+	PT.controlsICBoss[key].controlBossIcon:SetHidden(true)
+	
+	if key == 2 then
+		local spawn = PT.controlsICBoss[key].northSpawn
+		PT.controlsICBoss[key].northSpawn = not PT.controlsICBoss[key].northSpawn
+		if PT.controlsICBoss[key].northSpawn then PT.controlsICBoss[key].controlLocation:SetText("N") else PT.controlsICBoss[key].controlLocation:SetText("S") end
+	end
+end
+
+
+--------------------------------------------------
+-- UpdateTimers - called every second to update the boss timers
+--------------------------------------------------
+function QOL.UpdateTimers()
+	-- Because this updates every second we can get a lot of call on this during diagnostics.  Turn back on as needed then turn it back off.
+	-- if PT.debug then PT.DebugEntry("PVPTools.QOL.UpdateTimers") end
+	
+	local doneColor = {1,1,1,1}
+	local stopTime = 0
+	local timer = 0
+	
+	if PVPTools.ASV.settingsQOLBossWindow.halfTimer then
+		stopTime = 450
+	else
+		stopTime = 900
+	end
+	
+	
+	
+	for key, startTime in ipairs(PT.ICBossTimers) do
+	
+	
+		if startTime ~= 0 then
+		
+			
+			if key == 7 then stopTime = 300 end
+			
+			timer = GetDiffBetweenTimeStamps(GetTimeStamp(), startTime)
+		
+			
+			if timer >= stopTime then
+				PT.controlsICBoss[key].controlLabel:SetColor(unpack(doneColor))
+				PT.controlsICBoss[key].controlBossIcon:SetHidden(false)
+				PlaySound(PT.soundTimerFinished)
+				PT.controlsICBoss[key].controlTimer:SetText("00:00")
+				PT.ICBossTimers[key] = 0
+				PT.AMS.DisplayMessage("Boss is up in "..PT.controlsICBoss[key].fullName, "qol")
+			else
+				PT.controlsICBoss[key].controlTimer:SetText(PT.FormatTime(stopTime - timer))
+			end
+		end
+	end
+end
+
 
 -- TODO  Invite to group keybind

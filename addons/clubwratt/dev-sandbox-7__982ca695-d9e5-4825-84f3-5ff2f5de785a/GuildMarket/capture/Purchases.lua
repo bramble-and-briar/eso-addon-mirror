@@ -25,7 +25,13 @@
 --   "purchase: await the booking"   waits for this listing's "purchase booked" (context.booked is then true) and
 --                                   goes on; ends the flow as "refused" (context.why is then the game's reason:
 --                                   "not enough gold", "already gone" or "other"), or as "no answer" after ANSWER_MS. An
---                                   answer that comes after that is booked all the same
+--                                   answer that comes after that is booked all the same. A purchase taken as not
+--                                   sent (Dealings' "purchase not sent") is sent again from this step once the
+--                                   trader is free, while Dealings.Unsent still holds, RESEND_MOST times at the most
+--                                   (context.resent), each with ANSWER_MS of its own; its answer, or the first's, is
+--                                   heard all the while, so nothing is sent again after a booking. Out of tries, or
+--                                   of time while still taken as not sent, it ends the flow as "not sent". Sent again
+--                                   it is the same listing, which the server sells once
 local GM = GuildMarket
 local Clock = GM.Clock
 local Log = GM.Log
@@ -43,6 +49,7 @@ local Purchases = {}
 
 Purchases.ANSWER_MS = 20000
 Purchases.SEND_WAIT_MS = 10000
+Purchases.RESEND_MOST = 2
 local BUSY_MS = 250
 
 Signal.Declare("purchase booked")
@@ -91,17 +98,51 @@ Flow.Step("purchase: send", function(flow, context)
   return Flow.End("not sent")
 end)
 
-Flow.Step("purchase: await the booking", function(flow, context, signal, guildId, second, third, _, _, _, id)
-  if signal == "purchase booked" and id == context.listing.id then
-    context.booked = true
-    return Flow.NEXT
-  elseif signal == "purchase refused" and second == context.listing.id then
-    context.why = third
-    return Flow.End("refused")
-  elseif signal == Flow.TIMEOUT then
-    return Flow.End("no answer")
+-- Sends again the purchase taken as not sent, once the trader is free and while it is still so taken
+-- (Dealings.Unsent): true where it went out again, or nothing is to be sent any more; false while the trader is busy.
+local function SendAgain(context)
+  local listing = context.listing
+  if not Dealings.Unsent(listing.id) then
+    context.unsent = nil         -- (said awaited after all, or answered: its answer is awaited, or has come)
+    return true
   end
-  return Flow.Wait(Purchases.ANSWER_MS, "purchase booked", "purchase refused")
+  local sent = Dealings.Buy(listing.id, listing.price, listing.link, listing.stack, listing.secondsLeft, listing.seller,
+    listing.quality, listing.name)
+  if sent then
+    context.unsent, context.resent = nil, (context.resent or 0) + 1
+    context.answerBy = Clock.Ms() + Purchases.ANSWER_MS
+  end
+  return sent
+end
+
+-- One wait for the answer, ANSWER_MS from the send; while the purchase is taken as not sent, BUSY_MS at a time, so
+-- that it is sent again at a frame of its own, after the errors of the same refusal (the game says one twice).
+Flow.Step("purchase: await the booking", function(flow, context, signal, first, second, third, _, _, _, id)
+  local listing = context.listing
+  context.answerBy = context.answerBy or Clock.Ms() + Purchases.ANSWER_MS
+  if signal == "purchase booked" and id == listing.id then
+    context.booked, context.answerBy, context.unsent, context.resent = true, nil, nil, nil
+    return Flow.NEXT
+  elseif signal == "purchase refused" and second == listing.id then
+    context.why, context.answerBy, context.unsent = third, nil, nil
+    return Flow.End("refused")
+  elseif signal == "purchase not sent" and first == listing.id then
+    context.unsent = true
+    return Flow.To("purchase: await the booking")     -- (entered again: its wait begins anew, BUSY_MS)
+  elseif signal == Flow.TIMEOUT and context.unsent and Clock.Ms() < context.answerBy then
+    if (context.resent or 0) >= Purchases.RESEND_MOST and Dealings.Unsent(listing.id) then
+      context.answerBy = nil
+      return Flow.End("not sent")
+    end
+    SendAgain(context)
+  elseif signal == Flow.TIMEOUT then
+    local unsent = context.unsent and Dealings.Unsent(listing.id)
+    context.answerBy = nil
+    return Flow.End(unsent and "not sent" or "no answer")
+  end
+  local left = math.max(1, context.answerBy - Clock.Ms())
+  return Flow.Wait(context.unsent and math.min(BUSY_MS, left) or left, "purchase booked", "purchase refused",
+    "purchase not sent")
 end)
 
 GM.Purchases = Purchases

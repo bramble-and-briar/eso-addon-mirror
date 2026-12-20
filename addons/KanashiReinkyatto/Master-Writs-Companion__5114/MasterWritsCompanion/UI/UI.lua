@@ -348,7 +348,8 @@ local function SetupSealedRow(row, data)
     .. " " .. Color(C.YELLOW, "(" .. sealed.inBag .. ")"))
   SetTypeIcon(row, (GetItemLinkInfo(sealed.link)), L.SEALED_WRIT)
   SetGearCells(row, nil, nil)
-  local count = string.format("%d/%d", sealed.planned, sealed.inBag)
+  -- At the bank: of the bag's and the bank's together.
+  local count = string.format("%d/%d", sealed.planned, sealed.available)
   row:GetNamedChild("Count"):SetText(sealed.overflow > 0 and Color(C.RED, count) or count)
   SetSteps(row, sealed.planned > 0, sealed.canIncrease)
   SetReady(row, MasterWritsCompanion.Sealed.RunProgress(sealed.itemId))
@@ -950,17 +951,19 @@ function MasterWritsCompanion.UI.RefreshNow()
     showGearColumns = false
     LayoutGearColumns(window:GetNamedChild("Header"))
     visibleGroups, visibleSealed = {}, SortItems(sealedRows)
-    local inBag, inBank, planned, overflow, allEnabled = 0, 0, 0, 0, #sealedRows > 0
+    local inBag, inBank, planned, overflow, allEnabled, withdraw = 0, 0, 0, 0, #sealedRows > 0, 0
     local rows = {}
     for i, row in ipairs(sealedRows) do
       inBag, inBank, planned = inBag + row.inBag, inBank + row.inBank, planned + row.planned
       overflow = overflow + row.overflow
+      withdraw = withdraw + row.withdraw
       allEnabled = allEnabled and row.enabled
       table.insert(rows, { key = "sealed:" .. row.itemId, data = { sealed = row, odd = i % 2 == 1 } })
     end
     ShowRows(rows)
     ZO_CheckButton_SetCheckState(window:GetNamedChild("HeaderCheck"), allEnabled)
     window:GetNamedChild("OpenSealed"):SetText(string.format(L.BUTTON_OPEN_COUNT, planned))
+    window:GetNamedChild("WithdrawSealed"):SetText(string.format(L.BUTTON_WITHDRAW_COUNT, withdraw))
     local bagSize = GetBagSize(BAG_BACKPACK)
     local used = bagSize - GetNumBagFreeSlots(BAG_BACKPACK)
     ShowSummary(string.format(L.SEALED_SUMMARY, planned, inBag, inBank,

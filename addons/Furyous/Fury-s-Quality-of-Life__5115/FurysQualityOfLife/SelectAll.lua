@@ -12,11 +12,11 @@
 local QOL = FurysQualityOfLife
 
 local QUALITY_NAMES = {
-    [ITEM_FUNCTIONAL_QUALITY_NORMAL] = "Normal",
-    [ITEM_FUNCTIONAL_QUALITY_MAGIC] = "Fine",
-    [ITEM_FUNCTIONAL_QUALITY_ARCANE] = "Superior",
-    [ITEM_FUNCTIONAL_QUALITY_ARTIFACT] = "Epic",
-    [ITEM_FUNCTIONAL_QUALITY_LEGENDARY] = "Legendary",
+    [ITEM_FUNCTIONAL_QUALITY_NORMAL] = GetString(FURYSQUALITYOFLIFE_NORMAL),
+    [ITEM_FUNCTIONAL_QUALITY_MAGIC] = GetString(FURYSQUALITYOFLIFE_FINE),
+    [ITEM_FUNCTIONAL_QUALITY_ARCANE] = GetString(FURYSQUALITYOFLIFE_SUPERIOR),
+    [ITEM_FUNCTIONAL_QUALITY_ARTIFACT] = GetString(FURYSQUALITYOFLIFE_EPIC),
+    [ITEM_FUNCTIONAL_QUALITY_LEGENDARY] = GetString(FURYSQUALITYOFLIFE_LEGENDARY),
 }
 QOL.QUALITY_NAMES = QUALITY_NAMES
 
@@ -104,19 +104,19 @@ local function Count(n, one, many)
 end
 
 local function ReasonText(reason, n)
-    if reason == "locked" then return Count(n, "locked item", "locked items") end
-    if reason == "saver" then return n .. " protected by your item saver addon" end
-    if reason == "uncollected" then return Count(n, "set piece", "set pieces") .. " not collected yet" end
-    if reason == "set" then return Count(n, "set item", "set items") end
-    if reason == "research" then return n .. " with a trait to research" end
-    if reason == "crafted" then return Count(n, "crafted item", "crafted items") end
-    if reason == "armory" then return n .. " in an Armory build" end
-    if reason == "tradeable" then return n .. " you can still trade with your group" end
-    if reason == "bound" then return Count(n, "bound item", "bound items") end
-    if reason == "retraited" then return n .. " retraited" end
-    if reason == "reconstructed" then return n .. " reconstructed" end
-    if reason == "extraction" then return n .. " whose craft's extraction passive isn't maxed" end
-    return n .. " better than your best quality"
+    if reason == "locked" then return Count(n, GetString(FURYSQUALITYOFLIFE_LOCKED_ITEM), GetString(FURYSQUALITYOFLIFE_LOCKED_ITEMS)) end
+    if reason == "saver" then return n .. GetString(FURYSQUALITYOFLIFE_PROTECTED_BY_YOUR_ITEM_SAVER_ADDON) end
+    if reason == "uncollected" then return Count(n, GetString(FURYSQUALITYOFLIFE_SET_PIECE), GetString(FURYSQUALITYOFLIFE_SET_PIECES_2)) .. GetString(FURYSQUALITYOFLIFE_NOT_COLLECTED_YET) end
+    if reason == "set" then return Count(n, GetString(FURYSQUALITYOFLIFE_SET_ITEM), GetString(FURYSQUALITYOFLIFE_SET_ITEMS)) end
+    if reason == "research" then return n .. GetString(FURYSQUALITYOFLIFE_WITH_A_TRAIT_TO_RESEARCH) end
+    if reason == "crafted" then return Count(n, GetString(FURYSQUALITYOFLIFE_CRAFTED_ITEM), GetString(FURYSQUALITYOFLIFE_CRAFTED_ITEMS)) end
+    if reason == "armory" then return n .. GetString(FURYSQUALITYOFLIFE_IN_AN_ARMORY_BUILD) end
+    if reason == "tradeable" then return n .. GetString(FURYSQUALITYOFLIFE_YOU_CAN_STILL_TRADE_WITH_YOUR) end
+    if reason == "bound" then return Count(n, GetString(FURYSQUALITYOFLIFE_BOUND_ITEM), GetString(FURYSQUALITYOFLIFE_BOUND_ITEMS)) end
+    if reason == "retraited" then return n .. GetString(FURYSQUALITYOFLIFE_RETRAITED) end
+    if reason == "reconstructed" then return n .. GetString(FURYSQUALITYOFLIFE_RECONSTRUCTED) end
+    if reason == "extraction" then return n .. GetString(FURYSQUALITYOFLIFE_WHOSE_CRAFT_S_EXTRACTION_PASSIVE_ISN) end
+    return n .. GetString(FURYSQUALITYOFLIFE_BETTER_THAN_YOUR_BEST_QUALITY)
 end
 
 -- FCO ItemSaver and Item Saver are other people's addons and may not be installed. Neither is
@@ -201,8 +201,8 @@ function QOL.LeftOutText(left)
         table.sort(traits, function(a, b) return a.name < b.name end)
         local words = {}
         for i, t in ipairs(traits) do words[i] = t.n .. " " .. t.name end
-        local tail = " (trait you keep)"
-        if #traits > 1 then tail = " (traits you keep)" end
+        local tail = GetString(FURYSQUALITYOFLIFE_TRAIT_YOU_KEEP)
+        if #traits > 1 then tail = GetString(FURYSQUALITYOFLIFE_TRAITS_YOU_KEEP) end
         parts[#parts + 1] = table.concat(words, ", ") .. tail
     end
     return table.concat(parts, ", ")
@@ -241,7 +241,7 @@ local places = {
     -- 2026.12.13.01: Refine all; raw materials go in 10 at a time, so the game's limit is 10 times larger
     -- 2026.12.13.03: its own settings box; shows at all four stations, no screen ticks
     { id = "Refine", panel = RefinePanel, gap = 40, switch = "refineAll", ticked = function() return true end,
-      refine = true, label = "Refine all" },
+      refine = true, label = GetString(FURYSQUALITYOFLIFE_REFINE_ALL) },
 }
 
 -- 2026.12.13.01: with its switch on, a chat line (or a few) with a link of each item that went in.
@@ -251,7 +251,7 @@ local function ListLinks(links)
     for first = 1, #links, LINKS_PER_LINE do
         local line = {}
         for i = first, zo_min(first + LINKS_PER_LINE - 1, #links) do line[#line + 1] = links[i] end
-        QOL.Msg("Selected: " .. table.concat(line, " "))
+        QOL.Msg(GetString(FURYSQUALITYOFLIFE_SELECTED) .. table.concat(line, " "))
     end
 end
 
@@ -314,8 +314,8 @@ local function SelectAll(place, refill)
         -- a refill only speaks when it put something in the slot
         if added > 0 then
             local more = ""
-            if waiting > 0 then more = " " .. waiting .. " more after these." end
-            QOL.Msg("Next batch: " .. Count(added, "item", "items") .. " selected." .. more)
+            if waiting > 0 then more = " " .. waiting .. GetString(FURYSQUALITYOFLIFE_MORE_AFTER_THESE) end
+            QOL.Msg(GetString(FURYSQUALITYOFLIFE_NEXT_BATCH) .. Count(added, GetString(FURYSQUALITYOFLIFE_ITEM), GetString(FURYSQUALITYOFLIFE_ITEMS_2)) .. GetString(FURYSQUALITYOFLIFE_SELECTED_2) .. more)
             ListLinks(links)
         end
         return added
@@ -323,33 +323,33 @@ local function SelectAll(place, refill)
 
     if added == 0 and waiting == 0 and leftTotal == 0 then
         if inSlot > 0 then
-            QOL.Msg("Everything in this list is already selected.")
+            QOL.Msg(GetString(FURYSQUALITYOFLIFE_EVERYTHING_IN_THIS_LIST_IS_ALREADY))
         else
-            QOL.Msg("Nothing to select in this list.")
+            QOL.Msg(GetString(FURYSQUALITYOFLIFE_NOTHING_TO_SELECT_IN_THIS_LIST))
         end
         return 0
     end
 
-    local text = "Nothing new selected."
+    local text = GetString(FURYSQUALITYOFLIFE_NOTHING_NEW_SELECTED)
     if added > 0 then
         if place.refine then
-            text = "Selected " .. Count(added, "kind", "kinds") .. " of raw material to refine."
+            text = GetString(FURYSQUALITYOFLIFE_SELECTED_3) .. Count(added, GetString(FURYSQUALITYOFLIFE_KIND), GetString(FURYSQUALITYOFLIFE_KINDS)) .. GetString(FURYSQUALITYOFLIFE_OF_RAW_MATERIAL_TO_REFINE)
         else
-            text = "Selected " .. Count(added, "item", "items") .. "."
+            text = GetString(FURYSQUALITYOFLIFE_SELECTED_3) .. Count(added, GetString(FURYSQUALITYOFLIFE_ITEM), GetString(FURYSQUALITYOFLIFE_ITEMS_2)) .. "."
         end
     end
     if leftTotal > 0 then
-        text = text .. " Left out " .. leftTotal .. ": " .. QOL.LeftOutText(left) .. "."
+        text = text .. GetString(FURYSQUALITYOFLIFE_LEFT_OUT_2) .. leftTotal .. ": " .. QOL.LeftOutText(left) .. "."
     end
     if waiting > 0 then
-        text = text .. " " .. Count(waiting, "more is", "more are") .. " waiting: the game takes up to "
-            .. MAX_ITEM_SLOTS_PER_DECONSTRUCTION .. " at a time, "
+        text = text .. " " .. Count(waiting, GetString(FURYSQUALITYOFLIFE_MORE_IS), GetString(FURYSQUALITYOFLIFE_MORE_ARE)) .. GetString(FURYSQUALITYOFLIFE_WAITING_THE_GAME_TAKES_UP_TO)
+            .. MAX_ITEM_SLOTS_PER_DECONSTRUCTION .. GetString(FURYSQUALITYOFLIFE_AT_A_TIME)
         if place.refine then
-            text = text .. "so refine and click Refine all again."
+            text = text .. GetString(FURYSQUALITYOFLIFE_SO_REFINE_AND_CLICK_REFINE_ALL)
         elseif QOL.SV().keepFilled then
-            text = text .. "and the next batch follows when you deconstruct."
+            text = text .. GetString(FURYSQUALITYOFLIFE_AND_THE_NEXT_BATCH_FOLLOWS_WHEN)
         else
-            text = text .. "so deconstruct and click Select all again."
+            text = text .. GetString(FURYSQUALITYOFLIFE_SO_DECONSTRUCT_AND_CLICK_SELECT_ALL)
         end
     end
     QOL.Msg(text)
@@ -388,49 +388,49 @@ end
 ------------------------------------------------------------------------------
 -- The buttons: Select all and, under it, Select none
 ------------------------------------------------------------------------------
-local NONE_TIP = "Takes every item out of the slot again, and stops keeping the slot filled. Nothing is deconstructed or destroyed."
+local NONE_TIP = GetString(FURYSQUALITYOFLIFE_TAKES_EVERY_ITEM_OUT_OF_THE)
 
 local function KeepText()
     if QOL.SV().keepFilled then
-        return "\n\nKeep the slot filled is on: after each deconstruct the next batch is selected for you. Select none stops it."
+        return GetString(FURYSQUALITYOFLIFE_KEEP_THE_SLOT_FILLED_IS_ON)
     end
     return ""
 end
 
 local function TipText()
     local sv = QOL.SV()
-    local skips = { "items you locked", "items your item saver addon protects" }
+    local skips = { GetString(FURYSQUALITYOFLIFE_ITEMS_YOU_LOCKED), GetString(FURYSQUALITYOFLIFE_ITEMS_YOUR_ITEM_SAVER_ADDON_PROTECTS) }
     if not sv.takeSets then
-        skips[#skips + 1] = "set items"
+        skips[#skips + 1] = GetString(FURYSQUALITYOFLIFE_SET_ITEMS)
     elseif not sv.takeUncollected then
-        skips[#skips + 1] = "set pieces you have not collected yet"
+        skips[#skips + 1] = GetString(FURYSQUALITYOFLIFE_SET_PIECES_YOU_HAVE_NOT_COLLECTED)
     end
-    if not sv.takeResearch then skips[#skips + 1] = "gear with a trait you can still research" end
-    if not sv.takeCrafted then skips[#skips + 1] = "crafted gear" end
-    if not sv.takeArmory then skips[#skips + 1] = "gear in an Armory build" end
-    if sv.skipTradeable then skips[#skips + 1] = "gear you can still trade with your group" end
-    if sv.skipBound then skips[#skips + 1] = "bound gear" end
-    if sv.skipRetraited then skips[#skips + 1] = "retraited gear" end
-    if sv.skipReconstructed then skips[#skips + 1] = "reconstructed gear" end
+    if not sv.takeResearch then skips[#skips + 1] = GetString(FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_CAN) end
+    if not sv.takeCrafted then skips[#skips + 1] = GetString(FURYSQUALITYOFLIFE_CRAFTED_GEAR) end
+    if not sv.takeArmory then skips[#skips + 1] = GetString(FURYSQUALITYOFLIFE_GEAR_IN_AN_ARMORY_BUILD) end
+    if sv.skipTradeable then skips[#skips + 1] = GetString(FURYSQUALITYOFLIFE_GEAR_YOU_CAN_STILL_TRADE_WITH) end
+    if sv.skipBound then skips[#skips + 1] = GetString(FURYSQUALITYOFLIFE_BOUND_GEAR) end
+    if sv.skipRetraited then skips[#skips + 1] = GetString(FURYSQUALITYOFLIFE_RETRAITED_GEAR) end
+    if sv.skipReconstructed then skips[#skips + 1] = GetString(FURYSQUALITYOFLIFE_RECONSTRUCTED_GEAR) end
     local kept = {}
     for _, key in ipairs(QOL.TraitKeys()) do
         if sv.keepTraits and sv.keepTraits[key] then kept[#kept + 1] = TraitName(key) end
     end
-    if #kept > 0 then skips[#skips + 1] = "gear with a trait you keep (" .. table.concat(kept, ", ") .. ")" end
-    local kinds = { { "gear", "armor and weapons" }, { "jewelry", "jewelry" }, { "glyph", "glyphs" } }
+    if #kept > 0 then skips[#skips + 1] = GetString(FURYSQUALITYOFLIFE_GEAR_WITH_A_TRAIT_YOU_KEEP) .. table.concat(kept, ", ") .. ")" end
+    local kinds = { { "gear", GetString(FURYSQUALITYOFLIFE_ARMOR_AND_WEAPONS) }, { "jewelry", GetString(FURYSQUALITYOFLIFE_JEWELRY) }, { "glyph", GetString(FURYSQUALITYOFLIFE_GLYPHS) } }
     for _, k in ipairs(kinds) do
         local best = QOL.BestQuality(k[1])
         if best < ITEM_FUNCTIONAL_QUALITY_LEGENDARY then
-            skips[#skips + 1] = k[2] .. " better than " .. QUALITY_NAMES[best]
+            skips[#skips + 1] = k[2] .. GetString(FURYSQUALITYOFLIFE_BETTER_THAN) .. QUALITY_NAMES[best]
         end
     end
-    return "Puts every item of this list into the slot, up to " .. MAX_ITEM_SLOTS_PER_DECONSTRUCTION
-        .. " at a time. Nothing is deconstructed until you press the Deconstruct key yourself.\n\nLeaves out: "
-        .. table.concat(skips, ", ") .. "." .. KeepText() .. "\n\nChange this with /fqol settings."
+    return GetString(FURYSQUALITYOFLIFE_PUTS_EVERY_ITEM_OF_THIS_LIST) .. MAX_ITEM_SLOTS_PER_DECONSTRUCTION
+        .. GetString(FURYSQUALITYOFLIFE_AT_A_TIME_NOTHING_IS_DECONSTRUCTED)
+        .. table.concat(skips, ", ") .. "." .. KeepText() .. GetString(FURYSQUALITYOFLIFE_CHANGE_THIS_WITH_FQOL_SETTINGS)
 end
 
-local REFINE_TIP = "Puts every raw material you have enough of (10 or more) into the slot, so one press of Refine does them all. " ..
-    "Nothing is refined until you press the Refine key yourself. Leaves out items you locked." 
+local REFINE_TIP = GetString(FURYSQUALITYOFLIFE_PUTS_EVERY_RAW_MATERIAL_YOU_HAVE) ..
+    GetString(FURYSQUALITYOFLIFE_NOTHING_IS_REFINED_UNTIL_YOU_PRESS) 
 
 local function MakeButton(place)
     local slotControl = place.panel().extractionSlot.control
@@ -438,7 +438,7 @@ local function MakeButton(place)
         slotControl:GetParent(), "ZO_DefaultButton")
     button:SetDimensions(150, 30)
     button:SetAnchor(RIGHT, slotControl, LEFT, -place.gap, -18)
-    button:SetText(place.label or "Select all")
+    button:SetText(place.label or GetString(FURYSQUALITYOFLIFE_SELECT_ALL))
     button:SetHandler("OnClicked", function() ClickSelectAll(place) end)
     QOL.Theme.SkinButton(button)   -- 1.0.17: the Fury Night button look
     if place.refine then
@@ -453,7 +453,7 @@ local function MakeButton(place)
         slotControl:GetParent(), "ZO_DefaultButton")
     none:SetDimensions(150, 30)
     none:SetAnchor(TOP, button, BOTTOM, 0, 6)
-    none:SetText("Select none")
+    none:SetText(GetString(FURYSQUALITYOFLIFE_SELECT_NONE))
     none:SetHandler("OnClicked", function() SelectNone(place) end)
     QOL.Theme.SkinButton(none)
     QOL.Theme.Tip(none, NONE_TIP)

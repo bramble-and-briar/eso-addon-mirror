@@ -23,10 +23,10 @@ local BUSY_RETRY_MS = 500
 local BUSY_GIVE_UP_MS = 30000
 
 local CRAFT_NAMES = {
-    [CRAFTING_TYPE_BLACKSMITHING] = "blacksmithing",
-    [CRAFTING_TYPE_CLOTHIER] = "clothing",
-    [CRAFTING_TYPE_WOODWORKING] = "woodworking",
-    [CRAFTING_TYPE_JEWELRYCRAFTING] = "jewelry",
+    [CRAFTING_TYPE_BLACKSMITHING] = GetString(FURYSQUALITYOFLIFE_BLACKSMITHING),
+    [CRAFTING_TYPE_CLOTHIER] = GetString(FURYSQUALITYOFLIFE_CLOTHING),
+    [CRAFTING_TYPE_WOODWORKING] = GetString(FURYSQUALITYOFLIFE_WOODWORKING),
+    [CRAFTING_TYPE_JEWELRYCRAFTING] = GetString(FURYSQUALITYOFLIFE_JEWELRY),
 }
 
 local FREE_SLOTS = 5
@@ -42,12 +42,12 @@ end
 
 -- 2026.12.13.12 (Albert: say if it ran and, if not, why): every visit ends with a colored line.
 -- Green = ran, yellow = waiting, red = didn't run (important, so chat levels and pop-ups apply).
-local function Ran(text) Say("|c5EE6A0" .. text .. "|r", "minor") end
-local function Waiting(text) Say("|cE8C66B" .. text .. "|r", "minor") end
-local function DidNot(text) Say("|cFF8A8A" .. text .. "|r", "imp") end
+local function Ran(text) Say("|c" .. QOL.Theme.HEX.GOOD .. text .. "|r", "minor") end
+local function Waiting(text) Say("|c" .. QOL.Theme.HEX.WARN .. text .. "|r", "minor") end
+local function DidNot(text) Say("|c" .. QOL.Theme.HEX.BAD .. text .. "|r", "imp") end
 -- 2026.12.13.19 (Albert: Important = you need to act or something broke): red too, but informational
 -- when it didn't run because of your own setting or choice (passive not maxed, Not now, you left)
-local function Skipped(text) Say("|cFF8A8A" .. text .. "|r", "minor") end
+local function Skipped(text) Say("|c" .. QOL.Theme.HEX.BAD .. text .. "|r", "minor") end
 
 -- 2026.12.13.05: shared with auto deconstruct
 -- 2026.12.13.08 (Albert): Meticulous Disassembly is a passive Craft star, not a slottable one, so the
@@ -56,7 +56,7 @@ local function MeticulousShort()
     local spent = GetNumPointsSpentOnChampionSkill(METICULOUS_DISASSEMBLY)
     local most = GetChampionSkillMaxPoints(METICULOUS_DISASSEMBLY)
     if spent >= most then return nil end
-    return zo_strformat("<<1>>", GetChampionSkillName(METICULOUS_DISASSEMBLY)) .. " is not maxed (" .. spent .. " of " .. most .. " points)"
+    return zo_strformat("<<1>>", GetChampionSkillName(METICULOUS_DISASSEMBLY)) .. GetString(FURYSQUALITYOFLIFE_IS_NOT_MAXED) .. spent .. GetString(FURYSQUALITYOFLIFE_OF) .. most .. GetString(FURYSQUALITYOFLIFE_POINTS)
 end
 
 -- 2026.12.13.14 (Albert: never wait for a hand-in, writs are turned in elsewhere): only a "craft
@@ -154,7 +154,7 @@ local function ExtractionMaxed(craftType)
     local extraction, max = EXTRACTION[craftType], EXTRACTION_MAX
     if craftType == CRAFTING_TYPE_ENCHANTING then extraction, max = ENCHANT_EXTRACTION, ENCHANT_EXTRACTION.max end
     if not extraction or GetNonCombatBonus(extraction.bonus) >= max then return true end
-    return false, zo_strformat("<<1>> (extraction) is not maxed", GetAbilityName(extraction.ability))
+    return false, zo_strformat(GetString(FURYSQUALITYOFLIFE_EXTRACTION_IS_NOT_MAXED), GetAbilityName(extraction.ability))
 end
 
 -- 2026.12.13.15: true while the game, or the crafting library a writ crafter uses, is still
@@ -205,7 +205,7 @@ local function BlockedBecause(craftType)
     if sv.refineNeedRoom and not IsESOPlusSubscriber() then
         local free = GetNumBagFreeSlots(BAG_BACKPACK)
         if free < FREE_SLOTS then
-            return "only " .. free .. " free bag slots", true
+            return GetString(FURYSQUALITYOFLIFE_ONLY) .. free .. GetString(FURYSQUALITYOFLIFE_FREE_BAG_SLOTS), true
         end
     end
     return nil
@@ -243,12 +243,12 @@ end
 local function Report()
     if not order then return end
     if #order == 0 then
-        if not stopped then Ran("Auto refine ran: nothing to refine (no raw material with 10 or more).") end
+        if not stopped then Ran(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_RAN_NOTHING_TO_REFINE)) end
         return
     end
     local parts = {}
     for _, link in ipairs(order) do parts[#parts + 1] = link .. " x" .. refined[link] end
-    Ran("Auto refine ran: " .. table.concat(parts, ", ") .. ".")
+    Ran(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_RAN) .. table.concat(parts, ", ") .. ".")
 end
 
 -- One batch: as much as the game takes in one go. Returns true when a batch was sent,
@@ -261,9 +261,9 @@ local function NextBatch()
         stopped = true
         local free = GetNumBagFreeSlots(BAG_BACKPACK)
         if batches == 0 then
-            DidNot("Auto refine didn't run: only " .. free .. " free bag slots.")
+            DidNot(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_ONLY) .. free .. GetString(FURYSQUALITYOFLIFE_FREE_BAG_SLOTS_2))
         else
-            DidNot("Auto refine stopped after " .. batches .. (batches == 1 and " batch" or " batches") .. ": only " .. free .. " free bag slots.")
+            DidNot(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER) .. batches .. (batches == 1 and (GetString(FURYSQUALITYOFLIFE_BATCH)) or GetString(FURYSQUALITYOFLIFE_BATCHES)) .. GetString(FURYSQUALITYOFLIFE_ONLY_2) .. free .. GetString(FURYSQUALITYOFLIFE_FREE_BAG_SLOTS_2))
         end
         return false
     end
@@ -326,9 +326,9 @@ local function Step()
         end
         stopped = true
         if batches == 0 then
-            DidNot("Auto refine didn't run: the station was still crafting after 30 seconds. Open it again to try.")
+            DidNot(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_THE))
         else
-            DidNot("Auto refine stopped after " .. batches .. (batches == 1 and " batch" or " batches") .. ": the station was still crafting after 30 seconds.")
+            DidNot(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER) .. batches .. (batches == 1 and (GetString(FURYSQUALITYOFLIFE_BATCH)) or GetString(FURYSQUALITYOFLIFE_BATCHES)) .. GetString(FURYSQUALITYOFLIFE_THE_STATION_WAS_STILL_CRAFTING_AFTER))
         end
         busySince = nil
         Finish()
@@ -357,7 +357,7 @@ local function OnStationOpened(_, craftType, _, craftMode)
     -- behind the writ wait
     local early, room = BlockedBecause(craftType)
     if early then
-        local line = "Auto refine didn't run: " .. early .. "."
+        local line = GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN) .. early .. "."
         if room then DidNot(line) else Skipped(line) end
         return
     end
@@ -366,7 +366,7 @@ local function OnStationOpened(_, craftType, _, craftMode)
         if not craft then return end
         local reason, room = BlockedBecause(craft)
         if reason then
-            local line = "Auto refine didn't run: " .. reason .. "."
+            local line = GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN) .. reason .. "."
             if room then DidNot(line) else Skipped(line) end
             if QOL.AutoDeconAfterRefine then QOL.AutoDeconAfterRefine() end
             return
@@ -382,7 +382,7 @@ local function OnStationOpened(_, craftType, _, craftMode)
     local step = HasWrit(craftType)
     if step and WhenWritDone("refine", craftType, Begin) then
         writWaiting = true
-        Waiting("Auto refine waiting: your " .. CRAFT_NAMES[craftType] .. " writ still needs \"" .. step .. "\". It starts once that's made.")
+        Waiting(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_WAITING_YOUR) .. CRAFT_NAMES[craftType] .. GetString(FURYSQUALITYOFLIFE_WRIT_STILL_NEEDS) .. step .. GetString(FURYSQUALITYOFLIFE_IT_STARTS_ONCE_THAT_S_MADE))
         return
     end
     Begin()
@@ -390,7 +390,7 @@ end
 
 local function OnStationClosed()
     if writWaiting and craft then
-        Skipped("Auto refine didn't run: you left before your " .. CRAFT_NAMES[craft] .. " writ was crafted.")
+        Skipped(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_YOU) .. CRAFT_NAMES[craft] .. GetString(FURYSQUALITYOFLIFE_WRIT_WAS_CRAFTED))
     end
     craft = nil
     writWaiting = false
@@ -398,7 +398,7 @@ local function OnStationClosed()
     tick = tick + 1   -- drops any step still scheduled
     if refined and busySince and batches == 0 then
         stopped = true
-        Skipped("Auto refine didn't run: you left while the station was still crafting.")
+        Skipped(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_YOU_2))
     end
     busySince = nil
     if refined then Finish() end

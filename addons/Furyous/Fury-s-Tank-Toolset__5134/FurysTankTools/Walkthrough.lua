@@ -12,9 +12,9 @@
 
 local TT = FurysTankTools
 
-local NOTE_FIRST = "This guide shows you every part of Tank Toolset, one step at a time. Back, Next and Skip are at the bottom. Every switch here is the real one: what you set here is set."
-local NOTE_MIDDLE = "More choices for this part (size, color, single lines) are in Tank Toolset settings, in the box with the same name."
-local NOTE_LAST = "You can open this guide again at any time with Start here on the tank page, or by typing /ftank start."
+local NOTE_FIRST = GetString(FURYSTANKTOOLS_THIS_GUIDE_SHOWS_YOU_EVERY_PART)
+local NOTE_MIDDLE = GetString(FURYSTANKTOOLS_MORE_CHOICES_FOR_THIS_PART_SIZE)
+local NOTE_LAST = GetString(FURYSTANKTOOLS_YOU_CAN_OPEN_THIS_GUIDE_AGAIN)
 -- The places of the combat warning and Place on screen steps in the list in TT.ShowWalkthrough:
 -- their buttons put the guide away and bring it back on the same step.
 local WARN_STEP, MOVE_STEP = 7, 8
@@ -43,49 +43,49 @@ local function Add(controls, more)
 end
 
 local function StepWelcome()
-    return { title = "Welcome to Fury's Tank Toolset", note = NOTE_FIRST,
-        intro = "Welcome, tank. This addon helps you keep the boss looking at you, and shows you how well you tanked.",
+    return { title = GetString(FURYSTANKTOOLS_WELCOME_TO_FURY_S_TANK_TOOLSET), note = NOTE_FIRST,
+        intro = GetString(FURYSTANKTOOLS_WELCOME_TANK_THIS_ADDON_HELPS_YOU),
         controls = Lines({
-            "Nothing is turned on yet. You pick what you want, one step at a time.",
-            "Some switches say (suggested). Those make a good first setup. But nothing turns on unless you click it.",
-            "One thing works right away with nothing turned on: the tank page. Type /ftank in chat to open it. It shows how much damage you stop with the gear you wear now.",
-            "Want a key for it? Press Esc, click Controls, then click Fury's Addons. Look under Fury's Tank Toolset.",
-            "Click Next to start.",
+            GetString(FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_YOU),
+            GetString(FURYSTANKTOOLS_SOME_SWITCHES_SAY_SUGGESTED_THOSE_MAKE),
+            GetString(FURYSTANKTOOLS_ONE_THING_WORKS_RIGHT_AWAY_WITH),
+            GetString(FURYSTANKTOOLS_WANT_A_KEY_FOR_IT_PRESS),
+            GetString(FURYSTANKTOOLS_CLICK_NEXT_TO_START),
         }) }
 end
 
 local function StepCrosshair()
-    return { title = "Crosshair warning", note = NOTE_MIDDLE,
-        intro = "Look at an enemy. If it is in the fight but nobody has taunted it, a small icon shows next to your crosshair. When you see the icon, taunt that enemy.",
+    return { title = GetString(FURYSTANKTOOLS_CROSSHAIR_WARNING), note = NOTE_MIDDLE,
+        intro = GetString(FURYSTANKTOOLS_LOOK_AT_AN_ENEMY_IF_IT),
         controls = {
             S("crossOn", true),
             S("crossTankOnly", true),
-            { type = "description", text = "\"Only when my group role is Tank\" keeps it quiet when you queue as damage or healer. You pick your role in the group finder." },
+            { type = "description", text = GetString(FURYSTANKTOOLS_ONLY_WHEN_MY_GROUP_ROLE_IS_2) },
         } }
 end
 
 local function StepTaunts()
-    return { title = "Taunt list", note = NOTE_MIDDLE,
-        intro = "A small list of the enemies you taunted. Each row has a bar with the time left on your taunt. The bar turns orange when 5 seconds are left: that is your cue to taunt again.",
+    return { title = GetString(FURYSTANKTOOLS_TAUNT_LIST), note = NOTE_MIDDLE,
+        intro = GetString(FURYSTANKTOOLS_A_SMALL_LIST_OF_THE_ENEMIES),
         controls = {
             S("listOn", true),
             S("listPriority"),
-            { type = "description", text = "\"Only bosses and big adds\" leaves the small trash mobs off the list." },
+            { type = "description", text = GetString(FURYSTANKTOOLS_ONLY_BOSSES_AND_BIG_ADDS_LEAVES_2) },
             S("tauntStolenBlue"),
-            { type = "description", text = "With \"Flash blue\" on, a row flashes blue and says Taken when someone else taunts that enemy off you. Red and Lost means your taunt ran out." },
+            { type = "description", text = GetString(FURYSTANKTOOLS_WITH_FLASH_BLUE_ON_A_ROW) },
             S("listAreaReady"),
-            { type = "description", text = "Area taunts (like Unstoppable) can taunt up to 6 enemies at once. This puts the number of enemies ready for one in the list's title." },
+            { type = "description", text = GetString(FURYSTANKTOOLS_AREA_TAUNTS_LIKE_UNSTOPPABLE_CAN_TAUNT) },
         } }
 end
 
 local function StepSound()
     local soundNames, soundKeys = TT.TauntSoundChoices()
-    return { title = "Taunt sound",
-        intro = "A sound can play when one of your taunts has 5 seconds left. It works even with the taunt list turned off, so you can keep your eyes on the fight.",
+    return { title = GetString(FURYSTANKTOOLS_TAUNT_SOUND),
+        intro = GetString(FURYSTANKTOOLS_A_SOUND_CAN_PLAY_WHEN_ONE),
         controls = {
             S("tauntSoundOn", true),
-            { type = "dropdown", name = "Sound",
-              tooltip = "Which game sound plays. Picking one plays it so you can hear it.",
+            { type = "dropdown", name = GetString(FURYSTANKTOOLS_SOUND),
+              tooltip = GetString(FURYSTANKTOOLS_WHICH_GAME_SOUND_PLAYS_PICKING_ONE),
               choices = soundNames, choicesValues = soundKeys,
               getFunc = function() return TT.SV().tauntSound end,
               setFunc = function(value)
@@ -93,52 +93,52 @@ local function StepSound()
                   TT.PlayTauntSound(value)
               end,
               disabled = function() return not TT.SV().tauntSoundOn end },
-            { type = "button", name = "Play sound", width = "half",
-              tooltip = "Plays the chosen sound once, so you can hear it.",
+            { type = "button", name = GetString(FURYSTANKTOOLS_PLAY_SOUND), width = "half",
+              tooltip = GetString(FURYSTANKTOOLS_PLAYS_THE_CHOSEN_SOUND_ONCE_SO),
               func = function() TT.PlayTauntSound() end },
-            { type = "description", text = "Too quiet? The sound uses the game's Interface volume: press Esc, click Settings, then Audio." },
+            { type = "description", text = GetString(FURYSTANKTOOLS_TOO_QUIET_THE_SOUND_USES_THE) },
         } }
 end
 
 local function StepMeter()
-    return { title = "Tank meter", note = NOTE_MIDDLE,
-        intro = "A small box with your own numbers. First turn the meter on. Then pick the parts you want in it.",
+    return { title = GetString(FURYSTANKTOOLS_TANK_METER), note = NOTE_MIDDLE,
+        intro = GetString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_YOUR_OWN),
         controls = {
             S("meterOn", true),
             S("meterTankOnly", true),
-            { type = "header", name = "Parts of the meter" },
+            { type = "header", name = GetString(FURYSTANKTOOLS_PARTS_OF_THE_METER) },
             S("meterResist", true),
-            { type = "description", text = "Resistances: the cap is 33,100. White means under the cap. Green means at the cap. Yellow and red mean over it: those points are wasted, so you can put them somewhere else." },
+            { type = "description", text = GetString(FURYSTANKTOOLS_RESISTANCES_THE_CAP_IS_33_100) },
             S("meterBlock"),
             S("meterMitigation"),
             S("meterRegen"),
-            { type = "description", text = "Regen turns red and says Stopped when your stamina or magicka stops coming back, for example while you block." },
+            { type = "description", text = GetString(FURYSTANKTOOLS_REGEN_TURNS_RED_AND_SAYS_STOPPED) },
         } }
 end
 
 local function StepTimers()
-    return { title = "Timers box", note = NOTE_MIDDLE,
-        intro = "A small box with two kinds of timers. On the boss: one bar for each debuff you put on the boss, with the time left. A red \"off\" means it dropped, so put it back up. Your sets: \"ready\" in green, or the seconds until your proc set can go off again.",
+    return { title = GetString(FURYSTANKTOOLS_TIMERS_BOX), note = NOTE_MIDDLE,
+        intro = GetString(FURYSTANKTOOLS_A_SMALL_BOX_WITH_TWO_KINDS),
         controls = {
             S("timersOn"),
             S("timersTankOnly", true),
-            { type = "description", text = "To begin with it shows only in combat. You can change that in Tank Toolset settings > Timers." },
+            { type = "description", text = GetString(FURYSTANKTOOLS_TO_BEGIN_WITH_IT_SHOWS_ONLY) },
         } }
 end
 
 local function StepWarning()
-    return { title = "Combat warning", note = NOTE_MIDDLE,
-        intro = "When the game gives a combat tip (Block, Dodge, Interrupt), you get a big word in the middle of the screen instead of the game's small one. It is hard to miss.",
+    return { title = GetString(FURYSTANKTOOLS_COMBAT_WARNING), note = NOTE_MIDDLE,
+        intro = GetString(FURYSTANKTOOLS_WHEN_THE_GAME_GIVES_A_COMBAT),
         controls = {
             { type = "description", text = function()
                 if TT.GameTipsOn() then
-                    return "The game's own combat tips are on, so this can work."
+                    return GetString(FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS)
                 end
-                return "|cFF6B86The game's own combat tips are off right now, so no warning can show.|r To turn them on: press Esc, click Settings, click Combat, and set Active Combat Tips to Always."
+                return GetString(FURYSTANKTOOLS_THE_GAME_S_OWN_COMBAT_TIPS_2)
               end },
             S("warnOn"),
-            { type = "button", name = "Test", width = "half",
-              tooltip = "Puts this guide away for a moment and shows the warning with its sound, as a combat tip would. The guide comes back by itself.",
+            { type = "button", name = GetString(FURYSTANKTOOLS_TEST), width = "half",
+              tooltip = GetString(FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_FOR_A),
               func = function()
                   walk:Hide()
                   TT.TestWarn()
@@ -148,37 +148,37 @@ local function StepWarning()
 end
 
 local function StepMove()
-    return { title = "Place things on screen",
-        intro = "Now put each piece where you like it. Click Move my windows. This guide steps aside, and everything you turned on shows up, unlocked.",
+    return { title = GetString(FURYSTANKTOOLS_PLACE_THINGS_ON_SCREEN),
+        intro = GetString(FURYSTANKTOOLS_NOW_PUT_EACH_PIECE_WHERE_YOU),
         controls = Add({
-            { type = "button", name = "Move my windows",
-              tooltip = "Puts this guide away and shows the crosshair icon, the meter, the Battle Box, the taunt list, the Timers box and the combat warning, unlocked, so you can drag them where you want them. Click Done or press Esc when you are done: they lock where they are and this guide opens again.\n(also /ftank move)",
+            { type = "button", name = GetString(FURYSTANKTOOLS_MOVE_MY_WINDOWS),
+              tooltip = GetString(FURYSTANKTOOLS_PUTS_THIS_GUIDE_AWAY_AND_SHOWS),
               func = function()
                   walk:Hide()
                   TT.StartMoving(function() walk:Show(MOVE_STEP) end)
               end },
         }, Lines({
-            "1. Drag each piece with the mouse.",
-            "2. When you are happy, click Done or press Esc.",
-            "3. Everything locks in place, and this guide comes back.",
-            "Made a mess? Tank Toolset settings > Place on screen > Reset places puts them all back.",
+            GetString(FURYSTANKTOOLS_N1_DRAG_EACH_PIECE_WITH_THE),
+            GetString(FURYSTANKTOOLS_N2_WHEN_YOU_ARE_HAPPY_CLICK),
+            GetString(FURYSTANKTOOLS_N3_EVERYTHING_LOCKS_IN_PLACE_AND),
+            GetString(FURYSTANKTOOLS_MADE_A_MESS_TANK_TOOLSET_SETTINGS),
         })) }
 end
 
 local function StepFight()
-    return { title = "Numbers about the fight", note = NOTE_MIDDLE,
-        intro = "Tank Toolset can keep the numbers of each fight: your taunt uptime, how much you blocked, the big hits you took, when your taunt dropped and more. You read them on the tank page (/ftank) after the fight.",
+    return { title = GetString(FURYSTANKTOOLS_NUMBERS_ABOUT_THE_FIGHT), note = NOTE_MIDDLE,
+        intro = GetString(FURYSTANKTOOLS_TANK_TOOLSET_CAN_KEEP_THE_NUMBERS),
         controls = {
             S("fightOn", true),
             S("fightTankOnly", true),
             S("holdBoss"),
-            { type = "description", text = "\"Hold my last boss fight\" keeps the boss fight on the page, even after you pull trash." },
+            { type = "description", text = GetString(FURYSTANKTOOLS_HOLD_MY_LAST_BOSS_FIGHT_KEEPS) },
             S("autoOn"),
-            { type = "header", name = "Battle Box" },
-            { type = "description", text = "The Battle Box shows the same kind of numbers live, during the fight. It is a lot on screen, so many tanks try it later. On a new install it shows only in boss fights." },
+            { type = "header", name = GetString(FURYSTANKTOOLS_BATTLE_BOX) },
+            { type = "description", text = GetString(FURYSTANKTOOLS_THE_BATTLE_BOX_SHOWS_THE_SAME) },
             S("miniOn"),
-            { type = "checkbox", name = "Only in boss fights", suggested = true,
-              tooltip = "The Battle Box pops up only in a boss fight, that is while the game shows a boss health bar at the top of the screen. Trash fights leave it hidden. Ticking it also ticks Only in combat (Tank Toolset settings > Battle Box).",
+            { type = "checkbox", name = GetString(FURYSTANKTOOLS_ONLY_IN_BOSS_FIGHTS_2), suggested = true,
+              tooltip = GetString(FURYSTANKTOOLS_THE_BATTLE_BOX_POPS_UP_ONLY),
               getFunc = function() return TT.SV().miniCombatOnly == true and TT.SV().miniBossOnly == true end,
               setFunc = function(value)
                   if value then TT.SV().miniCombatOnly = true end
@@ -190,45 +190,45 @@ local function StepFight()
 end
 
 local function StepTest()
-    return { title = "Qualification test",
-        intro = "Want to show a group you can tank? Take the test.",
+    return { title = GetString(FURYSTANKTOOLS_QUALIFICATION_TEST),
+        intro = GetString(FURYSTANKTOOLS_WANT_TO_SHOW_A_GROUP_YOU),
         controls = Add(Lines({
-            "1. Go to veteran Asylum Sanctorium, alone.",
-            "2. Open the test and click Start.",
-            "3. Hold the boss for 10 minutes. Keep your taunt up the whole time, and don't die.",
-            "4. You get a Qualification Card: Basic, Advanced or Expert. Take a screenshot and post it in Discord. Page 2 of the card has your tank stats and a Copy for Discord button.",
-            "Nothing runs until you click Start. Your best 5 cards are kept under My cards.",
+            GetString(FURYSTANKTOOLS_N1_GO_TO_VETERAN_ASYLUM_SANCTORIUM),
+            GetString(FURYSTANKTOOLS_N2_OPEN_THE_TEST_AND_CLICK),
+            GetString(FURYSTANKTOOLS_N3_HOLD_THE_BOSS_FOR_10),
+            GetString(FURYSTANKTOOLS_N4_YOU_GET_A_QUALIFICATION_CARD),
+            GetString(FURYSTANKTOOLS_NOTHING_RUNS_UNTIL_YOU_CLICK_START),
         }), {
-            { type = "button", name = "Open the test", width = "half",
-              tooltip = "Opens the Qualification test window: what it checks before you start, the rules, and the Start button.\n(also /ftank test)",
+            { type = "button", name = GetString(FURYSTANKTOOLS_OPEN_THE_TEST), width = "half",
+              tooltip = GetString(FURYSTANKTOOLS_OPENS_THE_QUALIFICATION_TEST_WINDOW_WHAT),
               func = function() TT.Qualify.ShowTest() end },
-            { type = "button", name = "My cards", width = "half",
-              tooltip = "The list of your Qualification Cards. Click one to open it.\n(also /ftank cards)",
+            { type = "button", name = GetString(FURYSTANKTOOLS_MY_CARDS), width = "half",
+              tooltip = GetString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS_3),
               func = function() TT.Qualify.ShowCards() end },
         }) }
 end
 
 local function StepRead()
-    return { title = "What your screen is telling you",
-        intro = "A quick list, so you know what to do when you see each thing.",
+    return { title = GetString(FURYSTANKTOOLS_WHAT_YOUR_SCREEN_IS_TELLING_YOU),
+        intro = GetString(FURYSTANKTOOLS_A_QUICK_LIST_SO_YOU_KNOW),
         controls = Lines({
-            "1. An icon by your crosshair: that enemy is not taunted. Taunt it.",
-            "2. A taunt list bar turns orange, or the taunt sound plays: 5 seconds left. Taunt again.",
-            "3. A taunt list row flashes red and says Lost: your taunt ran out. Blue and Taken: someone else took it.",
-            "4. A red \"off\" in the Timers box: a debuff dropped off the boss. Put it back up.",
-            "5. A big word in the middle of the screen: do it now (Block, Dodge or Interrupt).",
-            "6. A meter number in yellow or red: you have more than the cap. Those points are wasted.",
-            "7. After the fight, type /ftank to see how it went.",
+            GetString(FURYSTANKTOOLS_N1_AN_ICON_BY_YOUR_CROSSHAIR),
+            GetString(FURYSTANKTOOLS_N2_A_TAUNT_LIST_BAR_TURNS),
+            GetString(FURYSTANKTOOLS_N3_A_TAUNT_LIST_ROW_FLASHES),
+            GetString(FURYSTANKTOOLS_N4_A_RED_OFF_IN_THE),
+            GetString(FURYSTANKTOOLS_N5_A_BIG_WORD_IN_THE),
+            GetString(FURYSTANKTOOLS_N6_A_METER_NUMBER_IN_YELLOW),
+            GetString(FURYSTANKTOOLS_N7_AFTER_THE_FIGHT_TYPE_FTANK),
         }) }
 end
 
 local function StepDone()
     local features = {
-        { "crossOn", "crosshair warning" }, { "listOn", "taunt list" }, { "tauntSoundOn", "taunt sound" },
-        { "meterOn", "tank meter" }, { "timersOn", "Timers box" }, { "warnOn", "combat warning" },
-        { "fightOn", "fight tracking" }, { "miniOn", "Battle Box" },
+        { "crossOn", GetString(FURYSTANKTOOLS_CROSSHAIR_WARNING_2) }, { "listOn", GetString(FURYSTANKTOOLS_TAUNT_LIST_2) }, { "tauntSoundOn", GetString(FURYSTANKTOOLS_TAUNT_SOUND_2) },
+        { "meterOn", GetString(FURYSTANKTOOLS_TANK_METER_2) }, { "timersOn", GetString(FURYSTANKTOOLS_TIMERS_BOX) }, { "warnOn", GetString(FURYSTANKTOOLS_COMBAT_WARNING_2) },
+        { "fightOn", GetString(FURYSTANKTOOLS_FIGHT_TRACKING_2) }, { "miniOn", GetString(FURYSTANKTOOLS_BATTLE_BOX) },
     }
-    return { title = "You're set", note = NOTE_LAST,
+    return { title = GetString(FURYSTANKTOOLS_YOU_RE_SET), note = NOTE_LAST,
         controls = {
             { type = "description", text = function()
                 local names = {}
@@ -236,23 +236,23 @@ local function StepDone()
                     if TT.SV()[feature[1]] then names[#names + 1] = feature[2] end
                 end
                 if #names == 0 then
-                    return "Nothing is turned on yet, so nothing shows on screen. The tank page (/ftank) still works. Click Back to go to the switches, or turn things on later in Tank Toolset settings."
+                    return GetString(FURYSTANKTOOLS_NOTHING_IS_TURNED_ON_YET_SO)
                 end
-                return string.format("%d of %d main features are on: %s. Nothing here needs a reload.", #names, #features, table.concat(names, ", "))
+                return string.format(GetString(FURYSTANKTOOLS_OF_MAIN_FEATURES_ARE_ON_NOTHING), #names, #features, table.concat(names, ", "))
               end },
-            { type = "button", name = "Open the tank page", width = "half",
-              tooltip = "Opens the tank page.\n(also /ftank, or a key you set in Controls > Fury's Addons)",
+            { type = "button", name = GetString(FURYSTANKTOOLS_OPEN_THE_TANK_PAGE), width = "half",
+              tooltip = GetString(FURYSTANKTOOLS_OPENS_THE_TANK_PAGE_ALSO_FTANK),
               func = function() walk:Hide() TT.ShowPage() end },
-            { type = "button", name = "Open settings", width = "half",
-              tooltip = "Opens Tank Toolset settings, where every feature has its own box with all its details.",
+            { type = "button", name = GetString(FURYSTANKTOOLS_OPEN_SETTINGS), width = "half",
+              tooltip = GetString(FURYSTANKTOOLS_OPENS_TANK_TOOLSET_SETTINGS_WHERE_EVERY),
               func = function() walk:Hide() TT.OpenSettings() end },
-            { type = "button", name = "What each feature does", width = "half",
-              tooltip = "One page that explains each feature in plain words.\n(also /ftank guide)",
+            { type = "button", name = GetString(FURYSTANKTOOLS_WHAT_EACH_FEATURE_DOES), width = "half",
+              tooltip = GetString(FURYSTANKTOOLS_ONE_PAGE_THAT_EXPLAINS_EACH_FEATURE),
               func = function() walk:Hide() TT.ShowStart() end },
-            { type = "button", name = "Video tutorial", width = "half",
-              tooltip = "Opens the video tutorial on YouTube in your web browser. The game asks first.",
+            { type = "button", name = GetString(FURYSTANKTOOLS_VIDEO_TUTORIAL), width = "half",
+              tooltip = GetString(FURYSTANKTOOLS_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE),
               func = function() RequestOpenUnsafeURL(TT.videoUrl) end },
-            { type = "description", text = "Type /ftank help to see every chat command." },
+            { type = "description", text = GetString(FURYSTANKTOOLS_TYPE_FTANK_HELP_TO_SEE_EVERY) },
         } }
 end
 
@@ -261,7 +261,7 @@ function TT.ShowWalkthrough()
     TT.HideStart()
     if not walk then
         walk = TT.Theme.SettingsWindow(nil, {
-            title = "Fury's Tank Toolset: Start here", version = TT.version,
+            title = GetString(FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_START_HERE), version = TT.version,
             -- WARN_STEP and MOVE_STEP (top of the file) are the places of StepWarning and StepMove here.
             steps = { StepWelcome(), StepCrosshair(), StepTaunts(), StepSound(), StepMeter(), StepTimers(),
                 StepWarning(), StepMove(), StepFight(), StepTest(), StepRead(), StepDone() },

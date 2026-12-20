@@ -103,6 +103,22 @@ local function objective(w,i)
 	if w[i]=="elder" and w[i+1]=="scroll" then i=i+1 end
 	if objectives[w[i]] then return objectives[w[i]].."を",i+1 end
 end
+local report={gone="なくなった",missing="なくなっている",stolen="盗まれた",lost="失われた"}
+local cognition={notice=true,notices=true,realize=true,realizes=true,realise=true,realises=true}
+local function perceived(w,i,last,theme)
+	if w[i]=="that" then i=i+1 end
+	if theme and w[i]=="it" and w[i+1]=="is" and i+2<=last and report[w[i+2]] then
+		return report[w[i+2]].."と",i+3
+	end
+	if i+2<=last and (w[i]=="we" or w[i]=="i") and verbs[w[i+1]]=="take" and (w[i+1]=="took" or w[i+1]=="grabbed") then
+		local obj,k=objective(w,i+2)
+		if obj then return obj.."取ったと",k,true end
+	end
+	local object,k=objective(w,i)
+	if object and k<last and w[k]=="is" and report[w[k+1]] then
+		return object:gsub("を$","が")..report[w[k+1]].."と",k+2
+	end
+end
 local avoided={losing="失わずに",dropping="落とさずに",taking="取らずに"}
 local function without(w,i,last)
 	i=i+1
@@ -134,19 +150,29 @@ local function without(w,i,last)
 	local verb=perception[w[k]]
 	if not verb or not w[k]:find("ing$") then return end
 	if w[k+1]=="us" or w[k+1]=="me" then return who..verb,k+2 end
-	if w[k]=="noticing" then return who..verb,k+1 end
+	if w[k]=="noticing" then
+		local state,p=perceived(w,k+1,last)
+		if state then return state..who..verb,p end
+		return who..verb,k+1
+	end
 end
-local function whenClause(w,i,last)
+local function whenClause(w,i,last,theme)
 	local link=w[i]
 	if link~="before" and link~="after" then return end
 	local j=skipArticle(w,i+1)
 	local who=actors[w[j]] or participants[w[j]]
 	local verb,finish=event(w,j+1,last)
-	-- A separable phrasal verb can surround its object. Keep the side
-	-- being cut off explicit when the attacker is named.
-	if who and j+2<=last and detection[w[j+1]] and (w[j+2]=="us" or w[j+2]=="me") then
+	local discover=(w[j+1]=="find" or w[j+1]=="finds") and w[j+2]=="out"
+	local state,k,actionReport=perceived(w,discover and j+3 or j+2,last,theme)
+	if who and (discover or cognition[w[j+1]]) and state then
+		local agent=w[j]=="they" and "" or who:gsub("が$","に")
+		local indirect=discover and actionReport
+		who=(indirect and state:gsub("と$","のが") or state)..agent
+		verb,finish={ja=indirect and "ばれる" or "気づかれる",class="1"},k
+	elseif who and j+2<=last and detection[w[j+1]] and (w[j+2]=="us" or w[j+2]=="me") then
 		verb,finish={ja="見つかる",class="5"},j+3
 		who=w[j]=="they" and "" or who:gsub("が$","に")
+	-- A separable phrasal verb can surround its object.
 	elseif who and j+3<=last and (w[j+1]=="cut" or w[j+1]=="cuts") and w[j+3]=="off"
 		and (w[j+2]=="us" or w[j+2]=="me") then
 		verb,finish={ja="退路を断たれる",class="1"},j+4
@@ -159,7 +185,7 @@ end
 
 local manner={["in time"]="時間内に",["on time"]="時間どおりに",safely="無事に",quickly="急いで",together="一緒に"}
 
-local function action(w,i,last)
+local function action(w,i,last,theme,question)
 	local initial=w[i]
 	local op=verbs[initial]
 	local motion,finish=event(w,i,last)
@@ -184,7 +210,7 @@ local function action(w,i,last)
 		end
 		obj,i=objective(w,i)
 		if not obj then return end
-		ja=initial=="get" and "取る" or "拾う"
+		ja=(initial=="get" or question and op=="take") and "取る" or "拾う"
 	elseif op=="synergy" or op=="use" then
 		i=skipArticle(w,i)
 		local synergy=op=="synergy"
@@ -221,7 +247,7 @@ local function action(w,i,last)
 			adv=phrase or manner[prep]
 			i=i+(phrase and 2 or 1)
 		elseif (prep=="before" or prep=="after") and not time then
-			time,i=whenClause(w,i,last)
+			time,i=whenClause(w,i,last,theme)
 			if not time then return end
 		elseif prep=="without" and not avoid then
 			avoid,i=without(w,i,last)
@@ -242,7 +268,7 @@ local function action(w,i,last)
 		else break end
 	end
 	if op=="jump" and not where then return end
-	return {ja=ja,class=class,time=time or "",avoid=avoid,adjunct=(avoid or "")..(adv or "")..(motion and motion.manner or "")..(how or "")..(where or "")..obj},i
+	return {ja=ja,class=class,theme=(op=="take" or op=="pick") and obj,time=time or "",avoid=avoid,adjunct=(avoid or "")..(adv or "")..(motion and motion.manner or "")..(how or "")..(where or "")..obj},i
 end
 
 local outcomes={survive="生き残れる",escape="逃げ切れる",win="勝てる",die="倒れる",wipe="全滅する"}
@@ -299,9 +325,9 @@ local function render(w,n)
 		-- Keep the modifier on the action that consumed it. A single
 		-- question can coordinate several actions under one modal.
 		local parts={}
-		local pos=start
+		local pos,theme=start,nil
 		while pos<=n and #parts<4 do
-			local node,finish=action(w,pos,n)
+			local node,finish=action(w,pos,n,theme,true)
 			if not node then break end
 			local prefix=node.time..node.adjunct
 			if finish==n+1 then
@@ -313,7 +339,7 @@ local function render(w,n)
 			end
 			if w[finish]~="and" or finish<=pos then break end
 			parts[#parts+1]=prefix..T.TeForm(node.ja,node.class)
-			pos=finish+1
+			pos,theme=finish+1,node.theme
 		end
 	end
 	local last,ending,asked=question(w,n)
@@ -400,7 +426,10 @@ function T.ReadProposal(tokens)
 		local raw=T.Lower(token.orig or token.v or token.w or "")
 		if T.userLexicon[raw] then return end
 		if token.kind=="word" or token.kind=="num" then
-			w[#w+1]=raw=="k" and "k" or token.w or token.v
+			-- The general tokenizer may read the contraction in "it's gone"
+			-- as perfect have. Retain the surface copula for a state report.
+			local copula=raw=="is" and w[#w]=="it"
+			w[#w+1]=(raw=="k" or copula) and raw or token.w or token.v
 			w.mark=nil
 		elseif token.v=="?" or token.v=="." or token.v=="," then w.mark=token.v
 		else return end

@@ -2,7 +2,7 @@
 MasterWritsCompanion = {
   name = "MasterWritsCompanion",
   -- Shown in both window titles; keep in step with Version in the manifest.
-  VERSION = "0.5.3b",
+  VERSION = "0.5.4b",
   -- Dev build: keeps the log. The release zip is built with this set to false.
   DEV = false,
   -- Free bag slots kept for rewards: left when withdrawing, and needed to start writ quests or hand writs in
@@ -96,7 +96,7 @@ end
 function MasterWritsCompanion.ItemSlots(bags, itemTypes)
   local result = {}
   for _, bag in ipairs(bags) do
-    local cache = SHARED_INVENTORY and SHARED_INVENTORY:GetOrCreateBagCache(bag)
+    local cache = SHARED_INVENTORY:GetOrCreateBagCache(bag)
     local cached = 0
     if cache then
       for _ in pairs(cache) do
@@ -237,6 +237,9 @@ local function OnAddOnLoaded(_, addonName)
   if not MasterWritsCompanion.DEV then
     MasterWritsCompanion.sv.log = nil
   end
+  -- First: what others do on the same events already finds the old recipes and plan dropped.
+  MasterWritsCompanion.Recipes.Init()
+  MasterWritsCompanion.Plan.Init()
   MasterWritsCompanion.Session.Init()
   MasterWritsCompanion.XpBonus.Init()
   MasterWritsCompanion.Rewards.Init()

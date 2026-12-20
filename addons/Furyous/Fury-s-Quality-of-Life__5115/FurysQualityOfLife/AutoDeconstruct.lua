@@ -28,12 +28,12 @@ end
 
 -- 2026.12.13.12 (Albert: say if it ran and, if not, why): every visit ends with a colored line.
 -- Green = ran, yellow = waiting, red = didn't run (important, so chat levels and pop-ups apply).
-local function Ran(text) Say("|c5EE6A0" .. text .. "|r", "minor") end
-local function Waiting(text) Say("|cE8C66B" .. text .. "|r", "minor") end
-local function DidNot(text) Say("|cFF8A8A" .. text .. "|r", "imp") end
+local function Ran(text) Say("|c" .. QOL.Theme.HEX.GOOD .. text .. "|r", "minor") end
+local function Waiting(text) Say("|c" .. QOL.Theme.HEX.WARN .. text .. "|r", "minor") end
+local function DidNot(text) Say("|c" .. QOL.Theme.HEX.BAD .. text .. "|r", "imp") end
 -- 2026.12.13.19 (Albert: Important = you need to act or something broke): red too, but informational
 -- when it didn't run because of your own setting or choice (passive not maxed, Not now, you left)
-local function Skipped(text) Say("|cFF8A8A" .. text .. "|r", "minor") end
+local function Skipped(text) Say("|c" .. QOL.Theme.HEX.BAD .. text .. "|r", "minor") end
 local writWaitingDecon = false
 local refineOnWrit = false   -- auto refine, which goes first, was waiting for a writ
 
@@ -63,7 +63,7 @@ local function BlockedBecause()
     end
     if sv.deconNeedRoom and not IsESOPlusSubscriber() then
         local free = GetNumBagFreeSlots(BAG_BACKPACK)
-        if free < C.FREE_SLOTS then return "only " .. free .. " free bag slots", true end
+        if free < C.FREE_SLOTS then return GetString(FURYSQUALITYOFLIFE_ONLY) .. free .. GetString(FURYSQUALITYOFLIFE_FREE_BAG_SLOTS), true end
     end
     return nil
 end
@@ -118,30 +118,30 @@ local function CountText(counts)
             parts[#parts + 1] = counts[q] .. " " .. QualityName(q)
         end
     end
-    local items = total == 1 and "1 item" or (total .. " items")
+    local items = total == 1 and (GetString(FURYSQUALITYOFLIFE_N1_ITEM)) or (total .. GetString(FURYSQUALITYOFLIFE_ITEMS))
     return items, table.concat(parts, ", ")
 end
 
 local function LeftSuffix(left)
     local leftText = QOL.LeftOutText(left or {})
     if leftText == "" then return "" end
-    return " Left out: " .. leftText .. "."
+    return GetString(FURYSQUALITYOFLIFE_LEFT_OUT) .. leftText .. "."
 end
 
 local function Report()
     if not run then return end
     local kept = ""
-    if run.kept and run.kept > 0 then kept = " Kept " .. run.kept .. " you unticked." end
+    if run.kept and run.kept > 0 then kept = GetString(FURYSQUALITYOFLIFE_KEPT) .. run.kept .. GetString(FURYSQUALITYOFLIFE_YOU_UNTICKED) end
     if run.done == 0 then
         if run.busySince and not run.stopped then
-            Skipped("Auto deconstruct didn't run: you left while the station was still crafting.")
+            Skipped(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU))
             return
         end
-        if not run.stopped then Ran("Auto deconstruct ran: nothing was deconstructed." .. kept .. LeftSuffix(run.left)) end
+        if not run.stopped then Ran(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_WAS_DECONSTRUCTED) .. kept .. LeftSuffix(run.left)) end
         return
     end
     local items, split = CountText(run.counts)
-    Ran("Auto deconstruct ran: " .. items .. " (" .. split .. ")." .. kept .. LeftSuffix(run.left))
+    Ran(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN) .. items .. " (" .. split .. ")." .. kept .. LeftSuffix(run.left))
 end
 
 local function Finish()
@@ -162,9 +162,9 @@ local function NextBatch()
         local free = GetNumBagFreeSlots(BAG_BACKPACK)
         local b = run.batches or 0
         if b == 0 then
-            DidNot("Auto deconstruct didn't run: only " .. free .. " free bag slots.")
+            DidNot(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_ONLY) .. free .. GetString(FURYSQUALITYOFLIFE_FREE_BAG_SLOTS_2))
         else
-            DidNot("Auto deconstruct stopped after " .. b .. (b == 1 and " batch" or " batches") .. ": only " .. free .. " free bag slots.")
+            DidNot(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER) .. b .. (b == 1 and (GetString(FURYSQUALITYOFLIFE_BATCH)) or GetString(FURYSQUALITYOFLIFE_BATCHES)) .. GetString(FURYSQUALITYOFLIFE_ONLY_2) .. free .. GetString(FURYSQUALITYOFLIFE_FREE_BAG_SLOTS_2))
         end
         return false
     end
@@ -210,9 +210,9 @@ local function Step()
         run.stopped = true
         local b = run.batches or 0
         if b == 0 then
-            DidNot("Auto deconstruct didn't run: the station was still crafting after 30 seconds. Open it again to try.")
+            DidNot(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_THE))
         else
-            DidNot("Auto deconstruct stopped after " .. b .. (b == 1 and " batch" or " batches") .. ": the station was still crafting after 30 seconds.")
+            DidNot(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_STOPPED_AFTER) .. b .. (b == 1 and (GetString(FURYSQUALITYOFLIFE_BATCH)) or GetString(FURYSQUALITYOFLIFE_BATCHES)) .. GetString(FURYSQUALITYOFLIFE_THE_STATION_WAS_STILL_CRAFTING_AFTER))
         end
         Finish()
         return
@@ -283,7 +283,7 @@ end
 
 local function UpdateYes()
     local n = Ticked()
-    pop.yes:SetText("Deconstruct " .. n)
+    pop.yes:SetText(GetString(FURYSQUALITYOFLIFE_DECONSTRUCT) .. n)
     pop.yes:SetEnabled(n > 0)
 end
 
@@ -308,9 +308,9 @@ local function ClosePop(go, left)
         pop.list = {}
         run = nil
         if left then
-            Skipped("Auto deconstruct didn't run: you left before answering the pop-up.")
+            Skipped(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_2))
         else
-            Skipped("Auto deconstruct didn't run: you chose Not now (" .. (n == 1 and "1 item" or (n .. " items")) .. " kept).")
+            Skipped(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_3) .. (n == 1 and (GetString(FURYSQUALITYOFLIFE_N1_ITEM)) or (n .. GetString(FURYSQUALITYOFLIFE_ITEMS))) .. GetString(FURYSQUALITYOFLIFE_KEPT_2))
         end
     end
 end
@@ -406,7 +406,7 @@ local function BuildPop()
     local title = WINDOW_MANAGER:CreateControl(name .. "Title", win, CT_LABEL)
     title:SetFont(T.FONT_SECTION)
     T.Paint(title, T.TEXT)
-    title:SetText("Auto deconstruct")
+    title:SetText(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT))
     title:SetAnchor(TOPLEFT, win, TOPLEFT, POP_PAD, 16)
     local summary = WINDOW_MANAGER:CreateControl(name .. "Summary", win, CT_LABEL)
     summary:SetFont(T.FONT_BODY)
@@ -418,12 +418,12 @@ local function BuildPop()
     scroll:SetAnchor(TOPLEFT, summary, BOTTOMLEFT, 0, 10)
     scroll:SetWidth(POP_W - 2 * POP_PAD)
 
-    local yes = T.Button(name .. "Yes", win, "Deconstruct", function() ClosePop(true) end,
-        "Deconstructs the ticked items. This can't be undone.", "danger")
+    local yes = T.Button(name .. "Yes", win, GetString(FURYSQUALITYOFLIFE_DECONSTRUCT_2), function() ClosePop(true) end,
+        GetString(FURYSQUALITYOFLIFE_DECONSTRUCTS_THE_TICKED_ITEMS_THIS_CAN), "danger")
     yes:SetDimensions(170, 30)
     yes:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -POP_PAD, -16)
-    local no = T.Button(name .. "No", win, "Not now", function() ClosePop(false) end,
-        "Leaves everything as it is (Esc). Select all still works.")
+    local no = T.Button(name .. "No", win, GetString(FURYSQUALITYOFLIFE_NOT_NOW), function() ClosePop(false) end,
+        GetString(FURYSQUALITYOFLIFE_LEAVES_EVERYTHING_AS_IT_IS_ESC))
     no:SetDimensions(120, 30)
     no:SetAnchor(RIGHT, yes, LEFT, -10, 0)
 
@@ -447,10 +447,10 @@ local function Ask(list)
         local counts = {}
         for _, item in ipairs(list) do counts[item.quality] = (counts[item.quality] or 0) + 1 end
         local items, split = CountText(counts)
-        QOL.Theme.Confirm("Auto deconstruct", "Deconstruct " .. items .. "? " .. split .. ".", "Deconstruct",
+        QOL.Theme.Confirm(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT), GetString(FURYSQUALITYOFLIFE_DECONSTRUCT) .. items .. "? " .. split .. ".", GetString(FURYSQUALITYOFLIFE_DECONSTRUCT_2),
             function() Go(nil) end, function()
                 run = nil
-                Skipped("Auto deconstruct didn't run: you chose Not now (" .. items .. " kept).")
+                Skipped(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_3) .. items .. GetString(FURYSQUALITYOFLIFE_KEPT_2))
             end, "danger")
         return
     end
@@ -467,14 +467,14 @@ local function Ask(list)
         row.label:SetText(zo_strformat("<<1>>", GetItemName(bag, slot)))
         row.label:SetColor(QualityColor(item.quality):UnpackRGBA())
         local where = ""
-        if bag ~= BAG_BACKPACK then where = " (bank)" end
+        if bag ~= BAG_BACKPACK then where = GetString(FURYSQUALITYOFLIFE_BANK) end
         row.sub:SetText(KindText(bag, slot) .. where)
         local hasSet, setName = GetItemLinkSetInfo(link, false)
         if hasSet then
             row.set:SetText(zo_strformat("<<1>>", setName))
             QOL.Theme.Paint(row.set, QOL.Theme.SUB)
         elseif GetItemEquipType(bag, slot) ~= EQUIP_TYPE_INVALID then
-            row.set:SetText("No set")
+            row.set:SetText(GetString(FURYSQUALITYOFLIFE_NO_SET))
             QOL.Theme.Paint(row.set, QOL.Theme.MUTED)
         else
             row.set:SetText("")
@@ -485,7 +485,7 @@ local function Ask(list)
     for i = #list + 1, #pop.rows do pop.rows[i].control:SetHidden(true) end
 
     local items, split = CountText(counts)
-    pop.summary:SetText(items .. ": " .. split .. ". Untick any you want to keep. Hover one to see it.")
+    pop.summary:SetText(items .. ": " .. split .. GetString(FURYSQUALITYOFLIFE_UNTICK_ANY_YOU_WANT_TO_KEEP))
     local listH = zo_min(#list, ROWS_SHOWN) * ROW_H
     pop.child:SetHeight(#list * ROW_H)
     pop.scroll:SetHeight(listH)
@@ -506,22 +506,22 @@ local function Start()
     local reason, room = BlockedBecause()
     if reason then
         writWaitingDecon = false
-        local line = "Auto deconstruct didn't run: " .. reason .. "."
+        local line = GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN) .. reason .. "."
         if room then DidNot(line) else Skipped(line) end
         return
     end
     local step = here.craft and QOL.CraftChecks.HasWrit(here.craft)
     if step and QOL.CraftChecks.WhenWritDone("decon", here.craft, Start) then
-        local name = QOL.CraftChecks.CRAFT_NAMES[here.craft] or "enchanting"
+        local name = QOL.CraftChecks.CRAFT_NAMES[here.craft] or GetString(FURYSQUALITYOFLIFE_ENCHANTING)
         writWaitingDecon = true
-        Waiting("Auto deconstruct waiting: your " .. name .. " writ still needs \"" .. step .. "\". It starts once that's made.")
+        Waiting(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_WAITING_YOUR) .. name .. GetString(FURYSQUALITYOFLIFE_WRIT_STILL_NEEDS) .. step .. GetString(FURYSQUALITYOFLIFE_IT_STARTS_ONCE_THAT_S_MADE))
         return
     end
     writWaitingDecon = false
     local left = {}
     local list = Collect(left)
     if #list == 0 then
-        Ran("Auto deconstruct ran: nothing to deconstruct." .. LeftSuffix(left))
+        Ran(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_RAN_NOTHING_TO_DECONSTRUCT) .. LeftSuffix(left))
         return
     end
     run = { counts = {}, tried = {}, left = left, done = 0 }
@@ -552,7 +552,7 @@ local function OnStationOpened(_, craftType, _, craftMode)
     local ticked = StationTicked(craftType, assistant)
     if ticked == nil then return end
     if not ticked then
-        Skipped("Auto deconstruct didn't run: this station is unticked under Show the buttons at.")
+        Skipped(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_THIS))
         return
     end
     here = { craft = (not assistant) and craftType or nil }
@@ -563,7 +563,7 @@ local function OnStationOpened(_, craftType, _, craftMode)
         if QOL.AutoRefineBusy and QOL.AutoRefineBusy() then
             waitingForRefine = true
             refineOnWrit = QOL.AutoRefineWritWaiting()
-            Waiting("Auto deconstruct waiting: auto refine goes first.")
+            Waiting(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_WAITING_AUTO_REFINE_GOES))
         else
             Start()
         end
@@ -574,9 +574,9 @@ local function OnStationClosed()
     if pop then ClosePop(false, true) end
     if here and (waitingForRefine or writWaitingDecon) then
         if writWaitingDecon or refineOnWrit then
-            Skipped("Auto deconstruct didn't run: you left before your writ was crafted.")
+            Skipped(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_4))
         else
-            Skipped("Auto deconstruct didn't run: you left while auto refine was still going.")
+            Skipped(GetString(FURYSQUALITYOFLIFE_AUTO_DECONSTRUCT_DIDN_T_RUN_YOU_5))
         end
     end
     writWaitingDecon, refineOnWrit = false, false

@@ -84,14 +84,14 @@ end
 function P.HowText()
     local key = P.Source()
     if key == "ttc" then
-        return "Tamriel Trade Centre sale average, or its suggested price for items with no recent sales"
+        return GetString(FURYSINVENTORYLEDGER_TAMRIEL_TRADE_CENTRE_SALE_AVERAGE_OR)
     end
-    if key then return P.SourceName() .. " average sale price" end
+    if key then return P.SourceName() .. GetString(FURYSINVENTORYLEDGER_AVERAGE_SALE_PRICE) end
     return ""
 end
 
 -- Shown when Market value is on but no price addon is there.
-P.NEED_TEXT = "Market value needs Tamriel Trade Centre, or LibPrice with Master Merchant or Arkadius' Trade Tools."
+P.NEED_TEXT = GetString(FURYSINVENTORYLEDGER_MARKET_VALUE_NEEDS_TAMRIEL_TRADE_CENTRE)
 
 ------------------------------------------------------------------------------
 -- How old the prices are
@@ -120,7 +120,7 @@ end
 -- The warning line, or nil while the prices are fresh.
 function P.OldText()
     if not P.IsOld() then return nil end
-    return zo_strformat("Prices are out of date: Tamriel Trade Centre prices were downloaded <<1>> days ago. Run the TTC Client to update them.",
+    return zo_strformat(GetString(FURYSINVENTORYLEDGER_PRICES_ARE_OUT_OF_DATE_TAMRIEL),
         P.AgeDays())
 end
 

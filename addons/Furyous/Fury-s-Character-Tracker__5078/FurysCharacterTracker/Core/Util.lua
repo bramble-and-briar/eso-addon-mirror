@@ -6,7 +6,7 @@ CT.Util = U
 
 function U.Print(fmt, ...)
     local text = select("#", ...) > 0 and string.format(fmt, ...) or fmt
-    CHAT_ROUTER:AddSystemMessage("|cA08CFF[Character Tracker]|r " .. text)
+    CHAT_ROUTER:AddSystemMessage("|c" .. CT.Theme.HEX.VIOLET .. "[Character Tracker]|r " .. text)
 end
 
 function U.FormatDate(timestamp)
@@ -48,6 +48,16 @@ function U.CraftName(craft)
     return CT.TEXT.CRAFTS[craft] or "?"
 end
 
+-- 2026.12.19.01: the short craft names ("Smith", "Cloth") are part of column keys ("research.Smith",
+-- "writ.Smith"), so they stay English in the code. This gives the text for the screen.
+local CRAFT_SHORT_IDS = { Smith = FURYSCHARACTERTRACKER_SMITH, Cloth = FURYSCHARACTERTRACKER_CLOTH, Wood = FURYSCHARACTERTRACKER_WOOD,
+                          Jewelry = FURYSCHARACTERTRACKER_JEWELRY, Alchemy = FURYSCHARACTERTRACKER_ALCHEMY, Enchant = FURYSCHARACTERTRACKER_ENCHANT, Provis = FURYSCHARACTERTRACKER_PROVIS }
+function U.CraftShort(short)
+    local id = CRAFT_SHORT_IDS[short]
+    if id then return GetString(id) end
+    return short
+end
+
 -- "+1,234", "-56", "0"
 function U.Signed(n)
     n = math.floor((n or 0) + 0.5)
@@ -75,9 +85,9 @@ end
 function U.Duration(seconds)
     seconds = math.max(0, seconds)
     local days, hours, minutes = math.floor(seconds / 86400), math.floor(seconds % 86400 / 3600), math.floor(seconds % 3600 / 60)
-    if days > 0 then return string.format("%dd %dh", days, hours) end
-    if hours > 0 then return string.format("%dh %dm", hours, minutes) end
-    return string.format("%dm", math.max(minutes, 1))
+    if days > 0 then return string.format(GetString(FURYSCHARACTERTRACKER_D_H), days, hours) end
+    if hours > 0 then return string.format(GetString(FURYSCHARACTERTRACKER_H_M), hours, minutes) end
+    return string.format(GetString(FURYSCHARACTERTRACKER_M), math.max(minutes, 1))
 end
 
 -- Noon of the calendar day a moment falls on, in your own time zone.
@@ -93,11 +103,11 @@ end
 
 -- "today", "yesterday", "3 days ago", by calendar day in your own time zone.
 function U.Ago(timestamp)
-    if not timestamp or timestamp == 0 then return "never" end
+    if not timestamp or timestamp == 0 then return GetString(FURYSCHARACTERTRACKER_NEVER) end
     local days = U.DaysBetween(timestamp, GetTimeStamp())
-    if days <= 0 then return "today" end
-    if days == 1 then return "yesterday" end
-    return days .. " days ago"
+    if days <= 0 then return GetString(FURYSCHARACTERTRACKER_TODAY) end
+    if days == 1 then return GetString(FURYSCHARACTERTRACKER_YESTERDAY) end
+    return days .. GetString(FURYSCHARACTERTRACKER_DAYS_AGO)
 end
 
 -- Splits "a|b|c" into { "a", "b", "c" } (empty parts kept).

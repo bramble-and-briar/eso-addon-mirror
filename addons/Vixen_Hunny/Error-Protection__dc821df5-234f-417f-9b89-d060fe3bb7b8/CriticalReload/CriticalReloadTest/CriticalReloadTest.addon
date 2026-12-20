@@ -1,0 +1,9 @@
+## Title: Critical Reload - Test Addon
+## Description: Harmless dummy that Critical Reload disables during "/critreload test disable". Does nothing otherwise.
+## Author: Vixen Hunny
+## Version: 1.0.0
+## AddOnVersion: 100
+## APIVersion: 101051 101052
+## DependsOn: CriticalReload
+
+Test.lua

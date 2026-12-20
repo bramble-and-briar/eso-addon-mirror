@@ -135,6 +135,12 @@ end
 
 -- ---------------------------------------------------------------- reading the game
 
+-- The category of the furnishings the database gives no source (ScanUtils.DATAMINED): in the
+-- game's files, perhaps not obtainable yet or ever. Its subcategories are the game's categories.
+local DATAMINED_NAME = "Datamined"
+local DATAMINED_ICON = "EsoUI/Art/Inventory/Gamepad/gp_inventory_icon_quest.dds"
+local DATAMINED_NOTE = "May not be obtainable"
+
 ---The categories that hold furnishings, each with its subcategories, both in alphabetical order
 ---(the ones the game gave no name last).
 ---@param tree table<integer, table<integer, integer[]>>
@@ -152,14 +158,20 @@ local function ReadCategories(tree)
         if not subTree then
             return
         end
-        local name = categoryId ~= 0 and GetFurnitureCategoryInfo(categoryId) or nil
-        local icon = categoryId ~= 0 and GetFurnitureCategoryGamepadIcon(categoryId) or nil
+        local datamined = categoryId == ScanUtils.DATAMINED
+        local name, icon
+        if datamined then
+            name, icon = DATAMINED_NAME, DATAMINED_ICON
+        elseif categoryId ~= 0 then
+            name, icon = GetFurnitureCategoryInfo(categoryId), GetFurnitureCategoryGamepadIcon(categoryId)
+        end
         ---@type FurnishingCatalogCategory
         local category = {
             id = categoryId,
             name = (name and name ~= "") and name or "Uncategorized",
             unnamed = not (name and name ~= ""),
             icon = (icon and icon ~= "") and icon or nil,
+            sortLast = datamined or nil,
             count = 0,
             subcategories = {},
         }
@@ -289,6 +301,7 @@ local function CategoryView(category)
         detail = BrowseUtils.DETAIL_PLAIN,
         hasFolders = true,
         folders = true,
+        datamined = category.id == ScanUtils.DATAMINED or nil,
     }
 end
 
@@ -1376,6 +1389,8 @@ function Screen:RefreshHeader()
     headerData.data2Text = nil
     headerData.data3HeaderText = nil
     headerData.data3Text = nil
+    headerData.data4HeaderText = nil
+    headerData.data4Text = nil
     if self.viewing then
         headerData.titleText = self.viewing.name
         headerData.data1HeaderText = self.viewing.parentName
@@ -1389,6 +1404,7 @@ function Screen:RefreshHeader()
                 slot = slot + 1
             end
         end
+        Field(DATAMINED_NAME, self.viewing.datamined and DATAMINED_NOTE or nil)
         Field("Plan", self.planText)
         Field("Preview", self.previewNote)
     elseif self.inLists then

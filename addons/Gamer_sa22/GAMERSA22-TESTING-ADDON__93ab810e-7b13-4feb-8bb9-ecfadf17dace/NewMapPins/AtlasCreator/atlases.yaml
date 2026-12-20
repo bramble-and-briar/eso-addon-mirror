@@ -1,0 +1,394 @@
+# =============================================================================
+# Atlas definitions for NewMapPins PinTypes
+# =============================================================================
+#
+# One entry per PinType that uses `atlas = _t('dummy8x2.dds')`.
+#
+# IMPORTANT — when swapping an atlas in, update THREE fields on the PinType:
+#   1. atlas   = _t('atlas/NAME.dds')
+#   2. atlasW  = <cols>
+#   3. atlasH  = <rows>
+# All three must agree, otherwise atlasIndex maps to the wrong cell.
+#
+# atlasIndex in Lua is 1-based and reads cells left-to-right, top-to-bottom:
+#   atlasIndex 1     = top-left
+#   atlasIndex N     = row = floor((N-1)/atlasW), col = (N-1) % atlasW
+# The YAML `icons:` list is written in that same order.
+#
+# Path rules:
+#   'esoui/...' or 'esoui/...'  → ESO archive texture, extracted automatically
+#   '../textures/...'            → local texture next to the script
+#
+# padding is 0 — icons are packed with no gaps. Atlas size is exactly
+# cols*64 × rows*64. If you ever see edge fringing on a specific atlas,
+# set `padding: 1` or `padding: 2` on that single entry.
+# =============================================================================
+
+
+atlases:
+  # 14 icons → 7x2  (448x128)
+  # atlasIndex 1-4  : generic treasure map states
+  # atlasIndex 5-14 : per-weapon icons (TREASURE_MAP_TEXTURES in Lua:
+  #                   staff=5, 2hsword=6, bow=7, 1haxe=8, shield=9,
+  #                   2haxe=10, dagger=11, 1hhammer=12, 1hsword=13, 2hhammer=14)
+  - name: TREASURE_MAPS
+    output: TREASURE_MAPS
+    shape: 7x2
+    icons:
+      - ../textures/Treasure_1.dds
+      - ../textures/Treasure_2.dds
+      - ../textures/Treasure_3.dds
+      - ../textures/Treasure_4.dds
+      - esoui/art/icons/gear_reach_staff_c.dds
+      - esoui/art/icons/gear_reach_2hsword_c.dds
+      - esoui/art/icons/gear_reach_bow_c.dds
+      - esoui/art/icons/gear_reach_1haxe_c.dds
+      - esoui/art/icons/gear_reach_shield_c.dds
+      - esoui/art/icons/gear_reach_2haxe_c.dds
+      - esoui/art/icons/gear_reach_dagger_c.dds
+      - esoui/art/icons/gear_reach_1hhammer_c.dds
+      - esoui/art/icons/gear_reach_1hsword_c.dds
+      - esoui/art/icons/gear_reach_2hhammer_c.dds
+
+  # 2 icons → 2x1  (128x64)
+  # atlasIndex 1 : normal chest
+  # atlasIndex 2 : Finders Keepers chest (blue tint in Lua)
+  # If you later use Chest_3 / Chest_4, append them here AND extend the
+  # chestTypesToDraw logic in PinTypes.lua.
+  - name: TREASURE_CHESTS
+    output: TREASURE_CHESTS
+    shape: 2x1
+    icons:
+      - ../textures/Chest_1.dds
+      - ../textures/Chest_2.dds
+
+  # 3 icons → 3x1  (192x64)
+  # atlasIndex 1 : area of interest
+  # atlasIndex 2 : Mundus stone     (reserved — current Lua uses only index 1)
+  # atlasIndex 3 : Crafting station (reserved — same)
+  - name: UNKNOWN_POI
+    output: UNKNOWN_POI
+    shape: 14x8
+    icons:
+      - esoui/art/icons/poi/poi_ic_boneshard_complete.dds
+      - esoui/art/icons/poi/poi_town_incomplete.dds
+      - esoui/art/icons/poi/poi_areaofinterest_incomplete.dds
+      - esoui/art/icons/poi/poi_tower_incomplete.dds
+      - esoui/art/icons/poi/poi_group_ruin_incomplete.dds
+      - esoui/art/icons/poi/poi_town_complete.dds
+      - esoui/art/icons/poi/poi_groupboss_complete.dds
+      - esoui/art/icons/poi/poi_ic_planararmorscraps_complete.dds
+      - esoui/art/icons/poi/poi_portal_incomplete.dds
+      - esoui/art/icons/poi/poi_ruin_incomplete.dds
+      - esoui/art/icons/poi/poi_grove_incomplete.dds
+      - esoui/art/icons/poi/poi_u26_nord_boat_incomplete.dds
+      - esoui/art/icons/poi/poi_ic_darkether_complete.dds
+      - esoui/art/icons/poi/poi_group_estate_incomplete.dds
+      - esoui/art/icons/poi/poi_camp_incomplete.dds
+      - esoui/art/icons/poi/poi_mundus_incomplete.dds
+      - esoui/art/icons/poi/poi_ruin_complete.dds
+      - esoui/art/icons/poi/poi_lighthouse_complete.dds
+      - esoui/art/icons/poi/poi_farm_incomplete.dds
+      - esoui/art/icons/poi/poi_camp_complete.dds
+      - esoui/art/icons/poi/poi_sewer_incomplete.dds
+      - esoui/art/icons/poi/poi_ic_tinyclaw_complete.dds
+      - esoui/art/icons/poi/poi_cemetary_incomplete.dds
+      - esoui/art/icons/poi/poi_darkbrotherhood_complete.dds
+      - esoui/art/icons/poi/poi_wayshrine_complete.dds
+      - esoui/art/icons/poi/poi_crypt_complete.dds
+      - esoui/art/icons/poi/poi_mundus_complete.dds
+      - esoui/art/icons/poi/poi_daedricruin_incomplete.dds
+      - esoui/art/icons/poi/poi_dock_incomplete.dds
+      - esoui/art/icons/poi/poi_ic_daedricembers_incomplete.dds
+      - esoui/art/icons/poi/poi_battlefield_complete.dds
+      - esoui/art/icons/poi/u49_adventurezone_entrance.dds
+      - esoui/art/icons/poi/poi_u26_nord_boat_complete.dds
+      - esoui/art/icons/poi/poi_freerunner_incomplete.dds
+      - esoui/art/icons/poi/poi_mine_incomplete.dds
+      - esoui/art/icons/poi/poi_crafting_complete.dds
+      - esoui/art/icons/poi/poi_ayleidruin_complete.dds
+      - esoui/art/icons/poi/poi_solotrial_incomplete.dds
+      - esoui/art/icons/poi/poi_dungeon_complete.dds
+      - esoui/art/icons/poi/poi_adventurezone_jumppad_complete.dds
+      - esoui/art/icons/poi/u49_poi_adventurezone_skirmish.dds
+      - esoui/art/icons/poi/poi_areaofinterest_complete.dds
+      - esoui/art/icons/poi/u49_poi_adventurezone_contentgrouptimed.dds
+      - esoui/art/icons/poi/poi_keep_complete.dds
+      - esoui/art/icons/poi/poi_shrine_vampire_incomplete.dds
+      - esoui/art/icons/poi/poi_group_battleground_incomplete.dds
+      - esoui/art/icons/poi/poi_group_portal_complete.dds
+      - esoui/art/icons/poi/u49_adventurezone_faction_glittering.dds
+      - esoui/art/icons/poi/u49_adventurezone_faction_thousandeyes.dds
+      - esoui/art/icons/poi/poi_groupinstance_incomplete.dds
+      - esoui/art/icons/poi/poi_group_keep_incomplete.dds
+      - esoui/art/icons/poi/poi_shrine_vampire_complete.dds
+      - esoui/art/icons/poi/poi_cave_complete.dds
+      - esoui/art/icons/poi/poi_endlessdungeon_incomplete.dds
+      - esoui/art/icons/poi/poi_mushromtower_complete.dds
+      - esoui/art/icons/poi/poi_group_portal_incomplete.dds
+      - esoui/art/icons/poi/poi_tower_complete.dds
+      - esoui/art/icons/poi/poi_ic_marklegion_complete.dds
+      - esoui/art/icons/poi/poi_ic_monstrousteeth_complete.dds
+      - esoui/art/icons/poi/poi_group_areaofinterest_complete.dds
+      - esoui/art/icons/poi/poi_ayleidruin_incomplete.dds
+      - esoui/art/icons/poi/poi_u26_dwemergear_incomplete.dds
+      - esoui/art/icons/poi/poi_explorable_incomplete.dds
+      - esoui/art/icons/poi/poi_delve_incomplete.dds
+      - esoui/art/icons/poi/poi_dwemerruin_incomplete.dds
+      - esoui/art/icons/poi/poi_crafting_incomplete.dds
+      - esoui/art/icons/poi/poi_u26_dwemergear_complete.dds
+      - esoui/art/icons/poi/poi_cemetary_complete.dds
+      - esoui/art/icons/poi/poi_group_house_owned.dds
+      - esoui/art/icons/poi/poi_gate_complete.dds
+      - esoui/art/icons/poi/poi_city_complete.dds
+      - esoui/art/icons/poi/poi_raiddungeon_complete.dds
+      - esoui/art/icons/poi/poi_shrine_werewolf_incomplete.dds
+      - esoui/art/icons/poi/poi_daedricruin_complete.dds
+      - esoui/art/icons/poi/poi_mushromtower_incomplete.dds
+      - esoui/art/icons/poi/poi_group_lighthouse_incomplete.dds
+      - esoui/art/icons/poi/poi_ic_daedricshackles_incomplete.dds
+      - esoui/art/icons/poi/poi_groupinstance_complete.dds
+      - esoui/art/icons/poi/poi_battlefield_incomplete.dds
+      - esoui/art/icons/poi/poi_portal_complete.dds
+      - esoui/art/icons/poi/poi_sewer_complete.dds
+      - esoui/art/icons/poi/poi_dock_complete.dds
+      - esoui/art/icons/poi/poi_estate_incomplete.dds
+      - esoui/art/icons/poi/poi_estate_complete.dds
+      - esoui/art/icons/poi/u49_adventurezone_faction_ruckus.dds
+      - esoui/art/icons/poi/poi_mine_complete.dds
+      - esoui/art/icons/poi/poi_wayshrine_incomplete.dds
+      - esoui/art/icons/poi/poi_group_cave_incomplete.dds
+      - esoui/art/icons/poi/poi_city_incomplete.dds
+      - esoui/art/icons/poi/poi_lighthouse_incomplete.dds
+      - esoui/art/icons/poi/poi_group_areaofinterest_incomplete.dds
+      - esoui/art/icons/poi/poi_crypt_incomplete.dds
+      - esoui/art/icons/poi/poi_keep_incomplete.dds
+      - esoui/art/icons/poi/poi_delve_complete.dds
+      - esoui/art/icons/poi/poi_raiddungeon_incomplete.dds
+      - esoui/art/icons/poi/poi_dungeon_incomplete.dds
+      - esoui/art/icons/poi/poi_group_cemetery_incomplete.dds
+      - esoui/art/icons/poi/poi_groupboss_incomplete.dds
+      - esoui/art/icons/poi/poi_groupdelve_incomplete.dds
+      - esoui/art/icons/poi/poi_cave_incomplete.dds
+      - esoui/art/icons/poi/poi_grove_complete.dds
+      - esoui/art/icons/poi/poi_gate_incomplete.dds
+      - esoui/art/icons/poi/poi_group_house_unowned.dds
+
+  # 2 icons → 2x1  (128x64)
+  # atlasIndex 1 : 704  This One's On Me
+  # atlasIndex 2 : 1082 Undaunted Rescuer
+  - name: UNDAUNTED
+    output: UNDAUNTED
+    shape: 2x1
+    icons:
+      - esoui/art/icons/crafting_beer_003.dds
+      - esoui/art/icons/ability_warrior_007.dds
+
+  # 3 icons → 3x1  (192x64)
+  # atlasIndex 1 : 872 I Like M'aiq
+  # atlasIndex 2 : 873 Lightbringer  (special tooltip branch in Lua)
+  # atlasIndex 3 : 716 Peacemaker
+  # 869 and 871 appear only in the filter tooltip, not as pins.
+  - name: WORLD_ACHIEVEMENTS
+    output: WORLD_ACHIEVEMENTS
+    shape: 3x1
+    icons:
+      - esoui/art/icons/achievement_066.dds
+      - esoui/art/miscellaneous/help_icon.dds
+      - esoui/art/icons/ability_healer_017.dds
+
+  # 3 icons → 3x1  (192x64)
+  # atlasIndex 1 : 1247 One Last Brawl
+  # atlasIndex 2 : 1316 Orsinium Patron
+  # atlasIndex 3 : 1250 Wrothgar Relic Hunter
+  - name: ORSINIUM
+    output: ORSINIUM
+    shape: 3x1
+    icons:
+      - esoui/art/icons/achievement_wrothgar_010.dds
+      - esoui/art/icons/achievement_wrothgar_024.dds
+      - esoui/art/icons/achievement_wrothgar_008.dds
+
+  # 2 icons → 2x1  (128x64)
+  # atlasIndex 1 : 1349 Breaking and Entering
+  # atlasIndex 2 : 1383 A Cutpurse Above
+  # Order is fixed: the custom getPins hardcodes 1383→atlasIndex 2,
+  # and the 1349 handler emits atlasIndex 1.
+  - name: THIEVES_GUILD
+    output: THIEVES_GUILD
+    shape: 2x1
+    icons:
+      - esoui/art/icons/perks_theives_guild_004.dds
+      - esoui/art/icons/achievement_thievesguild_044.dds
+
+  # 3 icons → 3x1  (192x64)
+  # atlasIndex 1 : 1824 Vivec Lessons        (local Scroll_1.dds)
+  # atlasIndex 2 : 1712 Ancestral Tombs
+  # atlasIndex 3 : 1827 Pilgrim's Path
+  - name: MORROWIND
+    output: MORROWIND
+    shape: 3x1
+    icons:
+      - ../textures/Scroll_1.dds
+      - esoui/art/icons/poi/poi_crypt_incomplete.dds
+      - esoui/art/icons/achievement_vvardenfel_032.dds
+
+  # 3 icons → 3x1  (192x64)
+  # atlasIndex 1 : 2099 Summerset Relics
+  # atlasIndex 2 : 2211 Message in a Bottle
+  # atlasIndex 3 : 2171 Summerset world event
+  - name: SUMMERSET
+    output: SUMMERSET
+    shape: 3x1
+    icons:
+      - esoui/art/icons/quest_strosmkai_open_treasure_chest.dds
+      - esoui/art/icons/crafting_stoneware_bottle_003.dds
+      - esoui/art/miscellaneous/help_icon.dds
+
+  # 2 icons → 2x1  (128x64)
+  # atlasIndex from pinDatum[3] (shrineType):
+  #   1 : Vampire shrine
+  #   2 : Werewolf shrine
+  - name: SHRINES
+    output: SHRINES
+    shape: 2x1
+    icons:
+      - esoui/art/icons/ability_vampire_007.dds
+      - esoui/art/icons/ability_werewolf_010.dds
+
+  # 4 icons → 2x2  (128x128)
+  # atlasIndex from pinDatum[3]; only values 1-4 are reachable because
+  # nodesToShow has 4 slots. Types 5-7 (Oily/Mystic/Running) are collapsed
+  # into buckets 2/4/3 upstream and never appear here.
+  # Follows FISHING_NODE_TYPES order:
+  #   1 Foul (slaughterfish), 2 River (river betty), 3 Salt (merringar), 4 Lake (perch)
+  # NOTE: FISHING_BUCKET in the Lua uses a different order (1=Lake, 2=Foul,
+  # 3=River, 4=Salt). If fish icons render wrong in-game, that mismatch
+  # is the cause, not this atlas.
+  - name: FISHING_NODES
+    output: FISHING_NODES
+    shape: 2x2
+    icons:
+      - esoui/art/icons/crafting_slaughterfish.dds
+      - esoui/art/icons/crafting_fishing_river_betty.dds
+      - esoui/art/icons/crafting_fishing_merringar.dds
+      - esoui/art/icons/crafting_fishing_perch.dds
+
+  # 5 icons → 5x1  (320x64)
+  # atlasIndex 1 : 3083, 2 : 3081, 3 : 3082, 4 : 3080, 5 : random encounters
+  - name: BLACKWOOD
+    output: BLACKWOOD
+    shape: 5x1
+    icons:
+      - esoui/art/icons/achievement_u30_flavor4.dds
+      - esoui/art/icons/achievement_u30_flavor2.dds
+      - esoui/art/icons/achievement_u30_rds.dds
+      - esoui/art/icons/achievement_u30_flavor1.dds
+      - esoui/art/icons/miscellaneous/help_icon.dds
+
+  # 4 icons → 2x2  (128x128)
+  # atlasIndex 1 : 1270 Cunning Scamp
+  # atlasIndex 2 : 1272 Trove Scamp
+  # atlasIndex 3 : IC bosses
+  # atlasIndex 4 : IC respawns
+  - name: IMPERIAL_CITY
+    output: IMPERIAL_CITY
+    shape: 2x2
+    icons:
+      - esoui/art/icons/achievement_ic_telvarscamp.dds
+      - esoui/art/icons/achievement_ic_treasurescamp.dds
+      - esoui/art/icons/poi/poi_groupboss_incomplete.dds
+      - esoui/art/death/death_soulreservoir_icon.dds
+
+  # 4 icons → 2x2  (128x128)
+  # atlasIndex 1 : 3298, 2 : 3424, 3 : 3299, 4 : 3295
+  - name: HIGH_ISLE
+    output: HIGH_ISLE
+    shape: 2x2
+    icons:
+      - esoui/art/icons/achievement_u34_flavor4_druid.dds
+      - esoui/art/tutorial/gamepad/gp_icon_new.dds
+      - esoui/art/miscellaneous/help_icon.dds
+      - esoui/art/icons/servicetooltipicons/servicetooltipicon_bagvendor.dds
+
+  # 4 icons → 2x2  (128x128)
+  # atlasIndex 1 : 3502, 2 : 3503, 3 : 3504, 4 : 3505
+  - name: FIRESONG
+    output: FIRESONG
+    shape: 2x2
+    icons:
+      - esoui/art/icons/achievement_u36_zone_flavor1.dds
+      - esoui/art/icons/achievement_u36_zone_flavor2.dds
+      - esoui/art/icons/achievement_u36_zone_flavor3.dds
+      - esoui/art/icons/achievement_u36_zone_flavor4.dds
+
+  # 4 icons → 2x2  (128x128)
+  # atlasIndex 1 : 3678, 2 : 3677, 3 : 3675, 4 : 3749
+  - name: NECROM
+    output: NECROM
+    shape: 2x2
+    icons:
+      - esoui/art/icons/achievement_u38_flavor4.dds
+      - esoui/art/icons/achievement_u38_flavor3.dds
+      - esoui/art/icons/achievement_u38_flavor1.dds
+      - esoui/art/icons/u38_slaughtered_apocrypha.dds
+
+  # 3 icons → 3x1  (192x64)
+  # atlasIndex 1 : 3968, 2 : 4040, 3 : 4041
+  - name: GOLD_ROAD
+    output: GOLD_ROAD
+    shape: 3x1
+    icons:
+      - esoui/art/icons/achievement_u42_zone_flavor1.dds
+      - esoui/art/icons/achievement_u42_rds.dds
+      - esoui/art/icons/u42_wandering_world_boss.dds
+
+  # 7 icons → 7x1  (448x64)
+  # atlasIndex 1-7 : 4432, 4433, 4434, 4435, 4455, 4456, 4457
+  - name: SEASONS_OF_THE_WORM_CULT
+    output: SEASONS_OF_THE_WORM_CULT
+    shape: 7x1
+    icons:
+      - esoui/art/icons/achievement_u46_zone_flavor1.dds
+      - esoui/art/icons/achievement_u46_zone_flavor2.dds
+      - esoui/art/icons/achievement_u46_zone_flavor3.dds
+      - esoui/art/icons/achievement_u46_zone_flavor4.dds
+      - esoui/art/icons/u48_zone_flavor1.dds
+      - esoui/art/icons/u48_zone_flavor2.dds
+      - esoui/art/icons/u48_zone_flavor3.dds
+
+  - name: MURKMIRE
+    output: MURKMIRE
+    shape: 3x2
+    icons:
+      - esoui/art/inventory/gamepad/gp_inventory_icon_craftbag_stylematerial.dds
+      - ../textures/Scroll_1.dds
+      - esoui/art/tutorial/gamepad/gp_icon_new.dds
+      - esoui/art/miscellaneous/help_icon.dds
+      - esoui/art/death/death_soulreservoir_icon.dds
+      - ../textures/Lorebook_1-2.dds
+
+  - name: ELSWEYR
+    output: ELSWEYR
+    shape: 5x1
+    icons:
+      - esoui/art/icons/achievement_els_museum_mural.dds
+      - esoui/art/icons/achievement_u24_museum_tapestry.dds
+      - ../textures/Scroll_1.dds
+      - esoui/art/icons/achievement_u24_familyofpirates.dds
+      - esoui/art/icons/achievement_u24_grappletreasures.dds
+
+  - name: MARKARTH
+    output: MARKARTH
+    shape: 3x1
+    icons:
+      - esoui/art/icons/achievement_u28_jump_flavor.dds
+      - esoui/art/icons/achievement_u28_reach_flavor.dds
+      - esoui/art/icons/ability_u26_vampire_infection_stage4.dds
+
+  - name: GREYMOOR
+    output: GREYMOOR
+    shape: 2x1
+    icons:
+      - esoui/art/miscellaneous/help_icon.dds
+      - esoui/art/icons/poi/poi_mine_complete.dds

@@ -14,7 +14,7 @@
 --   = == != <> < <= > >=  AND OR NOT  + - * / %  ||  LIKE  IN (...)  IN (SELECT ...)
 --   BETWEEN  IS [NOT] NULL  EXISTS (SELECT ...)  (SELECT ...)  CASE  CAST(x AS INT|REAL|TEXT)
 --   COUNT SUM AVG MIN MAX TOTAL GROUP_CONCAT, plus scalar functions (see FUNCS)
---   SHOW TABLES, DESCRIBE t, DROP TABLE t, REFRESH t|ALL, SCAN savedvariables, HELP
+--   SHOW TABLES, DESCRIBE t, DROP TABLE t, REFRESH t|ALL, HELP
 --
 -- String comparison (=, <, ORDER BY) and LIKE are case-insensitive.
 
@@ -1211,15 +1211,28 @@ local AGG = { COUNT = true, SUM = true, AVG = true, MIN = true, MAX = true, TOTA
 
 local compile
 
-local function colClosure(ti, key, get)
+local function colClosure(ti, key, get, def)
     if get then
         return function(ctx)
             local r = ctx[ti]
             if not r then return nil end
             local v = r[key]
+            if v ~= nil then return v end
+            -- Rows kept in LibESQL_SV must not change, so there the column gets
+            -- a table laid over the row: it reads the row, but writes stay out
+            -- of it. See "Pulled data" in LibESQL_Schema.lua.
+            local store = r
+            if def.savedRows then
+                store = def.lazy[r]
+                if not store then
+                    store = setmetatable({}, { __index = r })
+                    def.lazy[r] = store
+                end
+                v = store[key]
+            end
             if v == nil then
-                local ok, val = pcall(get, r)
-                if ok and val ~= nil then r[key] = val; v = val end
+                local ok, val = pcall(get, store)
+                if ok and val ~= nil then store[key] = val; v = val end
             end
             return v
         end
@@ -1245,7 +1258,7 @@ local function resolveColumn(node, cc)
                 local col = src.colIndex[name]
                 if not col then fail("table %s has no column '%s'. Columns: %s", src.alias, node.name, columnList(src)) end
                 if cc.refs then cc.refs[ti] = true end
-                return colClosure(ti, col.key, col.get)
+                return colClosure(ti, col.key, col.get, src.def)
             end
         end
         fail("unknown table or alias '%s'", node.tbl)
@@ -1260,7 +1273,7 @@ local function resolveColumn(node, cc)
     end
     if found then
         if cc.refs then cc.refs[foundTi] = true end
-        return colClosure(foundTi, found.key, found.get)
+        return colClosure(foundTi, found.key, found.get, cc.sources[foundTi].def)
     end
     if cc.aliases and cc.aliases[name] then
         local f = cc.aliases[name]
@@ -1786,7 +1799,7 @@ function SQL.ExecuteSelect(q, opts)
                             end
                         end
                         outCols[#outCols + 1] = name
-                        outFns[#outFns + 1] = colClosure(ti, col.key, col.get)
+                        outFns[#outFns + 1] = colClosure(ti, col.key, col.get, src.def)
                     end
                 end
             end
@@ -2133,8 +2146,7 @@ end
 ---------------------------------------------------------------------------
 local HELP = {
     "SELECT cols FROM table [JOIN t2 ON ...] [WHERE ...] [GROUP BY ...] [HAVING ...] [ORDER BY ... DESC] [LIMIT n]",
-    "SHOW TABLES  |  DESCRIBE table  |  SCAN savedvariables  |  REFRESH table|ALL  |  DROP TABLE name",
-    "Other add-ons' saved data: SELECT * FROM saved_variables / sv_tables / sv_values, and SELECT * FROM sv_<name>_<list>",
+    "SHOW TABLES  |  DESCRIBE table  |  REFRESH table|ALL  |  DROP TABLE name",
     "SELECT ... INTO name FROM ...  saves the result as a table you can query later",
     "CREATE TABLE notes (id INT, text TEXT)  |  INSERT INTO notes VALUES (1, 'hi'), (2, 'yo')  |  INSERT INTO notes (id) SELECT ...",
     "UPDATE notes SET text = 'done', id = id + 100 WHERE id = 1   (no WHERE = every row)",
@@ -2354,14 +2366,7 @@ function SQL.ExecuteStatement(stmt, opts)
         local n = E.RefreshTables(not stmt.all and lower(stmt.name) or nil)
         return messageResult({ format("Cleared cached rows for %d table(s)", n) })
     elseif k == "scan" then
-        local name = lower(stmt.name)
-        if name == "savedvariables" or name == "saved_variables" then
-            local n = E.ScanSavedVariables()
-            local tables = 0
-            for _, sv in ipairs(E.GetSavedVariables()) do tables = tables + #sv.tables end
-            return messageResult({ format("Found %d saved variable(s) from other add-ons and made %d table(s). See SELECT * FROM sv_tables", n, tables) })
-        end
-        fail("SCAN works on: savedvariables. (The abilities and items id scans were removed: too heavy for consoles. Use ABILITY_NAME(id), ITEM_NAME(id) or the skills table.)")
+        fail("SCAN was removed: reading every ability, item or saved variable was too heavy. Use ABILITY_NAME(id), ITEM_NAME(id) or the skills table.")
     elseif k == "help" then
         return messageResult(HELP)
     elseif k == "insert" then

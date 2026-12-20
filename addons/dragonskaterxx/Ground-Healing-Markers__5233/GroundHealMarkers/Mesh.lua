@@ -15,6 +15,9 @@ local GHM = GroundHealMarkers
   Quads are tilted by setting their axes directly (Set3DRenderSpaceRight/Up/
   Forward). M.Probe() checks at load that the engine accepts this. If it doesn't,
   tiles are drawn flat at their own heights (stepped) instead.
+
+  The outline (1.8) is not a texture layer: it is a chain of thin ribbons laid on the
+  same ground fit (LayoutLines). Only the fill and the orb arrows are textures.
 ]]
 local M = {}
 GHM.Mesh = M
@@ -32,18 +35,33 @@ local RECT_TEX_W, RECT_TEX_L = 10.870, 21.739
 local TILE_STATIC, TILE_MOVING = 1.8, 2.4   -- target tile size (m)
 local MAX_TILES_SIDE = 12
 local MAX_TILES_U = 16 -- narrower columns across slopes for pitch-tilted tiles
-local OVERLAP_FILL = 0    -- m each side: none, overlapping see-through fill shows as a grid
-local OVERLAP_LINE = 0.04
 local PLANE_ENTER, PLANE_LEAVE = 0.10, 0.06 -- m: bumpiness that switches plane -> tiles / back
 local LIFT_GLOW, LIFT_LINE = 0.01, 0.02     -- m: keeps the layers in a fixed order
-local LAYERS = { "fill", "glow", "line", "line2", "arrow", "arrowOut" }
+-- fill: texture (one quad, or tiles) · glow, line: the outline's ribbons · arrows: orbs
+local LAYERS = { "fill", "glow", "line", "arrow", "arrowOut" }
+
+--[[ The outline (1.8.0). Up to 1.7 it was one big ring texture (18 m wide for an 8 m
+     circle); seen at a low angle the GPU switched to a smaller copy of it (its mipmaps) and
+     the thin ring smeared into a blur. Now it is drawn like Breadcrumbs draws its lines: a
+     chain of thin ribbons, each one quad lying on the ground. A ribbon's sharp edges are the
+     quad's own edges, and its 64x64 texture only holds the line's cross-section (solid, with
+     a 2-texel soft edge against jaggies), so nothing in it can smear. Far away a ribbon gets
+     thinner, not blurrier. ]]
+local LINE_TEX = { plain = TEX_DIR .. "line_seg.dds", dark = TEX_DIR .. "line_seg_dark.dds" }
+local GLOW_TEX = TEX_DIR .. "line_glow.dds"
+local SEG_VISIBLE = 56 / 64      -- the visible line fills this part of its texture's width
+local SEG_SAG, SEG_SAG_LITE = 0.008, 0.016 -- m: how far a straight piece may cut inside a circle
+local SEG_MIN, SEG_MAX, SEG_MAX_LITE = 24, 96, 64 -- pieces per circle
+local SEG_BUMP_LEN = 1.5         -- m: on bumpy ground (tiles) straight edges are cut this short
+local GLOW_BAND = 0.5            -- m: the glow ribbon is this much wider than the line
 
 --[[ How often markers are fitted to the ground again (1.7.4). Still markers: the ground
      keeps getting better known. Orbs: in between they slide along the last fit, so they
-     still move smoothly every frame. Lite mode refits less often. ]]
-local STILL_REFIT_MS, ORB_REFIT_MS
+     still move smoothly every frame. Lite mode refits less often, and moves orbs 30 times
+     a second instead of every frame. ]]
+local STILL_REFIT_MS, ORB_REFIT_MS, SLIDE_MS
 function M.SetLite(lite)
-    STILL_REFIT_MS, ORB_REFIT_MS = lite and 2000 or 700, lite and 150 or 50
+    STILL_REFIT_MS, ORB_REFIT_MS, SLIDE_MS = lite and 2000 or 1000, lite and 250 or 100, lite and 33 or 0
 end
 M.SetLite(false)
 
@@ -55,6 +73,7 @@ local R0x, R0z, U0x, U0z = 1, 0, 0, 1
 local hs, fs = 1, 1 -- handedness of (right, up) on the ground / sign of forward
 
 local pool, all = {}, {}
+local probeState -- the engine check (M.Probe) while it runs
 
 ------------------------------------------------------------------------
 -- Quad state (1.7.4): engine calls cost far more than Lua, so every quad remembers what
@@ -126,17 +145,22 @@ function M.ReleaseTex(c)
     pool[#pool + 1] = c
 end
 
--- after zoning the 3D render spaces can go stale: recreate them
+--[[ The 3D render spaces can go stale (loading screens, some boss mechanics): recreate
+     them. Quads in use stay shown; their markers are laid out again right after (Core). ]]
 function M.RebuildRenderSpaces()
-    for _, c in ipairs(all) do
+    local depth = GHM.sv.useDepthBuffer
+    for i = 1, #all do
+        local c = all[i]
         c:Destroy3DRenderSpace()
         c:Create3DRenderSpace()
+        c:Set3DRenderSpaceUsesDepthBuffer(depth)
         ForgetState(c)
-        c:SetHidden(true)
     end
     if M.probe then
         M.probe:Destroy3DRenderSpace()
         M.probe:Create3DRenderSpace()
+        -- a probe still running lost its quad's state: start it again
+        if probeState then M.Probe(probeState.onDone) end
     end
 end
 
@@ -238,7 +262,6 @@ local EM = EVENT_MANAGER
 local PROBE_UPDATE = "GroundHealMarkers_Probe"
 local yawSign = 1   -- +1: yaw turns (x, z) like (x cos + z sin, -x sin + z cos)
 local flatRead = false
-local probeState
 
 M.method = "pitch"
 M.probeRaw = ""
@@ -555,16 +578,16 @@ end
 -- pooled control happened to be created first, so where two tiled markers overlap,
 -- each tile picked its own order and the overlap looked blocky.
 local visualSeq = 0
-local LAYER_LEVEL = { fill = 1, glow = 2, line = 3, line2 = 4, arrowOut = 5, arrow = 6 }
-local LEVELS_PER_MARKER = 6
+local LAYER_LEVEL = { fill = 1, glow = 2, line = 3, arrowOut = 4, arrow = 5 }
+local LEVELS_PER_MARKER = 5
 
 function M.NewVisual(m)
-    local prefix = TEX_DIR .. (m.shape == "rect" and "rect" or "circle")
     visualSeq = visualSeq + 1
     return {
-        files = { fill = prefix .. "_fill.dds", glow = prefix .. "_glow.dds", line = prefix .. "_line.dds", line2 = prefix .. "_line.dds",
+        files = { fill = TEX_DIR .. (m.shape == "rect" and "rect_fill.dds" or "circle_fill.dds"),
+                  glow = GLOW_TEX, line = LINE_TEX.plain,
                   arrow = TEX_DIR .. "arrow_fill.dds", arrowOut = TEX_DIR .. "arrow_outline.dds" },
-        fill = {}, glow = {}, line = {}, line2 = {}, arrow = {}, arrowOut = {},
+        fill = {}, glow = {}, line = {}, arrow = {}, arrowOut = {},
         seq = visualSeq,
     }
 end
@@ -575,7 +598,7 @@ local function Use(v, layer, k)
     if not c then
         c = M.AcquireTex(v.files[layer])
         c:SetDrawLevel((v.seq % 300) * LEVELS_PER_MARKER + LAYER_LEVEL[layer])
-        if layer == "glow" then c:SetBlendMode(v.additive and TEX_BLEND_MODE_ADD or TEX_BLEND_MODE_ALPHA) end
+        if layer == "glow" and v.additive then c:SetBlendMode(TEX_BLEND_MODE_ADD) end
         list[k] = c
         v.cr = nil -- new controls need their colour
     end
@@ -684,7 +707,8 @@ local function PlaceFlat(c, ox, oy, oz, size, yaw)
 end
 M.PlaceFlat = PlaceFlat
 
-local function LayoutArrows(m, v, refY, lift)
+-- (bx, by, bz: the marker's centre at refY in render space; render axes are the world's, in metres)
+local function LayoutArrows(m, v, refY, lift, bx, by, bz)
     local sv = GHM.sv
     if m.shape ~= "orb" or sv.orbArrows == false then
         Trim(v, "arrow", 0)
@@ -702,31 +726,225 @@ local function LayoutArrows(m, v, refY, lift)
     local follow = sv.terrainFollow and GHM.Terrain
     for k, s in ipairs(ARROW_SPOTS) do
         local a, b = s[1] * R, s[2] * R
-        local x, z = m.x + (rx * a + fx * b) * 100, m.z + (rz * a + fz * b) * 100
-        local y = follow and GHM.Terrain.Height(x, z, refY) or refY
-        local ox, oy, oz = WorldPositionToGuiRender3DPosition(x, y, z)
-        PlaceFlat(Use(v, "arrowOut", k), ox, oy + lift + ARROW_LIFT, oz, size, yaw)
-        PlaceFlat(Use(v, "arrow", k), ox, oy + lift + ARROW_LIFT + 0.012, oz, size, yaw)
+        local dx, dz = rx * a + fx * b, rz * a + fz * b
+        local y = follow and GHM.Terrain.Height(m.x + dx * 100, m.z + dz * 100, refY) or refY
+        local ox, oy, oz = bx + dx, by + (y - refY) * 0.01 + lift + ARROW_LIFT, bz + dz
+        PlaceFlat(Use(v, "arrowOut", k), ox, oy, oz, size, yaw)
+        PlaceFlat(Use(v, "arrow", k), ox, oy + 0.012, oz, size, yaw)
     end
     Trim(v, "arrow", #ARROW_SPOTS)
     Trim(v, "arrowOut", #ARROW_SPOTS)
 end
 
--- a tile's piece of the texture (u runs along "right", v from "up" down), grown by e metres
-local function TexRect(e, a0, a1, b0, b1, spanW, spanL, flipU, flipV)
-    local du, dv = e / spanW, e / spanL
-    local l, r = 0.5 + a0 / spanW - du, 0.5 + a1 / spanW + du
-    local t, bt = 0.5 - b1 / spanL - dv, 0.5 - b0 / spanL + dv
+-- a tile's piece of the texture (u runs along "right", v from "up" down)
+local function TexRect(a0, a1, b0, b1, spanW, spanL, flipU, flipV)
+    local l, r = 0.5 + a0 / spanW, 0.5 + a1 / spanW
+    local t, bt = 0.5 - b1 / spanL, 0.5 - b0 / spanL
     if flipU then l, r = r, l end
     if flipV then t, bt = bt, t end
     return l, r, t, bt
 end
 
+------------------------------------------------------------------------
+-- The outline (1.8.0): a chain of ribbons (see LINE_TEX)
+------------------------------------------------------------------------
+-- the marker's ground fit, set by Layout for the ribbons: centre (render space, at the
+-- reference height), axes, plane, grid
+local gOX, gOY, gOZ, gUx, gUz, gVx, gVz = 0, 0, 0, 1, 0, 0, 1
+local gP0, gPa, gPb = 0, 0, 0
+local gTiles, gNu, gNv, gSu, gSl, gHalfW, gHalfL = false, 1, 1, 1, 1, 0, 0
+
+-- (one call from Layout, which already has many upvalues)
+local function SetRibbonFit(ox, oy, oz, ux, uz, vx, vz, p0, pa, pb, tiles, nu, nv, su, sl, halfW, halfL)
+    gOX, gOY, gOZ, gUx, gUz, gVx, gVz = ox, oy, oz, ux, uz, vx, vz
+    gP0, gPa, gPb = p0, pa, pb
+    gTiles, gNu, gNv, gSu, gSl, gHalfW, gHalfL = tiles, nu, nv, su, sl, halfW, halfL
+end
+
+-- the fitted ground at marker point (a, b) (m from the centre along the marker's axes),
+-- relative to its reference height: the plane, or the tiles' grid (bilinear) on bumps
+local function FitHeight(a, b)
+    if not gTiles then return gP0 + gPa * a + gPb * b end
+    local fi, fj = (a + gHalfW) / gSu, (b + gHalfL) / gSl
+    if fi < 0 then fi = 0 elseif fi > gNu then fi = gNu end
+    if fj < 0 then fj = 0 elseif fj > gNv then fj = gNv end
+    local i, j = floor(fi), floor(fj)
+    if i >= gNu then i = gNu - 1 end
+    if j >= gNv then j = gNv - 1 end
+    local ti, tj = fi - i, fj - j
+    local stride = gNv + 1
+    local i0 = i * stride + j + 1
+    local h00, h01, h10, h11 = H[i0], H[i0 + 1], H[i0 + stride], H[i0 + stride + 1]
+    return (h00 * (1 - tj) + h01 * tj) * (1 - ti) + (h10 * (1 - tj) + h11 * tj) * ti
+end
+
+--[[ One ribbon from marker point (a0, b0) to (a1, b1): w metres wide, lifted y above the
+     ground, ext metres longer at both ends. Its up side runs along the piece, so the texture's
+     cross-section (along u) lies across it. Tilted along the piece by the ground under its
+     two ends, and across it by the fitted plane. ]]
+local function PlaceRibbon(c, a0, b0, a1, b1, w, y, ext)
+    local da, db = a1 - a0, b1 - b0
+    local len = sqrt(da * da + db * db)
+    local h0, h1 = FitHeight(a0, b0), FitHeight(a1, b1)
+    local sx, sz = (gUx * da + gVx * db) / len, (gUz * da + gVz * db) / len
+    local gv = (h1 - h0) / len
+    local am, bm = (a0 + a1) * 0.5, (b0 + b1) * 0.5
+    SetOrigin(c, gOX + gUx * am + gVx * bm, gOY + (h0 + h1) * 0.5 + y, gOZ + gUz * am + gVz * bm)
+    local long = len + 2 * ext
+    local method = M.method
+    if method == "axes" then
+        -- right side across the piece, with the handedness of the engine's flat quads
+        local rx, rz = hs * sz, -hs * sx
+        local gu = gPa * (rx * gUx + rz * gUz) + gPb * (rx * gVx + rz * gVz)
+        Frame(rx, rz, sx, sz, gu, gv)
+        AxesMode(c)
+        SetFrame(c)
+        SetDims(c, w * flr, long * flu)
+    else
+        EulerMode(c)
+        local yaw = YawToward(sx, sz)
+        if method == "pitch" then
+            SetAngles(c, HALF_PI - math.atan(gv), yaw)
+            SetDims(c, w, long * sqrt(1 + gv * gv))
+        else
+            SetAngles(c, HALF_PI, yaw)
+            SetDims(c, w, long)
+        end
+    end
+    -- the texture only changes across the ribbon: a sliver of it along, so the GPU picks
+    -- its size for the cross-section alone
+    SetCoords(c, 0, 1, 0.49, 0.51)
+end
+
+-- a straight edge, cut into pieces that follow bumps when the marker is tiled; returns the
+-- number of quads of the layer used so far
+local function Edge(v, layer, k, a0, b0, a1, b1, w, y)
+    local da, db = a1 - a0, b1 - b0
+    local len = sqrt(da * da + db * db)
+    if len < 0.01 then return k end
+    local pieces = gTiles and max(1, ceil(len / SEG_BUMP_LEN)) or 1
+    for p = 0, pieces - 1 do
+        local t0, t1 = p / pieces, (p + 1) / pieces
+        k = k + 1
+        PlaceRibbon(Use(v, layer, k), a0 + da * t0, b0 + db * t0, a0 + da * t1, b0 + db * t1, w, y, 0)
+    end
+    return k
+end
+
+-- cos/sin around a circle in n steps (n + 1 entries, the last one closes it), kept per n
+local unitCircles = {}
+local function UnitCircle(n)
+    local t = unitCircles[n]
+    if not t then
+        t = { cos = {}, sin = {} }
+        for k = 0, n do
+            local ang = 2 * math.pi * k / n
+            t.cos[k + 1], t.sin[k + 1] = math.cos(ang), math.sin(ang)
+        end
+        unitCircles[n] = t
+    end
+    return t
+end
+
+-- pieces for a circle of radius R: few enough to be cheap, enough that the straight
+-- pieces stay within SEG_SAG of the true circle (a multiple of 4, so it looks symmetric)
+local function CircleSegments(R, lite)
+    local sag = lite and SEG_SAG_LITE or SEG_SAG
+    local n = SEG_MIN
+    if R > sag then n = ceil(math.pi / math.acos(1 - sag / R)) end
+    n = ceil(n / 4) * 4
+    return max(SEG_MIN, min(lite and SEG_MAX_LITE or SEG_MAX, n))
+end
+
+local function LayoutLines(m, v, lift, lineOn, glowOn)
+    local sv = GHM.sv
+    local file = sv.lineDarkEdge and LINE_TEX.dark or LINE_TEX.plain
+    if v.files.line ~= file then
+        Trim(v, "line", 0) -- picked up again below with the other texture
+        v.files.line = file
+    end
+    local width = GHM.Style(m, "lineWidth") or 0.15
+    local w, gw = width / SEG_VISIBLE, width + GLOW_BAND
+    local yLine, yGlow = lift + LIFT_LINE, lift + LIFT_GLOW
+    local scale = GHM.Style(m, "sizeScale")
+    local nl, ng = 0, 0
+    -- the line lies just inside the area: its outer side is the exact edge (standing on
+    -- the line = inside), like the game's own circles. The glow is centred on that edge.
+    local e = width / 2
+    if m.shape == "rect" then
+        local hw, hl = (m.width or 8) * scale / 2, (m.length or 20) * scale / 2
+        -- the line's centre runs e inside the edge; the long sides run on to the outer
+        -- corners and the short ends stop at the long sides' inner edge: square corners,
+        -- nothing drawn twice
+        if lineOn then
+            local lw, ll = max(0.05, hw - e), max(0.05, hl - e)
+            nl = Edge(v, "line", nl, -lw, -hl, -lw, hl, w, yLine)
+            nl = Edge(v, "line", nl, lw, -hl, lw, hl, w, yLine)
+            nl = Edge(v, "line", nl, -lw + e, ll, lw - e, ll, w, yLine)
+            nl = Edge(v, "line", nl, -lw + e, -ll, lw - e, -ll, w, yLine)
+        end
+        if glowOn then
+            local ge = gw / 2
+            ng = Edge(v, "glow", ng, -hw, -hl - ge, -hw, hl + ge, gw, yGlow)
+            ng = Edge(v, "glow", ng, hw, -hl - ge, hw, hl + ge, gw, yGlow)
+            ng = Edge(v, "glow", ng, -hw + ge, hl, hw - ge, hl, gw, yGlow)
+            ng = Edge(v, "glow", ng, -hw + ge, -hl, hw - ge, -hl, gw, yGlow)
+        end
+    else
+        local R = (m.radius or 8) * scale
+        local n = CircleSegments(R, sv.liteMode or m.shape == "orb")
+        local uc = UnitCircle(n)
+        local co, si = uc.cos, uc.sin
+        -- corners a little outside the circle and the middles of the pieces a little inside,
+        -- by the same amount; each line piece runs past its corners just enough to close the
+        -- outer notch between neighbours
+        local half = math.pi / n
+        local k2 = 2 / (1 + math.cos(half))
+        local rl, rg = max(0.05, R - e) * k2, R * k2
+        local ext = e * math.tan(half)
+        for k = 1, n do
+            local c0, s0, c1, s1 = co[k], si[k], co[k + 1], si[k + 1]
+            if lineOn then
+                nl = nl + 1
+                PlaceRibbon(Use(v, "line", nl), rl * c0, rl * s0, rl * c1, rl * s1, w, yLine, ext)
+            end
+            if glowOn then
+                ng = ng + 1
+                PlaceRibbon(Use(v, "glow", ng), rg * c0, rg * s0, rg * c1, rg * s1, gw, yGlow, 0)
+            end
+        end
+    end
+    Trim(v, "line", nl)
+    Trim(v, "glow", ng)
+end
+
+--[[ An orb between two fits: every quad moves with it, along the slope of the last fit
+     (one engine call per quad). The offset is measured in render space, so it stays
+     right even if the game moves the render space's origin in between. ]]
+local function Slide(m)
+    local dx, dz = (m.x - m.layX) * 0.01, (m.z - m.layZ) * 0.01 -- metres
+    local rise = m.layPa * (dx * m.layUx + dz * m.layUz) + m.layPb * (dx * m.layVx + dz * m.layVz)
+    local ox, oy, oz = WorldPositionToGuiRender3DPosition(m.x, m.layY + rise * 100, m.z)
+    ox, oy, oz = ox - m.layOX, oy - m.layOY, oz - m.layOZ
+    local v = m.visual
+    for k = 1, #LAYERS do
+        local list = v[LAYERS[k]]
+        for i = 1, #list do
+            local c = list[i]
+            local x, y, z = c.ghmBX + ox, c.ghmBY + oy, c.ghmBZ + oz
+            c.ghmX, c.ghmY, c.ghmZ = x, y, z
+            c:Set3DRenderSpaceOrigin(x, y, z)
+        end
+    end
+end
+
 --[[ Lays the marker's quads on the ground. Vertex heights come from the learned
      terrain; a plane is fitted through the part that matters (the shape itself);
-     if the ground is close to that plane one tilted quad is used, otherwise tiles.
-     Layers that would be invisible (a fill at 0%, no glow) get no quads at all. ]]
-function M.Layout(m)
+     if the ground is close to that plane the fill is one tilted quad, otherwise tiles.
+     Layers that would be invisible (fill, outline or glow at 0%) get no quads at all.
+     full = false (a still marker's regular refit): the outline is only laid out again
+     if its ground fit changed, which most refits don't. ]]
+function M.Layout(m, full)
     local sv = GHM.sv
     local v = m.visual
     local spanW, spanL = M.Span(m)
@@ -741,7 +959,7 @@ function M.Layout(m)
     -- this marker's own look (an ally's can differ from yours)
     local _, _, _, lookFill, lookLine, lookGlow = GHM.GetMarkerLook(m)
     v.additive = GHM.Style(m, "additiveGlow") and true or false
-    local fillOn, glowOn = lookFill > 0.001, lookGlow > 0.001
+    local fillOn, lineOn, glowOn = lookFill > 0.001, lookLine > 0.001, lookGlow > 0.001
 
     local tile = moving and TILE_MOVING or TILE_STATIC
     local nu = max(2, min(MAX_TILES_SIDE, ceil(spanW / tile)))
@@ -895,69 +1113,63 @@ function M.Layout(m)
         end
     end
 
+    -- an orb: if the quads sliding along the last fit are within 1 cm of this one (even at
+    -- the rim), keep sliding them; on even ground most refits end here
+    if not full and m.shape == "orb" and m.layP0 then
+        local dx, dz = (cx - m.layX) * 0.01, (cz - m.layZ) * 0.01
+        local rise = m.layPa * (dx * m.layUx + dz * m.layUz) + m.layPb * (dx * m.layVx + dz * m.layVz)
+        local off = (refY - m.layY) * 0.01 + p0 - m.layP0 - rise
+        if abs(off) + (abs(pa - m.layPa) + abs(pb - m.layPb)) * halfW < 0.01 then
+            Slide(m)
+            return
+        end
+    end
+
     local lift = GHM.Style(m, "heightOffset")
     -- with the depth test on, markers at the same height would fight over the same
     -- pixels: keep each one a few mm apart (newer ones higher)
     if sv.useDepthBuffer then lift = lift + (v.seq % 8) * 0.005 end
-    local nf, nl, ng = 0, 0, 0
-    -- outline opacity above 100%: a second copy of the outline stacked on the first
-    local nl2, boost = 0, lookLine > 1.001
+    -- the centre in render space (render axes are the world's, in metres): every quad is
+    -- placed from it, one engine conversion per layout
+    local bx, by, bz = WorldPositionToGuiRender3DPosition(cx, refY, cz)
+    local nf = 0
     if mode == "plane" then
-        local gu, gv = pa, pb
-        local qux, quz, qvx, qvz = ux, uz, vx, vz
-        if not isRect and M.method == "axes" then
-            -- circles: put "right" along the slope so both axes stay perpendicular (exact on any client)
-            local gx, gz = pa * ux + pb * vx, pa * uz + pb * vz
-            local gl = sqrt(gx * gx + gz * gz)
-            if gl > 0.002 then
-                qux, quz = gx / gl, gz / gl
-                qvx, qvz = -hs * quz, hs * qux
-                gu, gv = gl, 0
-            end
-        end
-        if M.method == "axes" then Frame(qux, quz, qvx, qvz, gu, gv) end
-        local ox, oy, oz = WorldPositionToGuiRender3DPosition(cx, refY + p0 * 100, cz)
-        oy = oy + lift
         if fillOn then
+            local gu, gv = pa, pb
+            local qux, quz, qvx, qvz = ux, uz, vx, vz
+            if not isRect and M.method == "axes" then
+                -- circles: put "right" along the slope so both axes stay perpendicular (exact on any client)
+                local gx, gz = pa * ux + pb * vx, pa * uz + pb * vz
+                local gl = sqrt(gx * gx + gz * gz)
+                if gl > 0.002 then
+                    qux, quz = gx / gl, gz / gl
+                    qvx, qvz = -hs * quz, hs * qux
+                    gu, gv = gl, 0
+                end
+            end
+            if M.method == "axes" then Frame(qux, quz, qvx, qvz, gu, gv) end
             nf = 1
-            Place(Use(v, "fill", 1), ox, oy, oz, spanW, spanL, 0, 1, 0, 1, yaw, pb)
+            Place(Use(v, "fill", 1), bx, by + p0 + lift, bz, spanW, spanL, 0, 1, 0, 1, yaw, pb)
         end
-        nl = 1
-        Place(Use(v, "line", 1), ox, oy + LIFT_LINE, oz, spanW, spanL, 0, 1, 0, 1, yaw, pb)
-        if boost then
-            nl2 = 1
-            Place(Use(v, "line2", 1), ox, oy + LIFT_LINE, oz, spanW, spanL, 0, 1, 0, 1, yaw, pb)
-        end
-        if glowOn then
-            ng = 1
-            Place(Use(v, "glow", 1), ox, oy + LIFT_GLOW, oz, spanW, spanL, 0, 1, 0, 1, yaw, pb)
-        end
-        m.tileCount = 1
-    else
+        m.tileCount = nf
+    elseif fillOn then
         local contentR = halfW * 0.97
-        local ringIn, ringOut = halfW * 0.85, halfW * 0.94
         local rw = (m.width or 0) * sizeScale / 2
         local rl = (m.length or 0) * sizeScale / 2
         local flipU, flipV = sv.texFlipU, sv.texFlipV
-        local tiles = 0
         for i = 0, nu - 1 do
             local a0 = -halfW + i * su
             local a1 = a0 + su
             local nearA = (a1 < 0 and -a1) or (a0 > 0 and a0) or 0
-            local farA = max(abs(a0), abs(a1))
             for j = 0, nv - 1 do
                 local b0 = -halfL + j * sl
                 local b1 = b0 + sl
                 local nearB = (b1 < 0 and -b1) or (b0 > 0 and b0) or 0
-                local farB = max(abs(b0), abs(b1))
-                local needFill, needLine
+                local needFill
                 if isRect then
                     needFill = nearA <= rw + 0.3 and nearB <= rl + 0.3
-                    needLine = needFill and not (farA < rw - 0.4 and farB < rl - 0.4)
                 else
-                    local dmin = sqrt(nearA * nearA + nearB * nearB)
-                    needFill = dmin < contentR
-                    needLine = needFill and dmin <= ringOut and sqrt(farA * farA + farB * farB) >= ringIn
+                    needFill = sqrt(nearA * nearA + nearB * nearB) < contentR
                 end
                 if needFill then
                     local i0 = i * stride + j + 1
@@ -968,93 +1180,75 @@ function M.Layout(m)
                     local gv = ((h01 + h11) - (h00 + h10)) / (2 * sl)
                     if M.method == "axes" then Frame(ux, uz, vx, vz, gu, gv) end
                     local am, bm = (a0 + a1) * 0.5, (b0 + b1) * 0.5
-                    local ox, oy, oz = WorldPositionToGuiRender3DPosition(
-                        cx + (ux * am + vx * bm) * 100, refY + hc * 100, cz + (uz * am + vz * bm) * 100)
-                    oy = oy + lift
-                    tiles = tiles + 1
-                    -- the near-opaque outline and glow overlap a few cm so no seam shows; the
-                    -- see-through fill doesn't (overlaps would show up as a brighter grid)
-                    local eF, eL = OVERLAP_FILL, OVERLAP_LINE
-                    if M.method ~= "axes" then eL = eL + min(0.06, (m.crossSlope or 0) * su * 0.5) end
-                    if fillOn then
-                        local l, r, t, bt = TexRect(eF, a0, a1, b0, b1, spanW, spanL, flipU, flipV)
-                        nf = nf + 1
-                        Place(Use(v, "fill", nf), ox, oy, oz, su + 2 * eF, sl + 2 * eF, l, r, t, bt, yaw, gv)
-                    end
-                    if needLine then
-                        local l, r, t, bt = TexRect(eL, a0, a1, b0, b1, spanW, spanL, flipU, flipV)
-                        local w2, h2 = su + 2 * eL, sl + 2 * eL
-                        nl = nl + 1
-                        Place(Use(v, "line", nl), ox, oy + LIFT_LINE, oz, w2, h2, l, r, t, bt, yaw, gv)
-                        if boost then
-                            nl2 = nl2 + 1
-                            Place(Use(v, "line2", nl2), ox, oy + LIFT_LINE, oz, w2, h2, l, r, t, bt, yaw, gv)
-                        end
-                        if glowOn then
-                            ng = ng + 1
-                            Place(Use(v, "glow", ng), ox, oy + LIFT_GLOW, oz, w2, h2, l, r, t, bt, yaw, gv)
-                        end
-                    end
+                    -- (the see-through tiles don't overlap: overlaps would show as a brighter grid)
+                    local l, r, t, bt = TexRect(a0, a1, b0, b1, spanW, spanL, flipU, flipV)
+                    nf = nf + 1
+                    Place(Use(v, "fill", nf), bx + ux * am + vx * bm, by + hc + lift, bz + uz * am + vz * bm, su, sl, l, r, t, bt, yaw, gv)
                 end
             end
         end
-        m.tileCount = tiles
+        m.tileCount = nf
+    else
+        m.tileCount = 0
     end
     Trim(v, "fill", nf)
-    Trim(v, "line", nl)
-    Trim(v, "line2", nl2)
-    Trim(v, "glow", ng)
-    LayoutArrows(m, v, refY, lift)
-    -- what Slide needs to move the quads along this fit
-    m.layX, m.layZ, m.layY, m.layPa, m.layPb = cx, cz, refY, pa, pb
-    m.layUx, m.layUz, m.layVx, m.layVz = ux, uz, vx, vz
-    m.layOX, m.layOY, m.layOZ = WorldPositionToGuiRender3DPosition(cx, refY, cz)
-end
-
---[[ An orb between two fits: every quad moves with it, along the slope of the last fit
-     (one engine call per quad). The offset is measured in render space, so it stays
-     right even if the game moves the render space's origin in between. ]]
-local function Slide(m)
-    local dx, dz = (m.x - m.layX) * 0.01, (m.z - m.layZ) * 0.01 -- metres
-    local rise = m.layPa * (dx * m.layUx + dz * m.layUz) + m.layPb * (dx * m.layVx + dz * m.layVz)
-    local ox, oy, oz = WorldPositionToGuiRender3DPosition(m.x, m.layY + rise * 100, m.z)
-    ox, oy, oz = ox - m.layOX, oy - m.layOY, oz - m.layOZ
-    local v = m.visual
-    for k = 1, #LAYERS do
-        local list = v[LAYERS[k]]
-        for i = 1, #list do
-            local c = list[i]
-            local x, y, z = c.ghmBX + ox, c.ghmBY + oy, c.ghmBZ + oz
-            c.ghmX, c.ghmY, c.ghmZ = x, y, z
-            c:Set3DRenderSpaceOrigin(x, y, z)
-        end
+    -- the outline lies on the same fit as the fill: the plane, or the tiles' grid. A still
+    -- marker's ground gets known a little better now and then: under 5 mm at the rim, the
+    -- outline stays as it is
+    if full or mode ~= "plane" or v.fitX ~= cx or v.fitZ ~= cz or v.fitY ~= refY or v.fitUx ~= ux or v.fitUz ~= uz
+        or v.fitLift ~= lift or abs(p0 - v.fitP0) + (abs(pa - v.fitPa) + abs(pb - v.fitPb)) * halfW > 0.005 then
+        v.fitX, v.fitZ, v.fitY, v.fitP0, v.fitPa, v.fitPb, v.fitUx, v.fitUz, v.fitLift = cx, cz, refY, p0, pa, pb, ux, uz, lift
+        SetRibbonFit(bx, by, bz, ux, uz, vx, vz, p0, pa, pb, mode == "tiles", nu, nv, su, sl, halfW, halfL)
+        LayoutLines(m, v, lift, lineOn, glowOn)
     end
+    LayoutArrows(m, v, refY, lift, bx, by, bz)
+    -- what Slide needs to move the quads along this fit
+    m.layX, m.layZ, m.layY, m.layP0, m.layPa, m.layPb = cx, cz, refY, p0, pa, pb
+    m.layUx, m.layUz, m.layVx, m.layVz = ux, uz, vx, vz
+    m.layOX, m.layOY, m.layOZ = bx, by, bz
 end
 
 -- fit markers to the ground again now and then (see STILL_REFIT_MS); winding-up ones
 -- turn with you, so they are laid out every frame; orbs slide in between fits
 function M.Update(m, now)
-    if m.following or m.layoutDirty or not m.nextLayout or now >= m.nextLayout then
+    local full = m.following or m.layoutDirty or not m.nextLayout
+    if full or now >= m.nextLayout then
         m.layoutDirty = false -- (Layout may ask for another pass)
-        M.Layout(m)
+        if m.shape == "orb" then m.y = GHM.GroundAt(m.x, m.z, m.y) end -- the ground where it has got to
+        M.Layout(m, full)
         m.nextLayout = now + (m.shape == "orb" and ORB_REFIT_MS or STILL_REFIT_MS)
-    elseif m.shape == "orb" then
+    elseif m.shape == "orb" and now - (m.slideT or 0) >= SLIDE_MS then
+        m.slideT = now
         Slide(m)
     end
 end
 
+-- one layer's colour, sent only when its opacity changed (v.cr = nil: all layers again)
+local function Tint(v, layer, key, r, g, b, a)
+    if v[key] == a then return end
+    v[key] = a
+    local list = v[layer]
+    for i = 1, #list do list[i]:SetColor(r, g, b, a) end
+end
+
 function M.SetColors(m, r, g, b, fillA, lineA, glowA)
     local v = m.visual
-    if v.cr == r and v.cg == g and v.cb == b and v.fa == fillA and v.la == lineA and v.ga == glowA then return end
-    v.cr, v.cg, v.cb, v.fa, v.la, v.ga = r, g, b, fillA, lineA, glowA
-    for _, c in ipairs(v.fill) do c:SetColor(r, g, b, fillA) end
-    for _, c in ipairs(v.line) do c:SetColor(r, g, b, min(1, lineA)) end
-    for _, c in ipairs(v.line2) do c:SetColor(r, g, b, max(0, lineA - 1)) end
-    for _, c in ipairs(v.glow) do c:SetColor(r, g, b, glowA) end
+    if v.cr ~= r or v.cg ~= g or v.cb ~= b then
+        v.cr, v.cg, v.cb = r, g, b
+        v.aFill, v.aLine, v.aGlow, v.aArrow = nil, nil, nil, nil
+    end
+    Tint(v, "fill", "aFill", r, g, b, fillA)
+    -- the outline is solid at 100%; above it, it only stays solid longer while fading out
+    -- (and needs no colour changes meanwhile)
+    Tint(v, "line", "aLine", r, g, b, min(1, lineA))
+    Tint(v, "glow", "aGlow", r, g, b, glowA)
     -- orb direction arrows: the marker's colour with a black outline, as visible as its outline or fill
     local arrowA = min(1, max(lineA, fillA))
-    for _, c in ipairs(v.arrow) do c:SetColor(r, g, b, arrowA) end
-    for _, c in ipairs(v.arrowOut) do c:SetColor(0, 0, 0, arrowA) end
+    if v.aArrow ~= arrowA then
+        Tint(v, "arrow", "aArrow", r, g, b, arrowA)
+        local list = v.arrowOut
+        for i = 1, #list do list[i]:SetColor(0, 0, 0, arrowA) end
+    end
 end
 
 -- depth buffer / blend mode / glow / size changed in the settings

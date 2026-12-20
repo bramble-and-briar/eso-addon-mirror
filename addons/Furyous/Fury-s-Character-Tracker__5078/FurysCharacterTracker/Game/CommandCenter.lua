@@ -32,7 +32,7 @@ local function OpenWrits()
         for _, def in ipairs(Daily.CRAFTS) do
             local entry = (e.c.writs or {})[def.craft]
             if entry and (entry.at or 0) >= since and Daily.State(e.c, def.craft, world, now) ~= Daily.DONE then
-                open[#open + 1] = def.short
+                open[#open + 1] = U.CraftShort(def.short)
             end
         end
         if #open > 0 then
@@ -46,22 +46,22 @@ end
 CC:RegisterTile({
     id = "FurysCharacterTracker.writs",
     addon = ADDON,
-    name = "Writs open today",
+    name = GetString(FURYSCHARACTERTRACKER_WRITS_OPEN_TODAY),
     glyph = "EsoUI/Art/Inventory/inventory_tabIcon_crafting_up.dds",
     essential = true,
     order = 10,
     count = function() return select(2, OpenWrits()), "warn" end,
     line = function()
         local list, total = OpenWrits()
-        if total == 0 then return "All writs done today" end
-        return string.format("%d %s open on %d %s", total, Plural(total, "writ", "writs"), #list, Plural(#list, "character", "characters"))
+        if total == 0 then return GetString(FURYSCHARACTERTRACKER_ALL_WRITS_DONE_TODAY) end
+        return string.format(GetString(FURYSCHARACTERTRACKER_OPEN_ON), total, Plural(total, GetString(FURYSCHARACTERTRACKER_WRIT), GetString(FURYSCHARACTERTRACKER_WRITS)), #list, Plural(#list, GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS)))
     end,
     tip = function()
         local list = OpenWrits()
-        if #list == 0 then return "Daily crafting writs not done yet today, for the crafts each character did in the last two weeks. None right now." end
-        local lines = { "Writs not done yet today:" }
+        if #list == 0 then return GetString(FURYSCHARACTERTRACKER_DAILY_CRAFTING_WRITS_NOT_DONE_YET) end
+        local lines = { GetString(FURYSCHARACTERTRACKER_WRITS_NOT_DONE_YET_TODAY) }
         for _, row in ipairs(list) do lines[#lines + 1] = row.name .. ": " .. table.concat(row.crafts, ", ") end
-        lines[#lines + 1] = "Click to open the Daily tab."
+        lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_CLICK_TO_OPEN_THE_DAILY_TAB)
         return table.concat(lines, "\n")
     end,
     open = function() CT.Window:Show("daily") end,
@@ -84,7 +84,7 @@ end
 CC:RegisterTile({
     id = "FurysCharacterTracker.dailies",
     addon = ADDON,
-    name = "Daily endeavors left",
+    name = GetString(FURYSCHARACTERTRACKER_DAILY_ENDEAVORS_LEFT),
     glyph = "EsoUI/Art/MainMenu/menuBar_journal_up.dds",
     essential = true,
     order = 20,
@@ -95,11 +95,11 @@ CC:RegisterTile({
     end,
     line = function()
         local done, total = Endeavors()
-        if not done then return "Daily endeavors not read yet today" end
-        if done >= total then return string.format("All %d daily endeavors done", total) end
-        return string.format("%d of %d daily endeavors left", total - done, total)
+        if not done then return GetString(FURYSCHARACTERTRACKER_DAILY_ENDEAVORS_NOT_READ_YET_TODAY) end
+        if done >= total then return string.format(GetString(FURYSCHARACTERTRACKER_ALL_DAILY_ENDEAVORS_DONE), total) end
+        return string.format(GetString(FURYSCHARACTERTRACKER_OF_DAILY_ENDEAVORS_LEFT), total - done, total)
     end,
-    tip = "The account's daily endeavors (Challenges) not finished yet today. Click to open the Daily tab.",
+    tip = GetString(FURYSCHARACTERTRACKER_THE_ACCOUNT_S_DAILY_ENDEAVORS_CHALLENGES),
     open = function() CT.Window:Show("daily") end,
 })
 
@@ -115,9 +115,9 @@ CC:RegisterTile({
 --   weeklies   weekly endeavors left, and the weekly trial and arena with no score this week
 -- Starts turned off on the strip.
 ------------------------------------------------------------------------------
-local REWARDS = { { id = "dungeon", what = "random dungeon" }, { id = "battleground", what = "battleground" },
-                  { id = "tribute", what = "Tales of Tribute" } }
-local BOARDS = { { id = "trial", what = "Weekly trial" }, { id = "arena", what = "Weekly arena" } }
+local REWARDS = { { id = "dungeon", what = GetString(FURYSCHARACTERTRACKER_RANDOM_DUNGEON) }, { id = "battleground", what = GetString(FURYSCHARACTERTRACKER_BATTLEGROUND) },
+                  { id = "tribute", what = GetString(FURYSCHARACTERTRACKER_TALES_OF_TRIBUTE) } }
+local BOARDS = { { id = "trial", what = GetString(FURYSCHARACTERTRACKER_WEEKLY_TRIAL) }, { id = "arena", what = GetString(FURYSCHARACTERTRACKER_WEEKLY_ARENA) } }
 
 -- One saved weekly board for the account: nil when never read or its week is over, else { score =, name = }.
 local function Board(id, now)
@@ -160,10 +160,10 @@ local function Ready()
         end
         if free > 0 then
             n = n + 1   -- characters, not slots, so a few alts can't swamp the number
-            lines[#lines + 1] = string.format("%s: %d %s (%s)", e.name, free, Plural(free, "slot", "slots"), table.concat(crafts, ", "))
+            lines[#lines + 1] = string.format("%s: %d %s (%s)", e.name, free, Plural(free, GetString(FURYSCHARACTERTRACKER_SLOT), GetString(FURYSCHARACTERTRACKER_SLOTS)), table.concat(crafts, ", "))
         end
     end
-    Group("Characters with free research slots", "research", n, lines)
+    Group(GetString(FURYSCHARACTERTRACKER_CHARACTERS_WITH_FREE_RESEARCH_SLOTS), GetString(FURYSCHARACTERTRACKER_RESEARCH_2), n, lines)
 
     -- riding lessons
     n, lines = 0, {}
@@ -173,7 +173,7 @@ local function Ready()
             lines[#lines + 1] = e.name
         end
     end
-    Group("Riding lessons ready", "riding", n, lines)
+    Group(GetString(FURYSCHARACTERTRACKER_RIDING_LESSONS_READY), GetString(FURYSCHARACTERTRACKER_RIDING), n, lines)
 
     -- daily rewards on the character you are on
     n, lines = 0, {}
@@ -185,7 +185,7 @@ local function Ready()
             lines[#lines + 1] = def.what
         end
     end
-    Group("Daily rewards waiting here", "daily rewards", n, lines)
+    Group(GetString(FURYSCHARACTERTRACKER_DAILY_REWARDS_WAITING_HERE), GetString(FURYSCHARACTERTRACKER_DAILY_REWARDS), n, lines)
 
     -- unspent skill points
     n, lines = 0, {}
@@ -196,66 +196,66 @@ local function Ready()
             lines[#lines + 1] = string.format("%s: %d", e.name, points)
         end
     end
-    Group("Skill points to spend", "skill points", n, lines)
+    Group(GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_TO_SPEND), GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_3), n, lines)
 
     -- weeklies
     n, lines = 0, {}
     local left = WeeklyEndeavorsLeft(now)
     if left and left > 0 then
         n = n + left
-        lines[#lines + 1] = string.format("%d weekly %s left", left, Plural(left, "endeavor", "endeavors"))
+        lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_WEEKLY_LEFT), left, Plural(left, GetString(FURYSCHARACTERTRACKER_ENDEAVOR), GetString(FURYSCHARACTERTRACKER_ENDEAVORS)))
     end
     for _, def in ipairs(BOARDS) do
         local board = Board(def.id, now)
         if board and board.score == 0 then
             n = n + 1
-            lines[#lines + 1] = board.name ~= "" and string.format("%s: %s, no score yet", def.what, board.name) or (def.what .. ": no score yet")
+            lines[#lines + 1] = board.name ~= "" and string.format(GetString(FURYSCHARACTERTRACKER_NO_SCORE_YET), def.what, board.name) or (def.what .. GetString(FURYSCHARACTERTRACKER_NO_SCORE_YET_2))
         end
     end
-    Group("Weeklies left", "weeklies", n, lines)
+    Group(GetString(FURYSCHARACTERTRACKER_WEEKLIES_LEFT), GetString(FURYSCHARACTERTRACKER_WEEKLIES), n, lines)
     return groups, total
 end
 
 CC:RegisterTile({
     id = "FurysCharacterTracker.ready",
     addon = ADDON,
-    name = "Ready for you",
+    name = GetString(FURYSCHARACTERTRACKER_READY_FOR_YOU),
     glyph = "EsoUI/Art/MainMenu/menuBar_skills_up.dds",
     order = 30,
     count = function() return select(2, Ready()), "warn" end,
     line = function()
         local groups, total = Ready()
-        if total == 0 then return "Nothing ready for you" end
+        if total == 0 then return GetString(FURYSCHARACTERTRACKER_NOTHING_READY_FOR_YOU) end
         local parts = {}
         for _, g in ipairs(groups) do
             if g.n > 0 then parts[#parts + 1] = string.format("%s %d", g.short, g.n) end
         end
-        return "Ready: " .. table.concat(parts, ", ")
+        return GetString(FURYSCHARACTERTRACKER_READY) .. table.concat(parts, ", ")
     end,
     tip = function()
         local groups, total = Ready()
         local lines = {}
-        if total == 0 then lines[1] = "Research slots, riding lessons, daily rewards, skill points and weeklies. Nothing waiting on this account right now." end
+        if total == 0 then lines[1] = GetString(FURYSCHARACTERTRACKER_RESEARCH_SLOTS_RIDING_LESSONS_DAILY_REWARDS) end
         for _, g in ipairs(groups) do
             if g.n > 0 then
                 lines[#lines + 1] = string.format("%s: %d", g.title, g.n)
                 for i, text in ipairs(g.lines) do
-                    if i > 5 then lines[#lines + 1] = string.format("   ...and %d more", #g.lines - 5); break end
+                    if i > 5 then lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_AND_MORE), #g.lines - 5); break end
                     lines[#lines + 1] = "   " .. text
                 end
             end
         end
-        lines[#lines + 1] = "On this account. Characters count from their last login. Click to open the Research tab, Shift+click for the others."
+        lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_ON_THIS_ACCOUNT_CHARACTERS_COUNT_FROM)
         return table.concat(lines, "\n")
     end,
     open = function() CT.Window:Show("traits") end,
     menu = function()
         return {
-            { "Research tab", function() CT.Window:Show("traits") end },
-            { "Daily tab", function() CT.Window:Show("daily") end },
-            { "Weekly tab", function() CT.Window:Show("weekly") end },
-            { "Collections tab (riding)", function() CT.Window:Show("collections") end },
-            { "Skill points tab", function() CT.Window:Show("points") end },
+            { GetString(FURYSCHARACTERTRACKER_RESEARCH_TAB), function() CT.Window:Show("traits") end },
+            { GetString(FURYSCHARACTERTRACKER_DAILY_TAB), function() CT.Window:Show("daily") end },
+            { GetString(FURYSCHARACTERTRACKER_WEEKLY_TAB), function() CT.Window:Show("weekly") end },
+            { GetString(FURYSCHARACTERTRACKER_COLLECTIONS_TAB_RIDING), function() CT.Window:Show("collections") end },
+            { GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_TAB), function() CT.Window:Show("points") end },
         }
     end,
 })
@@ -295,12 +295,12 @@ if CC.RegisterTimeline then
                     end
                     if first then
                         local what = first.item .. ", " .. first.trait
-                        if count > 1 then what = what .. string.format(" (and %d more this week)", count - 1) end
-                        items[#items + 1] = { at = first.endsAt, text = "Research done: " .. e.name, sub = what, open = OpenResearch }
+                        if count > 1 then what = what .. string.format(GetString(FURYSCHARACTERTRACKER_AND_MORE_THIS_WEEK), count - 1) end
+                        items[#items + 1] = { at = first.endsAt, text = GetString(FURYSCHARACTERTRACKER_RESEARCH_DONE_2) .. e.name, sub = what, open = OpenResearch }
                     end
                     local riding = e.c.ridingReadyAt
                     if riding and riding > now then
-                        items[#items + 1] = { at = riding, text = "Riding lesson ready: " .. e.name, open = OpenRiding }
+                        items[#items + 1] = { at = riding, text = GetString(FURYSCHARACTERTRACKER_RIDING_LESSON_READY_3) .. e.name, open = OpenRiding }
                     end
                 end
             end

@@ -386,6 +386,23 @@ function Research.ShouldResearch(craftSkill)
     return LeoAltholic.HasStillResearchFor(craftSkill)
 end
 
+function Research.HasAutoWork(craftSkill)
+    if craftSkill == CRAFTING_TYPE_ENCHANTING or not LeoAltholic.HasStillResearchFor(craftSkill) then
+        return false
+    end
+    local researching, total = LeoAltholic.GetResearchCounters(craftSkill)
+    return #Research.queue > 0 and researching < total
+end
+
+function Research.UpdateKeybind(craftSkill)
+    if craftSkill == CRAFTING_TYPE_ENCHANTING or not LeoAltholic.HasStillResearchFor(craftSkill) then
+        return
+    end
+    if #Research.queue > 0 then
+        KEYBIND_STRIP:AddKeybindButtonGroup(Research.keybindStripDescriptor)
+    end
+end
+
 function Research.OnStationEnter(craftSkill)
     lineList = nil
     if craftSkill == CRAFTING_TYPE_ENCHANTING or not LeoAltholic.HasStillResearchFor(craftSkill) then
@@ -393,9 +410,7 @@ function Research.OnStationEnter(craftSkill)
         return
     end
 
-    if #Research.queue > 0 then
-        KEYBIND_STRIP:AddKeybindButtonGroup(Research.keybindStripDescriptor)
-    end
+    Research.UpdateKeybind(craftSkill)
 
     local researching, total = LeoAltholic.GetResearchCounters(craftSkill)
     if #Research.queue == 0 or not LeoTrainer.settings.research.auto or researching >= total then
@@ -403,15 +418,10 @@ function Research.OnStationEnter(craftSkill)
         return
     end
 
-    LeoTrainer.SetPAAutoExitSuppressed(true)
-    LeoTrainer.WaitForStationIdle(craftSkill, function()
-        Research.ResearchNext(craftSkill)
-    end)
+    Research.ResearchNext(craftSkill)
 end
 
 function Research.OnStationExit(craftSkill)
-    LeoTrainer.StopStationIdleWait()
-    LeoTrainer.SetPAAutoExitSuppressed(false)
     EVENT_MANAGER:UnregisterForUpdate(LeoTrainer.name .. ".ResearchTimeout")
     EVENT_MANAGER:UnregisterForEvent(LeoTrainer.name, EVENT_CRAFT_COMPLETED)
     KEYBIND_STRIP:RemoveKeybindButtonGroup(Research.keybindStripDescriptor)

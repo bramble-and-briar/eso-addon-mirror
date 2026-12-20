@@ -75,8 +75,8 @@ end
 local byHand = false
 
 local function Pieces(n)
-    if n == 1 then return "1 set piece" end
-    return n .. " set pieces"
+    if n == 1 then return GetString(FURYSQUALITYOFLIFE_N1_SET_PIECE) end
+    return n .. GetString(FURYSQUALITYOFLIFE_SET_PIECES)
 end
 
 local function NextBind()
@@ -96,7 +96,7 @@ local function NextBind()
             EVENT_MANAGER:RegisterForUpdate(STEP, GAP_MS, NextBind)
             return
         elseif Wanted(BAG_BACKPACK, last.slot) then
-            QOL.Msg(zo_strformat("Couldn't bind <<1>> for your Set Collection. Try again with /fqol bind.", GetItemLink(BAG_BACKPACK, last.slot)),
+            QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_COULDN_T_BIND_FOR_YOUR_SET), GetItemLink(BAG_BACKPACK, last.slot)),
                 "bind", not byHand and "imp" or nil)
         end
         last = nil
@@ -105,7 +105,7 @@ local function NextBind()
     while slot and not Wanted(BAG_BACKPACK, slot) do slot = table.remove(queue, 1) end
     if not slot then
         if bound > 0 then
-            QOL.Msg("Bound " .. Pieces(bound) .. ". They are in your Set Collection now.", "bind", not byHand and "minor" or nil)
+            QOL.Msg(GetString(FURYSQUALITYOFLIFE_BOUND) .. Pieces(bound) .. GetString(FURYSQUALITYOFLIFE_THEY_ARE_IN_YOUR_SET_COLLECTION), "bind", not byHand and "minor" or nil)
         end
         bound = 0
         byHand = false
@@ -128,14 +128,14 @@ function QOL.BindForCollection()
     local slots = Find()
     if #slots == 0 then
         local quality = QOL.SV().bindQuality
-        local better = quality < ITEM_FUNCTIONAL_QUALITY_LEGENDARY and (", or better than " .. QOL.QUALITY_NAMES[quality]) or ""
-        QOL.Msg("No set pieces in your bag to bind: they are in your Set Collection already, bound, locked or stolen" .. better .. ".")
+        local better = quality < ITEM_FUNCTIONAL_QUALITY_LEGENDARY and (GetString(FURYSQUALITYOFLIFE_OR_BETTER_THAN) .. QOL.QUALITY_NAMES[quality]) or ""
+        QOL.Msg(GetString(FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG) .. better .. ".")
         return
     end
     local n = #slots
     QOL.Theme.Confirm(QOL.title,
-        "Bind " .. Pieces(n) .. " for your Set Collection?\n\nBound items can't be traded or sold to other players any more.",
-        "Bind", function() BindSlots(Find(), true) end)
+        GetString(FURYSQUALITYOFLIFE_BIND) .. Pieces(n) .. GetString(FURYSQUALITYOFLIFE_FOR_YOUR_SET_COLLECTION_BOUND_ITEMS),
+        GetString(FURYSQUALITYOFLIFE_BIND_2), function() BindSlots(Find(), true) end)
 end
 
 -- After Open all (2026.12.08.05): with Bind when looted on, one more look through the bag, so a

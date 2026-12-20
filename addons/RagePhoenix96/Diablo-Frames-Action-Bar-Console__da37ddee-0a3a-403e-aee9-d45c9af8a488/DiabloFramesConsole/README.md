@@ -1,30 +1,36 @@
-# Diablo Frames Console 0.1.3
+# Diablo Frames Console 0.1.5
 
 Unofficial gamepad adaptation using the original Diablo Frames artwork.
 This remains an in-game test prototype. Offline tests do not establish Xbox
 compatibility, rendering, or the absence of UI-security errors.
 
-## Changes In 0.1.3
+## Changes In 0.1.5
 
-- Settings now register in the shared main-menu Add-Ons section, alongside
-  other addon settings, instead of a separate top-level Settings category.
-- Requires LibHarvensAddonSettings version 2.0.8 or later. Its console store
-  listing may be named LibVotans; the internal addon name remains
-  LibHarvensAddonSettings. Install the matching required library.
-- Player buff bar and synergy prompt each have a movement toggle, horizontal
-  and vertical offset sliders, and a position-reset button.
-- Their default positions are above the Diablo HUD. Movement is constrained
-  to the screen. Disabling movement restores the original native position.
-- Native icons, timers, prompt bindings, and visibility remain controlled by ESO.
-- Disabling the HUD or entering mount, werewolf, or keyboard mode restores
-  the native anchors and scales. Native resize/style updates are respected.
-- Removes the addon's custom gamepad settings dialog.
-- Removes personal names from author and settings metadata while retaining
-  original creator credits.
-- Includes the single .addon manifest correction prepared in 0.1.2.
+- Both rows fit inside the bottom and top trim by default. The companion
+  ultimate lines up with the inactive row, with its prompts to either side.
+- The quickslot and skill prompts line up with the ultimate prompts. Native
+  changes to ultimate power and quickslots trigger prompt realignment.
+- No settings reset is required. Existing size and movement settings are
+  preserved. Reset Action Bar Position returns the HUD to bottom center.
 
-These changes are not a proven fix for the native GetModListingInstallState
-insecure-code error reported while downloading the original release.
+## Controls
+
+Requires LibHarvensAddonSettings 2.0.8 or later, as in 0.1.3. Open the main
+menu > Add-Ons > Diablo Frames Console. Fancy Action Bar is not required.
+
+- Both rows share skill centers inside the frame, with space for controller
+  prompts between them. Quickslot and ultimate flank the five active skills.
+- Show Inactive Bar Timers is on by default. Countdown labels show time left
+  on effects reported by ESO for the other weapon bar, including its ultimate.
+  The final three seconds are amber. No time is guessed for unreported effects.
+  These are not global cooldowns or a full Fancy Action Bar effect tracker.
+- Under Action Bar Position, adjust Action Bar Horizontal Offset and Action
+  Bar Height From Bottom in 5 px steps. Zero centers the frame at the bottom.
+  The artwork, orbs, prompts and both rows move together. Screen bounds limit
+  travel; Compact allows more horizontal travel on narrow displays.
+- Reset Action Bar Position recenters just the frame and its contents.
+  The buff and synergy settings are preserved. When their movement is enabled,
+  these elements follow the HUD height and keep their own offsets.
 
 ## HUD
 
@@ -34,8 +40,10 @@ insecure-code error reported while downloading the original release.
   cooldowns, ultimate, quickslot, and companion ultimate controls.
 - Full-color active skills and a display-only inactive-bar preview.
 - Three size presets: Compact, Standard, and Large.
-- Event-driven resources and layout updates, with no per-frame update loop,
-  custom timer engine, global texture replacement, or key rebinding.
+- Event-driven resources and layout updates. One 150 ms refresh runs only
+  while the inactive row has an effect to count down and is visible.
+- ESO's own duplicate back-bar icons are made transparent while the custom
+  row is in use. Disabling the row restores their original opacity.
 - Orange line displays active ultimate readiness, not XP or food duration.
 
 ## Client Acceptance Testing
@@ -44,35 +52,34 @@ insecure-code error reported while downloading the original release.
    disable original DiabloFrames, DiabloOrbs, Fancy Action Bar, and other
    action-bar movers to avoid competing anchors.
 2. Use gamepad preferred mode. Open main menu > Add-Ons > Diablo Frames Console.
-3. Check toggles, size presets, inactive-bar preview, offset sliders, position
-   resets, and Restore All Defaults. Confirm buff timers and synergy bindings.
-4. Check active skills, ultimate, quickslot, companion ultimate, bar swaps,
+3. Before moving anything, check the lower trim, companion ultimate and
+   shoulder keys at both empty and full ultimate. Check all size presets,
+   horizontal and height sliders, controller prompts,
+   position resets and Restore All Defaults. Confirm buff and synergy positions.
+4. Cast a timed effect and swap bars. Check that its countdown follows the
+   correct slot, expires cleanly, and can be disabled without hiding the icons.
+5. Check active skills, ultimate, quickslot, companion ultimate, bar swaps,
    special bars, death, resurrection, mounts, werewolf, and scene transitions.
-5. Check resizing and disabling. Native control positions should return.
-6. Test in combat and record any complete Lua error, including source location.
+6. Check resizing and disabling. Native control positions should return.
+7. Test in combat and record any complete Lua error, including source location.
 
 Optional chat commands: /dfc, /dfc on, /dfc off, and /dfc reset.
-Keyboard mode intentionally retains the native HUD. If native inactive-bar
-duration icons overlap the preview, turn off this addon's inactive-bar row.
+Keyboard mode intentionally retains the native HUD.
 
 ## Xbox Distribution
 
 Xbox cannot directly install this ZIP. It uses ESO's Bethesda.net console addon
 upload and distribution workflow. The package contains one .addon manifest,
-which also supports PC testing. API version 101051 matches the pinned ESO UI
-reference used for this adaptation.
+declaring API versions 101051 and 101052. The pinned reference is 101051.
 
-Version 0.1.1 was previously published. This 0.1.3 package is a new local release
-candidate; publishing must be verified separately. No ESO client was launched
-to build or test it, and no live installed addons or system settings were changed.
 Disable the addon through the addon manager if an error prevents its settings
-from opening. It cannot repair native game crashes or Windows blue screens.
+from opening.
 
 ## Offline Validation
 
 - Lua 5.1 syntax checks using luaparse and simulated execution using Fengari.
-- 111 behavioral assertions covering lifecycle, shared settings, offsets,
-  individual resets, bounds, missing controls, and native restoration.
+- Simulated checks for row alignment, controller clearance, effect countdowns,
+  bar swaps, shared settings, position resets, bounds and native restoration.
 - Settings registration tested with actual functions from the inspected
   LibHarvensAddonSettings source.
 - Single-manifest, resource-path, DDS header, and mipmap-length checks.

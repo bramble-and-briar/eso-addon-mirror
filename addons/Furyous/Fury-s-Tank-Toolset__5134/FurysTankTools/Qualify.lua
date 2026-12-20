@@ -38,7 +38,7 @@ local OUT_MAX    = 2000          -- out of combat this long ends the fight
 local ADV_N, ADV_PCT = 3, 0.5
 local EXP_N, EXP_PCT = 5, 0.8
 local TAUNT = { [38254] = true, [38541] = true }
-local TIERS = { "Basic", "Advanced", "Expert" }
+local TIERS = { GetString(FURYSTANKTOOLS_BASIC), GetString(FURYSTANKTOOLS_ADVANCED), GetString(FURYSTANKTOOLS_EXPERT) }
 local KEEP_CARDS = 10            -- newest cards you did not keep
 local KEEP_MAX = 5               -- 2026.12.10.08 (Albert): cards you keep; new passes never push them out
 local ART = "FurysTankTools/Art/"
@@ -151,9 +151,9 @@ local function ReadCode(code, account)
     code = string.gsub(code, "[%s%-]", "")
     code = string.gsub(code, "O", "0")
     code = string.gsub(code, "[IL]", "1")
-    if #code ~= 18 then return nil, "A code has 18 letters and digits." end
+    if #code ~= 18 then return nil, GetString(FURYSTANKTOOLS_A_CODE_HAS_18_LETTERS_AND) end
     local a, b = Decode(string.sub(code, 1, 8)), Decode(string.sub(code, 9, 18))
-    if not a or not b then return nil, "That code has a letter a code never uses." end
+    if not a or not b then return nil, GetString(FURYSTANKTOOLS_THAT_CODE_HAS_A_LETTER_A) end
     local check = b % 1048576
     local b0 = (b - check) / 1048576
     if Check(a, b0, account) ~= check then return nil, "mismatch" end
@@ -360,9 +360,9 @@ local function Tick()
     if not run then return end
     local now = GetFrameTimeMilliseconds()
     local c = Q.Checks()
-    if not c.zone then return Fail("You left Asylum Sanctorium.") end
-    if not c.solo then return Fail("Someone joined you (a group member or a companion). The test is solo only.") end
-    if not c.log then return Fail("The encounter log was turned off.") end
+    if not c.zone then return Fail(GetString(FURYSTANKTOOLS_YOU_LEFT_ASYLUM_SANCTORIUM)) end
+    if not c.solo then return Fail(GetString(FURYSTANKTOOLS_SOMEONE_JOINED_YOU_A_GROUP_MEMBER)) end
+    if not c.log then return Fail(GetString(FURYSTANKTOOLS_THE_ENCOUNTER_LOG_WAS_TURNED_OFF)) end
 
     if not run.startMs then
         -- Waiting for your first taunt on the boss: that starts the clock.
@@ -373,14 +373,14 @@ local function Tick()
         run.lastSeen = now
         run.sets, run.limits, run.group = WornSets()
         Q.StatsBegin(now)   -- 2026.12.10.01: page 2 of the card
-        T.Alert("Qualification test: the clock is running", "info", 3000, run.boss, true)
-        Say("The clock started on " .. run.boss .. ". Hold it for 10:00 with your taunt up and don't die.")
+        T.Alert(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST_THE_CLOCK_IS_RUNNING), "info", 3000, run.boss, true)
+        Say(GetString(FURYSTANKTOOLS_THE_CLOCK_STARTED_ON) .. run.boss .. GetString(FURYSTANKTOOLS_HOLD_IT_FOR_10_00_WITH))
         return
     end
 
     local at = now - run.startMs
     local tag = BossTag(run.boss)
-    if not tag or IsUnitDead(tag) then return Fail(run.boss .. " left the fight at " .. Clock(at) .. ".") end
+    if not tag or IsUnitDead(tag) then return Fail(run.boss .. GetString(FURYSTANKTOOLS_LEFT_THE_FIGHT_AT) .. Clock(at) .. ".") end
     if HasMyTaunt(tag) then
         if run.downAt then
             local gap = now - run.downAt
@@ -393,14 +393,14 @@ local function Tick()
         -- Down since the last check that saw it (the gap can be up to one check longer).
         run.downAt = run.downAt or run.lastSeen
         if now - run.downAt > DROP_MAX then
-            return Fail(string.format("Your taunt on %s was down for more than half a second at %s.", run.boss, Clock(run.downAt - run.startMs)))
+            return Fail(string.format(GetString(FURYSTANKTOOLS_YOUR_TAUNT_ON_WAS_DOWN_FOR), run.boss, Clock(run.downAt - run.startMs)))
         end
     end
     if IsUnitInCombat("player") then
         run.outAt = nil
     else
         run.outAt = run.outAt or now
-        if now - run.outAt > OUT_MAX then return Fail("The fight ended at " .. Clock(run.outAt - run.startMs) .. ".") end
+        if now - run.outAt > OUT_MAX then return Fail(GetString(FURYSTANKTOOLS_THE_FIGHT_ENDED_AT) .. Clock(run.outAt - run.startMs) .. ".") end
     end
     Q.StatsTick(now, tag, TAUNT)
     run.ticks = run.ticks + 1
@@ -415,9 +415,9 @@ end
 local function OnDeath(_, unitTag, isDead)
     if not run or unitTag ~= "player" or not isDead then return end
     if run.startMs then
-        Fail("You died at " .. Clock(GetFrameTimeMilliseconds() - run.startMs) .. ".")
+        Fail(GetString(FURYSTANKTOOLS_YOU_DIED_AT) .. Clock(GetFrameTimeMilliseconds() - run.startMs) .. ".")
     else
-        Fail("You died before the clock started.")
+        Fail(GetString(FURYSTANKTOOLS_YOU_DIED_BEFORE_THE_CLOCK_STARTED))
     end
 end
 
@@ -441,9 +441,9 @@ function Q.Start()
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_UNIT_DEATH_STATE_CHANGED, OnDeath)
     EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
     Q.StatsArm()
-    Say("Qualification test started. Taunt the boss: your first taunt on it starts the 10:00 clock.")
+    Say(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST_STARTED_TAUNT_THE_BOSS))
     ShowHud(nil)
-    RefreshTest("Started. Taunt the boss: your first taunt on it starts the clock.")
+    RefreshTest(GetString(FURYSTANKTOOLS_STARTED_TAUNT_THE_BOSS_YOUR_FIRST))
     if test then Hide(test.win) end
 end
 
@@ -459,16 +459,16 @@ end
 function Q.Cancel()
     if not run then return end
     Stop()
-    Say("Qualification test stopped.")
-    RefreshTest("Stopped. Nothing was recorded.")
+    Say(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST_STOPPED))
+    RefreshTest(GetString(FURYSTANKTOOLS_STOPPED_NOTHING_WAS_RECORDED))
     if test then Show(test.win) end
 end
 
 Fail = function(why)
     Stop()
-    Say("Qualification test failed: " .. why)
-    T.Alert("Qualification test failed", "bad", 5000, why, true)
-    RefreshTest("Failed: " .. why)
+    Say(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED) .. why)
+    T.Alert(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_2), "bad", 5000, why, true)
+    RefreshTest(GetString(FURYSTANKTOOLS_FAILED) .. why)
     if test then Show(test.win) end
 end
 
@@ -510,9 +510,9 @@ Pass = function(now)
     sv.qualifyCards = sv.qualifyCards or {}
     table.insert(sv.qualifyCards, 1, card)
     Q.TrimCards(sv.qualifyCards)
-    Say(string.format("Qualification test passed: %s. The test is done, you can stop fighting (/ftank card opens the card again).", TIERS[tier]))
-    T.Alert("Qualification test passed: " .. TIERS[tier], "good", 6000, "The test is done, you can stop fighting.", true)
-    RefreshTest("Passed: " .. TIERS[tier] .. ". Your card is saved (/ftank card).")
+    Say(string.format(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_THE_TEST_IS), TIERS[tier]))
+    T.Alert(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED) .. TIERS[tier], "good", 6000, GetString(FURYSTANKTOOLS_THE_TEST_IS_DONE_YOU_CAN), true)
+    RefreshTest(GetString(FURYSTANKTOOLS_PASSED) .. TIERS[tier] .. GetString(FURYSTANKTOOLS_YOUR_CARD_IS_SAVED_FTANK_CARD))
     -- 2026.12.10.06 (Albert): the card opens at the pass itself, not when combat ends, so you
     -- know the test is done and you can quit.
     ShowCard(card)
@@ -523,7 +523,7 @@ end
 ------------------------------------------------------------------------------
 local function Label(name, parent, font, color, align)
     local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
-    label:SetFont(font)
+    label:SetFont(TT.Theme.Font(font))
     label:SetColor(color:UnpackRGBA())
     label:SetHorizontalAlignment(align or TEXT_ALIGN_LEFT)
     return label
@@ -616,15 +616,15 @@ ShowHud = function(at)
         hud.label = Label(NAME .. "HudText", hud, T.FONT_BODY, T.VIOLET, TEXT_ALIGN_CENTER)
         hud.label:SetDimensions(234, 24)
         hud.label:SetAnchor(TOP, hud, TOP, 0, 8)
-        hud.stop = T.Button(NAME .. "HudStop", hud, "Stop the test", function() Q.Cancel() end,
-            "Stops the Qualification test. Nothing is recorded. Drag this box to move it.", "danger")
+        hud.stop = T.Button(NAME .. "HudStop", hud, GetString(FURYSTANKTOOLS_STOP_THE_TEST), function() Q.Cancel() end,
+            GetString(FURYSTANKTOOLS_STOPS_THE_QUALIFICATION_TEST_NOTHING_IS), "danger")
         hud.stop:SetDimensions(170, 30)
         hud.stop:SetAnchor(BOTTOM, hud, BOTTOM, 0, -10)
     end
     if at then
-        hud.label:SetText(string.format("Qualification  %s / 10:00", Clock(at)))
+        hud.label:SetText(string.format(GetString(FURYSTANKTOOLS_QUALIFICATION_10_00), Clock(at)))
     else
-        hud.label:SetText("Taunt the boss to start")
+        hud.label:SetText(GetString(FURYSTANKTOOLS_TAUNT_THE_BOSS_TO_START))
     end
     if hud:IsHidden() then
         hud:SetHidden(false)
@@ -641,16 +641,16 @@ end
 ------------------------------------------------------------------------------
 
 local CHECKS = {
-    { key = "zone", yes = "In Asylum Sanctorium", no = "Not in Asylum Sanctorium" },
-    { key = "vet", yes = "Veteran difficulty", no = "Not on veteran difficulty" },
-    { key = "solo", yes = "Alone: no group, no companion out", no = "Not alone: leave your group and put your companion away" },
-    { key = "log", yes = "Encounter log is on", no = "Encounter log is off" },
+    { key = "zone", yes = GetString(FURYSTANKTOOLS_IN_ASYLUM_SANCTORIUM), no = GetString(FURYSTANKTOOLS_NOT_IN_ASYLUM_SANCTORIUM) },
+    { key = "vet", yes = GetString(FURYSTANKTOOLS_VETERAN_DIFFICULTY), no = GetString(FURYSTANKTOOLS_NOT_ON_VETERAN_DIFFICULTY) },
+    { key = "solo", yes = GetString(FURYSTANKTOOLS_ALONE_NO_GROUP_NO_COMPANION_OUT), no = GetString(FURYSTANKTOOLS_NOT_ALONE_LEAVE_YOUR_GROUP_AND) },
+    { key = "log", yes = GetString(FURYSTANKTOOLS_ENCOUNTER_LOG_IS_ON), no = GetString(FURYSTANKTOOLS_ENCOUNTER_LOG_IS_OFF) },
 }
 
-local FOR_TEXT = "For veteran trials only. Hard modes and trifectas ask for much more than one boss and ten minutes can show, so no card speaks for them.\n\n"
-    .. "Basic: you can hold a hard boss alone and keep your taunt up without a slip. A fair sign you can tank most of the older veteran trials and some of the newer ones.\n"
-    .. "Advanced: you hold the boss and keep 3 of your buffs and debuffs up for the group while you do. A fair sign you can carry your part in most veteran trials.\n"
-    .. "Expert: you hold the boss and keep 5 of them up nearly all the time. A good sign you are ready to start learning hard modes."
+local FOR_TEXT = GetString(FURYSTANKTOOLS_FOR_VETERAN_TRIALS_ONLY_HARD_MODES)
+    .. GetString(FURYSTANKTOOLS_BASIC_YOU_CAN_HOLD_A_HARD)
+    .. GetString(FURYSTANKTOOLS_ADVANCED_YOU_HOLD_THE_BOSS_AND)
+    .. GetString(FURYSTANKTOOLS_EXPERT_YOU_HOLD_THE_BOSS_AND)
 
 local function BuildTest()
     if test then return end
@@ -660,7 +660,7 @@ local function BuildTest()
     bg:SetAnchorFill(win)
     local title = Label(NAME .. "TestTitle", win, T.FONT_TITLE, T.TEXT)
     title:SetAnchor(TOPLEFT, win, TOPLEFT, 20, 12)
-    title:SetText("Qualification test")
+    title:SetText(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST))
     local close = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "TestClose", win, "ZO_CloseButton")
     close:SetAnchor(TOPRIGHT, win, TOPRIGHT, -12, 12)
     close:SetHandler("OnClicked", function() Hide(win) end)
@@ -671,18 +671,18 @@ local function BuildTest()
     local intro = Label(NAME .. "TestIntro", win, T.FONT_BODY, T.SUB)
     intro:SetDimensions(W - 48, 0)
     intro:SetAnchor(TOPLEFT, win, TOPLEFT, 24, 64)
-    intro:SetText("Hold the boss in veteran Asylum Sanctorium for 10 minutes, alone, with your taunt up the whole time and without dying. Nothing is recorded until you press Start. Your first taunt on the boss starts the clock.")
+    intro:SetText(GetString(FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM))
     -- 1.0.50: who the test is for, and what each tier says about you
     local forHead = Label(NAME .. "TestForHead", win, T.FONT_HEADER, T.BLUE)
     forHead:SetAnchor(TOPLEFT, intro, BOTTOMLEFT, 0, 14)
-    forHead:SetText("What it shows")
+    forHead:SetText(GetString(FURYSTANKTOOLS_WHAT_IT_SHOWS))
     local forText = Label(NAME .. "TestFor", win, T.FONT_SMALL, T.SUB)
     forText:SetDimensions(W - 48, 0)
     forText:SetAnchor(TOPLEFT, forHead, BOTTOMLEFT, 0, 6)
     forText:SetText(FOR_TEXT)
     local head = Label(NAME .. "TestHead", win, T.FONT_HEADER, T.BLUE)
     head:SetAnchor(TOPLEFT, forText, BOTTOMLEFT, 0, 14)
-    head:SetText("Before you start")
+    head:SetText(GetString(FURYSTANKTOOLS_BEFORE_YOU_START))
     -- 1.0.50: each line wraps instead of being cut; the next line starts under it
     local last, lastIsHead = head, true
     for i, check in ipairs(CHECKS) do
@@ -695,29 +695,29 @@ local function BuildTest()
         test.rows[i] = { mark = mark, text = text, check = check }
         last, lastIsHead = text, false
     end
-    test.logButton = T.Button(NAME .. "TestLog", win, "Turn it on", function()
+    test.logButton = T.Button(NAME .. "TestLog", win, GetString(FURYSTANKTOOLS_TURN_IT_ON), function()
         SetEncounterLogEnabled(true)
         RefreshTest()
-    end, "Turns the game's encounter log on (the same as typing /encounterlog). It writes the fight to Logs\\Encounter.log in your Elder Scrolls Online folder. Keep the file until anyone who doubts your card has seen it.")
+    end, GetString(FURYSTANKTOOLS_TURNS_THE_GAME_S_ENCOUNTER_LOG))
     test.logButton:SetDimensions(120, 28)
     test.logButton:SetAnchor(TOPRIGHT, test.rows[4].text, TOPRIGHT, 140, -3)
 
     local rules = Label(NAME .. "TestRules", win, T.FONT_SMALL, T.SUB)
     rules:SetDimensions(W - 48, 0)
     rules:SetAnchor(TOPLEFT, last, BOTTOMLEFT, -52, 16)
-    rules:SetText("The test fails when you die, your taunt on the boss is down for more than half a second, someone joins you, the encounter log goes off or the fight ends before 10:00. At 10:00 you pass: Basic. Advanced: 3 of your buffs and debuffs up 50% or more of the time they could be up. Expert: 5 of them up 80% or more.")
+    rules:SetText(GetString(FURYSTANKTOOLS_THE_TEST_FAILS_WHEN_YOU_DIE))
 
     test.status = Label(NAME .. "TestStatus", win, T.FONT_BODY, T.TEXT)
     test.status:SetDimensions(W - 48, 0)
     test.status:SetAnchor(TOPLEFT, rules, BOTTOMLEFT, 0, 14)
 
-    test.start = T.Button(NAME .. "TestStart", win, "Start qualification test", function()
+    test.start = T.Button(NAME .. "TestStart", win, GetString(FURYSTANKTOOLS_START_QUALIFICATION_TEST), function()
         if run then Q.Cancel() else Q.Start() end
-    end, "Starts the test. Only after this does Tank Toolset watch your taunt, your health and your buffs for the test. Press again to stop.", "main")
+    end, GetString(FURYSTANKTOOLS_STARTS_THE_TEST_ONLY_AFTER_THIS), "main")
     test.start:SetDimensions(250, 32)
     test.start:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 24, -20)
-    test.card = T.Button(NAME .. "TestCard", win, "My cards", function() Q.ShowCards() end,
-        "The list of your Qualification Cards: the ones you keep, then your newest. Click one to open it. (also /ftank cards)")
+    test.card = T.Button(NAME .. "TestCard", win, GetString(FURYSTANKTOOLS_MY_CARDS), function() Q.ShowCards() end,
+        GetString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS))
     test.card:SetDimensions(190, 32)
     test.card:SetAnchor(LEFT, test.start, RIGHT, 12, 0)
 end
@@ -728,26 +728,26 @@ RefreshTest = function(status)
     local c = Q.Checks()
     for _, row in ipairs(test.rows) do
         local ok = c[row.check.key]
-        row.mark:SetText(ok and "Yes" or "No")
+        row.mark:SetText(ok and (GetString(FURYSTANKTOOLS_YES_3)) or GetString(FURYSTANKTOOLS_NO_2))
         row.mark:SetColor((ok and T.GOOD or T.ORANGE):UnpackRGBA())
         row.text:SetText(ok and row.check.yes or row.check.no)
     end
     test.logButton:SetHidden(c.log)
     local text = test.lastStatus
     if run then
-        test.start:SetText("Stop the test")
+        test.start:SetText(GetString(FURYSTANKTOOLS_STOP_THE_TEST))
         test.start:SetEnabled(true)
-        text = text or "Running."
+        text = text or GetString(FURYSTANKTOOLS_RUNNING)
     else
-        test.start:SetText("Start qualification test")
+        test.start:SetText(GetString(FURYSTANKTOOLS_START_QUALIFICATION_TEST))
         local ready = AllPass(c)
         test.start:SetEnabled(ready)
         if not ready and not text then
-            text = "Start is off until every line above says Yes."
-            if not c.zone then text = text .. string.format(" (You are in zone %d.)", ZoneId()) end
+            text = GetString(FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE)
+            if not c.zone then text = text .. string.format(GetString(FURYSTANKTOOLS_YOU_ARE_IN_ZONE), ZoneId()) end
         end
     end
-    test.status:SetText(text or "Ready.")
+    test.status:SetText(text or GetString(FURYSTANKTOOLS_READY))
     local cards = SV().qualifyCards
     test.card:SetEnabled(cards ~= nil and cards[1] ~= nil)
 end
@@ -808,29 +808,29 @@ local function BuildCard()
     c.number:SetAnchor(TOPRIGHT, win, TOPRIGHT, -80, 50)
     c.brand:SetAnchor(TOPRIGHT, c.number, BOTTOMRIGHT, 0, 2)
     -- 2026.12.10.01: two pages, the card and the tank stats (QualifyStats.lua)
-    c.tab1 = T.Button(NAME .. "CardTab1", win, "1  Card", function() end, "Page 1: the Qualification Card (this page).")
+    c.tab1 = T.Button(NAME .. "CardTab1", win, GetString(FURYSTANKTOOLS_N1_CARD), function() end, GetString(FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD_THIS))
     c.tab1:SetDimensions(90, 28)
     c.tab1:SetAnchor(TOPLEFT, win, TOPLEFT, 96, 42)
     c.tab1:SetEnabled(false)
-    c.tab2 = T.Button(NAME .. "CardTab2", win, "2  Stats", function() Q.ShowPage(2) end,
-        "Page 2: your tank stats from this test: defense, fight numbers, taunt and other uptimes, skills, gear, champion stars.")
+    c.tab2 = T.Button(NAME .. "CardTab2", win, GetString(FURYSTANKTOOLS_N2_STATS), function() Q.ShowPage(2) end,
+        GetString(FURYSTANKTOOLS_PAGE_2_YOUR_TANK_STATS_FROM))
     c.tab2:SetDimensions(90, 28)
     c.tab2:SetAnchor(LEFT, c.tab1, RIGHT, 6, 0)
     -- 2026.12.10.08 (Albert): keep your best cards, and open any of them.
-    c.list = T.Button(NAME .. "CardList", win, "My cards", function() Q.ShowCards() end,
-        "The list of your Qualification Cards: the ones you keep, then your newest. Click one to open it. (also /ftank cards)")
+    c.list = T.Button(NAME .. "CardList", win, GetString(FURYSTANKTOOLS_MY_CARDS), function() Q.ShowCards() end,
+        GetString(FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS))
     c.list:SetDimensions(186, 28)
     c.list:SetAnchor(TOPLEFT, c.tab1, BOTTOMLEFT, 0, 6)
-    c.keep = T.Button(NAME .. "CardKeep", win, "Keep this card", function() Q.ToggleKeep(c.card) end)
+    c.keep = T.Button(NAME .. "CardKeep", win, GetString(FURYSTANKTOOLS_KEEP_THIS_CARD), function() Q.ToggleKeep(c.card) end)
     c.keep:SetDimensions(186, 28)
     c.keep:SetAnchor(TOPLEFT, c.list, BOTTOMLEFT, 0, 6)
     T.Tip(c.keep, function()
         local card = c.card
-        if card and card.keep then return "Kept: new passes never push this card out. Press to stop keeping it." end
+        if card and card.keep then return GetString(FURYSTANKTOOLS_KEPT_NEW_PASSES_NEVER_PUSH_THIS) end
         if KeptCount() >= KEEP_MAX then
-            return string.format("You keep %d cards already, the most. Open My cards and stop keeping one first.", KEEP_MAX)
+            return string.format(GetString(FURYSTANKTOOLS_YOU_KEEP_CARDS_ALREADY_THE_MOST), KEEP_MAX)
         end
-        return string.format("Keeps this card: new passes never push it out. You can keep %d. Your %d newest cards stay anyway.", KEEP_MAX, KEEP_CARDS)
+        return string.format(GetString(FURYSTANKTOOLS_KEEPS_THIS_CARD_NEW_PASSES_NEVER), KEEP_MAX, KEEP_CARDS)
     end)
 
     -- Crest with the tier's diamonds on the shield.
@@ -845,7 +845,7 @@ local function BuildCard()
     c.kind = Label(NAME .. "CardKind", win, "$(ANTIQUE_FONT)|22|soft-shadow-thick", T.SUB, TEXT_ALIGN_CENTER)
     c.kind:SetDimensions(CW - 120, 28)
     c.kind:SetAnchor(TOP, c.crest, BOTTOM, 0, 0)
-    c.kind:SetText("QUALIFICATION CARD")
+    c.kind:SetText(GetString(FURYSTANKTOOLS_QUALIFICATION_CARD))
     c.tier = Label(NAME .. "CardTier", win, "$(ANTIQUE_FONT)|60|soft-shadow-thick", G, TEXT_ALIGN_CENTER)
     -- 1.0.46: sized by its text (a fixed width cut "ADVANCED" short).
     c.tier:SetAnchor(TOP, c.kind, BOTTOM, 0, 0)
@@ -919,7 +919,7 @@ local function BuildCard()
         local bar = WINDOW_MANAGER:CreateControl(base .. "Bar", win, CT_TEXTURE)
         bar:SetDrawLayer(DL_CONTROLS)
         bar:SetAnchor(TOPLEFT, win, TOPLEFT, x + 44, y + 26)
-        T.Corners(bar, T.VIOLET, 0.8, 1, 0.8, 1)
+        T.Corners(bar, T.ESO and T.SUB or T.VIOLET, 0.8, 1, 0.8, 1)   -- 2026.12.19.04: ESO accent is white
         c.rows[i] = { icon = icon, name = name, pct = pct, track = track, bar = bar, width = colW - 44, edge = edge }
     end
     c.effNote = Label(NAME .. "CardEffNote", win, "$(ANTIQUE_FONT)|14|soft-shadow-thin", T.MUTED)
@@ -958,16 +958,16 @@ local function BuildCard()
     c.seal:SetAnchor(TOPLEFT, win, TOPLEFT, 60, footY + 4)
     local verifyHead = Label(NAME .. "CardVerifyHead", win, "$(ANTIQUE_FONT)|14|soft-shadow-thin", T.MUTED)
     verifyHead:SetAnchor(TOPLEFT, c.seal, TOPRIGHT, 14, 0)
-    verifyHead:SetText("Verify in game: /ftank verify CODE @account")
-    c.code = Label(NAME .. "CardCode", win, "$(ANTIQUE_FONT)|22|soft-shadow-thick", ZO_ColorDef:New("D9D2FF"))
+    verifyHead:SetText(GetString(FURYSTANKTOOLS_VERIFY_IN_GAME_FTANK_VERIFY_CODE))
+    c.code = Label(NAME .. "CardCode", win, "$(ANTIQUE_FONT)|22|soft-shadow-thick", T.SUB)
     c.code:SetAnchor(TOPLEFT, verifyHead, BOTTOMLEFT, 0, 2)
     c.checks = Label(NAME .. "CardChecks", win, "$(ANTIQUE_FONT)|14|soft-shadow-thin", T.SUB)
     c.checks:SetAnchor(TOPLEFT, c.code, BOTTOMLEFT, 0, 2)
-    c.copy = T.Button(NAME .. "CardCopy", win, "Copy for Discord", function() Q.CopyDiscord(c.card) end,
-        "Opens one Discord post that sums up the card and its stats page, selected: press Ctrl+C, paste it in Discord, and add a screenshot of this card to the same post: it is harder to fake than text.", "main")
+    c.copy = T.Button(NAME .. "CardCopy", win, GetString(FURYSTANKTOOLS_COPY_FOR_DISCORD), function() Q.CopyDiscord(c.card) end,
+        GetString(FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS), "main")
     c.copy:SetDimensions(170, 30)
     c.copy:SetAnchor(TOPRIGHT, win, TOPRIGHT, -60, footY)
-    c.done = T.Button(NAME .. "CardDone", win, "Close", function() Hide(win) end, "Closes the card. /ftank card opens it again.")
+    c.done = T.Button(NAME .. "CardDone", win, GetString(FURYSTANKTOOLS_CLOSE_BUTTON), function() Hide(win) end, GetString(FURYSTANKTOOLS_CLOSES_THE_CARD_FTANK_CARD_OPENS))
     c.done:SetDimensions(130, 30)
     c.done:SetAnchor(TOP, c.copy, BOTTOM, 0, 6)
 end
@@ -1008,9 +1008,9 @@ function Q.WhyNot(card)
             close[#close + 1] = string.format("%s %s", e.name, Pct(e.pct))
         end
     end
-    local text = string.format("Not %s: it needs %d buffs and debuffs at %s or more, you had %d.",
+    local text = string.format(GetString(FURYSTANKTOOLS_NOT_IT_NEEDS_BUFFS_AND_DEBUFFS),
         TIERS[nextTier], need, Pct(pct), have)
-    if #close > 0 then text = text .. " Closest: " .. table.concat(close, ", ") .. "." end
+    if #close > 0 then text = text .. GetString(FURYSTANKTOOLS_CLOSEST) .. table.concat(close, ", ") .. "." end
     return text
 end
 
@@ -1019,7 +1019,7 @@ ShowCard = function(card)
     BuildCard()
     local c = cardWin
     c.card = card
-    c.number:SetText(string.format("CARD No. %04d  ·  v%s", card.number, card.version or TT.version))
+    c.number:SetText(string.format(GetString(FURYSTANKTOOLS_CARD_NO_V), card.number, card.version or TT.version))
     for i = 1, 3 do
         local pip = c.pips[i]
         pip:SetHidden(i > card.tier)
@@ -1029,11 +1029,11 @@ ShowCard = function(card)
     c.tier:SetText(zo_strupper(TIERS[card.tier]))
     c.who:SetText(Who(card))
     local world = string.gsub(card.world or "", " Megaserver$", "")
-    c.where:SetText(string.format("Veteran Asylum Sanctorium  ·  %s  ·  %s  ·  %s", card.boss or "", world, T.DateTime(card.time)))
+    c.where:SetText(string.format(GetString(FURYSTANKTOOLS_VETERAN_ASYLUM_SANCTORIUM), card.boss or "", world, T.DateTime(card.time)))
     local tiles = {
-        { "HELD", Clock(card.lengthMs), "10:00 needed" },
-        { "TAUNT", TauntText(card.permille), "no gap over half a second" },
-        { "DEATHS", "0", "stood the whole fight" },
+        { "HELD", Clock(card.lengthMs), GetString(FURYSTANKTOOLS_N10_00_NEEDED) },
+        { "TAUNT", TauntText(card.permille), GetString(FURYSTANKTOOLS_NO_GAP_OVER_HALF_A_SECOND) },
+        { "DEATHS", "0", GetString(FURYSTANKTOOLS_STOOD_THE_WHOLE_FIGHT) },
     }
     for i, t in ipairs(tiles) do
         c.tiles[i].head:SetText(t[1])
@@ -1046,7 +1046,7 @@ ShowCard = function(card)
         adv = adv + 1
         if e.pct >= EXP_PCT then ex = ex + 1 end
     end
-    c.effHead:SetText(string.format("Kept up by you  ·  %d at 80%% or more, %d at 50%% or more", ex, adv))
+    c.effHead:SetText(string.format(GetString(FURYSTANKTOOLS_KEPT_UP_BY_YOU_AT_80), ex, adv))
     local shown = card.effects or {}
     local anySet = false
     for i, row in ipairs(c.rows) do
@@ -1069,9 +1069,9 @@ ShowCard = function(card)
             row.bar:SetDimensions(math.max(1, row.width * math.min(e.pct, 1)), 5)
         end
     end
-    local note = "Only effects you put up count: debuffs on the boss, and buffs on you that your skills or sets give the group."
-    if anySet then note = note .. " * A worn set lets it be up only part of the time (like 12 s of every 15 s): judged against that most." end
-    if #shown == 0 then note = "No buffs or debuffs of yours were seen in this fight. " .. note end
+    local note = GetString(FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT)
+    if anySet then note = note .. GetString(FURYSTANKTOOLS_A_WORN_SET_LETS_IT_BE) end
+    if #shown == 0 then note = GetString(FURYSTANKTOOLS_NO_BUFFS_OR_DEBUFFS_OF_YOURS) .. note end
     c.effNote:SetText(note)
     for i = 1, 3 do
         local l = c.ladder[i]
@@ -1080,13 +1080,13 @@ ShowCard = function(card)
         ShowLines(l.gold, this)
         ShowLines(l.faint, not this)
         l.bg:SetAlpha(this and 0.10 or 0.03)
-        l.text:SetText(TIERS[i] .. (this and "  ·  THIS CARD" or (earned and "  ·  earned" or "  ·  not earned")))
+        l.text:SetText(TIERS[i] .. (this and (GetString(FURYSTANKTOOLS_THIS_CARD)) or (earned and (GetString(FURYSTANKTOOLS_EARNED)) or GetString(FURYSTANKTOOLS_NOT_EARNED))))
         l.text:SetColor((this and c.G or (earned and T.SUB or T.MUTED)):UnpackRGBA())
         for _, pip in ipairs(l.pips) do pip:SetAlpha(earned and 1 or 0.3) end
     end
     c.why:SetText(Q.WhyNot(card))
     c.code:SetText(card.code)
-    c.checks:SetText("Veteran  ·  Solo, no companion  ·  Encounter log on")
+    c.checks:SetText(GetString(FURYSTANKTOOLS_VETERAN_SOLO_NO_COMPANION_ENCOUNTER_LOG))
     -- Cards from before 2026.12.10.01 have no page 2.
     c.tab2:SetEnabled(card.stats ~= nil)
     Q.RefreshKeep()
@@ -1100,10 +1100,10 @@ function Q.RefreshKeep()
     local card = cardWin.card
     local n = KeptCount()
     if card.keep then
-        cardWin.keep:SetText(string.format("Kept  (%d of %d)", n, KEEP_MAX))
+        cardWin.keep:SetText(string.format(GetString(FURYSTANKTOOLS_KEPT_OF), n, KEEP_MAX))
         cardWin.keep:SetEnabled(true)
     else
-        cardWin.keep:SetText("Keep this card")
+        cardWin.keep:SetText(GetString(FURYSTANKTOOLS_KEEP_THIS_CARD))
         cardWin.keep:SetEnabled(n < KEEP_MAX)
     end
 end
@@ -1155,7 +1155,7 @@ local function BuildList()
     bg:SetAnchorFill(win)
     local title = Label(NAME .. "ListTitle", win, T.FONT_TITLE, T.TEXT)
     title:SetAnchor(TOPLEFT, win, TOPLEFT, 20, 12)
-    title:SetText("My Qualification Cards")
+    title:SetText(GetString(FURYSTANKTOOLS_MY_QUALIFICATION_CARDS))
     local close = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "ListClose", win, "ZO_CloseButton")
     close:SetAnchor(TOPRIGHT, win, TOPRIGHT, -12, 12)
     close:SetHandler("OnClicked", function() Hide(win) end)
@@ -1164,7 +1164,7 @@ local function BuildList()
     local hint = Label(NAME .. "ListHint", win, T.FONT_SMALL, T.SUB)
     hint:SetDimensions(LW - 40, 0)
     hint:SetAnchor(TOPLEFT, win, TOPLEFT, 20, 60)
-    hint:SetText(string.format("Click a card to open it. * = kept: new passes never push it out (up to %d). Your %d newest cards stay too.", KEEP_MAX, KEEP_CARDS))
+    hint:SetText(string.format(GetString(FURYSTANKTOOLS_CLICK_A_CARD_TO_OPEN_IT), KEEP_MAX, KEEP_CARDS))
     listWin = { win = win, hint = hint, rows = {}, heads = {} }
 end
 
@@ -1196,7 +1196,7 @@ local function ListRow(index)
         cell:SetAnchor(TOPLEFT, ctl, TOPLEFT, col.x - 20, 0)
         row.cells[i] = cell
     end
-    T.Tip(ctl, "Opens this card.")
+    T.Tip(ctl, GetString(FURYSTANKTOOLS_OPENS_THIS_CARD))
     ctl:SetHandler("OnMouseEnter", function() hover:SetHidden(false) end, "FurysTankToolsHover")
     ctl:SetHandler("OnMouseExit", function() hover:SetHidden(true) end, "FurysTankToolsHover")
     ctl:SetHandler("OnMouseUp", function(_, button, upInside)
@@ -1214,7 +1214,7 @@ local function FillRow(row, card)
     local need = card.need or ADV_PCT
     local values = {
         card.keep and "*" or "",
-        string.format("No. %04d", card.number or 0),
+        string.format(GetString(FURYSTANKTOOLS_NO_3), card.number or 0),
         TIERS[card.tier] or "",
         TauntText(card.permille or 0),
         string.format("%d at %d%%", card.count or 0, math.floor(need * 100 + 0.5)),
@@ -1257,14 +1257,14 @@ function Q.RefreshCards()
         end
         y = y + 8
     end
-    Group(string.format("Kept  ·  %d of %d", #kept, KEEP_MAX), kept)
-    Group("Newest", recent)
+    Group(string.format(GetString(FURYSTANKTOOLS_KEPT_OF_2), #kept, KEEP_MAX), kept)
+    Group(GetString(FURYSTANKTOOLS_NEWEST), recent)
     if #cards == 0 then
         headIndex = headIndex + 1
         local head = ListHead(headIndex)
         head:ClearAnchors()
         head:SetAnchor(TOPLEFT, listWin.win, TOPLEFT, 20, y)
-        head:SetText("No cards yet. /ftank test opens the test.")
+        head:SetText(GetString(FURYSTANKTOOLS_NO_CARDS_YET_FTANK_TEST_OPENS))
         head:SetHidden(false)
         y = y + 32
     end
@@ -1282,7 +1282,7 @@ function Q.ShowLastCard()
     T = TT.Theme
     local cards = SV().qualifyCards
     if not cards or not cards[1] then
-        Say("No Qualification Card yet. /ftank test opens the test.")
+        Say(GetString(FURYSTANKTOOLS_NO_QUALIFICATION_CARD_YET_FTANK_TEST))
         return
     end
     ShowCard(cards[1])
@@ -1318,10 +1318,10 @@ local function BuildText()
     box:SetNewLineEnabled(true)
     box:SetMaxInputChars(4000)
     T.SkinEdit(boxBg, box)
-    local select = T.Button(NAME .. "TextSelect", win, "Select all", function()
+    local select = T.Button(NAME .. "TextSelect", win, GetString(FURYSTANKTOOLS_SELECT_ALL), function()
         box:TakeFocus()
         box:SelectAll()
-    end, "Selects all the text. Then press Ctrl+C to copy it.")
+    end, GetString(FURYSTANKTOOLS_SELECTS_ALL_THE_TEXT_THEN_PRESS))
     select:SetDimensions(140, 30)
     select:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -20, -18)
     textWin = { win = win, title = title, hint = hint, box = box, select = select }
@@ -1352,29 +1352,29 @@ function Q.Verify(args)
     T = TT.Theme
     local code, account = string.match(args or "", "^%s*(%S+)%s+(@%S+)%s*$")
     if not code then
-        Say("Type /ftank verify CODE @account, with the code and the @account from the card.")
+        Say(GetString(FURYSTANKTOOLS_TYPE_FTANK_VERIFY_CODE_ACCOUNT_WITH))
         return
     end
     local card, why = ReadCode(code, account)
     if not card then
         local text = why == "mismatch"
-            and ("This code does not match " .. account .. ".\n\nThe card was changed, or the code or the @account was typed wrong. Check both and try again.")
+            and (GetString(FURYSTANKTOOLS_THIS_CODE_DOES_NOT_MATCH) .. account .. GetString(FURYSTANKTOOLS_THE_CARD_WAS_CHANGED_OR_THE))
             or why
-        ShowText("Verify a card", "What the code says.", text, false)
+        ShowText(GetString(FURYSTANKTOOLS_VERIFY_A_CARD), GetString(FURYSTANKTOOLS_WHAT_THE_CODE_SAYS), text, false)
         return
     end
     local text = table.concat({
-        "This code matches " .. account .. ". It says:",
+        GetString(FURYSTANKTOOLS_THIS_CODE_MATCHES) .. account .. GetString(FURYSTANKTOOLS_IT_SAYS),
         "",
-        string.format("%s  ·  Card No. %04d", TIERS[card.tier], card.number),
-        "Passed " .. T.DateTime(card.time) .. " (your clock)",
-        "Taunt up " .. TauntText(card.permille) .. "  ·  held 10:00  ·  no deaths",
-        string.format("%d of their buffs and debuffs at %s or more", card.count, card.tier == 3 and "80%" or "50%"),
+        string.format(GetString(FURYSTANKTOOLS_CARD_NO), TIERS[card.tier], card.number),
+        GetString(FURYSTANKTOOLS_PASSED_2) .. T.DateTime(card.time) .. GetString(FURYSTANKTOOLS_YOUR_CLOCK),
+        GetString(FURYSTANKTOOLS_TAUNT_UP_3) .. TauntText(card.permille) .. GetString(FURYSTANKTOOLS_HELD_10_00_NO_DEATHS),
+        string.format(GetString(FURYSTANKTOOLS_OF_THEIR_BUFFS_AND_DEBUFFS_AT), card.count, card.tier == 3 and "80%" or "50%"),
         "",
-        "If the card you were shown says something else, it was changed.",
-        "A code can only catch an edited card. For proof beyond doubt, ask for the encounter log of that fight.",
+        GetString(FURYSTANKTOOLS_IF_THE_CARD_YOU_WERE_SHOWN),
+        GetString(FURYSTANKTOOLS_A_CODE_CAN_ONLY_CATCH_AN),
     }, "\n")
-    ShowText("Verify a card", "What the code says.", text, false)
+    ShowText(GetString(FURYSTANKTOOLS_VERIFY_A_CARD), GetString(FURYSTANKTOOLS_WHAT_THE_CODE_SAYS), text, false)
 end
 
 function Q.Init()

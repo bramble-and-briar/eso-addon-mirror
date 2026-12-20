@@ -54,7 +54,7 @@ local function ChestName(bag)
         name = GetCollectibleNickname(id)
         if name == "" then name = GetCollectibleName(id) end
     end
-    if name == "" then return "a storage chest" end
+    if name == "" then return GetString(FURYSARMORY_A_STORAGE_CHEST) end
     return Clean(name)
 end
 
@@ -118,16 +118,16 @@ function A.OwnedItems()
             end
         end
     end
-    Read(BAG_BACKPACK, "bag", "Bag")
+    Read(BAG_BACKPACK, "bag", GetString(FURYSARMORY_BAG_2))
     if A.StorageOn() then
         local isOpen = {}
         for _, bag in ipairs(A.OpenBags()) do
             isOpen[bag] = true
-            Read(bag, "open", IsHouseBankBag(bag) and ChestName(bag) or "Bank")
+            Read(bag, "open", IsHouseBankBag(bag) and ChestName(bag) or GetString(FURYSARMORY_BANK))
         end
         -- your bank can be read from anywhere
         for _, bag in ipairs({ BAG_BANK, BAG_SUBSCRIBER_BANK }) do
-            if not isOpen[bag] then Read(bag, "bank", "Bank") end
+            if not isOpen[bag] then Read(bag, "bank", GetString(FURYSARMORY_BANK)) end
         end
         for bag, chest in pairs(chests) do
             if not isOpen[bag] then
@@ -238,21 +238,21 @@ function A.GearWhere(target)
     for _, p in ipairs(plan) do
         local text
         if p.src == "worn" then
-            text = "|c5EE6A0Worn|r"
+            text = GetString(FURYSARMORY_WORN)
         elseif p.src == "later" then
-            text = "|c5EE6A0Worn, other slot|r"
+            text = GetString(FURYSARMORY_WORN_OTHER_SLOT)
         elseif p.src == "bag" then
-            text = "|c5CC2FFBag|r"
+            text = GetString(FURYSARMORY_BAG)
         elseif p.src == "missing" then
-            text = "|cFF6B86Not found|r"
+            text = GetString(FURYSARMORY_NOT_FOUND)
         else
             local copies, sig = 0, A.ItemSig(p.item.link)
             for _, it in ipairs(pool) do
                 if it.where == p.item.where and AWAY[it.kind] == AWAY[p.item.kind] and A.ItemSig(it.link) == sig then copies = copies + 1 end
             end
-            text = "|cFFC857" .. p.item.where .. (copies > 1 and (", " .. copies .. " copies") or "") .. "|r"
+            text = "|c" .. A.Theme.HEX.WARN .. p.item.where .. (copies > 1 and (", " .. copies .. GetString(FURYSARMORY_COPIES)) or "") .. "|r"
         end
-        if p.near then text = text .. " |cFFC857(near match)|r" end
+        if p.near then text = text .. GetString(FURYSARMORY_NEAR_MATCH) end
         where[p.g.e] = text
     end
     return where
@@ -477,9 +477,9 @@ function A.MoveTime(count) return count * MOVE_MS + 1000 end
 -- way) no longer blocks the next one: after 30 seconds it is let go.
 function A.StoreMoves(moves, done)
     if storing and GetFrameTimeSeconds() - storingAt > 30 then storing = false end
-    if storing then A.Msg("Still storing. Try again in a moment.") return end
-    if A.IsLoading() then A.Msg("Still loading. Try again in a moment.") return end
-    if #A.OpenBags() == 0 then A.Msg("The bank is closed, so nothing was stored. Open it and press Store again.") return end
+    if storing then A.Msg(GetString(FURYSARMORY_STILL_STORING_TRY_AGAIN_IN_A)) return end
+    if A.IsLoading() then A.Msg(GetString(FURYSARMORY_STILL_LOADING_TRY_AGAIN_IN_A)) return end
+    if #A.OpenBags() == 0 then A.Msg(GetString(FURYSARMORY_THE_BANK_IS_CLOSED_SO_NOTHING)) return end
     storing, storingAt = true, GetFrameTimeSeconds()
     A.RunMoves(moves, A.DepositSlot, nil, function(stopped)
         zo_callLater(function()
@@ -558,12 +558,12 @@ local function BankOpened()
         return
     end
     local name = pending.name or A.Var(pending.id).name
-    local function Count(n) return n == 1 and "1 piece" or (n .. " pieces") end
+    local function Count(n) return n == 1 and (GetString(FURYSARMORY_N1_PIECE)) or (n .. GetString(FURYSARMORY_PIECES)) end
     local parts = {}
-    if out > 0 then parts[#parts + 1] = Count(out) .. " out of the bank and on" end
-    if back > 0 then parts[#parts + 1] = Count(back) .. " you took off back in" end
-    A.Theme.Confirm("Finish " .. name, zo_strformat("<<1>> still has gear waiting: <<2>>.\n\nDo it now? Cancel forgets it and leaves everything where it is.", name, table.concat(parts, ", ")),
-        "Do it", function()
+    if out > 0 then parts[#parts + 1] = Count(out) .. GetString(FURYSARMORY_OUT_OF_THE_BANK_AND_ON) end
+    if back > 0 then parts[#parts + 1] = Count(back) .. GetString(FURYSARMORY_YOU_TOOK_OFF_BACK_IN) end
+    A.Theme.Confirm(GetString(FURYSARMORY_FINISH) .. name, zo_strformat(GetString(FURYSARMORY_STILL_HAS_GEAR_WAITING_DO_IT), name, table.concat(parts, ", ")),
+        GetString(FURYSARMORY_DO_IT), function()
             if A.Char().pending ~= pending or #A.OpenBags() == 0 then return end
             if pending.gear then
                 A.WearGear(pending.gear, pending.name, pending.back)

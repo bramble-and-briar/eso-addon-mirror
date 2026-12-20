@@ -5,9 +5,11 @@
 -- item's own (Figures.Of) made as the row is worded, into one record of the reading's columns at slot 1, so the
 -- Market words it with the cells it words a reading's row with; nothing is kept for a row.
 --
---   Rows.Read(rows, words, order) -> n, entries, unknown   hands the table the rows; n of them, of the list's
---                                 entries, of which `unknown` meet no item yet; with an order ("up" or "down"),
---                                 by name (MarketByName), else in the list's order
+--   Rows.Read(rows, words, sort, order) -> n, entries, unknown   hands the table the rows; n of them, of the
+--                                 list's entries, of which `unknown` meet no item yet; in the order of the
+--                                 Market's column `sort` ("name": by name, MarketByName; another that has a figure:
+--                                 that figure, as the Market's reading orders by it, MarketByFigure), "up" or
+--                                 "down"; else in the list's order
 --   Rows.Holds(item)              true where a row handed over at the last Read is of that item
 --   Rows.Of(item, now) -> R       the record of one row: R.<column>[1] for the columns of Readings.Market (kind,
 --                                 level, quality, each, stack, total, trader, ends, seller, price, conf, margin,
@@ -22,6 +24,7 @@ local ShoppingList = GM.ShoppingList
 local Items = GM.Items
 local Clock = GM.Clock
 local ByName = GM.MarketByName
+local ByFigure = GM.MarketByFigure
 
 local Rows = {}
 
@@ -42,7 +45,20 @@ local function Level(item)
   return Figures.Of(item, Clock.Seconds()).level
 end
 
-function Rows.Read(rows, words, order)
+-- By the Market's column, the figure an item is ordered by, as the reading's (engine/Readings' ValueOf); those of
+-- its listing only where one stands (nil: it has none).
+local function Figure(field, listing, sign)
+  return function(item)
+    local F = Figures.Of(item, Clock.Seconds())
+    return (not listing or F.has == 1) and (sign or 1) * F[field] or nil
+  end
+end
+
+local SORTS = { conf = Figure("conf"), count = Figure("count"), sells = Figure("sortSales"),
+  age = Figure("put", true, -1), price = Figure("repEach", true), profit = Figure("margin", true),
+  percent = Figure("percent", true), seen = Figure("seenAt", true) }
+
+function Rows.Read(rows, words, sort, order)
   for item in pairs(held) do
     held[item] = nil
   end
@@ -68,8 +84,10 @@ function Rows.Read(rows, words, order)
   for i = #listed, n + 1, -1 do
     listed[i] = nil
   end
-  if order then
+  if sort == "name" then
     ByName.Sort(listed, n, order == "down", Items.Name, Level)
+  elseif SORTS[sort] then
+    ByFigure.Sort(listed, n, order ~= "up", SORTS[sort])
   end
   for i = 1, n do
     rows:Add(listed[i])

@@ -88,7 +88,7 @@
 -- field's frames over
 -- the world's 2 ms were such pieces, one a frame as its first work (THE RULE), an item's making of up to 37 ms,
 -- three a second while prices were derived (console.log 105355). A job whose every piece is long adds itself only
--- where the work has the frame (features/diag/SaleChecks).
+-- where the work has the frame (features/wiring/SaleMeasure).
 --
 -- THE RULE, every job's: no step holds a frame past the share of the state it runs in. The scheduler hands each step
 -- its deadline, the end of the share left in this frame, and a step looks at the clock after every piece of its

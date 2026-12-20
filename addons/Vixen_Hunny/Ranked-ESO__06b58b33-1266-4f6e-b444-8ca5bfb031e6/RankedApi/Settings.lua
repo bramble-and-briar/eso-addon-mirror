@@ -28,8 +28,11 @@ local function CreateLAM(LAM)
               elseif not R.SetCode(text) then d("|cff5555[Ranked API] The code has 5 digits, or 16 letters and digits.|r") end
           end },
         { type = "checkbox", name = "Remember code", getFunc = R.GetRememberCode, setFunc = R.SetRememberCode },
+        { type = "header", name = "Duels" },
+        { type = "checkbox", name = "Ask to upload after each duel", tooltip = R.DUEL_AUTO_TIP,
+          getFunc = function() return R.sv.duelAuto end, setFunc = function(v) R.sv.duelAuto = v end },
         { type = "header", name = "Battlegrounds" },
-        { type = "checkbox", name = "Upload after each battleground", tooltip = R.BG_AUTO_TIP,
+        { type = "checkbox", name = "Ask to upload after each battleground", tooltip = R.BG_AUTO_TIP,
           getFunc = function() return R.sv.bgAuto end, setFunc = function(v) R.sv.bgAuto = v end },
         { type = "checkbox", name = "Send the full scoreboard", tooltip = R.BG_FULL_TIP,
           getFunc = function() return R.sv.bgFull end, setFunc = function(v) R.sv.bgFull = v end },
@@ -37,7 +40,7 @@ local function CreateLAM(LAM)
         { type = "button", name = "Open Cyrodiil screen", tooltip = "Also /cyroui.", func = function() R.Cyrodiil.UI:Open() end },
         { type = "checkbox", name = "Record Cyrodiil sessions", tooltip = R.CYRO_RECORD_TIP,
           getFunc = function() return R.sv.cyroRecord end, setFunc = function(v) R.Cyrodiil:SetRecording(v) end },
-        { type = "checkbox", name = "Upload after leaving Cyrodiil", tooltip = R.CYRO_AUTO_TIP,
+        { type = "checkbox", name = "Ask to upload after leaving Cyrodiil", tooltip = R.CYRO_AUTO_TIP,
           getFunc = function() return R.sv.cyroAuto end, setFunc = function(v) R.sv.cyroAuto = v end },
         { type = "header", name = "Website" },
         { type = "button", name = "Duel ladder", func = function() R.OpenLadderWebsite() end },
@@ -46,9 +49,10 @@ local function CreateLAM(LAM)
     })
 end
 
-R.BG_AUTO_TIP = "Opens your browser to send each finished battleground when you leave it. ESO asks first."
+R.DUEL_AUTO_TIP = "Asks whether to upload the result to the ladder when a duel ends. Off only saves it."
+R.BG_AUTO_TIP = "Asks whether to upload each finished battleground to the ladder when you leave it. Off only saves it."
 R.CYRO_RECORD_TIP = "Counts your kills, deaths, assists and Alliance Points in Cyrodiil, and your combat stats through LibFights if you have it. Turning it off still finishes the current visit."
-R.CYRO_AUTO_TIP = "Opens your browser to send the session when you leave Cyrodiil. ESO asks first. Long sessions take several links, one at a time."
+R.CYRO_AUTO_TIP = "Asks whether to upload the session to the ladder when you leave Cyrodiil. Off only saves it. Long sessions take several links, one at a time."
 R.BG_FULL_TIP = "Sends every stat: kills, damage, medals and fight data. Bigger matches take up to three links, so you upload once for each. Off sends only names, teams and scores in one link."
 
 local function Refresh()
@@ -121,6 +125,19 @@ function R.InitializeSettings()
             end,
         },
 
+        ---------------------------------------------------------------- Duels
+        {
+            type = LHAS.ST_SECTION,
+            label = "Duels",
+        },
+        {
+            type = LHAS.ST_CHECKBOX,
+            label = "Ask to upload after each duel",
+            tooltip = R.DUEL_AUTO_TIP,
+            getFunction = function() return R.sv.duelAuto end,
+            setFunction = function(value) R.sv.duelAuto = value end,
+        },
+
         ---------------------------------------------------------------- Battlegrounds
         {
             type = LHAS.ST_SECTION,
@@ -143,7 +160,7 @@ function R.InitializeSettings()
         },
         {
             type = LHAS.ST_CHECKBOX,
-            label = "Upload after each battleground",
+            label = "Ask to upload after each battleground",
             tooltip = R.BG_AUTO_TIP,
             getFunction = function() return R.sv.bgAuto end,
             setFunction = function(value) R.sv.bgAuto = value end,
@@ -198,7 +215,7 @@ function R.InitializeSettings()
         },
         {
             type = LHAS.ST_CHECKBOX,
-            label = "Upload after leaving Cyrodiil",
+            label = "Ask to upload after leaving Cyrodiil",
             tooltip = R.CYRO_AUTO_TIP,
             getFunction = function() return R.sv.cyroAuto end,
             setFunction = function(value) R.sv.cyroAuto = value end,

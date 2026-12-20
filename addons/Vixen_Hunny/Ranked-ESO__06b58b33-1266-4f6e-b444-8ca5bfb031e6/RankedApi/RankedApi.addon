@@ -1,12 +1,13 @@
-## Title: Ranked API
-## Author: you
-## Version: 0.9.0
+## Title: Ranked ESO
+## Author: Vixen Hunny
+## Version: 0.9.1
 ## APIVersion: 101051 101052
 ## SavedVariables: RankedApi_SV
 ## OptionalDependsOn: LibHarvensAddonSettings>=20201 LibAddonMenu-2.0 LibFights LibQRCode
 
 Crypto.lua
 Core.lua
+Prompt.lua
 Battlegrounds.lua
 BattlegroundRecorder.lua
 Cyrodiil.lua

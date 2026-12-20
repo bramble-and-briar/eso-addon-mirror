@@ -10,6 +10,7 @@
 
 ESQL.lua
 ESQL_UI.lua
+ESQL_QR.lua
 ESQL_Console.lua
 ESQL_Init.lua
 Bindings.xml

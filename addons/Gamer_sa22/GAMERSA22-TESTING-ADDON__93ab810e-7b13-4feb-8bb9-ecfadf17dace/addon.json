@@ -1,0 +1,16 @@
+{
+  "archive_path": "addons/Gamer_sa22/GAMERSA22-TESTING-ADDON__93ab810e-7b13-4feb-8bb9-ecfadf17dace",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Gamer_sa22",
+  "canonical_id": "bethesda:93ab810e-7b13-4feb-8bb9-ecfadf17dace",
+  "content_id": "93ab810e-7b13-4feb-8bb9-ecfadf17dace",
+  "deleted": false,
+  "fingerprint": "dcc0aebf7c749b2a3231f651891c4ec0463212b282bfe4f7c5506b960a50abff",
+  "platform": "console",
+  "published": true,
+  "source": "bethesda",
+  "source_id": "93ab810e-7b13-4feb-8bb9-ecfadf17dace",
+  "source_url": "https://mods.bethesda.net/en/elderscrollsonline/details/93ab810e-7b13-4feb-8bb9-ecfadf17dace",
+  "title": "GAMERSA22 TESTING ADDON"
+}

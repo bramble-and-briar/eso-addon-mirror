@@ -21,8 +21,8 @@
 --         about = "Shows only items with a deal." },          -- what the filter does, beside the page (below)
 --       { id = "seen",  kind = "choice", label = "Seen",  default = "week",
 --         options = { { id = "day", label = "1d" }, { id = "week", label = "7d" } } },
---       { id = "categories", kind = "set", label = "Category", stays = true,
---         options = { { id = "gear", label = "Craftable Gear" }, { id = "motif", label = "Motifs" } } },
+--       { id = "guilds", kind = "set", label = "Guild", stays = true,
+--         options = { { id = "1", label = "Blue Guild" }, { id = "2", label = "Red Guild" } } },
 --       Views.SEARCH,                           -- the search box, the last filter, where a view has one
 --     },
 --     stick   = "shoppingList",                 -- a tick of its own the left stick's click toggles (below)
@@ -97,6 +97,9 @@
 --   group(row, place)    the group a row belongs to, any value: a line is drawn along the top of a row whose group
 --                        differs from the row's above, and the triggers jump from group to group as from heading to
 --                        heading (ui/TableSections.lua). No row is added for it
+--   span(row, place)     words across a row of another kind among the view's rows, and its icon: the row is drawn
+--                        as those words after the icon, no cell asked and no frame (ui/TableDraw.lua); nil for a
+--                        row of the view's own kind. The cursor stops on it, its actions and tooltip see it
 --   words(row, place, add)  the row's own words, each line through add(text): where beside gives a link, they are
 --                        written under the item's tooltip, after the features' lines
 --
@@ -116,6 +119,10 @@
 --                                reading may ask it for each option
 -- An option of a set may name the id it was split from, was = "recipe": a value kept before the split that leaves
 -- that id out opens with this option left out too (the Market's Recipes and Furnishing Plans).
+-- A PANEL's filter (kind = "panel", with a label for the log) is a value the view's own panel sets: kept, reset and
+-- handed in ask.filters as any filter, drawn nowhere on the row; its value is text, "" for none. An OPENER (kind =
+-- "open": open = function() ... end, words = function(values) return text end) is drawn on the row as a dropdown
+-- is, "Filters: 2", and a press on it runs open(); it holds no value (the Market's Filters).
 -- A row holds Filters.LABELS filters at the most, a set Filters.LINES options, and the words go last
 -- (the search box sits at the row's end).
 -- The right stick's click (Reset Search, as the game's own trader names it) puts every filter back to its default
@@ -154,7 +161,7 @@ Views.COLUMNS_MOST = 10
 Views.SEARCH = { id = "words", kind = "words", label = "Search",
   about = "Shows only items whose name holds every word you type; part of a word is enough. Click the right stick to empty it and put the filters back as they were; a filter whose own words say Reset Search leaves it keeps your choice." }
 
-local KINDS = { tick = true, choice = true, set = true, words = true }
+local KINDS = { tick = true, choice = true, set = true, words = true, panel = true, open = true }
 local COLUMN_KINDS = { name = true, words = true, figure = true, symbol = true, icon = true }
 
 local views = {}
@@ -221,8 +228,11 @@ end
 
 local function CheckFilters(view)
   local byId = {}
-  local count = #(view.filters or {})
-  if count > Filters.LABELS then
+  local count, drawn = #(view.filters or {}), 0
+  for i = 1, count do
+    drawn = drawn + (view.filters[i].kind ~= "panel" and 1 or 0)
+  end
+  if drawn > Filters.LABELS then
     Fault(view, "has more filters than the filter row has places")
   end
   for i = 1, count do
@@ -231,13 +241,16 @@ local function CheckFilters(view)
       Fault(view, "has a filter with no id, or an id twice")
     end
     if not KINDS[filter.kind] then
-      Fault(view, "has a filter \"" .. filter.id .. "\" that is no tick, choice, set or words")
+      Fault(view, "has a filter \"" .. filter.id .. "\" that is no tick, choice, set, words, panel or opener")
     end
     if (filter.kind == "choice" or filter.kind == "set") and not (type(filter.options) == "table" and filter.options[1]) then
       Fault(view, "has a " .. filter.kind .. " \"" .. filter.id .. "\" with no options")
     end
     if filter.kind == "set" and #filter.options > Filters.LINES then
       Fault(view, "has a set \"" .. filter.id .. "\" with more options than its list has lines")
+    end
+    if filter.kind == "open" and type(filter.open) ~= "function" then
+      Fault(view, "has an opener \"" .. filter.id .. "\" with no open function")
     end
     if filter.kind == "words" and i ~= count then
       Fault(view, "has its words \"" .. filter.id .. "\" before another filter: the search box goes last")
@@ -280,7 +293,7 @@ function Views.Declare(view)
   if view.status ~= nil and (type(view.status) ~= "function" or view.filters and view.filters[1]) then
     Fault(view, "has a status that is no function, or status and filters: they share the band above the table")
   end
-  for _, mark in ipairs({ "frame", "heading", "group", "words" }) do
+  for _, mark in ipairs({ "frame", "heading", "group", "span", "words" }) do
     if view[mark] ~= nil and type(view[mark]) ~= "function" then
       Fault(view, "has a " .. mark .. " that is no function")
     end

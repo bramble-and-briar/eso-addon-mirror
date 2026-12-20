@@ -79,9 +79,9 @@ end
 
 -- Puts every window back where it first was (asked first: it can't be undone).
 function QOL.ResetPlaces()
-    QOL.Theme.Confirm("Reset places",
-        "Put every Quality of Life window (action bar, group frames, companions, resource bars, side panel, stack tracker, LOG marker, survey list, quickslot picker) back where it first was, and the game's prompts, revive bar and death panel back where the game had them?",
-        "Reset", function()
+    QOL.Theme.Confirm(GetString(FURYSQUALITYOFLIFE_RESET_PLACES),
+        GetString(FURYSQUALITYOFLIFE_PUT_EVERY_QUALITY_OF_LIFE_WINDOW),
+        GetString(FURYSQUALITYOFLIFE_RESET), function()
             local sv = QOL.SV()
             for _, key in ipairs(PLACES) do sv[key] = QOL.defaults[key] end
             RefreshAll()

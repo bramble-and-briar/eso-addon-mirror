@@ -5,7 +5,7 @@ local AS = FurysAccountSync
 local panel
 
 local function ModeChoices()
-    return { "Off", "Ask me when I log in", "Automatically when I log in" }, { "off", "ask", "auto" }
+    return { GetString(FURYSACCOUNTSYNC_OFF), GetString(FURYSACCOUNTSYNC_ASK_ME_WHEN_I_LOG_IN), GetString(FURYSACCOUNTSYNC_AUTOMATICALLY_WHEN_I_LOG_IN) }, { "off", "ask", "auto" }
 end
 
 -- Every feature sits in its own box that opens and closes. 1.0.5: done by the shared file
@@ -23,7 +23,7 @@ function AS.InitSettings()
     panel = LAM:RegisterAddonPanel("FurysAccountSync_Settings", {
         type = "panel",
         name = AS.title,
-        displayName = "|cA08CFF" .. AS.title .. "|r",
+        displayName = "|c" .. AS.Theme.HEX.VIOLET .. AS.title .. "|r",
         author = "Furyous",
         version = AS.version,
         website = "https://www.esoui.com/downloads/info5106.html",
@@ -33,39 +33,39 @@ function AS.InitSettings()
 
     local controls = {
         { type = "description",
-          text = "Make your other accounts on this PC match your main one. /fas opens the window. Everything starts turned off, " ..
-                 "and nothing changes on an account until you say so there (Apply, or At login set to Automatic). " ..
-                 "Start here walks you through the first setup. Each part below sits in its own box: click a box to open it." },
-        { type = "button", name = "Start here", width = "half",
-          tooltip = "A short guide through the first setup: the main account, what to copy, which addons and how to use it.\n(also /fas start)",
+          text = GetString(FURYSACCOUNTSYNC_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS) ..
+                 GetString(FURYSACCOUNTSYNC_AND_NOTHING_CHANGES_ON_AN_ACCOUNT) ..
+                 GetString(FURYSACCOUNTSYNC_START_HERE_WALKS_YOU_THROUGH_THE) },
+        { type = "button", name = GetString(FURYSACCOUNTSYNC_START_HERE), width = "half",
+          tooltip = GetString(FURYSACCOUNTSYNC_A_SHORT_GUIDE_THROUGH_THE_FIRST),
           func = function() AS.ShowWalkthrough() end },
-        { type = "button", name = "Open the window", width = "half",
-          tooltip = "Opens the Fury's Account Sync window (/fas), which shows the setup steps and what would change.",
+        { type = "button", name = GetString(FURYSACCOUNTSYNC_OPEN_THE_WINDOW), width = "half",
+          tooltip = GetString(FURYSACCOUNTSYNC_OPENS_THE_FURY_S_ACCOUNT_SYNC),
           func = function() AS.OpenWindow() end },
         { type = "description",
           text = function()
               if AS.OtherSyncActive() then
-                  return "|cFFC857Synced Account Settings is turned on for this account. It puts its own saved settings and keybinds back " ..
-                         "after every login, so nothing is copied here while it is on.|r"
+                  return GetString(FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_TURNED_ON_2) ..
+                         GetString(FURYSACCOUNTSYNC_AFTER_EVERY_LOGIN_SO_NOTHING_IS)
               end
               return ""
           end },
 
-        { type = "header", name = "In this order", group = true },
-        { type = "header", name = "1. Main account", tip = "Which account the others copy, its snapshots and the same keybinds on all its characters." },
+        { type = "header", name = GetString(FURYSACCOUNTSYNC_IN_THIS_ORDER), group = true },
+        { type = "header", name = GetString(FURYSACCOUNTSYNC_N1_MAIN_ACCOUNT), tip = GetString(FURYSACCOUNTSYNC_WHICH_ACCOUNT_THE_OTHERS_COPY_ITS) },
         { type = "description",
           text = function()
-              if not sv.main then return "No main account chosen yet. Log in on the account the others should look like and press the button." end
-              if AS.IsMain() then return "This account (" .. AS.Theme.Account(sv.main) .. ") is the main." end
-              return "The main account is " .. AS.Theme.Account(sv.main) .. ". Snapshot: " ..
-                     (sv.snapshot and AS.When(sv.snapshot.time) or "none yet") .. "."
+              if not sv.main then return GetString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_LOG) end
+              if AS.IsMain() then return GetString(FURYSACCOUNTSYNC_THIS_ACCOUNT) .. AS.Theme.Account(sv.main) .. GetString(FURYSACCOUNTSYNC_IS_THE_MAIN) end
+              return GetString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS) .. AS.Theme.Account(sv.main) .. GetString(FURYSACCOUNTSYNC_SNAPSHOT_2) ..
+                     (sv.snapshot and AS.When(sv.snapshot.time) or GetString(FURYSACCOUNTSYNC_NONE_YET)) .. "."
           end },
-        { type = "button", name = "Make this the main",
-          tooltip = "The account you're on becomes the one the others copy. You can change it later. A pop-up asks first. If another account is the main now, that account's snapshot is removed so you take a new one here.",
+        { type = "button", name = GetString(FURYSACCOUNTSYNC_MAKE_THIS_THE_MAIN),
+          tooltip = GetString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES),
           disabled = function() return AS.IsMain() end,
           func = function() AS.MakeMain() end },
-        { type = "checkbox", name = "Take a snapshot automatically",
-          tooltip = "On the main account, saves a fresh snapshot every time you log out, reload or change zones, so it's never out of date. Greyed out on every other account. Starts turned off.",
+        { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_TAKE_A_SNAPSHOT_AUTOMATICALLY),
+          tooltip = GetString(FURYSACCOUNTSYNC_ON_THE_MAIN_ACCOUNT_SAVES_A),
           disabled = function() return not AS.IsMain() end,
           getFunc = function() return sv.autoSnapshot end,
           setFunc = function(v) sv.autoSnapshot = v end },
@@ -73,55 +73,55 @@ function AS.InitSettings()
           text = function()
               if not AS.IsMain() then return "" end
               local name = AS.MainCharName()
-              if not name then return "Main character: none yet. Press Take snapshot in /fas on the character the others should copy." end
-              return "Main character: " .. name .. ". Automatic snapshots only come from this character. Pressing Take snapshot on another character makes that one the main character."
+              if not name then return GetString(FURYSACCOUNTSYNC_MAIN_CHARACTER_NONE_YET_PRESS_TAKE) end
+              return GetString(FURYSACCOUNTSYNC_MAIN_CHARACTER) .. name .. GetString(FURYSACCOUNTSYNC_AUTOMATIC_SNAPSHOTS_ONLY_COME_FROM_THIS)
           end },
-        { type = "checkbox", name = "Same game settings on all this account's characters",
-          tooltip = "The game keeps its settings per character, so a setting you change on one character (Loot History, for one) stays as it was on your others. With this on, every other character on the main account takes the main character's game settings when you log in on it: the Settings pages and chat colors, text size and fade ticked under 3. What to copy. Change them on the main character: a setting changed on another character goes back at its next login. Greyed out on every other account (they copy with Apply). Starts turned off.",
+        { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_SAME_GAME_SETTINGS_ON_ALL_THIS),
+          tooltip = GetString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_ITS_SETTINGS_PER),
           disabled = function() return not AS.IsMain() end,
           getFunc = function() return sv.mainSettings end,
           setFunc = function(v)
               sv.mainSettings = v
               if v and AS.IsMain() and not AS.IsMainChar() then AS.CopySettingsHere() end
           end },
-        { type = "button", name = "Copy settings here",
-          tooltip = "Gives the character you're on the main character's game settings and chat look right now (also /fas game). Keybinds and addon settings don't change. Greyed out on the main character and on other accounts.",
+        { type = "button", name = GetString(FURYSACCOUNTSYNC_COPY_SETTINGS_HERE),
+          tooltip = GetString(FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON),
           disabled = function() return not AS.IsMain() or AS.IsMainChar() or not sv.snapshot end,
           func = function() AS.CopySettingsHere() end },
-        { type = "checkbox", name = "Same keybinds on all this account's characters",
-          tooltip = "The game keeps keybinds per character, so a key you set on one character is missing on your others. With this on, every other character on the main account takes the main character's keybinds when you log in on it, game and addon keys alike. Set your keys on the main character: a key changed on another character goes back at its next login. Greyed out on every other account (they copy with Apply). Starts turned off.",
+        { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_SAME_KEYBINDS_ON_ALL_THIS_ACCOUNT),
+          tooltip = GetString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_KEYBINDS_PER_CHARACTER),
           disabled = function() return not AS.IsMain() end,
           getFunc = function() return sv.mainKeys end,
           setFunc = function(v)
               sv.mainKeys = v
               if v and AS.IsMain() and not AS.IsMainChar() then AS.CopyKeysHere() end
           end },
-        { type = "button", name = "Copy keybinds here",
-          tooltip = "Gives the character you're on the main character's keybinds right now (also /fas keys). Only keybinds change. Greyed out on the main character and on other accounts.",
+        { type = "button", name = GetString(FURYSACCOUNTSYNC_COPY_KEYBINDS_HERE),
+          tooltip = GetString(FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON_2),
           disabled = function() return not AS.IsMain() or AS.IsMainChar() or not sv.snapshot end,
           func = function() AS.CopyKeysHere() end },
-        { type = "checkbox", name = "Same chat and meter spots on all characters",
-          tooltip = "The game keeps the chat window's place and size, the frame rate and ping meter and the quest tracker per character, so each of your characters can have them somewhere else. With this on, every other character on the main account takes the main character's when you log in on it, then a pop-up asks to reload the UI so they show. Move them on the main character: the others follow at their next login. Greyed out on every other account (they copy with Apply). Starts turned off.",
+        { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_SAME_CHAT_AND_METER_SPOTS_ON),
+          tooltip = GetString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_THE_CHAT_WINDOW),
           disabled = function() return not AS.IsMain() end,
           getFunc = function() return sv.mainLayout end,
           setFunc = function(v)
               sv.mainLayout = v
               if v and AS.IsMain() and not AS.IsMainChar() then AS.CopyLayoutHere() end
           end },
-        { type = "button", name = "Copy window spots here",
-          tooltip = "Gives the character you're on the main character's chat window place and size, frame rate and ping meter and quest tracker right now (also /fas windows). A pop-up asks to reload the UI so they show. Greyed out on the main character and on other accounts.",
+        { type = "button", name = GetString(FURYSACCOUNTSYNC_COPY_WINDOW_SPOTS_HERE),
+          tooltip = GetString(FURYSACCOUNTSYNC_GIVES_THE_CHARACTER_YOU_RE_ON_3),
           disabled = function() return not AS.IsMain() or AS.IsMainChar() or not AS.MainCharName() end,
           func = function() AS.CopyLayoutHere() end },
 
-        { type = "header", name = "2. This account", tip = "Whether this account copies the main's setup when you log in." },
+        { type = "header", name = GetString(FURYSACCOUNTSYNC_N2_THIS_ACCOUNT), tip = GetString(FURYSACCOUNTSYNC_WHETHER_THIS_ACCOUNT_COPIES_THE_MAIN) },
         { type = "description",
           text = function()
-              if not sv.main then return "Greyed out until a main account is chosen above." end
-              if AS.IsMain() then return "Greyed out because this is the main account. It has nothing to copy. Log in on another account to set this there." end
-              return "The same choice is the \"At login\" button in the /fas window."
+              if not sv.main then return GetString(FURYSACCOUNTSYNC_GREYED_OUT_UNTIL_A_MAIN_ACCOUNT) end
+              if AS.IsMain() then return GetString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE) end
+              return GetString(FURYSACCOUNTSYNC_THE_SAME_CHOICE_IS_THE_AT)
           end },
-        { type = "dropdown", name = "Copy the main's setup",
-          tooltip = "On this account, when the main has a newer snapshot than the character you log in on: do nothing, show what would change and wait for Apply, or apply it straight away. The game keeps settings per character, so each character copies once.",
+        { type = "dropdown", name = GetString(FURYSACCOUNTSYNC_COPY_THE_MAIN_S_SETUP),
+          tooltip = GetString(FURYSACCOUNTSYNC_ON_THIS_ACCOUNT_WHEN_THE_MAIN),
           choices = names, choicesValues = values,
           disabled = function() return AS.IsMain() or not sv.main end,
           getFunc = function() return AS.AccountRecord().mode end,
@@ -130,97 +130,97 @@ function AS.InitSettings()
               AS.RefreshWindow()
           end },
 
-        { type = "header", name = "3. What to copy", tip = "Game settings pages, keybinds, chat look, addon settings and window layout." },
+        { type = "header", name = GetString(FURYSACCOUNTSYNC_N3_WHAT_TO_COPY), tip = GetString(FURYSACCOUNTSYNC_GAME_SETTINGS_PAGES_KEYBINDS_CHAT_LOOK) },
         { type = "description",
-          text = "Graphics and sound are already the same for every account on this PC, so they aren't listed." },
+          text = GetString(FURYSACCOUNTSYNC_GRAPHICS_AND_SOUND_ARE_ALREADY_THE) },
     }
 
     for _, p in ipairs(AS.PANELS) do
         controls[#controls + 1] = {
-            type = "checkbox", name = "Settings: " .. p.name,
-            tooltip = "Everything on the game's " .. p.name .. " settings page.",
+            type = "checkbox", name = GetString(FURYSACCOUNTSYNC_SETTINGS_2) .. p.name,
+            tooltip = GetString(FURYSACCOUNTSYNC_EVERYTHING_ON_THE_GAME_S) .. p.name .. GetString(FURYSACCOUNTSYNC_SETTINGS_PAGE),
             getFunc = function() return sv.what.panels[p.key] end,
             setFunc = function(v) sv.what.panels[p.key] = v; AS.RefreshWindow() end,
         }
     end
     controls[#controls + 1] = {
-        type = "checkbox", name = "Keybinds",
-        tooltip = "Every key you can rebind, including addon keybinds. An addon's keybind is copied once that addon is turned on for the account.",
+        type = "checkbox", name = GetString(FURYSACCOUNTSYNC_KEYBINDS_3),
+        tooltip = GetString(FURYSACCOUNTSYNC_EVERY_KEY_YOU_CAN_REBIND_INCLUDING),
         getFunc = function() return sv.what.keybinds end,
         setFunc = function(v) sv.what.keybinds = v; AS.RefreshWindow() end,
     }
     controls[#controls + 1] = {
-        type = "checkbox", name = "Chat colors, text size and fade",
-        tooltip = "The color of each chat channel, the chat text size and how far the chat window fades.",
+        type = "checkbox", name = GetString(FURYSACCOUNTSYNC_CHAT_COLORS_TEXT_SIZE_AND_FADE),
+        tooltip = GetString(FURYSACCOUNTSYNC_THE_COLOR_OF_EACH_CHAT_CHANNEL),
         getFunc = function() return sv.what.chat end,
         setFunc = function(v) sv.what.chat = v; AS.RefreshWindow() end,
     }
     controls[#controls + 1] = {
         type = "description",
-        text = "|cFF6B86Warning: copying addon settings can break an addon.|r |cFFC857Some addons keep things that belong to one account or one character in with their settings. Copy with care: check your addons after the reload, and use \"Undo addon copies\" below if one misbehaves. It puts back what the account had, for a month.|r",
+        text = GetString(FURYSACCOUNTSYNC_WARNING_COPYING_ADDON_SETTINGS_CAN_BREAK_2),
     }
     controls[#controls + 1] = {
-        type = "checkbox", name = "Addon settings",
-        warning = "Copying addon settings can break an addon. Check your addons after the reload. \"Undo addon copies\" puts back what the account had.",
-        tooltip = "The settings of the addons on this addon's list that are turned on for this account: options, colors, window positions. Their stats, logs and collected data stay as this account has them, and addons that only hold data are never touched. Ends with a UI reload. Starts turned off.",
+        type = "checkbox", name = GetString(FURYSACCOUNTSYNC_ADDON_SETTINGS_2),
+        warning = GetString(FURYSACCOUNTSYNC_COPYING_ADDON_SETTINGS_CAN_BREAK_AN),
+        tooltip = GetString(FURYSACCOUNTSYNC_THE_SETTINGS_OF_THE_ADDONS_ON),
         getFunc = function() return sv.what.addons end,
         setFunc = function(v) sv.what.addons = v; AS.RefreshWindow() end,
     }
     controls[#controls + 1] = {
-        type = "checkbox", name = "Chat window, meters, quest tracker and HUD",
-        tooltip = "Where the base game's chat window, frame rate and ping meters and quest tracker sit, taken from the character the snapshot was made on, and where the HUD windows sit that you moved in the game's own HUD editor (those are kept once per account). Ends with a UI reload. Starts turned off.",
+        type = "checkbox", name = GetString(FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND),
+        tooltip = GetString(FURYSACCOUNTSYNC_WHERE_THE_BASE_GAME_S_CHAT),
         getFunc = function() return sv.what.layout end,
         setFunc = function(v) sv.what.layout = v; AS.RefreshWindow() end,
     }
     -- One tickbox per listed addon, in a fold-out, so addon settings can be copied a few at a time.
     local pickBoxes = {
         { type = "description",
-          text = "Only a small set of well-known addons is ticked to begin with. Tick more one at a time: copy, check that addon in game, then tick the next. The names are the addons' saved-data names. An addon that isn't running on this account is greyed out." },
-        { type = "button", name = "Tick starter set only",
-          tooltip = "Back to how a new install starts: the small set of well-known addons ticked, everything else unticked.",
+          text = GetString(FURYSACCOUNTSYNC_ONLY_A_SMALL_SET_OF_WELL) },
+        { type = "button", name = GetString(FURYSACCOUNTSYNC_TICK_STARTER_SET_ONLY),
+          tooltip = GetString(FURYSACCOUNTSYNC_BACK_TO_HOW_A_NEW_INSTALL),
           func = function() ZO_ClearTable(sv.pick); AS.RefreshWindow() end },
-        { type = "button", name = "Untick all",
-          tooltip = "Unticks every addon here, so Apply copies no addon settings until you tick some.",
+        { type = "button", name = GetString(FURYSACCOUNTSYNC_UNTICK_ALL),
+          tooltip = GetString(FURYSACCOUNTSYNC_UNTICKS_EVERY_ADDON_HERE_SO_APPLY),
           func = function() for _, name in ipairs(AS.SortedCopiedNames()) do sv.pick[name] = false end; AS.RefreshWindow() end },
     }
     for _, name in ipairs(AS.SortedCopiedNames()) do
         pickBoxes[#pickBoxes + 1] = {
             type = "checkbox", name = name,
-            tooltip = "Copy this addon's settings from the main when \"Addon settings\" is ticked. Greyed out while the addon isn't running on this account.",
+            tooltip = AS.PickTip(name, GetString(FURYSACCOUNTSYNC_COPY_THIS_ADDON_S_SETTINGS_FROM)),
             disabled = function() return type(_G[name]) ~= "table" end,
             getFunc = function() return AS.IsPicked(name) end,
             setFunc = function(v) AS.SetPicked(name, v); AS.RefreshWindow() end,
         }
     end
     controls[#controls + 1] = {
-        type = "submenu", name = "4. Which addons",
-        tooltip = "Click to show or hide the Which addons settings. Pick the addons whose settings are copied, one at a time. Starts with a small well-known set.",
+        type = "submenu", name = GetString(FURYSACCOUNTSYNC_N4_WHICH_ADDONS),
+        tooltip = GetString(FURYSACCOUNTSYNC_CLICK_TO_SHOW_OR_HIDE_THE),
         controls = pickBoxes,
     }
-    controls[#controls + 1] = { type = "header", name = "Extras", group = true }
-    controls[#controls + 1] = { type = "header", name = "Undo addon copies", tip = "Put back the addon settings this account had before it copied, for one addon or all of them." }
+    controls[#controls + 1] = { type = "header", name = GetString(FURYSACCOUNTSYNC_EXTRAS), group = true }
+    controls[#controls + 1] = { type = "header", name = GetString(FURYSACCOUNTSYNC_UNDO_ADDON_COPIES), tip = GetString(FURYSACCOUNTSYNC_PUT_BACK_THE_ADDON_SETTINGS_THIS) }
     controls[#controls + 1] = {
         type = "description",
         text = function()
             local names = AS.UndoNames()
-            if #names == 0 then return "Undo one addon: nothing has been copied on this account yet." end
-            return "Undo one addon: this account can undo " .. table.concat(names, ", ") .. "."
+            if #names == 0 then return GetString(FURYSACCOUNTSYNC_UNDO_ONE_ADDON_NOTHING_HAS_BEEN) end
+            return GetString(FURYSACCOUNTSYNC_UNDO_ONE_ADDON_THIS_ACCOUNT_CAN) .. table.concat(names, ", ") .. "."
         end,
     }
     controls[#controls + 1] = {
-        type = "editbox", name = "Undo one addon",
-        tooltip = "Type one of the names listed above and press Enter. After a pop-up that lets you cancel, that addon gets back the settings this account had before it copied, it is unticked, and the UI reloads. Every other addon stays copied.",
+        type = "editbox", name = GetString(FURYSACCOUNTSYNC_UNDO_ONE_ADDON),
+        tooltip = GetString(FURYSACCOUNTSYNC_TYPE_ONE_OF_THE_NAMES_LISTED),
         getFunc = function() return "" end,
         setFunc = function(text) if zo_strtrim(text) ~= "" then AS.UndoOne(text) end end,
     }
     controls[#controls + 1] = {
-        type = "button", name = "Undo addon copies",
-        tooltip = "Puts back the addon settings and window layout this account had before it first copied the main's, then reloads the UI after a pop-up that lets you cancel. They are kept for a month after that first copy.",
-        warning = "Asks first, then reloads the UI.",
+        type = "button", name = GetString(FURYSACCOUNTSYNC_UNDO_ADDON_COPIES),
+        tooltip = GetString(FURYSACCOUNTSYNC_PUTS_BACK_THE_ADDON_SETTINGS_AND),
+        warning = GetString(FURYSACCOUNTSYNC_ASKS_FIRST_THEN_RELOADS_THE_UI),
         disabled = function() return AS.UndoInfo() == nil end,
         func = function() AS.Undo() end,
     }
-    controls[#controls + 1] = { type = "header", name = "Addons that aren't on the list", tip = "Copy an addon this addon doesn't know, by its saved-data name." }
+    controls[#controls + 1] = { type = "header", name = GetString(FURYSACCOUNTSYNC_ADDONS_THAT_AREN_T_ON_THE_2), tip = GetString(FURYSACCOUNTSYNC_COPY_AN_ADDON_THIS_ADDON_DOESN) }
     controls[#controls + 1] = {
         type = "description",
         text = function()
@@ -231,104 +231,105 @@ function AS.InitSettings()
             local added = {}
             for name in pairs(sv.extra) do added[#added + 1] = name end
             table.sort(added)
-            local text = "\"Addon settings\" copies the addons this addon knows. For any other addon it can't tell settings from data, so it leaves it alone. " ..
-                "You can add one here by its saved-data name. Then everything it keeps for the whole account is copied, data included, " ..
-                "so only add addons that hold settings. |cFF6B86This can break that addon on the account.|r \"Undo addon copies\" covers these too. Nothing is added to start with."
+            local text = GetString(FURYSACCOUNTSYNC_ADDON_SETTINGS_COPIES_THE_ADDONS_THIS) ..
+                GetString(FURYSACCOUNTSYNC_YOU_CAN_ADD_ONE_HERE_BY) ..
+                GetString(FURYSACCOUNTSYNC_SO_ONLY_ADD_ADDONS_THAT_HOLD)
             if not sv.main then
-                text = text .. "\n\nChoose a main account first."
+                text = text .. GetString(FURYSACCOUNTSYNC_CHOOSE_A_MAIN_ACCOUNT_FIRST)
             elseif #found > 0 then
-                text = text .. "\n\nRunning here and not on the list: |cECEAF8" .. table.concat(found, ", ") .. "|r"
+                text = text .. GetString(FURYSACCOUNTSYNC_RUNNING_HERE_AND_NOT_ON_THE) .. table.concat(found, ", ") .. "|r"
             else
-                text = text .. "\n\nEvery running addon with settings for the main is on the list or added."
+                text = text .. GetString(FURYSACCOUNTSYNC_EVERY_RUNNING_ADDON_WITH_SETTINGS_FOR)
             end
-            if #added > 0 then text = text .. "\n\nAdded by you: |c5EE6A0" .. table.concat(added, ", ") .. "|r" end
+            if #added > 0 then text = text .. GetString(FURYSACCOUNTSYNC_ADDED_BY_YOU) .. table.concat(added, ", ") .. "|r" end
             return text
         end,
     }
     controls[#controls + 1] = {
-        type = "editbox", name = "Also copy this addon",
-        tooltip = "Type an addon's saved-data name exactly as listed above (capitals matter) and press Enter. Its account-wide saved data is then copied from the main with the other addon settings. Starts empty.",
+        type = "editbox", name = GetString(FURYSACCOUNTSYNC_ALSO_COPY_THIS_ADDON),
+        tooltip = GetString(FURYSACCOUNTSYNC_TYPE_AN_ADDON_S_SAVED_DATA),
         getFunc = function() return "" end,
         setFunc = function(text)
             if zo_strtrim(text) == "" then return end
             local ok, why = AS.AddExtra(text)
-            if ok then AS.Msg(zo_strtrim(text) .. " is now copied with the other addon settings.") else AS.Msg(why) end
+            if ok then AS.Msg(zo_strtrim(text) .. GetString(FURYSACCOUNTSYNC_IS_NOW_COPIED_WITH_THE_OTHER)) else AS.Msg(why) end
             AS.RefreshWindow()
         end,
     }
     controls[#controls + 1] = {
-        type = "button", name = "Remove the ones I added",
-        tooltip = "Empties your own list, so only the built-in list is copied again. Settings that were already copied stay as they are.",
+        type = "button", name = GetString(FURYSACCOUNTSYNC_REMOVE_THE_ONES_I_ADDED),
+        tooltip = GetString(FURYSACCOUNTSYNC_EMPTIES_YOUR_OWN_LIST_SO_ONLY),
         disabled = function() return next(sv.extra) == nil end,
-        func = function() ZO_ClearTable(sv.extra); AS.Msg("Your added addons are removed from the copy list."); AS.RefreshWindow() end,
+        func = function() ZO_ClearTable(sv.extra); AS.Msg(GetString(FURYSACCOUNTSYNC_YOUR_ADDED_ADDONS_ARE_REMOVED_FROM)); AS.RefreshWindow() end,
     }
 
-    controls[#controls + 1] = { type = "header", name = "Character builds", tip = "Save a character's skill bars, champion stars, quickslots and gear, and load them onto any character.",
+    controls[#controls + 1] = { type = "header", name = GetString(FURYSACCOUNTSYNC_CHARACTER_BUILDS), tip = GetString(FURYSACCOUNTSYNC_SAVE_A_CHARACTER_S_SKILL_BARS),
         state = function() return AS.BuildsShown() end }
     controls[#controls + 1] = {
         type = "description",
-        text = "|cFFC857Character builds are moving to Fury's Armory Toolset, which has better build features (full skills, attributes and champion points, gear from the bank, more builds than armory slots).|r With Fury's Armory Toolset on, your builds are brought over to it as shared builds and this section steps aside. Your saved builds stay here as they are.",
+        text = GetString(FURYSACCOUNTSYNC_CHARACTER_BUILDS_ARE_MOVING_TO_FURY),
     }
     controls[#controls + 1] = {
-        type = "checkbox", name = "Character builds",
-        tooltip = "Adds a builds section to the /fas window: save a character's skill bars, champion stars, quickslots and gear, then load them onto any character on any account. What doesn't fit is skipped.",
+        type = "checkbox", name = GetString(FURYSACCOUNTSYNC_CHARACTER_BUILDS),
+        tooltip = GetString(FURYSACCOUNTSYNC_ADDS_A_BUILDS_SECTION_TO_THE),
         disabled = function() return AS.BuildsMoved() end,
         getFunc = function() return sv.builds_on end,
         setFunc = function(v) sv.builds_on = v; AS.RefreshWindow() end,
     }
     controls[#controls + 1] = {
         type = "description",
-        text = "What Load build puts on the character. The same four choices sit next to the Load build button in the window.",
+        text = GetString(FURYSACCOUNTSYNC_WHAT_LOAD_BUILD_PUTS_ON_THE),
     }
     controls[#controls + 1] = {
-        type = "checkbox", name = "Load skill bars",
-        tooltip = "The five skills and the ultimate of the build's front bar and back bar.",
+        type = "checkbox", name = GetString(FURYSACCOUNTSYNC_LOAD_SKILL_BARS),
+        tooltip = GetString(FURYSACCOUNTSYNC_THE_FIVE_SKILLS_AND_THE_ULTIMATE),
         disabled = function() return not AS.BuildsShown() end,
         getFunc = function() return sv.buildParts.skills end,
         setFunc = function(v) sv.buildParts.skills = v; AS.RefreshWindow() end,
     }
     controls[#controls + 1] = {
-        type = "checkbox", name = "Load champion stars",
-        tooltip = "Slots the saved stars the character has unlocked. Points spent in each tree are not changed.",
+        type = "checkbox", name = GetString(FURYSACCOUNTSYNC_LOAD_CHAMPION_STARS),
+        tooltip = GetString(FURYSACCOUNTSYNC_SLOTS_THE_SAVED_STARS_THE_CHARACTER),
         disabled = function() return not AS.BuildsShown() end,
         getFunc = function() return sv.buildParts.cp end,
         setFunc = function(v) sv.buildParts.cp = v; AS.RefreshWindow() end,
     }
     controls[#controls + 1] = {
-        type = "checkbox", name = "Load quickslots",
-        tooltip = "Slots the saved potions, food and collectibles that this character carries or owns.",
+        type = "checkbox", name = GetString(FURYSACCOUNTSYNC_LOAD_QUICKSLOTS),
+        tooltip = GetString(FURYSACCOUNTSYNC_SLOTS_THE_SAVED_POTIONS_FOOD_AND),
         disabled = function() return not AS.BuildsShown() end,
         getFunc = function() return sv.buildParts.quick end,
         setFunc = function(v) sv.buildParts.quick = v; AS.RefreshWindow() end,
     }
     controls[#controls + 1] = {
-        type = "checkbox", name = "Load gear",
-        tooltip = "Puts on the build's armor, jewelry and weapons that are in this character's bag. A piece of the same item, trait and quality counts. Starts turned off.",
+        type = "checkbox", name = GetString(FURYSACCOUNTSYNC_LOAD_GEAR),
+        tooltip = GetString(FURYSACCOUNTSYNC_PUTS_ON_THE_BUILD_S_ARMOR),
         disabled = function() return not AS.BuildsShown() end,
         getFunc = function() return sv.buildParts.gear end,
         setFunc = function(v) sv.buildParts.gear = v; AS.RefreshWindow() end,
     }
 
-    controls[#controls + 1] = { type = "header", name = "If something goes wrong", tip = "A report line to paste into your comment on ESOUI." }
+    controls[#controls + 1] = { type = "header", name = GetString(FURYSACCOUNTSYNC_IF_SOMETHING_GOES_WRONG), tip = GetString(FURYSACCOUNTSYNC_A_REPORT_LINE_TO_PASTE_INTO) }
     controls[#controls + 1] = {
-        type = "button", name = "Make a report line",
-        tooltip = "Opens the window with one line of text to copy: the addon version, what is ticked, which addons were copied and how the last copy went. Paste it into your comment on ESOUI with what went wrong. It holds no account or character names.",
+        type = "button", name = GetString(FURYSACCOUNTSYNC_MAKE_A_REPORT_LINE),
+        tooltip = GetString(FURYSACCOUNTSYNC_OPENS_THE_WINDOW_WITH_ONE_LINE),
         func = function() AS.ShowReportBox() end,
     }
-    controls[#controls + 1] = { type = "header", name = "Windows tools", tip = "Copy addon settings with the game closed, with a backup first." }
+    controls[#controls + 1] = { type = "header", name = GetString(FURYSACCOUNTSYNC_WINDOWS_TOOLS), tip = GetString(FURYSACCOUNTSYNC_COPY_ADDON_SETTINGS_WITH_THE_GAME) }
     controls[#controls + 1] = {
         type = "description",
-        text = "A separate Windows tool copies addon settings with the game closed. Use it for addons that aren't turned on " ..
-               "for an account or aren't on this addon's list, and when you want a full backup first. It shows what will " ..
-               "change, never copies addon data, and can undo.",
+        text = GetString(FURYSACCOUNTSYNC_A_SEPARATE_WINDOWS_TOOL_COPIES_ADDON) ..
+               GetString(FURYSACCOUNTSYNC_FOR_AN_ACCOUNT_OR_AREN_T) ..
+               GetString(FURYSACCOUNTSYNC_CHANGE_NEVER_COPIES_ADDON_DATA_AND),
     }
     controls[#controls + 1] = {
-        type = "button", name = "Get the Windows tools",
-        tooltip = "Opens the download page on GitHub in your browser. The game asks before it opens.",
+        type = "button", name = GetString(FURYSACCOUNTSYNC_GET_THE_WINDOWS_TOOLS),
+        tooltip = GetString(FURYSACCOUNTSYNC_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB),
         func = function() RequestOpenUnsafeURL(AS.toolUrl) end,
     }
 
     for _, o in ipairs(AS.Theme.ChatOptions()) do controls[#controls + 1] = o end   -- 2026.12.11: Chat messages
+    for _, o in ipairs(AS.Theme.ThemeOptions()) do controls[#controls + 1] = o end   -- 2026.12.19: Theme (Fury's theme / ESO theme)
     controls = Boxes(controls)   -- 1.0.2: each part in its own box
     AS.Theme.MoreOptions(controls)   -- 0.5.3: the other Fury addons, at the very end (open)
     LAM:RegisterOptionControls("FurysAccountSync_Settings", controls)

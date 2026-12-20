@@ -36,43 +36,43 @@ local RESOURCES = {
 }
 
 local function UptimeTip(text)
-    return text .. " Green 90% or more, yellow 70% or more."
+    return text .. GetString(FURYSTANKTOOLS_GREEN_90_OR_MORE_YELLOW_70)
 end
 
 local ROWS = {
-    { key = "fight",   label = "Fight",
-      tip = "How long this fight has gone on. Grey once the fight is over; the numbers stay until the next fight starts." },
-    { key = "taunt",   label = "Taunt up",
-      tip = UptimeTip("How much of the time the mobs you taunted this fight were taunted by you, from your first taunt on each until it died. All of them together; the tank page lists them one by one.") },
-    { key = "block",   label = "Block up",
-      tip = "How much of the fight you held block (read every half second)." },
-    { key = "health",  label = "Health",
-      tip = "Your average health this fight, as a share of your max, then how long it was under 25%. Green 60% or more, yellow 35% or more, red under that." },
-    { key = "stamina", label = "Stamina",
-      tip = "Your average stamina this fight, as a share of your max, then how long it was under 25%. A tank who runs out can't block or roll. Green 60% or more, yellow 35% or more, red under that." },
-    { key = "magicka", label = "Magicka",
-      tip = "Your average magicka this fight, as a share of your max, then how long it was under 25%. Green 60% or more, yellow 35% or more, red under that." },
-    { key = "taken",   label = "Damage taken",
-      tip = "All the damage you took this fight (after your resistances, block and shields), then how much per second over the last 5 seconds (once the fight is over: the average for the whole fight)." },
-    { key = "base",    label = "If base only",
-      tip = "What the damage you took this fight would have been with only your resistances working: no block, no Major/Minor Protection, no defensive champion stars and no damage shields. Then how much of that your active mitigation saved. Worked out from each hit you took and your numbers at that moment. Other things that cut damage (Evasion, sets, passives, Maim on the enemy) stay in both numbers." },
-    { key = "healed",  label = "Healing in",
-      tip = "All the healing you got this fight (from you and from others, only what actually healed you), then how much per second over the last 5 seconds (once the fight is over: the average for the whole fight)." },
-    { key = "shield",  label = "Shielded",
-      tip = "The damage your damage shields soaked up this fight." },
-    { key = "blocked", label = "Hits blocked",
-      tip = "How many enemy hits you blocked, of all the enemy hits on you this fight. Damage over time is not counted as a hit. Green 70% or more, yellow 40% or more." },
-    { key = "biggest", label = "Biggest hit",
-      tip = "The most damage one hit did to you this fight (after your resistances, block and shields)." },
-    { key = "majorBreach", label = "Major Breach", debuff = true,
-      tip = UptimeTip("How much of the fight Major Breach was on your target (the boss, or with no boss the enemy under your crosshair). From anyone in your group.") },
-    { key = "minorBreach", label = "Minor Breach", debuff = true,
-      tip = UptimeTip("How much of the fight Minor Breach was on your target. From anyone in your group.") },
-    { key = "minorVuln", label = "Minor Vuln", debuff = true,
-      tip = UptimeTip("How much of the fight Minor Vulnerability was on your target. From anyone in your group.") },
-    { key = "offBalance", label = "Off Balance", debuff = true,
-      tip = UptimeTip("How much of the fight Off Balance was on your target. From anyone in your group.") },
-    { key = "missed",  label = "Missed blocks", missed = true, tip = function() return TT.MissedTip() end },
+    { key = "fight",   label = GetString(FURYSTANKTOOLS_FIGHT),
+      tip = GetString(FURYSTANKTOOLS_HOW_LONG_THIS_FIGHT_HAS_GONE) },
+    { key = "taunt",   label = GetString(FURYSTANKTOOLS_TAUNT_UP),
+      tip = UptimeTip(GetString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_TIME_THE)) },
+    { key = "block",   label = GetString(FURYSTANKTOOLS_BLOCK_UP),
+      tip = GetString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_YOU) },
+    { key = "health",  label = GetString(FURYSTANKTOOLS_HEALTH),
+      tip = GetString(FURYSTANKTOOLS_YOUR_AVERAGE_HEALTH_THIS_FIGHT_AS) },
+    { key = "stamina", label = GetString(FURYSTANKTOOLS_STAMINA),
+      tip = GetString(FURYSTANKTOOLS_YOUR_AVERAGE_STAMINA_THIS_FIGHT_AS) },
+    { key = "magicka", label = GetString(FURYSTANKTOOLS_MAGICKA),
+      tip = GetString(FURYSTANKTOOLS_YOUR_AVERAGE_MAGICKA_THIS_FIGHT_AS) },
+    { key = "taken",   label = GetString(FURYSTANKTOOLS_DAMAGE_TAKEN),
+      tip = GetString(FURYSTANKTOOLS_ALL_THE_DAMAGE_YOU_TOOK_THIS) },
+    { key = "base",    label = GetString(FURYSTANKTOOLS_IF_BASE_ONLY),
+      tip = GetString(FURYSTANKTOOLS_WHAT_THE_DAMAGE_YOU_TOOK_THIS) },
+    { key = "healed",  label = GetString(FURYSTANKTOOLS_HEALING_IN),
+      tip = GetString(FURYSTANKTOOLS_ALL_THE_HEALING_YOU_GOT_THIS) },
+    { key = "shield",  label = GetString(FURYSTANKTOOLS_SHIELDED),
+      tip = GetString(FURYSTANKTOOLS_THE_DAMAGE_YOUR_DAMAGE_SHIELDS_SOAKED) },
+    { key = "blocked", label = GetString(FURYSTANKTOOLS_HITS_BLOCKED),
+      tip = GetString(FURYSTANKTOOLS_HOW_MANY_ENEMY_HITS_YOU_BLOCKED) },
+    { key = "biggest", label = GetString(FURYSTANKTOOLS_BIGGEST_HIT),
+      tip = GetString(FURYSTANKTOOLS_THE_MOST_DAMAGE_ONE_HIT_DID) },
+    { key = "majorBreach", label = GetString(FURYSTANKTOOLS_MAJOR_BREACH), debuff = true,
+      tip = UptimeTip(GetString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MAJOR)) },
+    { key = "minorBreach", label = GetString(FURYSTANKTOOLS_MINOR_BREACH), debuff = true,
+      tip = UptimeTip(GetString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR)) },
+    { key = "minorVuln", label = GetString(FURYSTANKTOOLS_MINOR_VULN), debuff = true,
+      tip = UptimeTip(GetString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR_2)) },
+    { key = "offBalance", label = GetString(FURYSTANKTOOLS_OFF_BALANCE), debuff = true,
+      tip = UptimeTip(GetString(FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_OFF)) },
+    { key = "missed",  label = GetString(FURYSTANKTOOLS_MISSED_BLOCKS), missed = true, tip = function() return TT.MissedTip() end },
 }
 
 -- The lines, for the per-line switches in the settings (missed blocks has its own switch).
@@ -334,7 +334,7 @@ function TT.LiveLines(now)
             local average = fight.level[key] / fight.samples
             local lowSeconds = fight.low[key] * TICK / 1000
             local text = string.format("%d%%", zo_round(average * 100))
-            if lowSeconds >= 1 then text = text .. ", low " .. Duration(lowSeconds * 1000) end
+            if lowSeconds >= 1 then text = text .. GetString(FURYSTANKTOOLS_LOW) .. Duration(lowSeconds * 1000) end
             v[key] = { text, average >= 0.6 and T.GOOD or average >= 0.35 and T.WARN or T.BAD }
         end
     end
@@ -344,14 +344,14 @@ function TT.LiveLines(now)
     local rateWord = ""
     if fight.endMs and fight.endMs > fight.startMs then
         local seconds = (fight.endMs - fight.startMs) / 1000
-        takenRate, healedRate, rateWord = fight.taken / seconds, fight.healed / seconds, "avg "
+        takenRate, healedRate, rateWord = fight.taken / seconds, fight.healed / seconds, GetString(FURYSTANKTOOLS_AVG)
     end
     v.taken = { string.format("%s, %s%s/s", Short(fight.taken), rateWord, Short(takenRate)), T.TEXT }
     if fight.base <= 0 then
         v.base = { "-", T.MUTED }
     else
         local saved = 1 - fight.taken / fight.base
-        v.base = { string.format("%s, saved %d%%", Short(fight.base), zo_round(math.max(saved, 0) * 100)), T.TEXT }
+        v.base = { string.format(GetString(FURYSTANKTOOLS_SAVED), Short(fight.base), zo_round(math.max(saved, 0) * 100)), T.TEXT }
     end
     v.healed = { string.format("%s, %s%s/s", Short(fight.healed), rateWord, Short(healedRate)), T.GOOD }
     v.shield = { Short(fight.shield), T.TEXT }
@@ -567,13 +567,13 @@ Build = function()
     for _, spec in ipairs(ROWS) do
         local row = {}
         row.name = WINDOW_MANAGER:CreateControl(NAME .. spec.key .. "Name", box, CT_LABEL)
-        row.name:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
+        row.name:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
         T.Paint(row.name, T.SUB)
         row.name:SetText(spec.label)
         row.name:SetMouseEnabled(true)
         T.Tip(row.name, spec.tip)
         row.value = WINDOW_MANAGER:CreateControl(NAME .. spec.key .. "Value", box, CT_LABEL)
-        row.value:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
+        row.value:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
         row.value:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
         T.Paint(row.value, T.TEXT)
         rows[spec.key] = row

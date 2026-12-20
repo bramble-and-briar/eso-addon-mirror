@@ -110,7 +110,7 @@
                 </Button>
 
                 <!-- Row 4: what is on, in words, and Clear -->
-                <Button name="$(parent)Clear" inherits="ZO_DefaultButton" text="Clear">
+                <Button name="$(parent)Clear" inherits="ZO_DefaultButton" text="FURYSINVENTORYLEDGER_CLEAR">
                     <Dimensions x="80" y="26" />
                     <Anchor point="TOPRIGHT" offsetX="-16" offsetY="180" />
                     <OnClicked>FurysInventoryLedger.ClearBrowserFilters()</OnClicked>
@@ -139,7 +139,7 @@
                 <Button name="$(parent)SetOnly" inherits="ZO_CheckButton">
                     <Anchor point="LEFT" relativeTo="$(parent)FindBg" relativePoint="RIGHT" offsetX="14" />
                 </Button>
-                <Label name="$(parent)SetOnlyLabel" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="Set names only" mouseEnabled="true">
+                <Label name="$(parent)SetOnlyLabel" font="$(ANTIQUE_FONT)|16|soft-shadow-thin" color="B4B0D8" text="FURYSINVENTORYLEDGER_SET_NAMES_ONLY" mouseEnabled="true">
                     <Anchor point="LEFT" relativeTo="$(parent)SetOnly" relativePoint="RIGHT" offsetX="6" />
                     <OnMouseUp>if upInside then FurysInventoryLedger.ToggleSetOnly() end</OnMouseUp>
                 </Label>

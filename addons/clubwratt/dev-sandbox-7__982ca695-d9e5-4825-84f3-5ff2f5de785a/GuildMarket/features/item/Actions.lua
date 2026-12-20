@@ -31,7 +31,7 @@ local Shell = GM.Shell
 
 local ItemActions = {}
 
--- What Square held opens where a place names nothing else: the item's Listings of the row's item.
+-- What Square held opens where a place names nothing else (nor its row's kind: Nav.Hold): the item's Listings of the row's item.
 local ITEM = { open = "itemListings", needs = "item", filter = { item = "row.item", kind = "row.kind" } }
 -- The room a push of the screen over a menu needs: the game's own save of the menu it hides, billed to the add-ons'
 -- pool while a press of an add-on runs (+8.6 to +9.6 MB in the old add-on's console log), and the page's reading;
@@ -75,9 +75,10 @@ end
 
 Actions.Declare({ id = "listingsOf", label = "View Listings", run = ListingsOf })
 
-local function Hold(place)
+-- The hold for a row: its kind's or its place's (Nav.Hold), else the item's Listings.
+local function Hold(place, row)
   local line = place and Nav.Place(place.name)
-  return line and line.hold or ITEM
+  return line and Nav.Hold(line, row, Views.Get(line.view)) or ITEM
 end
 
 local function Needed(row, place)
@@ -85,14 +86,14 @@ local function Needed(row, place)
   if row == nil or not (view and view.get) then
     return nil
   end
-  return view.get(row, Hold(place).needs)
+  return view.get(row, Hold(place, row).needs)
 end
 
 Actions.Declare({
   id = "viewListings", label = "View Listings", button = "quaternary",
   shows = function(row, place) return Needed(row, place) ~= nil end,
   run = function(row, place)
-    local hold = Hold(place)
+    local hold = Hold(place, row)
     Shell.Open(hold.open, Nav.Filter(hold, row, Views.Get(place.view), place.given))
   end,
 })

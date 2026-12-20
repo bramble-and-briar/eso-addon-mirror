@@ -40,6 +40,30 @@ function E.ExportLast(name)
     L.Print("Saved %d row(s) as export '%s'. It is written to SavedVariables/ESQL.lua on /reloadui or logout; run ESQL/tools/esql_to_mysql.py to make a .sql file for phpMyAdmin.", #rows, name)
 end
 
+-- Drop anything left of the old abilities / items id scans, in memory and in
+-- saved data, and free the memory now. Also clears a result from those tables.
+local function fromOldScanTable(res)
+    if not res or type(res.query) ~= "string" then return false end
+    local q = res.query:lower()
+    for _, word in ipairs({ "from", "join", "scan" }) do
+        for _, t in ipairs({ "abilities", "items" }) do
+            if q:find(word .. "%s+" .. t .. "%f[^%w_]") or q:find(word .. "%s+" .. t .. "$") then return true end
+        end
+    end
+    return false
+end
+
+function E.PurgeOldScanData()
+    if E.UI and fromOldScanTable(E.UI.result) then
+        E.UI.ShowResult({ columns = { "info" }, rows = {}, elapsedMs = 0 })
+    end
+    if fromOldScanTable(E.lastResult) then E.lastResult = nil end
+    local tablesGone, savedGone, freed = L.PurgeScanData()
+    L.Print("Removed %d old id table(s) and %d saved id index(es); %.0f KB of Lua memory freed. Saved data is rewritten on /reloadui or logout.",
+        tablesGone, savedGone, freed)
+    return tablesGone, savedGone, freed
+end
+
 function E.ListExports()
     local names = {}
     for n, x in pairs(E.sv.exports or {}) do names[#names + 1] = format("%s (%d rows)", n, #(x.rows or {})) end
@@ -78,6 +102,17 @@ local function slash(arg)
         else
             L.Print("Syntax highlighting is %s. /esql highlight on|off", E.UI.HighlightEnabled() and "on" or "off")
         end
+    elseif cmd == "purge" then
+        E.PurgeOldScanData()
+    elseif cmd == "copysize" then
+        if E.UI.SetCopyBlockChars(rest) then
+            L.Print("Copy blocks are now up to %d characters.", E.UI.CopyBlockChars())
+        else
+            L.Print("Copy blocks are up to %d characters. /esql copysize 5000-1000000 (default 60000)", E.UI.CopyBlockChars())
+        end
+    elseif cmd == "qr" then
+        if rest == "off" or rest == "close" then E.UI.HideQR()
+        else E.UI.ShowQR() end
     elseif cmd == "export" then
         E.ExportLast(rest)
     elseif cmd == "exports" then

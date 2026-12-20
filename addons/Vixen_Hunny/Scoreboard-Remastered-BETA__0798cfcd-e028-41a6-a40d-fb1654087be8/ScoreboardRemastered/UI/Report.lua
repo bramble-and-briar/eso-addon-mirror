@@ -734,8 +734,9 @@ function RP:BuildKeybinds()
               SBR.Window:Show(true)
           end },
         { name = "Back", keybind = "UI_SHORTCUT_NEGATIVE", callback = function() RP:Close() end },
-        { name = function() return SBR.Website:ButtonText(RP.match) end, keybind = "UI_SHORTCUT_SECONDARY", visible = function() return RP.canUpload end,
-          callback = function() SBR.Website:Upload(RP.match) SBR.Keys:Update(RP.keybinds) end },
+        -- the Ranked API add-on does the uploading; no button without it
+        { name = function() return RankedApi.Battlegrounds:ButtonText(RP.match) end, keybind = "UI_SHORTCUT_SECONDARY", visible = function() return RP.canUpload end,
+          callback = function() RankedApi.Battlegrounds:Upload(RP.match) SBR.Keys:Update(RP.keybinds) end },
         { name = "Previous tab", keybind = "SBR_KEY_PREVIOUS_TAB", controller = "UI_SHORTCUT_LEFT_SHOULDER", callback = function() RP:CycleTab(-1) end },
         { name = "Next tab", keybind = "SBR_KEY_NEXT_TAB", controller = "UI_SHORTCUT_RIGHT_SHOULDER", callback = function() RP:CycleTab(1) end },
     }
@@ -796,7 +797,8 @@ function RP:Open(match, tab)
     self:Init()
     if not self.keyboardScene then return end
     self.match = SBR.Realize(match)
-    self.canUpload = SBR.Website:CanUpload(self.match)
+    local ranked = RankedApi and RankedApi.Battlegrounds
+    self.canUpload = ranked ~= nil and ranked:CanUpload(self.match)
     self.tab = tab or "overview"
     if self:IsShowing() then
         self:RenderFresh()
@@ -815,7 +817,8 @@ function RP:OnPlayerActivated()
     local pending = SBR.MatchLog.reportPending
     if not pending or SBR.Battleground:IsInBattleground() then return end
     SBR.MatchLog.reportPending = nil
-    SBR.Website:OnMatchLeft(pending)
+    -- for other add-ons: a finished match, now that you're out of it
+    if CALLBACK_MANAGER then SBR.SafeCall(CALLBACK_MANAGER.FireCallbacks, CALLBACK_MANAGER, "ScoreboardRemastered_MatchLeft", pending) end
     if SBR.sv.autoReport == false then return end
     zo_callLater(function()
         RP.celebrate = true

@@ -147,11 +147,27 @@ function PT.CreateSettingsMenu()
 		type = "submenu",
 		name = "|cAF54D104 - Auto Invite|r",
 		icon = "/esoui/art/treeicons/collection_indexicon_weapons+armor_up.dds",
-		tooltip = "Settings for Auto Invite",
+		tooltip = "Settings for Auto Invite Module",
 		controls = submenuAITable,	
 	}
 	table.insert(lamOptionsTable, tempTable)
-
+	
+	
+	--------------------------------------------------
+	-- ARROWS SUBMENU
+	--------------------------------------------------
+	-- local submenuArrowTable = PT.SubmenuArrows()
+	
+	-- tempTable = {
+		-- type = "submenu",
+		-- name = "|c32E13205 - Arrows|r",
+		-- icon = "/esoui/art/icons/adr_adventureendingarrow.dds",
+		-- tooltip = "Settings for Arrows Module",
+		-- controls = submenuArrowTable,	
+	-- }
+	-- table.insert(lamOptionsTable, tempTable)
+	
+	
 	--------------------------------------------------
 	-- DIVIDER BETWEEN SETTINGS AND USER MANUAL
 	--------------------------------------------------
@@ -213,6 +229,22 @@ function PT.CreateSettingsMenu()
 		name = "|cD4AF37Merchant & Banking Manual|r",
 		icon = "/esoui/art/icons/divineslore_book2.dds",
 		tooltip = "Instructions for using Merchant & Banking Options",
+		controls = submenuMBManualTable
+	}
+	table.insert(lamOptionsTable, tempTable)
+	
+	
+	-- --------------------------------------------------
+	-- -- AUTOINVITE MANUAL
+	-- --------------------------------------------------
+	local submenuMBManualTable = PT.SubmenuAIManual()
+	
+	-- insert AutoInvite submenu into the settings table
+	tempTable = {
+		type = "submenu",
+		name = "|cAF54D1AutoInvite Manual|r",
+		icon = "/esoui/art/icons/divineslore_book2.dds",
+		tooltip = "Instructions for using AutoInvite Options",
 		controls = submenuMBManualTable
 	}
 	table.insert(lamOptionsTable, tempTable)
@@ -552,7 +584,10 @@ function PT.SubmenuQOL()
 	
 	end -- Code Folding
 	
+	
 	----------- D - Multimount
+	
+	
 	do -- Code Folding
 	
 	tempTable = { -- header
@@ -612,7 +647,46 @@ function PT.SubmenuQOL()
 	end -- Code Folding
 	
 	
+	----------- E - Imperial City Boss Timer
 	
+	do -- Code Folding
+	tempTable = { -- header
+		type = "header",
+		name = "|c62d27fE - Imperial City Boss Timer|r",
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = { -- checkbox
+		type = "checkbox",
+		name = "Use Imperial City Boss Timer",
+		tooltip = "Toggles the option to display the Imperial City boss timer window.",
+		getFunc = function() return PVPTools.ASV.settingsQOLUseBossTimer end,
+		setFunc = function() PVPTools.QOL.ToggleImperialCityBossTimer() end,
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = { --checkbox
+		type = "checkbox",
+		name = "Move Boss Timer Window",
+		tooltip = "Toggles whether the Imperial City boss timer is movable.",
+		getFunc = function() return not PVPTools.ASV.settingsQOLBossWindow.locked end,
+		setFunc = function() PVPTools.QOL.ToggleBossWindowMovable() end,
+		disabled = function() return not PVPTools.ASV.settingsQOLUseBossTimer end,
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = { -- checkbox
+		type = "checkbox",
+		name = "Use Whitestrake's Mayhem Timers",
+		tooltip = "Cut the timers in half because of Whitestrake's Mayhem Event",
+		getFunc = function() return PVPTools.ASV.settingsQOLBossWindow.halfTimer end,
+		setFunc = function() PVPTools.ASV.settingsQOLBossWindow.halfTimer = not PVPTools.ASV.settingsQOLBossWindow.halfTimer end,
+		disabled = function() return not PVPTools.ASV.settingsQOLUseBossTimer end,
+	}
+	table.insert(returnTable, tempTable)
+	
+	end -- Code Folding		
+			
 	return returnTable
 end
 
@@ -670,7 +744,7 @@ function PT.SubmenuMB()
 		name = "Minimum Gold in pocket: ",
 		tooltip = "Select the minimum amount of gold you want on your character.",
 		getFunc = function() return PVPTools.ASV.settingsMBAutoBanking["Gold"][2] end,
-		setFunc = function(value) PVPTools.MB.SetMinimumAmount("Gold", value) end,
+		setFunc = function(value) PVPTools.MB.SetMinimumCurrencyAmount("Gold", value) end,
 		disabled = function() return (not PVPTools.ASV.settingsMBUseAutoBanking) or (not PVPTools.ASV.settingsMBAutoBanking["Gold"][1]) end,
 	}
 	table.insert(returnTable, tempTable)
@@ -680,7 +754,7 @@ function PT.SubmenuMB()
 		name = "Maximum Gold in pocket: ",
 		tooltip = "Select the maximum amount of gold you want on your character (subject of funds availablity, some restrictions apply)",
 		getFunc = function() return PVPTools.ASV.settingsMBAutoBanking["Gold"][3] end,
-		setFunc = function(value) PVPTools.MB.SetMaximumAmount("Gold", value) end,
+		setFunc = function(value) PVPTools.MB.SetMaximumCurrencyAmount("Gold", value) end,
 		disabled = function() return (not PVPTools.ASV.settingsMBUseAutoBanking) or (not PVPTools.ASV.settingsMBAutoBanking["Gold"][1]) end,
 	}
 	table.insert(returnTable, tempTable)
@@ -708,7 +782,7 @@ function PT.SubmenuMB()
 		name = "Minimum Telvar in pocket: ",
 		tooltip = "Select the minimum amount of Telvar you want on your character.",
 		getFunc = function() return PVPTools.ASV.settingsMBAutoBanking["Telvar"][2] end,
-		setFunc = function(value) PVPTools.MB.SetMinimumAmount("Telvar", value) end,
+		setFunc = function(value) PVPTools.MB.SetMinimumCurrencyAmount("Telvar", value) end,
 		disabled = function() return (not PVPTools.ASV.settingsMBUseAutoBanking) or (not PVPTools.ASV.settingsMBAutoBanking["Telvar"][1]) end,
 	}
 	table.insert(returnTable, tempTable)
@@ -718,7 +792,7 @@ function PT.SubmenuMB()
 		name = "Maximum Telvar in pocket: ",
 		tooltip = "Select the maximum amount of Telvar you want on your character (subject of funds availablity, some restrictions apply)",
 		getFunc = function() return PVPTools.ASV.settingsMBAutoBanking["Telvar"][3] end,
-		setFunc = function(value) PVPTools.MB.SetMaximumAmount("Telvar", value) end,
+		setFunc = function(value) PVPTools.MB.SetMaximumCurrencyAmount("Telvar", value) end,
 		disabled = function() return (not PVPTools.ASV.settingsMBUseAutoBanking) or (not PVPTools.ASV.settingsMBAutoBanking["Telvar"][1]) end,
 	}
 	table.insert(returnTable, tempTable)
@@ -746,7 +820,7 @@ function PT.SubmenuMB()
 		name = "Minimum Alliance Points in pocket: ",
 		tooltip = "Select the minimum amount of Alliance Points you want on your character.",
 		getFunc = function() return PVPTools.ASV.settingsMBAutoBanking["Alliance Points"][2] end,
-		setFunc = function(value) PVPTools.MB.SetMinimumAmount("Alliance Points", value) end,
+		setFunc = function(value) PVPTools.MB.SetMinimumCurrencyAmount("Alliance Points", value) end,
 		disabled = function() return (not PVPTools.ASV.settingsMBUseAutoBanking) or (not PVPTools.ASV.settingsMBAutoBanking["Alliance Points"][1]) end,
 	}
 	table.insert(returnTable, tempTable)
@@ -756,7 +830,7 @@ function PT.SubmenuMB()
 		name = "Maximum Alliance Points in pocket: ",
 		tooltip = "Select the maximum amount of Alliance Points you want on your character (subject of funds availablity, some restrictions apply)",
 		getFunc = function() return PVPTools.ASV.settingsMBAutoBanking["Alliance Points"][3] end,
-		setFunc = function(value) PVPTools.MB.SetMaximumAmount("Alliance Points", value) end,
+		setFunc = function(value) PVPTools.MB.SetMaximumCurrencyAmount("Alliance Points", value) end,
 		disabled = function() return (not PVPTools.ASV.settingsMBUseAutoBanking) or (not PVPTools.ASV.settingsMBAutoBanking["Alliance Points"][1]) end,
 	}
 	table.insert(returnTable, tempTable)
@@ -797,12 +871,14 @@ function PT.SubmenuMB()
 		
 		-- Imperial Fragments Shopping Table
 		local tableMBImperialFragments = {
-			[1] 	= {"Arena", "Alchemical Sachet"},
-			[2] 	= {"Arboretum", "Carpentry Crate"},
-			[3] 	= {"Elven Gardens", "Chest of Runes"},
-			[4] 	= {"Memorial", "Clothier Coffer"},
-			[5] 	= {"Temple", "Sack of Provisions"},
-			[6] 	= {"Nobles", "Smithy Case"},
+			[1] 	= {"Arena District", "Alchemical Sachet"},
+			[2] 	= {"Arboretum District", "Carpentry Crate"},
+			[3] 	= {"Elven Gardens District", "Chest of Runes"},
+			[4] 	= {"Memorial District", "Clothier Coffer"},
+			[5] 	= {"Temple District", "Sack of Provisions"},
+			[6] 	= {"Nobles District", "Smithy Case"},
+			[7]		= {"Imperial City Prison Trophy Vault", "Imperial Jewelrycrafting Pouch"},
+			[8]		= {"White-Gold Tower Trophy Vault", "Imperial Furnishing Materials Trunk"}
 		}
 		
 		tempTable = {
@@ -814,7 +890,7 @@ function PT.SubmenuMB()
 		for key, data in ipairs(tableMBImperialFragments) do
 			tempTable = { -- description
 				type = "description",
-				text = "Purchase Imperial "..data[2].." in "..data[1].." District." ,	
+				text = "Purchase Imperial "..data[2].." in "..data[1].."." ,	
 			}
 			table.insert(returnTable, tempTable)
 		end
@@ -839,16 +915,6 @@ function PT.SubmenuMB()
 	}
 	table.insert(returnTable, tempTable)
 	
-	
-	
-	tempTable = { -- divider
-		type = "divider",
-		width = "full",
-		height = 15,
-		alpha = 0.5,
-	}
-	table.insert(returnTable, tempTable)
-	
 	tempTable = { -- editbox
 		type = "editbox",
 		name = "Number of bag spaces to reserve: ",
@@ -861,7 +927,7 @@ function PT.SubmenuMB()
 	tempTable = { -- divider
 		type = "divider",
 		width = "full",
-		height = 10,
+		height = 15,
 		alpha = 0.5,
 	}
 	table.insert(returnTable, tempTable)
@@ -1062,6 +1128,12 @@ function PT.SubmenuMB()
 				},
 	}
 	
+	tempTable = { --description
+		type = "description",
+		title = "|cD4AF37|l0:1:1:25%:2:D4AF37|lCyrodiil Siege Options|l|r"
+	}
+	table.insert(returnTable, tempTable)
+	
 	-- [indexNumber]	=	{[1]itemName, [2]itemIcon, [3]apCost [4]goldPurchase, [5]goldCost(nillable) [6]stackSize}
 	for index, data in ipairs(shoppingSiegeOrder) do
 		local itemName		= data[1]
@@ -1117,7 +1189,13 @@ function PT.SubmenuMB()
 		alpha = 0.5,
 	}
 	table.insert(returnTable, tempTable)
-
+	
+	tempTable = { --description
+		type = "description",
+		title = "|cD4AF37|l0:1:1:25%:2:D4AF37|lCyrodiil Goods Options|l|r"
+	}
+	table.insert(returnTable, tempTable)
+	
 	-- [indexNumber]	=	{[1]itemName, [2]itemIcon, [3]apCost [4]goldPurchase, [5]goldCost(nillable) [6]stackSize}
 	for index, data in ipairs(shoppingGeneralOrderTable) do
 		local itemName 		= data[1]
@@ -1136,6 +1214,7 @@ function PT.SubmenuMB()
 			tempName = "|t40:40:"..itemIcon.."|t - "..itemName .. " - (cost "..ZO_CommaDelimitNumber(goldCost).." |t32:32:/esoui/art/icons/housing_gen_inc_coinstack004.dds|t each)"
 			tempTooltip = "Purchase "..itemName.." automatically.  Can only be purchased with gold.  Stack size: "..stackSize
 		end
+		
 		tempTable = {
 			type = "slider",
 			name = tempName,
@@ -1162,6 +1241,42 @@ function PT.SubmenuMB()
 			table.insert(returnTable, tempTable)
 		end	
 	end
+	
+		tempTable = { -- divider
+		type = "divider",
+		width = "full",
+		height = 10,
+		alpha = 0.5,
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = { --description
+		type = "description",
+		title = "|cD4AF37|l0:1:1:25%:2:D4AF37|lVengeance Options|l|r"
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = { -- header
+		type = "header",
+		name = "|cD4AF37D - IC Tel Var General Merchant Shopping |r|t64:64:/esoui/art/icons/housing_bre_lsb_smlsignbank001.dds|t",
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = { --description
+		type = "description",
+		title = "|cD4AF37|l0:1:1:25%:2:D4AF37|lImperial City Options|l|r"
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = {
+		type = "editbox",
+		name = "|t40:40:/esoui/art/icons/rune_a.dds|t - Sigil of Imperial Retreat - (cost "..ZO_CommaDelimitNumber(10000).." |t24:24:/esoui/art/currency/alliancepoints_32.dds|t each)",
+		tooltip = "Purchase Sigil of Imperial Retreat automatically.  Stack size is 100.  Max purcahse limited to 10",
+		getFunc = function() return PVPTools.ASV.settingsMBAutoICMerchant["Sigil of Imperial Retreat"][1] end,
+		setFunc = function(value) PVPTools.MB.SetShoppingAmount(PVPTools.ASV.settingsMBAutoICMerchant["Sigil of Imperial Retreat"], value) end,
+		disabled = function() return not PVPTools.ASV.settingsMBUseAutoMerchant end,
+	}
+	table.insert(returnTable, tempTable)
 	
 	end -- Code Folding
 	
@@ -1255,6 +1370,84 @@ function PT.SubmenuAI()
 end
 
 
+--------------------------------------------------
+-- SubmenuArrows - Generate the submenu for the Arrows Module
+--------------------------------------------------
+function PT.SubmenuArrows()
+	local tempTable = {}
+	local returnTable = {}
+	
+	tempTable = { -- checkbox
+		type = "checkbox",
+		name = "Enable Arrows Moduel: ",
+		tooltip = "Turn on and off the Arrows Module.",
+		getFunc = function() return PVPTools.ASV.settingsUseArrowsModule end,
+		setFunc = function(value) PVPTools.Arrows.ToggleArrowModule() end,
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = { -- header
+		type = "header",
+		name = "|c32E132A - Leader Arrow |r|t32:32:/esoui/art/crowncrates/gamepad/gp_gemification_arrow.dds|t",
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = { -- checkbox
+		type = "checkbox",
+		name = "Enable Leader Arrow: ",
+		tooltip = "Turn on and off the arrow that points toward the leader or specific person.",
+		getFunc = function() return not PVPTools.ASV.settingsArrows["Leader"].windowHidden end,
+		setFunc = function(value) PVPTools.Arrows.ToggleEnableArrow(PVPTools.ASV.settingsArrows["Leader"], PVPTools.controlLeaderArrowWindow) end,
+		disabled = function() return not PVPTools.ASV.settingsUseArrowsModule end
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = { -- checkbox
+		type = "checkbox",
+		name = "Move Leader Arrow:",
+		tooltip = "Turn on and off the abilty to move the leader arrow",
+		getFunc = function() return not PVPTools.ASV.settingsArrows["Leader"].windowLocked end,
+		setFunc = function(value) PVPTools.Arrows.ToggleArrowMovable(PVPTools.ASV.settingsArrows["Leader"], PVPTools.controlLeaderArrowWindow) end,
+		disabled = function() if not PVPTools.ASV.settingsUseArrowsModule or PVPTools.ASV.settingsArrows["Leader"].windowHidden then return true else return false end end,
+	}
+	table.insert(returnTable, tempTable)
+	
+	local leaderIndex = {}
+	local leaderChoices = {}
+	local leaderTooltip = {}
+	
+	for key, value in ipairs(PT.arrowTextures) do
+		table.insert(leaderIndex, key)
+		table.insert(leaderChoices, "|t40:40:"..value[1].."|t")
+		table.insert(leaderTooltip, value[1])
+	end
+	
+	tempTable = { -- dropdown
+		type = "dropdown",
+		name = "Arrow Type",
+		getFunc = function() return PVPTools.ASV.settingsArrows["Leader"].arrowTexture end,
+		setFunc = function(value) PVPTools.Arrows.SetArrowTexture("Leader", value) end,
+		disabled = function() if PVPTools.ASV.settingsArrows["Leader"].windowHidden or not PVPTools.ASV.settingsUseArrowsModule then return true else return false end end,
+		choices = leaderChoices,
+		choicesValues = leaderIndex,
+		choicesTooltip = leaderTooltip,
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = {
+		type = "checkbox",
+		name = "Resize Leader Arrow",
+		getFunc = function() return PVPTools.ASV.settingsArrows["Leader"].resizeArrow end,
+		setFunc = function(value) PVPTools.Arrows.ToggleArrowResizeable(PVPTools.ASV.settingsArrows["Leader"], PVPTools.controlLeaderArrowWindow) end,
+		disabled = function() if PVPTools.ASV.settingsArrows["Leader"].windowHidden or not PVPTools.ASV.settingsUseArrowsModule then return true else return false end end,
+	}
+	table.insert(returnTable, tempTable)
+	
+	
+	
+	
+	return returnTable
+end
 --------------------------------------------------
 -- SubmenuQuestShareManual - Generate the submenu for the Quest Share Manual
 --------------------------------------------------
@@ -1385,28 +1578,35 @@ function PT.SubmenuQOLManual()
 	tempTable = {
 		type = "description",
 		title = "|c62d27fA - Announcements|r",
-		text = "The Center Announce option will display important announcements in the center of the screen.  The alert option will use the alert system located on the right side of the screen.  All Quality of Life related messages will show in the chat window."
+		text = "The Center Announce option will display important announcements in the center of the screen.  The alert option will use the alert system located on the right side of the screen.  All Quality of Life related messages will show in the chat window.\n"
 	}
 	table.insert(returnTable, tempTable)
 	
 	tempTable = {
 		type = "description",
 		title = "|c62d27fB - PVP Queue|r",
-		text = "|c62d27fAutomatically Accept PVP Queue|r does exactly what it says.  It will automatically accept Imperial City and Cyrodiil queues when you are asked to confirm entry."
+		text = "|c62d27fAutomatically Accept PVP Queue|r does exactly what it says.  It will automatically accept Imperial City and Cyrodiil queues when you are asked to confirm entry.\n"
 	}
 	table.insert(returnTable, tempTable)
 	
 	tempTable = { -- description
 		type = "description",
 		title = "|c62d27fC - Recall Stones|r",
-		text = "|c62d27fUse Recall Stone|r may be assigned to a |cffb6c1keybind|r (under in-game CONTROLS).  If the user is in Cyrodiil it will bring up the map for the user to select their recall location if the conditions for using a Keep Recall Stone are met.  If the user is in Imperial City it will begin the teleport to your faction's home base if the conditions for using a Sigil of Imperial Retreat are met."
+		text = "|c62d27fUse Recall Stone|r may be assigned to a |cffb6c1keybind|r (under in-game CONTROLS).  If the user is in Cyrodiil it will bring up the map for the user to select their recall location if the conditions for using a Keep Recall Stone are met.  If the user is in Imperial City it will begin the teleport to your faction's home base if the conditions for using a Sigil of Imperial Retreat are met\n."
 	}
 	table.insert(returnTable, tempTable)
 	
 	tempTable = { -- description
 		type = "description",
 		title = "|c62d27fD - Multimounts|r",
-		text = "|c62d27fUse Only Multimounts|r is available if you have one or more multimounts unlocked.  Chooseing this option will cause a random multimount to be used each time you mount until the option is turned off.  When the option is turned off, the mount settings will return to their previous settings.  This option is compatable with FavoriteMount.  There is an option to keybind |cffb6c1(under in-game CONTROLS)|r using only multimounts. \n\nIn addition, there is an option to keybind |cffb6c1(under in-game CONTROLS)|r |c62d27fusing someone else\'s multimount|r.  It is found in the keybinds section and called Ride Friend\'s Multimount.  This is helpful when you need to catch a ride with someone.",
+		text = "|c62d27fUse Only Multimounts|r is available if you have one or more multimounts unlocked.  Chooseing this option will cause a random multimount to be used each time you mount until the option is turned off.  When the option is turned off, the mount settings will return to their previous settings.  This option is compatable with FavoriteMount.  There is an option to keybind |cffb6c1(under in-game CONTROLS)|r using only multimounts. \n\nIn addition, there is an option to keybind |cffb6c1(under in-game CONTROLS)|r |c62d27fusing someone else\'s multimount|r.  It is found in the keybinds section and called Ride Friend\'s Multimount.  This is helpful when you need to catch a ride with someone.\n",
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = {
+		type = "description",
+		title = "|c62d27fE - Imperial City Boss Timer|r",
+		text = "Imperial City Boss Timer provides a window that provides timers for farming Imperial City Bosses. The boss windows has a list that has a column of district names, the time until the boss spawns, and an icon that is used to manually start the timer.  At this time the timer must be reset manually using the icon.  The \"N\" and \"S\" after the Nobles reset icon indicates if the boss will spawn in the north spawn point or the south spawn point.  If this is showing the wrong location, just hit the reset icon again to toggle it.  When the timer expires a notification sound will play to alert you to the boss spawn. \n\n|c62d27fUse Imperial City Boss Timer|r toggles the boss window.  There is an option to keybind this |cffb6c1(under in-game CONTROLS)|r to toggle displaying or hiding the timer window. \n\n|c62d27fMove Boss Timer Window|r allows the player to move the window. \n\n|c62d27fUse Whitestrake\'s Mayhem Timers|r will shorten the timers to reflect the reduced spawn time during the event.\n"
 	}
 	table.insert(returnTable, tempTable)
 	
@@ -1446,8 +1646,15 @@ function PT.SubmenuMBManual()
 	
 	tempTable = { -- description
 		type = "description",
-		title = "|cD4AF37C - Merchant|r",
+		title = "|cD4AF37C - Cyrodiil Siege Merchant|r",
 		text = "The Merchant module will automatically make purchases at any Cyrodiil merchant.  In the settings each type of item that the merchant sells is listed.  You are able to specify the maximum amount of each item you wish to have in your bags.  Items will automatically be purchased to get you up to that maximum amount as long as you have sufficient currency and bag space.  For items that are sold using multiple types of currency, you can specify the currency to use.\n\nAfter all the purchases are done, the screen will display 'Shopping Complete.'  This message will display after all attempts to purchase items are completed.  Check your chat window for messages indicating insufficient funds or bag space.\n\nAt no time will the Merchant module try sell any items."
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = { -- description
+		type = "description",
+		title = "|cD4AF37D - Imperial City Tel Var General Merchant|r",
+		text = "The Merchant module will automatically purchase Sigils of Imperial Reteat at any Imperial City Tel Var General Merchant.  In the settings you are able to specify the maximum amount of Sigils you wish to have in your bags.  Items will automatically be purchased to get you up to that maximum amount as long as you have sufficient currency and bag space.  For items that are sold using multiple types of currency, you can specify the currency to use.\n\nAfter all the purchases are done, the screen will display 'Shopping Complete.'  This message will display after all attempts to purchase items are completed.  Check your chat window for messages indicating insufficient funds or bag space.\n\nAt no time will the Merchant module try sell any items."
 	}
 	table.insert(returnTable, tempTable)
 	
@@ -1465,6 +1672,33 @@ function PT.SubmenuAIManual()
 	local tempTable = {}
 	local returnTable = {}
 	
+	tempTable = { -- header
+		type = "header",
+		name = "|cAF54D1How to Use Merchant & Banking Options|r",
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = { -- description
+		type = "description",
+		title = "|cAF54D1A - Overview|r",
+		text = "The AutoInvite Module will automatically invite people to your group based on up to three listener strings which you can set and customize.  Activating the Module is done through the Addon > Settings Menu.  The Settings Menu is used to maintaining the banned list of people who you never want to invite.  The rest of the functionality is handled through the in-game Group & Activity Finder."
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = { -- description
+		type = "description",
+		title = "|cAF54D1A - In the Addon > Settings Menu|r",
+		text = "The Settings Menu has an option to turn on or off the AutoInvite Module.  Included is a brief description of how to use the module and then a section to maintain the banned list.\n\nTo add someone to the banned list enter their in-game @name into the text box and press enter.  To see who is on the banned list click the arrow in the box next to the Banned List lable.  A dropdown will appear. Select the person to |cFF0000remove|r them from the list and allow them to join groups.\n\nAfter you turn on the Auto Invite Module the rest of the Auto Invite is found in the Group & Activity Finder.  Select the purple AutoInvite option and choose your settings for each individual listener.  You can use one, two or all three listeners at the same time.  More details on that in the next section."
+	}
+	table.insert(returnTable, tempTable)
+	
+	tempTable = { -- description
+		type = "description",
+		title = "|cAF54D1B - In the Group & Activity Finder|r",
+		text = "The main functionality of the AutoInvite Module is found in the in-game Group & Activity Finder.  Select the AUTO INVITE option from the list on the left in order to open the AutoInvite Module settings.\n\nThe first line is an option to automatically kick a person who has gone offline or who has disconnected.  If you set this to \"ON\" then the Kick Delay becomes functional.  The Kick Delay is the number of seconds to wait before someone is kicked from the group. How this works is when a person becomes offline, it waits the full Kick Delay then check to see if they are still offline.  If they are still offline they are kicked from the group.  If they have returned then nothing happens.  |cFF0000***NOTE***|r ZOS has a bug with detecting when when someone disconnects or goes offline and I have submitted a bug report.\n\nThe next sections handle the three listener strings.  Each listener can be listening for a different string and can be listening to different chat channels.  String matching will listen for the exact string you have set as the listening string(s).  Case matching is handled by converting everything to lowercase text then runnng the match function.  |l0:1:1:25%:2:D4AF37|lEach time you reloadui or logout all listeners are automatically turned off and must be reenabled.|l\n\nThe first entry box is labled Invite String x followed by a text entry box.  The text you enter is automatically lowercased to help with string matching.  This is followed by the Enabled button which is used to turn on or off that specific Invite String.  Turn on or off the invite strings in any order you choose.\n\nThe next section lists the available chat channels that you can use to listen for the invite string.  First is a list of the guilds to which you belong followed by Zone chat or Say chat channels.  Turn these on or off as desired.  For example if you only want to invite people from your first guild you can turn the first guild on and turn all others off.  Even if someone types the listening string into zone or say chat they will not get an invite because they have not typed the listening string into the appropriate guild chat.\n\nListening strings can be enabled in any order.  You can enable Listening String 3 and have the other two off, or you can have 1 and 3 active and so on.  You can set it up so that Listening String 1 is listening only to a specific or to multiple guild chat channels.  At the same time you can set up Listening String 2 to be only listening to Zone chat.\n\nAgain the Listening Strings and their associated chat channels can be used in any combination you choose.  |l0:1:1:25%:2:D4AF37|lJust don't forget to enable the Listener.|l"
+	}
+	table.insert(returnTable, tempTable)
+	return returnTable
 	
 end
 

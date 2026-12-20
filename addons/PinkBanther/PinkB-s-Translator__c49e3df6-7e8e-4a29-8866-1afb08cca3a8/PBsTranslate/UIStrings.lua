@@ -487,7 +487,7 @@ end
 
 local punctuation = { ["."] = "。", ["!"] = "！", ["?"] = "？" }
 
-local function Sentence(sentence, context, spans)
+local function Sentence(sentence, context, spans, discourse)
 	local start, body, finish = sentence:match("^([ \t]*)(.-)([ \t]*)$")
 	if body == "" or #body > 1024 then return sentence end
 	local prefix, rest = body:match("^(#%d+# +)(.+)$")
@@ -509,7 +509,7 @@ local function Sentence(sentence, context, spans)
 	if user and addon.ContainsJapanese(user.ja) and not user.ja:find("[|#]") then return start .. user.ja .. finish end
 	local ja
 	if itemContexts[context] and T.Syntax.enabled and ending~="?" and not T.userLexicon[T.Lower(words)] then
-		ja=addon.ReadItemLore(words,vocabulary)
+		ja=addon.ReadItemLore(words,vocabulary,discourse)
 	end
 	if not ja then
 		if words:find("[^A-Za-z0-9 #',:()/>+%-]") then return sentence end
@@ -539,8 +539,16 @@ local function PlainText(text, context, spans)
 	end
 	-- Include punctuation in the source sentence. A failed clause leaves its original
 	-- bytes in place and does not force the whole paragraph back to English.
+	-- Only the last fully analysed subject is visible to the next
+	-- sentence. No carry-over between calls, lines or recycled controls.
+	local discourse=itemContexts[context] and text:find("[.!?]%s+%a") and {}
 	return (text:gsub("[^.!?]+[.!?]*", function(sentence)
-		return Sentence(sentence, context, spans)
+		if discourse then discourse.previous,discourse.current=discourse.current,nil end
+		local value=Sentence(sentence, context, spans, discourse)
+		if discourse and discourse.previous and discourse.current and sentence:find("^ [Tt]he %a+ ") then
+			value=value:gsub("^ ","")
+		end
+		return value
 	end))
 end
 

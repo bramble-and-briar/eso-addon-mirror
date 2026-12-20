@@ -9,48 +9,72 @@ local function Rank(c, line)
     return math.min((c.lines or {})[line.name] or 0, line.max)
 end
 
+-- 2026.12.19.01: a line's English name is the key its rank is saved under and what the Excel export
+-- writes, so it stays. This gives the name for the screen; an unknown name comes back as it is.
+local LINE_IDS = {
+    ["Two Handed"] = FURYSCHARACTERTRACKER_LINE_TWO_HANDED, ["One Hand and Shield"] = FURYSCHARACTERTRACKER_LINE_ONE_HAND_AND_SHIELD,
+    ["Dual Wield"] = FURYSCHARACTERTRACKER_LINE_DUAL_WIELD, ["Bow"] = FURYSCHARACTERTRACKER_LINE_BOW,
+    ["Destruction Staff"] = FURYSCHARACTERTRACKER_LINE_DESTRUCTION_STAFF, ["Restoration Staff"] = FURYSCHARACTERTRACKER_LINE_RESTORATION_STAFF,
+    ["Light Armor"] = FURYSCHARACTERTRACKER_LINE_LIGHT_ARMOR, ["Medium Armor"] = FURYSCHARACTERTRACKER_LINE_MEDIUM_ARMOR,
+    ["Heavy Armor"] = FURYSCHARACTERTRACKER_LINE_HEAVY_ARMOR, ["Dark Brotherhood"] = FURYSCHARACTERTRACKER_LINE_DARK_BROTHERHOOD,
+    ["Fighters Guild"] = FURYSCHARACTERTRACKER_LINE_FIGHTERS_GUILD, ["Mages Guild"] = FURYSCHARACTERTRACKER_LINE_MAGES_GUILD,
+    ["Psijic Order"] = FURYSCHARACTERTRACKER_LINE_PSIJIC_ORDER, ["Thieves Guild"] = FURYSCHARACTERTRACKER_LINE_THIEVES_GUILD,
+    ["Undaunted"] = FURYSCHARACTERTRACKER_LINE_UNDAUNTED, ["Assault"] = FURYSCHARACTERTRACKER_LINE_ASSAULT,
+    ["Excavation"] = FURYSCHARACTERTRACKER_LINE_EXCAVATION, ["Soul Magic"] = FURYSCHARACTERTRACKER_LINE_SOUL_MAGIC,
+    ["Legerdemain"] = FURYSCHARACTERTRACKER_LINE_LEGERDEMAIN, ["Vampire"] = FURYSCHARACTERTRACKER_LINE_VAMPIRE,
+    ["Werewolf"] = FURYSCHARACTERTRACKER_LINE_WEREWOLF, ["Blacksmithing"] = FURYSCHARACTERTRACKER_LINE_BLACKSMITHING,
+    ["Clothing"] = FURYSCHARACTERTRACKER_LINE_CLOTHING, ["Woodworking"] = FURYSCHARACTERTRACKER_LINE_WOODWORKING,
+    ["Jewelry Crafting"] = FURYSCHARACTERTRACKER_LINE_JEWELRY_CRAFTING, ["Alchemy"] = FURYSCHARACTERTRACKER_LINE_ALCHEMY,
+    ["Enchanting"] = FURYSCHARACTERTRACKER_LINE_ENCHANTING, ["Provisioning"] = FURYSCHARACTERTRACKER_LINE_PROVISIONING,
+}
+local function LineText(name)
+    local id = LINE_IDS[name]
+    if id then return GetString(id) end
+    return name
+end
+
 -- Columns: one per skill line, and one per group that counts its maxed lines.
 local columns = {}
 for _, group in ipairs(CT.GROUPS) do
     for _, line in ipairs(group.lines) do
-        local what = line.name
-        if line.name == "Assault" then what = "Alliance War: Assault (Support ranks with it)" end
-        if line.name == "Excavation" then what = "Antiquities: Excavation (Scrying ranks with it)" end
-        if line.keepPeak then what = line.name .. "\nThe game hides this line when you are cured; this shows the best rank ever seen." end
+        local what = LineText(line.name)
+        if line.name == "Assault" then what = GetString(FURYSCHARACTERTRACKER_ALLIANCE_WAR_ASSAULT_SUPPORT_RANKS_WITH) end
+        if line.name == "Excavation" then what = GetString(FURYSCHARACTERTRACKER_ANTIQUITIES_EXCAVATION_SCRYING_RANKS_WITH_IT) end
+        if line.keepPeak then what = LineText(line.name) .. GetString(FURYSCHARACTERTRACKER_THE_GAME_HIDES_THIS_LINE_WHEN) end
         columns[#columns + 1] = { key = "line." .. line.name, title = line.short, width = 84, max = line.max,
                                   value = function(e) return (e.c.lines or {})[line.name] or 0 end,
-                                  tip = what, head = string.format("%s\nSkill line rank. The top rank is %d.", what, line.max) }
+                                  tip = what, head = string.format(GetString(FURYSCHARACTERTRACKER_SKILL_LINE_RANK_THE_TOP_RANK), what, line.max) }
     end
     local count = #group.lines
     columns[#columns + 1] = {
         key = "group." .. group.id, title = group.short or group.title, width = 80, max = count,
-        head = string.format("%s: how many of the %d %s skill lines are at their top rank.\nHover a cell for each line, or open the %s tab.",
+        head = string.format(GetString(FURYSCHARACTERTRACKER_HOW_MANY_OF_THE_SKILL_LINES),
                              group.title, count, group.title, group.title),
         value = function(e) return CT.Roster:MaxedInGroup(e.c, group) end,
         display = function(v) return U.Of(v, count) end,
         tip = function(e)
             local lines = {}
             for _, line in ipairs(group.lines) do
-                lines[#lines + 1] = string.format("%s  %d / %d", line.name, Rank(e.c, line), line.max)
+                lines[#lines + 1] = string.format("%s  %d / %d", LineText(line.name), Rank(e.c, line), line.max)
             end
             if group.id == "crafting" and CT.Roster:MaxedInGroup(e.c, group) >= count
                and (e.c.research or 0) >= (e.c.researchTotal or CT.RESEARCH_TOTAL) then
-                lines[#lines + 1] = "Grandmaster Crafter: all 7 lines maxed and every trait researched"
+                lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_GRANDMASTER_CRAFTER_ALL_7_LINES_MAXED)
             end
             return table.concat(lines, "\n")
         end }
 end
 columns[#columns + 1] = {
-    key = "skillPoints", title = "Skill pts", width = 76, max = CT.SKILL_POINTS_MAX, value = function(e) return e.c.skillPoints or 0 end,
-    head = "Skill points earned: the ones spent plus the ones not assigned yet.\nThe most a character can earn is " .. CT.SKILL_POINTS_MAX .. ".",
+    key = "skillPoints", title = GetString(FURYSCHARACTERTRACKER_SKILL_PTS), width = 76, max = CT.SKILL_POINTS_MAX, value = function(e) return e.c.skillPoints or 0 end,
+    head = GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED_THE_ONES_SPENT) .. CT.SKILL_POINTS_MAX .. ".",
     tip = function(e)
-        return string.format("Skill points earned: %d of %d\nNot assigned yet: %s", e.c.skillPoints or 0, CT.SKILL_POINTS_MAX, e.c.unspent or "?")
+        return string.format(GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED_OF_NOT_ASSIGNED), e.c.skillPoints or 0, CT.SKILL_POINTS_MAX, e.c.unspent or "?")
     end }
 columns[#columns + 1] = {
-    key = "unspent", title = "Unassigned", width = 92, value = function(e) return e.c.unspent or 0 end,
+    key = "unspent", title = GetString(FURYSCHARACTERTRACKER_UNASSIGNED), width = 92, value = function(e) return e.c.unspent or 0 end,
     dim = function(v) return v == 0 end, display = function(v) return v == 0 and "-" or U.Whole(v) end,
-    head = "Unassigned: skill points this character has earned and not spent yet.",
-    tip = function(e) return (e.c.unspent or 0) == 0 and "Every skill point is spent." or U.Count(e.c.unspent, "skill point") .. " waiting to be spent." end }
+    head = GetString(FURYSCHARACTERTRACKER_UNASSIGNED_SKILL_POINTS_THIS_CHARACTER_HAS),
+    tip = function(e) return (e.c.unspent or 0) == 0 and (GetString(FURYSCHARACTERTRACKER_EVERY_SKILL_POINT_IS_SPENT)) or U.Count(e.c.unspent, GetString(FURYSCHARACTERTRACKER_SKILL_POINT), GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_3)) .. GetString(FURYSCHARACTERTRACKER_WAITING_TO_BE_SPENT) end }
 
 -- Game only ---------------------------------------------------------------------------------
 
@@ -105,9 +129,9 @@ CT.Track({
     columns = columns,
     summary = function(e)
         local P = CT.Trackers.Progress
-        local items = { P("Skill points", e.c.skillPoints, CT.SKILL_POINTS_MAX), { "Not assigned", tostring(e.c.unspent or "-") } }
+        local items = { P(GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_2), e.c.skillPoints, CT.SKILL_POINTS_MAX), { GetString(FURYSCHARACTERTRACKER_NOT_ASSIGNED), tostring(e.c.unspent or "-") } }
         for _, group in ipairs(CT.GROUPS) do
-            if group.id == "crafting" then items[#items + 1] = P("Crafting lines at 50", CT.Roster:MaxedInGroup(e.c, group), #group.lines) end
+            if group.id == "crafting" then items[#items + 1] = P(GetString(FURYSCHARACTERTRACKER_CRAFTING_LINES_AT_50), CT.Roster:MaxedInGroup(e.c, group), #group.lines) end
         end
         return items
     end,
@@ -116,9 +140,9 @@ CT.Track({
         for _, group in ipairs(CT.GROUPS) do
             local items = {}
             for _, line in ipairs(group.lines) do
-                items[#items + 1] = CT.Trackers.Progress(line.name, Rank(e.c, line), line.max)
+                items[#items + 1] = CT.Trackers.Progress(LineText(line.name), Rank(e.c, line), line.max)
             end
-            sections[#sections + 1] = { title = string.format("%s (%d of %d maxed)", group.title, CT.Roster:MaxedInGroup(e.c, group), #group.lines),
+            sections[#sections + 1] = { title = string.format(GetString(FURYSCHARACTERTRACKER_OF_MAXED), group.title, CT.Roster:MaxedInGroup(e.c, group), #group.lines),
                                         items = items }
         end
         return sections

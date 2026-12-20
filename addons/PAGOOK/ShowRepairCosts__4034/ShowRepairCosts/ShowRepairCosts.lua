@@ -2,7 +2,12 @@
 -- Version: 1.0
 -- Created by P A G O O K
 
-ShowRepairCosts = {}
+local ShowRepairCosts = {}
+
+-- Gold-Icon
+local GoldIcon = "|t16:16:EsoUI/Art/Currency/Currency_Gold.dds|t"
+
+local default = {left=40, top=30}
 
 -- Fenster
 local window = WINDOW_MANAGER:CreateTopLevelWindow("ShowRepairCostsWindow")
@@ -10,21 +15,25 @@ local window = WINDOW_MANAGER:CreateTopLevelWindow("ShowRepairCostsWindow")
 	ShowRepairCostsWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 40, 30)
 	ShowRepairCostsWindow:SetMouseEnabled(true)
 	ShowRepairCostsWindow:SetMovable(true)
+	ShowRepairCostsWindow:SetHandler("OnMoveStop", function(self)
+    default.left, default.top = self:GetLeft(), self:GetTop()
+end)
 	
 -- Label-Einstellungen
-local Label = WINDOW_MANAGER:CreateControl("Label", ShowRepairCostsWindow, CT_LABEL)
-	Label:SetAnchor(TOPLEFT, ShowRepairCostsWindow, TOPLEFT, 40, 30)
-	Label:SetFont("ZoFontChat")
-	Label:SetInheritAlpha(true)
-	Label:SetMovable(false)
-	Label:SetMouseEnabled(true)
-	Label.isToggled = true
-	Label:SetHidden(false)
+local RepairCostsLabel = WINDOW_MANAGER:CreateControl("RepairCostsLabel", ShowRepairCostsWindow, CT_LABEL)
+	RepairCostsLabel:SetAnchor(TOPLEFT, ShowRepairCostsWindow, TOPLEFT, 40, 30)
+	RepairCostsLabel:SetText("")
+	RepairCostsLabel:SetFont("ZoFontChat")
+	RepairCostsLabel:SetInheritAlpha(true)
+	RepairCostsLabel:SetMovable(false)
+	RepairCostsLabel:SetMouseEnabled(true)
+	RepairCostsLabel.isToggled = true
+	RepairCostsLabel:SetHidden(false)
 
 -- Automatische Reparatur An/Aus-Funktion (rechte Maustaste)
-function AutomaticRepairOnOff()
-	Label.isToggled = not Label.isToggled
-		if Label.isToggled then
+local function AutomaticRepairOnOff()
+	RepairCostsLabel.isToggled = not RepairCostsLabel.isToggled
+		if RepairCostsLabel.isToggled then
 			d("Automatic repair: |c2dc50eENABLED")
 				local function OnOpenStore()
 					RepairAll()
@@ -37,21 +46,30 @@ function AutomaticRepairOnOff()
     end
 end
 
-Label:SetHandler("OnMouseDown", function(self, button)
+RepairCostsLabel:SetHandler("OnMouseDown", function(self, button)
 	if button == MOUSE_BUTTON_INDEX_LEFT then
 		ShowRepairCostsWindow:StartMoving()
 	end
 end)
 
-Label:SetHandler("OnMouseUp", function(self, button)
-	if button == MOUSE_BUTTON_INDEX_LEFT then
-		return
-	end
+RepairCostsLabel:SetHandler("OnMouseUp", function(self, button)
 
 	if button == MOUSE_BUTTON_INDEX_RIGHT then
 		AutomaticRepairOnOff()
 	end
 end)
+
+-- Label
+local function Label_RepairAllCost()
+    local reparaturkosten = GetRepairAllCost()
+    if reparaturkosten <= 0 then
+        RepairCostsLabel:SetText("")
+        RepairCostsLabel:SetHidden(true)
+        return
+    end
+    RepairCostsLabel:SetHidden(false)
+    RepairCostsLabel:SetText(string.format("|cffffffRepair costs: |r|cf82121%d|r %s", reparaturkosten, GoldIcon))
+end
 
 -- Spieler loggt sich ins Spiel ein
 local function PlayerEinloggen()
@@ -77,31 +95,9 @@ local function PlayerEinloggen()
 		end
 		EVENT_MANAGER:RegisterForEvent("ShowRepairCosts", EVENT_OPEN_STORE, OnOpenStore)
 		EVENT_MANAGER:UnregisterForEvent("ShowRepairCosts", EVENT_PLAYER_ACTIVATED, PlayerEinloggen)
+		Label_RepairAllCost()
 end
 
--- Gold-Icon
-local GoldIcon = "|t16:16:EsoUI/Art/Currency/Currency_Gold.dds|t"
-
--- Label
-function Label_RepairAllCost()
-		Label:SetText(string.format("|cffffffRepair costs: |cf82121") .. GetRepairAllCost(repairCost) .. string.format(" ") .. GoldIcon)
-
-		if (GetRepairAllCost(repairCost) == 0) then
-			Label:SetText(string.format(""))
-	end
-end
-
--- Label aus- oder einblenden
-local function LabelEinAusblenden()
-    Label:SetHidden(not Label:IsHidden())
-end
-
-SLASH_COMMANDS["/src"] = LabelEinAusblenden
-
-function ShowRepairCosts.OnAddOnLoaded(event, addonName)
-  if addonName == ShowRepairCosts.name then
-  end
-end
 
 -- Beschädigte Rüstung anzeigen
 local function BeschaedigteGegenstaende()
@@ -127,30 +123,44 @@ end
 end
 
 -- Fenster (Ausrüstung)
-local window = WINDOW_MANAGER:CreateTopLevelWindow("window_ausruestung", GuiRoot, CT_BACKDROP)
-	window_ausruestung:SetDimensions(170, 0)
+local window = WINDOW_MANAGER:CreateTopLevelWindow("ShowRepairCosts_WindowAusruestung", GuiRoot, CT_BACKDROP)
+	ShowRepairCosts_WindowAusruestung:SetDimensions(170, 0)
 
 -- Label (Ausrüstung)
-local window_ausruestung_label = WINDOW_MANAGER:CreateControl("Label2", window_ausruestung, CT_LABEL)
-window_ausruestung_label:SetAnchor(TOPLEFT, window_ausruestung, TOPLEFT, 0, 0)
+local window_ausruestung_label = WINDOW_MANAGER:CreateControl("window_ausruestung_label", ShowRepairCosts_WindowAusruestung, CT_LABEL)
+window_ausruestung_label:SetAnchor(TOPLEFT, ShowRepairCosts_WindowAusruestung, TOPLEFT, 0, 0)
 window_ausruestung_label:SetFont("ZoFontGame")
 
-Label:SetMouseEnabled(true)
+RepairCostsLabel:SetMouseEnabled(true)
 
 -- Maus fährt über das Label
-Label:SetHandler("OnMouseEnter", function(control)
+RepairCostsLabel:SetHandler("OnMouseEnter", function(control)
     window_ausruestung_label:SetText(BeschaedigteGegenstaende())
-    window_ausruestung:ClearAnchors()
-    window_ausruestung:SetAnchor(TOP, control, BOTTOM, 0, 4)
-    window_ausruestung:SetDrawTier(DT_HIGH)
-    window_ausruestung:SetDrawLayer(DL_OVERLAY)
-    window_ausruestung:SetHidden(false)
+    ShowRepairCosts_WindowAusruestung:ClearAnchors()
+    ShowRepairCosts_WindowAusruestung:SetAnchor(TOP, control, BOTTOM, 0, 4)
+    ShowRepairCosts_WindowAusruestung:SetDrawTier(DT_HIGH)
+    ShowRepairCosts_WindowAusruestung:SetDrawLayer(DL_OVERLAY)
+    ShowRepairCosts_WindowAusruestung:SetHidden(false)
 end)
 
 -- Maus verlässt das Label
-Label:SetHandler("OnMouseExit", function()
-    window_ausruestung:SetHidden(true)
+RepairCostsLabel:SetHandler("OnMouseExit", function()
+    ShowRepairCosts_WindowAusruestung:SetHidden(true)
 end)
 
-EVENT_MANAGER:RegisterForEvent("ShowRepairCosts", EVENT_ADD_ON_LOADED, ShowRepairCosts.OnAddOnLoaded)
-EVENT_MANAGER:RegisterForEvent("ShowRepairCosts", EVENT_PLAYER_ACTIVATED, PlayerEinloggen)
+EVENT_MANAGER:RegisterForEvent("ShowRepairCosts", EVENT_ADD_ON_LOADED, function(_, name)
+    if name ~= "ShowRepairCosts" then return end
+	EVENT_MANAGER:UnregisterForEvent("ShowRepairCosts", EVENT_ADD_ON_LOADED)
+    default = ZO_SavedVars:NewAccountWide("ShowRepairCosts_SavedVariables", 1, nil, { left = 40, top = 30 })
+    ShowRepairCostsWindow:ClearAnchors()
+    ShowRepairCostsWindow:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, default.left, default.top)
+ 
+   EVENT_MANAGER:RegisterForEvent("ShowRepairCosts", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, Label_RepairAllCost)
+   EVENT_MANAGER:AddFilterForEvent("ShowRepairCosts", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
+   EVENT_MANAGER:RegisterForEvent("ShowRepairCosts", EVENT_INVENTORY_FULL_UPDATE, Label_RepairAllCost)
+   EVENT_MANAGER:RegisterForEvent("ShowRepairCosts", EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
+       if not inCombat then Label_RepairAllCost() end
+   end)
+   EVENT_MANAGER:RegisterForEvent("ShowRepairCosts", EVENT_PLAYER_ACTIVATED, PlayerEinloggen)
+ 
+end)

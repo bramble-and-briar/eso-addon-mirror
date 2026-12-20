@@ -132,53 +132,37 @@ function Parser:New()
   return parser
 end
 
-local function CreateMatList(parser, craft_count)
-  local mat_list = {}
-  if craft_count < 1 then
-    return mat_list
-  end
-  for ingredient_index = 1, parser.ingredient_count do
-    local _, _, required_count = GetRecipeIngredientItemInfo(parser.recipe_list_index, parser.recipe_index, ingredient_index)
-    local ingredient_link = GetRecipeIngredientItemLink(parser.recipe_list_index, parser.recipe_index, ingredient_index, LINK_STYLE_DEFAULT)
-    if 0 < required_count and ingredient_link ~= "" then
-      table.insert(mat_list, WritWorthy.MatRow:FromLink(ingredient_link, required_count * craft_count))
-    end
-  end
-  return mat_list
-end
-
 function Parser:ParseItemLink(item_link)
+  local Provisioning = WritWorthy.Provisioning
   local fields = Util.ToWritFields(item_link)
   local festival = Holiday.WRIT_ITEM_ID[fields.item_id]
-  local crafting_station_type, recipe_list_index, recipe_index = GetRecipeInfoFromItemId(fields.writ1 or 0)
-  if not (festival and recipe_list_index and recipe_index) then
+  local recipe_link, recipe_item_id = Provisioning.GetRecipeLinkFromResultItemId(fields.writ1)
+  if not (festival and recipe_link) then
     return nil
   end
-  local result_per_craft = GetRecipeResultQuantity(recipe_list_index, recipe_index, 1)
-  if result_per_craft < 1 then
+  local result_link = GetItemLinkRecipeResultItemLink(recipe_link, LINK_STYLE_DEFAULT)
+  if result_link == "" then
     return nil
   end
-
-  local result_link = GetRecipeResultItemLink(recipe_list_index, recipe_index, LINK_STYLE_DEFAULT)
   local needed_count = GetNeededCount(festival, result_link)
   if not needed_count then
     return nil
   end
-  local is_known, _, ingredient_count = GetRecipeInfo(recipe_list_index, recipe_index)
 
   self.writ_item_id = fields.item_id
   self.festival = festival
-  self.crafting_type = crafting_station_type
-  self.recipe_list_index = recipe_list_index
-  self.recipe_index = recipe_index
-  self.result_per_craft = result_per_craft
-  self.ingredient_count = ingredient_count
-  self.is_known = is_known
+  self.crafting_type = GetItemLinkRecipeCraftingSkillType(recipe_link)
+  self.recipe_link = recipe_link
+  self.recipe_item_id = recipe_item_id
+  -- Unreadable yield falls back to one item per craft, the yield without the
+  -- Chef/Brewer passives, so materials are an upper bound.
+  self.result_per_craft = Provisioning.GetRecipeResultPerCraft(recipe_link) or 1
+  self.is_known = IsItemLinkRecipeKnown(recipe_link)
   self.requested_item_id = fields.writ1
   self.requested_item_name = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(result_link))
   self.requested_item_type = GetItemLinkItemType(result_link)
   self.needed_count = needed_count
-  self.mat_list = CreateMatList(self, zo_ceil(needed_count / result_per_craft))
+  self.mat_list = Provisioning.CreateRecipeMatList(recipe_link, zo_ceil(needed_count / self.result_per_craft))
   -- Food and drink: only counted from the backpack when the user opts in.
   self.result_is_consumable = (self.requested_item_type == ITEMTYPE_FOOD or self.requested_item_type == ITEMTYPE_DRINK)
   self:SetOwnedCount(0)
@@ -196,7 +180,7 @@ function Parser:SetOwnedCount(owned_count)
   self.owned_count = owned_count
   self.still_needed_count = zo_max(self.needed_count - owned_count, 0)
   self.times_to_craft = zo_ceil(self.still_needed_count / self.result_per_craft)
-  self.craft_mat_list = CreateMatList(self, self.times_to_craft)
+  self.craft_mat_list = WritWorthy.Provisioning.CreateRecipeMatList(self.recipe_link, self.times_to_craft)
 end
 
 -- Materials for the whole writ, ignoring the backpack. Used for prices.
@@ -211,12 +195,14 @@ end
 
 function Parser:ToKnowList()
   local Know = WritWorthy.Know
+  local lack_msg, lack_msg_colored = WritWorthy.Provisioning.GetRecipeLackMessage(self.recipe_link)
   local know_list = {
     Know:New(
       {
         name = "recipe",
         is_known = self.is_known,
-        lack_msg = WritWorthy.Str("know_err_recipe"),
+        lack_msg = lack_msg,
+        lack_msg_colored = lack_msg_colored,
         how = WritWorthy.Know.KNOW.RECIPE
       }
     )
@@ -270,13 +256,13 @@ function Holiday.DumpInventory()
       elseif parser then
         found_count = found_count + 1
         WritWorthy.AddSystemMessage(
-          "WritWorthy holiday: writ %d -> %d %s station=%d recipe=%d/%d needed=%d owned=%d crafts=%d",
+          "WritWorthy holiday: writ %d -> %d %s station=%d recipe=%d known=%s needed=%d owned=%d crafts=%d",
           parser.writ_item_id,
           parser.requested_item_id,
           parser.requested_item_name,
           parser.crafting_type,
-          parser.recipe_list_index,
-          parser.recipe_index,
+          parser.recipe_item_id,
+          tostring(parser.is_known),
           parser.needed_count,
           parser.owned_count,
           parser.times_to_craft

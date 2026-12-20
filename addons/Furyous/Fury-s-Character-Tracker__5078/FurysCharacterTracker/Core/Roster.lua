@@ -15,11 +15,31 @@ Roster.GEAR = { "Trial set", "Crafted set", "Overland set", "Mixed", "None" }
 Roster.RACES = { "", "Altmer", "Argonian", "Bosmer", "Breton", "Dark Elf", "Imperial", "Khajiit", "Nord", "Orc", "Redguard" }
 
 Roster.FIELDS = {
-    role         = { title = "Role", values = Roster.ROLES },
-    dpsGear      = { title = "DPS gear", values = Roster.GEAR },
-    roleGear     = { title = "Tank/healer gear", values = Roster.GEAR },
-    plannedRace  = { title = "Planned race", values = Roster.RACES },
+    role         = { title = GetString(FURYSCHARACTERTRACKER_ROLE_2), values = Roster.ROLES },
+    dpsGear      = { title = GetString(FURYSCHARACTERTRACKER_DPS_GEAR), values = Roster.GEAR },
+    roleGear     = { title = GetString(FURYSCHARACTERTRACKER_TANK_HEALER_GEAR), values = Roster.GEAR },
+    plannedRace  = { title = GetString(FURYSCHARACTERTRACKER_PLANNED_RACE), values = Roster.RACES },
 }
+
+-- 2026.12.19.01: the picks above are saved, compared and exported as these English words. This gives
+-- the text for the screen; a value it does not know (or nil) comes back as it is.
+local PICK_IDS = {
+    ["Tank"] = FURYSCHARACTERTRACKER_PICK_TANK, ["Healer"] = FURYSCHARACTERTRACKER_PICK_HEALER, ["DPS"] = FURYSCHARACTERTRACKER_PICK_DPS,
+    ["Tank/DPS"] = FURYSCHARACTERTRACKER_PICK_TANK_DPS, ["Tank/Healer"] = FURYSCHARACTERTRACKER_PICK_TANK_HEALER,
+    ["DPS/Healer"] = FURYSCHARACTERTRACKER_PICK_DPS_HEALER, ["Tank/Healer/DPS"] = FURYSCHARACTERTRACKER_PICK_TANK_HEALER_DPS,
+    ["Trial set"] = FURYSCHARACTERTRACKER_PICK_TRIAL_SET, ["Crafted set"] = FURYSCHARACTERTRACKER_PICK_CRAFTED_SET,
+    ["Overland set"] = FURYSCHARACTERTRACKER_PICK_OVERLAND_SET, ["Mixed"] = FURYSCHARACTERTRACKER_PICK_MIXED,
+    ["None"] = FURYSCHARACTERTRACKER_PICK_NONE, ["Altmer"] = FURYSCHARACTERTRACKER_PICK_ALTMER, ["Argonian"] = FURYSCHARACTERTRACKER_PICK_ARGONIAN,
+    ["Bosmer"] = FURYSCHARACTERTRACKER_PICK_BOSMER, ["Breton"] = FURYSCHARACTERTRACKER_PICK_BRETON,
+    ["Dark Elf"] = FURYSCHARACTERTRACKER_PICK_DARK_ELF, ["Imperial"] = FURYSCHARACTERTRACKER_PICK_IMPERIAL,
+    ["Khajiit"] = FURYSCHARACTERTRACKER_PICK_KHAJIIT, ["Nord"] = FURYSCHARACTERTRACKER_PICK_NORD, ["Orc"] = FURYSCHARACTERTRACKER_PICK_ORC,
+    ["Redguard"] = FURYSCHARACTERTRACKER_PICK_REDGUARD,
+}
+function Roster.PickText(value)
+    local id = PICK_IDS[value]
+    if id then return GetString(id) end
+    return value
+end
 
 -- Upgrade steps (see CT.UPGRADES in FurysCharacterTracker.lua) ------------------------------------
 
@@ -346,20 +366,20 @@ function Roster:PrintToDo(days)
     table.sort(due, function(a, b) return a.last < b.last end)
     local old = self:ReadByOlderVersion()
     if #old > 0 then
-        U.Print("%d last read by an older version, so the new columns show a dash (log in on each once): %s", #old, table.concat(old, ", "))
+        U.Print(GetString(FURYSCHARACTERTRACKER_LAST_READ_BY_AN_OLDER_VERSION_2), #old, table.concat(old, ", "))
     end
     if #never == 0 and #due == 0 then
         if #old > 0 then return end
-        U.Print("All %s on this account were read in the last %d days. Nothing to do.", U.Count(#self:AccountRoster(), "character"), days)
+        U.Print(GetString(FURYSCHARACTERTRACKER_ALL_ON_THIS_ACCOUNT_WERE_READ), U.Count(#self:AccountRoster(), GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS)), days)
         return
     end
     if #never > 0 then
-        U.Print("%d never read (log in on each for a few seconds): %s", #never, table.concat(never, ", "))
+        U.Print(GetString(FURYSCHARACTERTRACKER_NEVER_READ_LOG_IN_ON_EACH), #never, table.concat(never, ", "))
     end
     if #due > 0 then
         local names = {}
         for _, d in ipairs(due) do names[#names + 1] = string.format("%s (%s)", d.name, U.Ago(d.last)) end
-        U.Print("%d not read in %d days, oldest first: %s", #due, days, table.concat(names, ", "))
+        U.Print(GetString(FURYSCHARACTERTRACKER_NOT_READ_IN_DAYS_OLDEST_FIRST), #due, days, table.concat(names, ", "))
     end
 end
 

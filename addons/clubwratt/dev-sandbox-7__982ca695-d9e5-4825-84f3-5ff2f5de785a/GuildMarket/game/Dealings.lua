@@ -13,6 +13,15 @@
 --   "purchase pending"                     a listing was made pending a purchase (by its slot or its id) and known
 --   "purchase sent"                        a purchase made pending was confirmed (ConfirmPendingItemPurchase): the
 --                                          request is out, its answer to come
+--   "purchase not sent" (id, code)         a purchase confirmed that the game may not have sent: an error
+--                                          (EVENT_TRADING_HOUSE_ERROR, code) came before the game said it awaits the
+--                                          purchase's answer, as it does for a request made while another is out
+--                                          (TradingHouse.Unheard; console.log 118056, "error 14" twice). Told once a
+--                                          confirm. The error may be another request's, so the purchase stays the one
+--                                          an answer books, however late; it is held back no longer
+--   Dealings.Unsent(id) -> true or false   whether the purchase of that id confirmed last is still taken as not
+--                                          sent: told "purchase not sent", and since then neither said awaited nor
+--                                          answered. Its caller sends it again only while this holds
 --   "purchase given up" (id)               the game's own time-out of a purchase confirmed: no answer is awaited
 --                                          now, so the next purchase is not held back (an answer that still comes
 --                                          is booked as above)
@@ -85,6 +94,7 @@ Signal.Declare("purchase answered")
 Signal.Declare("purchase pending")
 Signal.Declare("purchase sent")
 Signal.Declare("purchase given up")
+Signal.Declare("purchase not sent")
 Signal.Declare("own listings came")
 Signal.Declare("listing posted")
 Signal.Declare("listing cancelled")
@@ -97,6 +107,7 @@ local posting = { live = false }
 local noted = { slot = nil }    -- the item made pending a post (SetPendingItemPost), as the confirmation opened
 local cancelling = { live = false }   -- the listing a cancel was sent for, read off the game's list as it was sent
 local buying = { live = false }
+local heardAt = nil              -- when the game last said it awaits a purchase's answer (ms)
 
 local Key = TradingHouse.Key
 
@@ -132,10 +143,11 @@ local function BeginTrace(byUs)
     return
   end
   local what, _, lock, queued = TradingHouse.Awaits()
+  local unheard = TradingHouse.Unheard()
   trace.live, trace.at, trace.count, trace.byUs = true, Clock.Ms(), 0, byUs
-  trace.before = string.format("the trader awaited %s%s, %s, its search cooldown at %.0f ms", what or "nothing",
+  trace.before = string.format("the trader awaited %s%s, %s, its search cooldown at %.0f ms%s", what or "nothing",
     lock and (" (" .. lock .. ")") or "", queued and "a search waiting to be sent" or "no search waiting",
-    TradingHouse.Cooldown() or 0)
+    TradingHouse.Cooldown() or 0, unheard and string.format(", a request sent %.0f ms before not yet said awaited", unheard) or "")
 end
 
 function Dealings.Trace()
@@ -211,6 +223,11 @@ local function OnConfirmed()
   Fill(sent, pending.link, pending.stack, pending.price, 0, pending.seller, pending.id, pending.ends, pending.quality,
     pending.name)
   sent.guildId, sent.guildName, sent.held = pending.guildId, pending.guildName, true
+  -- (said awaited inside the confirm itself, where the game says so at once: the stand-in's engine does)
+  sent.heard, sent.unsent = heardAt == Clock.Ms(), false
+  if not sent.heard then
+    TradingHouse.Sent()
+  end
   Signal.Emit("purchase sent")
 end
 
@@ -362,12 +379,32 @@ Events.On(EVENT_TRADING_HOUSE_AWAITING_RESPONSE, "trader awaits: dealings", func
   if trace.live then
     Note("awaiting", Kind(responseType))
   end
+  if responseType == TRADING_HOUSE_RESULT_PURCHASE_PENDING then
+    heardAt, sent.heard, sent.held = Clock.Ms(), true, sent.live
+    if sent.unsent then
+      sent.unsent = false
+      Log.Add("buy B01", "the purchase taken as not sent is said awaited after all: the error was another request's")
+    end
+  end
 end)
+-- An error before the purchase confirmed was said awaited: the game likely did not send it. The record stays live,
+-- so an answer that still comes (the error was another request's) is booked; only the hold on the next is let go.
 Events.On(EVENT_TRADING_HOUSE_ERROR, "trader error: dealings", function(code)
   if trace.live then
     Note("error", tostring(code))
   end
+  if sent.live and not sent.heard and not sent.unsent then
+    sent.unsent, sent.held = true, false
+    Log.Add("buy B01", "the purchase confirmed at guild %s is taken as not sent (an error %s, %.0f ms after the confirm, "
+      .. "before the game said it awaits the purchase): an answer that still comes is booked", sent.guildId,
+      tostring(code), Clock.Ms() - trace.at)
+    Signal.Emit("purchase not sent", sent.id, code)
+  end
 end)
+
+function Dealings.Unsent(id)
+  return sent.live and sent.unsent and sent.id == id or false
+end
 Signal.On("search asked", function(_, _, page)
   if trace.live then
     Note("a search sent, page", tostring(page))

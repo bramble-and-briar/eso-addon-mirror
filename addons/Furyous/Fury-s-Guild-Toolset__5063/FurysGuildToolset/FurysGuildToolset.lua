@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.18.03"
+GT.version = "2026.12.19.12"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -62,9 +62,9 @@ end
 -- perGuild: the feature also needs a guild ticked under Guilds to get alerts from.
 function GT:FeatureOffText(on, what, perGuild)
     if perGuild and not self:AnyAlertGuild() then
-        return "No guild is ticked to get alerts from. Click Set up below, or tick one in /fgtsettings."
+        return GetString(FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_TO_GET)
     end
-    if not on then return what .. " is turned off. Click Set up below, or turn it on in /fgtsettings." end
+    if not on then return what .. GetString(FURYSGUILDTOOLSET_IS_TURNED_OFF_CLICK_SET_UP) end
     return nil
 end
 
@@ -216,7 +216,7 @@ function OnPlayerActivated()
     EVENT_MANAGER:UnregisterForEvent(GT.name, EVENT_PLAYER_ACTIVATED)
     GT.Settings:Build()
     if GT.sv.defaultsOff then
-        GT.Theme.Welcome(GT.sv, "welcomeShown", "Everything starts turned off. Type /fgt to get started: a short Start here guide helps you pick your guilds and turn on the features you want.")
+        GT.Theme.Welcome(GT.sv, "welcomeShown", GetString(FURYSGUILDTOOLSET_EVERYTHING_STARTS_TURNED_OFF_TYPE_FGT))
     end
     GT:ForEachModule("OnPlayerActivated")
     GT.History:Start()
@@ -231,8 +231,8 @@ function GT:Rescan()
     local bank, hoppers = self:GetModule("bank"), self:GetModule("hoppers")
     local bankCount = bank and bank.sv and bank:RebuildFromLog(entries) or 0
     local hopperCount = hoppers and hoppers.sv and hoppers:RebuildFromLog(entries) or 0
-    GT.Util.Print("Rescanned %d logged events: %d new bank %s (actions you already took are kept), %d %s.", #entries, bankCount,
-        bankCount == 1 and "alert" or "alerts", hopperCount, hopperCount == 1 and "hopper" or "hoppers")
+    GT.Util.Print(GetString(FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_NEW_BANK_ACTIONS), #entries, bankCount,
+        bankCount == 1 and (GetString(FURYSGUILDTOOLSET_ALERT)) or GetString(FURYSGUILDTOOLSET_ALERTS), hopperCount, hopperCount == 1 and (GetString(FURYSGUILDTOOLSET_HOPPER)) or GetString(FURYSGUILDTOOLSET_HOPPERS))
     if bankCount > 0 then GT.Report:Show("bank") elseif hopperCount > 0 then GT.Report:Show("watchlist") end
     GT.Report:RefreshIfShown()
 end
@@ -240,8 +240,8 @@ end
 -- Full reset: forgets the History log too and downloads/replays the look-back period.
 -- Asks with a Confirm / Cancel pop-up first (1.31.0, Albert: nothing reloads without asking).
 function GT:FullReset()
-    GT.Actions.Confirm("Full reset",
-        "Forget the History log, bank alerts, hoppers and trader weeks, and read the look-back period again from LibHistoire?\n\nThis reloads the UI (a few seconds). Your settings are kept.",
+    GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_FULL_RESET),
+        GetString(FURYSGUILDTOOLSET_FORGET_THE_HISTORY_LOG_BANK_ALERTS),
         function() GT:DoFullReset() end)
 end
 
@@ -282,7 +282,7 @@ function GT.RegisterSlashCommands()
         elseif arg == "start" or arg == "setup" then
             GT:GetModule("setup"):ShowWalkthrough()
         elseif arg == "crier" then
-            if GT.Crier and GT.Crier.active then GT.Crier.ToggleMenu() else GT.Util.Print("The Guild Crier is paused while the standalone Fury's Guild Crier addon is enabled.") end
+            if GT.Crier and GT.Crier.active then GT.Crier.ToggleMenu() else GT.Util.Print(GetString(FURYSGUILDTOOLSET_THE_GUILD_CRIER_IS_PAUSED_WHILE)) end
         elseif arg == "blacklist" or arg == "hoppers" or arg == "badguys" or arg == "bad" then
             GT.Report:Show("watchlist")   -- 2026.12.11.04: hoppers, watchlist and blacklists are the Bad Guys tab
         elseif arg == "space" then
@@ -319,27 +319,27 @@ function GT.RegisterSlashCommands()
             GT:FullReset()
         elseif arg == "guilds" then
             for _, guildId in ipairs(GT.Util.GetGuildIds()) do
-                GT.Util.Print("%s: alerts %s", GT.Util.GuildName(guildId), GT:IsAlertGuild(guildId) and "|c5EE6A0on|r" or "|cFF6B86off|r")
+                GT.Util.Print(GetString(FURYSGUILDTOOLSET_ALERTS_2), GT.Util.GuildName(guildId), GT:IsAlertGuild(guildId) and (GetString(FURYSGUILDTOOLSET_ON)) or GetString(FURYSGUILDTOOLSET_OFF))
             end
-            GT.Util.Print("Change this in Guild Toolset settings > 1. Guilds to get alerts from (/fgtsettings).")
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_CHANGE_THIS_IN_GUILD_TOOLSET_SETTINGS))
         elseif arg == "settings" then
             GT.Settings:Open()
         else
-            GT.Util.Print("Fury's Guild Toolset v%s commands:", GT.version)
-            GT.Util.Print("/fgt  open the report window")
-            GT.Util.Print("/fgt start  open the Start here guide: your guilds, your features and the first settings")
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FURY_S_GUILD_TOOLSET_V_COMMANDS), GT.version)
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_OPEN_THE_REPORT_WINDOW))
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_START_OPEN_THE_START_HERE))
             -- No "|" here: ESO treats it as a text-formatting character and hides it.
-            GT.Util.Print("/fgt guild, /fgt bank, /fgt badguys, /fgt history, /fgt space, /fgt members, /fgt inactive, /fgt trader, /fgt sales, /fgt auto, /fgt recruit, /fgt events  open a specific tab")
-            GT.Util.Print("/fgt report @name  the Bank report: everything they took from and put in a guild bank, ready to copy for a ZOS ticket or Discord")
-            GT.Util.Print("/fgt tour  start or stop the recruiting zone tour")
-            GT.Util.Print("/fgt congrats  put the next member anniversary congratulation in chat")
-            GT.Util.Print("/fgt raffle  open the Raffle tab;  /fgt raffle add @name 3 (reason), /fgt raffle remove @name 3 (reason)  change someone's tickets by hand;  /fgt raffle rehearse  try the draw show with pretend winners")
-            GT.Util.Print("/fgt crier (or /fcrier)  open the Guild Crier message menu")
-            GT.Util.Print("/fgt guilds  show which guilds send alerts")
-            GT.Util.Print("/fgt reset  rebuild bank alerts and hoppers from the History log with your current settings")
-            GT.Util.Print("/fgt reset full  also wipe the History log, reload and download it again")
-            GT.Util.Print("/fgt status  show what history has loaded and the biggest withdrawers")
-            GT.Util.Print("/fgt settings  open the settings panel")
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_GUILD_FGT_BANK_FGT_BADGUYS))
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_REPORT_NAME_THE_BANK_REPORT))
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_TOUR_START_OR_STOP_THE))
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_CONGRATS_PUT_THE_NEXT_MEMBER))
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_RAFFLE_OPEN_THE_RAFFLE_TAB))
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_CRIER_OR_FCRIER_OPEN_THE))
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_GUILDS_SHOW_WHICH_GUILDS_SEND))
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_RESET_REBUILD_BANK_ALERTS_AND))
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_RESET_FULL_ALSO_WIPE_THE))
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_STATUS_SHOW_WHAT_HISTORY_HAS))
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_FGT_SETTINGS_OPEN_THE_SETTINGS_PANEL))
         end
     end
     -- 2026.12.08.01: /furygt is the addon's own command; /gt is only taken when it is free.

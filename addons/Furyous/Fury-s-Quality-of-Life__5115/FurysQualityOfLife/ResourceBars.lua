@@ -38,7 +38,7 @@ local gameHidden = false
 
 local function Label(name, parent, size, align)
     local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
-    label:SetFont("$(ANTIQUE_FONT)|" .. size .. "|soft-shadow-thick")
+    label:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|" .. size .. "|soft-shadow-thick"))
     label:SetDrawLevel(5)
     if align then label:SetHorizontalAlignment(align) end
     QOL.Theme.Paint(label, WHITE)
@@ -52,7 +52,7 @@ local function Make()
     local height = HEAD_H + 3 * (BAR_H + GAP) + PROGRESS_ROW_H
     piece.win:SetDimensions(W, height)
     piece.DragFrom(body)
-    T.Tip(piece.win, "Fury's Quality of Life: resource bars. Move them all with \"Move my windows\" at the top of the Quality of Life settings.")
+    T.Tip(piece.win, GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_RESOURCE))
 
     classIcon = WINDOW_MANAGER:CreateControl(PREFIX .. "Class", body, CT_TEXTURE)
     classIcon:SetDimensions(18, 18)
@@ -103,10 +103,10 @@ local function Make()
     T.Tip(tip, function()
         if CanUnitGainChampionPoints("player") then
             local need = GetNumChampionXPInChampionPoint(GetPlayerChampionPointsEarned())
-            if not need then return "Champion points: all earned." end
-            return "Next champion point: " .. ZO_CommaDelimitNumber(GetPlayerChampionXP()) .. " / " .. ZO_CommaDelimitNumber(need) .. " experience."
+            if not need then return GetString(FURYSQUALITYOFLIFE_CHAMPION_POINTS_ALL_EARNED) end
+            return GetString(FURYSQUALITYOFLIFE_NEXT_CHAMPION_POINT) .. ZO_CommaDelimitNumber(GetPlayerChampionXP()) .. " / " .. ZO_CommaDelimitNumber(need) .. GetString(FURYSQUALITYOFLIFE_EXPERIENCE)
         end
-        return "Next level: " .. ZO_CommaDelimitNumber(GetUnitXP("player")) .. " / " .. ZO_CommaDelimitNumber(GetUnitXPMax("player")) .. " experience."
+        return GetString(FURYSQUALITYOFLIFE_NEXT_LEVEL) .. ZO_CommaDelimitNumber(GetUnitXP("player")) .. " / " .. ZO_CommaDelimitNumber(GetUnitXPMax("player")) .. GetString(FURYSQUALITYOFLIFE_EXPERIENCE)
     end)
     piece.DragFrom(tip)
 end
@@ -133,7 +133,7 @@ local function PaintHead()
     if CanUnitGainChampionPoints("player") then
         name = name .. " " .. CP_GOLD:Colorize("(" .. GetPlayerChampionPointsEarned() .. ")")
     else
-        name = name .. " " .. CP_GOLD:Colorize("(Lv " .. GetUnitLevel("player") .. ")")
+        name = name .. " " .. CP_GOLD:Colorize(GetString(FURYSQUALITYOFLIFE_LV_2) .. GetUnitLevel("player") .. ")")
     end
     nameLabel:SetText(name)
 end

@@ -50,7 +50,7 @@ Log.AREAS = {
   "sell",     -- the Create Listing screen: a listing's start price, the buttons added to the screen
   "trader",   -- the add-on on the trader's own screen: its buttons and marks placed, an alert told there
   "step",     -- a step of the add-on's, put on the trail and the saved data asked to be written at once
-  "sale",     -- the counts a sale model is checked on, once a UI load (engine/SaleCount)
+  "sale",     -- the sale chance's rates as they are measured, once a week (engine/SaleRates)
 }
 
 local WAITING_MOST = 200

@@ -24,7 +24,7 @@ TT.WARN_NO_SOUND = "none"
 
 -- The sound choices: no sound, the game's own tip sound, then the taunt list's sounds.
 function TT.WarnSoundChoices()
-    local names, keys = { "No sound", "The game's tip sound" }, { TT.WARN_NO_SOUND, TT.WARN_GAME_SOUND }
+    local names, keys = { GetString(FURYSTANKTOOLS_NO_SOUND), GetString(FURYSTANKTOOLS_THE_GAME_S_TIP_SOUND) }, { TT.WARN_NO_SOUND, TT.WARN_GAME_SOUND }
     local more, moreKeys = TT.TauntSoundChoices()
     for index = 1, #more do
         names[#names + 1] = more[index]
@@ -121,12 +121,12 @@ local function Build()
     box:SetAnchor(CENTER, win, CENTER, 0, 0)
     box:SetDimensions(WIDTH, HEIGHT)
     word = WINDOW_MANAGER:CreateControl(NAME .. "Word", box, CT_LABEL)
-    word:SetFont("$(ANTIQUE_FONT)|54|soft-shadow-thick")
+    word:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|54|soft-shadow-thick"))
     word:SetColor(1, 0.82, 0.48, 1)
     word:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     word:SetAnchor(TOP, box, TOP, 0, 0)
     line = WINDOW_MANAGER:CreateControl(NAME .. "Line", box, CT_LABEL)
-    line:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thick")
+    line:SetFont(TT.Theme.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"))
     T.Paint(line, T.SUB)
     line:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     line:SetAnchor(TOP, word, BOTTOM, 0, 0)
@@ -157,8 +157,8 @@ function TT.RefreshWarn()
     win:SetMovable(sv.moving)
     box.moveBg:SetHidden(not sv.moving)
     if sv.moving then
-        word:SetText("Block")
-        line:SetText("Combat warning: drag to move")
+        word:SetText(GetString(FURYSTANKTOOLS_WARN_BLOCK))
+        line:SetText(GetString(FURYSTANKTOOLS_COMBAT_WARNING_DRAG_TO_MOVE))
         box:SetHidden(false)
     elseif not shownId then
         box:SetHidden(true)
@@ -171,8 +171,8 @@ function TT.TestWarn()
     if not win then Build() end
     SCENE_MANAGER:ShowBaseScene()
     TT.RefreshWarn()
-    word:SetText("Block")
-    line:SetText("A test of the combat warning")
+    word:SetText(GetString(FURYSTANKTOOLS_WARN_BLOCK))
+    line:SetText(GetString(FURYSTANKTOOLS_A_TEST_OF_THE_COMBAT_WARNING))
     box:SetHidden(false)
     shownId = -1
     TT.PlayWarnSound()

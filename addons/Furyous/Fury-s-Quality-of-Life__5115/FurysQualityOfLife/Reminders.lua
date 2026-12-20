@@ -64,7 +64,7 @@ end
 local function ResearchText(prefix)
     local total, list = EmptySlots()
     if total == 0 then return nil end
-    return string.format("%sResearch: %d empty %s (%s).", prefix or "", total, total == 1 and "slot" or "slots", list)
+    return string.format(GetString(FURYSQUALITYOFLIFE_RESEARCH_EMPTY), prefix or "", total, total == 1 and (GetString(FURYSQUALITYOFLIFE_SLOT)) or GetString(FURYSQUALITYOFLIFE_SLOTS), list)
 end
 
 ------------------------------------------------------------------------------
@@ -123,7 +123,7 @@ local function ScheduleRiding()
     EVENT_MANAGER:RegisterForUpdate(RIDING_TIMER, ms + 1000, function()
         EVENT_MANAGER:UnregisterForUpdate(RIDING_TIMER)
         if QOL.SV().ridingRemind and not RidingMaxed() and GetTimeUntilCanBeTrained() <= 0 then
-            Tell("Riding lesson ready.", "ridingPopup")
+            Tell(GetString(FURYSQUALITYOFLIFE_RIDING_LESSON_READY), "ridingPopup")
             Show()
         else
             ScheduleRiding()
@@ -141,7 +141,7 @@ local function LoginCheck()
     local sv = QOL.SV()
     if sv.researchRemind then Tell(ResearchText(), "researchPopup") end
     if sv.ridingRemind and not RidingMaxed() and GetTimeUntilCanBeTrained() <= 0 then
-        Tell("Riding lesson ready.", "ridingPopup")
+        Tell(GetString(FURYSQUALITYOFLIFE_RIDING_LESSON_READY), "ridingPopup")
     end
     Show()
     ScheduleRiding()
@@ -151,8 +151,8 @@ local function OnResearchDone(_, craft, line, trait)
     if not loginDone or not QOL.SV().researchRemind then return end
     local item = GetSmithingResearchLineInfo(craft, line)
     local traitType = GetSmithingResearchLineTraitInfo(craft, line, trait)
-    local done = zo_strformat("Research done: <<1>>, <<2>>. ", item, GetString("SI_ITEMTRAITTYPE", traitType))
-    Tell(ResearchText(done) or (done .. "No empty slot left to fill."), "researchPopup")
+    local done = zo_strformat(GetString(FURYSQUALITYOFLIFE_RESEARCH_DONE), item, GetString("SI_ITEMTRAITTYPE", traitType))
+    Tell(ResearchText(done) or (done .. GetString(FURYSQUALITYOFLIFE_NO_EMPTY_SLOT_LEFT_TO_FILL)), "researchPopup")
     Show()
 end
 
@@ -178,18 +178,18 @@ end
 
 -- "Try it" buttons: show what this character has now, even when nothing is due.
 function QOL.TryResearchReminder()
-    Tell(ResearchText() or "Research: no empty slot with traits left to learn.", "researchPopup")
+    Tell(ResearchText() or GetString(FURYSQUALITYOFLIFE_RESEARCH_NO_EMPTY_SLOT_WITH_TRAITS), "researchPopup")
     Show()
 end
 
 function QOL.TryRidingReminder()
     local text
     if RidingMaxed() then
-        text = "Riding: speed, stamina and carry are all maxed."
+        text = GetString(FURYSQUALITYOFLIFE_RIDING_SPEED_STAMINA_AND_CARRY_ARE)
     elseif GetTimeUntilCanBeTrained() <= 0 then
-        text = "Riding lesson ready."
+        text = GetString(FURYSQUALITYOFLIFE_RIDING_LESSON_READY)
     else
-        text = "Riding: next lesson in " .. ZO_FormatTimeMilliseconds(GetTimeUntilCanBeTrained(), TIME_FORMAT_STYLE_DESCRIPTIVE_SHORT, TIME_FORMAT_PRECISION_SECONDS) .. "."
+        text = GetString(FURYSQUALITYOFLIFE_RIDING_NEXT_LESSON_IN) .. ZO_FormatTimeMilliseconds(GetTimeUntilCanBeTrained(), TIME_FORMAT_STYLE_DESCRIPTIVE_SHORT, TIME_FORMAT_PRECISION_SECONDS) .. "."
     end
     Tell(text, "ridingPopup")
     Show()

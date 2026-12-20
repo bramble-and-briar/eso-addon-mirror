@@ -120,7 +120,7 @@ local function Place()
 end
 
 local function AskClear()
-    QOL.Theme.Confirm("Clear loot history", "Clear every line in Fury's Loot History?", "Clear", function()
+    QOL.Theme.Confirm(GetString(FURYSQUALITYOFLIFE_CLEAR_LOOT_HISTORY), GetString(FURYSQUALITYOFLIFE_CLEAR_EVERY_LINE_IN_FURY_S), GetString(FURYSQUALITYOFLIFE_CLEAR), function()
         win.buffer:Clear()
         local log = Log()
         for i = 1, log.n do log[i] = nil end
@@ -158,7 +158,7 @@ local function Make()
 
     -- Title: drag it to move the window.
     local title = WINDOW_MANAGER:CreateControl(NAME .. "Title", top, CT_LABEL)
-    title:SetFont("$(ANTIQUE_FONT)|14|soft-shadow-thin")
+    title:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|14|soft-shadow-thin"))
     title:SetColor(T.SUB:UnpackRGBA())
     title:SetText("Fury's Loot History")
     title:SetAnchor(TOPLEFT, top, TOPLEFT, 12, 6)
@@ -174,15 +174,15 @@ local function Make()
         top:SetMovable(false)
     end)
     T.Tip(title, function()
-        return S.lootHistLock and "Fury's Quality of Life: what you got, newest at the bottom. Mouse wheel scrolls back. Locked (Quality of Life settings > Loot history)."
-            or "Fury's Quality of Life: what you got, newest at the bottom. Drag here to move it, drag an edge to resize it. Mouse wheel scrolls back."
+        return S.lootHistLock and (GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_WHAT))
+            or GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_WHAT_2)
     end)
     win.title = title
 
     local clear = WINDOW_MANAGER:CreateControl(NAME .. "Clear", top, CT_LABEL)
-    clear:SetFont("$(ANTIQUE_FONT)|13|soft-shadow-thin")
+    clear:SetFont(QOL.Theme.Font("$(ANTIQUE_FONT)|13|soft-shadow-thin"))
     clear:SetColor(T.MUTED:UnpackRGBA())
-    clear:SetText("Clear")
+    clear:SetText(GetString(FURYSQUALITYOFLIFE_CLEAR))
     clear:SetAnchor(TOPRIGHT, top, TOPRIGHT, -14, 6)
     clear:SetMouseEnabled(true)
     clear:SetHandler("OnMouseEnter", function() clear:SetColor(T.TEXT:UnpackRGBA()) end, "FuryHover")
@@ -190,7 +190,7 @@ local function Make()
     clear:SetHandler("OnMouseUp", function(_, button, upInside)
         if button == MOUSE_BUTTON_INDEX_LEFT and upInside then AskClear() end
     end)
-    T.Tip(clear, "Clears every line (asks first).")
+    T.Tip(clear, GetString(FURYSQUALITYOFLIFE_CLEARS_EVERY_LINE_ASKS_FIRST))
 
     local line = WINDOW_MANAGER:CreateControl(NAME .. "Line", top, CT_TEXTURE)
     line:SetHeight(1)
@@ -241,9 +241,10 @@ end
 
 local function ApplyLook()
     win.top:SetResizeHandleSize(S.lootHistLock and 0 or 8)
-    win.bg:SetCenterColor(0.06, 0.055, 0.12, S.lootHistAlpha / 100)
-    win.bg:SetEdgeColor(0.06, 0.055, 0.12, S.lootHistAlpha / 100)
-    win.buffer:SetFont(string.format("$(ANTIQUE_FONT)|%d|soft-shadow-thin", S.lootHistFont))
+    local r, g, b = QOL.Theme.PANEL:UnpackRGB()   -- 2026.12.19.05: the theme's panel color
+    win.bg:SetCenterColor(r, g, b, S.lootHistAlpha / 100)
+    win.bg:SetEdgeColor(r, g, b, S.lootHistAlpha / 100)
+    win.buffer:SetFont(QOL.Theme.Font(string.format("$(ANTIQUE_FONT)|%d|soft-shadow-thin", S.lootHistFont)))
 end
 
 -- "Always": up all the time, behind menus. "Out in the world": only on the game screen.

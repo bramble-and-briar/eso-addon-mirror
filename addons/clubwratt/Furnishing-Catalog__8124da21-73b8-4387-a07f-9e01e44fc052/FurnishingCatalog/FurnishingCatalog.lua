@@ -3,7 +3,7 @@
 FurnishingCatalog = {
     name = "FurnishingCatalog",
     displayName = "Furnishing Catalog",
-    version = "1.9.2",
+    version = "2.0.1",
     savedVarsName = "FurnishingCatalogSavedVars",
     savedVarsVersion = 2,
     state = {
@@ -16,6 +16,9 @@ FurnishingCatalog = {
             -- The catalog, kept across sessions (see FurnishingCatalogTypes.lua).
             ---@type FurnishingCatalogCache|nil
             catalog = nil,
+            -- The tail check: the furnishings past the built-in list on this client version.
+            ---@type FurnishingCatalogTail|nil
+            tail = nil,
             -- A full scan (/furn scan) that is not finished yet.
             ---@type FurnishingCatalogScanProgress|nil
             scanProgress = nil,
@@ -85,6 +88,41 @@ function FC.Chat(line)
     if CHAT_ROUTER then
         CHAT_ROUTER:AddSystemMessage(Fmt("[%s] %s", FC.displayName, line))
     end
+end
+
+---LibConsoleLogger, when it is installed and switched on (an optional add-on: the player's own
+---log, which he exports to read).
+---@return table|nil
+local function Logger()
+    local lib = rawget(_G, "LibConsoleLogger")
+    if type(lib) ~= "table" or type(lib.For) ~= "function" then
+        return nil
+    end
+    if type(lib.IsEnabled) == "function" then
+        local ok, enabled = pcall(lib.IsEnabled, lib)
+        if not ok or not enabled then
+            return nil
+        end
+    end
+    local ok, logger = pcall(lib.For, lib, FC.name)
+    return ok and type(logger) == "table" and logger or nil
+end
+
+---@return boolean
+function FC.HasLogger()
+    return Logger() ~= nil
+end
+
+---A line in LibConsoleLogger's buffer, never in chat. Nothing without the library.
+---@param line string
+---@return boolean logged
+function FC.Log(line)
+    local logger = Logger()
+    if not logger or type(logger.Buffer) ~= "function" then
+        return false
+    end
+    local ok, buffered = pcall(logger.Buffer, logger, line)
+    return ok and buffered ~= false
 end
 
 ---Bump a named counter.

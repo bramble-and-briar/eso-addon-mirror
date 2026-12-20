@@ -43,7 +43,7 @@ local BD = Build
 
 BD.name        = ADDON_NAME
 BD.displayName = "Build"
-BD.version     = "1.4.2"
+BD.version     = "1.6.2"
 
 local SV_VERSION = 1
 local SCENE_NAME = "badBatchBuildGamepad"

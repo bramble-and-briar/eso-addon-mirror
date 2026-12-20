@@ -28,7 +28,8 @@
 --   * ESO sends the player keys to its own buttons there before the keybind strip, so
 --     those buttons are disabled while our board is up (the Leave key stays ESO's)
 --   * it can't be closed: ESO has no way to open it again
--- Y only leaves here. During a match it stays the game's own button.
+-- During a match, leaving asks first (ESO's confirmation). Y does it on a keyboard too; on
+-- a controller Y stays the game's own button, unless ESO's Leave key is on it.
 local SBR = ScoreboardRemastered
 local R = { active = {}, installed = false }
 SBR.Replace = R
@@ -172,6 +173,13 @@ function R:Leave()
     LeaveBattleground()
 end
 
+-- During a match: ESO's own confirmation.
+function R:ConfirmLeave()
+    if ZO_Dialogs_IsShowing("CONFIRM_LEAVE_BATTLEGROUND") then return end
+    if SOUNDS and SOUNDS.BATTLEGROUND_LEAVE_MATCH then PlaySound(SOUNDS.BATTLEGROUND_LEAVE_MATCH) end
+    ZO_Dialogs_ShowPlatformDialog("CONFIRM_LEAVE_BATTLEGROUND")
+end
+
 -- Seconds until the game closes the battleground by itself, or nil.
 function R:GetClosingSeconds()
     if not self:IsEndShowing() then return nil end
@@ -301,11 +309,25 @@ function R:BuildKeybinds(atEnd)
         group[2] = {
             name = GetString(SI_BATTLEGROUND_SCOREBOARD_LEAVE_BATTLEGROUND),
             keybind = "LEAVE_BATTLEGROUND",
-            callback = function()
-                if SOUNDS and SOUNDS.BATTLEGROUND_LEAVE_MATCH then PlaySound(SOUNDS.BATTLEGROUND_LEAVE_MATCH) end
-                ZO_Dialogs_ShowPlatformDialog("CONFIRM_LEAVE_BATTLEGROUND")
-            end,
+            callback = function() R:ConfirmLeave() end,
         }
+        group[3] = {
+            keybind = "SBR_SCOREBOARD_LEAVE_KEY",
+            ethereal = true,
+            callback = function() R:ConfirmLeave() end,
+        }
+        -- Our other actions in this key layer may sit on the same controller button as
+        -- ESO's Leave key, and either one can get the press: then they leave too.
+        local leaveKey = SBR.KeyFor("LEAVE_BATTLEGROUND", true)
+        for _, action in ipairs({ "SBR_SCOREBOARD_LEAVE", "SBR_SCOREBOARD_OPEN_LEFT_STICK", "SBR_SCOREBOARD_OPEN_QUATERNARY", "SBR_SCOREBOARD_DETAILS" }) do
+            if leaveKey and leaveKey == SBR.KeyFor(action, true) then
+                group[#group + 1] = {
+                    keybind = action,
+                    ethereal = true,
+                    callback = function() R:ConfirmLeave() end,
+                }
+            end
+        end
     end
     for _, button in ipairs({
         {

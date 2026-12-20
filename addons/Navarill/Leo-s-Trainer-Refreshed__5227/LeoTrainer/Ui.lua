@@ -591,9 +591,15 @@ function LeoTrainer.FillSlots(trainerId, traineeId)
 
     local allItems = LeoTrainer.research.ScanBagsUnfiltered()
     local items = {}
+    local reservations = LeoTrainer.data and LeoTrainer.data.reservations
     for _, itemData in pairs(allItems) do
         if itemData.bagId == BAG_BANK or itemData.bagId == BAG_SUBSCRIBER_BANK then
             table.insert(items, itemData)
+        elseif itemData.bagId == BAG_BACKPACK and reservations and LeoTrainer.GetItemUniqueIdString then
+            local uid = LeoTrainer.GetItemUniqueIdString(itemData.bagId, itemData.slotIndex)
+            if uid and reservations[uid] then
+                table.insert(items, itemData)
+            end
         end
     end
 

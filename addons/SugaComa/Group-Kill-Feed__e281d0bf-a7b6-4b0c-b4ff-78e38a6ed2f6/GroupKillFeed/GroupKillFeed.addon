@@ -1,8 +1,8 @@
 ## Title: Group Kill Feed
 ## Description: Filtered PvP kill feed for your group (console safe).
-## APIVersion: 101049 101050
+## APIVersion: 101050 101051
 ## Author: |cB427D3Su|c546D6Aga|c889764Co|cDA34CDma|r
-## Version: 1.4.6
+## Version: 1.7.2
 ## SavedVariables: GroupKillFeedSV
 ## DependsOn: LibHarvensAddonSettings
 ## Credits: Inspired by CustomKillFeed by Masteroshi430 thanks for the tip on stopping it printing twice

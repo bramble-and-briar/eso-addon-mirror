@@ -9,7 +9,13 @@
 --                                  copied in place: called once, as the saved tree opens, with what the last
 --                                  measurement saved (zeros where none was). A measurement made in this load is
 --                                  saved for the next and moves nothing now, so every item made in a load agrees
---   SaleRates.Measure(now, covers) -> c     a measurement to step, once a UI load, whatever the support log
+--   SaleRates.Due(now) -> true or false     whether a measurement is due: none is saved, or the one saved was made
+--                                  EVERY_S or more before `now`
+--   SaleRates.EVERY_S              a week: the rates are 28 days of his traders' goings, so a day's more moves them
+--                                  little, and a measurement is an item's whole making for every item with a going
+--                                  (on his console 9 s of the add-on's time and some 6 MB of the pool, console.log
+--                                  123419)
+--   SaleRates.Measure(now, covers) -> c     a measurement to step, once it is due, whatever the support log
 --                                  (features/wiring/SaleMeasure: at a trader's screen or a screen of the add-on's).
 --                                  `covers(guildId, from, to)` as ItemFates takes it (capture's HistoryHeld.Covers)
 --   SaleRates.Step(c, deadlineMs) -> finished
@@ -23,9 +29,9 @@
 -- (Chance.Situations, on the item as Figures makes it, the pricer's own making) are added to the three cells of its
 -- how and band: each share to known, and to sold where it sold.
 --
--- Saved at world.saleRates: { form = FORM, at = seconds, sold = { 60 numbers }, known = { 60 numbers } }, or nothing
--- where the last measurement counted no going (as where none was made, or the one made is older than the span), by
--- Chance.Cell. Another form or shape is let go as the tree opens (one line): the next measurement makes it again.
+-- Saved at world.saleRates: { form = FORM, at = seconds, sold = { 60 numbers }, known = { 60 numbers } } by
+-- Chance.Cell, its cells all 0 where the measurement counted no going (it prices with none, and says when it was
+-- made, so the next is a week on); nothing where none was made or the one made is older than the span. Another form or shape is let go as the tree opens (one line): the next measurement makes it again.
 --
 -- The line (`sale V06`, while the support log is on): the cells measured; the new chance scored against the
 -- fates on the same goings beside the clear digit it replaces (sum and mean squared error; the rates measured on
@@ -50,6 +56,7 @@ local Figures = GM.Figures
 local SaleRates = {}
 
 local SPAN_S = 28 * 86400       -- the span counted: the 28 days his guilds' sales are kept (facts/Sales)
+SaleRates.EVERY_S = 7 * 86400
 local FORM = 1
 local CELLS = Chance.CELLS
 local FREE, BOTH, BOUGHT, SEARCH = Evidence.WENT_FREE, Evidence.WENT_BOTH, Goings.BOUGHT, Goings.SEARCH
@@ -253,10 +260,14 @@ local function Finish(c)
   end
   local w = Saved.World()
   if w then
-    w.saleRates = known > 0 and { form = FORM, at = c.now, sold = c.sold, known = c.known } or nil
+    w.saleRates = { form = FORM, at = c.now, sold = c.sold, known = c.known }
     store = w.saleRates
   end
   Log.Add("sale V06", "%s", Line(c))
+end
+
+function SaleRates.Due(now)
+  return store == nil or now - store.at >= SaleRates.EVERY_S
 end
 
 function SaleRates.Step(c, deadlineMs)

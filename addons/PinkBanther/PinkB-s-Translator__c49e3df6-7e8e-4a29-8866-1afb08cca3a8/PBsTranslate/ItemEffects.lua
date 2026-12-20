@@ -590,33 +590,50 @@ local timeUnits={second="秒",seconds="秒",minute="分",minutes="分",hour="時
 local function boundary(term)
 	local first,second=term:match("^you (.-) or (.+)$")
 	if first and endpoints[first] and endpoints[second] then
-		return endpoints[first].."か"..endpoints[second]
+		return endpoints[first].."か"..endpoints[second],second=="enter combat" and "5" or "1"
 	end
 	local count,unit,aux=term:match("^(#%d+#) (%a+) (%a+) passed$")
-	if timeUnits[unit] and (aux=="have" or aux=="has") then return count..timeUnits[unit].."が経過する" end
+	if timeUnits[unit] and (aux=="have" or aux=="has") then return count..timeUnits[unit].."が経過する","s" end
 	local lapse=stackExpiry(term)
-	if lapse then return lapse end
+	if lapse then return lapse,"1" end
 	local det,verb=term:match("^(%a+) effect (%a+)$")
 	if effectNames[det] and (verb=="ends" or verb=="expires") then
-		return effectNames[det]..(verb=="ends" and "が終了する" or "が切れる")
+		return effectNames[det]..(verb=="ends" and "が終了する" or "が切れる"),verb=="ends" and "s" or "1"
 	end
-	return endpoints[term:match("^you (.+)$")]
+	local key=term:match("^you (.+)$")
+	return endpoints[key],key=="enter combat" and "5" or "1"
 end
 local modifiers={another="次の",a="1",any="",more="追加の",additional="追加の",["any more"]="追加の",["an additional"]="追加の"}
+local exceptionAction={block="防御する",dodge="回避する",interrupt="妨害する"}
 local function boundedEffect(key)
-	local action,term=key:match("^(.-) until (.+)$")
-	if not action then term,action=key:match("^until (.-), (.+)$") end
-	local during=not action
-	if during then
-		action,term=key:match("^(.-) while (.+)$")
-		if not action then term,action=key:match("^while (.-), (.+)$") end
+	local action,term,op
+	for _,link in ipairs({"until","while","unless","when","after"}) do
+		term,action=key:match("^"..link.." (.-), (.+)$")
+		if not action then action,term=key:match("^(.-) "..link.." (.+)$") end
+		if action then op=link;break end
 	end
+	local during=op~="until"
 	if not action or custom(action) or custom(term) then return end
 	for w in key:gmatch("[%a']+") do if custom(w) then return end end
 	local limit
-	if during then
+	if op=="when" or op=="after" then
+		local start,class=boundary(term)
+		local span
+		action,span=duration(action)
+		if not start or span=="" then return end
+		if term:find("^your last ") then start="自分の"..start end
+		local event=op=="when" and start.."と" or T.PlainPast(start,class).."後"
+		limit=event.."、"..span:sub(1,-4)
+	elseif during then
 		local name=effectNames[term:match("^(%a+) effect is active$")]
-		if name then limit=name.."が有効な間は" end
+		if name then limit=name..(op=="unless" and "が有効でないと" or "が有効な間は")
+		elseif op=="unless" then
+			local verb=exceptionAction[term:match("^you (%a+) an attack$")]
+			if not verb then return end
+			local span
+			action,span=duration(action)
+			limit="攻撃を"..T.NaiStem(verb,"s").."ない限り、"..span:gsub("、$","")
+		end
 	else
 		limit=boundary(term)
 		if limit then limit=limit.."まで" end
@@ -628,6 +645,7 @@ local function boundedEffect(key)
 	local who,modal,verb,rest=action:match("^(.-) (can%a*) (%a+) *(.*)$")
 	if modal~="cannot" and modal~="can" then return end
 	local negative=modal=="cannot"
+	if op=="unless" and not negative then return end
 	if who=="you" and (verb=="gain" or verb=="earn") then
 		local word=rest:match("^(.+) stacks?$")
 		local amount=rest=="stacks" and "" or modifiers[word]
@@ -635,13 +653,13 @@ local function boundedEffect(key)
 	end
 	local effect=effectNames[who:match("^(%a+) effect$")]
 	if negative and effect and (verb=="occur" or verb=="trigger" or verb=="activate") and (rest=="" or rest=="again") then
-		return limit..effect..(during and "が" or "は")..(rest=="again" and "再" or "").."発動しない"
+		return limit..effect..(during and op~="when" and "が" or "は")..(rest=="again" and "再" or "").."発動しない"
 	end
 end
 function A.ReadItemEffect(key,spans,v)
 	if constant[key] then return constant[key] end
 	if #key>650 then return end
-	local bounded=key:find("until ",1,true) or key:find("effect is active",1,true)
+	local bounded=key:find("unless ",1,true) or key:find(" for #",1,true) and (key:find("when ") or key:find("after ")) or key:find("until ",1,true) or key:find("effect is active",1,true)
 	if not bounded and not key:find("#",1,true) and not key:find(" stack",1,true) and not key:find("immunity",1,true) then
 		return title(key,v)
 	end

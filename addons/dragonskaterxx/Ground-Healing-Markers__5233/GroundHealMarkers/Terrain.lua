@@ -56,7 +56,7 @@ function T.SetLite(lite)
         FRAME_BUDGET, COARSE_COST = 40, 6
         RAY_STEP, groupEvery = 0.5, 4
     else
-        REFIT_MS, SPARSE_MS, COARSE_MIN_MS, COARSE_MAX_MS = 1500, 4000, 3000, 6000
+        REFIT_MS, SPARSE_MS, COARSE_MIN_MS, COARSE_MAX_MS = 2500, 5000, 4000, 8000
         FRAME_BUDGET, COARSE_COST = 150, 1
         RAY_STEP, groupEvery = 0.25, 1
     end
@@ -841,6 +841,7 @@ end
 -- the numbers the Memory section shows
 local KINDS = { "overland", "delve", "dungeon", "trial", "arena" }
 function T.GetMemoryStats()
+    if not sv then return nil end -- saved data not loaded yet
     local by = {}
     for _, k in ipairs(KINDS) do by[k] = { bytes = 0, zones = 0, points = 0 } end
     by.unsorted = { bytes = 0, zones = 0, points = 0 }

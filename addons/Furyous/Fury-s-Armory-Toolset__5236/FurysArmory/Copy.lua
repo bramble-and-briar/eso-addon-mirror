@@ -14,21 +14,21 @@ local function Clean(text) return zo_strformat("<<1>>", text or "") end
 function A.BackupTable(backup, only)
     local rows = {}
     local function Add(part, value) rows[#rows + 1] = part .. ":\t" .. value end
-    local attrNames = { "Health", "Magicka", "Stamina" }
+    local attrNames = { GetString(FURYSARMORY_HEALTH), GetString(FURYSARMORY_MAGICKA), GetString(FURYSARMORY_STAMINA) }
     local b = backup.builds[only or 1]
     if not b then return "" end
-    Add("Build", zo_strformat("<<1>>. <<2>>", b.index, b.name ~= "" and b.name or "(no name)"))
-    Add("Curse", A.CurseName(b.curse))
-    Add("Mundus", #b.mundus > 0 and table.concat(b.mundus, " + ") or "none")
+    Add(GetString(FURYSARMORY_BUILD), zo_strformat("<<1>>. <<2>>", b.index, b.name ~= "" and b.name or GetString(FURYSARMORY_NO_NAME)))
+    Add(GetString(FURYSARMORY_CURSE_2), A.CurseName(b.curse))
+    Add(GetString(FURYSARMORY_MUNDUS_2), #b.mundus > 0 and table.concat(b.mundus, " + ") or GetString(FURYSARMORY_NONE))
     for i, n in ipairs(attrNames) do Add(n, tostring(b.attr[i] or 0)) end
-    Add("Skill points", tostring(b.skillPoints or 0))
-    for _, d in ipairs(b.cpPoints) do Add(d.name .. " points", tostring(d.points)) end
+    Add(GetString(FURYSARMORY_SKILL_POINTS_3), tostring(b.skillPoints or 0))
+    for _, d in ipairs(b.cpPoints) do Add(d.name .. GetString(FURYSARMORY_POINTS), tostring(d.points)) end
     for _, cat in ipairs(A.BARS) do
         for i, e in ipairs(b.bars[cat] or {}) do Add(A.BAR_NAMES[cat] .. " " .. i, e.n) end
     end
-    for i, e in ipairs(b.cp) do Add("Champion bar " .. i, e.n) end
+    for i, e in ipairs(b.cp) do Add(GetString(FURYSARMORY_CHAMPION_BAR_4) .. i, e.n) end
     local outfit = b.outfit and Clean(GetOutfitName(GAMEPLAY_ACTOR_CATEGORY_PLAYER, b.outfit)) or ""
-    Add("Outfit", outfit ~= "" and outfit or "none")
+    Add(GetString(FURYSARMORY_OUTFIT_2), outfit ~= "" and outfit or GetString(FURYSARMORY_NONE))
     for _, g in ipairs(b.gear) do Add(Clean(GetString("SI_EQUIPSLOT", g.e)), g.n) end
     return table.concat(rows, "\n")
 end
@@ -52,12 +52,12 @@ local function Build()
     -- 2026.12.14.05: no "read only" handler any more. It put the text back on every change, but the
     -- box never reads back exactly what was put in, so it called itself until the game stopped it
     -- (C stack overflow on Ctrl+A). Typing in the box changes nothing saved; Show it again to reset.
-    local select = T.Button("FurysArmoryCopySelect", win, "Select all", function()
+    local select = T.Button("FurysArmoryCopySelect", win, GetString(FURYSARMORY_SELECT_ALL), function()
         edit:TakeFocus()
         edit:SelectAll()
-    end, "Selects all the text. Then press Ctrl+C to copy it.", "main")
+    end, GetString(FURYSARMORY_SELECTS_ALL_THE_TEXT_THEN_PRESS), "main")
     select:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)
-    local close = T.Button("FurysArmoryCopyDone", win, "Close", function() A.HideCopy() end, "Closes this window.")
+    local close = T.Button("FurysArmoryCopyDone", win, GetString(FURYSARMORY_CLOSE), function() A.HideCopy() end, GetString(FURYSARMORY_CLOSES_THIS_WINDOW))
     close:SetAnchor(LEFT, select, RIGHT, 8, 0)
     edit:SetHandler("OnEscape", function() A.HideCopy() end)
     -- one build per page, with left and right arrows (2026.12.14.07, Albert)
@@ -71,7 +71,7 @@ local function Build()
         T.Tip(b, tip)
         return b
     end
-    local right = Arrow("FurysArmoryCopyNext", "right", 1, "Next page: all builds first, then one build at a time.")
+    local right = Arrow("FurysArmoryCopyNext", "right", 1, GetString(FURYSARMORY_NEXT_PAGE_ALL_BUILDS_FIRST_THEN))
     right:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -10)
     local label = WINDOW_MANAGER:CreateControl("FurysArmoryCopyPage", win, CT_LABEL)
     label:SetFont(T.FONT_BODY)
@@ -82,7 +82,7 @@ local function Build()
     label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     label:SetAnchor(RIGHT, right, LEFT, -4, 0)
-    local left = Arrow("FurysArmoryCopyPrev", "left", -1, "Page before this one.")
+    local left = Arrow("FurysArmoryCopyPrev", "left", -1, GetString(FURYSARMORY_PAGE_BEFORE_THIS_ONE))
     left:SetAnchor(RIGHT, label, LEFT, -8, 0)
     T.SkinAll(win)
 end
@@ -101,13 +101,13 @@ function A.ShowCopy(which)
     local c = A.Char()
     local backup = which ~= "first" and c.backup or c.firstBackup   -- one copy so far = it is both
     if not backup then
-        A.Msg("No armory backup yet. Press Back up armory first.")
+        A.Msg(GetString(FURYSARMORY_NO_ARMORY_BACKUP_YET_PRESS_BACK))
         return
     end
     Build()
-    local title = which == "first" and "Armory backup (first copy)" or "Armory backup (latest)"
+    local title = which == "first" and (GetString(FURYSARMORY_ARMORY_BACKUP_FIRST_COPY)) or GetString(FURYSARMORY_ARMORY_BACKUP_LATEST)
     A.Theme.SetTitle(win, title, A.version)
-    win:GetNamedChild("Hint"):SetText(zo_strformat("Saved <<1>> on <<2>>. The first page holds all builds; the arrows at the bottom show one build at a time. Press Select all, then Ctrl+C. Each line is part and value with a tab between them, so it pastes into two spreadsheet columns.",
+    win:GetNamedChild("Hint"):SetText(zo_strformat(GetString(FURYSARMORY_SAVED_ON_THE_FIRST_PAGE_HOLDS),
         A.Theme.DateTime(backup.at), backup.who or ""))
     shownBackup, page = backup, 0
     ShowPager(true)
@@ -126,11 +126,11 @@ function A.CopyPage(step)
         local parts = {}
         for n = 1, count do parts[n] = A.BackupTable(shownBackup, n) end
         rawText = table.concat(parts, "\n\n")
-        FurysArmoryCopyPage:SetText(zo_strformat("All <<1>> builds", count))
+        FurysArmoryCopyPage:SetText(zo_strformat(GetString(FURYSARMORY_ALL_BUILDS), count))
     else
         rawText = A.BackupTable(shownBackup, page)
         -- the build's name is the first line of the text; the label only counts
-        FurysArmoryCopyPage:SetText(zo_strformat("Build <<1>> of <<2>>", page, count))
+        FurysArmoryCopyPage:SetText(zo_strformat(GetString(FURYSARMORY_BUILD_OF), page, count))
     end
     edit:SetText(rawText)
     edit:SetCursorPosition(0)

@@ -1007,8 +1007,8 @@ function ZS.OpenUI()
     end
     UpdateTabVisuals()
     ZS.RefreshMainControls()
-    RebuildContent(true)
     win:SetHidden(false)
+    RebuildContent(true)
     SCENE_MANAGER:SetInUIMode(true)
 end
 

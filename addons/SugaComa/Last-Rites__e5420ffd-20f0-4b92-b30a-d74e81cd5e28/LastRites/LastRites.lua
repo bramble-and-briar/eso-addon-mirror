@@ -1,17 +1,20 @@
--- Last Rites 1.1.7
-local NAME, TITLE, VERSION = "LastRites", "Last Rites", "1.1.7"
+-- Last Rites 1.1.12
+local NAME, TITLE, VERSION = "LastRites", "Last Rites", "1.1.12"
 local HISTORY_LIMIT = 10
-local SHIELD_MATCH_MS, ZERO_HIT_LIMIT = 100, 32
+local SHIELD_MATCH_MS, DEBUG_SHIELD_MATCH_MS, ZERO_HIT_LIMIT = 5, 100, 32
 local TRACE_LIMIT, TRACE_NAMESPACE = 120, NAME .. "ShieldTrace"
 local EVENT_LIMITS = {["30 events"] = 30, ["60 events"] = 60, ["90 events"] = 90, ["120 events"] = 120}
 local capacity = 30
 local CAPTURE_WINDOWS = {["5 seconds"] = 5000, ["10 seconds"] = 10000,
     ["15 seconds"] = 15000, ["20 seconds"] = 20000, ["30 seconds"] = 30000,
     ["60 seconds"] = 60000, ["90 seconds"] = 90000, ["120 seconds"] = 120000}
+local DIAGNOSTIC_LIMITS = {["256 events"] = 256, ["512 events"] = 512, ["1024 events"] = 1024}
+local SAVED_DIAGNOSTIC_LIMIT = 2048
 local PAGE_SIZE, SCENE_NAME = 7, "LastRitesHistory"
 local JOURNAL_ICON = "EsoUI/Art/TreeIcons/Gamepad/gp_tutorial_idexIcon_combat.dds"
 local saved, scene, recap, rowPool, liveKeys, journalKeys, livePrompt
 local latestDeath, latestSaved, refreshLive
+local latestDiagnosticSkipped
 local view, restoreNative, reviewLatest
 local journalSortIndex = 1
 local JOURNAL_SORTS = {
@@ -30,6 +33,8 @@ local lastTraceDropTime, debugHealth, debugMaxHealth
 local lastDroppedTime
 local observedPlayers, siegeAbilities = {}, {}
 local pending
+local diagnosticEvents, diagnosticFirst, diagnosticCount = {}, 1, 0
+local diagnosticSequence, lastDiagnosticDrop, diagnosticSample = 0, nil, {}
 local filters = {
     {"Direct", "Direct damage"}, {"DoT", "Damage over time"},
     {"Blocked", "Blocked damage"}, {"Shielded", "Shielded damage"},
@@ -41,6 +46,8 @@ local filters = {
     {"Unknown", "Unknown element"},
 }
 local defaults = {mode = "Both", captureWindow = "30 seconds", eventLimit = "30 events", reopenRecap = true, debugShieldMatching = false,
+    advancedDiagnostics = false, diagnosticWindow = "30 seconds", diagnosticLimit = "512 events",
+    diagnosticEffectEvents = false,
     sources = "One timeline", order = "Chronological", filters = {}, deaths = {}}
 for _, filter in ipairs(filters) do defaults.filters[filter[1]] = true end
 
@@ -61,6 +68,10 @@ Map(results, "Blocked", ACTION_RESULT_BLOCKED_DAMAGE)
 Map(results, "Shielded", ACTION_RESULT_DAMAGE_SHIELDED)
 Map(results, "Absorbed", ACTION_RESULT_ABSORBED)
 Map(results, "Environment", ACTION_RESULT_FALL_DAMAGE, ACTION_RESULT_KILLED_BY_SUBZONE)
+local effectResults = {}
+Map(effectResults, "Effect gained", ACTION_RESULT_EFFECT_GAINED)
+Map(effectResults, "Effect gained (duration)", ACTION_RESULT_EFFECT_GAINED_DURATION)
+Map(effectResults, "Effect faded", ACTION_RESULT_EFFECT_FADED)
 Map(elements, "Physical", DAMAGE_TYPE_PHYSICAL)
 Map(elements, "Magic", DAMAGE_TYPE_MAGIC)
 Map(elements, "Fire", DAMAGE_TYPE_FIRE)
@@ -265,8 +276,82 @@ local function ConfigureShieldTrace(enabled)
     end
 end
 
-local function OnCombat(_, result, isError, ability, _, slot, source, sourceType,
-    _, targetType, damage, _, damageType, _, sourceId, targetId, abilityId)
+local function ResetDiagnostics()
+    diagnosticEvents, diagnosticFirst, diagnosticCount = {}, 1, 0
+    lastDiagnosticDrop, diagnosticSample = nil, {}
+end
+
+local function RecordDiagnostic(result, isError, ability, graphic, slot, source, sourceType,
+    target, targetType, damage, powerType, damageType, shouldLog, sourceId, targetId, abilityId, overflow)
+    if not saved.advancedDiagnostics or pending or targetType ~= COMBAT_UNIT_TYPE_PLAYER then return end
+    if effectResults[result] and not saved.diagnosticEffectEvents then return end
+    local pvp = IsPvP()
+    if not CaptureEnabled(pvp) then return end
+    local now = GetGameTimeMilliseconds()
+    local frame = GetFrameTimeMilliseconds()
+    local capacity = DIAGNOSTIC_LIMITS[saved.diagnosticLimit]
+    local cutoff = now - CAPTURE_WINDOWS[saved.diagnosticWindow]
+    while diagnosticCount > 0 and diagnosticEvents[diagnosticFirst].time < cutoff do
+        diagnosticFirst = diagnosticFirst % capacity + 1
+        diagnosticCount = diagnosticCount - 1
+    end
+    local position = (diagnosticFirst + diagnosticCount - 1) % capacity + 1
+    if diagnosticCount == capacity then
+        lastDiagnosticDrop = diagnosticEvents[position].time
+        diagnosticFirst = diagnosticFirst % capacity + 1
+    else
+        diagnosticCount = diagnosticCount + 1
+    end
+    if diagnosticSample.frame ~= frame then
+        diagnosticSample.frame = frame
+        diagnosticSample.physicalResist = GetPlayerStat(STAT_PHYSICAL_RESIST, STAT_BONUS_OPTION_APPLY_BONUS)
+        diagnosticSample.spellResist = GetPlayerStat(STAT_SPELL_RESIST, STAT_BONUS_OPTION_APPLY_BONUS)
+    end
+    if not diagnosticSample.latencyTime or now - diagnosticSample.latencyTime >= 1000 then
+        diagnosticSample.latency = GetLatency and GetLatency() or nil
+        diagnosticSample.latencyTime = now
+    end
+    local event = diagnosticEvents[position] or {}
+    diagnosticEvents[position] = event
+    diagnosticSequence = diagnosticSequence + 1
+    event.sequence, event.time, event.frame, event.pvp = diagnosticSequence, now, frame, pvp
+    event.result, event.isError, event.ability, event.graphic, event.slot = result, isError, ability, graphic, slot
+    event.source, event.sourceType, event.sourceId = source, sourceType, sourceId
+    event.target, event.targetType, event.targetId = target, targetType, targetId
+    event.amount, event.powerType, event.damageType, event.shouldLog = damage, powerType, damageType, shouldLog
+    event.abilityId, event.overflow = abilityId, overflow
+    event.health, event.maxHealth = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_HEALTH)
+    event.physicalResist, event.spellResist = diagnosticSample.physicalResist, diagnosticSample.spellResist
+    event.latency, event.latencyTime = diagnosticSample.latency, diagnosticSample.latencyTime
+    return event.sequence
+end
+
+local function SnapshotDiagnostics(death)
+    if diagnosticCount == 0 then return end
+    local cutoff = death.time - CAPTURE_WINDOWS[saved.diagnosticWindow]
+    local capacity = DIAGNOSTIC_LIMITS[saved.diagnosticLimit]
+    local events, previousTime = {}, nil
+    for offset = 0, diagnosticCount - 1 do
+        local event = diagnosticEvents[(diagnosticFirst + offset - 1) % capacity + 1]
+        if event.pvp == death.pvp and event.time >= cutoff then
+            event.age = death.time - event.time
+            event.delta = previousTime and event.time - previousTime
+            previousTime, event.pvp = event.time, nil
+            events[#events + 1] = event
+        end
+    end
+    if #events > 0 then
+        death.diagnostics = {events = events, full = lastDiagnosticDrop ~= nil and lastDiagnosticDrop >= cutoff}
+    end
+end
+
+local function OnCombat(_, result, isError, ability, graphic, slot, source, sourceType,
+    target, targetType, damage, powerType, damageType, shouldLog, sourceId, targetId, abilityId, overflow)
+    local diagnosticId
+    if saved.advancedDiagnostics then
+        diagnosticId = RecordDiagnostic(result, isError, ability, graphic, slot, source, sourceType,
+            target, targetType, damage, powerType, damageType, shouldLog, sourceId, targetId, abilityId, overflow)
+    end
     if result == ACTION_RESULT_KNOCKBACK then
         if saved.debugShieldMatching and not isError and targetType == COMBAT_UNIT_TYPE_PLAYER then
             AddShieldTrace("Knockback", ability, abilityId, CleanName(source))
@@ -274,7 +359,7 @@ local function OnCombat(_, result, isError, ability, _, slot, source, sourceType
         return
     end
     local kind = results[result]
-    local trackPair = saved.debugShieldMatching and (IsAttack(kind) or kind == "Shielded")
+    local trackPair = (IsAttack(kind) or kind == "Shielded")
         and sourceId and sourceId > 0 and targetId and targetId > 0
     local fullyShieldedCandidate = trackPair and IsAttack(kind) and damage == 0
     if isError or not kind or targetType ~= COMBAT_UNIT_TYPE_PLAYER
@@ -291,7 +376,7 @@ local function OnCombat(_, result, isError, ability, _, slot, source, sourceType
     source = CleanName(source)
     ability = ability or ""
     if ability == "" and abilityId and abilityId > 0 then ability = GetAbilityName(abilityId) end
-    if saved.debugShieldMatching then shieldSequence = shieldSequence + 1 end
+    if trackPair or saved.debugShieldMatching then shieldSequence = shieldSequence + 1 end
     if fullyShieldedCandidate then
         TrimCapture(now)
         local position = (zeroFirst + zeroCount - 1) % ZERO_HIT_LIMIT + 1
@@ -301,6 +386,7 @@ local function OnCombat(_, result, isError, ability, _, slot, source, sourceType
         candidate.shieldSequence, candidate.ability, candidate.abilityId = shieldSequence, ability, abilityId
         candidate.kind, candidate.element = kind, elements[damageType] or "Unknown"
         candidate.critical = IsCritical(result)
+        candidate.diagnosticId = diagnosticId
         zeroHits[position] = candidate
         if zeroCount == ZERO_HIT_LIMIT then zeroFirst = zeroFirst % ZERO_HIT_LIMIT + 1
         else zeroCount = zeroCount + 1 end
@@ -326,8 +412,8 @@ local function OnCombat(_, result, isError, ability, _, slot, source, sourceType
         player = player, displayName = selfCast and CleanName(GetUnitDisplayName("player")) or nil,
         siege = pvp and (IsInAvAZone() or IsInImperialCity()) and IsSiege(abilityId, ability),
         critical = IsCritical(result),
-        shieldTarget = trackPair and targetId or nil, shieldSequence = saved.debugShieldMatching and shieldSequence or nil,
-        slot = slot, abilityId = abilityId,
+        shieldTarget = trackPair and targetId or nil, shieldSequence = (trackPair or saved.debugShieldMatching) and shieldSequence or nil,
+        slot = slot, abilityId = abilityId, diagnosticId = diagnosticId,
         health = health, maxHealth = maxHealth, physicalResist = physicalResist, spellResist = spellResist,
         eligible = not ownSource,
     }
@@ -336,6 +422,13 @@ local function OnCombat(_, result, isError, ability, _, slot, source, sourceType
     else
         count = count + 1
     end
+end
+
+local function SourceLabel(hit)
+    local name = hit.displayName or hit.name
+    if name ~= "" then return hit.siege and name .. " [Siege]" or name end
+    if hit.siege then return "Siege" end
+    return hit.unknownPlayer and "Unknown player" or "Unknown source"
 end
 
 local function FinishDeath()
@@ -354,6 +447,11 @@ local function FinishDeath()
         end
     end
     local accepted = {}
+    local diagnosticById
+    if death.diagnostics then
+        diagnosticById = {}
+        for _, event in ipairs(death.diagnostics.events) do diagnosticById[event.sequence] = event end
+    end
     for _, hit in ipairs(death.hits) do
         local observed = observedPlayers[hit.name]
         if observed and math.abs(observed.time - hit.time) > 30000 then observed = nil end
@@ -373,6 +471,9 @@ local function FinishDeath()
                 hit.unknownPlayer = true
             end
             hit.age = death.time - hit.time
+            local event = diagnosticById and hit.diagnosticId and diagnosticById[hit.diagnosticId]
+            if event then event.displayName = SourceLabel(hit) end
+            if not event then hit.diagnosticId = nil end
             hit.time, hit.pvp, hit.eligible, hit.player = nil, nil, nil, nil
             accepted[#accepted + 1] = hit
         else
@@ -380,7 +481,7 @@ local function FinishDeath()
         end
     end
     death.hits, death.time = accepted, nil
-    latestDeath, latestSaved = death, false
+    latestDeath, latestSaved, latestDiagnosticSkipped = death, false, false
     if refreshLive then refreshLive() end
 end
 
@@ -392,6 +493,7 @@ local function OnDeath()
     local pvp = IsPvP() or IsDuelingDeath()
     if not CaptureEnabled(pvp) then
         ResetCapture()
+        ResetDiagnostics()
         return
     end
     ReopenDeathRecap(pvp)
@@ -400,10 +502,13 @@ local function OnDeath()
         time = now, date = GetDateStringFromTimestamp(GetTimeStamp()), clock = GetTimeString(),
         zone = GetUnitZone("player"), character = CleanName(GetUnitName("player")), pvp = pvp, hits = {}, excluded = 0, full = lastDroppedTime ~= nil and lastDroppedTime >= cutoff,
     }
+    if saved.advancedDiagnostics then SnapshotDiagnostics(pending) end
+    ResetDiagnostics()
+    local coverageStart = math.max(cutoff, lastDroppedTime and lastDroppedTime + 1 or cutoff,
+        lastZeroDropTime and lastZeroDropTime + 1 or cutoff)
+    pending.shieldMatchCoverageAge = now - coverageStart
     if saved.debugShieldMatching then
         pending.debugTraceFull = lastTraceDropTime and lastTraceDropTime >= cutoff
-        local coverageStart = math.max(cutoff, lastDroppedTime or cutoff, lastZeroDropTime or cutoff)
-        pending.shieldMatchCoverageAge = now - coverageStart
         if traceCount > 0 then
             pending.shieldTrace = {}
             for offset = 0, traceCount - 1 do
@@ -421,7 +526,7 @@ local function OnDeath()
             pending.hits[#pending.hits + 1] = hit
         end
     end
-    if saved.debugShieldMatching and zeroCount > 0 then
+    if zeroCount > 0 then
         pending.zeroHits = {}
         for offset = 0, zeroCount - 1 do
             local candidate = zeroHits[(zeroFirst + offset - 1) % ZERO_HIT_LIMIT + 1]
@@ -446,13 +551,6 @@ local function Bucket(list, index, key, name)
         list[#list + 1] = group
     end
     return index[key]
-end
-
-local function SourceLabel(hit)
-    local name = hit.displayName or hit.name
-    if name ~= "" then return hit.siege and name .. " [Siege]" or name end
-    if hit.siege then return "Siege" end
-    return hit.unknownPlayer and "Unknown player" or "Unknown source"
 end
 
 -- Project records saved by the grouped-card test builds into the original view.
@@ -483,6 +581,7 @@ local function IsVisibleHit(hit)
 end
 
 local function FindShieldPairs(death)
+    local window = saved.debugShieldMatching and DEBUG_SHIELD_MATCH_MS or SHIELD_MATCH_MS
     local attacks, shields, paired, hidden = {}, {}, {}, {}
     for _, hit in ipairs(death.hits) do
         if hit.shieldTarget and hit.shieldSequence then
@@ -497,15 +596,15 @@ local function FindShieldPairs(death)
         local choice, count = nil, 0
         for _, attack in ipairs(attacks) do
             if attack.sourceId == shield.sourceId and attack.shieldTarget == shield.shieldTarget
-                and math.abs(shield.age - attack.age) < SHIELD_MATCH_MS then
+                and math.abs(shield.age - attack.age) < window then
                 count = count + 1
                 choice = attack
                 candidateCounts[attack] = (candidateCounts[attack] or 0) + 1
             end
         end
-        if count == 1 and shield.age + SHIELD_MATCH_MS <= (death.shieldMatchCoverageAge or math.huge)
-            and choice.shieldSequence > shield.shieldSequence
-            and choice.age <= shield.age and choice.ability and choice.ability ~= ""
+        if count == 1 and shield.age + window <= (death.shieldMatchCoverageAge or math.huge)
+            and (not saved.debugShieldMatching or choice.shieldSequence > shield.shieldSequence)
+            and choice.ability and choice.ability ~= ""
             and choice.ability ~= "Unknown ability" then
             candidates[shield] = choice
         end
@@ -517,12 +616,14 @@ local function FindShieldPairs(death)
                 local display = {}
                 for key, value in pairs(shield) do display[key] = value end
                 display.ability, display.abilityId = attack.ability, attack.abilityId
-                display.shieldMatch = {kind = attack.kind, element = attack.element, critical = attack.critical}
+                display.diagnosticId = attack.diagnosticId or shield.diagnosticId
+                display.shieldMatch = {kind = attack.kind, element = attack.element, critical = attack.critical,
+                    amount = shield.amount, ability = shield.ability}
                 paired[shield] = display
             elseif IsVisibleHit(attack) then
                 local display = {}
                 for key, value in pairs(attack) do display[key] = value end
-                display.shieldMatch = {amount = shield.amount}
+                display.shieldMatch = {amount = shield.amount, ability = shield.ability}
                 paired[attack], hidden[shield] = display, true
             end
         end
@@ -564,13 +665,12 @@ end
 
 local function BuildRows(death, sourceMode, order)
     local rows, sources, sourceKeys = {}, {}, {}
-    local paired, hidden
-    if saved.debugShieldMatching then paired, hidden = FindShieldPairs(death) end
+    local paired, hidden = FindShieldPairs(death)
     if sourceMode ~= "By attacker" then sources[1] = {} end
     for _, record in ipairs(death.hits) do
         local hit
-        if not hidden or not hidden[record] then
-            hit = (paired and paired[record]) or ReadJournalHit(record, death)
+        if not hidden[record] then
+            hit = paired[record] or ReadJournalHit(record, death)
         end
         if hit and IsVisibleHit(hit) then
             local key = hit.displayName or hit.name
@@ -739,6 +839,309 @@ local function FormatShieldTrace(entry)
     return "|cA6DEFF" .. title .. "|r"
 end
 
+local inspection, inspectorPanel, inspectorKeys
+local DELETE_DIAGNOSTICS_DIALOG = "LAST_RITES_DELETE_DIAGNOSTICS"
+local diagnosticResults = {}
+Map(diagnosticResults, {"Stunned", "ESO reported a stun-related result for this action."}, ACTION_RESULT_STUNNED)
+Map(diagnosticResults, {"Queued", "ESO queued this action. This callback reports its queue status."}, ACTION_RESULT_QUEUED)
+Map(diagnosticResults, {"Death notification", "ESO reported the target's death. The damage is recorded on a separate callback if available."}, ACTION_RESULT_DIED)
+Map(diagnosticResults, {"Resource restored"}, ACTION_RESULT_POWER_ENERGIZE)
+Map(diagnosticResults, {"Insufficient resource"}, ACTION_RESULT_INSUFFICIENT_RESOURCE)
+
+local diagnosticResources = {}
+Map(diagnosticResources, "Magicka", COMBAT_MECHANIC_FLAGS_MAGICKA)
+Map(diagnosticResources, "Stamina", COMBAT_MECHANIC_FLAGS_STAMINA)
+Map(diagnosticResources, "Health", COMBAT_MECHANIC_FLAGS_HEALTH)
+Map(diagnosticResources, "Ultimate", COMBAT_MECHANIC_FLAGS_ULTIMATE)
+
+local diagnosticAmounts = {
+    Direct = {"Direct damage", "FF8585"},
+    DoT = {"Damage over time", "FF8585"},
+    Blocked = {"Blocked damage", "FF8585"},
+    Environment = {"Environmental damage", "FF8585"},
+    Heal = {"Healing", "8CFF8F"},
+    Shielded = {"Shielded damage", "A6DEFF"},
+    Absorbed = {"Absorbed damage", "A6DEFF"},
+}
+
+local function DiagnosticStatus(event)
+    local status = diagnosticResults[event.result]
+    local resource = diagnosticResources[event.powerType]
+    if event.result == ACTION_RESULT_INSUFFICIENT_RESOURCE and resource then
+        return "Not enough " .. resource
+    end
+    if event.result == ACTION_RESULT_POWER_ENERGIZE and resource then
+        return resource .. " restored"
+    end
+    if status then return status[1], status[2] end
+end
+
+local function FindHircineCompanion(events, index)
+    local event = events[index]
+    local function Role(candidate)
+        if candidate.isError or not candidate.amount or candidate.amount <= 0 then return end
+        if candidate.abilityId == 58325 and results[candidate.result] == "Heal" then return "heal" end
+        if candidate.abilityId == 137209 and candidate.result == ACTION_RESULT_POWER_ENERGIZE
+            and candidate.powerType == COMBAT_MECHANIC_FLAGS_STAMINA then return "stamina" end
+    end
+    local role = Role(event)
+    if not role or not event.time or not event.sourceId or event.sourceId == 0
+        or not event.targetId or event.targetId == 0 then return end
+    local first = index
+    while first > 1 and events[first - 1].time == event.time do first = first - 1 end
+    local matches, companion = 0, nil
+    for position = first, #events do
+        local candidate = events[position]
+        if candidate.time ~= event.time then break end
+        if candidate.sourceId == event.sourceId and candidate.targetId == event.targetId then
+            local candidateRole = Role(candidate)
+            if candidateRole then
+                matches = matches + 1
+                if candidateRole ~= role then companion = candidate end
+            end
+        end
+    end
+    if matches == 2 then return companion end
+end
+
+local function FormatDiagnosticSummary(events, index)
+    local event = events[index]
+    local ability = event.ability and event.ability ~= "" and event.ability or "Unknown ability"
+    local source = CleanName(event.source)
+    local resource = diagnosticResources[event.powerType]
+    local status, explanation = DiagnosticStatus(event)
+    local kind = results[event.result]
+    local style = diagnosticAmounts[kind]
+    local headline, colour = status or effectResults[event.result] or "Combat notification", "FFD78A"
+    local function Number(value)
+        return value and zo_strformat(SI_NUMBER_FORMAT, value) or "Unavailable"
+    end
+    if event.result == ACTION_RESULT_INSUFFICIENT_RESOURCE or event.isError then
+        headline = ability .. " failed  |  " .. (status or "Action error")
+        explanation = nil
+    elseif event.result == ACTION_RESULT_POWER_ENERGIZE and event.amount then
+        headline = ability .. "  |  +" .. Number(event.amount) .. " " .. (resource or "resource")
+        colour = "A6DEFF"
+    elseif style then
+        headline = ability .. "  |  " .. style[1] .. " " .. Number(event.amount)
+        colour = style[2]
+    else
+        headline = ability .. "  |  " .. headline
+    end
+    local companion = FindHircineCompanion(events, index)
+    if companion then
+        local label = kind == "Heal" and "Stamina restored" or "Healing"
+        explanation = "Paired callback  |  " .. label .. " +" .. Number(companion.amount)
+    end
+    local previous = events[index - 1]
+    local sameHP = previous and event.health ~= nil and event.maxHealth ~= nil
+        and event.health == previous.health and event.maxHealth == previous.maxHealth
+    local lines = {
+        string.format("|c%s%s|r", colour, headline),
+        string.format("%+.3f s relative to death  |  Sampled HP %s / %s%s", -event.age / 1000,
+            Number(event.health), Number(event.maxHealth), sameHP and "  |  Same HP reading" or ""),
+    }
+    if source ~= "" then lines[#lines + 1] = "Source  " .. source end
+    if explanation then lines[#lines + 1] = explanation end
+    return table.concat(lines, "\n")
+end
+
+local function JournalInspection(death, rows)
+    local recording = death and death.diagnostics
+    if not saved.advancedDiagnostics or not recording or #recording.events == 0 then return end
+    local bySequence, selectable, linked = {}, {}, false
+    for index, event in ipairs(recording.events) do bySequence[event.sequence] = index end
+    for rowIndex, row in ipairs(rows) do
+        if not row.heading and not row.trace then
+            local index = row.diagnosticId and bySequence[row.diagnosticId]
+            selectable[#selectable + 1] = {rowIndex = rowIndex, eventIndex = index}
+            if index then linked = true end
+        end
+    end
+    return {death = death, recording = recording, selectable = selectable, linked = linked, controls = {}, selection = 1}
+end
+
+local function FormatDiagnostic(event)
+    local function Value(value)
+        if value == nil then return "Unavailable" end
+        if value == "" then return "(empty)" end
+        return tostring(value)
+    end
+    local function Identity(name, id, unitType, fallback)
+        return string.format("%s  |  ID %s  |  Type %s", name and name ~= "" and name or fallback, Value(id), Value(unitType))
+    end
+    local kind = results[event.result]
+    local amountStyle = diagnosticAmounts[kind]
+    local status, statusExplanation = DiagnosticStatus(event)
+    local effect = effectResults[event.result]
+    local resultLabel = status or effect or kind or "Other"
+    local headline, colour, explanation = resultLabel, "FFD78A"
+    if status then
+        explanation = statusExplanation or "ESO reported this result for the action."
+    elseif effect then
+        explanation = "ESO reported a change to an effect on the target."
+    elseif amountStyle and not event.isError then
+        headline = amountStyle[1] .. "  " .. Value(event.amount)
+        colour = amountStyle[2]
+        explanation = "Amount and overflow are separate values reported by ESO."
+    else
+        headline = "Combat notification"
+        explanation = "The result code and callback value below are supplied by ESO."
+    end
+    if event.isError then
+        headline = "Action error  |  " .. resultLabel
+    end
+    local critical = IsCritical(event.result) and "Critical"
+        or (kind == "Direct" or kind == "DoT" or kind == "Heal") and "Non-critical" or "Unspecified"
+    local element = elements[event.damageType]
+    local gap = event.delta and (event.delta .. " ms since previous callback") or "Previous callback unavailable"
+    if event.delta == 0 then gap = "Same millisecond as previous callback" end
+    return table.concat({
+        string.format("|c%s%s|r  |  %s", colour, headline, Value(event.ability)),
+        explanation,
+        string.format("|cFFD78A%+.3f s relative to death|r  |  %s", -event.age / 1000, gap),
+        string.format("|cA6DEFFHP sampled at callback|r  %s / %s", Value(event.health), Value(event.maxHealth)),
+        "Times show local arrival. The same HP reading can appear on multiple callbacks.",
+        "",
+        "Raw source  " .. Identity(event.source, event.sourceId, event.sourceType, "No name supplied by ESO"),
+        "Raw target  " .. Identity(event.target, event.targetId, event.targetType, "No name supplied by ESO"),
+        string.format("Raw ability  %s  |  ID %s", Value(event.ability), Value(event.abilityId)),
+        string.format("Result  %s (%s)  |  %s", resultLabel, Value(event.result), critical),
+        string.format("%s  %s  |  Overflow %s", amountStyle and not event.isError and "Amount" or "Callback value",
+            Value(event.amount), Value(event.overflow)),
+        string.format("Damage type  %s (%s)  |  Power type %s", element or "Unknown", Value(event.damageType), Value(event.powerType)),
+        "Recap card source  " .. (event.displayName or "No recap card linked to this callback"),
+        string.format("Local callback  %s ms  |  Frame %s ms", Value(event.time), Value(event.frame)),
+        string.format("Frame resistances  Physical %s  |  Spell %s", Value(event.physicalResist), Value(event.spellResist)),
+        event.latency and string.format("Latency sample  %s ms  |  %s ms before callback", event.latency,
+            event.time - event.latencyTime) or "Latency sample  Unavailable",
+        string.format("Graphic %s  |  Slot %s  |  Log %s  |  Error %s", Value(event.graphic),
+            Value(event.slot), Value(event.shouldLog), Value(event.isError)),
+    }, "\n")
+end
+
+local function HighlightInspectionRow(state, selection, highlight)
+    local selected = state.selectable[selection]
+    local control = selected and state.controls[selected.rowIndex]
+    if control then
+        control.lastRitesSelected = highlight
+        if highlight then control:SetEdgeColor(1, 0.82, 0.35, 1)
+        else control:SetEdgeColor(0.58, 0.62, 0.66, 0.85) end
+    end
+    return control
+end
+
+local function SetJournalScroll(container, offset)
+    local scroll = container.scroll
+    local _, extents = scroll:GetScrollExtents()
+    if extents <= 0 then return end
+    offset = math.max(0, math.min(extents, offset))
+    if container.scrollbar then
+        ZO_Scroll_ScrollAbsoluteInstantly(container, offset)
+    else
+        -- The gamepad death recap has a scroll indicator and no scrollbar.
+        container.timeline:Stop()
+        container.scrollValue = offset / extents * 100
+        scroll:SetVerticalScroll(offset)
+        ZO_UpdateScrollFade(container.useFadeGradient, scroll, ZO_SCROLL_DIRECTION_VERTICAL, ZO_GetScrollMaxFadeGradientSize(container))
+    end
+end
+
+local function FollowJournalScroll()
+    local state = inspection
+    if not state or state.eventIndex or state.movingSelection then return end
+    local scroll = recap.scrollContainer.scroll
+    local top, bottom = scroll:GetTop(), scroll:GetBottom()
+    if not top or not bottom then return end
+    local candidate, distance
+    for index, selected in ipairs(state.selectable) do
+        local control = state.controls[selected.rowIndex]
+        local rowTop, rowBottom
+        if control then rowTop, rowBottom = control:GetTop(), control:GetBottom() end
+        if rowTop and rowBottom then
+            local center = (rowTop + rowBottom) / 2
+            if center >= top and center <= bottom then
+                if index == state.selection then return end
+                local rowDistance = math.abs(index - state.selection)
+                if not distance or rowDistance < distance then candidate, distance = index, rowDistance end
+            end
+        end
+    end
+    if candidate then
+        HighlightInspectionRow(state, state.selection, false)
+        state.selection = candidate
+        HighlightInspectionRow(state, candidate, true)
+        KEYBIND_STRIP:UpdateKeybindButtonGroup(journalKeys)
+    end
+end
+
+local function SelectJournalEvent(offset)
+    local state = inspection
+    if not state or #state.selectable == 0 then return end
+    HighlightInspectionRow(state, state.selection, false)
+    state.selection = math.max(1, math.min(#state.selectable, state.selection + offset))
+    local control = HighlightInspectionRow(state, state.selection, true)
+    local container = recap.scrollContainer
+    if control then
+        local top, bottom = control:GetTop(), control:GetBottom()
+        local scrollTop, scrollBottom = container.scroll:GetTop(), container.scroll:GetBottom()
+        if top and bottom and scrollTop and scrollBottom then
+            local _, scrollOffset = container.scroll:GetScrollOffsets()
+            state.movingSelection = true
+            if top < scrollTop then SetJournalScroll(container, scrollOffset + top - scrollTop)
+            elseif bottom > scrollBottom then SetJournalScroll(container, scrollOffset + bottom - scrollBottom) end
+            state.movingSelection = nil
+        end
+    end
+    KEYBIND_STRIP:UpdateKeybindButtonGroup(journalKeys)
+end
+
+local function ShowDiagnosticEvent(offset)
+    local state = inspection
+    local events = state.recording.events
+    state.eventIndex = math.max(1, math.min(#events, state.eventIndex + offset))
+    local title = string.format("Event Inspector  |  Recorded callback %d/%d", state.eventIndex, #events)
+    local coverage = string.format("Saved range  %+.3f to %+.3f s relative to death", -events[1].age / 1000, -events[#events].age / 1000)
+    if state.recording.full then coverage = coverage .. "  |  Earlier events dropped" end
+    inspectorPanel.title:SetText(title)
+    local body = state.showRaw and FormatDiagnostic(events[state.eventIndex])
+        or FormatDiagnosticSummary(events, state.eventIndex)
+    inspectorPanel.body:SetText(body .. "\n\n" .. coverage)
+    KEYBIND_STRIP:UpdateKeybindButtonGroup(inspectorKeys)
+end
+
+local function OpenInspector()
+    local state = inspection
+    if not state or state.eventIndex then return end
+    state.showRaw = false
+    FollowJournalScroll()
+    local selected = state.selectable[state.selection]
+    if state.linked and not selected.eventIndex then return end
+    state.eventIndex = selected and selected.eventIndex or 1
+    local container = recap.scrollContainer
+    local _, offset = container.scroll:GetScrollOffsets()
+    state.scrollOffset = offset
+    container.timeline:Stop()
+    container:DisableUpdateHandler()
+    container:SetDisabled(true)
+    KEYBIND_STRIP:RemoveKeybindButtonGroup(journalKeys)
+    inspectorPanel:SetHidden(false)
+    KEYBIND_STRIP:AddKeybindButtonGroup(inspectorKeys)
+    ShowDiagnosticEvent(0)
+end
+
+local function CloseInspector(returnToJournal)
+    if not inspection or not inspection.eventIndex then return end
+    KEYBIND_STRIP:RemoveKeybindButtonGroup(inspectorKeys)
+    inspectorPanel:SetHidden(true)
+    local container = recap.scrollContainer
+    container:EnableUpdateHandler()
+    container:SetDisabled(false)
+    SetJournalScroll(container, inspection.scrollOffset)
+    inspection.eventIndex, inspection.scrollOffset = nil, nil
+    if returnToJournal then KEYBIND_STRIP:AddKeybindButtonGroup(journalKeys) end
+end
+
 local renderGeneration = 0
 local function Refresh()
     if not view then return end
@@ -747,6 +1150,7 @@ local function Refresh()
     else death = latestDeath end
     local sorting = view == "journal" and JOURNAL_SORTS[journalSortIndex] or saved
     local rows = death and BuildRows(death, sorting.sources, sorting.order) or {}
+    inspection = view == "journal" and JournalInspection(death, rows) or nil
     local pageSize = view == "latest" and PAGE_SIZE or math.max(1, #rows)
     pageCount = math.max(1, math.ceil(#rows / pageSize))
     pageIndex = math.min(pageIndex, pageCount)
@@ -767,6 +1171,7 @@ local function Refresh()
         if view == "latest" then status = status .. string.format("  |  Page %d/%d", pageIndex, pageCount) end
         if death.full then status = status .. "  |  Buffer full" end
         if saved.debugShieldMatching and death.debugTraceFull then status = status .. "  |  Debug trace full" end
+        if view ~= "journal" and latestDiagnosticSkipped then status = status .. "  |  Diagnostic storage full" end
         if #rows == 0 then status = status .. "  |  No matching hits" end
     end
     scroll:GetNamedChild("AttacksHeader"):SetText(status)
@@ -779,6 +1184,11 @@ local function Refresh()
         if not hit then return end
         local row = rowPool:AcquireObject()
         row:SetHidden(false)
+        if inspection then
+            inspection.controls[index] = row
+            local selected = inspection.selectable[inspection.selection]
+            if selected and selected.rowIndex == index then HighlightInspectionRow(inspection, inspection.selection, true) end
+        end
         local card = row.lastRitesCard
         local heading = hit.heading ~= nil
         local trace = hit.trace
@@ -802,16 +1212,21 @@ local function Refresh()
             local match = hit.shieldMatch
             local outcome = match and match.kind and match or hit
             local category = outcome.kind == "Heal" and "Heal" or (outcome.kind .. " / " .. outcome.element)
+            local ability = hit.ability
+            if hit.kind == "Shielded" and not match then ability = "Attack not identified" end
             local skill = string.format("%s |cCACDD0(%s%s)|r",
-                string.upper(hit.ability), outcome.critical and "Critical " or "", category)
+                string.upper(ability), outcome.critical and "Critical " or "", category)
             if match then
-                local shieldText = match.amount and (zo_strformat(SI_NUMBER_FORMAT, match.amount) .. " SHLD")
-                    or "Fully shielded"
-                skill = skill .. "\n|cA6DEFF" .. shieldText .. " (debug match)|r"
+                skill = skill .. "\n|cA6DEFF" .. zo_strformat(SI_NUMBER_FORMAT, match.amount)
+                    .. " absorbed by " .. match.ability .. " (likely match)|r"
+            elseif hit.kind == "Shielded" then
+                skill = skill .. "\n|cA6DEFFShield: " .. hit.ability .. "|r"
             end
             card.skill:SetText(skill)
-            card.amount:SetText(FormatHitAmount(hit) .. " " .. RecapAmountLabel(hit.kind))
-            local red, green, blue = RecapAmountColor(hit.kind)
+            local fullyShielded = match and hit.kind == "Shielded"
+            card.amount:SetText(fullyShielded and ("0 " .. RecapAmountLabel("Direct"))
+                or (FormatHitAmount(hit) .. " " .. RecapAmountLabel(hit.kind)))
+            local red, green, blue = RecapAmountColor(fullyShielded and "Direct" or hit.kind)
             card.amount:SetColor(red, green, blue, 1)
         end
         row:ClearAnchors()
@@ -837,6 +1252,7 @@ local function NavigateDeath(offset)
     deathIndex = math.max(1, math.min(#saved.deaths, deathIndex + offset))
     pageIndex = 1
     Refresh()
+    KEYBIND_STRIP:UpdateKeybindButtonGroup(journalKeys)
 end
 
 local function NavigatePage(offset)
@@ -859,8 +1275,22 @@ end
 
 local function SaveDeath()
     if not CanSaveDeath() then return end
+    local journalDeath = latestDeath
+    if journalDeath.diagnostics then
+        local total = #journalDeath.diagnostics.events
+        for index = 1, math.min(#saved.deaths, HISTORY_LIMIT - 1) do
+            local recording = saved.deaths[index].diagnostics
+            if recording then total = total + #recording.events end
+        end
+        if total > SAVED_DIAGNOSTIC_LIMIT then
+            journalDeath = {}
+            for key, value in pairs(latestDeath) do journalDeath[key] = value end
+            journalDeath.diagnostics = nil
+            latestDiagnosticSkipped = true
+        end
+    end
     latestSaved = true
-    table.insert(saved.deaths, 1, latestDeath)
+    table.insert(saved.deaths, 1, journalDeath)
     if #saved.deaths > HISTORY_LIMIT then table.remove(saved.deaths) end
     MarkSettingsDirty()
     Refresh()
@@ -885,6 +1315,7 @@ end
 
 local function CreateViewer()
     recap = DEATH_RECAP
+    ZO_PostHookHandler(recap.scrollContainer.scroll, "OnScrollOffsetChanged", FollowJournalScroll)
     local parent = recap.scrollControl:GetNamedChild("Attacks")
     local cardId = 0
     rowPool = ZO_ObjectPool:New(function()
@@ -922,6 +1353,10 @@ local function CreateViewer()
     end, function(row)
         row:SetHidden(true)
         row:ClearAnchors()
+        if row.lastRitesSelected then
+            row:SetEdgeColor(0.58, 0.62, 0.66, 0.85)
+            row.lastRitesSelected = nil
+        end
     end)
 
     local saveBinding = "UI_SHORTCUT_QUATERNARY"
@@ -933,8 +1368,6 @@ local function CreateViewer()
     livePrompt:SetCallback(SaveDeath)
     livePrompt:SetHidden(true)
 
-    local previousPage = {name = "Previous page", keybind = "UI_SHORTCUT_LEFT_TRIGGER", visible = function() return view == "latest" end, callback = function() NavigatePage(-1) end}
-    local nextPage = {name = "Next page", keybind = "UI_SHORTCUT_RIGHT_TRIGGER", visible = function() return view == "latest" end, callback = function() NavigatePage(1) end}
     liveKeys = {
         {name = "Save to Journal", keybind = saveBinding, ethereal = true,
             visible = CanSaveDeath, callback = SaveDeath},
@@ -977,11 +1410,95 @@ local function CreateViewer()
         end
     end)
 
+    local function NavigationBinding(offset, bind, prefix)
+        return {
+            name = function() return prefix .. (view == "journal" and " event" or " page") end,
+            keybind = bind,
+            visible = function() return view == "latest" or (inspection and #inspection.selectable > 1) end,
+            enabled = function()
+                if view == "latest" then return true end
+                if not inspection then return false end
+                local nextSelection = inspection.selection + offset
+                return nextSelection >= 1 and nextSelection <= #inspection.selectable
+            end,
+            callback = function()
+                if view == "journal" then SelectJournalEvent(offset) else NavigatePage(offset) end
+            end,
+        }
+    end
+    local function CreateInspectorPanel()
+        inspectorPanel = WINDOW_MANAGER:CreateControl(NAME .. "Inspector", recap.control, CT_BACKDROP)
+        inspectorPanel:SetAnchorFill(recap.scrollContainer)
+        inspectorPanel:SetDrawTier(DT_HIGH)
+        inspectorPanel:SetCenterColor(0.045, 0.055, 0.065, 1)
+        inspectorPanel:SetEdgeTexture("EsoUI/Art/Miscellaneous/Gamepad/gp_toolTip_edge_semiTrans_16.dds", 128, 16, 8, 0)
+        inspectorPanel:SetEdgeColor(0.58, 0.62, 0.66, 0.85)
+        inspectorPanel:SetMouseEnabled(true)
+        local title = WINDOW_MANAGER:CreateControl(NAME .. "InspectorTitle", inspectorPanel, CT_LABEL)
+        title:SetAnchor(TOPLEFT, inspectorPanel, TOPLEFT, 32, 28)
+        title:SetFont("ZoFontGamepad34")
+        inspectorPanel.title = title
+        local body = WINDOW_MANAGER:CreateControl(NAME .. "InspectorBody", inspectorPanel, CT_LABEL)
+        body:SetAnchor(TOPLEFT, inspectorPanel, TOPLEFT, 32, 82)
+        body:SetAnchor(TOPRIGHT, inspectorPanel, TOPRIGHT, -32, 82)
+        body:SetFont("ZoFontGamepad22")
+        inspectorPanel.body = body
+    end
+    ZO_Dialogs_RegisterCustomDialog(DELETE_DIAGNOSTICS_DIALOG, {
+        gamepadInfo = {dialogType = GAMEPAD_DIALOGS.BASIC},
+        title = {text = "Delete diagnostic recording?"},
+        mainText = {text = "The death recap will stay in your Journal."},
+        buttons = {
+            {text = SI_DIALOG_CONFIRM, keybind = "DIALOG_PRIMARY", callback = function(dialog)
+                local death = dialog.data
+                death.diagnostics = nil
+                MarkSettingsDirty()
+                if inspection and inspection.death == death then
+                    CloseInspector(true)
+                    Refresh()
+                    KEYBIND_STRIP:UpdateKeybindButtonGroup(journalKeys)
+                end
+            end},
+            {text = SI_DIALOG_CANCEL, keybind = "DIALOG_NEGATIVE"},
+        },
+    })
+    inspectorKeys = {
+        alignment = KEYBIND_STRIP_ALIGN_LEFT,
+        {name = function() return inspection.showRaw and "Summary" or "Raw details" end,
+            keybind = "UI_SHORTCUT_PRIMARY", callback = function()
+                inspection.showRaw = not inspection.showRaw
+                ShowDiagnosticEvent(0)
+            end},
+        {name = "Previous event", keybind = "UI_SHORTCUT_LEFT_TRIGGER",
+            enabled = function() return inspection.eventIndex > 1 end, callback = function() ShowDiagnosticEvent(-1) end},
+        {name = "Next event", keybind = "UI_SHORTCUT_RIGHT_TRIGGER",
+            enabled = function() return inspection.eventIndex < #inspection.recording.events end, callback = function() ShowDiagnosticEvent(1) end},
+        {name = "First event", keybind = "UI_SHORTCUT_QUATERNARY",
+            enabled = function() return inspection.eventIndex > 1 end, callback = function()
+                ShowDiagnosticEvent(1 - inspection.eventIndex)
+            end},
+        {name = "Delete recording", keybind = "UI_SHORTCUT_TERTIARY", callback = function()
+            ZO_Dialogs_ShowPlatformDialog(DELETE_DIAGNOSTICS_DIALOG, inspection.death)
+        end},
+    }
+    ZO_Gamepad_AddBackNavigationKeybindDescriptors(inspectorKeys, GAME_NAVIGATION_TYPE_BUTTON, function() CloseInspector(true) end)
     journalKeys = {
         alignment = KEYBIND_STRIP_ALIGN_LEFT,
         {name = "Newer death", keybind = "UI_SHORTCUT_LEFT_SHOULDER", visible = function() return view == "journal" end, callback = function() NavigateDeath(-1) end},
         {name = "Older death", keybind = "UI_SHORTCUT_RIGHT_SHOULDER", visible = function() return view == "journal" end, callback = function() NavigateDeath(1) end},
-        previousPage, nextPage,
+        NavigationBinding(-1, "UI_SHORTCUT_LEFT_TRIGGER", "Previous"),
+        NavigationBinding(1, "UI_SHORTCUT_RIGHT_TRIGGER", "Next"),
+        {name = function()
+            if not inspection or not inspection.linked then return "Inspect recording" end
+            return inspection.selectable[inspection.selection].eventIndex and "Inspect event" or "No recording for card"
+        end,
+            keybind = "UI_SHORTCUT_PRIMARY", visible = function() return inspection ~= nil end,
+            enabled = function()
+                return inspection ~= nil and (not inspection.linked or inspection.selectable[inspection.selection].eventIndex ~= nil)
+            end, callback = function()
+                if not inspectorPanel then CreateInspectorPanel() end
+                OpenInspector()
+            end},
         {name = function() return "Sort: " .. JOURNAL_SORTS[journalSortIndex].label end,
             keybind = "UI_SHORTCUT_TERTIARY",
             visible = function() return view == "journal" and #saved.deaths > 0 end,
@@ -1008,8 +1525,10 @@ local function CreateViewer()
             Refresh()
             KEYBIND_STRIP:AddKeybindButtonGroup(journalKeys)
         elseif state == SCENE_HIDING then
-            KEYBIND_STRIP:RemoveKeybindButtonGroup(journalKeys)
+            if inspection and inspection.eventIndex then CloseInspector(false)
+            else KEYBIND_STRIP:RemoveKeybindButtonGroup(journalKeys) end
         elseif state == SCENE_HIDDEN then
+            inspection = nil
             RestoreRecap()
             refreshLive()
         end
@@ -1053,6 +1572,7 @@ end
 local function ApplyMode(mode)
     if saved.mode == mode then return end
     ResetCapture()
+    ResetDiagnostics()
     if mode == "Off" then
         pending, latestDeath, latestSaved = nil, nil, false
         StopLive()
@@ -1129,6 +1649,36 @@ local function RegisterSettings()
         })
     end
     panel:AddSetting({type = library.ST_LABEL, label = "Inspired by AlternateDeathRecap by Shienar"})
+    panel:AddSetting({type = library.ST_SECTION, subMenu = false, label = "Advanced Diagnostics"})
+    panel:AddSetting({
+        type = library.ST_CHECKBOX, label = "Record combat for Event Inspector",
+        tooltip = "Record raw incoming combat events. Save the death to Journal to inspect its events.",
+        default = defaults.advancedDiagnostics,
+        getFunction = function() return saved.advancedDiagnostics end,
+        setFunction = function(value)
+            if saved.advancedDiagnostics == value then return end
+            saved.advancedDiagnostics = value
+            ResetDiagnostics()
+            MarkSettingsDirty()
+        end,
+    })
+    local function DiagnosticSetting(key, value)
+        if saved[key] == value then return end
+        saved[key] = value
+        ResetDiagnostics()
+        MarkSettingsDirty()
+    end
+    panel:AddSetting({
+        type = library.ST_CHECKBOX, label = "Include effect gain and fade callbacks",
+        tooltip = "Include buff and debuff lifecycle callbacks in new diagnostic recordings. These callbacks can fill the recording sooner.",
+        default = defaults.diagnosticEffectEvents,
+        getFunction = function() return saved.diagnosticEffectEvents end,
+        setFunction = function(value) DiagnosticSetting("diagnosticEffectEvents", value) end,
+    })
+    Dropdown("Diagnostic recording window", "diagnosticWindow",
+        {"15 seconds", "30 seconds", "60 seconds", "120 seconds"}, function(value) DiagnosticSetting("diagnosticWindow", value) end)
+    Dropdown("Maximum diagnostic events", "diagnosticLimit", {"256 events", "512 events", "1024 events"},
+        function(value) DiagnosticSetting("diagnosticLimit", value) end)
     panel:AddSetting({type = library.ST_SECTION, subMenu = false, label = "Debug"})
     panel:AddSetting({
         type = library.ST_CHECKBOX, label = "Test shield hit matching",
@@ -1159,6 +1709,8 @@ EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addonName)
     saved = ZO_SavedVars:NewAccountWide("LastRites_SV", 1, nil, defaults)
     if not EVENT_LIMITS[saved.eventLimit] then saved.eventLimit = defaults.eventLimit end
     if not CAPTURE_WINDOWS[saved.captureWindow] then saved.captureWindow = defaults.captureWindow end
+    if not CAPTURE_WINDOWS[saved.diagnosticWindow] then saved.diagnosticWindow = defaults.diagnosticWindow end
+    if not DIAGNOSTIC_LIMITS[saved.diagnosticLimit] then saved.diagnosticLimit = defaults.diagnosticLimit end
     capacity = EVENT_LIMITS[saved.eventLimit]
     RegisterSettings()
     SLASH_COMMANDS["/lastrites"] = ReviewLatest
@@ -1170,6 +1722,7 @@ EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addonName)
         FinishDeath()
         StopLive()
         ResetCapture()
+        ResetDiagnostics()
         if saved.debugShieldMatching then debugHealth, debugMaxHealth = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_HEALTH) end
         observedPlayers = {}
     end)
@@ -1177,6 +1730,7 @@ EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ADD_ON_LOADED, function(_, addonName)
         FinishDeath()
         StopLive()
         ResetCapture()
+        ResetDiagnostics()
         debugHealth, debugMaxHealth = nil, nil
         observedPlayers = {}
     end)

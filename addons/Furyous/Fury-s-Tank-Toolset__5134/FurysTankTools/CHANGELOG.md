@@ -1,5 +1,19 @@
 # Fury's Tank Toolset changelog
 
+## 2026.12.19.04
+- ESO theme: the Qualification Card's stat bars are the game's tan instead of solid white.
+
+## 2026.12.19.03
+- **German texts reviewed.** German wording corrected after a review, so terms match the game's own German. Every English text now carries a short note for translators. English is unchanged.
+
+## 2026.12.19.02
+- **New: Theme box.** Pick "Fury's theme" or the "ESO theme" (the game's own look) for all Fury addons at once, or for Tank Toolset alone. Its tank page, mini meter, timers, alerts and cards follow it after a reload of the UI. Needs LibFury 2026.12.19.05.
+
+## 2026.12.19.01
+- **New: German, French, Spanish, Russian, Japanese and Chinese.** Tank Toolset is ready for other languages: it now shows its texts in the language your game client uses. Every text moved into lang/en.lua, with one file per language next to it. These are first translations, using the game's own terms where possible; better wording is welcome. English is unchanged.
+- Buff, debuff and champion star names on the tank page stay in English for now (they are matched against the game's own names), and fights and cards you saved keep the words they were saved with.
+- Needs a full game restart (not just /reloadui) the first time, because new files were added. Needs LibFury 2026.12.19.04 or newer.
+
 ## 2026.12.18.02
 - **New name: Fury's Tank Toolset** (was Fury's Tank Tools), to match Guild Toolset and Armory Toolset. Only the name changes: your settings, saved fights, cards, keys and /ftank stay as they are.
 

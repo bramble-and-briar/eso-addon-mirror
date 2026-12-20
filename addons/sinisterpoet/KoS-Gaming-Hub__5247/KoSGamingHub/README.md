@@ -1,4 +1,4 @@
-# KoS Gaming Hub (v1.0.5) — Kill On Sight Gaming
+# KoS Gaming Hub (v1.0.11) — Kill On Sight Gaming
 
 Release build of the guild hub add-on for **Kill On Sight Gaming** (`KoS`) in *The Elder Scrolls Online*.
 

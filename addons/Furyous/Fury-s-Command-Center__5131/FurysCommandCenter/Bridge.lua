@@ -25,12 +25,12 @@ local NEED_ROW, UP_ROW = 46, 44
 local VITAL_H = 50
 local LEVEL = {
     -- 1.0.19: ranked by weight, not by time (was Now, Soon, Note).
-    bad  = { rank = 3, word = "Urgent", color = T.BAD,  icon = "EsoUI/Art/Miscellaneous/ESO_Icon_Warning.dds",
-             tip = "Urgent: something is wrong, or someone is waiting on you." },
-    warn = { rank = 2, word = "To do",  color = T.WARN, icon = "EsoUI/Art/Miscellaneous/timer_32.dds",
-             tip = "To do: yours to do when you get to it." },
+    bad  = { rank = 3, word = GetString(FURYSCOMMANDCENTER_URGENT), color = T.BAD,  icon = "EsoUI/Art/Miscellaneous/ESO_Icon_Warning.dds",
+             tip = GetString(FURYSCOMMANDCENTER_URGENT_SOMETHING_IS_WRONG_OR_SOMEONE) },
+    warn = { rank = 2, word = GetString(FURYSCOMMANDCENTER_TO_DO),  color = T.WARN, icon = "EsoUI/Art/Miscellaneous/timer_32.dds",
+             tip = GetString(FURYSCOMMANDCENTER_TO_DO_YOURS_TO_DO_WHEN) },
     good = { rank = 1, word = "",       color = T.SUB,  icon = "EsoUI/Art/Miscellaneous/help_icon.dds",
-             tip = "Good to know: nothing is wrong and nothing is waiting." },
+             tip = GetString(FURYSCOMMANDCENTER_GOOD_TO_KNOW_NOTHING_IS_WRONG) },
 }
 
 CC.LEVEL = LEVEL   -- the strip's hover list uses the same words and icons
@@ -47,13 +47,13 @@ function CC.Span(seconds)
     if d > 0 then return d .. "d " .. h .. "h" end
     if h > 0 then return h .. "h " .. m .. "m" end
     if m > 0 then return m .. "m" end
-    return "under 1m"
+    return GetString(FURYSCOMMANDCENTER_UNDER_1M)
 end
 
 -- "in 3h 12m" inside a day, else "Sat 6:00 PM"
 local function WhenText(at, now)
     local left = at - now
-    if left < 86400 then return "in " .. CC.Span(left) end
+    if left < 86400 then return GetString(FURYSCOMMANDCENTER_IN) .. CC.Span(left) end
     return os.date("%a ", at) .. T.Time(at)
 end
 
@@ -101,13 +101,13 @@ function CC.BridgeVitals()
     local trader = NextTraderChange()
     return {
         -- 1.0.30: ••• in Stealth mode (LibFury)
-        { "Gold", T.Secret(T.Num(carried + banked)),
-          "Gold on this character (" .. T.Secret(T.Num(carried)) .. ") and in your bank (" .. T.Secret(T.Num(banked)) .. ")." },
-        { "Bag", bagUsed .. " of " .. bagSize, "Bag slots used on this character." },
-        { "Bank", bankUsed .. " of " .. bankSize, "Bank slots used on this account." },
-        { "Daily reset in", CC.Span(NextDailyReset(now) - now), "Time until writs, daily quests and daily endeavors start over." },
-        { "Weekly reset in", weekly > 0 and CC.Span(weekly) or "-", "Time until the weekly endeavors start over." },
-        { "Trader change in", trader > now and CC.Span(trader - now) or "-", "Time until the guild traders change hands." },
+        { GetString(FURYSCOMMANDCENTER_GOLD), T.Secret(T.Num(carried + banked)),
+          GetString(FURYSCOMMANDCENTER_GOLD_ON_THIS_CHARACTER) .. T.Secret(T.Num(carried)) .. GetString(FURYSCOMMANDCENTER_AND_IN_YOUR_BANK) .. T.Secret(T.Num(banked)) .. ")." },
+        { GetString(FURYSCOMMANDCENTER_BAG), bagUsed .. GetString(FURYSCOMMANDCENTER_OF) .. bagSize, GetString(FURYSCOMMANDCENTER_BAG_SLOTS_USED_ON_THIS_CHARACTER) },
+        { GetString(FURYSCOMMANDCENTER_BANK), bankUsed .. GetString(FURYSCOMMANDCENTER_OF) .. bankSize, GetString(FURYSCOMMANDCENTER_BANK_SLOTS_USED_ON_THIS_ACCOUNT) },
+        { GetString(FURYSCOMMANDCENTER_DAILY_RESET_IN), CC.Span(NextDailyReset(now) - now), GetString(FURYSCOMMANDCENTER_TIME_UNTIL_WRITS_DAILY_QUESTS_AND) },
+        { GetString(FURYSCOMMANDCENTER_WEEKLY_RESET_IN), weekly > 0 and CC.Span(weekly) or "-", GetString(FURYSCOMMANDCENTER_TIME_UNTIL_THE_WEEKLY_ENDEAVORS_START) },
+        { GetString(FURYSCOMMANDCENTER_TRADER_CHANGE_IN), trader > now and CC.Span(trader - now) or "-", GetString(FURYSCOMMANDCENTER_TIME_UNTIL_THE_GUILD_TRADERS_CHANGE) },
     }
 end
 
@@ -141,7 +141,7 @@ end
 function CC.ActionName(tile)
     local name = tile.action and tile.action.name
     if type(name) == "function" then name = name() end
-    return name or "Open"
+    return name or GetString(FURYSCOMMANDCENTER_OPEN)
 end
 
 function CC.RunTile(tile)
@@ -179,7 +179,7 @@ local function Research(now)
                 if remaining and remaining > 0 then
                     local traitType = GetSmithingResearchLineTraitInfo(craft, line, trait)
                     list[#list + 1] = { at = now + remaining,
-                        text = "Research done: " .. zo_strformat("<<C:1>>", lineName),
+                        text = GetString(FURYSCOMMANDCENTER_RESEARCH_DONE) .. zo_strformat("<<C:1>>", lineName),
                         sub = zo_strformat("<<C:1>>", GetString("SI_ITEMTRAITTYPE", traitType)) .. ", " .. zo_strformat("<<1>>", GetUnitName("player")) }
                 end
             end
@@ -191,17 +191,17 @@ end
 
 local function BuiltinTimeline(now)
     local list = {}
-    list[#list + 1] = { at = NextDailyReset(now), text = "Daily reset", sub = "Writs, daily quests, daily endeavors" }
+    list[#list + 1] = { at = NextDailyReset(now), text = GetString(FURYSCOMMANDCENTER_DAILY_RESET), sub = GetString(FURYSCOMMANDCENTER_WRITS_DAILY_QUESTS_DAILY_ENDEAVORS) }
     local weekly = WeeklyLeft()
-    if weekly > 0 then list[#list + 1] = { at = now + weekly, text = "Weekly reset", sub = "Weekly endeavors" } end
+    if weekly > 0 then list[#list + 1] = { at = now + weekly, text = GetString(FURYSCOMMANDCENTER_WEEKLY_RESET), sub = GetString(FURYSCOMMANDCENTER_WEEKLY_ENDEAVORS) } end
     local trader = NextTraderChange()
-    if trader > now then list[#list + 1] = { at = trader, text = "Guild traders change" } end
+    if trader > now then list[#list + 1] = { at = trader, text = GetString(FURYSCOMMANDCENTER_GUILD_TRADERS_CHANGE) } end
     -- 1.0.20: Fury's Character Tracker lists research and riding for every character; without
     -- it, the character you are on.
     if not FurysCharacterTracker then
         local riding = GetTimeUntilCanBeTrained()
         if riding > 0 then
-            list[#list + 1] = { at = now + zo_floor(riding / 1000), text = "Riding lesson ready", sub = zo_strformat("<<1>>", GetUnitName("player")) }
+            list[#list + 1] = { at = now + zo_floor(riding / 1000), text = GetString(FURYSCOMMANDCENTER_RIDING_LESSON_READY), sub = zo_strformat("<<1>>", GetUnitName("player")) }
         end
         for _, item in ipairs(Research(now)) do list[#list + 1] = item end
     end
@@ -250,11 +250,11 @@ end
 
 function CC.BridgeSince()
     if not lastLooked then
-        return "/fury opens this window. The Addons tab has a card for each of your Fury addons."
+        return GetString(FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_THE_ADDONS)
     end
-    local head = "Since you last looked (" .. T.Ago(lastLooked) .. "): "
+    local head = GetString(FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED) .. T.Ago(lastLooked) .. "): "
     if not CC.InboxOn() then
-        return head .. "turn on the inbox in Settings > Addons > Fury's Command Center > Inbox to see here what happened while you were away."
+        return head .. GetString(FURYSCOMMANDCENTER_TURN_ON_THE_INBOX_IN_SETTINGS)
     end
     local new, urgent = 0, 0
     for _, item in ipairs(CC.InboxList()) do
@@ -263,10 +263,10 @@ function CC.BridgeSince()
             if item.level == "bad" then urgent = urgent + 1 end
         end
     end
-    if new == 0 then return head .. "nothing new." end
-    local text = head .. new .. (new == 1 and " new message" or " new messages")
-    if urgent > 0 then text = text .. ", " .. urgent .. " urgent" end
-    return text .. ". They are on the Inbox tab."
+    if new == 0 then return head .. GetString(FURYSCOMMANDCENTER_NOTHING_NEW) end
+    local text = head .. new .. (new == 1 and (GetString(FURYSCOMMANDCENTER_NEW_MESSAGE)) or GetString(FURYSCOMMANDCENTER_NEW_MESSAGES))
+    if urgent > 0 then text = text .. ", " .. urgent .. GetString(FURYSCOMMANDCENTER_URGENT_2) end
+    return text .. GetString(FURYSCOMMANDCENTER_THEY_ARE_ON_THE_INBOX_TAB)
 end
 
 ------------------------------------------------------------------------------
@@ -341,13 +341,13 @@ end
 local function NeedEntered(self)
     local tile = self.furyTile
     local tip = CC.TileTip(tile)
-    T.ShowTip(self, tile.addon .. "\n" .. self.furyLine .. (tip and tip ~= "" and ("\n" .. tip) or "") .. "\n" .. LEVEL[self.furyLevel].tip .. "\nClick to open.")
+    T.ShowTip(self, tile.addon .. "\n" .. self.furyLine .. (tip and tip ~= "" and ("\n" .. tip) or "") .. "\n" .. LEVEL[self.furyLevel].tip .. GetString(FURYSCOMMANDCENTER_CLICK_TO_OPEN))
 end
 
 local function ButtonEntered(self)
     local tile = self:GetParent().furyTile
     local action = tile.action
-    T.ShowTip(self, action and action.tip or ("Opens " .. tile.name .. " in " .. tile.addon .. "."))
+    T.ShowTip(self, action and action.tip or (GetString(FURYSCOMMANDCENTER_OPENS) .. tile.name .. GetString(FURYSCOMMANDCENTER_IN_2) .. tile.addon .. "."))
 end
 
 local function NeedRow(i)
@@ -386,7 +386,7 @@ local function UpClicked(self)
 end
 
 local function UpEntered(self)
-    T.ShowTip(self, self.furyLine .. "\n" .. T.DateTime(self.furyAt) .. (self.furyOpen and "\nClick to open." or ""))
+    T.ShowTip(self, self.furyLine .. "\n" .. T.DateTime(self.furyAt) .. (self.furyOpen and (GetString(FURYSCOMMANDCENTER_CLICK_TO_OPEN)) or ""))
 end
 
 local function UpRow(i)
@@ -410,15 +410,15 @@ local function Build(parent)
     body = WINDOW_MANAGER:CreateControl("FurysCommandCenterBridge", parent, CT_CONTROL)
     rule = T.Rect("$(parent)Rule", body, T.EDGE, DL_BACKGROUND, 2)
     rule:SetHeight(1)
-    needHead = Label("$(parent)NeedHead", body, T.FONT_SECTION, T.BLUE, "Needs you")
+    needHead = Label("$(parent)NeedHead", body, T.FONT_SECTION, T.BLUE, GetString(FURYSCOMMANDCENTER_NEEDS_YOU))
     needCount = Label("$(parent)NeedCount", body, T.FONT_SMALL, T.MUTED)
-    needNone = Label("$(parent)NeedNone", body, T.FONT_BODY, T.GOOD, "All clear. Nothing needs you right now.")
+    needNone = Label("$(parent)NeedNone", body, T.FONT_BODY, T.GOOD, GetString(FURYSCOMMANDCENTER_ALL_CLEAR_NOTHING_NEEDS_YOU_RIGHT))
     needMore = Label("$(parent)NeedMore", body, T.FONT_SMALL, T.MUTED)
-    noteHead = Label("$(parent)NoteHead", body, T.FONT_HEADER, T.BLUE, "Good to know")
+    noteHead = Label("$(parent)NoteHead", body, T.FONT_HEADER, T.BLUE, GetString(FURYSCOMMANDCENTER_GOOD_TO_KNOW))
     noteMore = Label("$(parent)NoteMore", body, T.FONT_SMALL, T.MUTED)
-    upHead = Label("$(parent)UpHead", body, T.FONT_SECTION, T.BLUE, "Coming up")
-    upNote = Label("$(parent)UpNote", body, T.FONT_SMALL, T.MUTED, "next 7 days")
-    upNone = Label("$(parent)UpNone", body, T.FONT_BODY, T.SUB, "Nothing on the clock in the next 7 days.")
+    upHead = Label("$(parent)UpHead", body, T.FONT_SECTION, T.BLUE, GetString(FURYSCOMMANDCENTER_COMING_UP))
+    upNote = Label("$(parent)UpNote", body, T.FONT_SMALL, T.MUTED, GetString(FURYSCOMMANDCENTER_NEXT_7_DAYS))
+    upNone = Label("$(parent)UpNone", body, T.FONT_BODY, T.SUB, GetString(FURYSCOMMANDCENTER_NOTHING_ON_THE_CLOCK_IN_THE))
     since = Label("$(parent)Since", body, T.FONT_SMALL, T.SUB)
     since:SetMaxLineCount(2)
     return body
@@ -471,7 +471,7 @@ local function Paint()
     local used = #needs > shown and (shown + 1) or zo_max(shown, 1)   -- lines taken by the list (or by "All clear")
     local noteShown = zo_min(#notes, zo_max(0, fits - used))
     if #notes > noteShown and noteShown > 0 then noteShown = noteShown - 1 end
-    Set(needCount, #needs == 0 and "" or (#needs == 1 and "1 thing" or (#needs .. " things, most urgent first")))
+    Set(needCount, #needs == 0 and "" or (#needs == 1 and (GetString(FURYSCOMMANDCENTER_N1_THING)) or (#needs .. GetString(FURYSCOMMANDCENTER_THINGS_MOST_URGENT_FIRST))))
     needNone:SetHidden(#needs > 0)
     needNone:ClearAnchors()
     needNone:SetAnchor(TOPLEFT, body, TOPLEFT, 0, listTop + 4)
@@ -501,7 +501,7 @@ local function Paint()
     if #needs > shown then
         needMore:ClearAnchors()
         needMore:SetAnchor(TOPLEFT, body, TOPLEFT, 76, listTop + shown * NEED_ROW + 8)
-        Set(needMore, "and " .. (#needs - shown) .. " more on the Addons tab")
+        Set(needMore, GetString(FURYSCOMMANDCENTER_AND) .. (#needs - shown) .. GetString(FURYSCOMMANDCENTER_MORE_ON_THE_ADDONS_TAB))
     end
 
     local noteTop = listTop + used * NEED_ROW + 6
@@ -517,7 +517,7 @@ local function Paint()
         else
             noteMore:SetAnchor(TOPLEFT, body, TOPLEFT, 76, noteTop + NOTE_HEAD - 6 + noteShown * NEED_ROW + 4)
         end
-        Set(noteMore, (noteShown == 0 and "" or "and ") .. (#notes - noteShown) .. " more on the Addons tab")
+        Set(noteMore, (noteShown == 0 and "" or GetString(FURYSCOMMANDCENTER_AND)) .. (#notes - noteShown) .. GetString(FURYSCOMMANDCENTER_MORE_ON_THE_ADDONS_TAB))
     end
     for i = shown + noteShown + 1, #needRows do needRows[i]:SetHidden(true) end
 

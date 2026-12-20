@@ -115,7 +115,7 @@ local function Tiles()
 
     if not FurysInventoryLedger then
         list[#list + 1] = {
-            id = "FurysCommandCenter.bag", name = "Bag almost full", order = 10,
+            id = "FurysCommandCenter.bag", name = GetString(FURYSCOMMANDCENTER_BAG_ALMOST_FULL), order = 10,
             glyph = "EsoUI/Art/MainMenu/menuBar_inventory_up.dds",
             count = function()
                 local free = BagFree()
@@ -124,18 +124,18 @@ local function Tiles()
             end,
             line = function()
                 local free, size = BagFree()
-                return string.format("%d of %d bag slots free", free, size)
+                return string.format(GetString(FURYSCOMMANDCENTER_OF_BAG_SLOTS_FREE), free, size)
             end,
             tip = function()
                 local free = BagFree()
-                return string.format("Lights up at %d free bag slots or fewer. Now: %d free. Click to open your inventory.", LOW_BAG, free)
+                return string.format(GetString(FURYSCOMMANDCENTER_LIGHTS_UP_AT_FREE_BAG_SLOTS), LOW_BAG, free)
             end,
             open = OpenScene("inventory"),
         }
     end
 
     list[#list + 1] = {
-        id = "FurysCommandCenter.repair", name = "Gear needs repair", order = 20,
+        id = "FurysCommandCenter.repair", name = GetString(FURYSCOMMANDCENTER_GEAR_NEEDS_REPAIR), order = 20,
         glyph = "EsoUI/Art/Vendor/vendor_tabIcon_repair_up.dds",
         count = function()
             local n, lowest = RepairCount()
@@ -144,13 +144,13 @@ local function Tiles()
         end,
         line = function()
             local n = RepairCount()
-            if n == 0 then return "Gear in good repair" end
-            return string.format("%d %s at %d%% or less", n, Plural(n, "piece", "pieces"), LOW_REPAIR)
+            if n == 0 then return GetString(FURYSCOMMANDCENTER_GEAR_IN_GOOD_REPAIR) end
+            return string.format(GetString(FURYSCOMMANDCENTER_AT_OR_LESS), n, Plural(n, GetString(FURYSCOMMANDCENTER_PIECE), GetString(FURYSCOMMANDCENTER_PIECES)), LOW_REPAIR)
         end,
         tip = function()
             local worn = NeedRepair()
-            if #worn == 0 then return string.format("Worn armor at %d%% condition or less. None right now.", LOW_REPAIR) end
-            local lines = { "Needs repair:" }
+            if #worn == 0 then return string.format(GetString(FURYSCOMMANDCENTER_WORN_ARMOR_AT_CONDITION_OR_LESS), LOW_REPAIR) end
+            local lines = { GetString(FURYSCOMMANDCENTER_NEEDS_REPAIR) }
             for _, item in ipairs(worn) do lines[#lines + 1] = string.format("%s: %d%%", item.name, item.condition) end
             return table.concat(lines, "\n")
         end,
@@ -158,7 +158,7 @@ local function Tiles()
     }
 
     list[#list + 1] = {
-        id = "FurysCommandCenter.charge", name = "Weapon charge low", order = 30,
+        id = "FurysCommandCenter.charge", name = GetString(FURYSCOMMANDCENTER_WEAPON_CHARGE_LOW), order = 30,
         glyph = "EsoUI/Art/Inventory/inventory_tabIcon_weapons_up.dds",
         count = function()
             local n, empty = ChargeCount()
@@ -167,51 +167,51 @@ local function Tiles()
         end,
         line = function()
             local n = ChargeCount()
-            if n == 0 then return "Weapons charged" end
-            return string.format("%d %s at %d%% charge or less", n, Plural(n, "weapon", "weapons"), LOW_CHARGE)
+            if n == 0 then return GetString(FURYSCOMMANDCENTER_WEAPONS_CHARGED) end
+            return string.format(GetString(FURYSCOMMANDCENTER_AT_CHARGE_OR_LESS), n, Plural(n, GetString(FURYSCOMMANDCENTER_WEAPON), GetString(FURYSCOMMANDCENTER_WEAPONS)), LOW_CHARGE)
         end,
         tip = function()
             local low = LowCharge()
-            if #low == 0 then return string.format("Weapon enchantments at %d%% charge or less, on both bars. None right now.", LOW_CHARGE) end
-            local lines = { "Charge low:" }
+            if #low == 0 then return string.format(GetString(FURYSCOMMANDCENTER_WEAPON_ENCHANTMENTS_AT_CHARGE_OR_LESS), LOW_CHARGE) end
+            local lines = { GetString(FURYSCOMMANDCENTER_CHARGE_LOW) }
             for _, item in ipairs(low) do lines[#lines + 1] = string.format("%s: %d%%", item.name, item.percent) end
-            lines[#lines + 1] = "Recharge with a soul gem from your inventory."
+            lines[#lines + 1] = GetString(FURYSCOMMANDCENTER_RECHARGE_WITH_A_SOUL_GEM_FROM)
             return table.concat(lines, "\n")
         end,
         open = OpenScene("inventory"),
     }
 
     list[#list + 1] = {
-        id = "FurysCommandCenter.mail", name = "Unread mail", order = 40,
+        id = "FurysCommandCenter.mail", name = GetString(FURYSCOMMANDCENTER_UNREAD_MAIL), order = 40,
         glyph = "EsoUI/Art/MainMenu/menuBar_mail_up.dds",
         count = function() return GetNumUnreadMail(), "good" end,
         line = function()
             local n = GetNumUnreadMail()
-            if n == 0 then return "No unread mail" end
-            return string.format("%d unread %s", n, Plural(n, "mail", "mails"))
+            if n == 0 then return GetString(FURYSCOMMANDCENTER_NO_UNREAD_MAIL) end
+            return string.format(GetString(FURYSCOMMANDCENTER_UNREAD), n, Plural(n, GetString(FURYSCOMMANDCENTER_MAIL), GetString(FURYSCOMMANDCENTER_MAILS)))
         end,
-        tip = "Mail you haven't opened yet. Click to open your mail.",
+        tip = GetString(FURYSCOMMANDCENTER_MAIL_YOU_HAVEN_T_OPENED_YET),
         open = OpenScene("mailInbox"),
     }
 
     if not FurysCharacterTracker then
         list[#list + 1] = {
-            id = "FurysCommandCenter.riding", name = "Riding lesson ready", order = 60,
+            id = "FurysCommandCenter.riding", name = GetString(FURYSCOMMANDCENTER_RIDING_LESSON_READY), order = 60,
             glyph = "EsoUI/Art/Collections/Random_AnyMount.dds",
             count = function() return RidingReady() and 1 or 0, "warn" end,
-            line = function() return RidingReady() and "Riding lesson ready" or "No riding lesson yet" end,
-            tip = "This character can take its next riding lesson at a stablemaster.",
+            line = function() return RidingReady() and (GetString(FURYSCOMMANDCENTER_RIDING_LESSON_READY)) or GetString(FURYSCOMMANDCENTER_NO_RIDING_LESSON_YET) end,
+            tip = GetString(FURYSCOMMANDCENTER_THIS_CHARACTER_CAN_TAKE_ITS_NEXT),
         }
         list[#list + 1] = {
-            id = "FurysCommandCenter.skillPoints", name = "Skill points to spend", order = 70,
+            id = "FurysCommandCenter.skillPoints", name = GetString(FURYSCOMMANDCENTER_SKILL_POINTS_TO_SPEND), order = 70,
             glyph = "EsoUI/Art/MainMenu/menuBar_skills_up.dds",
             count = function() return GetAvailableSkillPoints(), "warn" end,
             line = function()
                 local n = GetAvailableSkillPoints()
-                if n == 0 then return "Every skill point spent" end
-                return string.format("%d skill %s to spend", n, Plural(n, "point", "points"))
+                if n == 0 then return GetString(FURYSCOMMANDCENTER_EVERY_SKILL_POINT_SPENT) end
+                return string.format(GetString(FURYSCOMMANDCENTER_SKILL_TO_SPEND), n, Plural(n, GetString(FURYSCOMMANDCENTER_POINT), GetString(FURYSCOMMANDCENTER_POINTS)))
             end,
-            tip = "Skill points this character hasn't spent yet. Click to open Skills.",
+            tip = GetString(FURYSCOMMANDCENTER_SKILL_POINTS_THIS_CHARACTER_HASN_T),
             open = OpenScene("skills"),
         }
     end
@@ -224,7 +224,7 @@ function CC.RegisterBuiltin()
     if CC.addons[NAME] then return end
     CC:RegisterAddon({
         name = NAME, glyph = CC.Theme.GLYPH, builtin = true,
-        about = "Built-in tiles that need no other addon. Pick them in Settings > Addons > Fury's Command Center.",
+        about = GetString(FURYSCOMMANDCENTER_BUILT_IN_TILES_THAT_NEED_NO),
         -- 1.0.27: "open" is the Command Center window (the Bridge), as every other addon's open is
         -- its window; the settings stay behind the gear and right-click
         open = function() CC.OpenView("bridge") end,

@@ -1,4 +1,106 @@
 local initialized = false
+local inStation = false
+
+local IDLE_UPDATE_NAME   = "LeoTrainer_WaitStationIdle"
+local IDLE_EVENT_NS      = "LeoTrainer_IdleGuard"
+local IDLE_DELAY_MS      = 350
+local CLOSE_BLOCK_MS     = 50
+
+local waitingForIdle     = false
+local runningAutoWork    = false
+local blockCloseUntilMs  = 0
+local blockedAutoClose   = false
+local closeHookInstalled = false
+
+local function armAutoCloseBlock()
+    if not inStation or (not waitingForIdle and not runningAutoWork) then return end
+    blockCloseUntilMs = GetGameTimeMilliseconds() + CLOSE_BLOCK_MS
+end
+
+local function installAutoCloseGuard()
+    if closeHookInstalled then return end
+    closeHookInstalled = true
+
+    CALLBACK_MANAGER:RegisterCallback("PersonalAssistant_AutomaticCraftingStationClose", armAutoCloseBlock)
+
+    ZO_PreHook(SCENE_MANAGER, "ShowBaseScene", function()
+        if not inStation then return false end
+        if not waitingForIdle and not runningAutoWork then return false end
+        if GetGameTimeMilliseconds() <= blockCloseUntilMs then
+            blockedAutoClose = true
+            return true
+        end
+        return false
+    end)
+end
+
+local function clearIdleGuard()
+    EVENT_MANAGER:UnregisterForUpdate(IDLE_UPDATE_NAME)
+    EVENT_MANAGER:UnregisterForEvent(IDLE_EVENT_NS, EVENT_CRAFT_COMPLETED)
+    waitingForIdle = false
+end
+
+local function hasAutoWork(craftSkill)
+    local s = LeoTrainer.settings
+    if not s then return false end
+
+    if s.research and s.research.auto and LeoTrainer.research.HasAutoWork and LeoTrainer.research.HasAutoWork(craftSkill) then
+        return true
+    end
+
+    if s.deconstruct and s.deconstruct.auto and LeoTrainer.deconstruct.queue then
+        local line = LeoTrainer.CraftToLineSkill(craftSkill)
+        local maxLevel = line <= 0 or GetSkillLineDynamicInfo(SKILL_TYPE_TRADESKILL, line) >= 50
+        if #LeoTrainer.deconstruct.queue > 0 and not maxLevel then
+            return true
+        end
+    end
+
+    if s.craft and s.craft.auto and LeoTrainer.craft.HasAutoWork and LeoTrainer.craft.HasAutoWork(craftSkill) then
+        return true
+    end
+
+    return false
+end
+
+local function startLeoTrainerStages(craftSkill)
+    clearIdleGuard()
+    if not inStation then return end
+
+    if LeoTrainer.research and LeoTrainer.research.queue then
+        LeoTrainer.research.queue = {}
+    end
+    if LeoTrainer.deconstruct and LeoTrainer.deconstruct.queue then
+        LeoTrainer.deconstruct.queue = {}
+    end
+    LeoTrainer.ScanBags(craftSkill)
+
+    if not hasAutoWork(craftSkill) then
+        if blockedAutoClose then
+            blockedAutoClose = false
+            SCENE_MANAGER:ShowBaseScene()
+        end
+        return
+    end
+
+    runningAutoWork = true
+    LeoTrainer.stage = LeoTrainer.STAGE.RESEARCH
+    LeoTrainer.continueAtStation(craftSkill)
+end
+
+local function scheduleIdleCheck(craftSkill)
+    EVENT_MANAGER:UnregisterForUpdate(IDLE_UPDATE_NAME)
+    EVENT_MANAGER:RegisterForUpdate(IDLE_UPDATE_NAME, IDLE_DELAY_MS, function()
+        if not inStation then
+            clearIdleGuard()
+            return
+        end
+        if IsPerformingCraftProcess() then
+            return
+        end
+        startLeoTrainerStages(craftSkill)
+    end)
+end
 
 function LeoTrainer.GetItemUniqueIdString(bagId, slotIndex)
     if not bagId or not slotIndex then return nil end
@@ -156,8 +258,8 @@ end
 function LeoTrainer.LLC_Completed(event, station, result)
     if event == LLC_NO_FURTHER_CRAFT_POSSIBLE then
         LeoTrainer.debug("Nothing more to craft at this station.")
-        if LeoTrainer.stage == LeoTrainer.STAGE.CRAFT then
-            LeoTrainer.nextStage()
+        if runningAutoWork and LeoTrainer.stage == LeoTrainer.STAGE.CRAFT then
+            LeoTrainer.nextStage(true)
         end
         return
     end
@@ -189,7 +291,7 @@ function LeoTrainer.LLC_Completed(event, station, result)
     if LeoTrainer.craft.StillHaveCraftToDo(station) then return end
 
     LeoTrainer.debug("All crafts done at this station.")
-    LeoTrainer.nextStage()
+    LeoTrainer.nextStage(true)
 end
 
 function LeoTrainer.nextStage(moreDelay)
@@ -203,65 +305,21 @@ function LeoTrainer.nextStage(moreDelay)
     end
 end
 
-local PA_WAIT_UPDATE_NAME = "LeoTrainerStationIdleWait"
-local suppressPAAutoExit = false
-local paAutoExitHooked = false
-local stationIdleConfirmed = false
-
-function LeoTrainer.HasPAWorker()
-    return PersonalAssistant
-        and PersonalAssistant.MenuFunctions
-        and PersonalAssistant.MenuFunctions.PAWorker
-        and PersonalAssistant.MenuFunctions.PAWorker.getAutoExitCraftingSetting ~= nil
-end
-
-function LeoTrainer.SetPAAutoExitSuppressed(suppress)
-    suppressPAAutoExit = suppress
-    if not paAutoExitHooked and LeoTrainer.HasPAWorker() then
-        local paWorkerMenu = PersonalAssistant.MenuFunctions.PAWorker
-        local origGetAutoExit = paWorkerMenu.getAutoExitCraftingSetting
-        paWorkerMenu.getAutoExitCraftingSetting = function(...)
-            if suppressPAAutoExit then return false end
-            return origGetAutoExit(...)
-        end
-        paAutoExitHooked = true
+function LeoTrainer.onAutoWorkComplete()
+    runningAutoWork = false
+    blockCloseUntilMs = 0
+    LeoTrainer.debug(string.format("AutoWorkComplete: inStation=%s blocked=%s autoExit=%s",
+        tostring(inStation), tostring(blockedAutoClose), tostring(LeoTrainer.settings.autoExit)))
+    if inStation and (blockedAutoClose or LeoTrainer.settings.autoExit) then
+        blockedAutoClose = false
+        SCENE_MANAGER:ShowBaseScene()
     end
-end
-
-function LeoTrainer.StopStationIdleWait()
-    EVENT_MANAGER:UnregisterForUpdate(PA_WAIT_UPDATE_NAME)
-end
-
-function LeoTrainer.WaitForStationIdle(craftSkill, onReady)
-    LeoTrainer.StopStationIdleWait()
-    if stationIdleConfirmed or not LeoTrainer.HasPAWorker() then
-        stationIdleConfirmed = true
-        onReady()
-        return
-    end
-
-    local idleTicks = 0
-    EVENT_MANAGER:RegisterForUpdate(PA_WAIT_UPDATE_NAME, 250, function()
-        if GetCraftingInteractionType() ~= craftSkill then
-            LeoTrainer.StopStationIdleWait()
-            return
-        end
-        if IsPerformingCraftProcess() then
-            idleTicks = 0
-            return
-        end
-        idleTicks = idleTicks + 1
-        if idleTicks >= 4 then
-            LeoTrainer.StopStationIdleWait()
-            stationIdleConfirmed = true
-            onReady()
-        end
-    end)
 end
 
 function LeoTrainer.continueAtStation(craftSkill)
+    if not inStation or not runningAutoWork then return end
+    
     if LeoTrainer.stage == LeoTrainer.STAGE.RESEARCH then
-        LeoTrainer.ui.OnStationEnter(craftSkill)
         zo_callLater(function() LeoTrainer.research.OnStationEnter(craftSkill) end, 10)
         return
     end
@@ -277,39 +335,48 @@ function LeoTrainer.continueAtStation(craftSkill)
     end
 
     if LeoTrainer.stage == LeoTrainer.STAGE.DONE then
-        LeoTrainer.SetPAAutoExitSuppressed(false)
-        zo_callLater(function() LeoTrainer.craft.TryWritCreator(craftSkill) end, 10)
+        LeoTrainer.onAutoWorkComplete()
         return
     end
 end
 
 function LeoTrainer.stationEnter(craftSkill, sameStation)
     if sameStation and inStation then return end
-    if not LeoTrainer.IsInUsableStation() then
-        LeoTrainer.craft.TryWritCreator(craftSkill)
-        return
-    end
-    inStation = true
+    if not LeoTrainer.IsInUsableStation() then return end
 
-    if WritCreater then
-        EVENT_MANAGER:UnregisterForEvent(WritCreater.name, EVENT_CRAFT_COMPLETED)
-    end
+    inStation = true
+    blockedAutoClose = false
+    blockCloseUntilMs = 0
 
     LeoTrainer.ScanBags(craftSkill)
+    LeoTrainer.ui.OnStationEnter(craftSkill)
 
-    LeoTrainer.stage = LeoTrainer.STAGE.RESEARCH
+    if not hasAutoWork(craftSkill) then
+        if LeoTrainer.research.UpdateKeybind then
+            LeoTrainer.research.UpdateKeybind(craftSkill)
+        end
+        if LeoTrainer.deconstruct.UpdateKeybind then
+            LeoTrainer.deconstruct.UpdateKeybind(craftSkill)
+        end
+        return
+    end
 
-    stationIdleConfirmed = false
-    LeoTrainer.continueAtStation(craftSkill)
+    waitingForIdle = true
+    EVENT_MANAGER:RegisterForEvent(IDLE_EVENT_NS, EVENT_CRAFT_COMPLETED, function()
+        armAutoCloseBlock()
+        scheduleIdleCheck(craftSkill)
+    end)
+    scheduleIdleCheck(craftSkill)
 end
 
 function LeoTrainer.stationExit(_, craftSkill)
     inStation = false
+    runningAutoWork = false
+    blockedAutoClose = false
+    blockCloseUntilMs = 0
+    LeoTrainer.stage = LeoTrainer.STAGE.START
+    clearIdleGuard()
     EVENT_MANAGER:UnregisterForEvent(LeoTrainer.name, EVENT_CRAFT_COMPLETED)
-    if WritCreater then
-        EVENT_MANAGER:UnregisterForEvent(WritCreater.name, EVENT_CRAFTING_STATION_INTERACT)
-        EVENT_MANAGER:UnregisterForEvent(WritCreater.name, EVENT_CRAFT_COMPLETED)
-    end
 
     LeoTrainer.ui.OnStationExit(craftSkill)
     LeoTrainer.research.OnStationExit(craftSkill)
@@ -680,6 +747,7 @@ function LeoTrainer.Initialize()
     end
 
     LeoTrainer.stage = LeoTrainer.STAGE.START
+    installAutoCloseGuard()
 
     LeoTrainer.craft.Initialize()
     LeoTrainer.research.Initialize()
@@ -740,12 +808,6 @@ local function finishStartup()
     SCENE_MANAGER:RegisterTopLevel(LeoTrainerWindow, false)
 
     LeoTrainer.Initialize()
-
-    if WritCreater then
-        EVENT_MANAGER:UnregisterForEvent(WritCreater.name, EVENT_CRAFTING_STATION_INTERACT)
-        EVENT_MANAGER:UnregisterForEvent(WritCreater.name, EVENT_CRAFT_COMPLETED)
-    end
-    EVENT_MANAGER:UnregisterForEvent("LibLazyCrafting", EVENT_CRAFTING_STATION_INTERACT)
 
     EVENT_MANAGER:RegisterForEvent(LeoTrainer.name, EVENT_CRAFTING_STATION_INTERACT, function(_, craftSkill, sameStation)
         LeoTrainer.stationEnter(craftSkill, sameStation)

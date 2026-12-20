@@ -18,9 +18,9 @@ local WAIT_MS, GAP_MS = 3000, 250
 
 local KIND_NAMES = {
     { "COSTUME", "costume" }, { "HAT", "hat" }, { "HAIR", "hair" }, { "SKIN", "skin" },
-    { "POLYMORPH", "polymorph" }, { "HEAD_MARKING", "head markings" }, { "BODY_MARKING", "body markings" },
-    { "FACIAL_HAIR_HORNS", "facial hair or horns" }, { "FACIAL_ACCESSORY", "major adornment" },
-    { "PIERCING_JEWELRY", "minor adornment" }, { "PERSONALITY", "personality" },
+    { "POLYMORPH", "polymorph" }, { "HEAD_MARKING", GetString(FURYSARMORY_HEAD_MARKINGS) }, { "BODY_MARKING", GetString(FURYSARMORY_BODY_MARKINGS) },
+    { "FACIAL_HAIR_HORNS", GetString(FURYSARMORY_FACIAL_HAIR_OR_HORNS) }, { "FACIAL_ACCESSORY", GetString(FURYSARMORY_MAJOR_ADORNMENT) },
+    { "PIERCING_JEWELRY", GetString(FURYSARMORY_MINOR_ADORNMENT) }, { "PERSONALITY", "personality" },
     { "MOUNT", "mount" }, { "VANITY_PET", "pet" },
 }
 local KINDS = {}
@@ -96,10 +96,10 @@ end
 
 -- For the side panel: what the look holds.
 function A.LookText(look)
-    if not look then return "Look: not saved (Fury's Armory Toolset settings > Look, then Update)." end
+    if not look then return GetString(FURYSARMORY_LOOK_NOT_SAVED_FURY_S_ARMORY) end
     local parts = {}
-    if (look.outfit or 0) > 0 then parts[#parts + 1] = "outfit " .. look.outfit end
-    if look.title and look.title ~= "" then parts[#parts + 1] = "title " .. look.title end
+    if (look.outfit or 0) > 0 then parts[#parts + 1] = GetString(FURYSARMORY_OUTFIT_3) .. look.outfit end
+    if look.title and look.title ~= "" then parts[#parts + 1] = GetString(FURYSARMORY_TITLE) .. look.title end
     for _, kind in ipairs(KINDS) do
         local id = (look.c or {})[kind.type]
         if id and id ~= 0 then parts[#parts + 1] = kind.words .. " " .. Name(id) end
@@ -108,8 +108,8 @@ function A.LookText(look)
     for _, id in pairs(look.styles or {}) do
         if id ~= 0 then k = k + 1 end
     end
-    if k > 0 then parts[#parts + 1] = k .. (k == 1 and " skill style" or " skill styles") end
-    return "Look: " .. (#parts > 0 and table.concat(parts, ", ") or "nothing out")
+    if k > 0 then parts[#parts + 1] = k .. (k == 1 and (GetString(FURYSARMORY_SKILL_STYLE)) or GetString(FURYSARMORY_SKILL_STYLES)) end
+    return GetString(FURYSARMORY_LOOK) .. (#parts > 0 and table.concat(parts, ", ") or GetString(FURYSARMORY_NOTHING_OUT))
 end
 
 ------------------------------------------------------------------------------
@@ -139,7 +139,7 @@ end
 
 local function OnUseResult(_, result)
     if result == COLLECTIBLE_USAGE_BLOCK_REASON_NOT_BLOCKED or not lastDid then return end
-    A.Msg("Look: the game refused " .. lastDid .. ".")
+    A.Msg(GetString(FURYSARMORY_LOOK_THE_GAME_REFUSED) .. lastDid .. ".")
 end
 
 local function SetRandom(randomType)
@@ -149,7 +149,7 @@ local function SetRandom(randomType)
         wantRandom = nil
         return
     end
-    lastDid = "the random mount setting"
+    lastDid = GetString(FURYSARMORY_THE_RANDOM_MOUNT_SETTING)
     SetRandomMountType(randomType, PLAYER)
 end
 
@@ -158,7 +158,7 @@ local function Finish()
     if wantRandom ~= nil then SetRandom(wantRandom) end
     wantRandom = nil
     if putBack > 0 then
-        A.Msg(zo_strformat("Look for <<1>>: <<2>> put back.", forName or "this variation", putBack == 1 and "1 thing" or (putBack .. " things")))
+        A.Msg(zo_strformat(GetString(FURYSARMORY_LOOK_FOR_PUT_BACK), forName or GetString(FURYSARMORY_THIS_VARIATION), putBack == 1 and (GetString(FURYSARMORY_N1_THING)) or (putBack .. GetString(FURYSARMORY_THINGS))))
     end
     putBack = 0
     EVENT_MANAGER:UnregisterForUpdate(WATCH)
@@ -192,7 +192,7 @@ NextStep = function()
         -- no style on this skill: using the one that is on takes it off, as the game's window does
         local data = Data(GetActiveProgressionSkillAbilityFxOverrideCollectibleId(step.style))
         if not data or data:IsBlocked(PLAYER) or not data:IsUsable(PLAYER) then Later(GAP_MS) return end
-        lastDid = "taking off the skill style " .. data:GetFormattedName()
+        lastDid = GetString(FURYSARMORY_TAKING_OFF_THE_SKILL_STYLE) .. data:GetFormattedName()
         data:Use(PLAYER)
     elseif step.id == 0 and (step.type == COLLECTIBLE_CATEGORY_TYPE_VANITY_PET or step.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT) then
         -- a pet is put away by using the one that is out; a mount stays
@@ -201,10 +201,10 @@ NextStep = function()
             Later(GAP_MS)
             return
         end
-        lastDid = "putting away your pet " .. data:GetFormattedName()
+        lastDid = GetString(FURYSARMORY_PUTTING_AWAY_YOUR_PET) .. data:GetFormattedName()
         data:Use(PLAYER)
     elseif step.id == 0 then
-        lastDid = "taking off your " .. KindWords(step.type)
+        lastDid = GetString(FURYSARMORY_TAKING_OFF_YOUR) .. KindWords(step.type)
         SetCollectibleCategoryTypeToDefault(step.type, PLAYER)
     else
         local data = Data(step.id)
@@ -215,11 +215,11 @@ NextStep = function()
             return
         end
         if not data:IsUsable(PLAYER) then
-            A.Msg("Look: skipped " .. Name(step.id) .. ", the game won't let you use it right now.")
+            A.Msg(GetString(FURYSARMORY_LOOK_SKIPPED) .. Name(step.id) .. GetString(FURYSARMORY_THE_GAME_WON_T_LET_YOU))
             Later(GAP_MS)
             return
         end
-        lastDid = Name(step.id) .. (step.style and " (skill style)" or "")
+        lastDid = Name(step.id) .. (step.style and (GetString(FURYSARMORY_SKILL_STYLE_2)) or "")
         data:Use(PLAYER)
     end
     current = step

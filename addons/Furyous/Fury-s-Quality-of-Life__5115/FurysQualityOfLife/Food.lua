@@ -123,7 +123,7 @@ local function Match()
     sv.foodLearned[gained.abilityId] = eaten.id
     sv.foodLinks[eaten.id] = eaten.link
     if triedAt > 0 and GetGameTimeMilliseconds() - triedAt < MATCH_MS + 2000 then
-        QOL.Msg("Ate " .. eaten.link .. ".", "food", "minor")
+        QOL.Msg(GetString(FURYSQUALITYOFLIFE_ATE) .. eaten.link .. ".", "food", "minor")
         triedAt = 0
     end
     eaten, gained = nil, nil
@@ -208,18 +208,18 @@ end
 
 -- 1.0.16: an ability name fit for chat. Crown foods carry the game's internal names, such as
 -- "_CRWN Food: HSM, Meal": drop the underscore, spell out CRWN and the H/S/M letters.
-local STAT_WORDS = { H = "Health", S = "Stamina", M = "Magicka" }
+local STAT_WORDS = { H = GetString(FURYSQUALITYOFLIFE_HEALTH), S = GetString(FURYSQUALITYOFLIFE_STAMINA), M = GetString(FURYSQUALITYOFLIFE_MAGICKA) }
 
 local function StatList(letters)
     local words = {}
     for letter in string.gmatch(letters, ".") do words[#words + 1] = STAT_WORDS[letter] end
     if #words == 1 then return words[1] end
-    return table.concat(words, ", ", 1, #words - 1) .. " and " .. words[#words]
+    return table.concat(words, ", ", 1, #words - 1) .. GetString(FURYSQUALITYOFLIFE_AND) .. words[#words]
 end
 
 local function NiceName(abilityId)
     local name = zo_strformat("<<1>>", GetAbilityName(abilityId))
-    if name == "" then return "unknown ability" end
+    if name == "" then return GetString(FURYSQUALITYOFLIFE_UNKNOWN_ABILITY) end
     if string.sub(name, 1, 1) ~= "_" then return name end
     name = string.gsub(name, "^_+", "")
     name = string.gsub(name, "CRWN", "Crown")
@@ -246,13 +246,13 @@ local function Tick()
     if triedAt > 0 and now - triedAt < TRY_EVERY_MS then return end
     local itemId = sv.foodLearned[abilityId]
     if not itemId then
-        SayOnce("unknown" .. abilityId, "Auto eat: it hasn't seen you eat the food that gives " .. NiceName(abilityId) ..
-            ", so it won't guess. Eat one and it keeps it going from there.")
+        SayOnce("unknown" .. abilityId, GetString(FURYSQUALITYOFLIFE_AUTO_EAT_IT_HASN_T_SEEN) .. NiceName(abilityId) ..
+            GetString(FURYSQUALITYOFLIFE_SO_IT_WON_T_GUESS_EAT))
         return
     end
     local slot = FindInBag(itemId)
     if not slot then
-        SayOnce("out" .. itemId, "Auto eat: no " .. (sv.foodLinks[itemId] or NiceName(abilityId)) .. " left in your bag.")
+        SayOnce("out" .. itemId, GetString(FURYSQUALITYOFLIFE_AUTO_EAT_NO) .. (sv.foodLinks[itemId] or NiceName(abilityId)) .. GetString(FURYSQUALITYOFLIFE_LEFT_IN_YOUR_BAG))
         return
     end
     triedAt = now
@@ -263,7 +263,7 @@ end
 -- Reminders to eat
 ------------------------------------------------------------------------------
 function QOL.NoFoodAlert()
-    QOL.Alert("No food buff!", QOL.SV().foodWarnSound, 1000, "warn")
+    QOL.Alert(GetString(FURYSQUALITYOFLIFE_NO_FOOD_BUFF), QOL.SV().foodWarnSound, 1000, "warn")
 end
 
 -- /qol fooddebug: the running food buff, the one auto eat keeps up, and what each food in the bag gives.
@@ -346,7 +346,7 @@ local function Remind()
     remindLeft = remindLeft - 1
     warnedAt = GetGameTimeMilliseconds()
     if warn then QOL.NoFoodAlert() end
-    QOL.Msg("You have no food or drink buff." .. (eat and " Eat one and Auto eat keeps it going from here." or ""), "food", "imp")
+    QOL.Msg(GetString(FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK) .. (eat and (GetString(FURYSQUALITYOFLIFE_EAT_ONE_AND_AUTO_EAT_KEEPS)) or ""), "food", "imp")
     return true
 end
 

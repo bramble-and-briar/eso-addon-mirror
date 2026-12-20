@@ -47,6 +47,7 @@ local function indexForms(objects,people)
 	end
 	for w,b in pairs({men="man",women="woman",children="child",knives="knife",wolves="wolf",
 		leaves="leaf",shelves="shelf",staves="staff",feet="foot"}) do lemma[w]=b end
+	function R.headName(word) return override(word) or objects[word] end
 	function R.plural(word)
 		local single=lemma[word]
 		if single then return override(single) or objects[single] end
@@ -120,7 +121,7 @@ local states={
 	missing={default="なくなっている",person="行方不明だ",animal="行方不明だ"},
 	fresh={default="新鮮だ",pigment="新しい",text="新しい"},
 	old={default="古い",person="年老いている"},soft="柔らかい",sharp="鋭い",hard="硬い",
-	wet={default="濡れている",pigment="乾いていない"},dry="乾いている",cold="冷たい",warm="温かい",
+	wet={default="濡れている",pigment="乾いていない"},dry="乾いている",locked="鍵がかかっている",flawless="完璧だ",blank="白紙だ",cold={location="寒い",person="寒い",default="冷たい"},warm={location="暖かい",default="温かい"},
 	faded="色あせている",empty="空だ",full="いっぱいだ",torn="破れている",faint="かすかだ",
 	sealed="封がされている",broken="壊れている",cracked="ひびが入っている",rusted="錆びている",rusty="錆びている",
 	visible="見える",strong={binding="丈夫だ",default="強い"},legible="読める",readable="読める",unreadable="読めない",intact="無傷だ",
@@ -175,6 +176,14 @@ local function makeReader(v,s,noun,objects)
 		capacity=capacity-1
 		local phrase=table.concat(raw," ",i,j)
 		local form=det[w[i]] and w[i]
+		if w[j]=="itself" and j>i and not override("itself") then
+			local inner=np(i,j-1,depth+1)
+			if inner and not inner.amount and not inner.site then
+				local value={head=inner.head,kind=inner.kind,det=form,ja=inner.ja.."そのもの"}
+				memo[id]=value
+				return value
+			end
+		end
 		local start=form and i+1 or i
 		local custom=override(T.Lower(phrase))
 		local ja=custom
@@ -198,9 +207,9 @@ local function makeReader(v,s,noun,objects)
 		end
 		if node then memo[id]=node;return node end
 		if ja then
-			local h=base(w[j])
-			for k=start+1,j-1 do if w[k]=="of" then h=base(w[k-1]);break end end
-			node={head=h,kind=R.kind(h),ja=ja,det=form,plural=lemma[w[j]]~=nil}
+			local h,of=base(w[j])
+			for k=start+1,j-1 do if w[k]=="of" then h,of=base(w[k-1]),h;break end end
+			node={head=h,of=of,kind=R.kind(h),ja=ja,det=form,plural=lemma[w[j]]~=nil}
 		else
 			for k=start+1,j-1 do
 				local length,rel
@@ -221,7 +230,11 @@ local function makeReader(v,s,noun,objects)
 		memo[id]=node or false
 		return node
 	end
-	return w,raw,np,commas
+	local function genitive(i,j)
+		local name=table.concat(raw," ",i,j):match("^(.+)'[sS]$")
+		return name and noun(v,name)
+	end
+	return w,raw,np,commas,genitive
 end
 
 local modifiers={long="ずっと",shortly="すぐ",just="すぐ",well="かなり"}
@@ -264,23 +277,16 @@ end
 local degree={barely="かろうじて",scarcely="かろうじて",clearly="はっきりと",faintly="かすかに",
 	nearly="ほとんど",partially="部分的に",now="今は",still="まだ",already="すでに",almost="ほとんど",completely="完全に",once="かつて"}
 local resultative={faded=true,cracked=true,rusted=true,torn=true,broken=true}
-local ordinals={second="2",third="3",fourth="4"}
-local counters={letter="通",page="ページ",coin="枚",sword="本",ring="個"}
-local function analyze(v,w,raw,np,scene,describe,commas,grammar)
+local function analyze(v,w,raw,np,scene,describe,commas,grammar,genitive,previous)
+	local meaning=A.CreateItemMeaning(w,np,property,genitive)
 	local function text(i,j) return table.concat(raw," ",i,j) end
 	local function subject(i,j,prior)
 		if i>j then return end
-		-- A contrast may omit a repeated counted noun ("the second").
-		if prior and w[i]=="the" and i+1==j and ordinals[w[j]] then
-			if counters[prior.head] then
-				return {ja=ordinals[w[j]]..counters[prior.head].."目",kind=prior.kind,head=prior.head}
-			end
-		end
 		if i==j and subjects[w[i]] then return prior,true end
-		local node=np(i,j)
+		local node=prior and meaning.recover(i,j,prior) or np(i,j)
 		if node and not node.site and not node.amount then return node end
 	end
-	local scope,embedded,duration=A.CreateItemScope(w,commas,np,property)
+	local scope,embedded,duration=A.CreateItemScope(w,commas,np,property,meaning)
 	local function timeAt(i,j) return timePhrase(w,np,i,j) end
 	local predicate=A.ItemPredicates(w,commas,subject,property,grammar,embedded,timeAt)
 	local function simple(i,j,prior,when)
@@ -356,7 +362,7 @@ local function analyze(v,w,raw,np,scene,describe,commas,grammar)
 			local ja=property(who,attr,past,negative or focus)
 			if ja then
 				local missing=attr=="missing" and (who.kind=="text" or who.kind=="part")
-				local part=focus and "しか" or missing and "が" or (attr=="cracked" or attr=="sealed") and "には" or "は"
+				local part=focus and "しか" or missing and "が" or (attr=="cracked" or attr=="sealed" or attr=="locked") and "には" or "は"
 				local title=who.ja
 				if who.head=="eye" and who.plural and prior and prior.kind=="image" and not override("eyes") and not override("eye") then
 					title=title:gsub("目$","両目")
@@ -412,6 +418,7 @@ local function analyze(v,w,raw,np,scene,describe,commas,grammar)
 
 	-- A contrast can leave out either a copula or the entire property.
 	-- Re-evaluate the property for the new subject and its own polarity.
+	local madeOf={silver="銀製だ",gold="金製だ",wood="木製だ",iron="鉄製だ",steel="鋼製だ",bronze="青銅製だ"}
 	local function parallel(i,k,j,link)
 		local be
 		for n=i+1,k-1 do if T.Syntax.L.BE[w[n]] then be=n;break end end
@@ -422,7 +429,18 @@ local function analyze(v,w,raw,np,scene,describe,commas,grammar)
 		local past=T.Syntax.L.BE[w[be]].past
 		local function describePart(actor,a,b,neg)
 			if a>b then return end
-			if a==b then return property(actor,w[a],past,neg) end
+			if w[a]=="too" and b==a+3 and w[a+2]=="to" and not (past or neg) then
+				return grammar.degree(actor.head,w[a+1],w[b],"")
+			end
+			if a==b then
+				if not (neg or past or override(w[a])) and madeOf[w[a]] then return madeOf[w[a]] end
+				return property(actor,w[a],past,neg)
+			end
+			if a+1==b and w[b]=="still" and not (past or neg or override(w[a]) or override(w[b])) then
+				local root=A.ItemVerbs.comparatives[w[a]]
+				local value=root and property(actor,root)
+				if value then return "さらに"..value end
+			end
 			if a+1==b and degree[w[a]] then
 				local value=property(actor,w[b],past,neg)
 				return value and degree[w[a]]..value
@@ -432,6 +450,10 @@ local function analyze(v,w,raw,np,scene,describe,commas,grammar)
 			local adj=property(actor,w[a],past,neg)
 			local basis=subject(a+2,b)
 			if adj and basis then return basis.ja..(neg and "ほど" or "のように")..adj end
+		end
+		if k==be+3 and w[be+1]=="not" and link=="but" and k+1==j and not (past or focus or override(w[j]) or override(w[k-1])) then
+			local denied,asserted=madeOf[w[k-1]],madeOf[w[j]]
+			if denied and asserted then return first.ja.."は"..denied:sub(1,-4).."ではなく、"..asserted,first end
 		end
 		local left=describePart(first,be+1,k-1)
 		if not left then return end
@@ -458,28 +480,62 @@ local function analyze(v,w,raw,np,scene,describe,commas,grammar)
 			local joined=left:find("い$") and left:sub(1,-4).."く" or connect(left)
 			if right and joined then return first.ja.."は"..joined.."、"..right,first end
 		end
-		for n=start+1,j do
-			if T.Syntax.L.BE[w[n]] then return end
-			local other=subject(start,n-1)
-			if not other and n==start+2 and w[start]=="the" and (w[start+1]=="last" or w[start+1]=="first") then
-				local noun=subject(be-1,be-1)
-				if noun then other={head=noun.head,kind=noun.kind,ja=selectors[w[start+1]]..noun.ja} end
-			end
-			local right=other and describePart(other,n,j)
-			if right then
+		-- Each comma may license another pair with the same copula.
+		-- Require an overt subject or a recoverable head for every pair.
+		local parts,actor={},first
+		for boundary=start+1,j do
+			if boundary==j or commas[boundary] or sequence[w[boundary+1]] then
+				local other,right
+				for n=start+1,boundary do
+					if T.Syntax.L.BE[w[n]] then return end
+					other=meaning.recover(start,n-1,first) or subject(start,n-1)
+					right=other and describePart(other,n,boundary)
+					if right then break end
+				end
+				if not right then return end
 				if link=="but" or link=="yet" then left=left.."が"
 				elseif link and link~="and" then return
+				elseif left:find("ない$") then left=left:sub(1,-7).."ず"
 				elseif left:find("い$") then left=left:sub(1,-4).."く"
 				else left=connect(left) end
-				if left then return first.ja.."は"..left.."、"..other.ja.."は"..right,other end
-				return
+				if not left then return end
+				parts[#parts+1]=actor.ja.."は"..left
+				left,actor,start=right,other,boundary+1
+				link=sequence[w[start]] and w[start]
+				if link then start=start+1 end
 			end
+		end
+		parts[#parts+1]=actor.ja.."は"..left
+		return table.concat(parts,"、"),actor
+	end
+	-- A degree can govern a full result clause. Bind its adverb to
+	-- the event, then translate the result with a fresh polarity.
+	local function intensity(i,k,prior)
+		local manner=meaning.manner[w[k+1]]
+		if manner then
+			local text,actor=scope(i,k-1,prior,nil,"とても"..manner)
+			if text and actor and actor.voice then return connect(text),actor end
+		elseif k>i+1 and T.Syntax.L.BE[w[k-1]] then
+			local item,same=subject(i,k-2,prior)
+			local quality=item and property(item,w[k+1],T.Syntax.L.BE[w[k-1]].past)
+			local value=quality and connect(quality)
+			if value then return (same and "" or item.ja.."は").."あまりに"..value,item end
 		end
 	end
 	local budget=16
 	local function clause(i,j,prior,depth)
 		budget=budget-1
 		if i>j or depth>4 or budget<0 then return end
+		if w[i]=="unless" and not override("unless") then
+			for k=i+3,j-1 do
+				if commas[k] then
+					local result,actor=clause(k+1,j,prior,depth+1)
+					local condition=result and meaning.condition(i+1,k,nil,result:find("ない$"))
+					if condition then return condition..result,actor end
+					break
+				end
+			end
+		end
 		if w[i]=="for" then
 			local span,finish=duration(i,j)
 			if span and commas[finish] then
@@ -488,19 +544,49 @@ local function analyze(v,w,raw,np,scene,describe,commas,grammar)
 			end
 		end
 		for k=i+1,j-1 do
+			if w[k]=="unless" and not override("unless") then
+				local result,head=clause(i,k-1,prior,depth+1)
+				local condition=result and meaning.condition(k+1,j,head,result:find("ない$"))
+				if condition then return condition..result,head end
+			end
+			if w[k]=="so" and k+3<=j and w[k+2]=="that" and not (override("so") or override(w[k+1]) or override("that")) then
+				local left,actor=intensity(i,k,prior)
+				if left then
+					local right,nextActor=clause(k+3,j,actor,depth+1)
+					if right then return left.."、"..right,nextActor or actor end
+				end
+			end
 			local link=sequence[w[k]]
+			if w[k]=="but" or w[k]=="except" and commas[k-1] or w[k]=="and" and (w[k-1]:find("'s$") or w[k-1]=="mine") then
+				local value,actor=scope(i,j,prior)
+				if value then return value,actor end
+			end
 			if w[k]=="but" and k==i+1 and w[i]=="all" then link=nil end
 			if link or (commas[k-1] and not sequence[w[k-1]]) then
 				local pair,actor=parallel(i,k,j,link and w[k])
 				if pair then return pair,actor end
+				pair,actor=meaning.pair(i,k,j,link and w[k])
+				if pair then return pair,actor end
 				-- In a comma splice, only share voice after finding a
 				-- definite passive on the left and a participle on the right.
-				if not link and det[w[k]] and k+2<=j and (w[k+1]=="last" or w[k+1]=="first") then
+				if not link and k+1<=j and (det[w[k]] or w[k]=="nor" or w[k]:find("'s$")) then
 					local left,context=scope(i,k-1,prior)
+					if not left and w[j]=="not" and T.Syntax.L.BE[w[j-1]] then
+						left,context=simple(i,k-1,prior)
+						if left and context and context.attr then
+							local right,other=simple(k,j,context)
+							if right and other and other.attr==context.attr then return left.."が、"..right,other end
+						end
+					end
 					if left and context and context.voice then
 						local right,other=scope(k,j,context)
-						if right and other and other.sharedVoice and left:find("れている$") then
-							return left:sub(1,-10).."、"..right,other
+						if right and other and other.resumed then
+							if other.inverted and left:find("ない$") then return connect(left).."、"..right,other end
+							return left.."が、"..right,other
+						end
+						if right and other and other.sharedVoice then
+							if left:find("れている$") then return left:sub(1,-10).."、"..right,other end
+							if left:find("た$") then return left.."が、"..right,other end
 						end
 					end
 				end
@@ -516,11 +602,13 @@ local function analyze(v,w,raw,np,scene,describe,commas,grammar)
 				if a then
 					local b,other=clause(k+1,j,subj,depth+1)
 					if b then
-						if w[k]=="and" then
-							if other and other.sharedVoice and a:find("れている$") then a=a:sub(1,-10)
+						if w[k]=="and" and other and other.attr and w[j]=="not" then link="が、"
+						elseif w[k]=="and" then
+							if other and (other.sharedVoice or other.resumed) and a:find("れている$") then a=a:sub(1,-10)
 							elseif subj and subj.change and a:find("ない$") then a=a:sub(1,-7).."ず"
 							else a=connect(a) end
 						end
+						if w[k]=="yet" and subj and subj.simile and other and other.head==subj.head and a and a:find("い$") then link="のに、" end
 						if a then return a..link..b,other or subj end
 					end
 				end
@@ -557,13 +645,14 @@ local function analyze(v,w,raw,np,scene,describe,commas,grammar)
 		end
 		return predicate(i,j,prior)
 	end
-	return clause(1,#w,nil,1)
+	local prior=previous and (subjects[w[1]] or w[1]=="the" and meaning.isSelector(w[2])) and previous
+	return clause(1,#w,prior,1)
 end
 
 function R.create(objects,people,noun,scene,describe,imposed,location,degreeReader)
 	indexForms(objects,people)
 	local grammar={imposed=imposed,location=location,degree=degreeReader}
-	return function(v,raw,key)
+	return function(v,raw,key,previous)
 		local nominal=key:find(" shape ",1,true) or key:find(" form of ",1,true)
 			or key:find(" shaped ",1,true) or key:find(" resembling ",1,true)
 			or key:find(" containing ",1,true) or key:find(" with ",1,true)
@@ -577,13 +666,13 @@ function R.create(objects,people,noun,scene,describe,imposed,location,degreeRead
 			for word in key:gmatch("%S+") do if transition[word] or A.IsItemPredicate(word) or A.ItemScopeWord[word] then predicate=true;break end end
 		end
 		if not (nominal or predicate) then return end
-		local w,words,np,commas=makeReader(v,raw,noun,objects)
+		local w,words,np,commas,genitive=makeReader(v,raw,noun,objects)
 		if not w then return end
 		if nominal or not next(commas) and lemma[w[#w]] then
 			-- A complete item name (e.g. "silver rings") wins over a possible finite verb.
 			local node=np(1,#w)
 			if node and not node.site and not node.amount then return node.ja end
 		end
-		if predicate then return analyze(v,w,words,np,scene,describe,commas,grammar) end
+		if predicate then return analyze(v,w,words,np,scene,describe,commas,grammar,genitive,previous) end
 	end
 end

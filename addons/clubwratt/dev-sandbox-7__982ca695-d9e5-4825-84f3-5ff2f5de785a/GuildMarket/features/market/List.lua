@@ -1,12 +1,15 @@
 -- MarketList: the Market's rows while its Buy List tick is on: one row for each listing the player put on the
--- Buy List, the newest first. A row is the listing's place in the list with a minus sign, so it is never taken
--- for a Market row (an item's number). Its figures are read as the row is worded: the item's from Figures.Of, the
--- listing's own from Figures.Listing where the facts still hold it standing; nothing is kept for a row.
+-- Buy List, in the order of the column sorted by, as the Market's own rows are. A row is the listing's place in
+-- the list with a minus sign, so it is never taken for a Market row (an item's number). Its figures are read as
+-- the row is worded: the item's from Figures.Of, the listing's own from Figures.Listing where the facts still hold
+-- it standing; nothing is kept for a row.
 --
---   List.Read(rows, words, order) -> n
+--   List.Read(rows, words, sort, order) -> n
 --                                 hands the table the list's rows through its handle; with words, only the
---                                 listings whose item's name holds every word (Names.Match); with an order ("up"
---                                 or "down"), by the names they show (MarketByName), else the newest first
+--                                 listings whose item's name holds every word (Names.Match); in the order of the
+--                                 Market's column `sort` ("name": the names they show, MarketByName; another
+--                                 that has a figure: that figure, as the row's cell shows it, MarketByFigure),
+--                                 "up" or "down"; else the newest first
 --   List.Holds(item)              true where a row handed over at the last Read is of that item
 --   List.Of(row, now) -> L        one row's record, the same table at every call, good until the next:
 --                                   place, item, kind, guild (the guild's id as the list keeps it), trader (the
@@ -34,6 +37,8 @@ local BuyList = GM.BuyList
 local Figures = GM.Figures
 local Evidence = GM.Evidence
 local ByName = GM.MarketByName
+local ByFigure = GM.MarketByFigure
+local Deal = GM.Deal
 
 local List = {}
 
@@ -49,7 +54,36 @@ local function Level(row)
   return List.Of(row, Clock.Seconds()).level
 end
 
-function List.Read(rows, words, order)
+-- The figures of the item, where the facts hold it, and of the listing, where it still stands: those its cells show.
+local function Item(field)
+  return function(row)
+    local L = List.Of(row, Clock.Seconds())
+    return L.held == 1 and L[field] or nil
+  end
+end
+
+local function Standing(value)
+  return function(row)
+    local L = List.Of(row, Clock.Seconds())
+    return L.stands == 1 and value(L) or nil
+  end
+end
+
+local SORTS = {               -- by the Market's column, the figure a row is ordered by (nil: it has none)
+  conf = Item("conf"),
+  count = Item("count"),
+  age = Standing(function(L) return -L.put end),
+  price = function(row) return List.Of(row, Clock.Seconds()).each end,
+  profit = Standing(function(L) return L.margin end),
+  percent = Standing(function(L) return L.percent end),
+  sells = function(row)
+    local L = List.Of(row, Clock.Seconds())
+    return L.held == 1 and Deal.Rank(L.tier, L.deal == 1 and L.percent or 0) or nil
+  end,
+  seen = Standing(function(L) return L.seen end),
+}
+
+function List.Read(rows, words, sort, order)
   for item in pairs(held) do
     held[item] = nil
   end
@@ -74,8 +108,10 @@ function List.Read(rows, words, order)
   for i = #handed, n + 1, -1 do
     handed[i] = nil
   end
-  if order then
+  if sort == "name" then
     ByName.Sort(handed, n, order == "down", List.Name, Level)
+  elseif SORTS[sort] then
+    ByFigure.Sort(handed, n, order ~= "up", SORTS[sort])
   end
   for i = 1, n do
     rows:Add(handed[i])

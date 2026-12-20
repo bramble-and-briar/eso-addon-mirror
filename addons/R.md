@@ -60,6 +60,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Rare Fish Tracker jpFix](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/2ch/Rare-Fish-Tracker-jpFix__1402) | 2ch | PC / Mac | 1.23.1 |
 | [ratpins](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ratfinx/ratpins__2696) | ratfinx | PC / Mac | 1 |
 | [Ravalox' Quest Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/calia1120/Ravalox-Quest-Tracker__13) | calia1120 | PC / Mac | 3.8.3.4 |
+| [ravibar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/iwillzoggen5822/ravibar__2bda0968-f566-4e2c-adec-8562b6548e2b) | iwillzoggen5822 | Console | — |
 | [ravSpeed (updated)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/shira/ravSpeed-updated__2840) | shira | PC / Mac | 1.3.1 |
 | [RAWR Guild Hall](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TheYcUtS/RAWR-Guild-Hall__2930) | TheYcUtS | PC / Mac | 1.2 |
 | [RawrGuildhall](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sityDJVEN25/RawrGuildhall__3362) | sityDJVEN25 | PC / Mac | 1.0 |
@@ -136,7 +137,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Rhythmos - ESO Combat Overhaul](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Nickxon/Rhythmos---ESO-Combat-Overhaul__4586) | Nickxon | PC / Mac | 1.0 |
 | [Ride Along](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Ride-Along__e6c08a97-e33e-4716-83c6-a46ad3c43fbb) | clubwratt | Console | — |
 | [Ride Along](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/Ride-Along__5092) | Schrodi | PC / Mac | 2.0.0 |
-| [RidinDirty](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/RidinDirty__3560) | sinnereso | PC / Mac | 2026.12.18 |
+| [RidinDirty](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sinnereso/RidinDirty__3560) | sinnereso | PC / Mac | 2026.12.20 |
 | [Riding School](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Shadowfen/Riding-School__2491) | Shadowfen | PC / Mac | 1.4.22 |
 | [RipFilter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kadeer/RipFilter__1844) | kadeer | PC / Mac | 0.75 |
 | [Riposte Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/codeWarrior82/Riposte-Tracker__491c3ac5-72b5-4579-80fa-36d9e97a7f5b) | codeWarrior82 | Console | — |

@@ -228,7 +228,7 @@ end
 
 -- "Craft a Rubedite Dagger; Quality: ..." -> "Rubedite Dagger"
 function MasterWritsCompanion.Gear.ItemName(writLink)
-  local text = GenerateMasterWritBaseText(writLink) or ""
+  local text = GenerateMasterWritBaseText(writLink)
   return MasterWritsCompanion.WritItemName(text, MasterWritsCompanion.L.GEAR_NAME_PATTERN)
 end
 

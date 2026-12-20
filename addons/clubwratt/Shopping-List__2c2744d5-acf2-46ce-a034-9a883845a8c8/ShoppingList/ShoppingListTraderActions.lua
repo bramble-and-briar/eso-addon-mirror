@@ -5,8 +5,9 @@
 -- searches this trader for the item under the cursor by its exact name; X searches every item of
 -- that item's list in turn, every page of each, to the list's end (ShoppingListSearchActions.lua),
 -- and reads Resume List where a search of that list stopped short at this trader;
--- Triangle, on a furnishing or a furnishing plan only, searches its counterpart: Search Plan, or
--- Search Furnishing. A list holds saved searches beside its items (words, a category and its
+-- Triangle, on any entry, opens Actions: a second prompt of what can be done to that entry, Search
+-- Plan or Search Furnishing (on a furnishing or a furnishing plan: its counterpart) and Remove from
+-- the list; Back there returns to the Shopping Lists prompt. A list holds saved searches beside its items (words, a category and its
 -- filters): searched the same way, each by itself or in its list's turn. The prompt's first row,
 -- where the Browse tab's search narrows the store, is "Add this search: <words, category>": A puts
 -- that search on the active list, or takes it off where the list holds it already.
@@ -31,14 +32,19 @@ Trader.RESULTS_LIST_KEYS = { "UI_SHORTCUT_RIGHT_STICK", "UI_SHORTCUT_TERTIARY" }
 -- tradinghouse_templates_gamepad.lua:45-57).
 Trader.HISTORY_KEYS = { "UI_SHORTCUT_SECONDARY", "UI_SHORTCUT_LEFT_STICK", "UI_SHORTCUT_QUATERNARY" }
 local SEARCH_ICON = "EsoUI/Art/Miscellaneous/Gamepad/gp_icon_search_64.dds"   -- the game's own search icon
--- The picker's button for an item's counterpart: Triangle, pressed. A held button cannot fire in a
--- gamepad dialog, whose layer holds only the DIALOG_* presses (bindings.xml:744-767).
-Trader.COUNTERPART_KEY = "DIALOG_TERTIARY"
+-- The picker's button for an entry's actions: Triangle, pressed. A gamepad dialog's keybind layer
+-- holds only the DIALOG_* presses and lets nothing through (bindings.xml:744-767), so no
+-- UI_SHORTCUT button and no held press can fire in it.
+Trader.ACTIONS_KEY = "DIALOG_TERTIARY"
+Trader.ACTIONS_DIALOG = "SHOPPING_LIST_ACTIONS"
 local COUNTERPART_LABELS = { plan = "Search Plan", furnishing = "Search Furnishing" }
 
 local hooked = false
 local dialogRegistered = false
-local pending = nil        -- { entry }, { listId } or { counterpart = entry } chosen in the prompt, run once it has closed
+local pending = nil        -- { entry }, { listId }, { addSearch } or { actions = entry, listId } chosen in the prompt, run once it has closed
+local actionsOf = nil      -- { entry, listId }: the entry the Actions prompt is for
+local actionChosen = nil   -- the action picked there, run once it has closed
+local actionsRegistered = false
 local lastPicked = nil     -- the entry searched for last: the prompt opens on it again
 Trader.state = "no trader opened yet"
 
@@ -230,19 +236,14 @@ local function ListLabel(dialog)
     return index and SL.Fmt("Resume List (%d of %d)", index, total) or "Search List"
 end
 
----The counterpart button's label on the row under the cursor; nil where the item has none.
-local function CounterpartLabel(dialog)
+local ChooseActions = SL.Guard("PickerActions", function(dialog)
     local target = dialog.entryList:GetTargetData()
-    local kind = target and target.itemLink and SL.Search.CounterpartOf(target.itemLink)
-    return kind and COUNTERPART_LABELS[kind] or nil
-end
-
-local ChooseCounterpart = SL.Guard("PickerCounterpart", function(dialog)
-    local target = dialog.entryList:GetTargetData()
-    if target and target.entry and SL.Search.CounterpartOf(target.itemLink) then
-        pending = { counterpart = target.entry }
+    if target and target.entry then
+        pending = { actions = target.entry, listId = target.listId }
     end
 end)
+
+local ShowActions -- defined below; the picker's finishedCallback opens it
 
 local function RegisterPicker()
     if dialogRegistered then
@@ -256,18 +257,14 @@ local function RegisterPicker()
         { keybind = "DIALOG_PRIMARY", text = PrimaryLabel, callback = Choose(false) },
         { keybind = "DIALOG_SECONDARY", text = ListLabel, callback = Choose(true), visible = OnEntry },
     }
-    -- Shown and named by the row under the cursor: the dialog asks both at every move.
-    if FreeKey(buttons, { Trader.COUNTERPART_KEY }) then
-        buttons[#buttons + 1] = { keybind = Trader.COUNTERPART_KEY, callback = ChooseCounterpart,
-            text = function(dialog) return CounterpartLabel(dialog) or "" end,
-            visible = function(dialog) return CounterpartLabel(dialog) ~= nil end }
-    end
+    -- On every entry's row; the dialog asks visible at every move.
+    buttons[#buttons + 1] = { keybind = Trader.ACTIONS_KEY, text = "Actions", callback = ChooseActions, visible = OnEntry }
     ZO_Dialogs_RegisterCustomDialog(Trader.PICKER_DIALOG, {
         canQueue = true,
         gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
         setup = function(dialog) SL.SafeCall("PickerSetup", SetupPicker, dialog) end,
         title = { text = "Shopping Lists" },
-        mainText = { text = "Search: this trader, for the item. Search List: every item and saved search of its list in turn, each page of each; stopped, it resumes where it left off. The first row puts the Browse tab's search on your active list. Search Plan or Search Furnishing: a furnishing's plan, or the furnishing a plan makes. Back or L3 stops it." },
+        mainText = { text = "Search: this trader, for the item. Search List: every item and saved search of its list in turn, each page of each; stopped, it resumes where it left off. The first row puts the Browse tab's search on your active list. Actions: Remove from List, and Search Plan or Search Furnishing on a furnishing or its plan. Back or L3 stops a search." },
         parametricList = {}, -- filled on setup
         -- Once the prompt has closed and the trader's screen has its buttons back: a search swaps
         -- the Browse tab's buttons for the results', which must not happen under the prompt.
@@ -279,9 +276,9 @@ local function RegisterPicker()
             elseif chosen and chosen.entry then
                 lastPicked = chosen.entry
                 SL.Search.Pick(chosen.entry)
-            elseif chosen and chosen.counterpart then
-                lastPicked = chosen.counterpart
-                SL.Search.Counterpart(chosen.counterpart.itemLink)
+            elseif chosen and chosen.actions then
+                lastPicked = chosen.actions
+                ShowActions(chosen.actions, chosen.listId)
             elseif chosen then
                 SL.Search.List(chosen.listId)
             end
@@ -290,6 +287,118 @@ local function RegisterPicker()
     })
     dialogRegistered = true
     return true
+end
+
+-- ---------------------------------------------------------------- Actions on an entry
+
+---What can be done to an entry, in the order the Actions prompt lists them: { action, text }.
+local function ActionsFor(entry, listId)
+    local out = {}
+    local kind = not entry.query and SL.Search.CounterpartOf(entry.itemLink)
+    if kind then
+        out[#out + 1] = { action = "counterpart", text = COUNTERPART_LABELS[kind] }
+    end
+    local list = SL.Store.List(listId)
+    out[#out + 1] = { action = "remove", text = SL.Fmt("Remove from %s", list and list.name or "the list") }
+    return out
+end
+
+local function SetupActions(dialog)
+    local rows = dialog.info.parametricList
+    ZO_ClearNumericallyIndexedTable(rows)
+    local of = actionsOf
+    if of then
+        for index, row in ipairs(ActionsFor(of.entry, of.listId)) do
+            local entryData = ZO_GamepadEntryData:New(row.text)
+            entryData.action = row.action
+            entryData.setup = ZO_SharedGamepadEntry_OnSetup
+            rows[index] = { template = "ZO_GamepadMenuEntryTemplate", entryData = entryData }
+        end
+    end
+    dialog:setupFunc()
+end
+
+---The entry beside one in its list (the next, else the one before): where the prompt's cursor
+---goes once that entry is removed.
+local function Neighbour(entry, listId)
+    local list = SL.Store.List(listId)
+    for index, other in ipairs(list and list.entries or {}) do
+        if other == entry then
+            return list.entries[index + 1] or list.entries[index - 1]
+        end
+    end
+    return nil
+end
+
+---Take an entry off its list, told by an alert.
+local function RemoveEntry(entry, listId)
+    local list = SL.Store.List(listId)
+    local listName = list and list.name or "the list"
+    local removed
+    if entry.query then
+        removed = SL.RemoveSearch(entry.queryId, listId)
+    else
+        removed = SL.RemoveItem(entry.itemLink, listId)
+    end
+    if removed then
+        SL.Alert(SL.Fmt("%s taken off %s", entry.query and tostring(entry.label) or NameOf(entry.itemLink), listName))
+    end
+end
+
+local function ReopenPicker()
+    local listed = 0
+    for _, list in ipairs(SL.Store.Book().lists) do
+        listed = listed + #list.entries
+    end
+    if (listed > 0 or CurrentSearch()) and RegisterPicker() then
+        ZO_Dialogs_ShowGamepadDialog(Trader.PICKER_DIALOG, {})
+    end
+end
+
+local function RegisterActions()
+    if actionsRegistered then
+        return true
+    end
+    ZO_Dialogs_RegisterCustomDialog(Trader.ACTIONS_DIALOG, {
+        canQueue = true,
+        gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
+        setup = function(dialog) SL.SafeCall("ActionsSetup", SetupActions, dialog) end,
+        title = { text = function() return actionsOf and (actionsOf.entry.query and tostring(actionsOf.entry.label) or NameOf(actionsOf.entry.itemLink)) or "Actions" end },
+        parametricList = {}, -- filled on setup
+        -- Once closed: the action picked runs; Back, or a removal, returns to the Shopping Lists prompt.
+        finishedCallback = SL.Guard("ActionsFinished", function()
+            local of, action = actionsOf, actionChosen
+            actionsOf, actionChosen = nil, nil
+            if not of then
+                return
+            end
+            if action == "counterpart" then
+                SL.Search.Counterpart(of.entry.itemLink)
+                return
+            elseif action == "remove" then
+                lastPicked = Neighbour(of.entry, of.listId)
+                RemoveEntry(of.entry, of.listId)
+            end
+            ReopenPicker()
+        end),
+        buttons = {
+            { keybind = "DIALOG_NEGATIVE", text = GetString(SI_DIALOG_CANCEL) },
+            { keybind = "DIALOG_PRIMARY", text = GetString(SI_GAMEPAD_SELECT_OPTION), callback = SL.Guard("ActionsSelect", function(dialog)
+                local target = dialog.entryList:GetTargetData()
+                actionChosen = target and target.action or nil
+            end) },
+        },
+    })
+    actionsRegistered = true
+    return true
+end
+
+---Open the Actions prompt for an entry of a list.
+ShowActions = function(entry, listId)
+    if RegisterActions() then
+        actionsOf, actionChosen = { entry = entry, listId = listId }, nil
+        ZO_Dialogs_ShowGamepadDialog(Trader.ACTIONS_DIALOG, {})
+    end
 end
 
 ---L3: the prompt, or Stop Search while a search runs.

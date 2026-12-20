@@ -218,7 +218,7 @@ end
 -- transmutation crystals in it would go over the limit (they would be lost): then it is left closed.
 local function OnLootUpdated()
   if not opening or Now() - opening.usedAt > ATTEMPT_TIMEOUT_MS then return end
-  local crystals = GetLootCurrency(CURT_CHAOTIC_CREATIA) or 0
+  local crystals = GetLootCurrency(CURT_CHAOTIC_CREATIA)
   if crystals > 0 then
     local have = GetCurrencyAmount(CURT_CHAOTIC_CREATIA, CURRENCY_LOCATION_ACCOUNT)
     if have + crystals > GetMaxPossibleCurrency(CURT_CHAOTIC_CREATIA, CURRENCY_LOCATION_ACCOUNT) then

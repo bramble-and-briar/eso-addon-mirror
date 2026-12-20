@@ -1,17 +1,29 @@
--- Diablo Frames Console 0.1.3, GPL-3.0-or-later.
+-- Diablo Frames Console 0.1.5, GPL-3.0-or-later.
 -- Original art: Forsion. Original addon: BulDeZir.
 -- Gamepad HUD port: native active buttons, event-driven orbs, shared addon settings.
 local NAME = "DiabloFramesConsole"
 local TEX = NAME .. "/Textures/"
-local DFC = { pending = false, originals = {}, backSlots = {}, pools = {}, active = false }
+local DFC = { pending = false, originals = {}, backSlots = {}, nativeTimers = {}, pools = {}, active = false }
 DiabloFramesConsole = DFC
+-- Centers in the artwork's coordinate space, not ESO's native action-bar width.
+local WIDTH, HEIGHT = 605, 256
+local ART_WIDTH = WIDTH + 2 * (256 - 77 + 200 - 90)
+local SLOT_X = { -148, -74, 0, 74, 148, 238 }
+-- The cropped frame's inner edges are 15 and 180 units above its bottom.
+-- Allow for the 91-unit ultimate surround, not just its 70-unit slot.
+local ACTIVE_Y, BACK_Y = 132, 40
+local TIMER_UPDATE = NAME .. "InactiveTimers"
+local function SlotNumber(index)
+    return index == 6 and ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 or ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + index
+end
 local PRESETS = {
-    { name = "Compact", scale = 0.80, bottom = 35 },
-    { name = "Standard", scale = 1.00, bottom = 35 },
-    { name = "Large", scale = 1.10, bottom = 45 },
+    { name = "Compact", scale = 0.80 },
+    { name = "Standard", scale = 1.00 },
+    { name = "Large", scale = 1.10 },
 }
 local DEFAULTS = {
-    enabled = true, preset = 2, backBar = true,
+    enabled = true, preset = 2, backBar = true, backTimers = true,
+    barX = 0, barHeight = 0,
     moveBuffs = true, buffX = 0, buffY = 0,
     moveSynergy = true, synergyX = 0, synergyY = 0,
 }
@@ -70,8 +82,8 @@ end
 local function SynergyContainer()
     return ZO_SynergyTopLevelContainer or (ZO_SynergyTopLevel and ZO_SynergyTopLevel:GetNamedChild("Container"))
 end
-function DFC:LayoutAuxiliaryControls(preset, scale)
-    local hudHeight = preset.bottom + self.root:GetHeight() * scale
+function DFC:LayoutAuxiliaryControls(bottom, scale)
+    local hudHeight = bottom + HEIGHT * scale
     local function Position(control, enabled, x, y, gap)
         if not control then return end
         if not enabled then self:RestoreControl(control); return end
@@ -115,13 +127,18 @@ function DFC:UpdatePool(powerType, value, maximum)
 end
 function DFC:Build()
     self.root = WINDOW_MANAGER:CreateTopLevelWindow(NAME .. "Root")
-    self.root:SetDimensions(605, 256)
+    self.root:SetDimensions(WIDTH, HEIGHT)
     self.root:SetMouseEnabled(false)
     self.root:SetHidden(true)
-    local middle = Texture("Middle", self.root, "FancyActionBarXpMiddleTest.dds", 605, 256)
+    -- The upper part of each DDS is transparent. Use the same vertical crop on
+    -- all three pieces so the visible panel fits both rows and gamepad glyphs.
+    local middle = Texture("Middle", self.root, "FancyActionBarXpMiddleTest.dds", WIDTH, HEIGHT, 1)
+    local left = Texture("Left", self.root, "FancyActionBarXpLeftTest.dds", 256, HEIGHT, 2)
+    local right = Texture("Right", self.root, "FancyActionBarXpRightTest.dds", 256, HEIGHT, 2)
+    for _, texture in ipairs({ middle, left, right }) do
+        texture:SetTextureCoords(0, 1, 1 - 1 / 1.625, 1)
+    end
     Anchor(middle, BOTTOM, self.root, BOTTOM)
-    local left = Texture("Left", self.root, "FancyActionBarXpLeftTest.dds", 256, 256, 2)
-    local right = Texture("Right", self.root, "FancyActionBarXpRightTest.dds", 256, 256, 2)
     Anchor(left, BOTTOMRIGHT, middle, BOTTOMLEFT, 77, 0)
     Anchor(right, BOTTOMLEFT, middle, BOTTOMRIGHT, -77, 0)
     local demon = Texture("Demon", self.root, "Demon.dds", 200, 200, 10)
@@ -147,17 +164,24 @@ function DFC:Build()
     Anchor(split, CENTER, resource, CENTER)
     -- Preserve native attribute bars while mounted / transformed (different power types).
     self.barName = Label("BarName", self.root, 320, 24)
-    Anchor(self.barName, BOTTOM, self.root, BOTTOM, 0, -186)
+    Anchor(self.barName, CENTER, self.root, BOTTOM, 0, -218)
     self.line = WINDOW_MANAGER:CreateControl(NAME .. "UltimateLine", self.root, CT_STATUSBAR)
     self.line:SetDimensions(591, 6)
-    Anchor(self.line, BOTTOM, self.root, BOTTOM, 0, -165)
+    Anchor(self.line, CENTER, self.root, BOTTOM, 0, -191)
     self.line:SetMinMax(0, 1)
     self.line:SetColor(0.73, 0.3, 0.035, 1)
     self.line:SetMouseEnabled(false)
+    self.activeRow = WINDOW_MANAGER:CreateControl(NAME .. "ActiveRow", self.root, CT_CONTROL)
+    self.activeRow:SetDimensions(WIDTH, 70)
+    Anchor(self.activeRow, CENTER, self.root, BOTTOM, 0, -ACTIVE_Y)
+    -- Keep the scaled companion on the same grid even with the preview off.
+    self.companionCenter = WINDOW_MANAGER:CreateControl(NAME .. "CompanionCenter", self.root, CT_CONTROL)
+    self.companionCenter:SetDimensions(1, 1)
+    Anchor(self.companionCenter, CENTER, self.root, BOTTOM, -SLOT_X[6], -BACK_Y)
     -- Inactive row is a display only. It never executes abilities or rebinds controls.
     self.backRoot = WINDOW_MANAGER:CreateControl(NAME .. "BackRoot", self.root, CT_CONTROL)
-    self.backRoot:SetDimensions(605, 60)
-    Anchor(self.backRoot, BOTTOM, self.root, BOTTOM)
+    self.backRoot:SetDimensions(WIDTH, 44)
+    Anchor(self.backRoot, CENTER, self.root, BOTTOM, 0, -BACK_Y)
     for index = 1, 6 do
         local icon = WINDOW_MANAGER:CreateControl(NAME .. "Back" .. index, self.backRoot, CT_TEXTURE)
         icon:SetDimensions(44, 44)
@@ -165,29 +189,115 @@ function DFC:Build()
         icon:SetAlpha(1)
         icon:SetDesaturation(0)
         icon:SetMouseEnabled(false)
-        Anchor(icon, BOTTOMLEFT, self.backRoot, BOTTOMLEFT, index <= 5 and 102 + (index - 1) * 74 or 510, -10)
+        Anchor(icon, CENTER, self.backRoot, CENTER, SLOT_X[index], 0)
+        local shade = WINDOW_MANAGER:CreateControl(NAME .. "TimerShade" .. index, icon, CT_TEXTURE)
+        shade:SetDimensions(44, 24)
+        shade:SetColor(0, 0, 0, 0.72)
+        shade:SetDrawLayer(DL_OVERLAY)
+        shade:SetDrawLevel(1)
+        shade:SetMouseEnabled(false)
+        Anchor(shade, CENTER, icon, CENTER)
+        local timer = Label("Timer" .. index, icon, 58, 26)
+        timer:SetFont("ZoFontGamepad22")
+        timer:SetDrawLevel(2)
+        Anchor(timer, CENTER, icon, CENTER)
+        timer:SetHidden(true)
+        shade:SetHidden(true)
+        icon.timer, icon.shade, icon.seconds = timer, shade, 0
         self.backSlots[index] = icon
     end
+    self.backRoot:SetHandler("OnEffectivelyHidden", function() self:StopTimers() end)
+    self.backRoot:SetHandler("OnEffectivelyShown", function() self:RefreshTimers() end)
     self.fragment = ZO_HUDFadeSceneFragment:New(self.root)
     HUD_SCENE:AddFragment(self.fragment)
     HUD_UI_SCENE:AddFragment(self.fragment)
 end
+local function DisplayTime(icon, seconds)
+    if icon.seconds == seconds then return end
+    icon.seconds = seconds
+    icon.shade:SetHidden(seconds == 0)
+    icon.timer:SetHidden(seconds == 0)
+    if seconds == 0 then
+        icon.timer:SetText("")
+        return
+    end
+    local text = tostring(seconds)
+    if seconds >= 600 then
+        text = tostring(math.ceil(seconds / 60)) .. "m"
+    elseif seconds >= 60 then
+        text = string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
+    end
+    icon.shade:SetWidth(#text > 3 and 56 or 44)
+    if seconds <= 3 then icon.timer:SetColor(1, 0.72, 0.22, 1)
+    else icon.timer:SetColor(1, 1, 1, 1) end
+    icon.timer:SetText(text)
+end
+function DFC:StopTimers()
+    if self.ticking then
+        EVENT_MANAGER:UnregisterForUpdate(TIMER_UPDATE)
+        self.ticking = false
+    end
+    for _, icon in ipairs(self.backSlots) do DisplayTime(icon, 0) end
+end
+function DFC:RefreshTimers()
+    if not self.inactive or not self.settings.backTimers or not GetActionSlotEffectTimeRemaining
+        or self.backRoot:IsControlHidden() or self.currentBar ~= GetActiveHotbarCategory() then
+        self:StopTimers()
+        return
+    end
+    -- Re-read ESO's effect time, not the global cooldown or a guessed cast duration.
+    local running = false
+    for index, icon in ipairs(self.backSlots) do
+        local ms = icon.currentTexture and GetActionSlotEffectTimeRemaining(SlotNumber(index), self.inactive) or 0
+        local seconds = ms > 0 and math.ceil(ms / 1000) or 0
+        DisplayTime(icon, seconds)
+        if seconds > 0 then running = true end
+    end
+    if running and not self.ticking then
+        self.ticking = true
+        EVENT_MANAGER:RegisterForUpdate(TIMER_UPDATE, 150, function() self:RefreshTimers() end)
+    elseif not running and self.ticking then
+        self:StopTimers()
+    end
+end
+function DFC:HideBackBar()
+    self.inactive, self.currentBar = nil, nil
+    self:StopTimers()
+    self.backRoot:SetHidden(true)
+    for slot, alpha in pairs(self.nativeTimers) do
+        slot:SetAlpha(alpha)
+        self.nativeTimers[slot] = nil
+    end
+end
 function DFC:RefreshBackBar()
     local category = GetActiveHotbarCategory()
     local normal = category == HOTBAR_CATEGORY_PRIMARY or category == HOTBAR_CATEGORY_BACKUP
-    self.backRoot:SetHidden(not (normal and self.settings.backBar))
     self.barName:SetText(category == HOTBAR_CATEGORY_BACKUP and "BACK BAR ACTIVE" or normal and "FRONT BAR ACTIVE" or "SPECIAL BAR ACTIVE")
-    if not normal then return end
+    if not normal or not self.active or self.zoning or not self.settings.backBar or IsUnitDead("player") then
+        self:HideBackBar()
+        return
+    end
     local inactive = category == HOTBAR_CATEGORY_PRIMARY and HOTBAR_CATEGORY_BACKUP or HOTBAR_CATEGORY_PRIMARY
+    self.currentBar, self.inactive = category, inactive
     for index = 1, 6 do
-        local slot = index <= 5 and ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + index or ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
-        local texture = GetSlotTexture(slot, inactive)
+        local slot = SlotNumber(index)
+        local texture = IsSlotUsed(slot, inactive) and GetSlotTexture(slot, inactive) or nil
         local icon = self.backSlots[index]
-        icon:SetHidden(not texture or texture == "")
-        if texture and texture ~= "" and icon.currentTexture ~= texture then
-            icon:SetTexture(texture); icon.currentTexture = texture
+        if texture == "" then texture = nil end
+        icon:SetHidden(not texture)
+        if texture and icon.currentTexture ~= texture then icon:SetTexture(texture) end
+        icon.currentTexture = texture or false
+        -- Do not let ESO's second set of back-row icons overlap the custom row.
+        -- Leave its effects, visibility logic and the user's UI settings intact.
+        local native = ZO_ActionBar_GetButton(slot, inactive)
+        if native and native.slot and native ~= ZO_ActionBar_GetButton(slot) then
+            local control = native.slot
+            if self.nativeTimers[control] == nil then self.nativeTimers[control] = control:GetAlpha() end
+            control:SetAlpha(0)
         end
     end
+    self.backRoot:SetHidden(false)
+    self:RefreshTimers()
 end
 function DFC:RefreshPowers()
     for powerType in pairs(self.pools) do
@@ -210,11 +320,16 @@ function DFC:RefreshVisibility()
     end
 end
 -- Reposition existing labels/textures; ESO supplies platform-specific glyphs and bindings.
-function DFC:PlacePrompts(button)
+function DFC:PlacePrompts(button, companion)
     if not button or not button.slot then return end
     if button.buttonText then
         self:Remember(button.buttonText)
-        Anchor(button.buttonText, TOP, button.slot, BOTTOM, 0, 3)
+        if companion then
+            Anchor(button.buttonText, BOTTOM, button.slot, BOTTOM)
+        else
+            -- Center the gamepad labels on the same baseline as the two shoulder keys.
+            Anchor(button.buttonText, CENTER, button.slot, CENTER, 0, 52)
+        end
     end
     local leftKey = button.leftKey or button.slot:GetNamedChild("LeftKeybind")
     local rightKey = button.rightKey or button.slot:GetNamedChild("RightKeybind")
@@ -223,50 +338,62 @@ function DFC:PlacePrompts(button)
         self:Remember(rightKey)
         leftKey:SetScale(0.7)
         rightKey:SetScale(0.7)
-        Anchor(leftKey, TOPRIGHT, button.slot, BOTTOM, -2, 3)
-        Anchor(rightKey, TOPLEFT, button.slot, BOTTOM, 2, 3)
+        if companion then
+            Anchor(leftKey, RIGHT, button.slot, LEFT, -14, 0)
+            Anchor(rightKey, LEFT, button.slot, RIGHT, 14, 0)
+        else
+            Anchor(leftKey, TOPRIGHT, button.slot, BOTTOM, -2, 3)
+            Anchor(rightKey, TOPLEFT, button.slot, BOTTOM, 2, 3)
+        end
     end
+end
+-- ESO's ultimate meter can restore the native key anchors as power changes.
+-- Wait for its handlers to finish; do not rebuild the HUD on each power tick.
+function DFC:QueueUltimatePrompts()
+    if not self.active or self.promptsPending then return end
+    self.promptsPending = true
+    zo_callLater(function()
+        self.promptsPending = false
+        if not self.active or self.zoning or not self.settings.enabled or not IsInGamepadPreferredMode() then return end
+        local slot = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
+        self:PlacePrompts(ZO_ActionBar_GetButton(slot))
+        self:PlacePrompts(ZO_ActionBar_GetButton(slot, HOTBAR_CATEGORY_COMPANION), true)
+    end, 0)
 end
 function DFC:Layout()
     self:RefreshVisibility()
-    if not self.active then self:RestoreNative(); return end
+    if not self.active then self:HideBackBar(); self:RestoreNative(); return end
     local preset = PRESETS[self.settings.preset] or PRESETS[2]
-    local available = GuiRoot:GetWidth() / 1024
-    local scale = math.min(preset.scale, available)
+    local width, height = GuiRoot:GetWidth(), GuiRoot:GetHeight()
+    if width <= 0 or height <= 0 then return end
+    local scale = math.min(preset.scale, width / ART_WIDTH, height / HEIGHT)
+    local limit = math.max(0, (width - ART_WIDTH * scale) / 2)
+    local x = Clamp(self.settings.barX, -limit, limit)
+    -- Leave room above the frame for the enabled prompts at their default offsets.
+    local headroom = self.settings.moveSynergy and 192 or self.settings.moveBuffs and 112 or 0
+    local bottom = Clamp(self.settings.barHeight, 0, math.max(0, height - HEIGHT * scale - headroom))
     self.root:SetScale(scale)
-    Anchor(self.root, BOTTOM, GuiRoot, BOTTOM, 0, -preset.bottom)
-    self:LayoutAuxiliaryControls(preset, scale)
+    Anchor(self.root, BOTTOM, GuiRoot, BOTTOM, x, -bottom)
+    self:LayoutAuxiliaryControls(bottom, scale)
     -- Native active bar has its own scene/visibility logic. Keep that intact.
     self:Remember(ZO_ActionBar1)
     ZO_ActionBar1:SetScale(scale)
-    Anchor(ZO_ActionBar1, BOTTOM, self.root, BOTTOM, 0, -92)
-    for index = 1, 5 do
-        local button = ZO_ActionBar_GetButton(ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + index)
-        if button and button.slot then
-            self:Remember(button.slot)
-            Anchor(button.slot, BOTTOMLEFT, ZO_ActionBar1, BOTTOMLEFT, 94 + (index - 1) * 74, 0)
-            self:PlacePrompts(button)
-        end
+    Anchor(ZO_ActionBar1, CENTER, self.activeRow, CENTER)
+    local function Place(button, offsetX)
+        if not button or not button.slot then return end
+        self:Remember(button.slot)
+        Anchor(button.slot, CENTER, ZO_ActionBar1, CENTER, offsetX, 0)
+        self:PlacePrompts(button)
     end
-    local ultimate = ZO_ActionBar_GetButton(ACTION_BAR_ULTIMATE_SLOT_INDEX + 1)
-    if ultimate and ultimate.slot then
-        self:Remember(ultimate.slot)
-        Anchor(ultimate.slot, BOTTOMLEFT, ZO_ActionBar1, BOTTOMLEFT, 504, 0)
-        self:PlacePrompts(ultimate)
-    end
-    local quick = ZO_ActionBar_GetButton(1, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
-    if quick and quick.slot then
-        self:Remember(quick.slot)
-        Anchor(quick.slot, BOTTOMLEFT, ZO_ActionBar1, BOTTOMLEFT, 10, 0)
-        self:PlacePrompts(quick)
-    end
+    for index, center in ipairs(SLOT_X) do Place(ZO_ActionBar_GetButton(SlotNumber(index)), center) end
+    Place(ZO_ActionBar_GetButton(1, HOTBAR_CATEGORY_QUICKSLOT_WHEEL), -SLOT_X[6])
     local companion = ZO_ActionBar_GetButton(ACTION_BAR_ULTIMATE_SLOT_INDEX + 1, HOTBAR_CATEGORY_COMPANION)
     if companion and companion.slot then
         self:Remember(companion.slot)
-        Anchor(companion.slot, BOTTOMLEFT, ZO_ActionBar1, BOTTOMLEFT, 10, 90)
-        self:PlacePrompts(companion)
+        companion.slot:SetScale(0.5)
+        Anchor(companion.slot, CENTER, self.companionCenter, CENTER)
+        self:PlacePrompts(companion, true)
     end
-    -- Native inactive timers follow the active slots and remain native.
     self:RefreshBackBar()
     self:RefreshPowers()
 end
@@ -290,7 +417,9 @@ function DFC:ResetSettings()
     if self.settingsMenu then self.settingsMenu:UpdateControls() end
 end
 function DFC:ResetPosition(kind)
-    local keys = kind == "buff" and { "moveBuffs", "buffX", "buffY" } or { "moveSynergy", "synergyX", "synergyY" }
+    local keys = kind == "bar" and { "barX", "barHeight" }
+        or kind == "buff" and { "moveBuffs", "buffX", "buffY" }
+        or { "moveSynergy", "synergyX", "synergyY" }
     for _, key in ipairs(keys) do self.settings[key] = DEFAULTS[key] end
     self:QueueLayout()
     if self.settingsMenu then self.settingsMenu:UpdateControls() end
@@ -302,18 +431,19 @@ function DFC:BuildSettings()
     local menu = library:AddAddon("Diablo Frames Console", { allowDefaults = false, allowRefresh = true })
     self.settingsMenu = menu
     menu.author = "BulDeZir, Forsion; Console Adaptation Contributors"
-    menu.version = "0.1.3"
-    local function Checkbox(label, key)
+    menu.version = "0.1.5"
+    local function Checkbox(label, key, enableKey)
         menu:AddSetting({
             type = library.ST_CHECKBOX, label = label, default = DEFAULTS[key],
             getFunction = function() return self.settings[key] end,
             setFunction = function(value) self.settings[key] = value == true; self:QueueLayout() end,
+            disable = enableKey and function() return not self.settings.enabled or not self.settings[enableKey] end,
         })
     end
-    local function Offset(label, key, enableKey, low, high)
+    local function Offset(label, key, enableKey, low, high, step)
         menu:AddSetting({
             type = library.ST_SLIDER, label = label, default = DEFAULTS[key],
-            min = low, max = high, step = 10, format = "%d", unit = " px",
+            min = low, max = high, step = step or 10, format = "%d", unit = " px",
             getFunction = function() return self.settings[key] end,
             setFunction = function(value)
                 self.settings[key] = Clamp(math.floor(tonumber(value) or 0), low, high)
@@ -337,6 +467,11 @@ function DFC:BuildSettings()
         end,
     })
     Checkbox("Show Inactive Bar", "backBar")
+    Checkbox("Show Inactive Bar Timers", "backTimers", "backBar")
+    menu:AddSetting({ type = library.ST_LABEL, label = "Action Bar Position" })
+    Offset("Action Bar Horizontal Offset", "barX", "enabled", -600, 600, 5)
+    Offset("Action Bar Height From Bottom", "barHeight", "enabled", 0, 600, 5)
+    menu:AddSetting({ type = library.ST_BUTTON, label = "Reset Action Bar Position", clickHandler = function() self:ResetPosition("bar") end })
     menu:AddSetting({ type = library.ST_LABEL, label = "Player Buff Bar" })
     Checkbox("Move Player Buff Bar", "moveBuffs")
     Offset("Buff Bar Horizontal Offset", "buffX", "moveBuffs", -600, 600)
@@ -358,38 +493,60 @@ end
 function DFC:Initialize()
     self.settings = ZO_SavedVars:NewAccountWide("DiabloFramesConsoleSavedVariables", 1, nil, DEFAULTS)
     self.settings.preset = Clamp(math.floor(tonumber(self.settings.preset) or 2), 1, #PRESETS)
-    for _, key in ipairs({ "buffX", "buffY", "synergyX", "synergyY" }) do
+    if self.settings.backTimers == nil then self.settings.backTimers = true end
+    for _, key in ipairs({ "barX", "barHeight", "buffX", "buffY", "synergyX", "synergyY" }) do
         local value = tonumber(self.settings[key]) or 0
         if value ~= value then value = 0 end
-        local limit = (key == "buffX" or key == "synergyX") and 600 or 400
-        self.settings[key] = Clamp(math.floor(value), -limit, limit)
+        local limit = (key == "buffY" or key == "synergyY") and 400 or 600
+        self.settings[key] = Clamp(math.floor(value), key == "barHeight" and 0 or -limit, limit)
     end
     self:Build()
     self:BuildSettings()
     local function LayoutEvent() self:QueueLayout() end
-    local events = { EVENT_PLAYER_ACTIVATED, EVENT_ADD_ONS_LOADED, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED,
+    local events = { EVENT_ADD_ONS_LOADED, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED,
         EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, EVENT_HOTBAR_SLOT_UPDATED,
         EVENT_ACTIVE_COMPANION_STATE_CHANGED, EVENT_SCREEN_RESIZED,
         EVENT_ALL_GUI_SCREENS_RESIZED, EVENT_PLAYER_DEAD, EVENT_PLAYER_ALIVE,
-        EVENT_MOUNTED_STATE_CHANGED, EVENT_WEREWOLF_STATE_CHANGED }
+        EVENT_MOUNTED_STATE_CHANGED, EVENT_WEREWOLF_STATE_CHANGED, EVENT_ACTIVE_QUICKSLOT_CHANGED }
     for _, event in ipairs(events) do
         if event then EVENT_MANAGER:RegisterForEvent(NAME, event, LayoutEvent) end
     end
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTION_SLOT_EFFECT_UPDATE, function(_, category)
+        if category == self.inactive then self:RefreshTimers() end
+    end)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTION_SLOT_EFFECTS_CLEARED, function() self:StopTimers() end)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_DEACTIVATED, function()
+        self.zoning = true
+        self:HideBackBar()
+    end)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_PLAYER_ACTIVATED, function()
+        self.zoning = false
+        self:QueueLayout()
+    end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, function()
         -- The native platform style is reapplied by ESO. Do not restore obsolete anchors over it.
+        self:HideBackBar()
         for control, state in pairs(self.originals) do control:SetScale(state.scale) end
         self.originals = {}
         self:QueueLayout()
     end)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_POWER_UPDATE, function(_, _, _, powerType, value, maximum)
         if self.active then
-            if powerType == COMBAT_MECHANIC_FLAGS_ULTIMATE then self:UpdateUltimate()
+            if powerType == COMBAT_MECHANIC_FLAGS_ULTIMATE then
+                self:UpdateUltimate()
+                self:QueueUltimatePrompts()
             else self:UpdatePool(powerType, value, maximum) end
         end
     end)
     EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
+    EVENT_MANAGER:RegisterForEvent(NAME .. "Companion", EVENT_POWER_UPDATE, function() self:QueueUltimatePrompts() end)
+    EVENT_MANAGER:AddFilterForEvent(NAME .. "Companion", EVENT_POWER_UPDATE,
+        REGISTER_FILTER_UNIT_TAG, "companion", REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_ULTIMATE)
     if EVENT_ULTIMATE_ABILITY_COST_CHANGED then
-        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ULTIMATE_ABILITY_COST_CHANGED, function() self:UpdateUltimate() end)
+        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ULTIMATE_ABILITY_COST_CHANGED, function()
+            self:UpdateUltimate()
+            self:QueueUltimatePrompts()
+        end)
     end
     if HUD_MANAGER and HUD_MANAGER.RegisterCallback then
         HUD_MANAGER:RegisterCallback("PropagateSettings", function()

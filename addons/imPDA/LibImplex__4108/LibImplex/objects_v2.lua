@@ -271,7 +271,7 @@ function Entity:SetColor(r, g, b, a)
 end
 
 -- ----------------------------------------------------------------------------
-
+-- IMP_LibImplex_MI:Convert3DLocalPositionToWorldPosition()
 local MI_NAME = 'IMP_LibImplex_MI'
 local MI = _G[MI_NAME]
 
@@ -286,6 +286,7 @@ local fX, fY, fZ = 0, 0, 0
 local prwX, prwY, prwZ = 0, 0, 0
 -- local pwX, pwY, pwZ = 0, 0, 0
 -- local cPitch, cYaw, cRoll = 0, 0, 0
+local scaleW, scaleH = 0, 0
 
 local function tick()
     Set3DRenderSpaceToCurrentCamera(MI_NAME)
@@ -298,6 +299,28 @@ local function tick()
 
     -- _, pwX, pwY, pwZ = GetUnitWorldPosition('player')
     _, prwX, prwY, prwZ = GetUnitRawWorldPosition('player')
+
+    -- Frustum dimensions are linear with depth: w(Z) = w(1) * Z, h(Z) = h(1) * Z.
+    -- Cache per-frame scale so projection doesn't call the API per object.
+    -- Probably good for stability, without it peak CPU seems to be more volatile
+    -- Performance gain unmeasurable
+    -- To revert: remove this cache and use per-object frustum calls instead:
+    --   DrawLegacy:
+    --     local w, h = GetWorldDimensionsOfViewFrustumAtDepth(Z)
+    --     offsetX, offsetY = (rX * dX + rZ * dZ) * UI_WIDTH / w, (uX * dX + uY * dY + uZ * dZ) * NEGATIVE_UI_HEIGHT / h
+    --   UpdateLine:
+    --     local w1, h1 = GetWorldDimensionsOfViewFrustumAtDepth(Z1)
+    --     local scaleW1, scaleH1 = UI_WIDTH / w1, NEGATIVE_UI_HEIGHT / h1
+    --     local w2, h2 = GetWorldDimensionsOfViewFrustumAtDepth(Z2)
+    --     local scaleW2, scaleH2 = UI_WIDTH / w2, NEGATIVE_UI_HEIGHT / h2
+    --     control:SetAnchor(TOPLEFT, GuiRoot, CENTER, X1 * scaleW1, Y1 * scaleH1)
+    --     control:SetAnchor(BOTTOMRIGHT, GuiRoot, CENTER, X2 * scaleW2, Y2 * scaleH2)
+
+    local w, h = GetWorldDimensionsOfViewFrustumAtDepth(1)
+    if w > 0 and h > 0 then
+        scaleW = UI_WIDTH / w
+        scaleH = NEGATIVE_UI_HEIGHT / h
+    end
 
     -- cPitch, cYaw, cRoll = MARKERS_CONTROL_2D:Get3DRenderSpaceOrientation()
 end
@@ -357,9 +380,11 @@ local DrawLegacy = System(
 
         local Z = entity[7]
 
-        local w, h = GetWorldDimensionsOfViewFrustumAtDepth(Z)
-        local offsetX, offsetY = (rX * dX + rZ * dZ) * UI_WIDTH / w, (uX * dX + uY * dY + uZ * dZ) * NEGATIVE_UI_HEIGHT / h
-        control:SetAnchor(CENTER, GuiRoot, CENTER, offsetX, offsetY)
+        local invZ = 1 / Z
+        local offsetX, offsetY = (rX * dX + rZ * dZ) * scaleW * invZ, (uX * dX + uY * dY + uZ * dZ) * scaleH * invZ
+
+        -- control:SetAnchor(CENTER, GuiRoot, CENTER, offsetX, offsetY)
+        control:SetAnchorOffsets(offsetX, offsetY, 1)  -- noticeable speed up
 
         control:SetDrawLevel(-Z)
 
@@ -690,12 +715,10 @@ end
 function Object3DStatic:Outline()
     self:RemoveOutline()
 
-    local GRPC = self.GetRelativePointCoordinates
-
-    local tlX, ltY, tlZ = GRPC(TOPLEFT)
-    local trX, trY, trZ = GRPC(TOPRIGHT)
-    local blX, blY, blZ = GRPC(BOTTOMLEFT)
-    local brX, brY, brZ = GRPC(BOTTOMRIGHT)
+    local tlX, ltY, tlZ = self:GetRelativePointCoordinates(TOPLEFT)
+    local trX, trY, trZ = self:GetRelativePointCoordinates(TOPRIGHT)
+    local blX, blY, blZ = self:GetRelativePointCoordinates(BOTTOMLEFT)
+    local brX, brY, brZ = self:GetRelativePointCoordinates(BOTTOMRIGHT)
 
     self.outline[1] = Line(tlX, ltY, tlZ, trX, trY, trZ)
     self.outline[2] = Line(trX, trY, trZ, brX, brY, brZ)
@@ -821,7 +844,7 @@ function Object3DStatic:GetRelativePointCoordinates(anchorPoint, offsetRight, of
     offsetUp = offsetUp or 0
     offsetForward = offsetForward or 0
 
-    local w, h = _controls[self]:Get3DLocalDimensions()  -- TOThin: store? 
+    local w, h = _controls[self]:Get3DLocalDimensions()  -- TOThin: store?
     local targetRight, targetUp = getShift(anchorPoint)
 
     local width = w * 100
@@ -880,23 +903,17 @@ local UpdateLine = System(
 
         local X1 = rX * dX1 + rZ * dZ1
         local Y1 = uX * dX1 + uY * dY1 + uZ * dZ1
+        local invZ1 = 1 / Z1
 
-        local w1, h1 = GetWorldDimensionsOfViewFrustumAtDepth(Z1)
-        local scaleW1 = UI_WIDTH / w1
-        local scaleH1 = NEGATIVE_UI_HEIGHT / h1
-
-        control:SetAnchor(TOPLEFT, GuiRoot, CENTER, X1 * scaleW1, Y1 * scaleH1)
+        control:SetAnchor(TOPLEFT, GuiRoot, CENTER, X1 * scaleW * invZ1, Y1 * scaleH * invZ1)
 
         -- ------------------------------------------------------------------------
 
         local X2 = rX * dX2 + rZ * dZ2
         local Y2 = uX * dX2 + uY * dY2 + uZ * dZ2
+        local invZ2 = 1 / Z2
 
-        local w2, h2 = GetWorldDimensionsOfViewFrustumAtDepth(Z2)
-        local scaleW2 = UI_WIDTH / w2
-        local scaleH2 = NEGATIVE_UI_HEIGHT / h2
-
-        control:SetAnchor(BOTTOMRIGHT, GuiRoot, CENTER, X2 * scaleW2, Y2 * scaleH2)
+        control:SetAnchor(BOTTOMRIGHT, GuiRoot, CENTER, X2 * scaleW * invZ2, Y2 * scaleH * invZ2)
 
         -- lineControl:SetDrawLevel(-Z1)
         control:SetHidden(false)

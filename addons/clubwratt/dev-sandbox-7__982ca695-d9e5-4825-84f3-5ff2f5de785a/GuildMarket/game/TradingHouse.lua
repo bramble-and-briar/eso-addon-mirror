@@ -108,10 +108,23 @@
 --                                          the end of the game's own handling of it): its kind, and the seconds
 --                                          since its asker ended; nothing otherwise
 --   TradingHouse.Cooldown() -> ms          what is left of the search cooldown
---   TradingHouse.Free() -> true or false   the trader takes a request now: the store open, no answer awaited, and
---                                          no search waiting inside the game to be sent (the game holds one back
+--   TradingHouse.Free() -> true or false   the trader takes a request now: the store open, no answer awaited, no
+--                                          search waiting inside the game to be sent (the game holds one back
 --                                          while its cooldown runs and sends it by itself, tradinghouse_shared.lua
---                                          :466-472: a request sent meanwhile would go out beside it)
+--                                          :466-472: a request sent meanwhile would go out beside it), and no
+--                                          request just sent that the game has not yet said it awaits (Unheard)
+--   TradingHouse.Sent()                    a purchase went out (Dealings), for Unheard; a search is seen going out
+--                                          here
+--   TradingHouse.Unheard() -> ms or nil    the milliseconds since a request went out that the game has not yet
+--                                          said it awaits, UNHEARD_MS at the most; nil where none. The game says
+--                                          so a frame or more after the request (EVENT_TRADING_HOUSE_AWAITING_RESPONSE:
+--                                          +6 to +145 ms after a purchase's confirm on his console), and until then
+--                                          its own search object reads nothing awaited: a request sent meanwhile goes
+--                                          nothing out, and the game says only EVENT_TRADING_HOUSE_ERROR (console.log
+--                                          118056: a purchase confirmed as a search had just gone out, "error 14",
+--                                          never answered). The game's word that it awaits (any request's: it then
+--                                          awaits one, and takes none), an answer or a time-out end it; an error does
+--                                          not, since it may be another request's, and the hold then runs its time
 --   TradingHouse.Awaits() -> what, seconds, lock, queued   what the game's trader awaits an answer to, by its own
 --                                          search object: "a search", "a purchase", "a posting", "a cancel", "his
 --                                          listings" or nothing; for how long; its screen's lock: "held", "undone"
@@ -160,6 +173,8 @@ local ownPage = false           -- a page this add-on asked for (AskPage) has no
 local yielding = false          -- TradingHouse.Yield is taking a search back
 local theirs = { kept = false, field = nil, up = nil }
 local awaitedAt = 0             -- when the game last said it awaits an answer (ms)
+local unheardAt = nil           -- when a request went out that the game has not yet said it awaits (ms), or nil
+local UNHEARD_MS = 1000
 -- A request of the add-on's own whose asker ended while its answer was on the way (asked), and that answer while it
 -- lands (came: from the results list's filling to the end of the game's handling of the search's state).
 local orphan = { asked = false, came = false, at = 0 }
@@ -257,7 +272,11 @@ local function OnExecuted(page, field, up, same)
   elseif field ~= s.field or up ~= s.up then
     s.id, s.kind = s.id + 1, TradingHouse.OTHER      -- (the same filters in another order: other pages)
   end
+  -- (said awaited inside the call itself, where the game says so at once: the stand-in's engine does. Read wrong, the
+  -- trader is only taken as free a little sooner, as before the hold)
+  local heard = awaitedAt == Clock.Ms() and TRADING_HOUSE_SEARCH.awaitingResponseType == TRADING_HOUSE_RESULT_SEARCH_PENDING
   s.field, s.up, s.awaiting, s.ours, ownPage = field, up, true, ours, false
+  unheardAt = not heard and Clock.Ms() or nil
   if s.kind ~= TradingHouse.STORE then
     others = others + 1
   end
@@ -310,6 +329,7 @@ local function OnListFilled()
 end
 
 local function OnResponse(responseType, result)
+  unheardAt = nil
   if responseType == TRADING_HOUSE_RESULT_SEARCH_PENDING and result ~= TRADING_HOUSE_RESULT_SUCCESS and s.awaiting then
     s.awaiting = false
     Signal.Emit("search failed", s.id, "refused")
@@ -317,6 +337,7 @@ local function OnResponse(responseType, result)
 end
 
 local function OnTimeout(responseType)
+  unheardAt = nil
   if responseType == TRADING_HOUSE_RESULT_SEARCH_PENDING and s.awaiting then
     s.awaiting = false
     Signal.Emit("search failed", s.id, "timed out")
@@ -359,7 +380,7 @@ local function Leave()
   DropAsk()
   GiveOrderBack()
   orphan.asked, orphan.came = false, false
-  guildId, guildName = nil, ""
+  guildId, guildName, unheardAt = nil, "", nil
   s.id, s.kind, s.plain, s.awaiting, s.slots, s.more = s.id + 1, TradingHouse.OTHER, false, false, 0, false
   expect, expectLink = nil, nil
   Signal.Emit("trader left", was)
@@ -420,7 +441,9 @@ Events.On(EVENT_CLOSE_TRADING_HOUSE, "trader left", OnClosed)
 Events.On(EVENT_TRADING_HOUSE_SELECTED_GUILD_CHANGED, "trader guild", OnGuildChanged)
 Events.On(EVENT_TRADING_HOUSE_RESPONSE_RECEIVED, "trader answer", OnResponse)
 Events.On(EVENT_TRADING_HOUSE_RESPONSE_TIMEOUT, "trader silence", OnTimeout)
-Events.On(EVENT_TRADING_HOUSE_AWAITING_RESPONSE, "trader awaits", function() awaitedAt = Clock.Ms() end)
+Events.On(EVENT_TRADING_HOUSE_AWAITING_RESPONSE, "trader awaits", function(responseType)
+  awaitedAt, unheardAt = Clock.Ms(), nil
+end)
 
 function TradingHouse.Open()
   if guildId then
@@ -496,9 +519,22 @@ function TradingHouse.Cooldown()
   return GetTradingHouseCooldownRemaining()
 end
 
+function TradingHouse.Sent()
+  unheardAt = Clock.Ms()
+end
+
+function TradingHouse.Unheard()
+  local ms = unheardAt and Clock.Ms() - unheardAt
+  if ms and ms < UNHEARD_MS then
+    return ms
+  end
+  return nil
+end
+
 function TradingHouse.Free()
   local search = TRADING_HOUSE_SEARCH
   return guildId ~= nil and attached and search:CanDoCommonOperation() == true and search.waitingToSearch ~= true
+    and TradingHouse.Unheard() == nil
 end
 
 function TradingHouse.Awaits()

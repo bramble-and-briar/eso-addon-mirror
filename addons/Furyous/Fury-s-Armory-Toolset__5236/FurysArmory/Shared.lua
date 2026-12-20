@@ -87,22 +87,39 @@ function A.ShareVar(id, done)
     local c = A.Char()
     local var = c.vars[id]
     if not var then return end
-    T().Confirm("Share " .. var.name,
-        "Move " .. var.name .. " to \"Shared with all characters\"? Every character on every account on this PC will see it and can load it, on the base it was made on (the load checklist can skip that). It leaves this character's list, so there is still only one.\n\nIts gear is found by description, so each character uses its own copies.",
-        "Share", function()
+    T().Confirm(GetString(FURYSARMORY_SHARE_2) .. var.name,
+        GetString(FURYSARMORY_MOVE) .. var.name .. GetString(FURYSARMORY_TO_SHARED_WITH_ALL_CHARACTERS_EVERY),
+        GetString(FURYSARMORY_SHARE), function()
             local n = NewSharedId()
             A.Shared().vars[n] = { name = var.name, snap = A.ToShared(var.snap), at = os.time(), class = GetUnitClassId("player"),
-                                   who = GetUnitName("player"), fav = var.fav, bag = var.keep == "bag" or nil, sets = var.sets }   -- 2026.12.18.18: its gear sets come along
+                                   who = GetUnitName("player"), from = GetCurrentCharacterId(),   -- 2026.12.19.01: Unshare sends it back here
+                                   fav = var.fav, bag = var.keep == "bag" or nil, sets = var.sets }   -- 2026.12.18.18: its gear sets come along
             c.vars[id] = nil
             if c.current == id then c.current = "s" .. n end
-            A.Msg(var.name .. " is shared with all your characters now.")
+            A.Msg(var.name .. GetString(FURYSARMORY_IS_SHARED_WITH_ALL_YOUR_CHARACTERS))
             if done then done("s" .. n) end
         end)
 end
 
--- 2026.12.16.09 (Albert: "how do I stop sharing a build?"): Unshare moves a shared build into the
--- list of the character you are on. It still loads on any base with gear found by description.
+-- 2026.12.16.09 (Albert: "how do I stop sharing a build?"): Unshare moves a shared build into one
+-- character's own list. It still loads on any base with gear found by description.
 -- Variations saved under it stay shared and move up a level, as with Delete.
+-- 2026.12.19.01 (Albert lost two Arcanist builds: unshared on his Nightblade, they landed there and
+-- looked like clutter): it goes back to the character that shared or made it (var.from; older
+-- builds: the character named in var.who), and the pop-up names that character. Only when that
+-- character can't be found does it go to the one you are on.
+local function HomeOf(var)
+    local chars = A.SV().chars or {}
+    if var.from and chars[var.from] then return var.from end
+    if var.who and var.who ~= "" then
+        local low = zo_strlower(Clean(var.who))
+        for charId, c in pairs(chars) do
+            if c.who and zo_strlower(Clean(c.who)) == low then return charId end
+        end
+    end
+    return GetCurrentCharacterId()
+end
+
 function A.UnshareVar(id, done)
     local var = A.Var(id)
     if not var or not A.IsSharedId(id) then return end
@@ -112,10 +129,17 @@ function A.UnshareVar(id, done)
         if other.parent == n then kids[#kids + 1] = other.name end
     end
     table.sort(kids)
-    local text = "Move " .. var.name .. " to " .. Clean(GetUnitName("player")) .. "'s own list? Your other characters won't see it any more. It still loads on the base it was made on, with its gear found by description."
-    if #kids > 0 then text = text .. "\n\nIts variations stay shared and move up a level: " .. table.concat(kids, ", ") .. "." end
-    T().Confirm("Unshare " .. var.name, text, "Unshare", function()
-        local c = A.Char()
+    local home = HomeOf(var)
+    local mine = home == GetCurrentCharacterId()
+    local homeName = mine and Clean(GetUnitName("player")) or Clean(A.SV().chars[home].who or var.who or "?")
+    local text = GetString(FURYSARMORY_MOVE) .. var.name .. GetString(FURYSARMORY_BACK_TO) .. homeName .. GetString(FURYSARMORY_S_OWN_LIST_YOUR_OTHER_CHARACTERS)
+    if not mine then text = text .. GetString(FURYSARMORY_YOU_ARE_ON_2) .. Clean(GetUnitName("player")) .. GetString(FURYSARMORY_IT_LEAVES_THIS_CHARACTER_S_LIST) .. homeName .. GetString(FURYSARMORY_THE_NEXT_TIME_YOU_LOG_IN) end
+    if #kids > 0 then text = text .. GetString(FURYSARMORY_ITS_VARIATIONS_STAY_SHARED_AND_MOVE) .. table.concat(kids, ", ") .. "." end
+    T().Confirm(GetString(FURYSARMORY_UNSHARE_2) .. var.name, text, GetString(FURYSARMORY_UNSHARE), function()
+        local c = mine and A.Char() or A.SV().chars[home]
+        A.Wake(c)
+        c.vars = c.vars or {}
+        c.nextId = c.nextId or 1
         for _, other in pairs(A.Shared().vars) do
             if other.parent == n then other.parent = nil end
         end
@@ -124,9 +148,10 @@ function A.UnshareVar(id, done)
         c.vars[own] = { name = var.name, snap = var.snap, at = var.at or os.time(), class = var.class, fav = var.fav,
                          keep = A.KeepBag(id) and "bag" or nil, sets = var.sets }
         A.Shared().vars[n] = nil
-        if c.current == id then c.current = own end
-        A.Msg(var.name .. " is in " .. Clean(GetUnitName("player")) .. "'s own list now.")
-        if done then done(own) end
+        local me = A.Char()
+        if me.current == id then me.current = mine and own or nil end
+        A.Msg(var.name .. GetString(FURYSARMORY_IS_IN) .. homeName .. GetString(FURYSARMORY_S_OWN_LIST_NOW))
+        if done then done(mine and own or nil) end
     end)
 end
 
@@ -139,20 +164,20 @@ function A.SharedSaveNew(parentId, typed, done)
     local top = A.Var(topId) or parent
     local name = typed ~= "" and typed or (top.name .. " - " .. A.ClassName(GetUnitClassId("player")))
     if A.NameTaken(name) then
-        A.Msg("There is already a variation called " .. name .. ". Type another name in the box.")
+        A.Msg(GetString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED) .. name .. GetString(FURYSARMORY_TYPE_ANOTHER_NAME_IN_THE_BOX))
         return
     end
-    T().Confirm("Save new",
-        zo_strformat("Save what you have on now as <<1>>, a variation of <<2>>?\n\nIt is saved under <<2>> in \"Shared with all characters\". It is its own build from now on: a later change to <<2>> doesn't change it. (To save a variation for this character only, pick one of its own first.)", name, top.name),
-        "Save", function()
+    T().Confirm(GetString(FURYSARMORY_SAVE_NEW),
+        zo_strformat(GetString(FURYSARMORY_SAVE_WHAT_YOU_HAVE_ON_NOW), name, top.name),
+        GetString(FURYSARMORY_SAVE), function()
             local snap = A.Capture()
             if A.LookOn() then snap.look = A.LookCapture() end
             if A.QuickOn() then snap.quick = A.QuickCapture() end
             local n = NewSharedId()
             A.Shared().vars[n] = { name = name, snap = A.ToShared(snap), at = os.time(), class = GetUnitClassId("player"),
-                                   who = GetUnitName("player"), parent = tonumber(topId:sub(2)), bag = true }
+                                   who = GetUnitName("player"), from = GetCurrentCharacterId(), parent = tonumber(topId:sub(2)), bag = true }
             A.Char().current = "s" .. n
-            A.Msg("Saved " .. name .. " under " .. top.name .. ".")
+            A.Msg(GetString(FURYSARMORY_SAVED_3) .. name .. GetString(FURYSARMORY_UNDER) .. top.name .. ".")
             if done then done("s" .. n) end
         end)
 end
@@ -171,16 +196,16 @@ function A.SharedUpdate(id, done)
     local var = A.Var(id)
     if not var then return end
     local kids = Kids(id)
-    local text = "This build is shared. Every character that loads it from now on gets what you have on now."
-    if #kids > 0 then text = text .. zo_strformat(" Its <<1>> (<<2>>) stay as they are.", #kids == 1 and "variation" or (#kids .. " variations"), table.concat(kids, ", ")) end
-    T().Confirm("Update " .. var.name, text, "Update", function()
+    local text = GetString(FURYSARMORY_THIS_BUILD_IS_SHARED_EVERY_CHARACTER)
+    if #kids > 0 then text = text .. zo_strformat(GetString(FURYSARMORY_ITS_STAY_AS_THEY_ARE), #kids == 1 and (GetString(FURYSARMORY_VARIATION)) or (#kids .. GetString(FURYSARMORY_VARIATIONS_3)), table.concat(kids, ", ")) end
+    T().Confirm(GetString(FURYSARMORY_UPDATE) .. var.name, text, GetString(FURYSARMORY_UPDATE_2), function()
         local snap = A.Capture()
         if A.LookOn() then snap.look = A.LookCapture() else snap.look = var.snap.look end
         if A.QuickOn() then snap.quick = A.QuickCapture() else snap.quick = var.snap.quick end
         var.snap, var.at = A.ToShared(snap), os.time()
         var.class, var.who = GetUnitClassId("player"), GetUnitName("player")
         A.Char().current = id
-        A.Msg("Updated " .. var.name .. " for all your characters.")
+        A.Msg(GetString(FURYSARMORY_UPDATED_2) .. var.name .. GetString(FURYSARMORY_FOR_ALL_YOUR_CHARACTERS))
         if done then done() end
     end)
 end
@@ -190,16 +215,16 @@ function A.SharedDelete(id, done)
     local var = A.Var(id)
     if not var then return end
     local kids = Kids(id)
-    local text = "Delete " .. var.name .. " for all your characters? This can't be undone."
-    if #kids > 0 then text = text .. "\n\nIts variations stay and move up a level: " .. table.concat(kids, ", ") .. "." end
-    T().Confirm("Delete", text, "Delete", function()
+    local text = GetString(FURYSARMORY_DELETE_2) .. var.name .. GetString(FURYSARMORY_FOR_ALL_YOUR_CHARACTERS_THIS_CAN)
+    if #kids > 0 then text = text .. GetString(FURYSARMORY_ITS_VARIATIONS_STAY_AND_MOVE_UP) .. table.concat(kids, ", ") .. "." end
+    T().Confirm(GetString(FURYSARMORY_DELETE), text, GetString(FURYSARMORY_DELETE), function()
         local n = tonumber(id:sub(2))
         for _, other in pairs(A.Shared().vars) do
             if other.parent == n then other.parent = nil end
         end
         A.Shared().vars[n] = nil
         if A.Char().current == id then A.Char().current = nil end
-        A.Msg("Deleted " .. var.name .. ".")
+        A.Msg(GetString(FURYSARMORY_DELETED) .. var.name .. ".")
         if done then done() end
     end, nil, "danger")
 end
@@ -219,10 +244,10 @@ function A.SharedCheck(id, go)
     if not s.anyBase or A.VarClass(var) == GetUnitClassId("player") then go() return end
     local lines = A.LineReport(s, A.LineWant(s))
     lines[#lines + 1] = ""
-    lines[#lines + 1] = "Tip: fill the empty bar slots with your own class skills, then press Save new. It saves as \"" .. var.name .. " - " .. A.ClassName(GetUnitClassId("player")) .. "\" under " .. var.name .. "."
-    T().Confirm("Load " .. var.name,
-        zo_strformat("<<1>> was saved on a <<2>>. On this <<3>>:\n\n", var.name, A.ClassName(A.VarClass(var)), A.ClassName(GetUnitClassId("player"))) .. table.concat(lines, "\n"),
-        "Load", go)
+    lines[#lines + 1] = GetString(FURYSARMORY_TIP_FILL_THE_EMPTY_BAR_SLOTS) .. var.name .. " - " .. A.ClassName(GetUnitClassId("player")) .. GetString(FURYSARMORY_UNDER_2) .. var.name .. "."
+    T().Confirm(GetString(FURYSARMORY_LOAD_2) .. var.name,
+        zo_strformat(GetString(FURYSARMORY_WAS_SAVED_ON_A_ON_THIS), var.name, A.ClassName(A.VarClass(var)), A.ClassName(GetUnitClassId("player"))) .. table.concat(lines, "\n"),
+        GetString(FURYSARMORY_LOAD), go)
 end
 
 ------------------------------------------------------------------------------
@@ -234,7 +259,7 @@ end
 -- buys and slots the bar skills and leaves your other skills alone), go on any base, and keep the
 -- attributes you have (snap.noAttr).
 ------------------------------------------------------------------------------
-local AS_TAG = " (Account Sync)"
+local AS_TAG = GetString(FURYSARMORY_ACCOUNT_SYNC)
 
 -- Account Sync's saved builds: { [name] = build }, or nil when it isn't on at this login or has none.
 local function AsBuilds()
@@ -341,10 +366,10 @@ local function CopyAs()
 end
 
 local function AsImported(count)
-    T().Confirm("Brought over from Account Sync",
-        zo_strformat("<<1>> from Account Sync <<2>> now in \"Shared with all characters\", so every character on every account on this PC can load <<3>>.\n\nAccount Sync only kept the skill bars, champion bar, quickslots and gear: loading one buys and slots its bar skills, leaves your other skills and attributes as they are, and goes on any base.\n\nAccount Sync's builds section steps aside while Fury's Armory Toolset is on. Its copy is left as it was: Fury's Armory Toolset settings > Account Sync builds > Import from Account Sync runs this again.",
-            count == 1 and "1 build" or (count .. " builds"), count == 1 and "is" or "are", count == 1 and "it" or "them"),
-        "Got it", function() end, nil, "info")
+    T().Confirm(GetString(FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC),
+        zo_strformat(GetString(FURYSARMORY_FROM_ACCOUNT_SYNC_NOW_IN_SHARED),
+            count == 1 and (GetString(FURYSARMORY_N1_BUILD)) or (count .. GetString(FURYSARMORY_BUILDS)), count == 1 and (GetString(FURYSARMORY_IS)) or GetString(FURYSARMORY_ARE), count == 1 and (GetString(FURYSARMORY_IT)) or GetString(FURYSARMORY_THEM)),
+        GetString(FURYSARMORY_GOT_IT), function() end, nil, "info")
 end
 
 -- The first time Fury's Armory Toolset is on with Account Sync builds found: by itself. Returns true when
@@ -359,10 +384,10 @@ end
 -- The settings button: asks first, since it replaces the builds brought over before.
 function A.ImportAs()
     if not AsBuilds() then
-        T().Confirm("Import from Account Sync", "Nothing to bring over: Account Sync has no saved builds, or it isn't turned on in your AddOns list at this login.", "Got it", function() end, nil, "info")
+        T().Confirm(GetString(FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC), GetString(FURYSARMORY_NOTHING_TO_BRING_OVER_ACCOUNT_SYNC), GetString(FURYSARMORY_GOT_IT), function() end, nil, "info")
         return
     end
-    T().Confirm("Import from Account Sync", "Bring Account Sync's builds over again? Builds brought over before are replaced, with any changes you made to them here. Account Sync's copy is not changed.", "Import", function()
+    T().Confirm(GetString(FURYSARMORY_IMPORT_FROM_ACCOUNT_SYNC), GetString(FURYSARMORY_BRING_ACCOUNT_SYNC_S_BUILDS_OVER), GetString(FURYSARMORY_IMPORT), function()
         local count = CopyAs()
         if count > 0 then AsImported(count) end
     end)
@@ -370,6 +395,6 @@ end
 
 function A.AsImportedText()
     local at = A.SV().asFrom
-    if not at then return "Not brought over from Account Sync yet." end
-    return "Brought over from Account Sync on " .. T().Date(at) .. "."
+    if not at then return GetString(FURYSARMORY_NOT_BROUGHT_OVER_FROM_ACCOUNT_SYNC) end
+    return GetString(FURYSARMORY_BROUGHT_OVER_FROM_ACCOUNT_SYNC_ON) .. T().Date(at) .. "."
 end

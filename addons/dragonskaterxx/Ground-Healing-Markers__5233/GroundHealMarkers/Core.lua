@@ -3,7 +3,7 @@ local GHM = GroundHealMarkers
 
 GHM.name = "GroundHealMarkers"
 GHM.displayName = "Ground Heal Markers"
-GHM.version = "1.7.4"
+GHM.version = "1.8.1"
 
 local EM = EVENT_MANAGER
 local WM = WINDOW_MANAGER
@@ -40,9 +40,11 @@ function GHM.BuildDefaults()
         shareOwn = true,      -- 1.6: send your areas to your group (LibGroupBroadcast)
         showShared = true,    -- 1.6: draw the areas group members send
         fillAlpha = 0.2,
-        lineAlpha = 2.0,
+        lineAlpha = 2.0,      -- solid outline that stays solid through the first half of the fade
         glowAlpha = 0,
         additiveGlow = false,
+        lineWidth = 0.15,     -- 1.8.0: outline thickness (m)
+        lineDarkEdge = false, -- 1.8.0: thin black border along the outline
         outsideFillMult = 0.55,
         allyAlphaMult = 0.75,
         allyLook = "caster",  -- 1.6.1: shared areas drawn as their caster set them up ("mine": the ally settings)
@@ -86,12 +88,6 @@ function GHM.BuildDefaults()
         for _, skill in ipairs(group.skills) do add(skill) end
     end
     add(GHM.CUSTOM_SKILL)
-    -- your setup (1.7.4): Echoing Vigor with its own look, outline only
-    local ev = defaults.skills.echoingVigor
-    if ev then
-        ev.customLook = true
-        ev.style = { fillAlpha = 0, lineAlpha = 2.0, glowAlpha = 0, additiveGlow = false, sizeScale = 1.0, fadeOutTime = 1.0, heightOffset = 0.05 }
-    end
     return defaults
 end
 
@@ -127,10 +123,14 @@ local function CreateWindow()
     local fragment = ZO_SimpleSceneFragment:New(win)
     HUD_SCENE:AddFragment(fragment)
     HUD_UI_SCENE:AddFragment(fragment)
+    -- back from a menu, the map, a cutscene or a special camera: draw on fresh render spaces
+    fragment:RegisterCallback("StateChange", function(_, newState)
+        if newState == SCENE_FRAGMENT_SHOWN then GHM.RepairDrawing("HUD shown again") end
+    end)
 end
 
--- After zoning / loading screens the 3D render spaces can go stale, which is why
--- circles stopped showing until /reloadui. Rebuild them on every load.
+-- After loading screens the 3D render spaces can go stale (circles stopped showing until
+-- /reloadui). Every load rebuilds them; GHM.RepairDrawing does it at other moments.
 function GHM.RebuildRenderSpaces()
     local function rebuild(ctrl)
         if ctrl.Destroy3DRenderSpace then ctrl:Destroy3DRenderSpace() end
@@ -140,6 +140,38 @@ function GHM.RebuildRenderSpaces()
     rebuild(GHM.camera)
     GHM.Mesh.RebuildRenderSpaces()
     GHM.renderSpaceRebuilds = (GHM.renderSpaceRebuilds or 0) + 1
+end
+
+--[[ Self-repair (1.8.1). The render spaces can also go stale with no loading screen and no
+     error: after some boss mechanics (a portal to another part of the arena, a screen or
+     camera effect) the markers stayed invisible until you left the trial. They are now
+     rebuilt, markers and all, whenever such a moment is noticed: the HUD showing again,
+     being revived, a jump of 40+ m, a zone change, the game moving its 3D origin, the
+     camera reading back far from you (see Watch), the first marker after a quiet spell,
+     and /ghm fix. A rebuild costs about a millisecond. ]]
+local REPAIR_GAP_MS = 2000   -- at most one rebuild per 2 s (one asked for sooner waits)
+local IDLE_REPAIR_MS = 15000 -- the first marker after a quiet spell rebuilds if the last rebuild is this old
+local lastRepair, pendingRepair = 0, nil
+
+function GHM.RepairDrawing(reason, force)
+    if not GHM.win then return false end
+    local now = GetGameTimeMilliseconds()
+    if not force and now - lastRepair < REPAIR_GAP_MS then
+        pendingRepair = pendingRepair or reason
+        return false
+    end
+    lastRepair, pendingRepair = now, nil
+    GHM.RebuildRenderSpaces()
+    GHM.lastRepair = reason
+    GHM.DebugPrint("3D drawing rebuilt (%s)", reason)
+    if #markers > 0 then
+        for _, m in ipairs(markers) do
+            m.layoutDirty = true
+            m.visual.cr = nil
+        end
+        GHM.OnUpdate() -- back in place before the next frame is drawn
+    end
+    return true
 end
 
 ------------------------------------------------------------------------
@@ -337,10 +369,10 @@ end
 local function QueryAbilityStats(abilityId, skill)
     local radius, duration = GHM.GetSkillRadius(skill), GHM.GetSkillDuration(skill)
     if abilityId and abilityId ~= 0 and skill ~= GHM.CUSTOM_SKILL then
-        local ok, r = pcall(GetAbilityRadius, abilityId)
-        if ok and type(r) == "number" and r >= 100 and r <= 4000 then radius = r / 100 end
-        local ok2, dur = pcall(GetAbilityDuration, abilityId)
-        if ok2 and type(dur) == "number" and dur >= 1000 and dur <= 60000 then duration = dur / 1000 end
+        local r = GetAbilityRadius(abilityId)
+        if type(r) == "number" and r >= 100 and r <= 4000 then radius = r / 100 end
+        local dur = GetAbilityDuration(abilityId)
+        if type(dur) == "number" and dur >= 1000 and dur <= 60000 then duration = dur / 1000 end
     end
     return radius, duration
 end
@@ -374,6 +406,7 @@ function GHM.AddMarker(skill, opts)
         dist = 0,
         layoutDirty = true,
     }
+    if #markers == 0 and now - lastRepair > IDLE_REPAIR_MS then GHM.RepairDrawing("first marker after a pause") end
     m.visual = GHM.Mesh.NewVisual(m)
     markers[#markers + 1] = m
     StartUpdates()
@@ -461,7 +494,7 @@ end
 
 --[[ Custom appearance per skill (1.6.2): a skill with "Custom appearance" on uses its
      own copy of these Appearance settings; every other skill uses the main ones. ]]
-GHM.STYLE_KEYS = { "fillAlpha", "lineAlpha", "glowAlpha", "additiveGlow", "sizeScale", "fadeOutTime", "heightOffset" }
+GHM.STYLE_KEYS = { "fillAlpha", "lineAlpha", "glowAlpha", "additiveGlow", "sizeScale", "fadeOutTime", "heightOffset", "lineWidth" }
 
 -- the value of one Appearance setting for marker m (or a skill table)
 function GHM.Style(m, key)
@@ -550,8 +583,7 @@ function GHM.OnUpdate()
             if m.shape == "orb" then
                 local t = (now - m.start) / 1000
                 m.x = m.x0 + m.fwdX * m.speed * t * 100
-                m.z = m.z0 + m.fwdZ * m.speed * t * 100
-                m.y = GHM.GroundAt(m.x, m.z, m.y)
+                m.z = m.z0 + m.fwdZ * m.speed * t * 100 -- (its ground height: when it is fitted, Mesh.Update)
             elseif m.following then
                 if now >= m.followUntil then
                     GHM.LockMarker(m, "windup timeout")
@@ -572,6 +604,8 @@ function GHM.OnUpdate()
             alpha = alpha * zo_min(1, (now - m.start) / 120)
             -- still winding up (not fired yet): show a faint preview
             if m.following then alpha = alpha * 0.45 end
+            -- in 2% steps: a fade changes the quads' colour ~50 times, not on every frame
+            alpha = math.floor(alpha * 50 + 0.5) * 0.02
 
             -- always the look it has when you're outside it (no brightening when you step in)
             local r, g, b, fill, line, glow = GHM.GetMarkerLook(m)
@@ -1062,6 +1096,10 @@ local function SlashCommand(args)
                 S.status, sv.shareOwn and "on" or "off", sv.showShared and "on" or "off", S.sent, S.received,
                 S.lastFrom and (" (last from " .. S.lastFrom .. ")") or "")
         end
+    elseif args == "fix" then
+        GHM.RepairDrawing("/ghm fix", true)
+        GHM.ResetHeadingCalibration()
+        Say("rebuilt the 3D drawing (markers that went invisible should be back)")
     elseif args == "clear" then
         GHM.ClearMarkers()
     elseif args == "toggle" then
@@ -1104,6 +1142,74 @@ local function SlashCommand(args)
 end
 
 ------------------------------------------------------------------------
+-- Watch (1.8.1): notices the moments the 3D drawing can go stale with no loading screen
+-- (see GHM.RepairDrawing). Runs with the ground learning, 10 times a second; costs next
+-- to nothing.
+------------------------------------------------------------------------
+local TELEPORT_CM2 = 4000 * 4000  -- 40 m between two checks: a teleport, not running or riding
+local CAMERA_FAR_CM2 = 6000 * 6000 -- the camera never gets this far from you
+local watch = { n = 0 }
+
+local function Watch()
+    local w = watch
+    if not w.active then return end -- (loading screens are handled by OnPlayerActivated)
+    local zid, x, y, z = GetUnitRawWorldPosition("player")
+    if not zid or zid == 0 then return end
+    w.n = w.n + 1
+    local rx, ry, rz = WorldPositionToGuiRender3DPosition(0, 0, 0)
+    local reason
+    if w.zone then
+        if zid ~= w.zone then
+            -- a new zone without a loading screen: its own ground, its own heading
+            reason = "zone changed"
+            GHM.Terrain.OnPlayerActivated()
+            GHM.ResetHeadingCalibration()
+        elseif (x - w.x) ^ 2 + (y - w.y) ^ 2 + (z - w.z) ^ 2 > TELEPORT_CM2 then
+            reason = "teleported"
+        elseif w.originChecks < 20 and math.abs(rx - w.rx) + math.abs(ry - w.ry) + math.abs(rz - w.rz) > 0.01 then
+            -- (counted: should a client move it all the time, this check stops after 20)
+            reason = "3D origin moved"
+            w.originChecks = w.originChecks + 1
+        end
+    else
+        w.originChecks = 0
+    end
+    w.zone, w.x, w.y, w.z, w.rx, w.ry, w.rz = zid, x, y, z, rx, ry, rz
+    -- once a second while the HUD is up: is the window shown, does the camera read back right?
+    if not reason and w.n % 10 == 0 and (HUD_SCENE:IsShowing() or HUD_UI_SCENE:IsShowing()) then
+        if GHM.win:IsHidden() then
+            w.hidden = (w.hidden or 0) + 1
+            if w.hidden == 2 then
+                GHM.win:SetHidden(false)
+                reason = "window was left hidden"
+            end
+        else
+            w.hidden = 0
+        end
+        local cx, cy, cz = ReadCamera()
+        local CX, CY, CZ = GuiRender3DPositionToWorldPosition(cx, cy, cz)
+        local far = (CX - x) ^ 2 + (CY - y) ^ 2 + (CZ - z) ^ 2 > CAMERA_FAR_CM2
+        if far and not w.camFar then reason = reason or "camera lost" end
+        w.camFar = far
+    end
+    if reason then
+        GHM.RepairDrawing(reason)
+    elseif pendingRepair and GetGameTimeMilliseconds() - lastRepair >= REPAIR_GAP_MS then
+        GHM.RepairDrawing(pendingRepair)
+    end
+end
+
+local function OnTick()
+    Watch()
+    GHM.Terrain.Tick()
+end
+
+local function OnPlayerDeactivated()
+    watch.active = false
+    GHM.Terrain.OnPlayerDeactivated()
+end
+
+------------------------------------------------------------------------
 -- Init
 ------------------------------------------------------------------------
 local function OnPlayerActivated()
@@ -1111,6 +1217,9 @@ local function OnPlayerActivated()
     GHM.receiving = {}
     GHM.buffs = {}
     lastOwnPlacement = {}
+    watch.active, watch.zone, watch.camFar, watch.hidden = true, nil, nil, 0
+    GHM.lastRepair = "load"
+    lastRepair, pendingRepair = GetGameTimeMilliseconds(), nil
     GHM.RebuildRenderSpaces()
     if not GHM.Mesh.probeDone then GHM.Mesh.Probe() end -- once per session (/ghm probe re-runs it)
     GHM.Terrain.OnPlayerActivated()
@@ -1122,8 +1231,18 @@ local function OnAddOnLoaded(_, addonName)
     if addonName ~= GHM.name then return end
     EM:UnregisterForEvent(GHM.name, EVENT_ADD_ON_LOADED)
 
-    sv = ZO_SavedVars:NewAccountWide("GroundHealMarkers_SV", 2, nil, GHM.BuildDefaults())
+    -- a first install? (looked up before the saved variables are made from the defaults)
+    local saved = GroundHealMarkers_SV and GroundHealMarkers_SV.Default
+    saved = saved and saved[GetDisplayName()]
+    local fresh = not (saved and saved["$AccountWide"])
+    local defaults = GHM.BuildDefaults()
+    sv = ZO_SavedVars:NewAccountWide("GroundHealMarkers_SV", 2, nil, defaults)
     EnsureSkillSettings()
+    -- settings and skills that no longer exist
+    for _, k in ipairs({ "lineStyle", "highlightInside", "orbSpeed", "coneAngle", "terrainFromOthers" }) do sv[k] = nil end
+    for key in pairs(sv.skills) do
+        if not defaults.skills[key] then sv.skills[key] = nil end
+    end
     -- 1.3: switch existing saves to the sharp style once (glow off, solid fill)
     if (sv.styleRev or 0) < 2 then
         sv.fillAlpha, sv.lineAlpha, sv.glowAlpha, sv.additiveGlow = 0.55, 1.0, 0, false
@@ -1151,6 +1270,15 @@ local function OnAddOnLoaded(_, addonName)
         sv.styleRev = 5
     end
     GHM.sv = sv
+    if fresh then
+        -- moving and pulsing markers start without a fill: their outline is enough
+        for _, key in ipairs({ "energyOrb", "mysticOrb", "echoingVigor" }) do
+            local s = sv.skills[key]
+            s.customLook, s.style = true, {}
+            for _, k in ipairs(GHM.STYLE_KEYS) do s.style[k] = sv[k] end
+            s.style.fillAlpha = 0
+        end
+    end
     if GHM.Share then GHM.Share.Init() end
 
     GHM.ApplyCustomAbilities(sv.customAbilities)
@@ -1160,7 +1288,8 @@ local function OnAddOnLoaded(_, addonName)
 
     EM:RegisterForEvent(GHM.name, EVENT_ACTION_SLOT_ABILITY_USED, OnSlotAbilityUsed)
     EM:RegisterForEvent(GHM.name, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
-    EM:RegisterForEvent(GHM.name, EVENT_PLAYER_DEACTIVATED, GHM.Terrain.OnPlayerDeactivated)
+    EM:RegisterForEvent(GHM.name, EVENT_PLAYER_DEACTIVATED, OnPlayerDeactivated)
+    EM:RegisterForEvent(GHM.name, EVENT_PLAYER_ALIVE, function() GHM.RepairDrawing("revived") end)
 
     -- your own combat events, filtered by the game to the three kinds used: a cast
     -- beginning, and your heals landing (when a windup skill like Combat Prayer fired)
@@ -1172,8 +1301,8 @@ local function OnAddOnLoaded(_, addonName)
     end
     GHM.RefreshListeners()
 
-    -- learn the ground 10x a second
-    EM:RegisterForUpdate(TERRAIN_UPDATE, 100, GHM.Terrain.Tick)
+    -- learn the ground and watch for stale drawing, 10x a second
+    EM:RegisterForUpdate(TERRAIN_UPDATE, 100, OnTick)
     -- write learned terrain into the saved variables before they are saved
     local function Flush() GHM.Terrain.SaveDirty(math.huge) end -- returns nothing, so the original still runs
     for _, fn in ipairs({ "ReloadUI", "Logout", "Quit" }) do

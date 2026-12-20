@@ -43,7 +43,7 @@ local KD = KDCounter
 
 KD.name        = ADDON_NAME
 KD.displayName = "War Analytics"
-KD.version     = "1.4.2"
+KD.version     = "1.6.2"
 
 local SV_VERSION = 1
 
@@ -78,6 +78,8 @@ KD.defaults = {
     rows          = 6,     -- 4, 6 or 8
     showScore     = true,  -- campaign score line
     keepEnded     = true,  -- attacks that just ended stay faded for a minute
+    showTitle     = true,  -- 1.4.3: the "WAR" heading (RustedHulk)
+    showScrolls   = true,  -- 1.4.3: SCROLLS section
     showKD        = true,
     width         = 100,   -- 1.3.3: % of the normal panel width (longer names fit)
     kdAnchor      = true,  -- 1.3.1: K:D stays put, the war list grows upward (RustedHulk)
@@ -105,6 +107,7 @@ local function Hex(hex, a)
     return { tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255, a or 1 }
 end
 local C_BG    = Hex("0B0706", 0.82)
+local C_BG_SOLID = Hex("0B0706")
 local C_GOLD  = Hex("FFDF6E")
 local C_TEXT  = Hex("F4EFEA")
 local C_MUTED = Hex("B39C90")
@@ -339,8 +342,14 @@ function KD:ScanWar()
         local kind = keepId and KeepKind(keepId)
         if kind then
             tracked = tracked + 1
+            -- 1.4.3: a flag being taken lists the place too.
+            local flags = self.objFlags and self.objFlags[keepId]
+            local taking = false
+            if flags then
+                for _, f in ipairs(flags) do if f.taker then taking = true end end
+            end
             local attacked = GetKeepUnderAttack(keepId, bg)
-            if attacked then
+            if attacked or taking then
                 self.attackStart[keepId] = self.attackStart[keepId] or now
                 self.endedAt[keepId] = nil
             elseif self.attackStart[keepId] then
@@ -349,7 +358,7 @@ function KD:ScanWar()
             end
             local ended = self.endedAt[keepId]
             if ended and now - ended > ENDED_SECONDS then self.endedAt[keepId] = nil; ended = nil end
-            local show = attacked or (ended and sv.keepEnded)
+            local show = attacked or taking or (ended and sv.keepEnded)
             if show and sv[KIND_SETTING[kind]] then
                 local owner = GetKeepAlliance(keepId, bg)
                 local sieges, total = {}, 0
@@ -360,16 +369,18 @@ function KD:ScanWar()
                 end
                 list[#list + 1] = {
                     keepId = keepId, kind = kind, owner = owner, name = CleanName(keepId),
-                    sieges = sieges, total = total, ended = not attacked,
-                    since = attacked and (now - self.attackStart[keepId]) or 0,
-                    flag = self:FlagFor(keepId, owner, sieges, now),
+                    sieges = sieges, total = total, ended = not (attacked or taking),
+                    since = self.attackStart[keepId] and (now - self.attackStart[keepId]) or 0,
+                    flags = flags, taking = taking,
                 }
             end
         end
     end
-    -- Live attacks first, most siege first, then the longest-running; ended ones last.
+    -- A flag being taken first (1.4.3), then live attacks with the most
+    -- siege, then the longest-running; ended ones last.
     table.sort(list, function(a, b)
         if a.ended ~= b.ended then return not a.ended end
+        if a.taking ~= b.taking then return a.taking end
         if a.total ~= b.total then return a.total > b.total end
         return a.since > b.since
     end)
@@ -381,31 +392,253 @@ function KD:ScanWar()
     self.keepsTracked = tracked
 end
 
--- Flag meter for a place, only while you stand at its flags.
--- Returns { pct = 0..1 attackers' progress, color = fill colour } or nil.
-function KD:FlagFor(keepId, owner, sieges, now)
-    local f = self.flags and self.flags[keepId]
-    if not f or now - f.t > FLAG_SECONDS then return nil end
-    local pct = f.size > 0 and (f.value / f.size) or 0
-    if f.alliance ~= 0 and f.alliance ~= owner and ALLY[f.alliance] then
-        -- The flag already belongs to the attacker and is filling up.
-        return { pct = pct, color = ALLY[f.alliance].fill }
+---------------------------------------------------------------------------
+-- 1.4.3 Flags and Elder Scrolls (RustedHulk, Dec 19 mockups FLAGBARS / SCROLLC)
+--
+-- The map's objectives (GetNumObjectives / GetObjectiveIdsForIndex) hold every
+-- keep flag (OBJECTIVE_CAPTURE_AREA) and every Elder Scroll
+-- (OBJECTIVE_ARTIFACT_OFFENSIVE / _DEFENSIVE), map-wide.
+-- Per flag: GetCaptureAreaObjectiveOwner = who holds it;
+-- GetCaptureAreaObjectiveLastInfluenceState = which alliance is on it and
+-- whether anyone is in range; GetObjectiveControlState = above / below half.
+-- The exact % only arrives at your own flag (EVENT_CAPTURE_AREA_STATUS).
+-- GUESS: "above control threshold" = the holder still has more than half,
+-- so the taker shows ~30%; "below" / "no control" = past half, ~75%.
+---------------------------------------------------------------------------
+
+local TAKE_EARLY = 0.30
+local TAKE_LATE  = 0.75
+local SCROLL_FLASH = 6      -- seconds a scroll row stays lit after a change
+
+-- The game's own scroll pins (ingame/map/mappin.lua), by home alliance.
+local SCROLL_ART = {
+    [AD] = { off = "altadoon", def = "mnem" },
+    [EP] = { off = "ghartok",  def = "chim" },
+    [DC] = { off = "nimohk",   def = "almaruma" },
+}
+local SCROLL_TYPE_ICON = {
+    [AD] = "EsoUI/Art/Campaign/overview_scrollIcon_aldmeri.dds",
+    [EP] = "EsoUI/Art/Campaign/overview_scrollIcon_ebonheart.dds",
+    [DC] = "EsoUI/Art/Campaign/overview_scrollIcon_daggefall.dds", -- sic, game file name
+}
+local function ScrollIcon(home, otype)
+    local art = SCROLL_ART[home]
+    if art then
+        local which = (otype == OBJECTIVE_ARTIFACT_DEFENSIVE) and art.def or art.off
+        return "EsoUI/Art/MapPins/AvA_artifact_" .. which .. ".dds"
     end
-    if pct >= 1 then return nil end
-    -- Still the owner's flag, being pulled down by the biggest attacker.
-    local top, best = nil, -1
-    for _, al in ipairs(ALLIANCES) do
-        if al ~= owner and (sieges[al] or 0) > best then top, best = al, sieges[al] end
+    return SCROLL_TYPE_ICON[home] or TEX_WHITE
+end
+
+local function CleanText(n)
+    n = n or ""
+    if zo_strformat then n = zo_strformat("<<1>>", n) end
+    return n
+end
+
+local function ScrollName(n)
+    n = CleanText(n)
+    n = n:gsub("^[Ee]lder [Ss]croll of ", ""):gsub("^[Ss]croll of ", "")
+    return n
+end
+
+-- One flag's state. Returns { objId, owner, taker, pct, live }.
+function KD:FlagState(k, o, bg, now)
+    local owner = GetCaptureAreaObjectiveOwner and GetCaptureAreaObjectiveOwner(k, o, bg) or 0
+    local f = { objId = o, owner = owner or 0 }
+    local infl, inRange = 0, false
+    if GetCaptureAreaObjectiveLastInfluenceState then
+        infl, inRange = GetCaptureAreaObjectiveLastInfluenceState(k, o, bg)
+        infl = infl or 0
     end
-    local col = (top and ALLY[top]) and ALLY[top].fill or C_GOLD
-    return { pct = 1 - pct, color = col }
+    local state = GetObjectiveControlState and GetObjectiveControlState(k, o, bg)
+    -- Exact numbers while you stand at this flag.
+    local live = self.flags and self.flags[k .. ":" .. o]
+    if live and now - live.t <= FLAG_SECONDS and live.size > 0 then
+        local share = zo_clamp(live.value / live.size, 0, 1)
+        local held = live.alliance or 0
+        if held ~= 0 then f.owner = held end
+        if f.owner ~= 0 and share < 1 and infl ~= 0 and infl ~= f.owner then
+            f.taker, f.pct, f.live = infl, 1 - share, true
+        elseif f.owner == 0 and infl ~= 0 and share > 0 then
+            f.taker, f.pct, f.live = infl, share, true
+        end
+        return f
+    end
+    if not inRange or infl == 0 or infl == f.owner then return f end
+    if f.owner == 0 then
+        -- Neutral flag filling for the taker.
+        f.taker = infl
+        f.pct = (state == OBJECTIVE_CONTROL_STATE_AREA_ABOVE_CONTROL_THRESHOLD) and TAKE_LATE or TAKE_EARLY
+    else
+        f.taker = infl
+        local late = state == OBJECTIVE_CONTROL_STATE_AREA_BELOW_CONTROL_THRESHOLD
+                  or state == OBJECTIVE_CONTROL_STATE_AREA_NO_CONTROL
+        f.pct = late and TAKE_LATE or TAKE_EARLY
+    end
+    return f
+end
+
+-- Reads every objective once: flags per place, and the Elder Scrolls.
+function KD:ScanObjectives()
+    local now = Now()
+    local flagsBy, scrolls = {}, {}
+    local seen, nFlags, nPlaces = {}, 0, 0
+    local num = GetNumObjectives and GetNumObjectives() or 0
+    local px, py = 0, 0
+    if GetMapPlayerPosition then px, py = GetMapPlayerPosition("player") end
+    local near, nearD
+    for i = 1, num do
+        local k, o, bg = GetObjectiveIdsForIndex(i)
+        local key = k and o and (k .. ":" .. o)
+        if key and not seen[key] then
+            seen[key] = true
+            local enabled = (not IsObjectiveEnabled) or IsObjectiveEnabled(k, o, bg)
+            local name, otype, state = GetObjectiveInfo(k, o, bg)
+            if enabled and otype == OBJECTIVE_CAPTURE_AREA then
+                local f = self:FlagState(k, o, bg, now)
+                f.name, f.bg = CleanText(name), bg
+                if GetObjectivePinInfo then
+                    local _, x, y = GetObjectivePinInfo(k, o, bg)
+                    f.x, f.y = x or 0, y or 0
+                    local d = (f.x - (px or 0)) ^ 2 + (f.y - (py or 0)) ^ 2
+                    if f.x ~= 0 and (not nearD or d < nearD) then near, nearD = k, d end
+                end
+                local list = flagsBy[k]
+                if not list then list = {}; flagsBy[k] = list; nPlaces = nPlaces + 1 end
+                list[#list + 1] = f
+                nFlags = nFlags + 1
+            elseif otype == OBJECTIVE_ARTIFACT_OFFENSIVE or otype == OBJECTIVE_ARTIFACT_DEFENSIVE then
+                scrolls[#scrolls + 1] = { key = key, k = k, o = o, bg = bg, name = ScrollName(name), otype = otype, state = state }
+            end
+        end
+    end
+    -- Front / back order is not known yet: keep the game's objective order.
+    for _, list in pairs(flagsBy) do
+        table.sort(list, function(a, b) return a.objId < b.objId end)
+    end
+    self.objFlags = flagsBy
+    self.flagCount = string.format("%d flags at %d places, %d objectives", nFlags, nPlaces, num)
+    -- Bug-report line: names and map spots of the flags nearest you, to work
+    -- out which one is the front flag.
+    if near and flagsBy[near] then
+        local parts = {}
+        for _, f in ipairs(flagsBy[near]) do
+            local d = GetObjectiveDesignation and GetObjectiveDesignation(near, f.objId, f.bg)
+            parts[#parts + 1] = string.format("#%d %s %s (%.3f, %.3f)", f.objId, f.name ~= "" and f.name or "?",
+                tostring(d or "-"), f.x or 0, f.y or 0)
+        end
+        self.flagsHere = CleanName(near) .. ": " .. table.concat(parts, "; ")
+    else
+        self.flagsHere = "no flag near you"
+    end
+    self:ScanScrolls(scrolls, now)
+end
+
+-- Scroll rows: every scroll that is carried or lying dropped, plus one that
+-- just went home or was captured (lit for 6 s, then gone).
+function KD:ScanScrolls(scrolls, now)
+    self.scrollPrev = self.scrollPrev or {}
+    self.scrollSince = self.scrollSince or {}
+    self.scrollFlash = self.scrollFlash or {}
+    local first = not self.scrollsPrimed
+    self.scrollsPrimed = true
+    local rows, out = {}, 0
+    local HELD, DROPPED = OBJECTIVE_CONTROL_STATE_FLAG_HELD, OBJECTIVE_CONTROL_STATE_FLAG_DROPPED
+    local AT_BASE, AT_ENEMY = OBJECTIVE_CONTROL_STATE_FLAG_AT_BASE, OBJECTIVE_CONTROL_STATE_FLAG_AT_ENEMY_BASE
+    for _, s in ipairs(scrolls) do
+        local k, o, bg = s.k, s.o, s.bg
+        local state = GetObjectiveControlState and GetObjectiveControlState(k, o, bg) or s.state
+        local home = GetArtifactScrollObjectiveOriginalOwningAlliance and GetArtifactScrollObjectiveOriginalOwningAlliance(k, o, bg) or 0
+        local holding, last = 0, 0
+        if GetCarryableObjectiveHoldingAllianceInfo then
+            holding, last = GetCarryableObjectiveHoldingAllianceInfo(k, o, bg)
+        end
+        local carrier
+        if state == HELD and GetCarryableObjectiveHoldingCharacterInfo then
+            local raw, disp = GetCarryableObjectiveHoldingCharacterInfo(k, o, bg)
+            if disp and disp ~= "" then carrier = disp elseif raw and raw ~= "" then carrier = CleanText(raw) end
+        end
+        -- 1.6.1 (PS5 photo): far away the game gives no carrier here, so use
+        -- the campaign-wide "X has taken the scroll" message we heard.
+        local heard = self.scrollTakers and self.scrollTakers[s.name]
+        if state == HELD and heard then
+            if not carrier then carrier = heard.who end
+            if (holding or 0) == 0 then holding = heard.alliance or 0 end
+        end
+        local prev = self.scrollPrev[s.key]
+        self.scrollPrev[s.key] = state
+        local moving = state == HELD or state == DROPPED
+        if moving then
+            out = out + 1
+            if not self.scrollSince[s.key] then self.scrollSince[s.key] = now end
+        else
+            self.scrollSince[s.key] = nil
+        end
+        -- A change since the last look lights the row up.
+        if not first and prev ~= nil and prev ~= state then
+            local tag
+            if state == HELD then tag = "JUST TAKEN"
+            elseif state == DROPPED then tag = "DROPPED"
+            elseif state == AT_BASE then tag = "RETURNED"
+            elseif state == AT_ENEMY then tag = "CAPTURED" end
+            if tag then
+                self.scrollFlash[s.key] = { tag = tag, t = now }
+                if state == HELD then self.scrollSince[s.key] = now end
+            end
+        end
+        local flash = self.scrollFlash[s.key]
+        if flash and now - flash.t > SCROLL_FLASH then self.scrollFlash[s.key] = nil; flash = nil end
+        if moving or flash then
+            local holder = (state == HELD and holding) or (state == DROPPED and last) or 0
+            if state == AT_BASE then holder = home end
+            if state == AT_ENEMY and GetKeepThatHasCapturedThisArtifactScrollObjective then
+                local at = GetKeepThatHasCapturedThisArtifactScrollObjective(k, o, bg)
+                if at and at ~= 0 and GetKeepAlliance then holder = GetKeepAlliance(at, bg) or holding end
+            end
+            if holder == 0 then holder = holding ~= 0 and holding or last end
+            rows[#rows + 1] = {
+                scroll = true, key = s.key, name = s.name, home = home, holder = holder,
+                icon = ScrollIcon(home, s.otype),
+                right = (state == HELD and (carrier or (ALLY[holder] and (ALLY[holder].short .. " player")) or "carried"))
+                     or (state == DROPPED and "dropped") or "",
+                flash = flash and flash.tag, flashT = flash and flash.t or 0,
+                since = self.scrollSince[s.key] and (now - self.scrollSince[s.key]) or 0,
+            }
+        end
+    end
+    table.sort(rows, function(a, b)
+        if (a.flash ~= nil) ~= (b.flash ~= nil) then return a.flash ~= nil end
+        if a.flash then return a.flashT > b.flashT end
+        return a.since < b.since
+    end)
+    self.scrollRows = rows
+    self.scrollText = string.format("%d found, %d out of their temple, %d scroll messages heard", #scrolls, out, self.artifactSeen or 0)
+end
+
+-- 1.6.1 EVENT_ARTIFACT_CONTROL_STATE (artifactName, keepId, characterName,
+-- playerAlliance, controlEvent, controlState, campaignId, displayName): the
+-- game's own campaign-wide scroll message. Remembers who took each scroll.
+function KD:OnArtifact(artifactName, _, characterName, alliance, controlEvent, _, _, displayName)
+    if not artifactName then return end
+    self.scrollTakers = self.scrollTakers or {}
+    self.artifactSeen = (self.artifactSeen or 0) + 1
+    local key = ScrollName(artifactName)
+    if controlEvent == OBJECTIVE_CONTROL_EVENT_FLAG_TAKEN then
+        local who = (displayName and displayName ~= "") and displayName or CleanText(characterName)
+        self.scrollTakers[key] = { who = (who ~= "" and who) or nil, alliance = alliance or 0 }
+    elseif controlEvent == OBJECTIVE_CONTROL_EVENT_FLAG_RETURNED
+        or controlEvent == OBJECTIVE_CONTROL_EVENT_FLAG_RETURNED_BY_TIMER
+        or controlEvent == OBJECTIVE_CONTROL_EVENT_CAPTURED then
+        self.scrollTakers[key] = nil
+    end
 end
 
 -- EVENT_CAPTURE_AREA_STATUS (keepId, objectiveId, bgContext, value, size, capturing, contesting, owningAlliance)
-function KD:OnCaptureStatus(keepId, _, _, value, size, _, _, owning)
-    if not keepId then return end
+function KD:OnCaptureStatus(keepId, objId, _, value, size, _, _, owning)
+    if not keepId or not objId then return end
     self.flags = self.flags or {}
-    self.flags[keepId] = { value = value or 0, size = size or 0, alliance = owning or 0, t = Now() }
+    self.flags[keepId .. ":" .. objId] = { value = value or 0, size = size or 0, alliance = owning or 0, t = Now() }
 end
 
 local function Short(n)
@@ -461,6 +694,11 @@ local COL_W   = 34    -- each alliance siege column
 local TIME_W  = 62
 local ICON    = 26
 local function NameW() return PW - (8 + ICON + 8) - 3 * COL_W - TIME_W - 14 end
+-- 1.4.3 flag bars after the name (two stacked, one per flag)
+local BAR_W, BAR_H, BAR_GAP = 34, 6, 4
+local MAX_FLAGS = 3   -- 1.5.3: towns like Bruma and Vlastarus have 3 flags (RustedHulk)
+local BAR_SPACE = BAR_W + 10
+local CARRIER_EXTRA = 44   -- scroll rows: the carrier name also takes this from the name
 
 local function Paint(c, col) c:SetColor(col[1], col[2], col[3], col[4]) end
 
@@ -500,8 +738,40 @@ local function MakeRow(name, parent)
     r:SetDimensions(PW, ROW_H)
     r.back = Tex(name .. "Back", r, TEX_WHITE, 1); r.back:SetAnchorFill(r); Paint(r.back, C_BG)
     r.tint = Tex(name .. "Tint", r, TEX_WHITE, 2); r.tint:SetAnchorFill(r)
-    r.fill = Tex(name .. "Fill", r, TEX_WHITE, 2)
-    r.edge = Tex(name .. "Edge", r, TEX_WHITE, 3); Paint(r.edge, { 1, 1, 1, 1 })
+    -- 1.4.3 scroll rows light up: glow round the row in the holder's colour
+    r.glow = Tex(name .. "Glow", r, TEX_WHITE, 0)
+    r.glow:SetAnchor(TOPLEFT, r, TOPLEFT, -3, -3); r.glow:SetAnchor(BOTTOMRIGHT, r, BOTTOMRIGHT, 3, 3)
+    r.glow:SetHidden(true)
+    -- 1.4.3 flag bars: outline, holder colour, taker fill, white edge, glow
+    r.bars = {}
+    for i = 1, MAX_FLAGS do
+        local b = {}
+        b.glow = Tex(name .. "BarGlow" .. i, r, TEX_WHITE, 4)
+        b.out  = Tex(name .. "BarOut" .. i, r, TEX_WHITE, 5); Paint(b.out, { 0, 0, 0, 0.85 })
+        b.base = Tex(name .. "Bar" .. i, r, TEX_WHITE, 6)
+        b.fill = Tex(name .. "BarFill" .. i, r, TEX_WHITE, 7)
+        b.edge = Tex(name .. "BarEdge" .. i, r, TEX_WHITE, 8); Paint(b.edge, { 1, 1, 1, 1 })
+        b.glow:SetDimensions(BAR_W + 6, BAR_H + 6)
+        b.out:SetDimensions(BAR_W + 2, BAR_H + 2)
+        b.base:SetDimensions(BAR_W, BAR_H)
+        b.edge:SetDimensions(2, BAR_H)
+        function b:Hide(h)
+            self.glow:SetHidden(h); self.out:SetHidden(h); self.base:SetHidden(h)
+            self.fill:SetHidden(h); self.edge:SetHidden(h)
+        end
+        b:Hide(true)
+        r.bars[i] = b
+    end
+    -- 1.4.3 scroll rows: home alliance tag, JUST TAKEN tag, carrier name
+    r.home = Label(name .. "Home", r, FONT_SMALL, 4); r.home:SetDimensions(30, ROW_H); r.home:SetHidden(true)
+    r.tagBg = Tex(name .. "TagBg", r, TEX_WHITE, 4); r.tagBg:SetHidden(true)
+    r.tag = Label(name .. "Tag", r, FONT_HEAD, 5); r.tag:SetHidden(true)
+    r.tag:SetHorizontalAlignment(TEXT_ALIGN_CENTER); Paint(r.tag, C_BG_SOLID)
+    r.carrier = Label(name .. "Carrier", r, FONT_NAME, 4); r.carrier:SetHidden(true)
+    r.carrier:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    r.carrier:SetDimensions(3 * COL_W + CARRIER_EXTRA, ROW_H)
+    r.carrier:SetAnchor(RIGHT, r, RIGHT, -(TIME_W + 14), 0)
+    Paint(r.carrier, C_TEXT)
     r.icon = Tex(name .. "Icon", r, TEX_WHITE, 4)
     r.icon:SetDimensions(ICON, ICON)
     r.icon:SetAnchor(LEFT, r, LEFT, 8, 0)
@@ -562,6 +832,15 @@ local function MakePanel(name)
     tlw.more = Label(name .. "More", root, FONT_SMALL)
     Paint(tlw.more, C_FAINT); tlw.more:SetDimensions(PW, 20)
 
+    -- 1.4.3 SCROLLS section: heading, CARRIED BY, one row per scroll out
+    tlw.sHead = Label(name .. "SHead", root, FONT_HEAD)
+    tlw.sHead:SetText("SCROLLS"); Paint(tlw.sHead, C_FAINT); tlw.sHead:SetDimensions(160, 18)
+    tlw.sCarried = Label(name .. "SCarried", root, FONT_HEAD)
+    tlw.sCarried:SetText("CARRIED BY"); Paint(tlw.sCarried, C_FAINT); tlw.sCarried:SetDimensions(160, 18)
+    tlw.sCarried:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+    tlw.srows = {}
+    for i = 1, 6 do tlw.srows[i] = MakeRow(name .. "SRow" .. i, root) end
+
     -- Team K:D bar: swords + kills, skull + deaths, ratio on the right.
     tlw.kd = wm:CreateControl(name .. "KD", root, CT_CONTROL)
     tlw.kd:SetDimensions(PW, KD_H)
@@ -599,9 +878,11 @@ end
 function KD:ApplyWidth()
     PW = math.floor(BASE_W * zo_clamp(tonumber(self.sv.width) or 100, 100, 200) / 100)
     local tlw = self.tlw
-    for _, r in ipairs(tlw.rows) do
-        r:SetDimensions(PW, ROW_H)
-        r.name:SetDimensions(NameW(), ROW_H)
+    for _, list in ipairs({ tlw.rows, tlw.srows }) do
+        for _, r in ipairs(list) do
+            r:SetDimensions(PW, ROW_H)
+            r.name:SetDimensions(NameW(), ROW_H)
+        end
     end
     tlw.score:SetDimensions(PW - 110, 20)
     tlw.more:SetDimensions(PW, 20)
@@ -645,29 +926,106 @@ local function Place(c, parent, y, x)
     c:SetAnchor(TOPLEFT, parent, TOPLEFT, x or 0, y)
 end
 
+local function AllyCol(al) return ALLY[al] and ALLY[al].fill or C_MUTED end
+
+-- Name, then the flag bars right after the name text.
+local function DrawFlagBars(r, flags, nameX, nameW)
+    local n = flags and math.min(#flags, MAX_FLAGS) or 0
+    for i = 1, MAX_FLAGS do r.bars[i]:Hide(i > n) end
+    if n == 0 then return end
+    local textW = r.name.GetTextWidth and r.name:GetTextWidth() or nameW
+    local x = nameX + math.min(textW, nameW) + 8
+    local gap = (n >= 3) and 3 or BAR_GAP  -- three bars sit a little closer
+    local total = n * BAR_H + (n - 1) * gap
+    for i = 1, n do
+        local f, b = flags[i], r.bars[i]
+        local y = -total / 2 + (i - 1) * (BAR_H + gap)
+        local function At(c, dx, dy)
+            c:ClearAnchors(); c:SetAnchor(LEFT, r, LEFT, x + dx, y + BAR_H / 2 + dy)
+        end
+        At(b.glow, -3, 0); At(b.out, -1, 0); At(b.base, 0, 0)
+        Paint(b.base, Dim(AllyCol(f.owner)))
+        if f.taker then
+            local w = math.max(2, math.floor(BAR_W * zo_clamp(f.pct or TAKE_EARLY, 0, 1)))
+            Paint(b.fill, Dim(AllyCol(f.taker)))
+            b.fill:SetDimensions(w, BAR_H); At(b.fill, 0, 0)
+            At(b.edge, w - 2, 0)
+            Paint(b.glow, Dim(AllyCol(f.taker), 0.6))
+        end
+        b.fill:SetHidden(not f.taker); b.edge:SetHidden(not f.taker); b.glow:SetHidden(not f.taker)
+    end
+end
+
+local function ResetScrollBits(r)
+    r.glow:SetHidden(true); r.home:SetHidden(true); r.tag:SetHidden(true)
+    r.tagBg:SetHidden(true); r.carrier:SetHidden(true)
+end
+
 function KD:DrawRow(r, row)
     r:SetHidden(false)
+    ResetScrollBits(r)
     local ownerAlly = ALLY[row.owner]
     if ownerAlly then Tint(r.tint, ownerAlly.fill, 0.40) else Tint(r.tint, C_MUTED, 0.25) end
     r.icon:SetTexture(IconFor(row.kind, row.keepId, row.owner))
     r.icon:SetColor(1, 1, 1, 1)
+    local nameX = 8 + ICON + 8
+    local nameW = NameW() - ((row.flags and #row.flags > 0) and BAR_SPACE or 0)
+    r.name:SetDimensions(nameW, ROW_H)
     r.name:SetText(row.name)
     for _, al in ipairs(ALLIANCES) do
         local n = row.sieges[al] or 0
+        r.cols[al]:SetHidden(false)
         r.cols[al]:SetText((n > 0 and not row.ended) and tostring(n) or "")
     end
     r.time:SetText(row.ended and "ended" or Clock(row.since))
     Paint(r.time, row.ended and C_FAINT or C_TEXT)
-    local f = row.flag
-    r.fill:SetHidden(not f); r.edge:SetHidden(not f)
-    if f then
-        local w = math.max(2, math.floor(PW * zo_clamp(f.pct, 0, 1)))
-        local c = Dim(f.color, 0.55)
-        Paint(r.fill, c)
-        r.fill:ClearAnchors(); r.fill:SetAnchor(TOPLEFT, r, TOPLEFT, 0, 0); r.fill:SetDimensions(w, ROW_H)
-        r.edge:ClearAnchors(); r.edge:SetAnchor(TOPLEFT, r, TOPLEFT, w - 2, 0); r.edge:SetDimensions(2, ROW_H)
-    end
+    DrawFlagBars(r, row.flags, nameX, nameW)
     r:SetAlpha(row.ended and 0.45 or 1)
+end
+
+-- 1.4.3 one Elder Scroll, drawn like a keep row (RustedHulk).
+function KD:DrawScrollRow(r, row)
+    r:SetHidden(false)
+    r:SetAlpha(1)
+    for i = 1, MAX_FLAGS do r.bars[i]:Hide(true) end
+    for _, al in ipairs(ALLIANCES) do r.cols[al]:SetHidden(true) end
+    local col = AllyCol(row.holder)
+    Tint(r.tint, col, row.flash and 0.6 or 0.40)
+    r.icon:SetTexture(row.icon)
+    r.icon:SetColor(1, 1, 1, 1)
+    local nameX = 8 + ICON + 8
+    local tagW = 0
+    if row.flash then
+        r.tag:SetText(row.flash)
+        tagW = math.floor((r.tag.GetTextWidth and r.tag:GetTextWidth() or 90) + 12)
+    end
+    local nameW = NameW() - CARRIER_EXTRA - 30 - (row.flash and (tagW + 6) or 0)
+    r.name:SetDimensions(math.max(nameW, 40), ROW_H)
+    r.name:SetText(row.name)
+    local textW = r.name.GetTextWidth and r.name:GetTextWidth() or nameW
+    local x = nameX + math.min(textW, nameW) + 6
+    local a = ALLY[row.home]
+    r.home:SetHidden(not a)
+    if a then
+        r.home:SetText(a.short); Paint(r.home, Hex(a.text))
+        r.home:ClearAnchors(); r.home:SetAnchor(LEFT, r, LEFT, x, 0)
+        x = x + 30
+    end
+    r.glow:SetHidden(not row.flash)
+    r.tag:SetHidden(not row.flash); r.tagBg:SetHidden(not row.flash)
+    if row.flash then
+        Paint(r.glow, Dim(col, 0.55))
+        Paint(r.tagBg, Dim(col))
+        r.tagBg:SetDimensions(tagW, 20)
+        r.tagBg:ClearAnchors(); r.tagBg:SetAnchor(LEFT, r, LEFT, x, 0)
+        r.tag:SetDimensions(tagW, 20)
+        r.tag:ClearAnchors(); r.tag:SetAnchor(LEFT, r, LEFT, x, 0)
+    end
+    r.carrier:SetHidden(false)
+    r.carrier:SetText(row.right or "")
+    Paint(r.carrier, row.right == "dropped" and C_MUTED or C_TEXT)
+    r.time:SetText(row.flash and "now" or Clock(row.since))
+    Paint(r.time, C_TEXT)
 end
 
 function KD:Visible()
@@ -699,12 +1057,13 @@ function KD:Render()
     -- War list only where the map has keeps (Cyrodiil, Imperial City).
     local warOn = sv.warOn and ((not IsPlayerInAvAWorld) or IsPlayerInAvAWorld())
     -- WAR header and score line
-    tlw.head:SetHidden(not warOn)
+    local title = warOn and sv.showTitle ~= false   -- 1.4.3 "Show WAR title"
+    tlw.head:SetHidden(not title)
     local sc = (warOn and sv.showScore) and self:Scores() or nil
     for i = 1, 3 do tlw.segs[i]:SetHidden(not sc) end
     tlw.score:SetHidden(not sc); tlw.nextIn:SetHidden(not sc)
     if warOn then
-        Place(tlw.head, tlw, y); y = y + 22
+        if title then Place(tlw.head, tlw, y); y = y + 22 end
         if sc then
             local x, gap = 0, 2
             local usable = PW - 2 * gap
@@ -755,6 +1114,27 @@ function KD:Render()
     tlw.more:SetHidden(not moreText)
     if moreText then
         tlw.more:SetText(moreText); Place(tlw.more, tlw, y, 2); y = y + 22
+    end
+
+    -- 1.4.3 SCROLLS: hidden, headings too, while every scroll is home.
+    local srows = (warOn and sv.showScrolls ~= false and self.scrollRows) or {}
+    local anyS = #srows > 0
+    tlw.sHead:SetHidden(not anyS); tlw.sCarried:SetHidden(not anyS)
+    if anyS then
+        y = y + 6
+        Place(tlw.sHead, tlw, y, 8)
+        Place(tlw.sCarried, tlw, y, PW - (TIME_W + 14) - 160)
+        y = y + 20
+    end
+    for i, r in ipairs(tlw.srows) do
+        local row = srows[i]
+        if row then
+            self:DrawScrollRow(r, row)
+            Place(r, tlw, y)
+            y = y + ROW_H + ROW_GAP
+        else
+            r:SetHidden(true)
+        end
     end
     if warOn then y = y + 8 end
 
@@ -825,6 +1205,13 @@ function KD:TickInner()
     end
     if self.sv.warOn and ((not IsPlayerInAvAWorld) or IsPlayerInAvAWorld()) then
         -- A map read that fails must not take the K:D down with it.
+        -- 1.4.3: flags and scrolls first (the war list uses the flags).
+        local okO, errO = pcall(self.ScanObjectives, self)
+        if not okO then
+            self.objFlags, self.scrollRows = nil, nil
+            self.lastError = "flags: " .. tostring(errO)
+            self.errorCount = (self.errorCount or 0) + 1
+        end
         local ok, err = pcall(self.ScanWar, self)
         if not ok then
             self.war = nil
@@ -832,7 +1219,7 @@ function KD:TickInner()
             self.errorCount = (self.errorCount or 0) + 1
         end
     else
-        self.war = nil
+        self.war, self.scrollRows = nil, nil
     end
     self:Render()
 end
@@ -852,6 +1239,7 @@ function KD:OnPlayerActivated()
     self.wasInPvP = inPvP
     -- New zone: forget attack timers and flag data from the old one.
     self.attackStart, self.endedAt, self.flags = {}, {}, {}
+    self.scrollPrev, self.scrollSince, self.scrollFlash, self.scrollsPrimed = {}, {}, {}, nil
     self:Tick()
 end
 
@@ -883,6 +1271,17 @@ function KD:RegisterEvents()
         em:RegisterForEvent(ADDON_NAME .. "_Flag", EVENT_CAPTURE_AREA_STATUS, function(_, ...)
             self:OnCaptureStatus(...)
             self.flagSeen = (self.flagSeen or 0) + 1
+        end)
+    end
+    -- 1.4.3: a scroll picked up, dropped, returned or captured redraws at once.
+    if EVENT_ARTIFACT_SCROLL_STATE_CHANGED then
+        em:RegisterForEvent(ADDON_NAME .. "_Scroll", EVENT_ARTIFACT_SCROLL_STATE_CHANGED, function() self:Tick() end)
+    end
+    if EVENT_ARTIFACT_CONTROL_STATE then
+        em:RegisterForEvent(ADDON_NAME .. "_Artifact", EVENT_ARTIFACT_CONTROL_STATE, function(_, ...)
+            local ok, err = pcall(self.OnArtifact, self, ...)
+            if not ok then self.lastError = "scroll event: " .. tostring(err) end
+            self:Tick()
         end)
     end
     if EVENT_HIDE_OBJECTIVE_STATUS then
@@ -992,12 +1391,20 @@ function KD:RegisterBadBatchMenu()
                       get = function() return sv.rows end,
                       set = function(v) sv.rows = v; Redraw() end,
                       disabled = WarOff },
+                    PlaceToggle("showTitle", "Show WAR title", "Shows the WAR heading at the top. Off moves the score line up."),
+                    PlaceToggle("showScrolls", "Elder Scrolls", "Lists each Elder Scroll that is carried or dropped, with who has it. Its row lights up for 6 seconds when it is taken, dropped, returned or captured."),
                     PlaceToggle("showScore", "Score line", "Shows each alliance's campaign score and the time to the next score."),
                     PlaceToggle("keepEnded", "Keep ended attacks for a minute", "A place that is no longer under attack stays on the list, faded, for one minute."),
                     { type = "info", label = "Places tracked", diag = true, value = function()
                         return string.format("%d, %d listed", self.keepsTracked or 0, self.war and #self.war or 0) end },
                     { type = "info", label = "Flag updates seen", diag = true, value = function()
                         return tostring(self.flagSeen or 0) end },
+                    { type = "info", label = "Flags", diag = true, value = function()
+                        return self.flagCount or "not read yet" end },
+                    { type = "info", label = "Flags here", diag = true, value = function()
+                        return self.flagsHere or "not read yet" end },
+                    { type = "info", label = "Scrolls", diag = true, value = function()
+                        return self.scrollText or "not read yet" end },
                     { type = "info", label = "Panel", diag = true, value = function()
                         local t = self.tlw
                         local onScreen = t and not t:IsHidden() and "on" or "off"

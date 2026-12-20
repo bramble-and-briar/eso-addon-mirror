@@ -1,5 +1,25 @@
 # Fury's Quality of Life changelog
 
+## 2026.12.19.06
+- More German wording fixes (group leader and death recap names).
+
+## 2026.12.19.05
+- **Translations:** texts the code wrote in lower case (fishing water names, the assistant kind tip) keep their capital letters in German. English is unchanged.
+
+## 2026.12.19.04
+- **German texts reviewed.** German wording corrected after a review, so terms match the game's own German. Every English text now carries a short note for translators. English is unchanged.
+
+## 2026.12.19.03
+- **New: Theme box.** Pick "Fury's theme" or the "ESO theme" (the game's own look) for all Fury addons at once, or for Quality of Life alone. Its windows, bars, alerts and chat lines follow it after a reload of the UI. Needs LibFury 2026.12.19.05.
+
+## 2026.12.19.02
+- **Leads window:** where each lead drops is now shown in your game language too. General words (treasure maps, safeboxes, bosses, nodes) are translated; place, boss and item names use the game's own name where known, otherwise English. English is unchanged.
+
+## 2026.12.19.01
+- **New: German, French, Spanish, Russian, Japanese and Chinese.** The addon is ready for other languages: it shows its texts in the language your game client uses. Every text moved into lang/en.lua, with one file per language next to it. These are first translations, using the game's own terms where possible; better wording is welcome. English is unchanged.
+- Still in English: what the addon puts in the group chat box (chest, heavy sack and who pulled lines), the check and debug commands (/fqol binddebug, chargedebug, fooddebug, writcheck and the like), the names Suggest build names makes.
+- Needs a full game restart (not just /reloadui) the first time, because new files were added. Needs LibFury 2026.12.19.04 or newer.
+
 ## 2026.12.18.09
 - **Tidy-up for the ESOUI code check.** A few lines rewritten so the ESOUI checker passes them (no behavior change).
 

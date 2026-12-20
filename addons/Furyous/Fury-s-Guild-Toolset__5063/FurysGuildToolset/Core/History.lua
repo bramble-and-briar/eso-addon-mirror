@@ -299,8 +299,8 @@ function History:MaybeFinishBackfill()
     GT.sv.historyBackfillOld = nil
     local log = GT:GetModule("log")
     local added = #log.entries - (self.logCountBefore or #log.entries)
-    GT.Util.Print("History check done: %d %s the addon had missed %s now in the History log.", added,
-        added == 1 and "event" or "events", added == 1 and "is" or "are")
+    GT.Util.Print(GetString(FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_THE_ADDON_HAD), added,
+        added == 1 and (GetString(FURYSGUILDTOOLSET_EVENT)) or GetString(FURYSGUILDTOOLSET_EVENTS), added == 1 and (GetString(FURYSGUILDTOOLSET_IS)) or GetString(FURYSGUILDTOOLSET_ARE))
     GT:Rescan()
 end
 
@@ -512,7 +512,7 @@ function History:Start()
 
     lib:OnReady(function()
         if lib:IsGuildHistorySystemDisabled() then
-            GT.Util.Print("Guild history is disabled by the game right now, so history checks are paused.")
+            GT.Util.Print(GetString(FURYSGUILDTOOLSET_GUILD_HISTORY_IS_DISABLED_BY_THE))
             return
         end
         self.lib = lib
@@ -544,10 +544,10 @@ end
 local CATEGORY_NAME = {}
 local function CategoryName(category)
     if not next(CATEGORY_NAME) then
-        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_BANKED_ITEM] = "bank items"
-        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY] = "bank gold"
-        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_ROSTER] = "roster"
-        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_TRADER] = "trader sales"
+        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_BANKED_ITEM] = GetString(FURYSGUILDTOOLSET_BANK_ITEMS)
+        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_BANKED_CURRENCY] = GetString(FURYSGUILDTOOLSET_BANK_GOLD)
+        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_ROSTER] = GetString(FURYSGUILDTOOLSET_ROSTER)
+        CATEGORY_NAME[GUILD_HISTORY_EVENT_CATEGORY_TRADER] = GetString(FURYSGUILDTOOLSET_TRADER_SALES)
     end
     return CATEGORY_NAME[category] or tostring(category)
 end
@@ -557,32 +557,32 @@ function History:NoteRestart(guildId, category, readerName)
     if readerName ~= MAIN_READER then return end
     local reader = self:Reader(guildId, StreamKey(readerName, category))
     if reader.restarts > 1 then return end
-    GT.Util.Print("LibHistoire reset its saved %s history for %s. The Toolset restarted its reader and picks up where it stopped (/fgt status).",
+    GT.Util.Print(GetString(FURYSGUILDTOOLSET_LIBHISTOIRE_RESET_ITS_SAVED_HISTORY_FOR),
         CategoryName(category), GT.Util.GuildName(guildId))
 end
 
 function History:PrintStatus()
     local U = GT.Util
     if not self.stats or #self.stats == 0 then
-        U.Print("No history readers are running yet. LibHistoire may still be starting; try again in a minute.")
+        U.Print(GetString(FURYSGUILDTOOLSET_NO_HISTORY_READERS_ARE_RUNNING_YET))
         return
     end
-    U.Print("History this session (server requests are handled by LibHistoire; see its status window for download progress):")
+    U.Print(GetString(FURYSGUILDTOOLSET_HISTORY_THIS_SESSION_SERVER_REQUESTS_ARE))
     for _, guildId in ipairs(U.GetGuildIds()) do
         local parts = {}
         for _, stats in ipairs(self.stats) do
             if stats.guildId == guildId then
-                local range = stats.oldest and string.format(" (%s to %s)", os.date("%m-%d", stats.oldest), os.date("%m-%d %H:%M", stats.newest)) or ""
+                local range = stats.oldest and string.format(GetString(FURYSGUILDTOOLSET_TO_2), os.date("%m-%d", stats.oldest), os.date("%m-%d %H:%M", stats.newest)) or ""
                 local label = CategoryName(stats.category)
                 if stats.reader ~= MAIN_READER then label = stats.reader .. " " .. label end
                 parts[#parts + 1] = string.format("%s %d%s%s%s", label, stats.received, range,
-                    stats.live and "" or " |cFFC857still loading|r",
-                    (stats.restarts or 0) > 0 and string.format(" |cFFC857(restarted %d times after a LibHistoire reset)|r", stats.restarts) or "")
+                    stats.live and "" or GetString(FURYSGUILDTOOLSET_STILL_LOADING),
+                    (stats.restarts or 0) > 0 and string.format(GetString(FURYSGUILDTOOLSET_RESTARTED_TIMES_AFTER_A_LIBHISTOIRE_RESET), stats.restarts) or "")
             end
         end
-        U.Print("%s%s: %s", U.GuildName(guildId), GT:IsAlertGuild(guildId) and "" or " |cFF6B86(not ticked)|r",
+        U.Print("%s%s: %s", U.GuildName(guildId), GT:IsAlertGuild(guildId) and "" or GetString(FURYSGUILDTOOLSET_NOT_TICKED),
             #parts > 0 and table.concat(parts, ", ")
-            or (GT:IsAlertGuild(guildId) and "|cFF6B86no reader (LibHistoire has no cache for this guild)|r"
-                or "|cB4B0D8no history read. Tick it in Guild Toolset settings > 1. Guilds to get alerts from.|r"))
+            or (GT:IsAlertGuild(guildId) and (GetString(FURYSGUILDTOOLSET_NO_READER_LIBHISTOIRE_HAS_NO_CACHE))
+                or GetString(FURYSGUILDTOOLSET_NO_HISTORY_READ_TICK_IT_IN)))
     end
 end

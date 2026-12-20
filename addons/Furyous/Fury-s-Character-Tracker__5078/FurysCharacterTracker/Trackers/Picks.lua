@@ -6,30 +6,32 @@ local F = CT.Roster.FIELDS
 
 local function Pick(key, width, field, tip)
     return { key = key, title = F[field].title, width = width, value = function(e) return e.m[field] or "" end,
+             display = function(v) return CT.Roster.PickText(v) end,
              pick = { field = field, values = F[field].values }, tip = tip,
-             head = F[field].title .. ": your own pick. Click a cell to choose.\n" .. tip }
+             head = F[field].title .. GetString(FURYSCHARACTERTRACKER_YOUR_OWN_PICK_CLICK_A_CELL) .. tip }
 end
 
 CT.Track({
     id = "picks",
     columns = {
         -- The role as plain text, for the tabs where it is not the point.
-        { key = "role", title = "Role", width = 88, value = function(e) return e.m.role or "" end,
-          head = "Role: your own pick. Change it on the Roles & gear tab.", tip = function(e) return e.m.role end },
-        Pick("rolePick", 108, "role", "The role(s) you play this character in."),
-        Pick("dpsGear", 108, "dpsGear", "The DPS gear you have farmed for this character."),
-        Pick("roleGear", 124, "roleGear", "The tank or healer gear you have farmed for this character.\nFor a DPS/Healer: DPS gear = DPS role, this = healer role."),
-        Pick("plannedRace", 100, "plannedRace", "A race change you plan (blank = none)."),
-        { key = "note", title = "Note", width = 96, align = "left", note = true, value = function(e) return e.m.note or "" end,
-          head = "Note: anything you want to remember about this character. Click a cell to write one.",
-          tip = function(e) return (e.m.note or "No note yet.") .. "\n\nClick to edit." end },
+        { key = "role", title = GetString(FURYSCHARACTERTRACKER_ROLE_2), width = 88, value = function(e) return e.m.role or "" end,
+          display = function(v) return CT.Roster.PickText(v) end,
+          head = GetString(FURYSCHARACTERTRACKER_ROLE_YOUR_OWN_PICK_CHANGE_IT), tip = function(e) return CT.Roster.PickText(e.m.role) end },
+        Pick("rolePick", 108, "role", GetString(FURYSCHARACTERTRACKER_THE_ROLE_S_YOU_PLAY_THIS)),
+        Pick("dpsGear", 108, "dpsGear", GetString(FURYSCHARACTERTRACKER_THE_DPS_GEAR_YOU_HAVE_FARMED)),
+        Pick("roleGear", 124, "roleGear", GetString(FURYSCHARACTERTRACKER_THE_TANK_OR_HEALER_GEAR_YOU)),
+        Pick("plannedRace", 100, "plannedRace", GetString(FURYSCHARACTERTRACKER_A_RACE_CHANGE_YOU_PLAN_BLANK)),
+        { key = "note", title = GetString(FURYSCHARACTERTRACKER_NOTE_3), width = 96, align = "left", note = true, value = function(e) return e.m.note or "" end,
+          head = GetString(FURYSCHARACTERTRACKER_NOTE_ANYTHING_YOU_WANT_TO_REMEMBER),
+          tip = function(e) return (e.m.note or GetString(FURYSCHARACTERTRACKER_NO_NOTE_YET)) .. GetString(FURYSCHARACTERTRACKER_CLICK_TO_EDIT) end },
     },
     sections = function(e)
         local m = e.m
-        local section = { title = "Your picks", items = {
-            { "Role", m.role or "-" }, { "DPS gear", m.dpsGear or "-" },
-            { "Tank/healer gear", m.roleGear or "-" }, { "Planned race", m.plannedRace or "-" } } }
-        if m.note then section.lines = { "Note: " .. m.note } end
+        local section = { title = GetString(FURYSCHARACTERTRACKER_YOUR_PICKS), items = {
+            { GetString(FURYSCHARACTERTRACKER_ROLE_2), CT.Roster.PickText(m.role) or "-" }, { GetString(FURYSCHARACTERTRACKER_DPS_GEAR), CT.Roster.PickText(m.dpsGear) or "-" },
+            { GetString(FURYSCHARACTERTRACKER_TANK_HEALER_GEAR), CT.Roster.PickText(m.roleGear) or "-" }, { GetString(FURYSCHARACTERTRACKER_PLANNED_RACE), CT.Roster.PickText(m.plannedRace) or "-" } } }
+        if m.note then section.lines = { GetString(FURYSCHARACTERTRACKER_NOTE) .. m.note } end
         return { section }
     end,
     export = {

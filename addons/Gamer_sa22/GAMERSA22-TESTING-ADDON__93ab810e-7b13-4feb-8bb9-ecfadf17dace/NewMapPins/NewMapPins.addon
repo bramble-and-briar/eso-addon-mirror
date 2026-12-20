@@ -1,0 +1,64 @@
+## Title: |c4B8BFENew Map Pins|r
+## Description: Adds Treasure maps, Dungeon bosses, Skyshards, Chests, Lore books, Achivements and some other pins on map. Slash commands: /loc /pinsize 16-40
+## Author: |c4B8BFEHoft|r, |c4B8BFEart1ink|r, |c4B8BFEgamer_sa22|r
+## Version: 50.25
+## APIVersion: 101050
+## SavedVariables: MP_SavedVars MP_SavedGlobal MP_ChestData MP_ThievesTrove
+## DependsOn: LibSurfaceTools>=10 LibAsync>=30104
+## OptionalDependsOn: CustomCompassPins LibHarvensAddonSettings
+
+lang/default.lua
+lang/$(language).lua
+
+debug/profiler.lua
+debug/controls.xml
+debug/panel.lua
+
+main.lua
+
+achievements.lua
+bosses.lua
+chests.lua
+fishingnodes.lua
+lorebooks.lua
+skyshards.lua
+treasuremaps.lua
+unknownpoi.lua
+timebreaches.lua
+dynamicencounters.lua
+shrines.lua
+volendrung.lua
+portals.lua
+antiquities.lua
+imperialcity.lua
+trophies.lua
+
+extra.lua
+
+; Permission is hereby granted, free of charge, to any person obtaining a copy
+; of this software and associated documentation files (the "Software"), to deal
+; in the Software without restriction, including without limitation the rights
+; to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+; copies of the Software, and to permit persons to whom the Software is
+; furnished to do so, subject to the following conditions:
+;
+; The above copyright notice and this permission notice shall be included in
+; all copies or substantial portions of the Software.
+;
+; THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+; IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+; FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+; AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+; LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+; OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+; THE SOFTWARE.
+
+; DISCLAIMER:
+;
+; This Add-on is not created by, affiliated with or sponsored by ZeniMax
+; Media Inc. or its affiliates. The Elder Scrolls® and related logos are
+; registered trademarks or trademarks of ZeniMax Media Inc. in the United
+; States and/or other countries. All rights reserved.
+;
+; You can read the full terms at:
+; https://account.elderscrollsonline.com/add-on-terms

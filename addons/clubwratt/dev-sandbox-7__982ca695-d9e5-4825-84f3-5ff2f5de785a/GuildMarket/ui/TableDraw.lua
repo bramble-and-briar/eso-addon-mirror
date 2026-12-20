@@ -31,6 +31,10 @@
 -- reading is final a row in sight is drawn dimmed (a reading past ui/Table.lua's wait). A row's frame, its
 -- icon, whether it is a heading and whether a group's line runs along its top (TableSections.Line: asked of every
 -- row in sight at each painting, since the row above it may have changed) are set on its control only where they
+-- differ from what the control shows. A row a view's span(row, place) gives words for is drawn as those words across
+-- the row after its icon (the icon the span gives, in the icon column's place), no cell asked and no frame: a row of
+-- another kind among the table's (the Market's saved searches), which the cursor stops on as on any row. They are
+-- set only where they
 -- differ from what the control shows; they are children of the row's control, so they move with it. Where the
 -- window stands in the list is shown by the fade at an edge with rows beyond (Fade) and the scroll bar (Bar).
 local GM = GuildMarket
@@ -103,11 +107,17 @@ local FAILED, NOTHING = 1, 2
 -- Words a row's cells, or its heading across the row, and sets its frame and icon. True where a cell's words
 -- changed.
 local function Word(self, slot, row, heading)
+  local span, spanIcon = nil, nil
+  if self.spanOf and not heading then
+    local ran, text, icon = Guard.Call("a span of the table", self.spanOf, row, self.place)
+    span, spanIcon = ran and text or nil, ran and icon or nil
+  end
   Show(slot, "heading", heading, Words)
-  local path, changed = nil, false
+  Show(slot, "span", span, Words)
+  local path, changed = spanIcon, false
   for c = 1, self.columnCount do
     local column = self.columns[c]
-    if heading then
+    if heading or span then
       changed = Text(self, slot, c, "") or changed
     elseif c == self.iconAt then
       changed = Text(self, slot, c, "") or changed   -- an icon's cell holds no words, whatever a view before set there
@@ -125,7 +135,7 @@ local function Word(self, slot, row, heading)
   end
   Show(slot, "icon", type(path) == "string" and path ~= "" and path or nil, Texture)
   local color = nil
-  if self.frameOf and not heading then
+  if self.frameOf and not heading and not span then
     local ran, made = Guard.Call("a row's frame", FrameOf, self.frameOf, row, self.place)
     color = ran and made or nil
   end

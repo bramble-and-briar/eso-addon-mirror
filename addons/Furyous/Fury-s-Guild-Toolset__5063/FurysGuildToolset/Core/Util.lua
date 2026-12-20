@@ -2,6 +2,13 @@ local GT = FurysGuildToolset
 local U = {}
 GT.Util = U
 
+-- 2026.12.19.11: a word put inside a sentence in lower case. German writes nouns with a
+-- capital letter, so it stays as it is there.
+function U.Lower(text)
+    if GetCVar("language.2") == "de" then return text end
+    return zo_strlower(text)
+end
+
 -- Shows a pop-up window (export/copy, confirm, text box, alert) in front of the Toolset
 -- window (1.14.1). 1.34.85: LibFury keeps one order for every Fury window, so the pop-up is in
 -- front of them all.
@@ -82,7 +89,7 @@ function U.FormatDuration(seconds)
 end
 
 function U.FormatAgo(timestamp)
-    return U.FormatDuration(GetTimeStamp() - (timestamp or 0)) .. " ago"
+    return U.FormatDuration(GetTimeStamp() - (timestamp or 0)) .. GetString(FURYSGUILDTOOLSET_AGO)
 end
 
 function U.FormatDate(timestamp)

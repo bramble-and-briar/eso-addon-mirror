@@ -7,6 +7,11 @@
 			<Action name = "PVPTOOLS_QUEST_TIMERS">
 				<Down>PVPTools.QuestShare.DisplayQuestTimers()</Down>
 			</Action>
+			<Action name = "PVPTOOLS_ICBOSS_TIMER">
+				<Down>
+					PVPTools.QOL.ToggleImperialCityBossTimer()
+				</Down>
+			</Action>
 			<Action name = "PVPTOOLS_USE_RECALL">
 				<Down>PVPTools.QOL.UseRecallStone()</Down>
 			</Action>

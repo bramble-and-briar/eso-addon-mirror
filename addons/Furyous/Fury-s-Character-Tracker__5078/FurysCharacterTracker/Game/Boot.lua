@@ -203,7 +203,8 @@ function OnPlayerActivated()
     zo_callLater(function() CT.Window:Warm() end, 30000)   -- 2026.12.11.08: board cells ready before the first open
     if CT.sv.exportPending then
         CT.sv.exportPending = false
-        U.Print(X.EXPORT_SAVED, U.Count(#CT.sv.exportRows - 1, GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS)))
+        local rows = #CT.sv.exportRows - 1
+        if rows == 1 then U.Print(X.EXPORT_SAVED_ONE) else U.Print(X.EXPORT_SAVED, rows) end
     end
 end
 

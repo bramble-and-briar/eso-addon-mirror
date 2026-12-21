@@ -35,8 +35,9 @@ local MAX_TRIES = 5
 local SCAN_DELAY_MS = 1500  -- a big guild bank says "ready" a few times while it loads
 local FREE_SLOTS = 2
 
+-- one, many: ids of the whole count phrase ("%d stack", "%d stacks").
 local function Plural(n, one, many)
-    return string.format("%d %s", n, n == 1 and one or many)
+    return string.format(GetString(n == 1 and one or many), n)
 end
 
 
@@ -185,7 +186,7 @@ function Restack:KeyText()
     if not self.list then return GetString(FURYSGUILDTOOLSET_RESTACK_CHECKING_THE_BANK) end
     local n = #self.list
     if n == 0 then return GetString(FURYSGUILDTOOLSET_NOTHING_TO_RESTACK_RESCAN) end
-    return string.format(GetString(FURYSGUILDTOOLSET_RESTACK_STACKS), n, n == 1 and (GetString(FURYSGUILDTOOLSET_ITEM)) or GetString(FURYSGUILDTOOLSET_ITEMS), self.stacks or 0)
+    return string.format(GetString(FURYSGUILDTOOLSET_RESTACK_ITEMS_STACKS), Plural(n, FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY), self.stacks or 0)
 end
 
 function Restack:UpdateKeys()
@@ -218,7 +219,7 @@ function Restack:Rescan()
     if n == 0 then
         GT.Theme.Alert(GetString(FURYSGUILDTOOLSET_NOTHING_TO_RESTACK), "good", 1800, GetString(FURYSGUILDTOOLSET_EVERY_ITEM_IN_THIS_GUILD_BANK))
     else
-        GT.Theme.Alert(string.format(GetString(FURYSGUILDTOOLSET_TO_RESTACK), Plural(n, GetString(FURYSGUILDTOOLSET_ITEM), GetString(FURYSGUILDTOOLSET_ITEMS))), "info", 1800, string.format(GetString(FURYSGUILDTOOLSET_STACKS_CAN_BECOME), self.stacks, self.after))
+        GT.Theme.Alert(string.format(GetString(FURYSGUILDTOOLSET_TO_RESTACK), Plural(n, FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY)), "info", 1800, string.format(GetString(FURYSGUILDTOOLSET_STACKS_CAN_BECOME), self.stacks, self.after))
     end
 end
 
@@ -234,8 +235,8 @@ function Restack:Ask()
         return
     end
     local n = #list
-    local body = string.format(GetString(FURYSGUILDTOOLSET_SIT_IN_PART_STACKS_GUILD_TOOLSET),
-        n, n == 1 and (GetString(FURYSGUILDTOOLSET_ITEM)) or GetString(FURYSGUILDTOOLSET_ITEMS), self.stacks, self.stacks, self.after, self.stacks - self.after)
+    local body = string.format(GetString(FURYSGUILDTOOLSET_ITEMS_SIT_IN_PART_STACKS),
+        Plural(n, FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY), self.stacks, self.stacks, self.after, self.stacks - self.after)
     GT.Theme.Confirm(string.format(GetString(FURYSGUILDTOOLSET_RESTACK_THE_GUILD_BANK), U.GuildName(guildId)), body, GetString(FURYSGUILDTOOLSET_RESTACK), function()
         if IsGuildBankOpen() and not self.run and GetSelectedGuildBankId() == guildId then self:Start(list, guildId) end
     end)
@@ -536,14 +537,14 @@ function Restack:LastText(guildId)
     if not self.sv.enabled then return nil end
     local last = self.sv.last and self.sv.last[guildId]
     if not last then return GetString(FURYSGUILDTOOLSET_NOT_RESTACKED_YET) end
-    return string.format(GetString(FURYSGUILDTOOLSET_LAST_RESTACK_FREED), U.FormatAgo(last.ts), Plural(last.freed, GetString(FURYSGUILDTOOLSET_SLOT), GetString(FURYSGUILDTOOLSET_SLOTS_2)))
+    return string.format(GetString(FURYSGUILDTOOLSET_LAST_RESTACK_FREED), U.FormatAgo(last.ts), Plural(last.freed, FURYSGUILDTOOLSET_N_SLOT_ONE, FURYSGUILDTOOLSET_N_SLOTS_MANY))
 end
 
 function Restack:Summary(run)
     if run.done == 0 then return GetString(FURYSGUILDTOOLSET_NOTHING_WAS_RESTACKED) end
     local freed = run.stacksBefore - run.stacksAfter
-    return string.format(GetString(FURYSGUILDTOOLSET_RESTACKED_IN_TO_FREED), Plural(run.done, GetString(FURYSGUILDTOOLSET_ITEM), GetString(FURYSGUILDTOOLSET_ITEMS)),
-        U.GuildName(run.guildId), Plural(run.stacksBefore, GetString(FURYSGUILDTOOLSET_STACK), GetString(FURYSGUILDTOOLSET_STACKS)), run.stacksAfter, Plural(freed, GetString(FURYSGUILDTOOLSET_SLOT), GetString(FURYSGUILDTOOLSET_SLOTS_2)))
+    return string.format(GetString(FURYSGUILDTOOLSET_RESTACKED_IN_TO_FREED), Plural(run.done, FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY),
+        U.GuildName(run.guildId), Plural(run.stacksBefore, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY), run.stacksAfter, Plural(freed, FURYSGUILDTOOLSET_N_SLOT_ONE, FURYSGUILDTOOLSET_N_SLOTS_MANY))
 end
 
 function Restack:Finish()
@@ -635,7 +636,7 @@ function Restack:BuildWindow()
     values:SetFont(T.FONT_BODY)
     values:SetColor(T.TEXT:UnpackRGBA())
     values:SetAnchor(TOPLEFT, win, TOPLEFT, 190, 54)
-    local close = T.Button("$(parent)Close", win, GetString(FURYSGUILDTOOLSET_CLOSE), function() win:SetHidden(true) end, GetString(FURYSGUILDTOOLSET_CLOSES_THIS_SUMMARY))
+    local close = T.Button("$(parent)Close", win, GetString(SI_DIALOG_CLOSE), function() win:SetHidden(true) end, GetString(FURYSGUILDTOOLSET_CLOSES_THIS_SUMMARY))
     close:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
 
     self.win, self.winTitle, self.winText, self.winFill, self.winPct, self.winStop = win, title, text, fill, pct, stop
@@ -672,7 +673,7 @@ end
 function Restack:ShowWindow()
     if not self.win then self:BuildWindow() end
     self:WindowMode(false)
-    self.winTitle:SetText(GetString(FURYSGUILDTOOLSET_RESTACKING) .. U.GuildName(self.run.guildId) .. GetString(FURYSGUILDTOOLSET_GUILD_BANK))
+    self.winTitle:SetText(string.format(GetString(FURYSGUILDTOOLSET_RESTACKING_GUILD_BANK), U.GuildName(self.run.guildId)))
     self:UpdateWindow()
     self.win:SetHidden(false)
     GT.Theme.OnTop(self.win)

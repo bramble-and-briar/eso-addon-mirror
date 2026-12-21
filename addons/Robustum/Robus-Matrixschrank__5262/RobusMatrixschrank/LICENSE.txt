@@ -1,0 +1,14 @@
+Robus´Matrixschrank — LICENSE / LIZENZ
+Copyright © 2026 Robustum. Alle Rechte vorbehalten / All rights reserved.
+
+DEUTSCH
+Die kostenlose Installation und Nutzung des Addons für The Elder Scrolls Online ist gestattet. Hierfür notwendige Kopien sowie persönliche Sicherungskopien sind erlaubt.
+Ohne vorherige ausdrückliche Genehmigung des Rechteinhabers sind Bearbeitung, Weiterverbreitung, öffentliche Bereitstellung und Veröffentlichung eigener oder veränderter Versionen der geschützten Bestandteile nicht gestattet, soweit gesetzlich zulässig. Zwingende gesetzliche Rechte bleiben unberührt.
+Offizielle Veröffentlichungen und Updates erfolgen durch Robustum. Freiwillige finanzielle Unterstützung ist keine Voraussetzung für die Nutzung.
+Diese Lizenz gilt ausschließlich für Bestandteile, an denen Robustum die entsprechenden Rechte besitzt. Fremde Bibliotheken, Spielinhalte und sonstige Drittinhalte unterliegen ihren jeweiligen Lizenzbedingungen. Gesetzliche Haftungsregelungen bleiben unberührt.
+
+ENGLISH
+Free installation and use of the add-on for The Elder Scrolls Online are permitted. Copies necessary for such use and personal backup copies are permitted.
+Modification, redistribution, public availability and publication of independent or modified versions of protected components require the prior express permission of the rights holder, to the extent permitted by law. Mandatory statutory rights remain unaffected.
+Official releases and updates are issued by Robustum. Voluntary financial support is not a condition of use.
+This license applies only to components for which Robustum holds the relevant rights. Third-party libraries, game content and other third-party materials remain subject to their respective license terms. Statutory liability rules remain unaffected.

@@ -29,9 +29,12 @@
 --   Tree.KEY                     "GuildMarketCategories": where a saved search keeps a value no one category stands
 --                                for (the trader runs it as a search of the whole store, and ignores the key)
 --   Tree.Filed(value, ok, cats) -> on   fills ok[code] (emptied first) with true for each facts/Answers filing code a
---                                shown node's items are kept by, and cats[1..n] with the Market's categories its
---                                headers may hold, for an item not yet filed (TradeSearch.Holds). False, both left
---                                empty, where every category shows
+--                                shown node's items are kept by, and for each filing no node has whose category's
+--                                own node is shown (its subcategory one the category made none for), and
+--                                cats[1..n] with the Market's categories its headers may hold (TradeSearch.Holds),
+--                                for an item not yet filed or filed nowhere: each header not hidden whole under a
+--                                "-" value, each shown whole under a "+". False, both left empty, where every
+--                                category shows
 --   Tree.Words(value) -> text    the value in a few words: "All", the path of the one node ("Weapons / One-Handed"),
 --                                "All but Furnishings", "Glyphs + Motifs", "12 of 140"
 local GM = GuildMarket
@@ -46,6 +49,7 @@ Tree.KEY = "GuildMarketCategories"
 local shown, named = {}, {}      -- scratch: by node, whether a leaf is shown; the ids a value names
 local leaves, full, empty = {}, {}, {}   -- scratch: by node, its leaves; whether all or none of them are shown
 local ids = {}
+local noded, whole = {}, {}     -- scratch: the filings a node has; by category key, whether its own node is shown
 
 function Tree.Present()
   return TradeSearch.Present()
@@ -200,10 +204,58 @@ function Tree.FromSearch(search)
   return ""
 end
 
-function Tree.Filed(value, ok, cats)
-  for code in pairs(ok) do
-    ok[code] = nil
+local function Clear(t)
+  for key in pairs(t) do
+    t[key] = nil
   end
+end
+
+-- Fills ok with the filings shown: each shown node's, and each no node has whose category's own node is shown (the
+-- game's test names the subcategory of an item's type where its category made none for that type, its one type
+-- making its one subcategory All: a bow, a restoration staff, a food or a drink recipe;
+-- tradinghousecategories_shared.lua:282-285, :378, :726).
+local function Shown(nodes, ok)
+  Clear(noded)
+  Clear(whole)
+  for i = 1, #nodes do
+    local node = nodes[i]
+    if node.filing then
+      local code = Answers.FilingCode(node.filing)
+      ok[code or 0], noded[node.filing] = code and not empty[i] or nil, true
+      if not (node.parent and nodes[node.parent].key == node.key) then
+        whole[node.key] = not empty[i]          -- (a category's own node: under it, all its subcategories')
+      end
+    end
+  end
+  local code, text = 1, Answers.Filing(1)
+  while text do
+    local slash = not noded[text] and string.find(text, "/", 1, true)
+    if slash and whole[string.sub(text, 1, slash - 1)] then
+      ok[code] = true
+    end
+    code, text = code + 1, Answers.Filing(code + 1)
+  end
+end
+
+-- Fills cats with the Market's categories of the headers an item the tree cannot place goes by (its filing never
+-- asked, or none: the game's test of every consumable takes nothing): under a "-" each header not hidden whole,
+-- under a "+" each shown whole, so what is not known keeps the value's sign.
+local function Held(nodes, value, cats)
+  local plus, seen = string.sub(value, 1, 1) == "+", {}
+  for i = 1, #nodes do
+    if nodes[i].depth == 1 and (plus and full[i] or not plus and not empty[i]) then
+      local holds = TradeSearch.Holds(nodes[i].header)
+      for k = 1, #holds do
+        if not seen[holds[k]] then
+          seen[holds[k]], cats[#cats + 1] = true, holds[k]
+        end
+      end
+    end
+  end
+end
+
+function Tree.Filed(value, ok, cats)
+  Clear(ok)
   for i = #cats, 1, -1 do
     cats[i] = nil
   end
@@ -211,26 +263,8 @@ function Tree.Filed(value, ok, cats)
     return false
   end
   local nodes = Read(value)
-  local header = {}
-  for i = 1, #nodes do
-    local node = nodes[i]
-    if node.filing and not empty[i] then
-      local code = Answers.FilingCode(node.filing)
-      if code then
-        ok[code] = true
-      end
-      header[node.header] = true
-    end
-  end
-  local seen = {}
-  for h in pairs(header) do
-    local holds = TradeSearch.Holds(h)
-    for k = 1, #holds do
-      if not seen[holds[k]] then
-        seen[holds[k]], cats[#cats + 1] = true, holds[k]
-      end
-    end
-  end
+  Shown(nodes, ok)
+  Held(nodes, value, cats)
   return true
 end
 

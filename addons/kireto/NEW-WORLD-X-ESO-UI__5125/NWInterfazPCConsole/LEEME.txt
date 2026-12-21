@@ -1,4 +1,4 @@
-NEW WORLD x ESO UI P/C  v1.4.25  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
+NEW WORLD x ESO UI P/C  v1.4.29  ·  Addon para The Elder Scrolls Online (teclado, mando y consola)
 =====================================================================================
 
 NEW WORLD x ESO UI para teclado, mando y consola: el mismo HUD, inventario, vista de
@@ -86,6 +86,44 @@ DIVULGACIÓN DE IA / AI DISCLOSURE
   This add-on's code was written with the help of an AI coding assistant
   (Claude by Anthropic), following the author's designs; every release is
   tested in game before upload.
+
+NOVEDADES 1.4.29
+- Habilidades que cambian de icono con sus acumulaciones (Latigazo de poder,
+  etc.): ya no se quedan con el icono equivocado al acabarse. Al cambiar los
+  efectos y una vez por segundo se comprueba que el icono de cada casilla sea
+  el que da el juego; si no, se pone el bueno (no se toca durante el cambio de
+  barra ni en casillas con objetos).
+
+NOVEDADES 1.4.28
+- Habilidades con acumulaciones (todas las clases): brillan mientras tienen
+  acumulaciones para usar, con el brillo propio de la habilidad que da el
+  juego (el de fuego en el caballero dragón, etc.). Por ejemplo Latigazo de
+  poder / volcánico con sus 5 acumulaciones, Armamento ligado, Crux del
+  Arcanista o Furia hirviente. Concentración siniestra y sus mejoras siguen
+  brillando solo con 5 (Determinación despiadada con 4). Como en el juego, no
+  brillan mientras no se pueden usar (sin recursos o en espera).
+- El brillo ahora se ve: se dibuja dentro del propio botón del juego, por
+  encima de su icono y debajo de los números (antes quedaba debajo del icono
+  y no se veía), y sumando luz como en el juego.
+- /nwuic pilas dice también si cada casilla brilla y qué brillo usa.
+
+NOVEDADES 1.4.27
+- Minimapa: al viajar a un jugador (o tras cualquier pantalla de carga) ya no
+  se queda de un solo color. El juego a veces da un momento el mapa incompleto
+  (una sola pieza estirada); ahora se vuelve a mirar unas veces después de
+  cargar y, una vez por segundo, se comprueba que cada pieza del mapa sea la
+  buena. Si alguna llegó vacía o de otro mapa, se vuelve a poner sola.
+- /nwuic minimapa dice cuántas piezas tiene el mapa y si todas están bien.
+
+NOVEDADES 1.4.26
+- Estadísticas comparan el objeto que miras: al pasar el ratón o el mando por
+  una pieza equipable de la mochila o del banco, el cuadro de estadísticas
+  muestra cómo quedarías si te la pusieras, como en el panel del juego con
+  mando: en VERDE con flecha arriba lo que mejora y en ROJO con flecha abajo lo
+  que empeora (flechas y colores del propio juego). Al salir vuelve a tus
+  valores. Nombres en negrita y números con la letra de estadísticas del juego.
+  El cuadro no cambia de tamaño ni de sitio, así que la navegación con mando y
+  teclado sigue igual.
 
 NOVEDADES 1.4.25
 - Minimapa compatible con HarvestMap: muestra sus puntos de recolección cercanos

@@ -29,7 +29,7 @@ end
 local function TileBox(tile)
     local tip = CC.TileTip(tile)
     return {
-        type = "checkbox", name = GetString(FURYSCOMMANDCENTER_TILE) .. tile.name,
+        type = "checkbox", name = zo_strformat(GetString(FURYSCOMMANDCENTER_TILE_NAME), tile.name),
         tooltip = ((tip and tip ~= "") and (tip .. "\n") or "") .. (tile.essential and (GetString(FURYSCOMMANDCENTER_ON_FROM_THE_START)) or GetString(FURYSCOMMANDCENTER_STARTS_TURNED_OFF)),
         getFunc = function() return CC.TileOn(tile) end,
         setFunc = function(on) CC.SetTileOn(tile, on) end,
@@ -40,9 +40,7 @@ end
 local function Options()
     local options = {
         { type = "description",
-          text = GetString(FURYSCOMMANDCENTER_ONE_PLACE_FOR_ALL_OF_FURY) ..
-                 GetString(FURYSCOMMANDCENTER_WITH_A_CARD_PER_ADDON_THE) ..
-                 GetString(FURYSCOMMANDCENTER_THE_INBOX_START_TURNED_OFF_NEW) },
+          text = GetString(FURYSCOMMANDCENTER_ONE_PLACE_FOR_ALL_OF_FURY_S_ADDONS) },
         -- 1.0.32: the same two buttons, in the same order, as every Fury addon. Open the inbox
         -- moved into the Inbox box.
         { type = "button", name = GetString(FURYSCOMMANDCENTER_START_HERE), width = "half",
@@ -89,9 +87,7 @@ local function Options()
           tooltip = GetString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_2),
           controls = {
             { type = "description",
-              text = GetString(FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_NOW) ..
-                     GetString(FURYSCOMMANDCENTER_A_WATCHED_PLAYER_JOINING_RESEARCH_DONE) ..
-                     GetString(FURYSCOMMANDCENTER_KEPT_FOR_14_DAYS_AT_MOST) },
+              text = GetString(FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_NOW_THE_INBOX_KEEPS) },
             { type = "checkbox", name = GetString(FURYSCOMMANDCENTER_KEEP_MESSAGES_FROM_YOUR_FURY_ADDONS),
               tooltip = GetString(FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS),
               getFunc = function() return CC.saved.inboxOn == true end,
@@ -145,11 +141,10 @@ local function Options()
         local controls = {}
         if entry.builtin then
             controls[#controls + 1] = { type = "description",
-                text = GetString(FURYSCOMMANDCENTER_USEFUL_WITH_NO_OTHER_ADDON_EACH) ..
-                       GetString(FURYSCOMMANDCENTER_BAG_SPACE_IS_LEFT_OUT_WHILE) }
+                text = GetString(FURYSCOMMANDCENTER_USEFUL_WITH_NO_OTHER_ADDON_BAG_SPACE_IS_LEFT_OUT) }
         else
             controls[#controls + 1] = { type = "checkbox", name = GetString(FURYSCOMMANDCENTER_ITS_BUTTON_WHEN_NO_TILE_SHOWS),
-                tooltip = GetString(FURYSCOMMANDCENTER_SHOWS_A_PLAIN_BUTTON_FOR) .. entry.name .. GetString(FURYSCOMMANDCENTER_ON_THE_STRIP_WHILE_NONE_OF),
+                tooltip = zo_strformat(GetString(FURYSCOMMANDCENTER_SHOWS_A_PLAIN_BUTTON_FOR_ADDON), entry.name),
                 getFunc = function() return CC.saved.hiddenAddons[entry.name] ~= true end,
                 setFunc = function(on) CC.SetLauncherOn(entry, on) end,
                 default = true }
@@ -157,7 +152,8 @@ local function Options()
         for _, tile in ipairs(CC.TileList(entry.name)) do controls[#controls + 1] = TileBox(tile) end
         local name = entry.builtin and (GetString(FURYSCOMMANDCENTER_BUILT_IN_TILES_NO_OTHER_ADDON)) or entry.name
         options[#options + 1] = { type = "submenu", name = name, controls = controls,
-            tooltip = GetString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_4) .. (entry.builtin and (GetString(FURYSCOMMANDCENTER_THE_COMMAND_CENTER_ITSELF)) or entry.name) .. "." }
+            tooltip = entry.builtin and GetString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF_THE_COMMAND_CENTER)
+                or zo_strformat(GetString(FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF), entry.name) }
     end
 
     -- 1.0.12: the addons' boxes are sorted A to Z. The Command Center's own three boxes stay on

@@ -144,7 +144,7 @@ local function PaintCard(card, entry, list)
     if #list > 0 and busy == 0 then
         stateText = GetString(FURYSCOMMANDCENTER_ALL_CLEAR)
     elseif #list > 0 then
-        stateText = busy == 1 and (GetString(FURYSCOMMANDCENTER_N1_NEEDS_YOU)) or (busy .. GetString(FURYSCOMMANDCENTER_NEED_YOU))
+        stateText = busy == 1 and (GetString(FURYSCOMMANDCENTER_N1_NEEDS_YOU)) or zo_strformat(GetString(FURYSCOMMANDCENTER_N_NEED_YOU), tostring(busy))
         stateColor = LEVEL_COLOR[worst] or T.WARN
     end
     if card.furyStateText ~= stateText or card.furyStateColor ~= stateColor then
@@ -199,10 +199,10 @@ local function AddonCard(entry, list)
         card.furyState:SetAnchor(TOPRIGHT, card, TOPRIGHT, -12, 18)
         card.furyNone = Label(name .. "None", card, T.FONT_BODY, T.MUTED,
             GetString(FURYSCOMMANDCENTER_NOTHING_TO_REPORT_FROM_THIS_ADDON), CARD_W - 24)
-        card.furyOpen = Link(name .. "Open", card, GetString(FURYSCOMMANDCENTER_OPEN), 48, GetString(FURYSCOMMANDCENTER_OPENS) .. entry.name .. ".", function()
+        card.furyOpen = Link(name .. "Open", card, GetString(SI_URL_DIALOG_OPEN), 48, zo_strformat(GetString(FURYSCOMMANDCENTER_OPENS_NAME), entry.name), function()
             entry.open()
         end)
-        card.furySettings = Link(name .. "Settings", card, GetString(FURYSCOMMANDCENTER_SETTINGS_2), 72, GetString(FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF) .. entry.name .. ".", function()
+        card.furySettings = Link(name .. "Settings", card, GetString(SI_GAME_MENU_SETTINGS), 72, zo_strformat(GetString(FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF_ADDON), entry.name), function()
             if entry.settings then entry.settings() end
         end)
         card.furySettings:SetAnchor(LEFT, card.furyOpen, RIGHT, 16, 0)
@@ -248,7 +248,7 @@ local function MoreCard(more)
         card.furyName:SetAnchor(LEFT, card.furyIcon, RIGHT, 8, 0)
         card.furyAbout = Label(name .. "About", card, T.FONT_BODY, T.MUTED, "", CARD_W - 24)
         card.furyAbout:SetAnchor(TOPLEFT, card, TOPLEFT, 12, 50)
-        card.furyGet = SmallButton(name .. "Get", card, GetString(FURYSCOMMANDCENTER_GET_IT), GetString(FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF) .. more.name .. GetString(FURYSCOMMANDCENTER_IN_YOUR_WEB_BROWSER_THE_GAME) .. more.name .. ".", function()
+        card.furyGet = SmallButton(name .. "Get", card, GetString(FURYSCOMMANDCENTER_GET_IT), zo_strformat(GetString(FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF_ADDON), more.name), function()
             RequestOpenUnsafeURL(more.url)
         end)
     end
@@ -398,7 +398,7 @@ local function LayoutInbox()
             CC.RefreshView()
         end })
     local search = WINDOW_MANAGER:GetControlByName("FurysCommandCenterInboxSearch")
-        or T.SearchBox("FurysCommandCenterInboxSearch", child, 220, GetString(FURYSCOMMANDCENTER_SEARCH), function() CC.RefreshView() end,
+        or T.SearchBox("FurysCommandCenterInboxSearch", child, 220, GetString(SI_COLLECTIONS_BOOK_SEARCH_EDIT_DEFAULT), function() CC.RefreshView() end,
             GetString(FURYSCOMMANDCENTER_TYPE_PART_OF_A_MESSAGE_OR))
     if total > 0 then
         local picked, shown = drop.furyDrop.value, {}
@@ -441,7 +441,7 @@ local function LayoutInbox()
             CC.OpenMessage(item)
         end)
         row:SetHandler("OnMouseEnter", function(self)
-            local who = item.who and item.who ~= GetDisplayName() and (GetString(FURYSCOMMANDCENTER_ON_2) .. item.who) or ""
+            local who = item.who and item.who ~= GetDisplayName() and string.format(GetString(FURYSCOMMANDCENTER_ON_ACCOUNT), item.who) or ""
             T.ShowTip(self, item.addon .. "\n" .. item.text .. who .. GetString(FURYSCOMMANDCENTER_CLICK_TO_OPEN))
         end)
         row:ClearAnchors()

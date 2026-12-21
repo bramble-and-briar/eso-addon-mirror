@@ -21,7 +21,7 @@ CT.Track({
     columns = {
         { key = "riding", title = GetString(FURYSCHARACTERTRACKER_RIDING_2), width = 72, max = function(e) return e.c.ridingMax or CT.RIDING_MAX end,
           value = function(e) return e.c.riding or 0 end, tip = GetString(FURYSCHARACTERTRACKER_SPEED_STAMINA_CARRY_CAPACITY),
-          head = GetString(FURYSCHARACTERTRACKER_RIDING_SPEED_STAMINA_CARRY_CAPACITY_OUT) .. CT.RIDING_MAX .. GetString(FURYSCHARACTERTRACKER_N60_EACH) },
+          head = string.format(GetString(FURYSCHARACTERTRACKER_RIDING_SPEED_STAMINA_CARRY_CAPACITY_OUT_OF_N), CT.RIDING_MAX) },
         { key = "ridingLesson", title = GetString(FURYSCHARACTERTRACKER_RIDING_LESSON), width = 110,
           head = GetString(FURYSCHARACTERTRACKER_RIDING_LESSON_TIME_UNTIL_THIS_CHARACTER),
           value = function(e)
@@ -32,9 +32,9 @@ CT.Track({
           gold = function(v) return v < 0 end,
           tip = function(e)
               local c = e.c
-              if not c.ridingReadyAt then return GetString(FURYSCHARACTERTRACKER_RIDING_MAXED_2) .. (c.riding or 0) .. " / " .. (c.ridingMax or CT.RIDING_MAX) .. ")" end
+              if not c.ridingReadyAt then return string.format(GetString(FURYSCHARACTERTRACKER_RIDING_MAXED_N_OF_N), c.riding or 0, c.ridingMax or CT.RIDING_MAX) end
               if c.ridingReadyAt <= GetTimeStamp() then return GetString(FURYSCHARACTERTRACKER_A_RIDING_LESSON_IS_READY_VISIT) end
-              return GetString(FURYSCHARACTERTRACKER_NEXT_RIDING_LESSON_AT) .. U.DayTime(c.ridingReadyAt)
+              return string.format(GetString(FURYSCHARACTERTRACKER_NEXT_RIDING_LESSON_AT_TIME), U.DayTime(c.ridingReadyAt))
           end },
     },
     summary = function(e) return { CT.Trackers.Progress(GetString(FURYSCHARACTERTRACKER_RIDING_2), e.c.riding, e.c.ridingMax or CT.RIDING_MAX) } end,
@@ -42,7 +42,7 @@ CT.Track({
         local readyAt = e.c.ridingReadyAt
         if not readyAt then return {} end
         local ready = readyAt <= GetTimeStamp()
-        return { { title = GetString(FURYSCHARACTERTRACKER_DAILY), id = "daily", items = { { GetString(FURYSCHARACTERTRACKER_RIDING_LESSON), ready and (GetString(FURYSCHARACTERTRACKER_READY_2)) or GetString(FURYSCHARACTERTRACKER_AT) .. U.DayTime(readyAt), done = not ready } } } }
+        return { { title = GetString(FURYSCHARACTERTRACKER_DAILY), id = "daily", items = { { GetString(FURYSCHARACTERTRACKER_RIDING_LESSON), ready and (GetString(FURYSCHARACTERTRACKER_READY_2)) or string.format(GetString(FURYSCHARACTERTRACKER_AT_TIME), U.DayTime(readyAt)), done = not ready } } } }
     end,
     export = { { "Riding", function(e) return e.c.riding end } },
 })

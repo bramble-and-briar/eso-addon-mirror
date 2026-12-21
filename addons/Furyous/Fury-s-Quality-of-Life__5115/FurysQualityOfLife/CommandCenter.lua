@@ -40,7 +40,8 @@ local function Needs()
     end
     if sv.lockButtons then
         local n = UnlockedWorn()
-        if n > 0 then list[#list + 1] = string.format(GetString(FURYSQUALITYOFLIFE_WORN_NOT_LOCKED), n, n == 1 and (GetString(FURYSQUALITYOFLIFE_ITEM_IS)) or GetString(FURYSQUALITYOFLIFE_ITEMS_ARE)) end
+        if n == 1 then list[#list + 1] = GetString(FURYSQUALITYOFLIFE_N1_WORN_ITEM_IS_NOT_LOCKED)
+        elseif n > 1 then list[#list + 1] = string.format(GetString(FURYSQUALITYOFLIFE_N_WORN_ITEMS_ARE_NOT_LOCKED), n) end
     end
     return list, level
 end
@@ -79,6 +80,26 @@ CC:RegisterTile({
         return GetString(FURYSQUALITYOFLIFE_THE_COMBAT_LOG_IS_OFF)
     end,
     tip = GetString(FURYSQUALITYOFLIFE_LIGHTS_WHILE_THE_GAME_S_COMBAT),
+    open = function() QOL.OpenSettings() end,
+})
+
+-- 2026.12.20.05: groups in the Group finder window for a watched place that still need your role.
+CC:RegisterTile({
+    id = "FurysQualityOfLife.groupFinder",
+    addon = ADDON,
+    name = GetString(FURYSQUALITYOFLIFE_GF_CC_NAME),
+    glyph = "EsoUI/Art/LFG/LFG_indexIcon_groupFinder_up.dds",
+    order = 30,
+    count = function()
+        local n = QOL.GroupFinderWatchedOpen()
+        return n, "good"
+    end,
+    line = function()
+        local n, lines = QOL.GroupFinderWatchedOpen()
+        if n == 0 then return GetString(FURYSQUALITYOFLIFE_GF_CC_NONE) end
+        return table.concat(lines, "; ")
+    end,
+    tip = GetString(FURYSQUALITYOFLIFE_GF_CC_TIP),
     open = function() QOL.OpenSettings() end,
 })
 

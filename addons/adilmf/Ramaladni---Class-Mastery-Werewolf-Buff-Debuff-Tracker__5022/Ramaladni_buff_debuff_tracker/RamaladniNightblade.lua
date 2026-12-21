@@ -398,8 +398,7 @@ local function NBShareAbilityUsed(_,slot)
   NBShareMatchCast(nb.share.castAt)
 end
 local function NBPowerChanged(_,unitTag,_,powerType,value)
-  if unitTag~='player' or powerType~=COMBAT_MECHANIC_FLAGS_ULTIMATE or
-     type(value)~='number' then return end
+  if type(value)~='number' then return end
   local previous=nb.lastUltimate
   nb.lastUltimate=value
   if not previous or value<=previous then return end
@@ -444,7 +443,7 @@ local NB_NOCTURNAL_SOURCE_NAMES={
 }
 local function NBNocturnalEnergize(_,result,isError,abilityName,_,_,sourceName,sourceType,
                                   targetName,targetType,hitValue,powerType,_,_,_,targetId,abilityId)
-  if result~=ACTION_RESULT_POWER_ENERGIZE or isError or
+  if isError or
      powerType~=COMBAT_MECHANIC_FLAGS_ULTIMATE or hitValue~=2 then return end
   if GetUnitClassId('player')~=3 then return end
   -- Combat event targetType identifies the local player without a unit-tag ID.
@@ -507,14 +506,6 @@ local function NBIncomingDamage(_,result,isError,_,_,_,sourceName,sourceType,
   if isError or type(hitValue)~='number' or hitValue<=0 or
      not NBOwns(NB_EYE) then return end
   if targetName~=GetUnitName('player') then return end
-  -- Incoming damage only; don't identify another player's support/heals as
-  -- an attacker merely because the event target happens to be the player.
-  local damage=(result==ACTION_RESULT_DAMAGE) or
-    (result==ACTION_RESULT_CRITICAL_DAMAGE) or
-    (result==ACTION_RESULT_DOT_TICK) or
-    (result==ACTION_RESULT_DOT_TICK_CRITICAL) or
-    (result==ACTION_RESULT_BLOCKED_DAMAGE)
-  if not damage then return end
   nb.attacker={name=sourceName or '',id=tonumber(sourceId),at=LeadNow()}
 end
 local function NBDebug(input)

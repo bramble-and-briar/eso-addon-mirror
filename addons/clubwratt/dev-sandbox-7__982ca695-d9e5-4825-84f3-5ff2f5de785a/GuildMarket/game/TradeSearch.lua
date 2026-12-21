@@ -53,7 +53,8 @@
 --                                      items may be filed with no subcategory named; leaf true for a node with none
 --                                      under it
 --   TradeSearch.Holds(header) -> ids   the Market's categories (base/Categories) an item filed under the header may
---                                      be kept as: what the Market goes by for an item not yet filed
+--                                      be kept as: what the Market goes by for an item not yet filed, or filed
+--                                      nowhere
 --   TradeSearch.Place(search, key, sub)  sets the search's category and subcategory (the whole store for nil),
 --                                      its category's own filters kept where both have them, as Choose does
 --   TradeSearch.Pack(search) -> text   the search's quality, price and category's own filters as one text
@@ -447,7 +448,9 @@ end
 -- ---------------------------------------------------------------- what a search takes
 
 -- The first category whose own test takes the link, as LoadFromItem picks it, and the key of the subcategory that
--- test names (its first where it names none).
+-- test names: its first where it names none, or one the category has not (its one type made its one subcategory All,
+-- while its test names the type's: a bow, a restoration staff, a food or a drink recipe;
+-- tradinghousecategories_shared.lua:282-285, :378, :726).
 function TradeSearch.Filed(link)
   if not TradeSearch.Present() then
     return nil
@@ -455,7 +458,8 @@ function TradeSearch.Filed(link)
   for _, params in ipairs(ZO_TRADING_HOUSE_CATEGORY_PARAMS_LIST) do
     local contains, subKey = params:ContainsItem(link)
     if contains then
-      return params:GetKey() .. "/" .. (subKey or params:GetSubcategoryKey(1))
+      local own = subKey ~= nil and params:GetSubcategoryIndexForKey(subKey) ~= nil
+      return params:GetKey() .. "/" .. (own and subKey or params:GetSubcategoryKey(1))
     end
   end
   return false
@@ -627,7 +631,10 @@ end
 
 -- The Market's categories each header's items may be kept as (base/Categories, ItemInfo.Ask's rule): weapons,
 -- apparel and jewelry are the player's gear (gear, setgear), a companion's is companion, furnishings and glyphs
--- their own types. A header not named holds any category but those.
+-- their own types; consumables the recipes, plans, motifs, potions, food, writs and the rest of that tab (misc: a
+-- container), materials the craft bag and style materials, Misc the rest (misc). Misc too where an item may be one
+-- not yet answered (Figures: what it stands as till then), and a retired category with its parts. A header not
+-- named (one a patch of the game adds) holds any category but the gear's, furnishings' and glyphs'.
 local HOLDS = {
   TRADING_HOUSE_CATEGORY_HEADER_WEAPONS = { "gear", "setgear" },
   TRADING_HOUSE_CATEGORY_HEADER_APPAREL = { "gear", "setgear" },
@@ -635,6 +642,10 @@ local HOLDS = {
   TRADING_HOUSE_CATEGORY_HEADER_COMPANION_EQUIPMENT = { "companion" },
   TRADING_HOUSE_CATEGORY_HEADER_FURNISHINGS = { "furnishing" },
   TRADING_HOUSE_CATEGORY_HEADER_GLYPHS = { "glyph" },
+  TRADING_HOUSE_CATEGORY_HEADER_CONSUMABLES = { "provisioning", "plan", "motif", "potion", "food", "writ", "misc",
+    "recipe", "consumable" },
+  TRADING_HOUSE_CATEGORY_HEADER_MATERIALS = { "craftbag", "style", "material", "misc" },
+  TRADING_HOUSE_CATEGORY_HEADER_MISC = { "misc" },
 }
 local OWN = { gear = true, setgear = true, companion = true, furnishing = true, glyph = true }
 local rest = {}

@@ -604,56 +604,133 @@ local function boundary(term)
 	return endpoints[key],key=="enter combat" and "5" or "1"
 end
 local modifiers={another="次の",a="1",any="",more="追加の",additional="追加の",["any more"]="追加の",["an additional"]="追加の"}
-local exceptionAction={block="防御する",dodge="回避する",interrupt="妨害する"}
-local function boundedEffect(key)
-	local action,term,op
-	for _,link in ipairs({"until","while","unless","when","after"}) do
-		term,action=key:match("^"..link.." (.-), (.+)$")
-		if not action then action,term=key:match("^(.-) "..link.." (.+)$") end
-		if action then op=link;break end
-	end
-	local during=op~="until"
-	if not action or custom(action) or custom(term) then return end
-	for w in key:gmatch("[%a']+") do if custom(w) then return end end
-	local limit
-	if op=="when" or op=="after" then
-		local start,class=boundary(term)
-		local span
-		action,span=duration(action)
-		if not start or span=="" then return end
-		if term:find("^your last ") then start="自分の"..start end
-		local event=op=="when" and start.."と" or T.PlainPast(start,class).."後"
-		limit=event.."、"..span:sub(1,-4)
-	elseif during then
-		local name=effectNames[term:match("^(%a+) effect is active$")]
-		if name then limit=name..(op=="unless" and "が有効でないと" or "が有効な間は")
-		elseif op=="unless" then
-			local verb=exceptionAction[term:match("^you (%a+) an attack$")]
-			if not verb then return end
-			local span
-			action,span=duration(action)
-			limit="攻撃を"..T.NaiStem(verb,"s").."ない限り、"..span:gsub("、$","")
+-- Separate the outer exception from the duration and endpoint. A
+-- conjunction inside the exception never negates the endpoint.
+local exceptionAction={block={"attack","防御する","s"},dodge={"attack","回避する","s"},
+	interrupt={"attack","妨害する","s"},kill={"enemy","倒す","5"},defeat={"enemy","倒す","5"},
+	heal={"ally","回復する","s"},resurrect={"ally","蘇生する","s"}}
+local targetName={attack="攻撃",enemy="敵",ally="味方"}
+local conditionEvents={dies={"person","倒れる","1"},falls={"person","倒れる","1"}}
+local function exception(term)
+	local state=effectNames[term:match("^(%a+) effect is active$")]
+	if state then return state.."が有効でないと" end
+	term=term:match("^you (.+)$")
+	if not term then return end
+	local parts,join,shared={},nil,nil
+	while term do
+		local phrase,link,tail
+		-- Only split coordinators, never an article before the object.
+		local p=term:find(" and ",1,true)
+		local alt=term:find(" or ",1,true)
+		if alt and (not p or alt<p) then p=alt end
+		if p then
+			phrase=term:sub(1,p-1)
+			link,tail=term:sub(p):match("^ (%a+) (.+)$")
+			if not link or join and join~=link or #parts>=3 then return end
+			join=link
+			term=tail:gsub("^you ","")
+		else phrase,term=term,nil end
+		local verb,det,noun=phrase:match("^(%a+) (%a+) (%a+)$")
+		local action=exceptionAction[verb or phrase]
+		local obj
+		if (verb=="an" or verb=="the") and (det=="ally" or det=="enemy") and conditionEvents[noun] then
+			-- A new overt subject closes the previous clause. It cannot
+			-- silently fill a missing object in "block or an ally dies".
+			if shared or #parts==0 then return end
+			obj,action=targetName[det].."が",conditionEvents[noun]
+		else
+			if not action or shared and shared~=action[1] then return end
+			-- In "block or dodge an attack" the final object fills every
+			-- open slot. A different target or a dangling slot rejects the span.
+			if verb then
+				if action[1]~=noun or (det~="an" and det~="the") then return end
+			elseif not term then return end
+			obj=shared and "" or targetName[action[1]].."を"
+			shared=not verb and action[1] or nil
 		end
-	else
-		limit=boundary(term)
-		if limit then limit=limit.."まで" end
+		if not term and join~="and" then
+			parts[#parts+1]=obj..T.NaiStem(action[2],action[3]).."ない限り、"
+		elseif term and link=="and" then
+			parts[#parts+1]=obj..T.Stem(action[2],action[3]).."、かつ"
+		else parts[#parts+1]=obj..action[2]..(term and "か" or "場合を除き、") end
 	end
-	if not limit then return end
+	return table.concat(parts)
+end
+local boundaries={["until"]=true,["while"]=true,unless=true,when=true,after=true}
+local function splitLimits(s)
+	local terms={}
+	while true do
+		local op=s:match("^(%a+) ")
+		if not boundaries[op] then break end
+		local part,rest=s:sub(#op+2):match("^(.-), (.+)$")
+		if not rest or terms[op] then return end
+		terms[op],s=part,rest
+	end
+	local start,mode,action=1,nil,nil
+	for p,link,nextStart in s:gmatch("() (%a+)%f[%s]()") do
+		if boundaries[link] then
+			if terms[link] or mode==link then return end
+			local part=s:sub(start,p-1):gsub(",$","")
+			if mode then terms[mode]=part else action=part end
+			start,mode=nextStart+1,link
+		end
+	end
+	if mode then terms[mode]=s:sub(start) else action=s end
+	return action,terms
+end
+local function boundedEffect(key)
+	local action,terms=splitLimits(key)
+	if not action or custom(action) then return end
+	for _,term in pairs(terms) do if custom(term) then return end end
+	for w in key:gmatch("[%a']+") do if custom(w) then return end end
+	local during=not terms["until"]
+	local start,limit,active,unless="","","",""
+	if terms.unless then
+		unless=exception(terms.unless)
+		if not unless then return end
+	end
+	local onset=terms.when or terms.after
+	if terms.when and terms.after then return end
+	if onset then
+		local event,class=boundary(onset)
+		if not event then return end
+		if onset:find("^your last ") then event="自分の"..event end
+		start=(terms.when and event.."と" or T.PlainPast(event,class).."後").."、"
+	end
+	if terms["while"] then
+		local name=effectNames[terms["while"]:match("^(%a+) effect is active$")]
+		if not name then return end
+		active=name.."が有効な間は"
+	end
+	if not during then
+		local finish=boundary(terms["until"])
+		if not finish then return end
+		limit=finish.."まで"
+	end
+	local time
+	action,time=duration(action)
+	if onset and time=="" and during and not terms.unless then return end
+	if time~="" and not during then return end
+	limit=start..unless..active..limit..time:gsub("、$","")
+	if limit=="" then return end
 	local persistent=effectNames[action:match("^(%a+) effect persists$")]
-	if persistent and not during then return persistent.."は"..limit.."続く" end
+	if persistent and not during and not terms.unless then return persistent.."は"..limit.."続く" end
 	action=action:gsub(" can not "," cannot "):gsub(" can't "," cannot ")
 	local who,modal,verb,rest=action:match("^(.-) (can%a*) (%a+) *(.*)$")
 	if modal~="cannot" and modal~="can" then return end
 	local negative=modal=="cannot"
-	if op=="unless" and not negative then return end
+	if terms.unless and not negative then return end
 	if who=="you" and (verb=="gain" or verb=="earn") then
 		local word=rest:match("^(.+) stacks?$")
 		local amount=rest=="stacks" and "" or modifiers[word]
-		if amount then return limit..amount.."スタック"..(negative and (during and "を" or "は").."得られない" or "を得られる") end
+		if amount then
+			local case=(during or terms.unless and amount=="") and "を" or "は"
+			return limit..amount.."スタック"..(negative and case.."得られない" or "を得られる")
+		end
 	end
 	local effect=effectNames[who:match("^(%a+) effect$")]
 	if negative and effect and (verb=="occur" or verb=="trigger" or verb=="activate") and (rest=="" or rest=="again") then
-		return limit..effect..(during and op~="when" and "が" or "は")..(rest=="again" and "再" or "").."発動しない"
+		return limit..effect..(during and not terms.when and "が" or "は")..(rest=="again" and "再" or "").."発動しない"
 	end
 end
 function A.ReadItemEffect(key,spans,v)

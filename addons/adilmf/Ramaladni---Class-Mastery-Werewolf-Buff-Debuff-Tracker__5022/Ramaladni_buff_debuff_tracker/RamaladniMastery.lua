@@ -176,7 +176,6 @@ local ABYSSAL_EMERGENCE='Arcanist:Abyssal Emergence'
 local UNBOUND_POTENTIAL='Arcanist:Unbound Potential'
 local ERUDITES_RIGOR="Arcanist:Erudite's Rigor"
 local INK_SCRIBES_VERVE="Arcanist:Ink-Scribe's Verve"
-local NOTHING_WASTED='Necromancer:Nothing Wasted'
 local INEXORABLE_DESCENT='Dragonknight:Inexorable Descent'
 local PASSIVE_TRIGGERED={
   [LEAD_FROM_FRONT]=true,
@@ -347,8 +346,7 @@ local function OnUltimateUsed(_,slot)
        tostring(id),tostring(cost),tostring(current))) end
 end
 local function OnLeadPowerUpdate(_,unitTag,_,powerType,powerValue)
-  if unitTag~='player' or powerType~=COMBAT_MECHANIC_FLAGS_ULTIMATE or
-     type(powerValue)~='number' then return end
+  if type(powerValue)~='number' then return end
   local now=LeadNow()
   local prev=lead.lastPower
   lead.lastPower=powerValue
@@ -584,10 +582,6 @@ function M.OnObservedEffect(entry,meta,state,change,start,finish,stacks,source,a
     if actualId==candidate then ownProc=true;break end
   end
   if not ownProc then HideState(state);return end
-  local mod=M.modules.Necromancer
-  if meta.key=='Necromancer:Nothing Wasted' and mod and mod.OnObservedEffect then
-    return mod.OnObservedEffect(entry,meta,state,change,start,finish,stacks,source,actualId,now)
-  end
 end
 -- Future class-specific calculations can be added HERE, without modifying
 -- the main tracker again. Returning true means this module handled the value.

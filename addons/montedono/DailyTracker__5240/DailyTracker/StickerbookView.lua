@@ -124,9 +124,9 @@ local function GetStickerbookCatalog()
 
     local setId = GetNextItemSetCollectionId()
     while setId and setId > 0 do
-        local numPieces = GetNumItemSetCollectionPieces(setId) or 0
+        local numPieces = GetNumItemSetCollectionPieces(setId)
         if numPieces > 0 then
-            local catId = GetItemSetCollectionCategoryId(setId) or 0
+            local catId = GetItemSetCollectionCategoryId(setId)
             if catId > 0 then
                 local parentId = (GetItemSetCollectionCategoryParentId and GetItemSetCollectionCategoryParentId(catId)) or 0
                 local topId = (parentId and parentId > 0) and parentId or catId
@@ -232,13 +232,13 @@ local function GetStickerbookCatalog()
                         catalog.monsterSetNamesById[cSetId] = CleanStickerbookName(rawName, "Set #" .. tostring(cSetId))
 
                         local shoulders = {}
-                        local numPieces = GetNumItemSetCollectionPieces(cSetId) or 0
+                        local numPieces = GetNumItemSetCollectionPieces(cSetId)
                         for pIdx = 1, numPieces do
                             local pieceId, slot = GetItemSetCollectionPieceInfo(cSetId, pIdx)
                             if pieceId and pieceId > 0 and slot ~= nil then
                                 local link = GetItemSetCollectionPieceItemLink(pieceId, linkStyle, traitNone)
                                 if link and link ~= "" and GetItemLinkEquipType(link) == EQUIP_TYPE_SHOULDERS then
-                                    local armorType = GetItemLinkArmorType and GetItemLinkArmorType(link) or nil
+                                    local armorType = GetItemLinkArmorType(link)
                                     local weightOrder, weightLabel = GetArmorWeightOrderAndLabel(armorType)
                                     table.insert(shoulders, {
                                         pieceId = pieceId,
@@ -426,7 +426,7 @@ local function GetOrComputeAccountStickerbookStats(catalog, col, isCurrent, last
     local function ReadUnlocked(setId, maxPieces)
         local u
         if isCurrent then
-            u = GetNumItemSetCollectionSlotsUnlocked(setId) or 0
+            u = GetNumItemSetCollectionSlotsUnlocked(setId)
         elseif useRawData then
             local ok, raw = pcall(getRawDataEx, lmasServer, lmasAccount, setId)
             u = ok and Popcount36(raw) or 0

@@ -18,7 +18,7 @@
     "HideMOTD"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5033/",
-  "fingerprint": "6e5bd117d2e1f3fb2267a00fcee6c5538c4f005cc83962ff22e5e205cf59a83f",
+  "fingerprint": "6a1bf222b2615b19c275b6e03cd50bd3f9ff663764caaf8b201f1c7459566ae5",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -26,11 +26,11 @@
   "source_id": "5033",
   "source_url": "https://www.esoui.com/downloads/info5033-HideMOTD.html",
   "stats": {
-    "downloads": 547,
+    "downloads": 605,
     "favorites": 0,
-    "monthly_downloads": 442
+    "monthly_downloads": 447
   },
   "title": "Hide MOTD",
-  "updated_at": 1797174159000,
-  "version": "26.12.13"
+  "updated_at": 1797776010000,
+  "version": "26.12.20"
 }

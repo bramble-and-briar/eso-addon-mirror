@@ -24,7 +24,7 @@ local objects={
 	cityscape="街並み",lockpick="ロックピック",
 	someone="誰か",somebody="誰か",anyone="誰か",anybody="誰か",trace="痕跡",drop="一滴",
 	smudge="汚れ",rainwater="雨水",dew="露",tear="涙",frost="霜",cobweb="クモの巣",
-	breeze="そよ風",wind="風",stonework="石造り",
+	sky="空",gaze="まなざし",viewer="見る者",brush="絵筆",breeze="そよ風",wind="風",stonework="石造り",
 	velvet="ビロード",coal="石炭",sunset="夕日",sunrise="日の出",ocean="海",cloud="雲",
 	dream="夢",nightmare="悪夢",whisper="ささやき",secret="秘密",soul="魂",voice="声",
 	word="言葉",marking="印",paper="紙",toy="おもちゃ",sound="音",noise="物音",
@@ -60,7 +60,7 @@ local objects={
 	["artisans of cipher's midden"]="サイファーのミデンの職人たち",["apocryphal loom"]="アポクリファの織機",
 	mora="モラ",["many dwarven ruins"]="数多くのドワーフ遺跡",["morrowind"]="モロウウィンド",
 	stones="石",gems="宝石",jewels="宝石",diamonds="ダイヤモンド",rubies="ルビー",scales="鱗",
-	dragons="ドラゴン",bones="骨",feathers="羽根",carvings="彫刻",ships="船",ship="船",
+	dragons="ドラゴン",bones="骨",feathers="羽根",carvings="彫刻",ships="船",ship="船",boat="小舟",clock="時計",oar="オール",oars="オール",road="道",smile="笑み",
 	ruin="遺跡",palace="宮殿",island="島",cave="洞窟",garden="庭園",town="町",vines="つる草",ribbon="リボン",
 	boots="ブーツ",robe="ローブ",cloak="マント",tunic="チュニック",pouch="小袋",skull="頭蓋骨",candle="ロウソク",
 	traveler="旅人",adventurer="冒険者",dragonborn="ドラゴンボーン",child="子供",sailors="船乗りたち",
@@ -86,14 +86,15 @@ local objects={
 	gift="贈り物",token="証",reminder="思い出させる品",souvenir="記念品",memory="思い出",memories="思い出",
 	king="王",queen="女王",prince="王子",princess="王女",warrior="戦士",hero="英雄",knight="騎士",
 	merchant="商人",thief="盗賊",mage="魔術師",priest="司祭",scholar="学者",guard="衛兵",
-	soldier="兵士",captain="船長",sailor="船乗り",hunter="狩人",owner="持ち主",wearer="身に着けた者",
+	soldier="兵士",crew="乗組員",captain="船長",sailor="船乗り",hunter="狩人",owner="持ち主",wearer="身に着けた者",
 	wizard="魔法使い",smith="鍛冶師",artisans="職人たち",family="家族",mother="母親",father="父親",
 	dragon="ドラゴン",wolf="狼",lion="獅子",eagle="鷲",bird="鳥",horse="馬",serpent="蛇",bear="熊",
 	gryphon="グリフォン",indrik="インドリク",netch="ネッチ",creature="生き物",sentinel="番人",
 	sun="太陽",moon="月",stars="星々",sea="海",tree="木",forest="森",mountains="山々",river="川",
 	ruins="遺跡",city="都市",village="村",desert="砂漠",sand="砂",sands="砂",tower="塔",temple="神殿",
-	promise="約束",oath="誓い",memory="記憶",age="時代",time="時",sheath="鞘",year="年",wave="波",tip="先端",day="日",hour="時間",floor="床",floorboard="床板",wall="壁",ground="地面",soil="土",ceiling="天井",siege="包囲戦",
-	charm="魅力",reflection="映る姿",test="試練",room="部屋",binding="綴じ目",weather="風雨",sunshine="日差し",heat="熱",cold="寒さ",century="世紀",decade="10年",
+	footprint="足跡",tide="潮",flood="洪水",promise="約束",oath="誓い",memory="記憶",age="時代",time="時",sheath="鞘",year="年",wave="波",tip="先端",day="日",hour="時間",floor="床",floorboard="床板",wall="壁",ground="地面",soil="土",ceiling="天井",siege="包囲戦",
+	color="色",colour="色",hue="色合い",warmth="ぬくもり",joy="喜び",beauty="美しさ",strength="力",silence="静寂",
+	echo="こだま",songbird="小鳥",hope="希望",sunbeam="陽光",storm="嵐",charm="魅力",reflection="映る姿",test="試練",room="部屋",binding="綴じ目",weather="風雨",sunshine="日差し",heat="熱",cold="寒さ",century="世紀",decade="10年",
 	corner="隅",tide="潮",tomb="墓",grave="墓",vault="地下室",shore="岸",
 	gate="門",bridge="橋",battle="戦い",war="戦争",guild="ギルド",empire="帝国",victory="勝利",
 	["good luck"]="幸運",luck="幸運",fortune="幸運",power="力",magic="魔力",light="光",glow="光",
@@ -119,7 +120,7 @@ local mods={
 	first="最初の",second="2番目の",final="最後の",next="次の",previous="前の",missing="なくなった",
 	round="丸い",straight="まっすぐな",curved="湾曲した",pointed="とがった",polished="磨き上げられた",
 	moonless="月のない",starless="星のない",icy="氷のように冷たい",silent="静かな",lifeless="生気のない",
-	bloodstained="血に染まった",master="熟練の",chipped="欠けた",dented="へこんだ",battered="傷だらけの",crumpled="しわくちゃの",tightly="きつく",
+	painted="描かれた",bloodstained="血に染まった",master="熟練の",chipped="欠けた",dented="へこんだ",battered="傷だらけの",crumpled="しわくちゃの",tightly="きつく",
 	abandoned="打ち捨てられた",discarded="捨てられた",crude="粗末な",worthless="価値のない",
 	coiled="とぐろを巻いた",outspread="広げた",clenched="握りしめた",outstretched="差し出した",open="開いた",left="左",right="右",
 	torn="破れた",burnt="焦げた",charred="黒焦げの",damaged="傷んだ",rusted="錆びた",
@@ -768,6 +769,7 @@ local function circumstance(s,v)
 	local loc=location(prep,{head=head,ja=place})
 	if not loc then return end
 	if prep=="in" and seasons[head] then loc=place.."で" end
+	if prep=="in" and where=="the sun" and not user("sun") then loc="日なたで" end
 	if prep=="in" and (head=="snow" or head=="rain" or head=="fog") then loc=place.."の中で" end
 	local body=scene(v,core,T.Lower(core)) or describe(v,core,1) or readContext(v,core,T.Lower(core))
 	if body then return loc.."も"..(lead==left and "、" or "")..body end
@@ -790,7 +792,10 @@ function A.ReadItemLore(raw,v,discourse)
 		local subject
 		result,subject=readContext(v,raw,key,discourse and discourse.previous)
 		if discourse and result and subject and subject.head and subject.ja and not subject.ja:find("#",1,true) then
-			discourse.current={head=subject.head,kind=subject.kind,ja=subject.ja}
+			-- Carry only lexical heads and reusable predicate senses to the
+			-- next sentence. No parser spans, markup or previous context chain.
+			discourse.current={head=subject.head,kind=subject.kind,ja=subject.ja,plural=subject.plural,sentence=true,
+				activeEvent=subject.activeEvent,memory=subject.memory,attr=subject.attr,singleMember=subject.singleMember,loss=subject.loss}
 		end
 	end
 	if result then return result end

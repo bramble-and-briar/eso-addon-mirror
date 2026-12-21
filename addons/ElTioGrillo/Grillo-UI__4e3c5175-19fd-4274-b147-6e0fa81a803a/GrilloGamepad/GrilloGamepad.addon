@@ -1,13 +1,14 @@
 ## Title: Grillo UI
 ## Author: @ElTioGrillo
-## Version: 0.6.2
-## AddOnVersion: 602
+## Version: 0.7.5
+## AddOnVersion: 705
 ## DependsOn: LibHarvensAddonSettings LibAddonMenu-2.0>=43
 ## APIVersion: 101051
-## Description: Interfaz de combate con doble barra de habilidades, arcos de recursos y seguimiento de conjuntos.
+## Description: Interfaz de combate con doble barra de habilidades, arcos de recursos y seguimiento de conjuntos. / Combat HUD with dual ability bars, resource arcs and set tracking.
 ## SavedVariables: GrilloGamepadSV GGCirclesSV GGResourceArcsSV
 
 Runtime.lua
+Language.lua
 Numbers.xml
 Numbers.lua
 Icons.lua
@@ -15,7 +16,6 @@ Sets/SetData.lua
 Sets/SetMechanics.lua
 Sets/SetTracker.lua
 Sets/SetDisplay.lua
-BuffTracker.lua
 Indicators.lua
 Effects.lua
 HUD.lua

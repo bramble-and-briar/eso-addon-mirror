@@ -1,4 +1,4 @@
--- PlayerMascotHealth2 v2.0.9  (character library)
+-- PlayerMascotHealth2 v2.0.11  (character library)
 -- Base: PlayerMascotHealth v1.5.0 (HP state logic, HP events, animation, HUD fragment, preview, NORMAL load protection are carried over unchanged).
 -- New in v2: (1) the standard character is built in and always available; (2) more characters ("packs") come from OTHER addons that
 -- append a definition to the global table PMH2_PackQueue (no dependency, no load-order requirement); (3) position / size / opacity /
@@ -25,7 +25,7 @@
 --   * character ids are compared case-insensitively when packs are registered (stored ids are never rewritten).
 
 local ADDON      = "PlayerMascotHealth2"
-local VERSION    = "2.0.9"
+local VERSION    = "2.0.11"
 local DEBUG      = false      -- true prints "[PMH2]" debug lines (max DEBUG_MAX per session); off in the release
 local SV_NAME    = "PlayerMascotHealth2_SV"
 local SV_VERSION = 1                 -- NEVER change this number: ZO_SavedVars discards the saved data when it changes. Data format

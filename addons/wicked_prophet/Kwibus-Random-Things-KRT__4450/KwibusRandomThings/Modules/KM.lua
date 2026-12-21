@@ -1,26 +1,29 @@
+-- =========================================================
+-- Kromitor Moment (KM)
+-- =========================================================
+-- Monitors the Archdruid Devyric 2-piece monster set cooldown
+-- in combat and optionally blocks configured skills via LibSkillBlocker.
+
 KwibusRandomThings = KwibusRandomThings or {}
 local KRT = KwibusRandomThings
-local EM = EVENT_MANAGER
-local WM = WINDOW_MANAGER
-local ADDON_NAME = KRT.name
 
-local EnsureTable = KRT.EnsureTable
 local IsNonEmptyString = KRT.IsNonEmptyString
 
-local LSB = LibSkillBlocker
-local DEFAULTS = { km = {
-    enabled = true,
-    blockFlare = true,
-    timeout = 20,
-    text = "ARCHDRUID READY",
-    showStaticLabel = true,
-    labelScale = 1.8,
-    debugEnabled = false,
-    blockedAbilityIds = { [61489] = true },
-    offsetX = 0,
-    offsetY = -200,
-    enableReposition = false,
-} }
+local DEFAULTS = {
+    km = {
+        enabled = true,
+        blockFlare = true,
+        timeout = 20,
+        text = "ARCHDRUID READY",
+        showStaticLabel = true,
+        labelScale = 1.8,
+        debugEnabled = false,
+        blockedAbilityIds = { [61489] = true },
+        offsetX = 0,
+        offsetY = -200,
+        enableReposition = false,
+    },
+}
 
 KRT.KM = {
     id = "km",
@@ -34,16 +37,35 @@ KRT.KM = {
     lastArchdruidTime = 0,
     _lastArchdruidCount = nil,
     _hasTwoPieces = false,
+    _isShowing = nil,
 
-    warningWindow = nil,
-    warningLabel = nil,
+    overlay = nil,
     registeredBlocks = {},
-    _loopsRegistered = false,
-    _updateRegistered = false,
 }
 
-function KRT.KM:SV()
-    return KRT.GetModuleSV(self.id, self.defaults)
+KRT:DefineModule(KRT.KM)
+
+-- =========================================================
+-- Internal Helpers
+-- =========================================================
+
+local function GetLSB()
+    return LibSkillBlocker
+end
+
+local function GetNowSeconds()
+    if type(GetGameTimeSeconds) == "function" then
+        return GetGameTimeSeconds()
+    end
+    return KRT.GetRuntime().nowSec()
+end
+
+local function IsArchdruidSetName(setName)
+    if not IsNonEmptyString(setName) then return false end
+    local lower = (type(zo_strlower) == "function") and zo_strlower(setName) or string.lower(setName)
+    if string.find(lower, "archdruid", 1, true) == 1 then return true end
+    if string.find(lower, "архидруид", 1, true) == 1 then return true end
+    return false
 end
 
 function KRT.KM:Debug(msg, ...)
@@ -57,20 +79,62 @@ function KRT.KM:Debug(msg, ...)
 end
 
 function KRT.KM:HasLibSkillBlocker()
-    return LSB ~= nil
+    return GetLSB() ~= nil
 end
 
-local function IsArchdruidSetName(setName)
-    if not IsNonEmptyString(setName) then return false end
-    local lower = zo_strlower(setName)
-    if string.find(lower, "archdruid", 1, true) == 1 then return true end
-    if string.find(lower, "архидруид", 1, true) == 1 then return true end
-    return false
+-- =========================================================
+-- Overlay
+-- =========================================================
+
+function KRT.KM:EnsureOverlay()
+    if self.overlay then return self.overlay end
+
+    self.overlay = KRT.CreateTextOverlay({
+        mod = self,
+        name = "KromitorMomentWarning",
+        labelName = "KromitorMomentWarningLabel",
+        font = "ZoFontWinH1",
+        color = { 1, 0, 0, 1 },
+        anchorMode = "CENTER",
+        defaultX = DEFAULTS.km.offsetX,
+        defaultY = DEFAULTS.km.offsetY,
+        drawLevel = 999,
+        getSV = function() return self:SV() end,
+        svKeys = {
+            x = "offsetX",
+            y = "offsetY",
+            reposition = "enableReposition",
+            scale = "labelScale",
+            text = "text",
+        },
+        defaultText = DEFAULTS.km.text,
+        defaultScale = DEFAULTS.km.labelScale,
+        minScale = 0.5,
+        maxScale = 3.0,
+        minWidth = 60,
+        minHeight = 30,
+        sceneFragment = { type = "hudFade", scenes = { "hud", "hudui" } },
+        onRepositionChanged = function(isRep)
+            self._isShowing = nil
+            self:UpdateLoopState()
+            if not isRep then
+                self:OnUpdate()
+            end
+        end,
+    })
+
+    self.overlay:ApplyStyle()
+    return self.overlay
 end
+
+-- =========================================================
+-- Equipment & Cooldown State
+-- =========================================================
 
 function KRT.KM:_ComputeArchdruidPieceCount()
+    local slots = (#self.SLOTS > 0) and self.SLOTS or { EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS }
     local count = 0
-    for _, slot in ipairs(self.SLOTS) do
+    for _, slot in ipairs(slots) do
         local link = GetItemLink(BAG_WORN, slot)
         if IsNonEmptyString(link) then
             local hasSet, setName, _, _, _, setId = GetItemLinkSetInfo(link, false)
@@ -97,7 +161,7 @@ function KRT.KM:HasTwoPieces()
 end
 
 function KRT.KM:GetCooldownRemaining()
-    local elapsed = GetGameTimeSeconds() - (self.lastArchdruidTime or 0)
+    local elapsed = GetNowSeconds() - (self.lastArchdruidTime or 0)
     local remaining = (self.HARD_COOLDOWN or 15) - elapsed
     return (remaining > 0) and remaining or 0
 end
@@ -106,161 +170,105 @@ function KRT.KM:IsOnCooldown()
     return self:GetCooldownRemaining() > 0
 end
 
-function KRT.KM:CreateWarningWindow()
-    if self.warningWindow then return end
-
-    local win = WM:CreateTopLevelWindow("KwibusKromitorMomentWarningWindow")
-    win:SetDimensions(120, 40)
-    win:SetHidden(true)
-    win:SetMouseEnabled(false)
-    win:SetMovable(false)
-    win:SetClampedToScreen(true)
-    win:SetDrawLayer(DL_OVERLAY)
-    win:SetDrawTier(DT_HIGH)
-    win:SetDrawLevel(9999)
-
-    local label = WM:CreateControl("$(parent)Label", win, CT_LABEL)
-    label:SetAnchor(CENTER, win, CENTER, 0, 0)
-    label:SetFont("ZoFontAnnounceLarge")
-    label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    label:SetColor(1, 0.1, 0.1, 1)
-
-    self.warningWindow = win
-    self.warningLabel = label
-    self:UpdateWarningText()
-end
-
-function KRT.KM:UpdateWarningText()
-    local win, label = self.warningWindow, self.warningLabel
-    if not (win and label) then return end
-
-    local sv = self:SV()
-    if not sv then return end
-
-    local scale = sv.labelScale or DEFAULTS.km.labelScale
-    local text = IsNonEmptyString(sv.text) and sv.text or DEFAULTS.km.text
-
-    label:SetText(text)
-    label:SetScale(scale)
-
-    KRT.ResizeTextHitbox("KM_Resize", win, label, scale, 60, 30)
-end
-
-function KRT.KM:ApplyAnchor()
-    KRT.ApplyCenterAnchor(self.warningWindow, self:SV(), DEFAULTS.km.offsetY)
-end
-
-function KRT.KM:EnableDragging(enable)
-    local sv = self:SV()
-    KRT.EnableDragging(self.warningWindow, self.warningLabel, sv, enable, function() self:ApplyAnchor() end, function()
-        self:UpdateLoopState()
-        self:OnUpdate()
-    end)
-end
+-- =========================================================
+-- Combat Tracking & Monitor Loop
+-- =========================================================
 
 function KRT.KM:OnCombatEvent(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId)
+    if sourceType and COMBAT_UNIT_TYPE_PLAYER and sourceType ~= COMBAT_UNIT_TYPE_PLAYER then
+        return
+    end
+
     if self:IsOnCooldown() then
         self:Debug("Archdruid proc ignored: hard cooldown active (%.1fs remaining)", self:GetCooldownRemaining())
         return
     end
 
-    self.lastArchdruidTime = GetGameTimeSeconds()
+    self.lastArchdruidTime = GetNowSeconds()
     self:Debug("Archdruid proc detected. 15s hard cooldown started.")
 
-    local sv = self:SV()
-    if self.warningWindow and sv and not sv.enableReposition then
-        self.warningWindow:SetHidden(true)
+    if self.overlay and not self.overlay:IsRepositioning() then
+        self._isShowing = false
+        self.overlay:Hide()
+        self.overlay:SyncSceneFragments({ show = false })
     end
 end
 
 function KRT.KM:UpdateLoopState()
     local sv = self:SV()
-    local shouldRun = sv and sv.enabled and (sv.enableReposition or (IsUnitInCombat("player") and self._hasTwoPieces))
+    local isRep = self.overlay and self.overlay:IsRepositioning()
+    local inCombat = (type(IsUnitInCombat) == "function") and IsUnitInCombat("player") or false
+    local shouldRun = self:IsActive() and sv and sv.enabled and (not isRep) and inCombat and self._hasTwoPieces
+
     if shouldRun then
-        if not self._updateRegistered then
-            EM:RegisterForUpdate(ADDON_NAME .. "_KM_Update", 250, function()
+        if not self:HasUpdate("monitor") then
+            self:RegisterUpdate("monitor", 250, function()
                 self:OnUpdate()
             end)
-            self._updateRegistered = true
         end
     else
-        if self._updateRegistered then
-            EM:UnregisterForUpdate(ADDON_NAME .. "_KM_Update")
-            self._updateRegistered = false
+        if self:HasUpdate("monitor") then
+            self:UnregisterUpdate("monitor")
         end
-        if self.warningWindow and sv and not sv.enableReposition then
-            self.warningWindow:SetHidden(true)
+        if self.overlay and not isRep then
+            self._isShowing = false
+            self.overlay:Hide()
+            self.overlay:SyncSceneFragments({ show = false })
         end
-    end
-end
-
-function KRT.KM:ToggleBackgroundLoops(enable)
-    if enable and not self._loopsRegistered then
-        EM:RegisterForEvent(ADDON_NAME .. "_KM_Archdruid", EVENT_COMBAT_EVENT, function(...)
-            self:OnCombatEvent(...)
-        end)
-        EM:AddFilterForEvent(ADDON_NAME .. "_KM_Archdruid", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, self.ARCHDRUID_ABILITY_ID)
-        EM:AddFilterForEvent(ADDON_NAME .. "_KM_Archdruid", EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
-
-        EM:RegisterForEvent(ADDON_NAME .. "_KM_Inv", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function(_, bagId, slotId)
-            if slotId == EQUIP_SLOT_HEAD or slotId == EQUIP_SLOT_SHOULDERS then
-                self:UpdateEquippedPieces()
-            end
-        end)
-        EM:AddFilterForEvent(ADDON_NAME .. "_KM_Inv", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
-        EM:AddFilterForEvent(ADDON_NAME .. "_KM_Inv", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
-
-        self._loopsRegistered = true
-        self:UpdateEquippedPieces()
-    elseif not enable and self._loopsRegistered then
-        EM:UnregisterForEvent(ADDON_NAME .. "_KM_Archdruid", EVENT_COMBAT_EVENT)
-        EM:UnregisterForEvent(ADDON_NAME .. "_KM_Inv", EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
-        self._loopsRegistered = false
-        self:UpdateLoopState()
     end
 end
 
 function KRT.KM:OnUpdate()
+    if not self.overlay then return end
     local sv = self:SV()
-    if not (sv and self.warningWindow) then return end
-
-    if sv.enableReposition then
-        self.warningWindow:SetHidden(false)
+    if not (sv and sv.enabled and self:IsActive()) then
+        self._isShowing = false
+        self.overlay:Hide(true)
+        self.overlay:SyncSceneFragments({ show = false })
         return
     end
 
-    if not IsUnitInCombat("player") then
-        self.warningWindow:SetHidden(true)
+    if self.overlay:IsRepositioning() then
         return
     end
 
-    if not self:HasTwoPieces() then
-        self.warningWindow:SetHidden(true)
-        return
+    local shouldShow = false
+    if IsUnitInCombat("player") and self:HasTwoPieces() and not self:IsOnCooldown() then
+        local elapsed = GetNowSeconds() - (self.lastArchdruidTime or 0)
+        local timeout = sv.timeout or DEFAULTS.km.timeout
+        shouldShow = (elapsed >= timeout) and (sv.showStaticLabel == true)
     end
 
-    if self:IsOnCooldown() then
-        self.warningWindow:SetHidden(true)
+    if self._isShowing == shouldShow then
         return
     end
+    self._isShowing = shouldShow
 
-    local elapsed = GetGameTimeSeconds() - (self.lastArchdruidTime or 0)
-    local timeout = sv.timeout or DEFAULTS.km.timeout
-    local show = (elapsed >= timeout) and sv.showStaticLabel
-    self.warningWindow:SetHidden(not show)
+    if shouldShow then
+        self.overlay:Show()
+        self.overlay:SyncSceneFragments({ show = true })
+    else
+        self.overlay:Hide()
+        self.overlay:SyncSceneFragments({ show = false })
+    end
 end
+
+-- =========================================================
+-- LibSkillBlocker Integration
+-- =========================================================
 
 function KRT.KM:_EnsureSkillBlockRegistered(abilityId)
     if self.registeredBlocks[abilityId] then return end
-    if not LSB then return end
+    local lsb = GetLSB()
+    if not (lsb and type(lsb.RegisterSkillBlock) == "function") then return end
 
     self.registeredBlocks[abilityId] = true
     local idForClosure = abilityId
 
-    LSB.RegisterSkillBlock(ADDON_NAME, idForClosure, function()
-        local sv = KRT.KM:SV()
-        return sv and sv.enabled and sv.blockFlare and sv.blockedAbilityIds and sv.blockedAbilityIds[idForClosure]
+    lsb.RegisterSkillBlock(KRT.name, idForClosure, function()
+        local sv = self:SV()
+        return self:IsActive() and sv and sv.enabled and sv.blockFlare
+            and sv.blockedAbilityIds and sv.blockedAbilityIds[idForClosure] == true
     end, true)
 end
 
@@ -276,13 +284,25 @@ function KRT.KM:SetupSkillBlocking()
         return
     end
 
-    sv.blockedAbilityIds = EnsureTable(sv.blockedAbilityIds)
+    if type(sv.blockedAbilityIds) ~= "table" then
+        sv.blockedAbilityIds = {}
+    end
     if sv.blockedAbilityIds[self.DEFAULT_FLARE_ID] == nil then
         sv.blockedAbilityIds[self.DEFAULT_FLARE_ID] = true
     end
 
-    for id, _ in pairs(sv.blockedAbilityIds) do
+    for id in pairs(sv.blockedAbilityIds) do
         self:_EnsureSkillBlockRegistered(id)
+    end
+end
+
+function KRT.KM:UnregisterAllBlocks()
+    local lsb = GetLSB()
+    for abilityId in pairs(self.registeredBlocks) do
+        if lsb and type(lsb.UnregisterSkillBlock) == "function" then
+            lsb.UnregisterSkillBlock(KRT.name, abilityId)
+        end
+        self.registeredBlocks[abilityId] = nil
     end
 end
 
@@ -293,7 +313,7 @@ function KRT.KM:GetBlockedAbilityListText()
     local lines = {}
     for abilityId, enabled in pairs(sv.blockedAbilityIds or {}) do
         if enabled then
-            local name = GetAbilityName(abilityId)
+            local name = (type(GetAbilityName) == "function") and GetAbilityName(abilityId) or nil
             if IsNonEmptyString(name) then
                 table.insert(lines, string.format("%d (%s)", abilityId, name))
             else
@@ -314,9 +334,13 @@ function KRT.KM:AddBlockedAbilityIdFromString(str)
     local id = tonumber(str)
     if not id then return end
 
-    sv.blockedAbilityIds = EnsureTable(sv.blockedAbilityIds)
+    if type(sv.blockedAbilityIds) ~= "table" then
+        sv.blockedAbilityIds = {}
+    end
     sv.blockedAbilityIds[id] = true
-    self:_EnsureSkillBlockRegistered(id)
+    if self:IsActive() then
+        self:_EnsureSkillBlockRegistered(id)
+    end
 end
 
 function KRT.KM:RemoveBlockedAbilityIdFromString(str)
@@ -326,24 +350,43 @@ function KRT.KM:RemoveBlockedAbilityIdFromString(str)
     local id = tonumber(str)
     if not id then return end
 
-    if sv.blockedAbilityIds then
+    if type(sv.blockedAbilityIds) == "table" then
         sv.blockedAbilityIds[id] = nil
+    end
+    if self.registeredBlocks[id] then
+        local lsb = GetLSB()
+        if lsb and type(lsb.UnregisterSkillBlock) == "function" then
+            lsb.UnregisterSkillBlock(KRT.name, id)
+        end
+        self.registeredBlocks[id] = nil
     end
 end
 
 function KRT.KM:RegisterSlashCommands()
+    if not SLASH_COMMANDS then return end
     SLASH_COMMANDS["/kmtest"] = function()
-        if self.warningWindow then
-            self.warningWindow:SetHidden(false)
+        local overlay = self:EnsureOverlay()
+        if not overlay then return end
+        if not self:IsEnabled() then
+            self:Debug("Cannot show /kmtest overlay while module is disabled.")
+            return
         end
+        self._isShowing = true
+        overlay:Show()
+        overlay:SyncSceneFragments({ show = true })
     end
 end
 
-function KRT.KM:Initialize()
-    local sv = self:SV()
+-- =========================================================
+-- Managed Lifecycle
+-- =========================================================
+
+function KRT.KM:OnInitialize(sv)
     if not sv then return end
 
-    sv.blockedAbilityIds = EnsureTable(sv.blockedAbilityIds)
+    if type(sv.blockedAbilityIds) ~= "table" then
+        sv.blockedAbilityIds = {}
+    end
     if sv.blockedAbilityIds[self.DEFAULT_FLARE_ID] == nil then
         sv.blockedAbilityIds[self.DEFAULT_FLARE_ID] = true
     end
@@ -353,249 +396,219 @@ function KRT.KM:Initialize()
     end
 
     local timeout = math.max(self.HARD_COOLDOWN, sv.timeout or DEFAULTS.km.timeout)
-    self.lastArchdruidTime = GetGameTimeSeconds() - timeout
+    self.lastArchdruidTime = GetNowSeconds() - timeout
 
-    self:CreateWarningWindow()
-    self:ApplyAnchor()
-    self:EnableDragging(sv.enableReposition)
-    self:SetupSkillBlocking()
     self:RegisterSlashCommands()
+end
 
-    EM:RegisterForEvent(ADDON_NAME .. "_KM_CombatState", EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
-        local sv2 = self:SV()
-        if not (sv2 and sv2.enabled) then return end
+function KRT.KM:OnActivate(sv)
+    self._isShowing = nil
+    self:EnsureOverlay()
+    self.overlay:SetEnabled(true)
+
+    self:SetupSkillBlocking()
+
+    self:RegisterEvent(EVENT_COMBAT_EVENT, {
+        { REGISTER_FILTER_ABILITY_ID, self.ARCHDRUID_ABILITY_ID },
+        { REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER },
+    }, function(...)
+        self:OnCombatEvent(...)
+    end)
+
+    self:RegisterEvent(EVENT_INVENTORY_SINGLE_SLOT_UPDATE, {
+        { REGISTER_FILTER_BAG_ID, BAG_WORN },
+        { REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT },
+    }, function(_, bagId, slotId)
+        if slotId == EQUIP_SLOT_HEAD or slotId == EQUIP_SLOT_SHOULDERS then
+            self:UpdateEquippedPieces()
+        end
+    end)
+
+    self:RegisterEvent(EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
         self:UpdateLoopState()
         if inCombat then
             self:OnUpdate()
         end
     end)
 
-    if sv.enabled then
-        self:ToggleBackgroundLoops(true)
+    self:RegisterEvent(EVENT_PLAYER_ACTIVATED, function()
+        if self.overlay then
+            self.overlay:ApplyAnchor()
+        end
+        self:UpdateEquippedPieces()
+        self:OnUpdate()
+    end)
+
+    self:UpdateEquippedPieces()
+    self:OnUpdate()
+end
+
+function KRT.KM:OnDeactivate()
+    self._isShowing = nil
+    self._hasTwoPieces = false
+    self._lastArchdruidCount = nil
+    self:UnregisterAllBlocks()
+    if self.overlay then
+        self.overlay:SetEnabled(false)
     end
 end
 
-local function SV()
-    return KRT.KM:SV()
-end
+-- =========================================================
+-- Settings Menu
+-- =========================================================
 
 function KRT.KM:GetLAMSubmenu()
+    local overlay = self:EnsureOverlay()
+    local controls = {
+        {
+            type = "checkbox",
+            name = "Enable Module",
+            getFunc = function() return self:SV().enabled end,
+            setFunc = function(v) self:SetEnabled(v) end,
+            width = "full",
+        },
+    }
+
+    overlay:AppendPositionLAMControls(controls, {
+        repositionTooltip = "Allows you to drag and reposition the warning overlay.",
+    })
+
+    controls[#controls + 1] = {
+        type = "editbox",
+        name = "Warning Text",
+        isMultiline = false,
+        getFunc = function() return self:SV().text end,
+        setFunc = function(v)
+            self:SV().text = IsNonEmptyString(v) and v or DEFAULTS.km.text
+            self:EnsureOverlay():ApplyStyle()
+        end,
+        width = "full",
+        disabled = function() return not self:SV().enabled end,
+    }
+
+    controls[#controls + 1] = {
+        type = "slider",
+        name = "Text Scale",
+        min = 0.5,
+        max = 3.0,
+        step = 0.1,
+        getFunc = function() return self:SV().labelScale end,
+        setFunc = function(v)
+            self:SV().labelScale = v
+            self:EnsureOverlay():ApplyStyle()
+        end,
+        width = "full",
+        disabled = function() return not self:SV().enabled end,
+    }
+
+    controls[#controls + 1] = {
+        type = "checkbox",
+        name = "Show Static Label When Missing Proc",
+        getFunc = function() return self:SV().showStaticLabel end,
+        setFunc = function(v)
+            self:SV().showStaticLabel = v
+            self:OnUpdate()
+        end,
+        width = "full",
+        disabled = function() return not self:SV().enabled end,
+    }
+
+    controls[#controls + 1] = {
+        type = "slider",
+        name = "Archdruid Timeout (Seconds)",
+        tooltip = "Seconds after a proc before warning you. Archdruid has a hard 15-second cooldown.",
+        min = 15,
+        max = 60,
+        step = 1,
+        getFunc = function()
+            local val = self:SV().timeout or DEFAULTS.km.timeout
+            return math.max(self.HARD_COOLDOWN, val)
+        end,
+        setFunc = function(v)
+            self:SV().timeout = math.max(self.HARD_COOLDOWN, v)
+            self:OnUpdate()
+        end,
+        width = "full",
+        disabled = function() return not self:SV().enabled end,
+    }
+
+    controls[#controls + 1] = {
+        type = "checkbox",
+        name = "Block Configured Skills (LibSkillBlocker)",
+        getFunc = function()
+            if not self:HasLibSkillBlocker() then
+                return false
+            end
+            return self:SV().blockFlare
+        end,
+        setFunc = function(v)
+            if not self:HasLibSkillBlocker() then
+                self:SV().blockFlare = false
+                return
+            end
+            self:SV().blockFlare = v
+            if v and self:IsActive() then
+                self:SetupSkillBlocking()
+            end
+        end,
+        width = "full",
+        disabled = function()
+            return not self:SV().enabled or not self:HasLibSkillBlocker()
+        end,
+        warning = function()
+            if not self:HasLibSkillBlocker() then
+                return "|cFF0000libskillblocker is missing or turned off|r"
+            end
+            return nil
+        end,
+    }
+
+    controls[#controls + 1] = {
+        type = "description",
+        title = "Blocked Ability IDs",
+        text = function() return self:GetBlockedAbilityListText() end,
+        width = "full",
+    }
+
+    controls[#controls + 1] = {
+        type = "editbox",
+        name = "Add Ability ID to Block",
+        isMultiline = false,
+        getFunc = function() return "" end,
+        setFunc = function(value)
+            self:AddBlockedAbilityIdFromString(value)
+            if self:IsActive() then
+                self:SetupSkillBlocking()
+            end
+        end,
+        width = "full",
+        disabled = function() return not self:SV().enabled end,
+    }
+
+    controls[#controls + 1] = {
+        type = "editbox",
+        name = "Remove Ability ID from Block List",
+        isMultiline = false,
+        getFunc = function() return "" end,
+        setFunc = function(value)
+            self:RemoveBlockedAbilityIdFromString(value)
+        end,
+        width = "full",
+        disabled = function() return not self:SV().enabled end,
+    }
+
+    controls[#controls + 1] = {
+        type = "checkbox",
+        name = "Enable Debug Logging",
+        getFunc = function() return self:SV().debugEnabled end,
+        setFunc = function(v) self:SV().debugEnabled = v end,
+        width = "full",
+        disabled = function() return not self:SV().enabled end,
+    }
+
     return {
         type = "submenu",
         name = "Kromitor Moment",
-        controls = {
-            {
-                type = "checkbox",
-                name = "Enable Module",
-                getFunc = function()
-                    return SV().enabled
-                end,
-                setFunc = function(v)
-                    SV().enabled = v
-                    if not v then
-                        KRT.KM:EnableDragging(false)
-                        if KRT.KM.warningWindow then
-                            KRT.KM.warningWindow:SetHidden(true)
-                        end
-                        KRT.KM:ToggleBackgroundLoops(false)
-                        KRT.KM:UpdateLoopState()
-                    else
-                        KRT.KM:ToggleBackgroundLoops(true)
-                        KRT.KM:UpdateLoopState()
-                    end
-                end,
-                width = "full",
-            },
-            {
-                type = "checkbox",
-                name = "Enable Repositioning (Drag)",
-                tooltip = "Allows you to drag and reposition the warning overlay.",
-                getFunc = function()
-                    return SV().enableReposition
-                end,
-                setFunc = function(v)
-                    SV().enableReposition = v
-                    KRT.KM:EnableDragging(v)
-                    KRT.KM:ApplyAnchor()
-                end,
-                width = "full",
-                disabled = function()
-                    return not SV().enabled
-                end,
-            },
-            {
-                type = "button",
-                name = "Reset Horizontal Position",
-                func = function()
-                    SV().offsetX = 0
-                    KRT.KM:ApplyAnchor()
-                end,
-                disabled = function()
-                    return not SV().enabled or not SV().enableReposition
-                end,
-                width = "half",
-            },
-            {
-                type = "button",
-                name = "Reset Vertical Position",
-                func = function()
-                    SV().offsetY = DEFAULTS.km.offsetY
-                    KRT.KM:ApplyAnchor()
-                end,
-                disabled = function()
-                    return not SV().enabled or not SV().enableReposition
-                end,
-                width = "half",
-            },
-            {
-                type = "editbox",
-                name = "Warning Text",
-                isMultiline = false,
-                getFunc = function()
-                    return SV().text
-                end,
-                setFunc = function(v)
-                    SV().text = IsNonEmptyString(v) and v or DEFAULTS.km.text
-                    KRT.KM:UpdateWarningText()
-                end,
-                width = "full",
-                disabled = function()
-                    return not SV().enabled
-                end,
-            },
-            {
-                type = "slider",
-                name = "Text Scale",
-                min = 0.5,
-                max = 3.0,
-                step = 0.1,
-                getFunc = function()
-                    return SV().labelScale
-                end,
-                setFunc = function(v)
-                    SV().labelScale = v
-                    KRT.KM:UpdateWarningText()
-                end,
-                width = "full",
-                disabled = function()
-                    return not SV().enabled
-                end,
-            },
-            {
-                type = "checkbox",
-                name = "Show Static Label When Missing Proc",
-                getFunc = function()
-                    return SV().showStaticLabel
-                end,
-                setFunc = function(v)
-                    SV().showStaticLabel = v
-                end,
-                width = "full",
-                disabled = function()
-                    return not SV().enabled
-                end,
-            },
-            {
-                type = "slider",
-                name = "Archdruid Timeout (Seconds)",
-                tooltip = "Seconds after a proc before warning you. Archdruid has a hard 15-second cooldown.",
-                min = 15,
-                max = 60,
-                step = 1,
-                getFunc = function()
-                    local val = SV().timeout or DEFAULTS.km.timeout
-                    return math.max(KRT.KM.HARD_COOLDOWN, val)
-                end,
-                setFunc = function(v)
-                    SV().timeout = math.max(KRT.KM.HARD_COOLDOWN, v)
-                end,
-                width = "full",
-                disabled = function()
-                    return not SV().enabled
-                end,
-            },
-            {
-                type = "checkbox",
-                name = "Block Configured Skills (LibSkillBlocker)",
-                getFunc = function()
-                    if not KRT.KM:HasLibSkillBlocker() then
-                        return false
-                    end
-                    return SV().blockFlare
-                end,
-                setFunc = function(v)
-                    if not KRT.KM:HasLibSkillBlocker() then
-                        SV().blockFlare = false
-                        return
-                    end
-                    SV().blockFlare = v
-                end,
-                width = "full",
-                disabled = function()
-                    return not SV().enabled or not KRT.KM:HasLibSkillBlocker()
-                end,
-                warning = function()
-                    if not KRT.KM:HasLibSkillBlocker() then
-                        return "|cFF0000libskillblocker is missing or turned off|r"
-                    end
-                    return nil
-                end,
-            },
-            {
-                type = "description",
-                title = "Blocked Ability IDs",
-                text = function()
-                    return KRT.KM:GetBlockedAbilityListText()
-                end,
-                width = "full",
-            },
-            {
-                type = "editbox",
-                name = "Add Ability ID to Block",
-                isMultiline = false,
-                getFunc = function()
-                    return ""
-                end,
-                setFunc = function(value)
-                    KRT.KM:AddBlockedAbilityIdFromString(value)
-                    KRT.KM:SetupSkillBlocking()
-                end,
-                width = "full",
-                disabled = function()
-                    return not SV().enabled
-                end,
-            },
-            {
-                type = "editbox",
-                name = "Remove Ability ID from Block List",
-                isMultiline = false,
-                getFunc = function()
-                    return ""
-                end,
-                setFunc = function(value)
-                    KRT.KM:RemoveBlockedAbilityIdFromString(value)
-                end,
-                width = "full",
-                disabled = function()
-                    return not SV().enabled
-                end,
-            },
-            {
-                type = "checkbox",
-                name = "Enable Debug Logging",
-                getFunc = function()
-                    return SV().debugEnabled
-                end,
-                setFunc = function(v)
-                    SV().debugEnabled = v
-                end,
-                width = "full",
-                disabled = function()
-                    return not SV().enabled
-                end,
-            },
-        },
+        controls = controls,
     }
 end
-
-KRT:RegisterModule(KRT.KM)

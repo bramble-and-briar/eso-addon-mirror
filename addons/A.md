@@ -15,14 +15,14 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [A Super Useful Gadget Bar - by Gol](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Golnebo/A-Super-Useful-Gadget-Bar---by-Gol__1982) | Golnebo | PC / Mac | 1.42 |
 | [AA_Profiler](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/spoqster/AA_Profiler__66400ef3-3d78-4737-a158-c48633706a83) | spoqster | Console | — |
 | [Ability Frames](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/jultzy94/Ability-Frames__1714) | jultzy94 | PC / Mac | 1.1 |
-| [Ability Icons Framework (AIF)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wicked_prophet/Ability-Icons-Framework-AIF__4061) | wicked_prophet | PC / Mac | 2.1.0 |
+| [Ability Icons Framework (AIF)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/wicked_prophet/Ability-Icons-Framework-AIF__4061) | wicked_prophet | PC / Mac | 2.1.5 |
 | [ABnC Gold Manager - revisited](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dbojan/ABnC-Gold-Manager---revisited__2890) | dbojan | PC / Mac | 1.3.100009a rv3 |
 | [Above Me Icon Browser](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/BMGxSancho/Above-Me-Icon-Browser__c1746be9-5c6a-4516-aa21-e54bd8e5a25e) | BMGxSancho | Console | — |
 | [AbyssUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/luiisoliiver/AbyssUI__4958) | luiisoliiver | PC / Mac | 23/10/2026 |
 | [Accept or Decline Group Invites](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TwinLamps/Accept-or-Decline-Group-Invites__4371) | TwinLamps | PC / Mac | 1.1 |
 | [Accessorize](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/deadohiosky48/Accessorize__2541) | deadohiosky48 | PC / Mac | 24 |
 | [Account Achievements](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/QuantumPie/Account-Achievements__2905) | QuantumPie | PC / Mac | 2.0.2 |
-| [Accurate World Map](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thal-J/Accurate-World-Map__3377) | Thal-J | PC / Mac | 2.2.0 |
+| [Accurate World Map](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Thal-J/Accurate-World-Map__3377) | Thal-J | PC / Mac | 2.3.3 |
 | [AccurateWorldMap (Updated) with Solstice](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tmp/AccurateWorldMap-Updated-with-Solstice__4471) | tmp | PC / Mac | 2.3.1 |
 | [Achievement Bar](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HeruRaRa/Achievement-Bar__4227) | HeruRaRa | PC / Mac | 1.0.4 |
 | [Achievement Finder](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Rhyono/Achievement-Finder__1607) | Rhyono | PC / Mac | 1.23 |
@@ -166,7 +166,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [ALC Benchmark](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/APH0NlC/ALC-Benchmark__e96f0d83-b3f0-47a8-a59a-2d6020816550) | APH0NlC | Console | — |
 | [Alchemiewerk](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Torfason/Alchemiewerk__4912) | Torfason | PC / Mac | 1.0.2 |
 | [Alchemist (Koenari ver.) - Discontinued](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Koenari/Alchemist-Koenari-ver.---Discontinued__2419) | Koenari | PC / Mac | 7.1.5-1.0 |
-| [Alchemy Favorite Potions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/Alchemy-Favorite-Potions__5046) | TenienteR | PC / Mac | 1.2.0 |
+| [Alchemy Favorite Potions](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/Alchemy-Favorite-Potions__5046) | TenienteR | PC / Mac | 1.2.1 |
 | [Alchemy Opener](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Vixen_Hunny/Alchemy-Opener__8f125308-c2a5-40e6-b249-d29e85f81020) | Vixen_Hunny | Console | — |
 | [Alchemy Quantity Input](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Chuaznega/Alchemy-Quantity-Input__4520) | Chuaznega | PC / Mac | 1.0 |
 | [Alchemy Survey Reroller](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Alchemy-Survey-Reroller__a197319b-1e83-4063-8e11-b1e2351077a1) | clubwratt | Console | — |

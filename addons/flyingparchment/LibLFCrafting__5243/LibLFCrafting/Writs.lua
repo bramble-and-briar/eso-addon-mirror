@@ -290,6 +290,24 @@ for _, name in ipairs({ "Rolis Hlaalu", "ロリス・フラール", "Ролис 
     rolis[TargetName(name)] = true
 end
 
+-- A manual delivery can interrupt reward looting even when no addon
+-- has registered for that trade. Recognise all seven crafts here.
+local dailyQuests, deliveryCrates = {}, {}
+
+for _, craft in ipairs(crafts) do
+    for _, id in ipairs(craft.quests) do dailyQuests[id] = craft end
+    for _, name in ipairs(craft.crates) do deliveryCrates[TargetName(name)] = craft end
+end
+
+function Writs.IsDailyQuestId(id)
+    return dailyQuests[id] ~= nil
+end
+
+function Writs.IsTargetingDeliveryCrate()
+    local _, name = GetGameCameraInteractableActionInfo()
+    return deliveryCrates[TargetName(name)] ~= nil
+end
+
 -- Recognise daily quest IDs and translated interaction names without
 -- exposing the lookup tables or requiring the caller to normalise text.
 function Writs.IsDailyQuest(skill, index)
@@ -297,26 +315,12 @@ function Writs.IsDailyQuest(skill, index)
     if not craft or not IsValidQuestIndex(index) or GetJournalQuestRepeatType(index) ~= QUEST_REPEAT_DAILY
         or GetJournalQuestType(index) ~= QUEST_TYPE_CRAFTING then return false end
 
-    local id = GetJournalQuestId(index)
-
-    for _, quest in ipairs(craft.quests) do
-        if quest == id then return true end
-    end
-
-    return false
+    return dailyQuests[GetJournalQuestId(index)] == craft
 end
 
 function Writs.IsDeliveryCrate(skill, name)
     local craft = Writs.GetCraft(skill)
-    if not craft then return false end
-
-    local target = TargetName(name)
-
-    for _, crate in ipairs(craft.crates) do
-        if target == TargetName(crate) then return true end
-    end
-
-    return false
+    return craft ~= nil and deliveryCrates[TargetName(name)] == craft
 end
 
 -- Rolis also takes event quests. These are the master writs in gamedata/lang,

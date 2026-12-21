@@ -7,8 +7,6 @@ if not FurysCommandCenter then return end
 local CC = FurysCommandCenter
 local ADDON = AS.Theme.MENU_NAME
 
-local function Plural(n, one, many) return n == 1 and one or many end
-
 ------------------------------------------------------------------------------
 -- D4a: accounts out of sync. On the main: the other accounts where no character has copied the
 -- latest snapshot. On another account: this character, when it hasn't copied it yet.
@@ -51,7 +49,8 @@ CC:RegisterTile({
         local list = Behind()
         if AS.IsMain() then
             if #list == 0 then return GetString(FURYSACCOUNTSYNC_EVERY_OTHER_ACCOUNT_HAS_THE_LATEST) end
-            return string.format(GetString(FURYSACCOUNTSYNC_BEHIND_THE_LATEST_SNAPSHOT), #list, Plural(#list, GetString(FURYSACCOUNTSYNC_ACCOUNT_IS), GetString(FURYSACCOUNTSYNC_ACCOUNTS_ARE)))
+            if #list == 1 then return GetString(FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N1) end
+            return string.format(GetString(FURYSACCOUNTSYNC_ACCOUNTS_BEHIND_N), #list)
         end
         if #list == 0 then return GetString(FURYSACCOUNTSYNC_THIS_CHARACTER_HAS_THE_LATEST_SNAPSHOT) end
         return GetString(FURYSACCOUNTSYNC_THIS_CHARACTER_HASN_T_COPIED_THE)
@@ -61,14 +60,14 @@ CC:RegisterTile({
         if not (sv.main and sv.snapshot) then return GetString(FURYSACCOUNTSYNC_YOUR_OTHER_ACCOUNTS_THAT_DON_T) end
         local list = Behind()
         if AS.IsMain() then
-            if #list == 0 then return GetString(FURYSACCOUNTSYNC_ON_EVERY_OTHER_ACCOUNT_AT_LEAST) .. AS.When(sv.snapshot.time) .. GetString(FURYSACCOUNTSYNC_CLICK_TO_OPEN_ACCOUNT_SYNC) end
-            local lines = { GetString(FURYSACCOUNTSYNC_NO_CHARACTER_ON_THESE_ACCOUNTS_HAS) .. AS.When(sv.snapshot.time) .. GetString(FURYSACCOUNTSYNC_YET) }
+            if #list == 0 then return zo_strformat(GetString(FURYSACCOUNTSYNC_ON_EVERY_OTHER_ACCOUNT_AT_LEAST_ONE_CHARACTER), AS.When(sv.snapshot.time)) end
+            local lines = { zo_strformat(GetString(FURYSACCOUNTSYNC_NO_CHARACTER_ON_THESE_ACCOUNTS_HAS_COPIED), AS.When(sv.snapshot.time)) }
             for _, account in ipairs(list) do lines[#lines + 1] = account end
             lines[#lines + 1] = GetString(FURYSACCOUNTSYNC_EACH_CATCHES_UP_THE_NEXT_TIME)
             return table.concat(lines, "\n")
         end
         if #list == 0 then return GetString(FURYSACCOUNTSYNC_THIS_CHARACTER_COPIED_THE_MAIN_S) end
-        return GetString(FURYSACCOUNTSYNC_THE_MAIN_TOOK_A_NEWER_SNAPSHOT) .. AS.When(sv.snapshot.time) .. GetString(FURYSACCOUNTSYNC_THAN_THIS_CHARACTER_COPIED_CLICK_TO)
+        return zo_strformat(GetString(FURYSACCOUNTSYNC_THE_MAIN_TOOK_A_NEWER_SNAPSHOT_THAN), AS.When(sv.snapshot.time))
     end,
     open = function() AS.OpenWindow() end,
 })
@@ -86,11 +85,10 @@ CC:RegisterTile({
     line = function()
         local sv = AS.SV()
         if not sv.snapshot then return GetString(FURYSACCOUNTSYNC_NO_SNAPSHOT_YET) end
-        if AS.IsMain() then return GetString(FURYSACCOUNTSYNC_LAST_SNAPSHOT) .. AS.When(sv.snapshot.time) end
+        if AS.IsMain() then return zo_strformat(GetString(FURYSACCOUNTSYNC_LAST_SNAPSHOT_TIME), AS.When(sv.snapshot.time)) end
         local copied = AS.CopiedHere()
-        local text = GetString(FURYSACCOUNTSYNC_SNAPSHOT) .. AS.When(sv.snapshot.time) .. GetString(FURYSACCOUNTSYNC_COPIED_HERE) .. AS.When(copied)
-        if copied < sv.snapshot.time then text = text .. GetString(FURYSACCOUNTSYNC_A_COPY_IS_WAITING) end
-        return text
+        local id = copied < sv.snapshot.time and FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE_A_COPY_IS_WAITING or FURYSACCOUNTSYNC_SNAPSHOT_TIME_COPIED_HERE
+        return zo_strformat(GetString(id), AS.When(sv.snapshot.time), AS.When(copied))
     end,
     tip = GetString(FURYSACCOUNTSYNC_WHEN_THE_MAIN_LAST_TOOK_A),
     open = function() AS.OpenWindow() end,

@@ -4,7 +4,7 @@ local WM = WINDOW_MANAGER
 local EM = EVENT_MANAGER
 
 NWUI.name = "NWInterfazPCConsole"
-NWUI.version = "1.4.25"
+NWUI.version = "1.4.29"
 NWUI.title = "NEW WORLD x ESO UI P/C"
 NWUI.movables = {}
 NWUI.unlocked = false
@@ -120,6 +120,10 @@ NWUI.F = {
     groupHdr = NWUI.FB .. "|18|soft-shadow-thick",
     mundus   = NWUI.FB .. "|18|soft-shadow-thick",
     hint     = NWUI.FB .. "|16|soft-shadow-thick",
+    -- estadísticas: nombres en negrita y números con la letra del panel de
+    -- estadísticas del juego (negrita estrecha)
+    statName  = NWUI.FB .. "|14|soft-shadow-thin",
+    statValue = "$(GAMEPAD_BOLD_FONT)|14|soft-shadow-thin",
 }
 
 -- =====================================================================

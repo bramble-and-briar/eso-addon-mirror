@@ -1,8 +1,10 @@
 ## Title: DungeonOrder
-## Version: 1.2.0
-## AddOnVersion: 18
-## APIVersion: 101050
+## Version: 1.3.4
+## AddOnVersion: 22
+## OptionalDependsOn: LibAddonMenu-2.0
+## SavedVariables: DungeonOrderSavedVariables
+## APIVersion: 101051
 ## Author: KrykiZZ
-## Description: Sorts Activity Finder dungeons alphabetically and highlights DLC dungeons.
+## Description: Sorts and searches Activity Finder dungeons, and highlights DLC dungeons.
 
 DungeonOrder.lua

@@ -4,8 +4,9 @@
 --   Input.BUTTONS                      a button's plain word -> the game's keybind
 --   Input.ORDER                        a button's plain word -> its place on the strip, the same on every page
 --   Input.Buttons(label, specs, layer) puts a group of buttons on the strip; returns what takes it off, what
---                                      refreshes it (each button asks its name, shown and enabled again), and what says
---                                      whether the group is on the strip now, where a press reaches it. A spec:
+--                                      refreshes it (each button asks its name, shown and enabled again), what says
+--                                      whether the group is on the strip now, where a press reaches it, and what
+--                                      says whether the button of specs[i] is in sight there now. A spec:
 --                                        button   a word of Input.BUTTONS
 --                                        name     text, or a function returning it; "back" left unnamed
 --                                                 takes the game's own word for Back
@@ -255,7 +256,14 @@ function Input.Buttons(label, specs, layer)
   local function On()
     return live and KEYBIND_STRIP.keybindGroups[group] ~= nil
   end
-  return Undo, Refresh, On
+  -- Whether the button of specs[i] is on the strip and in sight, as the game reads it at a press
+  -- (zo_keybindstrip.lua:663-666, TryHandlingKeybindDown: the keybind's button, its control not hidden).
+  local function Drawn(i)
+    local held = live and KEYBIND_STRIP.keybinds[group[i].keybind] or nil
+    return held ~= nil and (held == group[i] or held.keybindButtonDescriptor == group[i])
+      and not (held.IsControlHidden and held:IsControlHidden())
+  end
+  return Undo, Refresh, On, Drawn
 end
 
 function Input.Join(group, label, spec)

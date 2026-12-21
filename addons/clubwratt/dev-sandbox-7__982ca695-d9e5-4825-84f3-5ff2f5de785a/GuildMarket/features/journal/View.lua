@@ -103,7 +103,7 @@ local function NameCell(row)
     return ""
   end
   local _, quality = KindOf(M, row)
-  return Colours.Marked(Colours.Quality(Items.Name(M.item[row]) or "", quality), false, ShoppingList.Holds(M.item[row]))
+  return Colours.Marked(Colours.Quality(Items.Name(M.item[row]) or "", quality), false, ShoppingList.Marked(M.item[row]))
 end
 
 -- The icon of the row's kind of the item; of its first kind where the record's was folded into it (as Link).
@@ -385,7 +385,7 @@ Views.Declare({
       about = "The item's picture." },
     { id = "name", kind = "name", header = "Item", sorts = true, first = "up", cell = NameCell,
       about = "The item's name, in the colour of its quality"
-        .. (ShoppingList.Present() and "; a purple asterisk before it means it is on your Shopping List" or "") .. "." },
+        .. (ShoppingList.Present() and "; a purple asterisk before it means it is on your Shopping List or one of its saved searches finds it" or "") .. "." },
     { id = "state", kind = "words", header = "State", sorts = true, first = "up", cell = StateCell,
       about = "One word for what became of it: Bought, still yours; Relisted, on the market now; Flipped, sold; Listed and Sold, the same for what you did not buy; Cancelled, taken down; Expired, ran its 30 days. A purchase whose units went different ways has a row for each way. Green on the market, gold sold." },
     { id = "price", header = "Price", sorts = true, first = "down", cell = PriceCell,

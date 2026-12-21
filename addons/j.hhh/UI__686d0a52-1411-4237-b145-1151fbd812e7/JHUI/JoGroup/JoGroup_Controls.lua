@@ -5,7 +5,6 @@ local anm = GetAnimationManager()
 local sf = Jo.Scale()
 
 Jo.container = {}
-Jo.vetIcon = {}
 Jo.frame = {}
 Jo.maxArrows = 3
 
@@ -13,9 +12,7 @@ Jo.maxArrows = 3
 --  Create Controls --
 -------------------------------------------------------------------------------------------------
 function Jo.CreateControls()
-	local tlw = {}
-
-	tlw = wim:CreateTopLevelWindow("JHUI_JoGroupContainer")
+	local tlw = wim:CreateTopLevelWindow("JHUI_JoGroupContainer")
 	tlw:SetDimensions(145, 60)
 	tlw:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT)
 	tlw:SetMovable(false)
@@ -32,30 +29,12 @@ function Jo.CreateControls()
 	tlw.backdrop:SetEdgeTexture(nil, 1, 1, (2*sf))
 
 	Jo.container = tlw
---[[
-	Jo.vetIcon = wim:CreateControl(nil, Jo.container, CT_TEXTURE)
-	Jo.vetIcon:SetDimensions(32, 32)
-	Jo.vetIcon:SetAnchor(TOPRIGHT, Jo.container, TOPLEFT)
-	Jo.vetIcon:SetTexture("esoui/art/lfg/gamepad/lfg_activityicon_veterandungeon.dds")
-	Jo.vetIcon:SetHidden(true)
---]]
 
 	for i = 1, Jo.capacity do
-		local frame = {}
-
-		frame = wim:CreateControl("JHUI_JoGroupUnit"..i, Jo.container, CT_CONTROL)
+		local frame = wim:CreateControl("JHUI_JoGroupUnit"..i, Jo.container, CT_CONTROL)
 		frame:SetDimensions(145, 60)
 		frame:SetAnchor(TOPLEFT, Jo.container, TOPLEFT)
 		frame:SetMouseEnabled(false)
-
-		frame.backdrop = wim:CreateControl(nil, frame, CT_BACKDROP)
-		frame.backdrop:SetAnchorFill()
-		frame.backdrop:SetDrawLayer(0)
-		frame.backdrop:SetDrawLevel(0)
-		frame.backdrop:SetHidden(true)
-		frame.backdrop:SetCenterColor(0, 0, 0, 0)
-		frame.backdrop:SetEdgeColor(0, 0, 1, 1)
-		frame.backdrop:SetEdgeTexture(nil, 1, 1, (2*sf))
 
 		frame.bgColor = wim:CreateControl(nil, frame, CT_BACKDROP)
 		frame.bgColor:SetAnchorFill()
@@ -109,34 +88,17 @@ function Jo.CreateControls()
 				frame.gloss:SetMinMax(0, 1000)
 				frame.gloss:SetValue(1000)
 
-			frame.shieldBar = wim:CreateControl(nil, frame.statusBar, CT_STATUSBAR)
-			frame.shieldBar:SetDimensions(frame.bar:GetDimensions())
-			frame.shieldBar:SetAnchor(TOP, frame.statusBar, TOP, 0, (2*sf))
-			frame.shieldBar:SetHidden(true)
-			frame.shieldBar:SetDrawLayer(1)
-			frame.shieldBar:SetDrawLevel(2)
-			frame.shieldBar:SetBarAlignment(0)
-			frame.shieldBar:SetMinMax(0, 1000)
-			frame.shieldBar:SetValue(1000)
-
-				frame.shieldGloss = wim:CreateControl(nil, frame.shieldBar, CT_STATUSBAR)
-				frame.shieldGloss:SetDimensions(frame.shieldBar:GetDimensions())
-				frame.shieldGloss:SetAnchor(TOP, frame.shieldBar, TOP)
-				frame.shieldGloss:SetHidden(true)
-				frame.shieldGloss:SetDrawLayer(1)
-				frame.shieldGloss:SetDrawLevel(3)
-				frame.shieldGloss:SetTexture("EsoUI/Art/Miscellaneous/timerBar_genericFill_gloss.dds")
-				frame.shieldGloss:SetTextureCoords(0, 1, 0, 0.8125)
-				frame.shieldGloss:SetBarAlignment(0)
-				frame.shieldGloss:SetMinMax(0, 1000)
-				frame.shieldGloss:SetValue(1000)
-				ZO_PreHookHandler(frame.shieldBar, "OnMinMaxValueChanged", function(_, min, max)
-					frame.shieldGloss:SetMinMax(min, max)
-					frame.shieldGloss:SetDimensions(frame.shieldBar:GetDimensions())
-				end)
-				ZO_PreHookHandler(frame.shieldBar, "OnValueChanged", function(_, value)
-					frame.shieldGloss:SetValue(value)
-				end)
+            -- One shared statusbar per unit for shielding OR healing absorption.
+            -- Same anchor and remaining-width calculation as upstream JoGroup.
+            frame.mitigation = wim:CreateControl(nil, frame.statusBar, CT_STATUSBAR)
+            frame.mitigation:SetAnchor(TOPLEFT, frame.bar, TOPLEFT)
+            frame.mitigation:SetDimensions(frame.bar:GetDimensions())
+            frame.mitigation:SetDrawLayer(1)
+            frame.mitigation:SetDrawLevel(2)
+            frame.mitigation:SetBarAlignment(0)
+            frame.mitigation:SetMinMax(0, 1)
+            frame.mitigation:SetValue(0)
+            frame.mitigation:SetHidden(true)
 
 			frame.barBorder = wim:CreateControl(nil, frame.statusBar, CT_BACKDROP)
 			frame.barBorder:SetAnchorFill()
@@ -147,18 +109,13 @@ function Jo.CreateControls()
 			frame.barBorder:SetEdgeTexture(nil, 1, 1, (2*sf))
 			frame.barBorder:SetInheritAlpha(false)
 
-		local newMax = 1000
 		ZO_PreHookHandler(frame.bar, "OnMinMaxValueChanged", function(_, min, max)
 			frame.gloss:SetMinMax(min, max)
-			newMax = max
+            Jo.PositionMitigation(frame)
 		end)
 		ZO_PreHookHandler(frame.bar, "OnValueChanged", function(_, value)
 			frame.gloss:SetValue(value)
-			local offsetX = zo_clamp(value / math.max(1,newMax),0,1)*frame.bar:GetWidth()
-			frame.shieldBar:ClearAnchors()
-			frame.shieldBar:SetAnchor(TOPLEFT, frame.statusBar, TOPLEFT, (2*sf)+offsetX, (2*sf))
-			frame.shieldBar:SetWidth(frame.bar:GetWidth()-offsetX)
-			frame.shieldGloss:SetDimensions(frame.shieldBar:GetDimensions())
+            Jo.PositionMitigation(frame)
 		end)
 
 		-- Labels
@@ -176,29 +133,14 @@ function Jo.CreateControls()
 		frame.info:SetDrawLevel(1)
 		frame.info:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 		frame.info:SetVerticalAlignment(TEXT_ALIGN_BOTTOM)
-		frame.info:SetAlpha(0.9)
+		frame.info:SetColor(1, 1, 1, 1)
+		frame.info:SetAlpha(1)
 		frame.info:SetFont("$(BOLD_FONT)|13|soft-shadow-thick")
-		frame.info:SetText("18k / 18k (100%)")
-
-		frame.class = wim:CreateControl(nil, frame, CT_LABEL)
-		frame.class:SetDimensions(140, 15)
-		frame.class:SetAnchor(BOTTOMLEFT, frame.statusBar, TOPLEFT, -(2*sf), -(4*sf))
-		frame.class:SetDrawLayer(2)
-		frame.class:SetDrawLevel(1)
-		frame.class:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-		frame.class:SetFont("$(BOLD_FONT)|13|soft-shadow-thin")
-		frame.class:SetText("  50")
-
-		frame.shield = wim:CreateControl(nil, frame, CT_TEXTURE)
-		frame.shield:SetDimensions(0, 18)
-		frame.shield:SetAnchor(BOTTOMRIGHT, frame.statusBar, TOPRIGHT, -sf, 0)
-		frame.shield:SetDrawLayer(2)
-		frame.shield:SetDrawLevel(2)
-		frame.shield:SetTexture("esoui/art/lfg/gamepad/lfg_activityicon_normaldungeon.dds")
+		frame.info:SetText("18000 (100%)")
 
 		frame.hidden = wim:CreateControl(nil, frame, CT_TEXTURE)
 		frame.hidden:SetDimensions(0, 18)
-		frame.hidden:SetAnchor(TOPRIGHT, frame.shield, TOPLEFT, -sf, 0)
+		frame.hidden:SetAnchor(BOTTOMRIGHT, frame.statusBar, TOPRIGHT, -sf, 0)
 		frame.hidden:SetDrawLayer(2)
 		frame.hidden:SetDrawLevel(2)
 		frame.hidden:SetTexture("esoui/art/inventory/inventory_icon_hiddenby.dds")
@@ -212,7 +154,7 @@ function Jo.CreateControls()
 
 		frame.name = wim:CreateControl(nil, frame, CT_LABEL)
 		frame.name:SetDimensions(140, 15)
-		frame.name:SetAnchor(BOTTOMLEFT, frame.class, TOPLEFT, (3*sf), -sf)
+		frame.name:SetAnchor(BOTTOMLEFT, frame.statusBar, TOPLEFT, sf, -sf)
 		frame.name:SetDrawLayer(2)
 		frame.name:SetDrawLevel(1)
 		frame.name:SetVerticalAlignment(TEXT_ALIGN_CENTER)

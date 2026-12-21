@@ -111,12 +111,12 @@ local function SendToChat(m)
         end
         if target:sub(1, 1) ~= "@" then target = "@" .. target end
     elseif not zone and not GuildLabel(GC.sv.guild) then
-        Say(GetString(FURYSGUILDTOOLSET_YOU_RE_NOT_IN_GUILD) .. GC.sv.guild .. GetString(FURYSGUILDTOOLSET_PICK_ANOTHER_GUILD_IN_THE_MENU))
+        Say(string.format(GetString(FURYSGUILDTOOLSET_YOU_RE_NOT_IN_GUILD_N_PICK_ANOTHER), GC.sv.guild))
         return
     end
     local text = Fill(m.text)
     if #text > MAX_CHAT then
-        Say(GetString(FURYSGUILDTOOLSET_WARNING_THIS_MESSAGE_IS) .. #text .. GetString(FURYSGUILDTOOLSET_CHARACTERS_ESO_WILL_CUT_IT_AT) .. MAX_CHAT .. ".")
+        Say(string.format(GetString(FURYSGUILDTOOLSET_WARNING_THIS_MESSAGE_IS_N_CHARACTERS), #text, MAX_CHAT))
     end
     local channel
     if whisper then
@@ -561,13 +561,13 @@ local function ShowList()
     local msgs = Messages()
     local total = 0
     for _, m in ipairs(msgs) do total = total + math.max(Weight(m), 0) end
-    Say(#msgs .. GetString(FURYSGUILDTOOLSET_MESSAGES_POSTING_TO) ..
-        (GuildLabel(GC.sv.guild) or (GetString(FURYSGUILDTOOLSET_GUILD) .. GC.sv.guild)))
+    Say(string.format(GetString(FURYSGUILDTOOLSET_N_MESSAGES_POSTING_TO), #msgs,
+        GuildLabel(GC.sv.guild) or string.format(GetString(FURYSGUILDTOOLSET_GUILD_N), GC.sv.guild)))
     for i, m in ipairs(msgs) do
         local w = Weight(m)
         local share = (total > 0 and w > 0) and string.format(GetString(FURYSGUILDTOOLSET_ROTATION), math.floor(w / total * 100 + 0.5)) or GetString(FURYSGUILDTOOLSET_MENU_ONLY)
         local len = #(m.text or "")
-        local flag = len > MAX_CHAT and (" |c" .. GT.Theme.HEX.BAD .. "[" .. len .. GetString(FURYSGUILDTOOLSET_CHARS_TOO_LONG)) or ""
+        local flag = len > MAX_CHAT and (" |c" .. GT.Theme.HEX.BAD .. string.format(GetString(FURYSGUILDTOOLSET_N_CHARS_TOO_LONG), len)) or ""
         local preview = (m.text or ""):sub(1, 50)
         if len > 50 then preview = preview .. "..." end
         d(string.format("  %d. [%s] %s%s  %s", i, m.cat or "Messages", share, flag, preview))
@@ -575,7 +575,7 @@ local function ShowList()
 end
 
 local function ShowHelp()
-    Say(GetString(FURYSGUILDTOOLSET_GUILD_CRIER_COMMANDS_PART_OF_FURY) .. GT.version .. "):")
+    Say(string.format(GetString(FURYSGUILDTOOLSET_GUILD_CRIER_COMMANDS_PART_OF_FURY_S), GT.version))
     Say(GetString(FURYSGUILDTOOLSET_FCRIER_OPEN_OR_CLOSE_THE_MESSAGE))
     Say(GetString(FURYSGUILDTOOLSET_FCRIER_NEXT_LOAD_THE_NEXT_ROTATION))
     Say(GetString(FURYSGUILDTOOLSET_FCRIER_GUILD_1_5_WHICH_GUILD))
@@ -596,11 +596,11 @@ local function Slash(args)
         local n = tonumber(rest)
         if n and n >= 1 and n <= 5 then
             GC.sv.guild = n
-            Say(GetString(FURYSGUILDTOOLSET_NOW_POSTING_TO) .. (GuildLabel(n) or (GetString(FURYSGUILDTOOLSET_GUILD) .. n .. GetString(FURYSGUILDTOOLSET_YOU_RE_NOT_IN_ONE_THERE))))
+            Say(string.format(GetString(FURYSGUILDTOOLSET_NOW_POSTING_TO_GUILD), GuildLabel(n) or string.format(GetString(FURYSGUILDTOOLSET_GUILD_N_YOU_RE_NOT_IN_ONE_THERE), n)))
             GC.RefreshHeader()
         else
             for i = 1, GetNumGuilds() do d(string.format("  %d. %s", i, GuildLabel(i) or "?")) end
-            Say(GetString(FURYSGUILDTOOLSET_CURRENTLY_GUILD) .. GC.sv.guild .. GetString(FURYSGUILDTOOLSET_USE_FCRIER_GUILD_1_5))
+            Say(string.format(GetString(FURYSGUILDTOOLSET_CURRENTLY_GUILD_N_USE_FCRIER_GUILD), GC.sv.guild))
         end
     elseif cmd == "list" then
         ShowList()
@@ -673,7 +673,7 @@ function module:TabRows()
             local msg = m
             local tag = (m.cat or "Messages")
             if (m.chan or "") ~= "" then tag = tag .. ", " .. m.chan end
-            if Weight(m) > 0 then tag = tag .. GetString(FURYSGUILDTOOLSET_ROTATION_X) .. Weight(m) end
+            if Weight(m) > 0 then tag = string.format(GetString(FURYSGUILDTOOLSET_TAG_ROTATION_X), tag, Weight(m)) end
             rows[#rows + 1] = {
                 text = "|c" .. GT.Theme.HEX.VIOLET .. "[" .. tag .. "]|r " .. m.text,
                 tooltip = m.text,
@@ -696,8 +696,8 @@ end
 
 function module:TabSummary()
     if not GC.active then return "|c" .. GT.Theme.HEX.WARN .. PAUSED_TEXT .. "|r" end
-    local reminder = (GC.sv.timerMinutes or 0) > 0 and (GetString(FURYSGUILDTOOLSET_REMINDER_EVERY) .. GC.sv.timerMinutes .. GetString(FURYSGUILDTOOLSET_MIN)) or GetString(FURYSGUILDTOOLSET_REMINDER_OFF)
-    return GetString(FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU) .. reminder .. ")."
+    if (GC.sv.timerMinutes or 0) > 0 then return string.format(GetString(FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_EVERY), GC.sv.timerMinutes) end
+    return GetString(FURYSGUILDTOOLSET_SAME_AS_THE_CRIER_MENU_REMINDER_OFF)
 end
 
 function module:TabSetPanelShown(shown, area)

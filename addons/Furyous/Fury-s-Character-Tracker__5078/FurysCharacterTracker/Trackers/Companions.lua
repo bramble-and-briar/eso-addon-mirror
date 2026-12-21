@@ -153,7 +153,7 @@ CT.Track({
               if #list == 0 then return GetString(FURYSCHARACTERTRACKER_NO_COMPANIONS_UNLOCKED) end
               local names = {}
               for i, name in ipairs(list) do names[i] = WithLevel(name) end
-              return GetString(FURYSCHARACTERTRACKER_UNLOCKED) .. table.concat(names, ", ")
+              return string.format(GetString(FURYSCHARACTERTRACKER_UNLOCKED_LIST), table.concat(names, ", "))
           end },
     },
     summary = function(e)
@@ -166,14 +166,14 @@ CT.Track({
         for _, name in ipairs(list) do
             local info = Level(name)
             if info then
-                items[#items + 1] = { name, GetString(FURYSCHARACTERTRACKER_LEVEL_5) .. U.Whole(info.level), done = info.level >= CT.COMPANION_LEVEL_MAX }
+                items[#items + 1] = { name, string.format(GetString(FURYSCHARACTERTRACKER_LEVEL_N), U.Whole(info.level)), done = info.level >= CT.COMPANION_LEVEL_MAX }
                 lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_OF_2), name, U.Comma(info.rapport), U.Comma(info.rapportMax))
             else
                 items[#items + 1] = { name, GetString(FURYSCHARACTERTRACKER_UNLOCKED_2), dim = true }
             end
         end
         local section = { title = GetString(FURYSCHARACTERTRACKER_COMPANIONS), items = items, lines = {} }
-        if #lines > 0 then section.lines[1] = GetString(FURYSCHARACTERTRACKER_RAPPORT) .. table.concat(lines, "  ·  ") end
+        if #lines > 0 then section.lines[1] = string.format(GetString(FURYSCHARACTERTRACKER_RAPPORT_LIST), table.concat(lines, "  ·  ")) end
         if #lines < #list then section.lines[#section.lines + 1] = GetString(FURYSCHARACTERTRACKER_A_COMPANION_S_LEVEL_SHOWS_HERE) end
         return { section }
     end,

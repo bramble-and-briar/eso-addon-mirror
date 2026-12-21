@@ -42,7 +42,7 @@
                         </EditBox>
                     </Controls>
                 </Backdrop>
-                <Button name="$(parent)Cancel" inherits="ZO_DefaultButton" text="FURYSGUILDTOOLSET_CANCEL">
+                <Button name="$(parent)Cancel" inherits="ZO_DefaultButton" text="SI_CANCEL">
                     <Dimensions x="140" y="28" />
                     <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-14" />
                     <OnClicked>FurysGuildToolset.Events:CloseInput()</OnClicked>

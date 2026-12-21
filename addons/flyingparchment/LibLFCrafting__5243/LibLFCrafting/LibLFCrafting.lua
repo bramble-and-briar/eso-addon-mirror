@@ -44,10 +44,10 @@ local function Place(control, parent, x, y, width, height)
     return control
 end
 
-local function Label(parent, x, y, width, height, text, font, color)
+local function Label(parent, x, y, width, height, text, font, colour)
     local control = Place(WINDOW_MANAGER:CreateControl(nil, parent, CT_LABEL), parent, x, y, width, height)
     control:SetFont(font or "ZoFontGame")
-    control:SetColor((color or ivory):UnpackRGBA())
+    control:SetColor((colour or ivory):UnpackRGBA())
     control:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     control:SetText(text or "")
     return control
@@ -104,10 +104,31 @@ local function SetTabSelected(tab, selected)
     tab.tabJoin:SetHidden(not selected)
 end
 
+-- Shrink captions only when they exceed the available width at the current UI scale.
+local function FitCaption(label, text, available)
+    label:SetScale(1)
+    local width = math.ceil(label:GetStringWidth(text) / GetUIGlobalScale())
+
+    label:SetWidth(math.max(available, width))
+
+    if width > available then label:SetScale(available / width) end
+end
+
+-- A different pane can reuse a button with the same text but less space.
+local function RefreshCaption(button)
+    local text, width = button.label:GetText(), button:GetWidth()
+    if text == button.captionText and width == button.captionWidth then return end
+
+    button.captionText, button.captionWidth = text, width
+    FitCaption(button.label, text, width - 2 * (button.captionInset or 4))
+end
+
 local function SetButton(button, isActive, isEnabled)
     if button.craft then return ui.SetCraftEnabled(button, isEnabled) end
     if button.tabJoin and button.selected ~= isActive then SetTabSelected(button, isActive) end
     button.selected = isActive
+
+    if button.captionWidth then RefreshCaption(button) end
 
     if isEnabled == false then
         button.hovered = false
@@ -141,14 +162,10 @@ local function CentreCaption(button)
     label:SetMaxLineCount(1)
 end
 
--- Scale only captions that would overlap the icon at the current UI scale.
-local function FitCaption(label, text, available)
-    label:SetScale(1)
-    local width = math.ceil(label:GetStringWidth(text) / GetUIGlobalScale())
-
-    label:SetWidth(math.max(available, width))
-
-    if width > available then label:SetScale(available / width) end
+-- Fit a button's caption now and on subsequent SetButton calls.
+function ui.FitButtonCaption(button)
+    CentreCaption(button)
+    RefreshCaption(button)
 end
 
 local function Button(parent, x, y, width, height, text, onClick, texture, tooltipText)
@@ -163,8 +180,9 @@ local function Button(parent, x, y, width, height, text, onClick, texture, toolt
         local inset, size, gap = 4, 18, 2
 
         control.captionIcon = Icon(control, inset, (height - size) / 2, size, texture)
+        control.captionInset = inset + size + gap
         CentreCaption(control)
-        FitCaption(control.label, text, width - 2 * (inset + size + gap))
+        FitCaption(control.label, text, width - 2 * control.captionInset)
     else
         control.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
     end
@@ -225,8 +243,8 @@ end
 
 function ui.SaveWindowPosition(root, position)
     local x, y = root:GetCenter()
-    local centerX, centerY = GuiRoot:GetCenter()
-    position.x, position.y = x - centerX, y - centerY
+    local centreX, centreY = GuiRoot:GetCenter()
+    position.x, position.y = x - centreX, y - centreY
 end
 
 -- Leave mouse input with the window's native resize handle. Draw the
@@ -435,6 +453,56 @@ function ui.WritSort(parent, changed, x)
     return quality, name
 end
 
+-- Lay out {id, text} pairs after a fixed-width caption. Clicks call
+-- changed(id). Return buttons by id so the host can update the selection.
+function ui.SegmentedSelector(parent, caption, captionWidth, height, options, changed)
+    local buttons = {}
+    local fills = { idle = { 0, 0, 0, 0 }, active = active, hover = { 0.21, 0.155, 0.10, 1 } }
+    local width = parent:GetWidth()
+    local start = captionWidth + 6
+    local x = start
+
+    Panel(parent, 0, 0, width, height, idle)
+    Label(parent, 0, 0, captionWidth, height, caption, nil, muted):SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
+
+    for index, option in ipairs(options) do
+        local id, text = unpack(option)
+        -- Round the boundaries so adjoining buttons meet at whole pixels.
+        local right = start + math.floor((width - start) * index / #options + 0.5)
+        local segment = right - x
+        local button = Button(parent, x, 0, segment, height, text, function() changed(id) end)
+
+        button.fills = fills
+        button.backdrop:SetEdgeColor(0, 0, 0, 0)
+        button.backdrop:SetDrawLevel(1)
+        CentreCaption(button)
+        FitCaption(button.label, text, segment - 8)
+        SetButton(button, false)
+        buttons[id] = button
+
+        if index > 1 then
+            local divider = Panel(parent, x, 6, 1, height - 12, { 0.30, 0.24, 0.18, 1 })
+            divider:SetDrawLevel(2)
+        end
+
+        x = right
+    end
+
+    return buttons
+end
+
+function ui.TypeSelector(parent, options, changed)
+    return ui.SegmentedSelector(parent, "Type:", 48, 31, options, changed)
+end
+
+-- Use item types for glyphs, with zero for all types.
+function ui.GlyphTypeSelector(parent, changed)
+    return ui.TypeSelector(parent, {
+        { 0, "All" }, { ITEMTYPE_GLYPH_ARMOR, "Armor" },
+        { ITEMTYPE_GLYPH_WEAPON, "Weapon" }, { ITEMTYPE_GLYPH_JEWELRY, "Jewelry" },
+    }, changed)
+end
+
 local stopFill, stopHover = { 0.32, 0.115, 0.09, 1 }, { 0.44, 0.16, 0.12, 1 }
 
 -- Return whether a manual craft needs review. Count iterations, even if a
@@ -617,6 +685,14 @@ end
 -- the right end of a master writ toolbar for the two sort buttons.
 ui.selectionTop, ui.selectionWidth, ui.selectionGap = 134, 116, 6
 
+-- Count visible rows, including groups of identical glyphs as one row.
+-- Show how many rows fit when the first batch cannot include them all.
+function ui.SelectVisibleLabel(limit, visible)
+    if limit < visible then return "Select first " .. limit .. " of " .. visible end
+
+    return "Select all visible (" .. visible .. ")"
+end
+
 -- Return the select and clear buttons in that order. The optional width
 -- covers both buttons and their gap. The label overrides "Select all".
 function ui.SelectionButtons(parent, x, y, selectAll, clear, width, label)
@@ -625,8 +701,11 @@ function ui.SelectionButtons(parent, x, y, selectAll, clear, width, label)
     local first = Button(parent, x, y, w, 30, label or "Select all", selectAll)
     local second = Button(parent, x + w + gap, y, w, 30, "Clear selection", clear)
 
-    first.label:SetFont("ZoFontGameSmall")
-    second.label:SetFont("ZoFontGameSmall")
+    if w <= ui.selectionWidth then
+        for _, button in ipairs({ first, second }) do
+            ui.FitButtonCaption(button)
+        end
+    end
 
     return first, second
 end

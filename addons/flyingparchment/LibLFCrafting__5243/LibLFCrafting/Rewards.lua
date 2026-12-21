@@ -15,6 +15,8 @@ local rewards = LibLFCrafting.Rewards
 local key, pack = "LibLFCraftingRewards", BAG_BACKPACK
 local expected, batch, active
 local initialized, hooked
+local readyAt = 0
+local WAIT_MS = 60000
 
 local function Identity(slot)
     local id = GetItemUniqueId(pack, slot)
@@ -308,11 +310,52 @@ local function QueueShipment(job, now)
     job.item, job.slot, job.id = job.shipment, slot, id
     job.before, job.shipments, job.received, job.looted = nil, nil, nil, nil
     job.closed, job.hidden, job.missingLinkAt = nil, nil, nil
-    job.status, job.deadline = "Waiting", now + 60000
+    job.status, job.deadline = "Waiting", now + WAIT_MS
 end
 
 local function OnHUD()
     return SCENE_MANAGER:IsShowing("hud") or SCENE_MANAGER:IsShowing("hudui")
+end
+
+-- Manual deliveries can interrupt looting too. Check all seven trades,
+-- including those without a registered addon or a visible progress row.
+local function HasDelivery()
+    for index = 1, MAX_JOURNAL_QUESTS do
+        if IsValidQuestIndex(index) and LibLFCrafting.Writs.IsDailyQuestId(GetJournalQuestId(index))
+            and GetJournalQuestRepeatType(index) == QUEST_REPEAT_DAILY
+            and LibLFCrafting.DailyWrits.Read(index).crafted then return true end
+    end
+
+    return false
+end
+
+-- Invalidate the cached answer on journal changes. Only scan when the
+-- queue is ready to open a box, never on every 200 ms poll.
+local function JournalChanged()
+    if batch then batch.hasDelivery = nil end
+end
+
+local function WatchJournal(enable)
+    for _, event in ipairs({ EVENT_QUEST_ADDED, EVENT_QUEST_ADVANCED,
+        EVENT_QUEST_CONDITION_COUNTER_CHANGED, EVENT_QUEST_LIST_UPDATED }) do
+        if enable then
+            EVENT_MANAGER:RegisterForEvent(key, event, JournalChanged)
+        else
+            EVENT_MANAGER:UnregisterForEvent(key, event)
+        end
+    end
+end
+
+local function WaitingAtCrate(now)
+    if now >= batch.crateDeadline then return false end
+    if batch.hasDelivery == nil then batch.hasDelivery = HasDelivery() end
+
+    if batch.hasDelivery and LibLFCrafting.Writs.IsTargetingDeliveryCrate() then
+        batch.heldAt = now
+        return true
+    end
+
+    return false
 end
 
 -- Advance one container at the current game time in milliseconds.
@@ -359,22 +402,24 @@ local function Advance(job, now)
 
     if not OnHUD() or IsLooting() or GetInteractionType() ~= INTERACTION_NONE
         or IsInteractionUsingInteractCamera() or GetCraftingInteractionType() ~= CRAFTING_TYPE_INVALID then
-        batch.ready = now + 1500
+        -- Leaving a conversation can extend the hand-in delay, never shorten it.
+        readyAt = math.max(readyAt, now + 1500)
         job.status = "Waiting"
-    elseif now < batch.ready then
+    elseif now < readyAt then
         job.status = "Waiting"
     elseif IsUnitInCombat("player") or IsUnitDead("player") or IsUnitSwimming("player") then
         job.status = "Paused"
     elseif GetNumBagFreeSlots(pack) < 1 then
         job.status = "Bag full"
-    elseif GetItemCooldownInfo(pack, job.slot) > 0 or not Open(job, now) then
+    elseif GetItemCooldownInfo(pack, job.slot) > 0 or WaitingAtCrate(now) or not Open(job, now) then
         job.status = "Waiting"
     end
 end
 
 local function Reset()
+    if batch then WatchJournal(false) end
     ClearActive()
-    expected, batch = {}, nil
+    expected, batch, readyAt = {}, nil, 0
     LibLFCrafting.Tracker.SetBatch(nil)
 end
 
@@ -393,10 +438,23 @@ local function Tick(current)
     local job = batch[batch.index]
 
     if job then
+        -- Time spent yielding to the crate must not expire this box or
+        -- those behind it. Never extend the deadline of an active use.
+        if batch.heldAt then
+            local elapsed = math.min(now, batch.crateDeadline) - batch.heldAt
+
+            for i = batch.index, #batch do
+                batch[i].deadline = math.min(batch[i].deadline + elapsed, now + WAIT_MS)
+            end
+
+            batch.heldAt = nil
+        end
+
         Advance(job, now)
     elseif not batch.hide then
         batch.hide = now + 2500
     elseif now >= batch.hide then
+        WatchJournal(false)
         batch = nil
         LibLFCrafting.Tracker.SetBatch(nil)
         return
@@ -406,15 +464,20 @@ local function Tick(current)
     zo_callLater(function() Tick(current) end, 200)
 end
 
--- Append to the shared queue and give the player time to finish hand-ins.
+-- Append to the shared queue. The hand-in starts the delay even if the
+-- inventory update takes a while to arrive.
 local function Enqueue(job)
     local now = GetGameTimeMilliseconds()
     local start = not batch
-    if start then batch = { index = 1 } end
+
+    if start then
+        batch = { index = 1, crateDeadline = now + WAIT_MS }
+        WatchJournal(true)
+    end
 
     batch[#batch + 1] = job
-    batch.ready, batch.hide = now + 2000, nil
-    job.deadline = now + 60000
+    batch.hide = nil
+    job.deadline = now + WAIT_MS
 
     if start then Tick(batch) end
 end
@@ -439,8 +502,16 @@ local function FindNewBox(job, attempts)
     if SameBox(job) then Enqueue(job) end
 end
 
--- Start looking for the reward only after the matching quest completes.
+-- Give the player three seconds after each daily hand-in, including
+-- trades whose rewards we leave unopened. Only look for expected boxes.
 local function Removed(_, completed, index, _, _, _, quest)
+    if not batch and not next(expected) then return end
+    JournalChanged()
+
+    if completed and LibLFCrafting.Writs.IsDailyQuestId(quest) then
+        readyAt = GetGameTimeMilliseconds() + 3000
+    end
+
     local job = expected[quest]
     if not job or job.index ~= index or job.completed then return end
 

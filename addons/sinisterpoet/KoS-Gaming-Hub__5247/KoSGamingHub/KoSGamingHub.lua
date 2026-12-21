@@ -1,5 +1,5 @@
 local ADDON_NAME = "KoSGamingHub"
-local ADDON_VERSION = "1.0.11"
+local ADDON_VERSION = "1.2.0"
 
 local KOS_LOGO_DDS_PATH = "KoSGamingHub/Textures/kos_logo.dds"
 
@@ -12,6 +12,7 @@ KoSGamingHub = {
     tabs = {},
     tabBGs = {},
     tabIndicators = {},
+    mapBarButtons = {},
     panels = {},
     roleButtons = {},
     zoneModeButtons = {},
@@ -19,10 +20,15 @@ KoSGamingHub = {
     groupMemberRows = {},
     pledgeRows = {},
     vendorRows = {},
+    publicDungeonRows = {},
     activeTab = "guildhalls",
     zonePage = 1,
     groupPage = 1,
+    publicDungeonPage = 1,
+    pledgesSubView = "pledges",
     zoneFilterMode = "all",
+    activeQueueLabel = nil,
+    activeQueueKind = nil,
     openedWithMap = false,
     isDockedUnderBMU = false,
     pendingConfirmKey = nil,
@@ -46,15 +52,83 @@ local DEFAULTS = {
     relPoint = CENTER,
     offsetX = 0,
     offsetY = 0,
+    mapWinHasCustomPos = false,
+    mapWinOffsetX = 0,
+    mapWinOffsetY = 0,
+    mapBarHasCustomPos = false,
+    mapBarOffsetX = 0,
+    mapBarOffsetY = 0,
+    mapBarWidth = 400,
     chatBtnUnlocked = false,
     chatBtnOffsetX = 0,
     chatBtnOffsetY = 0,
     activeTab = "guildhalls",
     autoOpenWithMap = true,
+    mapMode = "compact_bar", -- "compact_bar" | "right_dock" | "full_panel" | "off"
     favoriteZones = {},
     favoritePlayers = {},
+    queueDifficulty = "normal",
+    bgQueueName = nil,
+    publicDungeonDone = {},
+    publicDungeonFilter = "all",
     lastPortTarget = nil,
     uiScale = 1.0,
+}
+
+-- Refined native ESO palette (reduces neon red/yellow/mint/cyan glare)
+local KOS_COLORS = {
+    winBG      = { 0.067, 0.067, 0.075, 0.96 }, -- #111113
+    cardBG     = { 0.088, 0.086, 0.098, 0.84 },
+    border     = { 0.435, 0.388, 0.278, 0.72 }, -- #6F6347 muted bronze
+    borderSoft = { 0.435, 0.388, 0.278, 0.50 },
+    gold       = { 0.847, 0.737, 0.451, 1.00 }, -- #D8BC73 antique gold
+    text       = { 0.918, 0.894, 0.847, 1.00 }, -- #EAE4D8 warm parchment
+    muted      = { 0.639, 0.608, 0.545, 1.00 }, -- #A39B8B
+    crimson    = { 0.788, 0.306, 0.259, 0.90 }, -- #C94E42
+    rowSelect  = { 0.231, 0.196, 0.129, 1.00 }, -- #3B3221
+    rowHover   = { 0.290, 0.245, 0.160, 1.00 },
+    dropdownBG = { 0.067, 0.067, 0.075, 1.00 }, -- 100% opaque
+}
+
+local PUBLIC_DUNGEONS = {
+    -- Base Game (16)
+    { id = "bad_mans_hallows", name = "Bad Man's Hallows", zone = "Glenumbra" },
+    { id = "bonesnap_ruins", name = "Bonesnap Ruins", zone = "Stormhaven" },
+    { id = "obsidian_scar", name = "Obsidian Scar", zone = "Rivenspire" },
+    { id = "lost_city_na_totambu", name = "Lost City of the Na-Totambu", zone = "Alik'r Desert" },
+    { id = "razaks_wheel", name = "Razak's Wheel", zone = "Bangkorai" },
+    { id = "crows_wood", name = "Crow's Wood", zone = "Stonefalls" },
+    { id = "forgotten_crypts", name = "Forgotten Crypts", zone = "Deshaan" },
+    { id = "sanguines_demesne", name = "Sanguine's Demesne", zone = "Shadowfen" },
+    { id = "hall_of_the_dead", name = "Hall of the Dead", zone = "Eastmarch" },
+    { id = "the_lions_den", name = "The Lion's Den", zone = "The Rift" },
+    { id = "toothmaul_gully", name = "Toothmaul Gully", zone = "Auridon" },
+    { id = "root_sunder_ruins", name = "Root Sunder Ruins", zone = "Grahtwood" },
+    { id = "rulanyils_fall", name = "Rulanyil's Fall", zone = "Greenshade" },
+    { id = "crimson_cove", name = "Crimson Cove", zone = "Malabal Tor" },
+    { id = "the_vile_manse", name = "The Vile Manse", zone = "Reaper's March" },
+    { id = "village_of_the_lost", name = "Village of the Lost", zone = "Coldharbour" },
+    -- Chapters & DLCs (20)
+    { id = "old_orsinium", name = "Old Orsinium", zone = "Wrothgar" },
+    { id = "rkindaleft", name = "Rkindaleft", zone = "Wrothgar" },
+    { id = "forgotten_wastes", name = "Forgotten Wastes", zone = "Vvardenfell" },
+    { id = "nchuleftingth", name = "Nchuleftingth", zone = "Vvardenfell" },
+    { id = "karnwasten", name = "Karnwasten", zone = "Summerset" },
+    { id = "sunhold", name = "Sunhold", zone = "Summerset" },
+    { id = "orcrest", name = "Orcrest", zone = "Northern Elsweyr" },
+    { id = "rimmen_necropolis", name = "Rimmen Necropolis", zone = "Northern Elsweyr" },
+    { id = "labyrinthian", name = "Labyrinthian", zone = "Western Skyrim" },
+    { id = "nchuthnkarst", name = "Nchuthnkarst", zone = "Blackreach: Greymoor Caverns", fallbackZone = "Western Skyrim" },
+    { id = "the_silent_halls", name = "The Silent Halls", zone = "Blackwood" },
+    { id = "zenithars_abbey", name = "Zenithar's Abbey", zone = "Blackwood" },
+    { id = "ghost_haven_bay", name = "Ghost Haven Bay", zone = "High Isle" },
+    { id = "spire_of_crimson_coin", name = "Spire of the Crimson Coin", zone = "High Isle" },
+    { id = "gorne", name = "Gorne", zone = "Telvanni Peninsula" },
+    { id = "the_underweave", name = "The Underweave", zone = "Apocrypha" },
+    { id = "leftwheal_trading_post", name = "Leftwheal Trading Post", zone = "West Weald" },
+    { id = "silorn", name = "Silorn", zone = "West Weald" },
+    { id = "deetra_grotto", name = "Deetra Grotto", zone = "Solstice" },
+    { id = "calindvale_gardens", name = "Calindvale Gardens", zone = "Solstice" },
 }
 
 local GUILD_HOUSES = {
@@ -483,8 +557,8 @@ local function CreateSectionCard(parent, name, width, height, anchorPoint, ancho
     local card = wm:CreateControl(name, parent, CT_BACKDROP)
     card:SetDimensions(width, height)
     card:SetAnchor(anchorPoint, anchorTarget, anchorRelPoint, x or 0, y or 0)
-    card:SetCenterColor(0.09, 0.09, 0.12, bgAlpha or 0.78)
-    card:SetEdgeColor(0.45, 0.37, 0.14, 0.55)
+    card:SetCenterColor(KOS_COLORS.cardBG[1], KOS_COLORS.cardBG[2], KOS_COLORS.cardBG[3], bgAlpha or KOS_COLORS.cardBG[4])
+    card:SetEdgeColor(KOS_COLORS.borderSoft[1], KOS_COLORS.borderSoft[2], KOS_COLORS.borderSoft[3], KOS_COLORS.borderSoft[4])
     card:SetEdgeTexture("", 1, 1, 1)
     return card
 end
@@ -492,9 +566,9 @@ end
 local function StyleActionButton(btn, isPrimary)
     if not btn then return end
     if isPrimary then
-        btn:SetNormalFontColor(1.0, 0.84, 0.15, 1)
+        btn:SetNormalFontColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
     else
-        btn:SetNormalFontColor(0.92, 0.92, 0.95, 1)
+        btn:SetNormalFontColor(KOS_COLORS.text[1], KOS_COLORS.text[2], KOS_COLORS.text[3], 1)
     end
 end
 
@@ -721,6 +795,13 @@ local function PortToOwnHouse(houseInfo)
     return false
 end
 
+function KoS:CloseWindowAfterTeleport()
+    if self.ui.window and not self.ui.window:IsHidden() then
+        self.openedWithMap = false
+        self.ui.window:SetHidden(true)
+    end
+end
+
 function KoS:PortToHouse(houseInfo)
     if not houseInfo then return end
 
@@ -729,11 +810,13 @@ function KoS:PortToHouse(houseInfo)
         if not PortToOwnHouse(houseInfo) then
             JumpToSpecificHouse(houseInfo.owner, houseInfo.houseId)
         end
+        self:CloseWindowAfterTeleport()
         return
     end
 
     ChatMsg(string.format("Jumping to |cFFD700%s|r (%s)...", houseInfo.name, houseInfo.owner))
     JumpToSpecificHouse(houseInfo.owner, houseInfo.houseId)
+    self:CloseWindowAfterTeleport()
 end
 
 local INSTANCE_WAYSHRINE_HINTS = {
@@ -861,6 +944,7 @@ function KoS:PortToPlayer(target)
             ChatMsg(string.format("|cFFD700%s|r is in |c00FFAA%s|r (ungrouped instance) — porting to closest wayshrine: |cFFD700%s|r...", target.displayName, target.zoneName, shrineName or "Wayshrine"))
             self:ShowClickFeedback(nil, "Wayshrine: " .. (shrineName or "Closest"))
             FastTravelToNode(nodeIndex)
+            self:CloseWindowAfterTeleport()
             return
         end
         ChatMsg(string.format("|cFFD700%s|r is in |c00FFAA%s|r (ungrouped instance), and no matching zone wayshrine is unlocked yet.", target.displayName, target.zoneName))
@@ -871,6 +955,7 @@ function KoS:PortToPlayer(target)
         ChatMsg(string.format("Jumping to group member |cFFD700%s|r in |c00FFAA%s|r...", target.displayName, target.zoneName))
         self:ShowClickFeedback(nil, "Group Port: " .. target.displayName)
         JumpToGroupMember(target.displayName)
+        self:CloseWindowAfterTeleport()
         return
     end
 
@@ -878,12 +963,14 @@ function KoS:PortToPlayer(target)
         ChatMsg(string.format("Jumping to friend |cFFD700%s|r in |c00FFAA%s|r...", target.displayName, target.zoneName))
         self:ShowClickFeedback(nil, "Friend Port: " .. target.zoneName)
         JumpToFriend(target.displayName)
+        self:CloseWindowAfterTeleport()
         return
     end
 
     ChatMsg(string.format("Jumping to |cFFD700%s|r in |c00FFAA%s|r...", target.displayName, target.zoneName))
     self:ShowClickFeedback(nil, "Porting: " .. target.zoneName)
     JumpToGuildMember(target.displayName)
+    self:CloseWindowAfterTeleport()
 end
 
 function KoS:PortToLastTarget()
@@ -1178,6 +1265,7 @@ function KoS:PortToVendor(vendorInfo)
     if nodeIndex then
         ChatMsg(string.format("Porting directly to |cFFD700%s|r for |c00FFAA%s|r...", shrineName or "Closest Wayshrine", vendorInfo.name))
         FastTravelToNode(nodeIndex)
+        self:CloseWindowAfterTeleport()
         return
     end
 
@@ -1432,6 +1520,7 @@ function KoS:RegroupAtLeader()
     if leaderTarget ~= "" then
         JumpToGroupMember(leaderTarget)
         ChatMsg(string.format("Traveling to group leader |cFFD700%s|r...", leaderTarget))
+        self:CloseWindowAfterTeleport()
     else
         ChatMsg("Could not travel directly to group leader.")
     end
@@ -1463,6 +1552,7 @@ function KoS:PortToGroupMember(member)
     if targetName and targetName ~= "" then
         JumpToGroupMember(targetName)
         ChatMsg(string.format("Traveling to |cFFD700%s|r in |c00FFAA%s|r...", targetName, member.zoneName))
+        self:CloseWindowAfterTeleport()
     end
 end
 
@@ -1535,15 +1625,67 @@ function KoS:SyncZoneModeButtons()
     end
 end
 
-function KoS:ToggleAutoOpenWithMap()
-    if not self.sv then return end
-    self.sv.autoOpenWithMap = not (self.sv.autoOpenWithMap == true)
+local MAP_MODE_ORDER = { "compact_bar", "right_dock", "full_panel", "off" }
+local MAP_MODE_LABELS = {
+    compact_bar = "Compact Bar (docked under BeamMeUp, stays closed until clicked)",
+    right_dock  = "Right Sidebar (docked under the right-hand quest list)",
+    full_panel  = "Auto-Open Full Panel (legacy)",
+    off         = "Off (stays hidden when opening the map)",
+}
+
+function KoS:GetMapMode()
+    local mode = self.sv and self.sv.mapMode
+    if mode and MAP_MODE_LABELS[mode] then
+        return mode
+    end
+    if self.sv and self.sv.autoOpenWithMap == false then
+        return "off"
+    end
+    return "compact_bar"
+end
+
+function KoS:SetMapMode(mode)
+    if not self.sv or not MAP_MODE_LABELS[mode] then return end
+    self.sv.mapMode = mode
+    self.sv.autoOpenWithMap = (mode ~= "off")
+    if self.mapBarFragment and self.mapBarFragment.Refresh then
+        self.mapBarFragment:Refresh()
+    end
     if self.mapFragment and self.mapFragment.Refresh then
         self.mapFragment:Refresh()
     end
-    ChatMsg(self.sv.autoOpenWithMap
-        and "Auto-open with Map (M) is now |c00FF99ON|r."
-        or "Auto-open with Map (M) is now |cFFAA66OFF|r.")
+    if SCENE_MANAGER:IsShowing("worldMap") or SCENE_MANAGER:IsShowing("gamepad_worldMap") then
+        self:ApplyCurrentMapState()
+    end
+    ChatMsg("Map mode set to |cD8BC73" .. MAP_MODE_LABELS[mode] .. "|r.")
+end
+
+function KoS:ToggleAutoOpenWithMap(explicitMode)
+    if not self.sv then return end
+    local arg = tostring(explicitMode or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    if arg == "bar" or arg == "compact" or arg == "compact_bar" then
+        self:SetMapMode("compact_bar")
+        return
+    elseif arg == "right" or arg == "sidebar" or arg == "right_dock" then
+        self:SetMapMode("right_dock")
+        return
+    elseif arg == "full" or arg == "open" or arg == "full_panel" then
+        self:SetMapMode("full_panel")
+        return
+    elseif arg == "off" or arg == "hide" or arg == "none" then
+        self:SetMapMode("off")
+        return
+    end
+
+    local cur = self:GetMapMode()
+    local nextMode = MAP_MODE_ORDER[1]
+    for i, m in ipairs(MAP_MODE_ORDER) do
+        if m == cur then
+            nextMode = MAP_MODE_ORDER[(i % #MAP_MODE_ORDER) + 1]
+            break
+        end
+    end
+    self:SetMapMode(nextMode)
 end
 
 local function IsPledgeQuestName(name)
@@ -1621,6 +1763,7 @@ function KoS:PortToUndauntedEnclave()
         if nodeIndex then
             ChatMsg(string.format("Porting to Undaunted Enclave via |cFFD700%s|r (%s)...", actualName or shrineName, zoneName or "Capital"))
             FastTravelToNode(nodeIndex)
+            self:CloseWindowAfterTeleport()
             return
         end
     end
@@ -1641,9 +1784,1286 @@ function KoS:PortToUndauntedEnclave()
     end
 end
 
+
+local function NormalizeDungeonMatchText(text)
+    if not text or text == "" then return "" end
+    local s = text:lower()
+    s = s:gsub("^pledge:%s*", "")
+    s = s:gsub("^veteran%s+", "")
+    s = s:gsub("^normal%s+", "")
+    s = s:gsub("^the%s+", "")
+    s = s:gsub("%s+", " ")
+    s = s:gsub("^%s+", ""):gsub("%s+$", "")
+    return s
+end
+
+local function GetRomanNumeralSuffix(s)
+    if s:match("%s+ii$") then return 2 end
+    if s:match("%s+i$") then return 1 end
+    return nil
+end
+
+local function GetLocationZoneNameNorm(location)
+    local zoneId = GetActivityZoneId(location:GetId())
+    if zoneId and zoneId > 0 then
+        local zName = GetZoneNameById(zoneId)
+        if zName and zName ~= "" then
+            return NormalizeDungeonMatchText(zName)
+        end
+    end
+    return ""
+end
+
+local function IsBaseMatchOfVersionedDungeon(query, target)
+    if #query < 4 or #target <= #query then return false end
+    if target:sub(1, #query) ~= query then return false end
+    local rest = target:sub(#query + 1)
+    return rest == " i" or rest == " ii"
+end
+
+local function DoesQueryMatchCandidate(q, target)
+    if q == "" or target == "" or #q < 4 then
+        return false, false
+    end
+
+    if target == q then
+        return true, true
+    end
+
+    local qSuffix = GetRomanNumeralSuffix(q)
+    local tSuffix = GetRomanNumeralSuffix(target)
+    if (qSuffix == 1 and tSuffix == 2) or (qSuffix == 2 and tSuffix == 1) then
+        return false, false
+    end
+
+    -- Match unnumbered base name (e.g. "Spindleclutch") against "Spindleclutch I/II"
+    -- without letting overland zones (e.g. "Imperial City") match "Imperial City Prison".
+    if not qSuffix and IsBaseMatchOfVersionedDungeon(q, target) then
+        return true, false
+    end
+
+    -- Allow full dungeon name contained inside a longer quest/pledge title with word boundaries.
+    if #target >= 4 and #q > #target then
+        local startIdx, endIdx = q:find(target, 1, true)
+        if startIdx then
+            local beforeOk = (startIdx == 1) or (q:sub(startIdx - 1, startIdx - 1):match("[%s:%-%(]") ~= nil)
+            local afterOk = (endIdx == #q) or (q:sub(endIdx + 1, endIdx + 1):match("[%s:%-%)%.,]") ~= nil)
+            if beforeOk and afterOk then
+                return true, false
+            end
+        end
+    end
+
+    return false, false
+end
+
+local function DoesQueryMatchLocation(rawQuery, location)
+    local q = NormalizeDungeonMatchText(rawQuery)
+    if q == "" or #q < 4 then
+        return false, false
+    end
+
+    local locRaw = NormalizeDungeonMatchText(location:GetRawName())
+    local locZone = GetLocationZoneNameNorm(location)
+
+    local matchedRaw, exactRaw = DoesQueryMatchCandidate(q, locRaw)
+    local matchedZone, exactZone = DoesQueryMatchCandidate(q, locZone)
+
+    if exactRaw or exactZone then
+        return true, true
+    end
+    if matchedRaw or matchedZone then
+        return true, false
+    end
+    return false, false
+end
+
+local function IsTurnInOrCompletedStep(questIndex, completedFlag, stepText)
+    if completedFlag then
+        return true
+    end
+    if stepText and stepText:lower():find("return to ", 1, true) then
+        return true
+    end
+    local stepCount = GetJournalQuestNumSteps(questIndex)
+    for s = 1, stepCount do
+        local condCount = GetJournalQuestNumConditions(questIndex, s)
+        for c = 1, condCount do
+            local condText, _, _, _, _, isVisible = GetJournalQuestConditionInfo(questIndex, s, c)
+            if condText and condText ~= "" and (isVisible == nil or isVisible) then
+                if condText:lower():find("return to ", 1, true) then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
+function KoS:GetQueueDifficulty()
+    if self.sv and self.sv.queueDifficulty == "vet" then
+        return "vet"
+    end
+    return "normal"
+end
+
+function KoS:GetQueueActivityType()
+    if self:GetQueueDifficulty() == "vet" then
+        return LFG_ACTIVITY_MASTER_DUNGEON
+    end
+    return LFG_ACTIVITY_DUNGEON
+end
+
+function KoS:ToggleQueueDifficulty()
+    local nextDiff = (self:GetQueueDifficulty() == "vet") and "normal" or "vet"
+    if self.sv then
+        self.sv.queueDifficulty = nextDiff
+    end
+    self:SyncQueueButtons()
+    ChatMsg(string.format("Dungeon queue mode set to |cFFD700%s|r.", nextDiff == "vet" and "Veteran" or "Normal"))
+end
+
+function KoS:IsRandomDailyRewardAvailable(activityType)
+    return IsActivityEligibleForDailyReward(activityType)
+end
+
+function KoS:FindRandomDungeonSetLocation(activityType)
+    ZO_ACTIVITY_FINDER_ROOT_MANAGER:UpdateLocationData()
+    local locations = ZO_ACTIVITY_FINDER_ROOT_MANAGER:GetLocationsData(activityType)
+    if not locations then
+        return nil
+    end
+
+    local firstSet = nil
+    for _, location in ipairs(locations) do
+        if location:GetEntryType() == ZO_ACTIVITY_FINDER_LOCATION_ENTRY_TYPE.SET then
+            if not firstSet then
+                firstSet = location
+            end
+            local rawName = location:GetRawName()
+            if rawName and rawName:lower():find("random", 1, true) then
+                return location
+            end
+        end
+    end
+    return firstSet
+end
+
+local function MatchQueryAgainstLocations(rawQuery, locations)
+    local exactUnlocked, exactLocked = {}, {}
+    local fuzzyUnlocked, fuzzyLocked = {}, {}
+    if not locations or not rawQuery or rawQuery == "" then
+        return exactUnlocked, exactLocked
+    end
+
+    for _, location in ipairs(locations) do
+        if location:GetEntryType() == ZO_ACTIVITY_FINDER_LOCATION_ENTRY_TYPE.SPECIFIC then
+            local isMatch, isExact = DoesQueryMatchLocation(rawQuery, location)
+            if isMatch then
+                if isExact then
+                    if location:IsLocked() then
+                        table.insert(exactLocked, location)
+                    else
+                        table.insert(exactUnlocked, location)
+                    end
+                else
+                    if location:IsLocked() then
+                        table.insert(fuzzyLocked, location)
+                    else
+                        table.insert(fuzzyUnlocked, location)
+                    end
+                end
+            end
+        end
+    end
+
+    if #exactUnlocked > 0 or #exactLocked > 0 then
+        return exactUnlocked, exactLocked
+    end
+    return fuzzyUnlocked, fuzzyLocked
+end
+
+function KoS:MatchDungeonLocationsForNames(nameList, activityType)
+    ZO_ACTIVITY_FINDER_ROOT_MANAGER:UpdateLocationData()
+    local locations = ZO_ACTIVITY_FINDER_ROOT_MANAGER:GetLocationsData(activityType)
+    local matched = {}
+    local lockedMatches = {}
+    local seenIds = {}
+    local seenLockedIds = {}
+    if not locations then
+        return matched, lockedMatches
+    end
+
+    for _, rawQuery in ipairs(nameList) do
+        local uList, lList = MatchQueryAgainstLocations(rawQuery, locations)
+        for _, loc in ipairs(uList) do
+            local id = loc:GetId()
+            if not seenIds[id] then
+                seenIds[id] = true
+                table.insert(matched, loc)
+            end
+        end
+        for _, loc in ipairs(lList) do
+            local id = loc:GetId()
+            if not seenLockedIds[id] then
+                seenLockedIds[id] = true
+                table.insert(lockedMatches, loc)
+            end
+        end
+    end
+
+    return matched, lockedMatches
+end
+
+local function FormatQueueErrorResult(result)
+    local reason = GetString("SI_ACTIVITYQUEUERESULT", result)
+    if reason and reason ~= "" then
+        return reason
+    end
+    return string.format("Activity Finder rejected queue (code %s)", tostring(result))
+end
+
+local function FormatLockedSummary(lockedMatches)
+    local parts = {}
+    for _, loc in ipairs(lockedMatches) do
+        local lockReason = loc:GetLockReasonText()
+        if lockReason and lockReason ~= "" then
+            table.insert(parts, string.format("%s (%s)", loc:GetRawName(), lockReason))
+        else
+            table.insert(parts, loc:GetRawName())
+        end
+    end
+    return table.concat(parts, "; ")
+end
+
+function KoS:QueueSpecificLocations(locations, label)
+    if IsCurrentlySearchingForGroup() then
+        ChatMsg("Already in the Activity Finder queue. Click |cFF8866Cancel|r first to change your queue.")
+        self:RefreshQueueStatus()
+        return false
+    end
+
+    if not locations or #locations == 0 then
+        return false
+    end
+
+    local validLocations = {}
+    local seenIds = {}
+    for _, location in ipairs(locations) do
+        if location:GetEntryType() == ZO_ACTIVITY_FINDER_LOCATION_ENTRY_TYPE.SPECIFIC and not location:IsLocked() then
+            local id = location:GetId()
+            if not seenIds[id] then
+                seenIds[id] = true
+                table.insert(validLocations, location)
+            end
+        end
+    end
+
+    if #validLocations == 0 then
+        ChatMsg(string.format("|cFFAA66%s:|r No unlocked specific dungeons available to queue.", label))
+        return false
+    end
+
+    -- Sync ESO's live Activity Finder UI selection state so Random Daily is deselected
+    -- and the matched specific dungeons are visibly checked inside Dungeon Finder.
+    ZO_ACTIVITY_FINDER_ROOT_MANAGER:ClearSelections()
+    ClearActivityFinderSearch()
+
+    local queuedNames = {}
+    for _, location in ipairs(validLocations) do
+        ZO_ACTIVITY_FINDER_ROOT_MANAGER:SetLocationSelected(location, true)
+        AddActivityFinderSpecificSearchEntry(location:GetId())
+        table.insert(queuedNames, location:GetRawName())
+    end
+
+    local result = StartActivityFinderSearch()
+    if result == ACTIVITY_QUEUE_RESULT_SUCCESS then
+        local modeText = (self:GetQueueDifficulty() == "vet") and "Veteran" or "Normal"
+        local summaryNames
+        if #queuedNames > 6 then
+            local preview = {}
+            for i = 1, 5 do
+                table.insert(preview, queuedNames[i])
+            end
+            summaryNames = string.format("%d dungeon(s): %s (+%d more)", #queuedNames, table.concat(preview, ", "), #queuedNames - 5)
+        else
+            summaryNames = table.concat(queuedNames, ", ")
+        end
+        self.activeQueueLabel = string.format("%s (%d %s)", label, #queuedNames, modeText)
+        self.activeQueueKind = "specific"
+        ChatMsg(string.format("Queued |c00FFAA%s (%s)|r: %s", label, modeText, summaryNames))
+        self:RefreshQueueStatus()
+        return true
+    end
+
+    ChatMsg(string.format("|cFF6666Queue failed:|r %s", FormatQueueErrorResult(result)))
+    self:RefreshQueueStatus()
+    return false
+end
+
+function KoS:QueueActivePledges()
+    local snap = self:GetDailyPledgesSnapshot()
+    if #snap.pledges == 0 then
+        ChatMsg("No active Undaunted pledges found in your journal.")
+        return false
+    end
+
+    local incompleteNames = {}
+    for _, pledge in ipairs(snap.pledges) do
+        if not IsTurnInOrCompletedStep(pledge.index, pledge.completed, pledge.stepText) then
+            table.insert(incompleteNames, pledge.name)
+        end
+    end
+
+    if #incompleteNames == 0 then
+        ChatMsg("All active Undaunted pledges are already completed or ready to turn in!")
+        return false
+    end
+
+    local activityType = self:GetQueueActivityType()
+    local matched, lockedMatches = self:MatchDungeonLocationsForNames(incompleteNames, activityType)
+    if #matched == 0 then
+        if #lockedMatches > 0 then
+            ChatMsg(string.format("|cFFAA66Pledge dungeon(s) locked:|r %s", FormatLockedSummary(lockedMatches)))
+        else
+            ChatMsg("Could not match incomplete pledges to dungeons for the selected difficulty.")
+        end
+        return false
+    end
+
+    return self:QueueSpecificLocations(matched, "Pledges")
+end
+
+function KoS:QueueRandomDailyDungeon()
+    if IsCurrentlySearchingForGroup() then
+        ChatMsg("Already in the Activity Finder queue. Click |cFF8866Cancel|r first to change your queue.")
+        self:RefreshQueueStatus()
+        return false
+    end
+
+    local activityType = self:GetQueueActivityType()
+    local modeText = (self:GetQueueDifficulty() == "vet") and "Veteran" or "Normal"
+    local randomLoc = self:FindRandomDungeonSetLocation(activityType)
+
+    if not randomLoc then
+        ChatMsg(string.format("|cFF6666Queue failed:|r Could not find Random %s Dungeon entry in Activity Finder.", modeText))
+        return false
+    end
+
+    if randomLoc:IsLocked() then
+        local lockReason = randomLoc:GetLockReasonText()
+        ChatMsg(string.format("|cFFAA66Random %s Dungeon locked:|r %s", modeText, (lockReason and lockReason ~= "") and lockReason or "Requirements not met."))
+        return false
+    end
+
+    local rewardReady = self:IsRandomDailyRewardAvailable(activityType)
+    ZO_ACTIVITY_FINDER_ROOT_MANAGER:ClearSelections()
+    ZO_ACTIVITY_FINDER_ROOT_MANAGER:SetLocationSelected(randomLoc, true)
+    ClearActivityFinderSearch()
+    randomLoc:AddActivitySearchEntry()
+
+    local result = StartActivityFinderSearch()
+    if result == ACTIVITY_QUEUE_RESULT_SUCCESS then
+        local rewardNote = rewardReady and "bonus XP & Transmute unclaimed" or "daily bonus already claimed"
+        self.activeQueueLabel = string.format("Random %s", modeText)
+        self.activeQueueKind = "random"
+        ChatMsg(string.format("Queued |c00FFAA%s Random Dungeon|r (%s).", modeText, rewardNote))
+        self:RefreshQueueStatus()
+        return true
+    end
+
+    ChatMsg(string.format("|cFF6666Random %s queue failed:|r %s", modeText, FormatQueueErrorResult(result)))
+    self:RefreshQueueStatus()
+    return false
+end
+
+local function BuildDungeonLookupByZone(locations)
+    local byZoneId = {}
+    local byNormName = {}
+    for _, loc in ipairs(locations) do
+        if loc:GetEntryType() == ZO_ACTIVITY_FINDER_LOCATION_ENTRY_TYPE.SPECIFIC then
+            local id = loc:GetId()
+            local zoneId = GetActivityZoneId(id)
+            if zoneId and zoneId > 0 then
+                byZoneId[zoneId] = byZoneId[zoneId] or {}
+                table.insert(byZoneId[zoneId], loc)
+                local zName = GetZoneNameById(zoneId)
+                if zName and zName ~= "" then
+                    local zNorm = NormalizeDungeonMatchText(zName)
+                    if zNorm ~= "" then
+                        byNormName[zNorm] = byNormName[zNorm] or {}
+                        table.insert(byNormName[zNorm], loc)
+                    end
+                end
+            end
+            local rawNorm = NormalizeDungeonMatchText(loc:GetRawName())
+            if rawNorm ~= "" then
+                byNormName[rawNorm] = byNormName[rawNorm] or {}
+                table.insert(byNormName[rawNorm], loc)
+            end
+        end
+    end
+    return byZoneId, byNormName
+end
+
+local function MarkLocationsDone(doneIds, matchedList)
+    if not matchedList then return false end
+    local markedAny = false
+    for _, loc in ipairs(matchedList) do
+        local id = loc:GetId()
+        if not doneIds[id] then
+            doneIds[id] = true
+            markedAny = true
+        end
+    end
+    return markedAny
+end
+
+local function BuildCompletedDungeonSet(locations)
+    local byZoneId, byNormName = BuildDungeonLookupByZone(locations)
+    local doneIds = {}
+    local totalScanned = 0
+    local sampleMatches = {}
+
+    local questId = GetNextCompletedQuestId()
+    while questId do
+        totalScanned = totalScanned + 1
+        local qName = GetCompletedQuestInfo(questId)
+        if qName and qName ~= "" and not IsPledgeQuestName(qName) then
+            local qZoneName, qObjectiveName, qZoneIndex = GetCompletedQuestLocationInfo(questId)
+            local matchedLocs = nil
+
+            if qZoneIndex and qZoneIndex > 0 then
+                local zId = GetZoneId(qZoneIndex)
+                if zId and zId > 0 and byZoneId[zId] then
+                    matchedLocs = byZoneId[zId]
+                end
+            end
+
+            if not matchedLocs and qZoneName and qZoneName ~= "" then
+                local zNorm = NormalizeDungeonMatchText(qZoneName)
+                if byNormName[zNorm] then
+                    matchedLocs = byNormName[zNorm]
+                end
+            end
+
+            if not matchedLocs and qObjectiveName and qObjectiveName ~= "" then
+                local oNorm = NormalizeDungeonMatchText(qObjectiveName)
+                if byNormName[oNorm] then
+                    matchedLocs = byNormName[oNorm]
+                end
+            end
+
+            if matchedLocs and MarkLocationsDone(doneIds, matchedLocs) and #sampleMatches < 3 then
+                table.insert(sampleMatches, string.format("%s -> %s", qName, matchedLocs[1]:GetRawName()))
+            end
+        end
+        questId = GetNextCompletedQuestId(questId)
+    end
+
+    return doneIds, totalScanned, sampleMatches
+end
+
+local function BuildTurnInDungeonSet(locations)
+    local turnInIds = {}
+    local numQuests = GetNumJournalQuests()
+
+    for q = 1, numQuests do
+        local questName, _, activeStepText, _, _, completed = GetJournalQuestInfo(q)
+        local questZone = GetJournalQuestLocationInfo(q)
+        if questName and questName ~= "" and not IsPledgeQuestName(questName) and IsTurnInOrCompletedStep(q, completed, activeStepText) then
+            local u, l = MatchQueryAgainstLocations(questZone, locations)
+            if #u == 0 and #l == 0 then
+                u, l = MatchQueryAgainstLocations(questName, locations)
+            end
+            for _, loc in ipairs(u) do
+                turnInIds[loc:GetId()] = true
+            end
+            for _, loc in ipairs(l) do
+                turnInIds[loc:GetId()] = true
+            end
+        end
+    end
+
+    return turnInIds
+end
+
+local function CollectUndoneQuestDungeons(locations)
+    local doneIds, completedScanned, sampleMatches = BuildCompletedDungeonSet(locations)
+    local turnInIds = BuildTurnInDungeonSet(locations)
+    local todoUnlocked = {}
+    local todoLocked = {}
+    local doneCount = 0
+    local turnInCount = 0
+
+    for _, loc in ipairs(locations) do
+        if loc:GetEntryType() == ZO_ACTIVITY_FINDER_LOCATION_ENTRY_TYPE.SPECIFIC then
+            local id = loc:GetId()
+            if doneIds[id] then
+                doneCount = doneCount + 1
+            elseif turnInIds[id] then
+                turnInCount = turnInCount + 1
+            elseif loc:IsLocked() then
+                table.insert(todoLocked, loc)
+            else
+                table.insert(todoUnlocked, loc)
+            end
+        end
+    end
+
+    return todoUnlocked, todoLocked, doneCount, turnInCount, completedScanned, sampleMatches
+end
+
+function KoS:QueueDungeonQuestsAndSkillPoints()
+    local activityType = self:GetQueueActivityType()
+    ZO_ACTIVITY_FINDER_ROOT_MANAGER:UpdateLocationData()
+    local locations = ZO_ACTIVITY_FINDER_ROOT_MANAGER:GetLocationsData(activityType)
+    if not locations then
+        ChatMsg("Activity Finder dungeon list is not ready yet. Try again in a moment.")
+        return false
+    end
+
+    local todoUnlocked, todoLocked, doneCount, turnInCount = CollectUndoneQuestDungeons(locations)
+
+    if #todoUnlocked == 0 then
+        if #todoLocked > 0 then
+            ChatMsg(string.format(
+                "|cFFAA66All undone dungeon quest(s) are locked (%d done, %d turn-in ready):|r %s",
+                doneCount, turnInCount, FormatLockedSummary(todoLocked)
+            ))
+        elseif turnInCount > 0 then
+            ChatMsg(string.format("All remaining dungeon quest(s) (%d) are ready to turn in!", turnInCount))
+        else
+            ChatMsg(string.format("All %d dungeon Skill Point quests are already completed on this character!", doneCount))
+        end
+        return false
+    end
+
+    return self:QueueSpecificLocations(todoUnlocked, "Quests / SP")
+end
+
+local function FormatShortBattlegroundName(rawName)
+    if not rawName or rawName == "" then return "Battleground" end
+    return rawName
+end
+
+function KoS:PrintQueueDiagnostics()
+    local activityType = self:GetQueueActivityType()
+    local modeText = (self:GetQueueDifficulty() == "vet") and "Veteran" or "Normal"
+    local status = GetActivityFinderStatus()
+    local searching = IsCurrentlySearchingForGroup()
+    local randomLoc = self:FindRandomDungeonSetLocation(activityType)
+    local allLocs = ZO_ACTIVITY_FINDER_ROOT_MANAGER:GetLocationsData(activityType)
+    local setCount, specCount = 0, 0
+    local selectedNames = {}
+    if allLocs then
+        for _, loc in ipairs(allLocs) do
+            if loc:GetEntryType() == ZO_ACTIVITY_FINDER_LOCATION_ENTRY_TYPE.SET then
+                setCount = setCount + 1
+            else
+                specCount = specCount + 1
+            end
+            if loc:IsSelected() then
+                table.insert(selectedNames, loc:GetRawName())
+            end
+        end
+    end
+    local rInfo = "none"
+    if randomLoc then
+        rInfo = string.format("%s (locked=%s%s)",
+            randomLoc:GetRawName(),
+            tostring(randomLoc:IsLocked()),
+            randomLoc:IsLocked() and (", reason=" .. tostring(randomLoc:GetLockReasonText())) or ""
+        )
+    end
+    local spSummary = "none"
+    if allLocs then
+        local todoU, todoL, doneC, turnInC, scannedC, samples = CollectUndoneQuestDungeons(allLocs)
+        local sampleText = (#samples > 0) and table.concat(samples, "; ") or "none"
+        spSummary = string.format("scanned=%d, done=%d, turnIn=%d, todo=%d, lockedTodo=%d, sample=[%s]",
+            scannedC, doneC, turnInC, #todoU, #todoL, sampleText
+        )
+    end
+    local bgSummary = "none"
+    local bgEntries = self:GetBattlegroundLocations()
+    if #bgEntries > 0 then
+        local bgParts = {}
+        for _, b in ipairs(bgEntries) do
+            table.insert(bgParts, string.format("%s[id=%s,t=%s,a=%s,s=%s,l=%s]",
+                FormatShortBattlegroundName(b.name),
+                tostring(b.location:GetId()),
+                tostring(b.location:GetEntryType()),
+                tostring(b.activityType),
+                tostring(b.location:IsSelected()),
+                tostring(b.location:IsLocked())
+            ))
+        end
+        bgSummary = table.concat(bgParts, "; ")
+    end
+    ChatMsg(string.format(
+        "|cFFD700Queue Diag:|r mode=%s, searching=%s, status=%s, role=%s, sets=%d, dungeons=%d, selected=%d, random=%s, sp=%s, bg=[%s]",
+        modeText,
+        tostring(searching),
+        tostring(status),
+        tostring(GetSelectedLFGRole()),
+        setCount,
+        specCount,
+        #selectedNames,
+        rInfo,
+        spSummary,
+        bgSummary
+    ))
+end
+
+function KoS:GetBattlegroundActivityTypesForLevel()
+    if GetUnitLevel("player") < 50 then
+        return { LFG_ACTIVITY_BATTLE_GROUND_LOW_LEVEL }
+    end
+    return {
+        LFG_ACTIVITY_BATTLE_GROUND_NON_CHAMPION,
+        LFG_ACTIVITY_BATTLE_GROUND_CHAMPION,
+    }
+end
+
+local function GetBattlegroundSortOrder(rawName)
+    local lower = tostring(rawName or ""):lower()
+    if lower:find("4 vs 4", 1, true) and lower:find("solo", 1, true) then return 1 end
+    if lower:find("4 vs 4", 1, true) and lower:find("group", 1, true) then return 2 end
+    if lower:find("big team", 1, true) and lower:find("solo", 1, true) then return 3 end
+    if lower:find("big team", 1, true) and lower:find("group", 1, true) then return 4 end
+    return 10
+end
+
+local function IsBattlegroundEntryVisibleInFinder(loc, rawName)
+    if not loc then return false end
+    if type(loc.IsVisible) == "function" and loc:IsVisible() == false then
+        return false
+    end
+    if type(loc.IsHidden) == "function" and loc:IsHidden() == true then
+        return false
+    end
+    if type(loc.IsLockedByEvent) == "function" and loc:IsLockedByEvent() == true then
+        return false
+    end
+    if type(loc.IsLockedByTime) == "function" and loc:IsLockedByTime() == true then
+        return false
+    end
+
+    local lower = tostring(rawName or ""):lower()
+    local isSpotlight = (lower:find("spotlight", 1, true) ~= nil)
+    if isSpotlight then
+        local isLocked = (type(loc.IsLocked) == "function") and (loc:IsLocked() == true) or false
+        local isActive = (type(loc.IsActive) ~= "function") or (loc:IsActive() ~= false)
+        if isLocked or not isActive then
+            return false
+        end
+    end
+    return true
+end
+
+function KoS:GetBattlegroundLocations()
+    ZO_ACTIVITY_FINDER_ROOT_MANAGER:UpdateLocationData()
+    local results = {}
+    local seenByName = {}
+    for _, actType in ipairs(self:GetBattlegroundActivityTypesForLevel()) do
+        local locs = ZO_ACTIVITY_FINDER_ROOT_MANAGER:GetLocationsData(actType)
+        if locs then
+            for _, loc in ipairs(locs) do
+                local eType = loc:GetEntryType()
+                if eType == ZO_ACTIVITY_FINDER_LOCATION_ENTRY_TYPE.SET then
+                    local rawName = loc:GetRawName()
+                    if IsBattlegroundEntryVisibleInFinder(loc, rawName) then
+                        local nameKey = tostring(rawName or ""):lower()
+                        local isLocked = (type(loc.IsLocked) == "function") and (loc:IsLocked() == true) or false
+                        local existingIdx = seenByName[nameKey]
+                        if not existingIdx then
+                            seenByName[nameKey] = #results + 1
+                            table.insert(results, { location = loc, activityType = actType, entryType = eType, name = rawName, isLocked = isLocked })
+                        elseif results[existingIdx].isLocked and not isLocked then
+                            results[existingIdx] = { location = loc, activityType = actType, entryType = eType, name = rawName, isLocked = isLocked }
+                        end
+                    end
+                end
+            end
+        end
+    end
+    table.sort(results, function(a, b)
+        local oa = GetBattlegroundSortOrder(a.name)
+        local ob = GetBattlegroundSortOrder(b.name)
+        if oa ~= ob then return oa < ob end
+        return tostring(a.name or "") < tostring(b.name or "")
+    end)
+    return results
+end
+
+function KoS:GetSelectedBattlegroundEntry()
+    local entries = self:GetBattlegroundLocations()
+    if #entries == 0 then
+        return nil, entries
+    end
+
+    local savedName = self.sv and self.sv.bgQueueName
+    if savedName and savedName ~= "" then
+        for _, entry in ipairs(entries) do
+            if entry.name == savedName then
+                return entry, entries
+            end
+        end
+    end
+
+    for _, entry in ipairs(entries) do
+        if not entry.location:IsLocked() then
+            return entry, entries
+        end
+    end
+    return entries[1], entries
+end
+
+function KoS:CloseBattlegroundDropdown()
+    local panel = self.panels.pledges
+    if not panel then return end
+    if panel.bgDropdownMenu then
+        panel.bgDropdownMenu:SetHidden(true)
+    end
+    if panel.bgDropdownCatcher then
+        panel.bgDropdownCatcher:SetHidden(true)
+    end
+    self.bgDropdownOpen = false
+    self:SyncBattlegroundDropdownText()
+end
+
+function KoS:SyncBattlegroundDropdownText()
+    local panel = self.panels.pledges
+    if not panel or not panel.bgDropdownBtn then return nil end
+
+    local selected, entries = self:GetSelectedBattlegroundEntry()
+    if panel.bgDropdownArrow then
+        panel.bgDropdownArrow:SetTexture(self.bgDropdownOpen
+            and "/esoui/art/buttons/scrollbox_uparrow_up.dds"
+            or "/esoui/art/buttons/scrollbox_downarrow_up.dds")
+    end
+    if #entries == 0 or not selected then
+        panel.bgDropdownBtn:SetText("Battlegrounds Loading...")
+        return nil, entries
+    end
+
+    local shortName = FormatShortBattlegroundName(selected.name)
+    if selected.location:IsLocked() then
+        panel.bgDropdownBtn:SetText(shortName .. " |c999999(Locked)|r")
+    else
+        panel.bgDropdownBtn:SetText(shortName)
+    end
+    return selected, entries
+end
+
+function KoS:SelectBattlegroundByName(bgName)
+    if not bgName or bgName == "" then return end
+    if self.sv then
+        self.sv.bgQueueName = bgName
+    end
+    self:CloseBattlegroundDropdown()
+    self:SyncQueueButtons()
+end
+
+function KoS:PopulateBattlegroundDropdownMenu()
+    local panel = self.panels.pledges
+    if not panel or not panel.bgDropdownMenu or not panel.bgDropdownOptions then return nil, {} end
+
+    local selected, entries = self:GetSelectedBattlegroundEntry()
+    local maxOpts = #panel.bgDropdownOptions
+    local visibleCount = math.min(#entries, maxOpts)
+    local rowHeight = 24
+
+    for i = 1, maxOpts do
+        local opt = panel.bgDropdownOptions[i]
+        local entry = (i <= visibleCount) and entries[i] or nil
+        if entry then
+            local isLocked = entry.location:IsLocked()
+            local isSelected = selected and entry.location:GetId() == selected.location:GetId() and entry.entryType == selected.entryType
+            local shortName = FormatShortBattlegroundName(entry.name)
+            local prefix = isSelected and "|cD8BC73> |r" or "   "
+            local suffix = isLocked and " |c6E6A60(Locked)|r" or ""
+
+            opt.bgName = isLocked and nil or entry.name
+            opt.isLocked = isLocked
+            opt.isSelected = isSelected
+            opt.btn:SetEnabled(not isLocked)
+            opt.label:SetText(prefix .. shortName .. suffix)
+            if isLocked then
+                opt.label:SetColor(0.45, 0.43, 0.40, 1)
+            elseif isSelected then
+                opt.label:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
+            else
+                opt.label:SetColor(KOS_COLORS.text[1], KOS_COLORS.text[2], KOS_COLORS.text[3], 1)
+            end
+            opt.highlight:SetColor(KOS_COLORS.rowSelect[1], KOS_COLORS.rowSelect[2], KOS_COLORS.rowSelect[3], 1)
+            opt.highlight:SetHidden(not isSelected)
+            opt.btn:SetHidden(false)
+        else
+            opt.bgName = nil
+            opt.isLocked = false
+            opt.isSelected = false
+            opt.btn:SetHidden(true)
+        end
+    end
+
+    if visibleCount == 0 then
+        local opt = panel.bgDropdownOptions[1]
+        if opt then
+            opt.bgName = nil
+            opt.isLocked = true
+            opt.isSelected = false
+            opt.btn:SetEnabled(false)
+            opt.label:SetText("   No Battleground queues found")
+            opt.label:SetColor(0.55, 0.53, 0.48, 1)
+            opt.highlight:SetHidden(true)
+            opt.btn:SetHidden(false)
+        end
+        panel.bgDropdownMenu:SetHeight(rowHeight + 8)
+    else
+        panel.bgDropdownMenu:SetHeight((visibleCount * rowHeight) + 8)
+    end
+
+    return selected, entries
+end
+
+function KoS:ToggleBattlegroundDropdown()
+    local panel = self.panels.pledges
+    if not panel or not panel.bgDropdownMenu then return end
+
+    if self.bgDropdownOpen then
+        self:CloseBattlegroundDropdown()
+        return
+    end
+
+    self:PopulateBattlegroundDropdownMenu()
+    self.bgDropdownOpen = true
+    if panel.bgDropdownCatcher then
+        panel.bgDropdownCatcher:SetHidden(false)
+    end
+    panel.bgDropdownMenu:SetHidden(false)
+    self:SyncBattlegroundDropdownText()
+end
+
+function KoS:SyncBattlegroundDropdown()
+    local selected = self:SyncBattlegroundDropdownText()
+    if self.bgDropdownOpen then
+        self:PopulateBattlegroundDropdownMenu()
+    end
+    return selected
+end
+
+function KoS:QueueSelectedBattleground()
+    self:CloseBattlegroundDropdown()
+    if IsCurrentlySearchingForGroup() then
+        ChatMsg("Already in the Activity Finder queue. Click |cFF8866Cancel|r first to change your queue.")
+        self:RefreshQueueStatus()
+        return false
+    end
+
+    local entry = self:GetSelectedBattlegroundEntry()
+    if not entry or not entry.location then
+        ChatMsg("|cFF6666Battleground queue failed:|r No Battleground queue options available.")
+        return false
+    end
+
+    local bgLoc = entry.location
+    if bgLoc:IsLocked() then
+        local lockReason = bgLoc:GetLockReasonText()
+        ChatMsg(string.format("|cFFAA66%s locked:|r %s", entry.name, (lockReason and lockReason ~= "") and lockReason or "Requirements not met."))
+        return false
+    end
+
+    local rewardReady = IsActivityEligibleForDailyReward(entry.activityType)
+    local bgId = bgLoc:GetId()
+    local eType = bgLoc:GetEntryType()
+
+    ZO_ACTIVITY_FINDER_ROOT_MANAGER:ClearSelections()
+    ZO_ACTIVITY_FINDER_ROOT_MANAGER:SetLocationSelected(bgLoc, true)
+    ClearActivityFinderSearch()
+
+    if eType == ZO_ACTIVITY_FINDER_LOCATION_ENTRY_TYPE.SET then
+        AddActivityFinderSetSearchEntry(bgId)
+    else
+        AddActivityFinderSpecificSearchEntry(bgId)
+    end
+
+    local result = StartActivityFinderSearch()
+    if result == ACTIVITY_QUEUE_RESULT_SUCCESS then
+        local rewardNote = rewardReady and "daily bonus unclaimed" or "daily bonus claimed"
+        self.activeQueueLabel = FormatShortBattlegroundName(entry.name)
+        self.activeQueueKind = "bg"
+        ChatMsg(string.format("Queued |c00FFAA%s|r (%s).", entry.name, rewardNote))
+        self:RefreshQueueStatus()
+        return true
+    end
+
+    ChatMsg(string.format(
+        "|cFF6666Battleground queue failed:|r %s (id=%s, type=%s, act=%s, sel=%s)",
+        FormatQueueErrorResult(result),
+        tostring(bgId),
+        tostring(eType),
+        tostring(entry.activityType),
+        tostring(bgLoc:IsSelected())
+    ))
+    self:RefreshQueueStatus()
+    return false
+end
+
+function KoS:GetPublicDungeonCharKey()
+    local charId = GetCurrentCharacterId()
+    if charId and charId ~= "" then
+        return tostring(charId)
+    end
+    return tostring(GetUnitName("player") or "Character")
+end
+
+function KoS:IsPublicDungeonDone(dungeonId)
+    if not self.sv or not self.sv.publicDungeonDone then return false end
+    local charTable = self.sv.publicDungeonDone[self:GetPublicDungeonCharKey()]
+    return charTable and charTable[dungeonId] == true or false
+end
+
+function KoS:SetPublicDungeonDone(dungeonId, isDone, silent)
+    if not self.sv then return end
+    self.sv.publicDungeonDone = self.sv.publicDungeonDone or {}
+    local charKey = self:GetPublicDungeonCharKey()
+    self.sv.publicDungeonDone[charKey] = self.sv.publicDungeonDone[charKey] or {}
+    if isDone then
+        self.sv.publicDungeonDone[charKey][dungeonId] = true
+    else
+        self.sv.publicDungeonDone[charKey][dungeonId] = nil
+    end
+    if not silent then
+        self:RefreshPublicDungeons()
+    end
+end
+
+function KoS:TogglePublicDungeonDone(dungeonId)
+    local nextState = not self:IsPublicDungeonDone(dungeonId)
+    self:SetPublicDungeonDone(dungeonId, nextState, false)
+end
+
+function KoS:GetFilteredPublicDungeons()
+    local filter = (self.sv and self.sv.publicDungeonFilter) or "all"
+    local filtered = {}
+    local doneCount = 0
+    for _, pd in ipairs(PUBLIC_DUNGEONS) do
+        local isDone = self:IsPublicDungeonDone(pd.id)
+        if isDone then
+            doneCount = doneCount + 1
+        end
+        if filter == "all" or not isDone then
+            table.insert(filtered, { data = pd, done = isDone })
+        end
+    end
+    return filtered, doneCount, #PUBLIC_DUNGEONS
+end
+
+function KoS:TogglePublicDungeonFilter()
+    if not self.sv then return end
+    local current = self.sv.publicDungeonFilter or "all"
+    self.sv.publicDungeonFilter = (current == "all") and "undone" or "all"
+    self.publicDungeonPage = 1
+    self:RefreshPublicDungeons()
+end
+
+function KoS:PortToPublicDungeon(pd)
+    if not pd then return end
+
+    local nodeIndex, shrineName = self:FindClosestWayshrineForZoneOrInstance(pd.zone)
+    if not nodeIndex and pd.fallbackZone then
+        nodeIndex, shrineName = self:FindClosestWayshrineForZoneOrInstance(pd.fallbackZone)
+    end
+    if not nodeIndex then
+        self:GetFastTravelNodesCache(true)
+        nodeIndex, shrineName = self:FindClosestWayshrineForZoneOrInstance(pd.zone)
+        if not nodeIndex and pd.fallbackZone then
+            nodeIndex, shrineName = self:FindClosestWayshrineForZoneOrInstance(pd.fallbackZone)
+        end
+    end
+    if nodeIndex then
+        ChatMsg(string.format("Porting to |cFFD700%s|r for |c00FFAA%s|r (%s)...", shrineName or "Wayshrine", pd.name, pd.zone))
+        FastTravelToNode(nodeIndex)
+        self:CloseWindowAfterTeleport()
+        return
+    end
+
+    local target = self:FindOnlineTargetForZone(pd.zone)
+    local searchZone = pd.zone
+    if not target and pd.fallbackZone then
+        target = self:FindOnlineTargetForZone(pd.fallbackZone)
+        searchZone = pd.fallbackZone
+    end
+    if target then
+        ChatMsg(string.format("No unlocked wayshrine in |cFFD700%s|r — porting via |c00FFAA%s|r (%s) for |cFFD700%s|r...", searchZone, target.displayName, target.source, pd.name))
+        self:PortToPlayer(target)
+        return
+    end
+
+    ChatMsg(string.format("|cFFAA66No unlocked wayshrine or online guildmate found in %s|r for %s.", pd.zone, pd.name))
+end
+
+function KoS:HandleSkillPointsChangedForPublicDungeon(pointsBefore, pointsNow, partialBefore, partialNow)
+    if not pointsNow or not pointsBefore or pointsNow <= pointsBefore then return end
+    -- Skip full skill points granted by completing a 3rd skyshard (partial counter wraps downward)
+    if partialBefore and partialNow and partialNow < partialBefore then return end
+
+    local locNorm = NormalizeDungeonMatchText(GetPlayerLocationName())
+    local zoneNorm = NormalizeDungeonMatchText(GetUnitZone("player"))
+    if locNorm == "" and zoneNorm == "" then return end
+
+    for _, pd in ipairs(PUBLIC_DUNGEONS) do
+        local pdNorm = NormalizeDungeonMatchText(pd.name)
+        if pdNorm ~= "" and (locNorm == pdNorm or zoneNorm == pdNorm) then
+            if not self:IsPublicDungeonDone(pd.id) then
+                self:SetPublicDungeonDone(pd.id, true, false)
+                ChatMsg(string.format("Public Dungeon SP tracked: marked |c00FF99%s|r done on this character!", pd.name))
+            end
+            return
+        end
+    end
+end
+
+function KoS:SetPledgesSubView(subView)
+    self:CloseBattlegroundDropdown()
+    self.pledgesSubView = (subView == "publicsp") and "publicsp" or "pledges"
+    local panel = self.panels.pledges
+    if not panel then return end
+
+    local isPublic = (self.pledgesSubView == "publicsp")
+    if panel.pledgeList then panel.pledgeList:SetHidden(isPublic) end
+    if panel.giversCard then panel.giversCard:SetHidden(isPublic) end
+    if panel.publicFrame then panel.publicFrame:SetHidden(not isPublic) end
+    if panel.trackerCard then
+        panel.trackerCard:SetHeight(isPublic and 505 or 356)
+    end
+    if panel.activeHeader then
+        panel.activeHeader:SetText(isPublic and "|cFFD700PUBLIC DUNGEON SKILL POINTS|r" or "|cFFD700ACTIVE PLEDGE QUESTS|r")
+    end
+    if panel.subPledgesBtn then
+        StyleActionButton(panel.subPledgesBtn, not isPublic)
+    end
+    if panel.subPublicBtn then
+        StyleActionButton(panel.subPublicBtn, isPublic)
+    end
+
+    if isPublic then
+        self:RefreshPublicDungeons()
+    else
+        self:RefreshPledges()
+    end
+end
+
+function KoS:RefreshPublicDungeons()
+    local panel = self.panels.pledges
+    if not panel or not panel.publicFrame then return end
+
+    local filtered, doneCount, totalCount = self:GetFilteredPublicDungeons()
+    local perPage = 9
+    local totalPages = math.max(1, math.ceil(#filtered / perPage))
+    if self.publicDungeonPage > totalPages then self.publicDungeonPage = totalPages end
+    if self.publicDungeonPage < 1 then self.publicDungeonPage = 1 end
+
+    if panel.pdProgressLabel then
+        panel.pdProgressLabel:SetText(string.format("This character: |c00FF99%d / %d|r SP done", doneCount, totalCount))
+    end
+    if panel.pdFilterBtn then
+        local filter = (self.sv and self.sv.publicDungeonFilter) or "all"
+        panel.pdFilterBtn:SetText(filter == "all" and "Show: All" or "Show: Undone")
+    end
+    if panel.pdPageLabel then
+        panel.pdPageLabel:SetText(string.format("%d/%d", self.publicDungeonPage, totalPages))
+    end
+    if panel.pdPrevBtn then panel.pdPrevBtn:SetEnabled(self.publicDungeonPage > 1) end
+    if panel.pdNextBtn then panel.pdNextBtn:SetEnabled(self.publicDungeonPage < totalPages) end
+
+    local startIdx = (self.publicDungeonPage - 1) * perPage
+    for i = 1, perPage do
+        local row = self.publicDungeonRows[i]
+        local entry = filtered[startIdx + i]
+        if row then
+            if entry then
+                local pd = entry.data
+                row.dungeonData = pd
+                if entry.done then
+                    row.checkBtn:SetText("|c00FF99[x]|r")
+                    row.nameLabel:SetText(string.format("|c8C8C94%s|r  |c6F6F76· %s|r", pd.name, pd.zone))
+                else
+                    row.checkBtn:SetText("|c888888[ ]|r")
+                    row.nameLabel:SetText(string.format("|cFFD700%s|r  |c9A9AA4· %s|r", pd.name, pd.zone))
+                end
+                row:SetHidden(false)
+            else
+                row.dungeonData = nil
+                row:SetHidden(true)
+            end
+        end
+    end
+
+    if panel.pdEmptyLabel then
+        panel.pdEmptyLabel:SetHidden(#filtered > 0)
+    end
+end
+
+function KoS:CancelDungeonQueue()
+    CancelGroupSearches()
+    self.activeQueueLabel = nil
+    self.activeQueueKind = nil
+    ChatMsg("Cancelled Activity Finder queue search.")
+    self:RefreshQueueStatus()
+end
+
+function KoS:SyncQueueButtons()
+    local panel = self.panels.pledges
+    if not panel then return end
+
+    local isVet = (self:GetQueueDifficulty() == "vet")
+    local activityType = self:GetQueueActivityType()
+    local rewardAvailable = self:IsRandomDailyRewardAvailable(activityType)
+
+    if panel.diffToggleBtn then
+        if isVet then
+            panel.diffToggleBtn:SetText("|cC94E42Vet|r")
+        else
+            panel.diffToggleBtn:SetText("|cEAE4D8Normal|r")
+        end
+    end
+
+    if panel.randomDailyBtn then
+        local modeShort = isVet and "V" or "N"
+        if rewardAvailable then
+            panel.randomDailyBtn:SetText(string.format("|cD8BC73Random (%s)|r", modeShort))
+        else
+            panel.randomDailyBtn:SetText(string.format("|cA39B8BRandom (%s)|r", modeShort))
+        end
+    end
+
+    if panel.bgDropdownBtn or panel.queueBgBtn then
+        local bgEntry = self:SyncBattlegroundDropdown()
+        if not bgEntry then
+            bgEntry = self:GetSelectedBattlegroundEntry()
+        end
+        if panel.queueBgBtn then
+            local bgReward = bgEntry and IsActivityEligibleForDailyReward(bgEntry.activityType) or false
+            if bgReward then
+                panel.queueBgBtn:SetText("|cD8BC73Queue BG|r")
+            else
+                panel.queueBgBtn:SetText("|cA39B8BQueue BG|r")
+            end
+        end
+    end
+
+    if panel.rankLabel and self.lastPledgeRankText then
+        local dailyTag = rewardAvailable and "|c5BB988Unclaimed|r" or "|cA39B8BClaimed|r"
+        panel.rankLabel:SetText(self.lastPledgeRankText .. "   •   Daily: " .. dailyTag)
+    end
+end
+
+function KoS:GetFallbackActiveQueueLabel()
+    local candidates = {
+        { act = LFG_ACTIVITY_DUNGEON, tag = "Normal" },
+        { act = LFG_ACTIVITY_MASTER_DUNGEON, tag = "Vet" },
+        { act = LFG_ACTIVITY_BATTLE_GROUND_LOW_LEVEL, tag = "BG" },
+        { act = LFG_ACTIVITY_BATTLE_GROUND_NON_CHAMPION, tag = "BG" },
+        { act = LFG_ACTIVITY_BATTLE_GROUND_CHAMPION, tag = "BG" },
+    }
+    for _, c in ipairs(candidates) do
+        local locs = ZO_ACTIVITY_FINDER_ROOT_MANAGER:GetLocationsData(c.act)
+        if locs then
+            local selectedSpec = 0
+            for _, loc in ipairs(locs) do
+                if loc:IsSelected() then
+                    if loc:GetEntryType() == ZO_ACTIVITY_FINDER_LOCATION_ENTRY_TYPE.SET then
+                        if c.tag == "BG" then
+                            return FormatShortBattlegroundName(loc:GetRawName()), "bg"
+                        end
+                        return "Random " .. c.tag, "random"
+                    else
+                        selectedSpec = selectedSpec + 1
+                    end
+                end
+            end
+            if selectedSpec > 0 then
+                return string.format("Specific (%d %s)", selectedSpec, c.tag), "specific"
+            end
+        end
+    end
+    return nil, nil
+end
+
+function KoS:RefreshQueueStatus()
+    local panel = self.panels.pledges
+    if not panel or not panel.queueStatusBar then return end
+
+    local status = GetActivityFinderStatus()
+    local isQueued = IsCurrentlySearchingForGroup()
+        or status == ACTIVITY_FINDER_STATUS_QUEUED
+        or status == ACTIVITY_FINDER_STATUS_READY_CHECK
+        or status == ACTIVITY_FINDER_STATUS_FORMING_GROUP
+
+    if not isQueued then
+        self.activeQueueLabel = nil
+        self.activeQueueKind = nil
+        panel.queueStatusBar:SetHidden(true)
+        return
+    end
+
+    local label = self.activeQueueLabel
+    if not label or label == "" then
+        local fbLabel, fbKind = self:GetFallbackActiveQueueLabel()
+        if fbLabel then
+            label = fbLabel
+            self.activeQueueLabel = fbLabel
+            self.activeQueueKind = fbKind
+        end
+    end
+
+    local suffix = label and (" — |c00FFAA" .. label .. "|r") or ""
+    local statusText = "Queue: |cFFD700Searching...|r" .. suffix
+    if status == ACTIVITY_FINDER_STATUS_READY_CHECK then
+        statusText = "Queue: |c00FF99Ready Check!|r" .. suffix
+    elseif status == ACTIVITY_FINDER_STATUS_FORMING_GROUP then
+        statusText = "Queue: |c00FFAAForming Group...|r" .. suffix
+    end
+
+    panel.queueStatusLabel:SetText(statusText)
+    panel.queueStatusBar:SetHidden(false)
+end
+
 function KoS:OpenActivityFinderPledges()
+    local kind = self.activeQueueKind
+    if not kind and IsCurrentlySearchingForGroup() then
+        local _, fbKind = self:GetFallbackActiveQueueLabel()
+        kind = fbKind
+    end
+
+    if kind == "bg" and GROUP_MENU_KEYBOARD and BATTLEGROUND_FINDER_KEYBOARD then
+        SCENE_MANAGER:Show("groupMenuKeyboard")
+        GROUP_MENU_KEYBOARD:ShowCategory(BATTLEGROUND_FINDER_KEYBOARD:GetFragment())
+        ChatMsg("Opening |cFFD700Battlegrounds Finder|r.")
+        return
+    end
+
     SCENE_MANAGER:Show("groupMenuKeyboard")
-    ChatMsg("Opening |cFFD700Activity Finder|r.")
+    if GROUP_MENU_KEYBOARD and DUNGEON_FINDER_KEYBOARD then
+        GROUP_MENU_KEYBOARD:ShowCategory(DUNGEON_FINDER_KEYBOARD:GetFragment())
+        if kind == "specific" then
+            local combo = DUNGEON_FINDER_KEYBOARD.filterComboBox
+            if combo and combo.SetSelectedItemByEval then
+                combo:SetSelectedItemByEval(function(item)
+                    local itemName = item and item.name
+                    return type(itemName) == "string" and itemName:lower():find("specific", 1, true) ~= nil
+                end)
+            end
+        end
+    end
+
+    if kind == "specific" then
+        ChatMsg("Opening |cFFD700Dungeon Finder (Specific)|r.")
+    else
+        ChatMsg("Opening |cFFD700Activity Finder|r.")
+    end
 end
 
 function KoS:RenderZonePortRows(targets)
@@ -1857,34 +3277,49 @@ function KoS:RefreshPledges()
     if not panel then return end
 
     local snap = self:GetDailyPledgesSnapshot()
-    if panel.rankLabel then
-        panel.rankLabel:SetText(string.format(
-            "Undaunted Rank: |cFFD700%d|r   •   Active Pledges: |c00FFAA%d|r",
-            snap.undauntedRank, #snap.pledges
-        ))
-    end
+    self.lastPledgeRankText = string.format(
+        "Undaunted: |cEAE4D8%d|r   •   Pledges: |cEAE4D8%d|r",
+        snap.undauntedRank, #snap.pledges
+    )
+    self:SyncQueueButtons()
+    self:RefreshQueueStatus()
+
+    local pledgeCount = #snap.pledges
+    local useExpandedRows = (pledgeCount <= 3)
+    local rowHeight = useExpandedRows and 48 or 25
+    local detailHeight = useExpandedRows and 28 or 12
 
     for i = 1, 6 do
         local row = self.pledgeRows[i]
         local p = snap.pledges[i]
         if row then
             if p then
-                local statusTag = p.completed and "|c00FF00[Turn In Ready]|r " or "|cFFD700[Active]|r "
+                local statusTag = p.completed and "|c5BB988[Turn In Ready]|r " or "|cD8BC73[Active]|r "
+                row:ClearAnchors()
+                row:SetAnchor(TOPLEFT, panel.pledgeList, TOPLEFT, 0, (i - 1) * rowHeight)
+                row:SetDimensions(540, rowHeight - 2)
                 row.titleLabel:SetText(statusTag .. p.name)
+                row.detailLabel:SetDimensions(532, detailHeight)
                 row.detailLabel:SetText(p.summary)
+                row.fullTooltip = p.name .. "\n\n" .. (p.summary or "")
                 row:SetHidden(false)
             else
+                row.fullTooltip = nil
                 row:SetHidden(true)
             end
         end
     end
 
     if panel.emptyLabel then
-        panel.emptyLabel:SetHidden(#snap.pledges > 0)
+        panel.emptyLabel:SetHidden(pledgeCount > 0)
+    end
+    if self.pledgesSubView == "publicsp" then
+        self:RefreshPublicDungeons()
     end
 end
 
 function KoS:SelectTab(tabKey)
+    self:CloseBattlegroundDropdown()
     self.activeTab = tabKey
     if self.sv then
         self.sv.activeTab = tabKey
@@ -1901,21 +3336,28 @@ function KoS:SelectTab(tabKey)
         local bg = self.tabBGs[key]
         local bar = self.tabIndicators[key]
         if btn then
-            btn:SetNormalFontColor(isSelected and 1.0 or 0.78, isSelected and 0.84 or 0.78, isSelected and 0.2 or 0.82, 1)
+            if isSelected then
+                btn:SetNormalFontColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
+            else
+                btn:SetNormalFontColor(KOS_COLORS.muted[1], KOS_COLORS.muted[2], KOS_COLORS.muted[3], 1)
+            end
         end
         if bg then
             if isSelected then
-                bg:SetCenterColor(0.22, 0.06, 0.06, 0.95)
-                bg:SetEdgeColor(0.95, 0.76, 0.2, 0.95)
+                bg:SetCenterColor(KOS_COLORS.rowSelect[1], KOS_COLORS.rowSelect[2], KOS_COLORS.rowSelect[3], 0.55)
+                bg:SetEdgeColor(KOS_COLORS.border[1], KOS_COLORS.border[2], KOS_COLORS.border[3], 0.35)
             else
-                bg:SetCenterColor(0.08, 0.08, 0.1, 0.75)
-                bg:SetEdgeColor(0.35, 0.35, 0.4, 0.45)
+                bg:SetCenterColor(0, 0, 0, 0)
+                bg:SetEdgeColor(0, 0, 0, 0)
             end
         end
         if bar then
             bar:SetHidden(not isSelected)
         end
     end
+
+    -- Keep slim map bar active highlight and chevron synced
+    self:SyncMapBarSelection()
 
     if tabKey == "zoneports" then
         self:RefreshZonePorts(true)
@@ -2454,65 +3896,292 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
     frame:SetAnchor(TOPLEFT, contentAnchor, BOTTOMLEFT, 0, 12)
     frame:SetHidden(true)
 
-    local trackerCard = CreateSectionCard(frame, "KoSPledgeTrackerCard", 564, 305, TOPLEFT, frame, TOPLEFT, 0, 0, 0.76)
+    local trackerCard = CreateSectionCard(frame, "KoSPledgeTrackerCard", 564, 356, TOPLEFT, frame, TOPLEFT, 0, 0, 0.76)
 
     local header = wm:CreateControl("KoSPledgeHeader", trackerCard, CT_LABEL)
     header:SetFont("ZoFontWinH4")
     header:SetAnchor(TOPLEFT, trackerCard, TOPLEFT, 12, 8)
-    header:SetText("|cFFD700DAILY UNDAUNTED PLEDGES & TRACKER|r")
+    header:SetText("|cD8BC73DAILY UNDAUNTED PLEDGES & QUEUE|r")
 
     local rankLabel = wm:CreateControl("KoSPledgeRankLabel", trackerCard, CT_LABEL)
     rankLabel:SetFont("ZoFontGame")
-    rankLabel:SetAnchor(TOPLEFT, header, BOTTOMLEFT, 0, 5)
-    rankLabel:SetText("Undaunted Rank: Checking...")
+    rankLabel:SetAnchor(TOPLEFT, header, BOTTOMLEFT, 0, 2)
+    rankLabel:SetText("Undaunted: Checking...")
 
     local openFinderBtn = wm:CreateControlFromVirtual("KoSOpenFinderBtn", trackerCard, "ZO_DefaultButton")
-    openFinderBtn:SetDimensions(184, 28)
-    openFinderBtn:SetAnchor(TOPLEFT, rankLabel, BOTTOMLEFT, 0, 7)
+    openFinderBtn:SetDimensions(176, 26)
+    openFinderBtn:SetAnchor(TOPLEFT, rankLabel, BOTTOMLEFT, 0, 5)
     openFinderBtn:SetText("Open Activity Finder")
-    StyleActionButton(openFinderBtn, true)
+    StyleActionButton(openFinderBtn, false)
     openFinderBtn:SetHandler("OnClicked", function() self:OpenActivityFinderPledges() end)
 
     local refreshPledgeBtn = wm:CreateControlFromVirtual("KoSRefreshPledgeBtn", trackerCard, "ZO_DefaultButton")
-    refreshPledgeBtn:SetDimensions(132, 28)
-    refreshPledgeBtn:SetAnchor(LEFT, openFinderBtn, RIGHT, 8, 0)
+    refreshPledgeBtn:SetDimensions(176, 26)
+    refreshPledgeBtn:SetAnchor(LEFT, openFinderBtn, RIGHT, 6, 0)
     refreshPledgeBtn:SetText("Refresh")
-    refreshPledgeBtn:SetHandler("OnClicked", function() self:RefreshPledges() end)
+    refreshPledgeBtn:SetHandler("OnClicked", function()
+        if self.pledgesSubView == "publicsp" then
+            self:RefreshPublicDungeons()
+        else
+            self:RefreshPledges()
+        end
+    end)
 
     local portEnclaveBtn = wm:CreateControlFromVirtual("KoSPortEnclaveBtn", trackerCard, "ZO_DefaultButton")
-    portEnclaveBtn:SetDimensions(164, 28)
-    portEnclaveBtn:SetAnchor(LEFT, refreshPledgeBtn, RIGHT, 8, 0)
+    portEnclaveBtn:SetDimensions(176, 26)
+    portEnclaveBtn:SetAnchor(LEFT, refreshPledgeBtn, RIGHT, 6, 0)
     portEnclaveBtn:SetText("Port to Enclave")
     portEnclaveBtn:SetHandler("OnClicked", function(btnCtrl)
         self:ShowClickFeedback(btnCtrl, "Porting to Undaunted Enclave...")
         self:PortToUndauntedEnclave()
     end)
 
+    -- Compact single-line dungeon queue bar (Normal/Vet + Pledges + Random Daily + Quests/SP)
+    local diffToggleBtn = wm:CreateControlFromVirtual("KoSQueueDiffBtn", trackerCard, "ZO_DefaultButton")
+    diffToggleBtn:SetDimensions(80, 26)
+    diffToggleBtn:SetAnchor(TOPLEFT, openFinderBtn, BOTTOMLEFT, 0, 5)
+    diffToggleBtn:SetDrawLayer(DL_CONTROLS)
+    diffToggleBtn:SetDrawLevel(5)
+    diffToggleBtn:SetMouseEnabled(true)
+    diffToggleBtn:SetHitInsets(0, 0, 0, 0)
+    diffToggleBtn:SetText("|c00FFAANormal|r")
+    diffToggleBtn:SetHandler("OnClicked", function() self:ToggleQueueDifficulty() end)
+
+    local queuePledgesBtn = wm:CreateControlFromVirtual("KoSQueuePledgesBtn", trackerCard, "ZO_DefaultButton")
+    queuePledgesBtn:SetDimensions(144, 26)
+    queuePledgesBtn:SetAnchor(LEFT, diffToggleBtn, RIGHT, 6, 0)
+    queuePledgesBtn:SetDrawLayer(DL_CONTROLS)
+    queuePledgesBtn:SetDrawLevel(5)
+    queuePledgesBtn:SetMouseEnabled(true)
+    queuePledgesBtn:SetHitInsets(0, 0, 0, 0)
+    queuePledgesBtn:SetText("Queue Pledges")
+    StyleActionButton(queuePledgesBtn, true)
+    queuePledgesBtn:SetHandler("OnClicked", function() self:QueueActivePledges() end)
+
+    local randomDailyBtn = wm:CreateControlFromVirtual("KoSQueueRandomBtn", trackerCard, "ZO_DefaultButton")
+    randomDailyBtn:SetDimensions(149, 26)
+    randomDailyBtn:SetAnchor(LEFT, queuePledgesBtn, RIGHT, 6, 0)
+    randomDailyBtn:SetDrawLayer(DL_CONTROLS)
+    randomDailyBtn:SetDrawLevel(5)
+    randomDailyBtn:SetMouseEnabled(true)
+    randomDailyBtn:SetHitInsets(0, 0, 0, 0)
+    randomDailyBtn:SetText("Random (N)")
+    randomDailyBtn:SetHandler("OnClicked", function() self:QueueRandomDailyDungeon() end)
+
+    local questsSpBtn = wm:CreateControlFromVirtual("KoSQueueQuestsBtn", trackerCard, "ZO_DefaultButton")
+    questsSpBtn:SetDimensions(149, 26)
+    questsSpBtn:SetAnchor(LEFT, randomDailyBtn, RIGHT, 6, 0)
+    questsSpBtn:SetDrawLayer(DL_CONTROLS)
+    questsSpBtn:SetDrawLevel(5)
+    questsSpBtn:SetMouseEnabled(true)
+    questsSpBtn:SetHitInsets(0, 0, 0, 0)
+    questsSpBtn:SetText("Quests / SP")
+    questsSpBtn:SetHandler("OnClicked", function() self:QueueDungeonQuestsAndSkillPoints() end)
+
+    -- Compact single-line Battlegrounds PvP queue bar
+    local bgLabel = wm:CreateControl("KoSBgRowLabel", trackerCard, CT_LABEL)
+    bgLabel:SetFont("ZoFontGameSmall")
+    bgLabel:SetDimensions(36, 26)
+    bgLabel:SetAnchor(TOPLEFT, diffToggleBtn, BOTTOMLEFT, 0, 5)
+    bgLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    bgLabel:SetColor(0.84, 0.84, 0.87, 1)
+    bgLabel:SetText("PvP:")
+
+    local bgDropdownBtn = wm:CreateControlFromVirtual("KoSBgDropdownBtn", trackerCard, "ZO_DefaultButton")
+    bgDropdownBtn:SetDimensions(343, 26)
+    bgDropdownBtn:SetAnchor(LEFT, bgLabel, RIGHT, 6, 0)
+    bgDropdownBtn:SetDrawLayer(DL_CONTROLS)
+    bgDropdownBtn:SetDrawLevel(5)
+    bgDropdownBtn:SetMouseEnabled(true)
+    bgDropdownBtn:SetHitInsets(0, 0, 0, 0)
+    bgDropdownBtn:SetText("Battlegrounds Loading...")
+    bgDropdownBtn:SetHandler("OnClicked", function() self:ToggleBattlegroundDropdown() end)
+
+    local bgDropdownArrow = wm:CreateControl("KoSBgDropdownArrow", bgDropdownBtn, CT_TEXTURE)
+    bgDropdownArrow:SetDimensions(14, 14)
+    bgDropdownArrow:SetAnchor(RIGHT, bgDropdownBtn, RIGHT, -8, 0)
+    bgDropdownArrow:SetTexture("/esoui/art/buttons/scrollbox_downarrow_up.dds")
+    bgDropdownArrow:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
+    bgDropdownArrow:SetDrawLayer(DL_CONTROLS)
+    bgDropdownArrow:SetDrawLevel(6)
+
+    -- Click-outside catcher & opaque floating menu matching full dropdown button width
+    local bgDropdownCatcher = wm:CreateControl("KoSBgDropdownCatcher", win, CT_BUTTON)
+    bgDropdownCatcher:SetAnchorFill(win)
+    bgDropdownCatcher:SetDrawLayer(DL_OVERLAY)
+    bgDropdownCatcher:SetDrawTier(DT_HIGH)
+    bgDropdownCatcher:SetDrawLevel(90)
+    bgDropdownCatcher:SetMouseEnabled(true)
+    bgDropdownCatcher:SetHidden(true)
+    bgDropdownCatcher:SetHandler("OnClicked", function() self:CloseBattlegroundDropdown() end)
+
+    local bgDropdownMenu = wm:CreateControl("KoSBgDropdownMenu", win, CT_BACKDROP)
+    bgDropdownMenu:SetDimensions(343, 104)
+    bgDropdownMenu:SetAnchor(TOPLEFT, bgDropdownBtn, BOTTOMLEFT, 0, 2)
+    bgDropdownMenu:SetCenterColor(KOS_COLORS.dropdownBG[1], KOS_COLORS.dropdownBG[2], KOS_COLORS.dropdownBG[3], 1.0)
+    bgDropdownMenu:SetEdgeColor(KOS_COLORS.border[1], KOS_COLORS.border[2], KOS_COLORS.border[3], 0.92)
+    bgDropdownMenu:SetEdgeTexture("", 1, 1, 1)
+    bgDropdownMenu:SetDrawLayer(DL_OVERLAY)
+    bgDropdownMenu:SetDrawTier(DT_HIGH)
+    bgDropdownMenu:SetDrawLevel(100)
+    bgDropdownMenu:SetMouseEnabled(true)
+    bgDropdownMenu:SetHidden(true)
+
+    local bgDropdownOptions = {}
+    for i = 1, 10 do
+        local optBtn = wm:CreateControl("KoSBgDropdownOption" .. i, bgDropdownMenu, CT_BUTTON)
+        optBtn:SetDimensions(335, 24)
+        optBtn:SetAnchor(TOPLEFT, bgDropdownMenu, TOPLEFT, 4, 4 + ((i - 1) * 24))
+        optBtn:SetDrawLayer(DL_OVERLAY)
+        optBtn:SetDrawTier(DT_HIGH)
+        optBtn:SetDrawLevel(102)
+        optBtn:SetMouseEnabled(true)
+        optBtn:SetHidden(true)
+
+        local optHL = wm:CreateControl("KoSBgDropdownOptionHL" .. i, optBtn, CT_TEXTURE)
+        optHL:SetAnchorFill(optBtn)
+        optHL:SetColor(KOS_COLORS.rowSelect[1], KOS_COLORS.rowSelect[2], KOS_COLORS.rowSelect[3], 1.0)
+        optHL:SetDrawLayer(DL_OVERLAY)
+        optHL:SetDrawTier(DT_HIGH)
+        optHL:SetDrawLevel(101)
+        optHL:SetHidden(true)
+
+        local optLabel = wm:CreateControl("KoSBgDropdownOptionLabel" .. i, optBtn, CT_LABEL)
+        optLabel:SetFont("ZoFontGameSmall")
+        optLabel:SetDimensions(322, 24)
+        optLabel:SetAnchor(LEFT, optBtn, LEFT, 6, 0)
+        optLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        optLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        optLabel:SetDrawLayer(DL_OVERLAY)
+        optLabel:SetDrawTier(DT_HIGH)
+        optLabel:SetDrawLevel(104)
+        optLabel:SetColor(KOS_COLORS.text[1], KOS_COLORS.text[2], KOS_COLORS.text[3], 1)
+
+        local opt = {
+            btn = optBtn,
+            highlight = optHL,
+            label = optLabel,
+            bgName = nil,
+            isLocked = false,
+            isSelected = false,
+        }
+        optBtn:SetHandler("OnMouseEnter", function()
+            if opt.isLocked then return end
+            optHL:SetColor(KOS_COLORS.rowHover[1], KOS_COLORS.rowHover[2], KOS_COLORS.rowHover[3], 1.0)
+            optHL:SetHidden(false)
+        end)
+        optBtn:SetHandler("OnMouseExit", function()
+            if opt.isSelected then
+                optHL:SetColor(KOS_COLORS.rowSelect[1], KOS_COLORS.rowSelect[2], KOS_COLORS.rowSelect[3], 1.0)
+                optHL:SetHidden(false)
+            else
+                optHL:SetHidden(true)
+            end
+        end)
+        optBtn:SetHandler("OnClicked", function()
+            if opt.isLocked then return end
+            if opt.bgName then
+                self:SelectBattlegroundByName(opt.bgName)
+            else
+                self:CloseBattlegroundDropdown()
+            end
+        end)
+        bgDropdownOptions[i] = opt
+    end
+
+    local queueBgBtn = wm:CreateControlFromVirtual("KoSQueueBgBtn", trackerCard, "ZO_DefaultButton")
+    queueBgBtn:SetDimensions(149, 26)
+    queueBgBtn:SetAnchor(LEFT, bgDropdownBtn, RIGHT, 6, 0)
+    queueBgBtn:SetDrawLayer(DL_CONTROLS)
+    queueBgBtn:SetDrawLevel(5)
+    queueBgBtn:SetMouseEnabled(true)
+    queueBgBtn:SetHitInsets(0, 0, 0, 0)
+    queueBgBtn:SetText("Queue BG")
+    queueBgBtn:SetHandler("OnClicked", function() self:QueueSelectedBattleground() end)
+
+    -- Conditional live Queue Status + Cancel line (visible ONLY while actively queued)
+    local queueStatusBar = wm:CreateControl("KoSQueueStatusBar", trackerCard, CT_CONTROL)
+    queueStatusBar:SetDimensions(540, 22)
+    queueStatusBar:SetAnchor(TOPLEFT, bgLabel, BOTTOMLEFT, 0, 4)
+    queueStatusBar:SetHidden(true)
+
+    local queueStatusLabel = wm:CreateControl("KoSQueueStatusLabel", queueStatusBar, CT_LABEL)
+    queueStatusLabel:SetFont("ZoFontGameSmall")
+    queueStatusLabel:SetDimensions(452, 20)
+    queueStatusLabel:SetAnchor(LEFT, queueStatusBar, LEFT, 2, 0)
+    queueStatusLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    queueStatusLabel:SetText("Queue: |cFFD700Searching...|r")
+
+    local cancelQueueBtn = wm:CreateControlFromVirtual("KoSCancelQueueBtn", queueStatusBar, "ZO_DefaultButton")
+    cancelQueueBtn:SetDimensions(80, 22)
+    cancelQueueBtn:SetAnchor(RIGHT, queueStatusBar, RIGHT, 0, 0)
+    cancelQueueBtn:SetText("|cFF8866Cancel|r")
+    cancelQueueBtn:SetHandler("OnClicked", function() self:CancelDungeonQueue() end)
+
+    -- Header row with clean segmented toggle: Pledges | Public SP
     local activeHeader = wm:CreateControl("KoSActivePledgesHeader", trackerCard, CT_LABEL)
     activeHeader:SetFont("ZoFontWinH4")
-    activeHeader:SetAnchor(TOPLEFT, openFinderBtn, BOTTOMLEFT, 0, 12)
+    activeHeader:SetDimensions(348, 22)
+    activeHeader:SetAnchor(TOPLEFT, queueStatusBar, BOTTOMLEFT, 0, 4)
+    activeHeader:SetVerticalAlignment(TEXT_ALIGN_CENTER)
     activeHeader:SetText("|cFFD700ACTIVE PLEDGE QUESTS|r")
 
+    local subPledgesBtn = wm:CreateControlFromVirtual("KoSSubPledgesBtn", trackerCard, "ZO_DefaultButton")
+    subPledgesBtn:SetDimensions(82, 22)
+    subPledgesBtn:SetAnchor(LEFT, activeHeader, RIGHT, 8, 0)
+    subPledgesBtn:SetDrawLayer(DL_CONTROLS)
+    subPledgesBtn:SetDrawLevel(5)
+    subPledgesBtn:SetMouseEnabled(true)
+    subPledgesBtn:SetHitInsets(0, 0, 0, 0)
+    subPledgesBtn:SetText("Pledges")
+    StyleActionButton(subPledgesBtn, true)
+    subPledgesBtn:SetHandler("OnClicked", function() self:SetPledgesSubView("pledges") end)
+
+    local subPublicBtn = wm:CreateControlFromVirtual("KoSSubPublicBtn", trackerCard, "ZO_DefaultButton")
+    subPublicBtn:SetDimensions(96, 22)
+    subPublicBtn:SetAnchor(LEFT, subPledgesBtn, RIGHT, 6, 0)
+    subPublicBtn:SetDrawLayer(DL_CONTROLS)
+    subPublicBtn:SetDrawLevel(5)
+    subPublicBtn:SetMouseEnabled(true)
+    subPublicBtn:SetHitInsets(0, 0, 0, 0)
+    subPublicBtn:SetText("Public SP")
+    subPublicBtn:SetHandler("OnClicked", function() self:SetPledgesSubView("publicsp") end)
+
+    -- Active Pledges list with proper 2-line wrapping + ellipsis (fixes clipped descriptions)
     local pledgeList = wm:CreateControl("KoSPledgeListContainer", trackerCard, CT_CONTROL)
-    pledgeList:SetDimensions(540, 180)
-    pledgeList:SetAnchor(TOPLEFT, activeHeader, BOTTOMLEFT, 0, 6)
+    pledgeList:SetDimensions(540, 154)
+    pledgeList:SetAnchor(TOPLEFT, activeHeader, BOTTOMLEFT, 0, 3)
 
     for i = 1, 6 do
         local row = wm:CreateControl("KoSPledgeRow" .. i, pledgeList, CT_CONTROL)
-        row:SetDimensions(540, 29)
-        row:SetAnchor(TOPLEFT, pledgeList, TOPLEFT, 0, (i - 1) * 30)
+        row:SetDimensions(540, 46)
+        row:SetAnchor(TOPLEFT, pledgeList, TOPLEFT, 0, (i - 1) * 48)
+        row:SetMouseEnabled(true)
 
         local titleLabel = wm:CreateControl("KoSPledgeRowTitle" .. i, row, CT_LABEL)
         titleLabel:SetFont("ZoFontGameSmall")
-        titleLabel:SetDimensions(540, 14)
+        titleLabel:SetDimensions(532, 16)
         titleLabel:SetAnchor(TOPLEFT, row, TOPLEFT, 2, 0)
-        titleLabel:SetColor(1, 0.85, 0.25, 1)
+        titleLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        titleLabel:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 1)
 
         local detailLabel = wm:CreateControl("KoSPledgeRowDetail" .. i, row, CT_LABEL)
         detailLabel:SetFont("ZoFontGameSmall")
-        detailLabel:SetDimensions(540, 14)
+        detailLabel:SetDimensions(532, 28)
         detailLabel:SetAnchor(TOPLEFT, titleLabel, BOTTOMLEFT, 0, 1)
-        detailLabel:SetColor(0.84, 0.84, 0.87, 1)
+        detailLabel:SetVerticalAlignment(TEXT_ALIGN_TOP)
+        detailLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        detailLabel:SetColor(KOS_COLORS.text[1], KOS_COLORS.text[2], KOS_COLORS.text[3], 0.88)
+
+        row:SetHandler("OnMouseEnter", function(ctrl)
+            if ctrl.fullTooltip and ctrl.fullTooltip ~= "" then
+                InitializeTooltip(InformationTooltip, ctrl, TOP, 0, -4)
+                SetTooltipText(InformationTooltip, ctrl.fullTooltip)
+            end
+        end)
+        row:SetHandler("OnMouseExit", function()
+            ClearTooltip(InformationTooltip)
+        end)
 
         row.titleLabel = titleLabel
         row.detailLabel = detailLabel
@@ -2522,32 +4191,170 @@ function KoS:BuildPledgesPanel(win, contentAnchor)
 
     local emptyLabel = wm:CreateControl("KoSPledgeEmptyLabel", pledgeList, CT_LABEL)
     emptyLabel:SetFont("ZoFontGameSmall")
-    emptyLabel:SetDimensions(528, 44)
-    emptyLabel:SetAnchor(TOPLEFT, pledgeList, TOPLEFT, 4, 6)
-    emptyLabel:SetColor(0.76, 0.76, 0.80, 1)
-    emptyLabel:SetText("No active Undaunted pledges in your journal. Visit an Enclave giver below or open Activity Finder.")
+    emptyLabel:SetDimensions(516, 68)
+    emptyLabel:SetAnchor(CENTER, pledgeList, CENTER, 0, 0)
+    emptyLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    emptyLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    emptyLabel:SetColor(0.80, 0.80, 0.84, 1)
+    emptyLabel:SetText("No active Undaunted pledges in your journal.\nVisit an Enclave giver below or open Activity Finder.\n|c9A9AA4Tip: Switch to Public SP above to track all 36 public dungeon skill points.|r")
 
-    local giversCard = CreateSectionCard(frame, "KoSPledgeGiversCard", 564, 190, TOPLEFT, trackerCard, BOTTOMLEFT, 0, 10, 0.76)
+    -- Public Dungeon SP tracker (shown in "publicsp" sub-view; expands cleanly into full 505px card)
+    local publicFrame = wm:CreateControl("KoSPublicDungeonContainer", trackerCard, CT_CONTROL)
+    publicFrame:SetDimensions(540, 302)
+    publicFrame:SetAnchor(TOPLEFT, activeHeader, BOTTOMLEFT, 0, 4)
+    publicFrame:SetHidden(true)
+
+    local pdProgressLabel = wm:CreateControl("KoSPdProgressLabel", publicFrame, CT_LABEL)
+    pdProgressLabel:SetFont("ZoFontGameSmall")
+    pdProgressLabel:SetDimensions(238, 22)
+    pdProgressLabel:SetAnchor(TOPLEFT, publicFrame, TOPLEFT, 2, 0)
+    pdProgressLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    pdProgressLabel:SetText("This character: 0 / 36 SP done")
+
+    local pdFilterBtn = wm:CreateControlFromVirtual("KoSPdFilterBtn", publicFrame, "ZO_DefaultButton")
+    pdFilterBtn:SetDimensions(112, 22)
+    pdFilterBtn:SetAnchor(LEFT, pdProgressLabel, RIGHT, 6, 0)
+    pdFilterBtn:SetDrawLayer(DL_CONTROLS)
+    pdFilterBtn:SetDrawLevel(5)
+    pdFilterBtn:SetMouseEnabled(true)
+    pdFilterBtn:SetHitInsets(0, 0, 0, 0)
+    pdFilterBtn:SetText("Show: All")
+    pdFilterBtn:SetHandler("OnClicked", function() self:TogglePublicDungeonFilter() end)
+
+    local pdPrevBtn = wm:CreateControlFromVirtual("KoSPdPrevBtn", publicFrame, "ZO_DefaultButton")
+    pdPrevBtn:SetDimensions(60, 22)
+    pdPrevBtn:SetAnchor(LEFT, pdFilterBtn, RIGHT, 6, 0)
+    pdPrevBtn:SetText("< Prev")
+    pdPrevBtn:SetHandler("OnClicked", function()
+        self.publicDungeonPage = self.publicDungeonPage - 1
+        self:RefreshPublicDungeons()
+    end)
+
+    local pdPageLabel = wm:CreateControl("KoSPdPageLabel", publicFrame, CT_LABEL)
+    pdPageLabel:SetFont("ZoFontGameSmall")
+    pdPageLabel:SetDimensions(44, 22)
+    pdPageLabel:SetAnchor(LEFT, pdPrevBtn, RIGHT, 4, 0)
+    pdPageLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    pdPageLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+    pdPageLabel:SetText("1/4")
+
+    local pdNextBtn = wm:CreateControlFromVirtual("KoSPdNextBtn", publicFrame, "ZO_DefaultButton")
+    pdNextBtn:SetDimensions(60, 22)
+    pdNextBtn:SetAnchor(LEFT, pdPageLabel, RIGHT, 4, 0)
+    pdNextBtn:SetText("Next >")
+    pdNextBtn:SetHandler("OnClicked", function()
+        self.publicDungeonPage = self.publicDungeonPage + 1
+        self:RefreshPublicDungeons()
+    end)
+
+    for i = 1, 9 do
+        local row = wm:CreateControl("KoSPdRow" .. i, publicFrame, CT_CONTROL)
+        row:SetDimensions(540, 27)
+        row:SetAnchor(TOPLEFT, publicFrame, TOPLEFT, 0, 28 + (i - 1) * 30)
+
+        local checkBtn = wm:CreateControlFromVirtual("KoSPdCheckBtn" .. i, row, "ZO_DefaultButton")
+        checkBtn:SetDimensions(38, 24)
+        checkBtn:SetAnchor(LEFT, row, LEFT, 0, 0)
+        checkBtn:SetDrawLayer(DL_CONTROLS)
+        checkBtn:SetDrawLevel(5)
+        checkBtn:SetMouseEnabled(true)
+        checkBtn:SetHitInsets(0, 0, 0, 0)
+        checkBtn:SetText("|c888888[ ]|r")
+        checkBtn:SetHandler("OnClicked", function()
+            if row.dungeonData then
+                self:TogglePublicDungeonDone(row.dungeonData.id)
+            end
+        end)
+
+        local nameLabel = wm:CreateControl("KoSPdNameLabel" .. i, row, CT_LABEL)
+        nameLabel:SetFont("ZoFontGameSmall")
+        nameLabel:SetDimensions(404, 24)
+        nameLabel:SetAnchor(LEFT, checkBtn, RIGHT, 8, 0)
+        nameLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        nameLabel:SetText("")
+
+        local portBtn = wm:CreateControlFromVirtual("KoSPdPortBtn" .. i, row, "ZO_DefaultButton")
+        portBtn:SetDimensions(82, 24)
+        portBtn:SetAnchor(RIGHT, row, RIGHT, 0, 0)
+        portBtn:SetDrawLayer(DL_CONTROLS)
+        portBtn:SetDrawLevel(5)
+        portBtn:SetMouseEnabled(true)
+        portBtn:SetHitInsets(0, 0, 0, 0)
+        portBtn:SetText("Port")
+        portBtn:SetHandler("OnClicked", function(btnCtrl)
+            if row.dungeonData then
+                self:ShowClickFeedback(btnCtrl, "Porting to " .. row.dungeonData.zone .. "...")
+                self:PortToPublicDungeon(row.dungeonData)
+            end
+        end)
+
+        row.checkBtn = checkBtn
+        row.nameLabel = nameLabel
+        row.portBtn = portBtn
+        row:SetHidden(true)
+        self.publicDungeonRows[i] = row
+    end
+
+    local pdEmptyLabel = wm:CreateControl("KoSPdEmptyLabel", publicFrame, CT_LABEL)
+    pdEmptyLabel:SetFont("ZoFontGameSmall")
+    pdEmptyLabel:SetDimensions(528, 40)
+    pdEmptyLabel:SetAnchor(TOPLEFT, publicFrame, TOPLEFT, 4, 34)
+    pdEmptyLabel:SetColor(0.76, 0.76, 0.80, 1)
+    pdEmptyLabel:SetText("All public dungeon Skill Points are checked off on this character!")
+    pdEmptyLabel:SetHidden(true)
+
+    local giversCard = CreateSectionCard(frame, "KoSPledgeGiversCard", 564, 139, TOPLEFT, trackerCard, BOTTOMLEFT, 0, 10, 0.76)
 
     local giversHeader = wm:CreateControl("KoSPledgeGiversHeader", giversCard, CT_LABEL)
     giversHeader:SetFont("ZoFontWinH4")
-    giversHeader:SetAnchor(TOPLEFT, giversCard, TOPLEFT, 12, 8)
+    giversHeader:SetDimensions(540, 20)
+    giversHeader:SetAnchor(TOPLEFT, giversCard, TOPLEFT, 12, 9)
     giversHeader:SetText("|cFFD700UNDAUNTED ENCLAVE QUEST GIVERS|r")
 
-    local prevGiver = giversHeader
+    local giversSub = wm:CreateControl("KoSPledgeGiversSub", giversCard, CT_LABEL)
+    giversSub:SetFont("ZoFontGameSmall")
+    giversSub:SetDimensions(540, 16)
+    giversSub:SetAnchor(TOPLEFT, giversCard, TOPLEFT, 12, 29)
+    giversSub:SetColor(0.66, 0.66, 0.70, 1)
+    giversSub:SetText("Mournhold  /  Wayrest  /  Elden Root")
+
     for idx, gInfo in ipairs(PLEDGE_QUEST_GIVERS) do
-        local gLabel = wm:CreateControl("KoSPledgeGiver" .. idx, giversCard, CT_LABEL)
-        gLabel:SetFont("ZoFontGameSmall")
-        gLabel:SetDimensions(540, 46)
-        gLabel:SetAnchor(TOPLEFT, prevGiver, BOTTOMLEFT, 0, (idx == 1) and 6 or 4)
-        gLabel:SetText(string.format("|cFFD700%s|r — |cE8E8EC%s|r\n|c9A9AA4%s|r", gInfo.giver, gInfo.focus, gInfo.location))
-        prevGiver = gLabel
+        local rowY = 53 + (idx - 1) * 26
+        local gTitle = wm:CreateControl("KoSPledgeGiverTitle" .. idx, giversCard, CT_LABEL)
+        gTitle:SetFont("ZoFontGameSmall")
+        gTitle:SetDimensions(540, 20)
+        gTitle:SetAnchor(TOPLEFT, giversCard, TOPLEFT, 12, rowY)
+        gTitle:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+        gTitle:SetText(string.format("|cFFD700%s|r — |cE8E8EC%s|r", gInfo.giver, gInfo.focus))
     end
 
     self.panels.pledges = {
         frame = frame,
+        trackerCard = trackerCard,
+        giversCard = giversCard,
+        activeHeader = activeHeader,
+        subPledgesBtn = subPledgesBtn,
+        subPublicBtn = subPublicBtn,
+        pledgeList = pledgeList,
+        publicFrame = publicFrame,
+        pdProgressLabel = pdProgressLabel,
+        pdFilterBtn = pdFilterBtn,
+        pdPrevBtn = pdPrevBtn,
+        pdPageLabel = pdPageLabel,
+        pdNextBtn = pdNextBtn,
+        pdEmptyLabel = pdEmptyLabel,
         rankLabel = rankLabel,
         emptyLabel = emptyLabel,
+        diffToggleBtn = diffToggleBtn,
+        randomDailyBtn = randomDailyBtn,
+        bgDropdownBtn = bgDropdownBtn,
+        bgDropdownArrow = bgDropdownArrow,
+        bgDropdownCatcher = bgDropdownCatcher,
+        bgDropdownMenu = bgDropdownMenu,
+        bgDropdownOptions = bgDropdownOptions,
+        queueBgBtn = queueBgBtn,
+        queueStatusBar = queueStatusBar,
+        queueStatusLabel = queueStatusLabel,
     }
 end
 
@@ -2738,26 +4545,41 @@ function KoS:CreateUI()
     win:SetMouseEnabled(true)
     win:SetClampedToScreen(true)
     win:SetHidden(true)
+    win:SetHandler("OnHide", function()
+        self:CloseBattlegroundDropdown()
+        self:SyncMapBarSelection()
+    end)
 
     win:SetHandler("OnMoveStop", function(control)
-        if self.isDockedUnderBMU then return end
-        local _, point, _, relPoint, offsetX, offsetY = control:GetAnchor(0)
-        self.sv.point = point
-        self.sv.relPoint = relPoint
-        self.sv.offsetX = offsetX
-        self.sv.offsetY = offsetY
+        local cx, cy = control:GetCenter()
+        local gx, gy = GuiRoot:GetCenter()
+        local ox = math.floor(((cx or gx) - (gx or 0)) + 0.5)
+        local oy = math.floor(((cy or gy) - (gy or 0)) + 0.5)
+        local isMapShowing = self.openedWithMap or (SCENE_MANAGER and (SCENE_MANAGER:IsShowing("worldMap") or SCENE_MANAGER:IsShowing("gamepad_worldMap")))
+        if isMapShowing then
+            self.sv.mapWinHasCustomPos = true
+            self.sv.mapWinOffsetX = ox
+            self.sv.mapWinOffsetY = oy
+        else
+            self.sv.point = CENTER
+            self.sv.relPoint = CENTER
+            self.sv.offsetX = ox
+            self.sv.offsetY = oy
+        end
+        control:ClearAnchors()
+        control:SetAnchor(CENTER, GuiRoot, CENTER, ox, oy)
     end)
 
     local bg = wm:CreateControl("KoSGamingHubWindowBG", win, CT_BACKDROP)
     bg:SetAnchorFill(win)
-    bg:SetCenterColor(0.05, 0.05, 0.07, 0.95)
-    bg:SetEdgeColor(0.88, 0.70, 0.16, 0.90)
-    bg:SetEdgeTexture("", 2, 2, 1)
+    bg:SetCenterColor(KOS_COLORS.winBG[1], KOS_COLORS.winBG[2], KOS_COLORS.winBG[3], KOS_COLORS.winBG[4])
+    bg:SetEdgeColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.88)
+    bg:SetEdgeTexture("", 1, 1, 2)
 
     local topAccent = wm:CreateControl("KoSGamingHubTopAccent", win, CT_TEXTURE)
-    topAccent:SetDimensions(596, 3)
+    topAccent:SetDimensions(596, 2)
     topAccent:SetAnchor(TOPLEFT, win, TOPLEFT, 2, 2)
-    topAccent:SetColor(0.85, 0.08, 0.08, 0.95)
+    topAccent:SetColor(KOS_COLORS.crimson[1], KOS_COLORS.crimson[2], KOS_COLORS.crimson[3], 0.90)
 
     local headerCrestBadge = wm:CreateControl("KoSGamingHubHeaderCrest", win, CT_LABEL)
     headerCrestBadge:SetFont("ZoFontWinH3")
@@ -2775,30 +4597,30 @@ function KoS:CreateUI()
     local title = wm:CreateControl("KoSGamingHubTitle", win, CT_LABEL)
     title:SetFont("ZoFontWinH2")
     title:SetAnchor(LEFT, headerCrestBadge, RIGHT, 10, -8)
-    title:SetText("|cFF0000KoS|r |cFFD700Gaming Hub|r |c888888v" .. ADDON_VERSION .. "|r")
+    title:SetText("|cC94E42KoS|r |cEAE4D8Gaming Hub|r |cA39B8Bv" .. ADDON_VERSION .. "|r")
 
     local subtitle = wm:CreateControl("KoSGamingHubSubtitle", win, CT_LABEL)
     subtitle:SetFont("ZoFontGameSmall")
     subtitle:SetAnchor(TOPLEFT, title, BOTTOMLEFT, 0, 2)
-    subtitle:SetText("|cC8C8D0Precision. Teamwork. Growth. — Kill On Sight Gaming|r")
+    subtitle:SetText("|cA39B8BPrecision. Teamwork. Growth. — Kill On Sight Gaming|r")
 
     local closeBtn = wm:CreateControlFromVirtual("KoSGamingHubCloseBtn", win, "ZO_CloseButton")
     closeBtn:SetAnchor(TOPRIGHT, win, TOPRIGHT, -12, 12)
     closeBtn:SetHandler("OnClicked", function()
         self.openedWithMap = false
         win:SetHidden(true)
+        self:SyncMapBarSelection()
     end)
 
     local scaleBtn = wm:CreateControlFromVirtual("KoSHubSizeBtn", win, "ZO_DefaultButton")
     scaleBtn:SetDimensions(92, 24)
     scaleBtn:SetAnchor(RIGHT, closeBtn, LEFT, -10, 0)
     scaleBtn:SetText("Size: 100%")
+    StyleActionButton(scaleBtn, false)
     scaleBtn:SetHandler("OnClicked", function()
         self:CycleHubScale()
     end)
     self.ui.scaleBtn = scaleBtn
-
-
 
     local function CreateStyledTab(key, labelText, anchorPoint, anchorTarget, anchorRelPoint, offsetX, offsetY)
         local btn = wm:CreateControlFromVirtual("KoSTab_" .. key, win, "ZO_DefaultButton")
@@ -2808,14 +4630,14 @@ function KoS:CreateUI()
 
         local tabBG = wm:CreateControl("KoSTabBG_" .. key, btn, CT_BACKDROP)
         tabBG:SetAnchorFill(btn)
-        tabBG:SetCenterColor(0.08, 0.08, 0.1, 0.75)
-        tabBG:SetEdgeColor(0.35, 0.35, 0.4, 0.45)
+        tabBG:SetCenterColor(0, 0, 0, 0)
+        tabBG:SetEdgeColor(0, 0, 0, 0)
         tabBG:SetEdgeTexture("", 1, 1, 1)
 
         local bar = wm:CreateControl("KoSTabBar_" .. key, btn, CT_TEXTURE)
         bar:SetDimensions(100, 2)
         bar:SetAnchor(BOTTOM, btn, BOTTOM, 0, -1)
-        bar:SetColor(1.0, 0.80, 0.15, 0.95)
+        bar:SetColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.95)
         bar:SetHidden(true)
 
         btn:SetHandler("OnClicked", function() self:SelectTab(key) end)
@@ -2845,10 +4667,234 @@ function KoS:CreateUI()
     local initialScale = (self.sv and tonumber(self.sv.uiScale)) or 1.0
     if initialScale < 1.0 then initialScale = 1.0 end
     self:ApplyHubScale(initialScale)
+    self:CreateMapBar()
+end
+
+function KoS:SyncMapBarSelection()
+    local isOpen = (self.ui and self.ui.window and not self.ui.window:IsHidden()) or false
+    local activeKey = isOpen and (self.activeTab or (self.sv and self.sv.activeTab)) or nil
+    for key, btn in pairs(self.mapBarButtons) do
+        local isSelected = (activeKey ~= nil and key == activeKey)
+        if isSelected then
+            btn:SetNormalFontColor(0.949, 0.875, 0.690, 1) -- #F2DFB0
+        else
+            btn:SetNormalFontColor(0.831, 0.800, 0.737, 1) -- #D4CCBC
+        end
+        if btn.activeBG then
+            btn.activeBG:SetHidden(not isSelected)
+        end
+    end
+    if self.ui and self.ui.mapBarChevronIcon then
+        self.ui.mapBarChevronIcon:SetTexture(isOpen
+            and "/esoui/art/buttons/scrollbox_uparrow_up.dds"
+            or "/esoui/art/buttons/scrollbox_downarrow_up.dds")
+    end
+end
+
+function KoS:CreateMapBar()
+    local wm = WINDOW_MANAGER
+    local bar = wm:CreateTopLevelWindow("KoSGamingHubMapBar")
+    bar:SetDimensions(400, 38)
+    if bar.SetDrawLayer then bar:SetDrawLayer(DL_OVERLAY) end
+    if bar.SetDrawTier then bar:SetDrawTier(DT_HIGH) end
+    bar:SetClampedToScreen(true)
+    bar:SetMovable(true)
+    bar:SetMouseEnabled(true)
+    bar:SetHidden(true)
+    bar:SetHandler("OnMoveStop", function(control)
+        local cx, cy = control:GetCenter()
+        local gx, gy = GuiRoot:GetCenter()
+        local ox = math.floor(((cx or gx) - (gx or 0)) + 0.5)
+        local oy = math.floor(((cy or gy) - (gy or 0)) + 0.5)
+        if self.sv then
+            self.sv.mapBarHasCustomPos = true
+            self.sv.mapBarOffsetX = ox
+            self.sv.mapBarOffsetY = oy
+            self.sv.mapBarWidth = math.floor((control:GetWidth() or 400) + 0.5)
+        end
+        control:ClearAnchors()
+        control:SetAnchor(CENTER, GuiRoot, CENTER, ox, oy)
+    end)
+
+    local bg = wm:CreateControl("KoSGamingHubMapBarBG", bar, CT_BACKDROP)
+    bg:SetAnchorFill(bar)
+    bg:SetCenterColor(0.043, 0.043, 0.051, 0.96) -- deep matte charcoal #0B0B0D
+    bg:SetEdgeColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.88) -- crisp antique gold border
+    bg:SetEdgeTexture("", 1, 1, 2)
+
+    local topAccent = wm:CreateControl("KoSGamingHubMapBarTopAccent", bar, CT_TEXTURE)
+    topAccent:SetHeight(2)
+    topAccent:SetAnchor(TOPLEFT, bar, TOPLEFT, 2, 2)
+    topAccent:SetAnchor(TOPRIGHT, bar, TOPRIGHT, -2, 2)
+    topAccent:SetColor(KOS_COLORS.crimson[1], KOS_COLORS.crimson[2], KOS_COLORS.crimson[3], 0.90)
+
+    -- Left brand button: crimson shield icon + bold warm-white KoS label
+    local brandBtn = wm:CreateControl("KoSMapBarBrand", bar, CT_BUTTON)
+    brandBtn:SetDimensions(52, 28)
+    brandBtn:SetAnchor(LEFT, bar, LEFT, 12, 0)
+    brandBtn:SetMouseEnabled(true)
+
+    local shieldIcon = wm:CreateControl("KoSMapBarShield", brandBtn, CT_TEXTURE)
+    shieldIcon:SetDimensions(16, 16)
+    shieldIcon:SetAnchor(LEFT, brandBtn, LEFT, 0, 0)
+    shieldIcon:SetTexture("/esoui/art/lfg/gamepad/lfg_roleicon_tank.dds")
+    shieldIcon:SetColor(0.788, 0.306, 0.259, 1) -- #C94E42 muted crimson
+    local shieldW = shieldIcon:GetTextureFileDimensions()
+    local hasShield = (type(shieldW) == "number" and shieldW > 0)
+    if not hasShield then
+        shieldIcon:SetTexture(KOS_LOGO_DDS_PATH)
+        local lw = shieldIcon:GetTextureFileDimensions()
+        hasShield = (type(lw) == "number" and lw > 0)
+        if hasShield then
+            shieldIcon:SetColor(1, 1, 1, 1)
+        else
+            shieldIcon:SetHidden(true)
+        end
+    end
+
+    local brandLabel = wm:CreateControl("KoSMapBarBrandLabel", brandBtn, CT_LABEL)
+    brandLabel:SetFont("ZoFontGameBold")
+    brandLabel:SetText("KoS")
+    brandLabel:SetColor(0.918, 0.894, 0.847, 1) -- #EAE4D8 warm white
+    if hasShield then
+        brandLabel:SetAnchor(LEFT, shieldIcon, RIGHT, 5, 0)
+    else
+        brandLabel:SetAnchor(LEFT, brandBtn, LEFT, 2, 0)
+    end
+
+    brandBtn:SetHandler("OnMouseEnter", function()
+        brandLabel:SetColor(1, 1, 1, 1)
+        if hasShield then
+            shieldIcon:SetColor(0.875, 0.427, 0.380, 1)
+        end
+    end)
+    brandBtn:SetHandler("OnMouseExit", function()
+        brandLabel:SetColor(0.918, 0.894, 0.847, 1)
+        if hasShield then
+            shieldIcon:SetColor(0.788, 0.306, 0.259, 1)
+        end
+    end)
+    brandBtn:SetHandler("OnClicked", function()
+        self:ToggleWindow(false)
+        self:SyncMapBarSelection()
+    end)
+
+    -- Right expand/collapse chevron button
+    local chevronBtn = wm:CreateControl("KoSMapBarChevron", bar, CT_BUTTON)
+    chevronBtn:SetDimensions(26, 26)
+    chevronBtn:SetAnchor(RIGHT, bar, RIGHT, -10, 0)
+    chevronBtn:SetMouseEnabled(true)
+
+    local chevronIcon = wm:CreateControl("KoSMapBarChevronIcon", chevronBtn, CT_TEXTURE)
+    chevronIcon:SetDimensions(14, 14)
+    chevronIcon:SetAnchor(CENTER, chevronBtn, CENTER, 0, 0)
+    chevronIcon:SetTexture("/esoui/art/buttons/scrollbox_downarrow_up.dds")
+    chevronIcon:SetColor(0.784, 0.741, 0.655, 1) -- #C8BDA7
+    chevronBtn:SetHandler("OnMouseEnter", function()
+        chevronIcon:SetColor(0.949, 0.875, 0.690, 1) -- #F2DFB0
+    end)
+    chevronBtn:SetHandler("OnMouseExit", function()
+        chevronIcon:SetColor(0.784, 0.741, 0.655, 1)
+    end)
+    chevronBtn:SetHandler("OnClicked", function()
+        local win = self.ui.window
+        if not win then return end
+        if not win:IsHidden() then
+            self.openedWithMap = false
+            win:SetHidden(true)
+        else
+            self.openedWithMap = true
+            self:SelectTab(self.activeTab or (self.sv and self.sv.activeTab) or "guildhalls")
+            self:PositionExpandedWindowForMap()
+            win:SetHidden(false)
+        end
+        self:SyncMapBarSelection()
+    end)
+
+    -- Centered tab strip that flexes evenly across BeamMeUp widths
+    local tabStrip = wm:CreateControl("KoSMapBarTabStrip", bar, CT_CONTROL)
+    tabStrip:SetAnchor(TOPLEFT, brandBtn, TOPRIGHT, 4, -5)
+    tabStrip:SetAnchor(BOTTOMRIGHT, chevronBtn, BOTTOMLEFT, -4, 5)
+
+    local items = {
+        { key = "guildhalls", label = "Halls",   width = 46 },
+        { key = "zoneports",  label = "Ports",   width = 44 },
+        { key = "vendors",    label = "Vendors", width = 62 },
+        { key = "group",      label = "Group",   width = 48 },
+        { key = "pledges",    label = "Pledges", width = 60 },
+    }
+    local gap = 8
+    local totalTabsW = 0
+    for idx, item in ipairs(items) do
+        totalTabsW = totalTabsW + item.width + (idx > 1 and gap or 0)
+    end
+
+    local tabsInner = wm:CreateControl("KoSMapBarTabsInner", tabStrip, CT_CONTROL)
+    tabsInner:SetDimensions(totalTabsW, 24)
+    tabsInner:SetAnchor(CENTER, tabStrip, CENTER, 0, 0)
+
+    local prev = nil
+    for _, item in ipairs(items) do
+        local b = wm:CreateControl("KoSMapBarBtn_" .. item.key, tabsInner, CT_BUTTON)
+        b:SetDimensions(item.width, 24)
+        if not prev then
+            b:SetAnchor(LEFT, tabsInner, LEFT, 0, 0)
+        else
+            b:SetAnchor(LEFT, prev, RIGHT, gap, 0)
+        end
+        b:SetFont("ZoFontGame")
+        b:SetText(item.label)
+        b:SetNormalFontColor(0.831, 0.800, 0.737, 1)    -- #D4CCBC
+        b:SetMouseOverFontColor(0.949, 0.875, 0.690, 1) -- #F2DFB0
+        b:SetPressedFontColor(0.949, 0.875, 0.690, 1)
+
+        local activeBG = wm:CreateControl("KoSMapBarBtnBG_" .. item.key, b, CT_BACKDROP)
+        activeBG:SetAnchorFill(b)
+        activeBG:SetCenterColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.16)
+        activeBG:SetEdgeColor(KOS_COLORS.gold[1], KOS_COLORS.gold[2], KOS_COLORS.gold[3], 0.55)
+        activeBG:SetEdgeTexture("", 1, 1, 1)
+        activeBG:SetDrawLevel(0)
+        activeBG:SetHidden(true)
+        b.activeBG = activeBG
+
+        b:SetHandler("OnClicked", function()
+            local win = self.ui.window
+            if not win then return end
+            if (not win:IsHidden()) and self.activeTab == item.key then
+                self.openedWithMap = false
+                win:SetHidden(true)
+            else
+                self.openedWithMap = true
+                self:SelectTab(item.key)
+                self:PositionExpandedWindowForMap()
+                win:SetHidden(false)
+            end
+            self:SyncMapBarSelection()
+        end)
+        self.mapBarButtons[item.key] = b
+        prev = b
+    end
+
+    self.ui.mapBar = bar
+    self.ui.mapBarChevronIcon = chevronIcon
+    self:SyncMapBarSelection()
 end
 
 local function FindBeamMeUpWindow()
+    -- Check BeamMeUp's runtime table first, then fallback to known global frame names
+    local bmuTable = rawget(_G, "BMU")
+    if type(bmuTable) == "table" and type(bmuTable.win) == "table" then
+        local ctrl = bmuTable.win.Main_Control or bmuTable.win.control
+        if type(ctrl) == "userdata" and type(ctrl.GetBottom) == "function" and type(ctrl.GetLeft) == "function" and type(ctrl.IsHidden) == "function" then
+            if not ctrl:IsHidden() then
+                return ctrl
+            end
+        end
+    end
+
     local candidates = {
+        "BMU_Main_Control",
+        "TeleporterWin",
         "BMU_MainWindow",
         "BeamMeUp_MainWindow",
         "BMU_Window",
@@ -2857,79 +4903,231 @@ local function FindBeamMeUpWindow()
         "BMU_TopLevel",
     }
     for _, name in ipairs(candidates) do
-        local ctrl = _G[name] or (WINDOW_MANAGER and WINDOW_MANAGER:GetControlByName(name))
-        if ctrl and ctrl.GetBottom and ctrl.GetLeft and not ctrl:IsHidden() then
-            return ctrl
+        local ctrl = rawget(_G, name) or (WINDOW_MANAGER and WINDOW_MANAGER:GetControlByName(name))
+        if type(ctrl) == "userdata" and type(ctrl.GetBottom) == "function" and type(ctrl.GetLeft) == "function" and type(ctrl.IsHidden) == "function" then
+            if not ctrl:IsHidden() then
+                return ctrl
+            end
         end
     end
     return nil
 end
 
-function KoS:PositionUnderBeamMeUpOrDefault()
-    local win = self.ui.window
-    if not win then return end
+function KoS:PositionMapBar()
+    local bar = self.ui.mapBar
+    if not bar then return end
+    bar:ClearAnchors()
+
+    -- If player dragged the slim bar to a custom spot, always honor it
+    if self.sv and self.sv.mapBarHasCustomPos then
+        local targetW = math.min(540, math.max(400, tonumber(self.sv.mapBarWidth) or 400))
+        local ox = tonumber(self.sv.mapBarOffsetX) or 0
+        local oy = tonumber(self.sv.mapBarOffsetY) or 0
+        bar:SetWidth(targetW)
+        bar:SetAnchor(CENTER, GuiRoot, CENTER, ox, oy)
+        self.isDockedUnderBMU = false
+        return
+    end
+
+    local gx, gy = GuiRoot:GetCenter()
+    local barH = bar:GetHeight() or 38
 
     local bmu = FindBeamMeUpWindow()
     if bmu then
-        local left = bmu:GetLeft()
-        local bottom = bmu:GetBottom()
-        local screenW = GuiRoot:GetWidth()
-        local screenH = GuiRoot:GetHeight()
-        local scale = win:GetScale()
-        local winW = win:GetWidth() * scale
-        local winH = win:GetHeight() * scale
-
-        local targetX = math.max(8, math.min(left, screenW - winW - 8))
-        local targetY = bottom + 8
-        if (targetY + winH) > (screenH - 8) then
-            targetY = math.max(8, screenH - winH - 8)
+        local bmuW = (type(bmu.GetWidth) == "function") and bmu:GetWidth() or nil
+        local bmuL = (type(bmu.GetLeft) == "function") and bmu:GetLeft() or nil
+        local bmuB = (type(bmu.GetBottom) == "function") and bmu:GetBottom() or nil
+        local targetW = (bmuW and bmuW >= 320) and math.min(540, math.max(400, bmuW)) or 400
+        bar:SetWidth(targetW)
+        if bmuL and bmuB then
+            -- 24px gap clears BeamMeUp's outer dark backdrop cleanly
+            local ox = math.floor(((bmuL + (targetW * 0.5)) - gx) + 0.5)
+            local oy = math.floor(((bmuB + 24 + (barH * 0.5)) - gy) + 0.5)
+            bar:SetAnchor(CENTER, GuiRoot, CENTER, ox, oy)
+        else
+            bar:SetAnchor(TOPLEFT, bmu, BOTTOMLEFT, 0, 24)
         end
-
         self.isDockedUnderBMU = true
-        win:ClearAnchors()
-        win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, targetX, targetY)
-        return true
+        return
     end
 
-    self.isDockedUnderBMU = false
-    if self.sv then
-        win:ClearAnchors()
-        win:SetAnchor(self.sv.point or CENTER, GuiRoot, self.sv.relPoint or CENTER, self.sv.offsetX or 0, self.sv.offsetY or 0)
+    local fallbackW = 400
+    bar:SetWidth(fallbackW)
+    if ZO_WorldMap then
+        local mapL = ZO_WorldMap:GetLeft()
+        local mapT = ZO_WorldMap:GetTop()
+        if mapL and mapT then
+            local ox = math.floor(((mapL - 10 - (fallbackW * 0.5)) - gx) + 0.5)
+            local oy = math.floor(((mapT + (barH * 0.5)) - gy) + 0.5)
+            bar:SetAnchor(CENTER, GuiRoot, CENTER, ox, oy)
+            self.isDockedUnderBMU = false
+            return
+        end
     end
-    return false
+    bar:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 16, 48)
+    self.isDockedUnderBMU = false
+end
+
+function KoS:RestoreStandaloneWindowPosition()
+    local win = self.ui and self.ui.window
+    if not win then return end
+    win:ClearAnchors()
+    local point = (self.sv and self.sv.point) or CENTER
+    local relPoint = (self.sv and self.sv.relPoint) or CENTER
+    local ox = (self.sv and tonumber(self.sv.offsetX)) or 0
+    local oy = (self.sv and tonumber(self.sv.offsetY)) or 0
+    win:SetAnchor(point, GuiRoot, relPoint, ox, oy)
+end
+
+function KoS:PositionExpandedWindowForMap()
+    local win = self.ui.window
+    if not win then return end
+    win:ClearAnchors()
+    self.isDockedUnderBMU = false
+
+    -- Always anchor directly to GuiRoot so dragging on the map never snaps back
+    if self.sv and self.sv.mapWinHasCustomPos then
+        local ox = tonumber(self.sv.mapWinOffsetX) or 0
+        local oy = tonumber(self.sv.mapWinOffsetY) or 0
+        win:SetAnchor(CENTER, GuiRoot, CENTER, ox, oy)
+        return
+    end
+
+    local mode = self:GetMapMode()
+    local gx, gy = GuiRoot:GetCenter()
+    local winW, winH = win:GetDimensions()
+    local scale = win.GetScale and win:GetScale() or 1.0
+    local halfW = (winW * scale) * 0.5
+    local halfH = (winH * scale) * 0.5
+
+    if mode == "right_dock" and ZO_WorldMapInfo then
+        local right = ZO_WorldMapInfo:GetRight()
+        local top = ZO_WorldMapInfo:GetTop()
+        if right and top then
+            local ox = math.floor(((right - 4 - halfW) - gx) + 0.5)
+            local oy = math.floor(((top + 140 + halfH) - gy) + 0.5)
+            win:SetAnchor(CENTER, GuiRoot, CENTER, ox, oy)
+            return
+        end
+    end
+
+    if ZO_WorldMap then
+        local left = ZO_WorldMap:GetLeft()
+        local top = ZO_WorldMap:GetTop()
+        if left and top then
+            local ox = math.floor(((left + 12 + halfW) - gx) + 0.5)
+            local oy = math.floor(((top + 12 + halfH) - gy) + 0.5)
+            win:SetAnchor(CENTER, GuiRoot, CENTER, ox, oy)
+            return
+        end
+    end
+
+    self:RestoreStandaloneWindowPosition()
+end
+
+function KoS:PositionUnderBeamMeUpOrDefault()
+    self:PositionMapBar()
+    if self:GetMapMode() == "full_panel" then
+        self:PositionExpandedWindowForMap()
+    end
+end
+
+function KoS:ApplyCurrentMapState()
+    local mode = self:GetMapMode()
+    local win = self.ui.window
+    local bar = self.ui.mapBar
+    if not win or not bar then return end
+
+    if mode == "compact_bar" then
+        self:PositionMapBar()
+        bar:SetHidden(false)
+        win:SetHidden(true)
+        self.openedWithMap = false
+        self:SyncMapBarSelection()
+    elseif mode == "right_dock" then
+        bar:SetHidden(true)
+        self:PositionExpandedWindowForMap()
+        win:SetHidden(false)
+        self.openedWithMap = true
+    elseif mode == "full_panel" then
+        bar:SetHidden(true)
+        self:PositionExpandedWindowForMap()
+        win:SetHidden(false)
+        self.openedWithMap = true
+    else
+        bar:SetHidden(true)
+        win:SetHidden(true)
+        self.openedWithMap = false
+    end
 end
 
 function KoS:RegisterMapIntegration()
-    if not self.ui or not self.ui.window then return end
+    if not self.ui or not self.ui.window or not self.ui.mapBar then return end
 
-    -- Use a native ZO_SimpleSceneFragment so ESO's scene manager shows/hides the window
-    -- automatically with the world map scenes and cleanly releases it when leaving the map.
+    if not self.mapBarFragment then
+        local barFrag = ZO_SimpleSceneFragment:New(self.ui.mapBar)
+        barFrag:SetConditional(function()
+            return self:GetMapMode() == "compact_bar"
+        end)
+        barFrag:RegisterCallback("StateChange", function(_, newState)
+            if newState == SCENE_FRAGMENT_SHOWING and self:GetMapMode() == "compact_bar" then
+                self:PositionMapBar()
+                self:SyncMapBarSelection()
+                zo_callLater(function()
+                    if self:GetMapMode() == "compact_bar" and (SCENE_MANAGER:IsShowing("worldMap") or SCENE_MANAGER:IsShowing("gamepad_worldMap")) then
+                        self:PositionMapBar()
+                        self:SyncMapBarSelection()
+                    end
+                end, 100)
+                zo_callLater(function()
+                    if self:GetMapMode() == "compact_bar" and (SCENE_MANAGER:IsShowing("worldMap") or SCENE_MANAGER:IsShowing("gamepad_worldMap")) then
+                        self:PositionMapBar()
+                        self:SyncMapBarSelection()
+                    end
+                end, 300)
+            elseif newState == SCENE_FRAGMENT_HIDING then
+                self:CloseBattlegroundDropdown()
+                if self.ui.window and not self.ui.window:IsHidden() then
+                    self.ui.window:SetHidden(true)
+                end
+                self.openedWithMap = false
+                self.isDockedUnderBMU = false
+                self:RestoreStandaloneWindowPosition()
+                self:SyncMapBarSelection()
+            end
+        end)
+        self.mapBarFragment = barFrag
+
+        for _, sceneName in ipairs({ "worldMap", "gamepad_worldMap" }) do
+            local scene = SCENE_MANAGER:GetScene(sceneName)
+            if scene then
+                scene:AddFragment(barFrag)
+            end
+        end
+    end
+
     if not self.mapFragment then
         local fragment = ZO_SimpleSceneFragment:New(self.ui.window)
         fragment:SetConditional(function()
-            return self.sv and self.sv.autoOpenWithMap ~= false
+            local m = self:GetMapMode()
+            return m == "right_dock" or m == "full_panel"
         end)
         self.mapFragment = fragment
 
         fragment:RegisterCallback("StateChange", function(_, newState)
             if newState == SCENE_FRAGMENT_SHOWING then
-                if not (self.sv and self.sv.autoOpenWithMap == false) then
+                local m = self:GetMapMode()
+                if m == "right_dock" or m == "full_panel" then
                     self.openedWithMap = true
                     self:SelectTab(self.activeTab or (self.sv and self.sv.activeTab) or "guildhalls")
-                    zo_callLater(function()
-                        if self.openedWithMap and self.ui and self.ui.window then
-                            self:PositionUnderBeamMeUpOrDefault()
-                        end
-                    end, 80)
-                    zo_callLater(function()
-                        if self.openedWithMap and self.ui and self.ui.window then
-                            self:PositionUnderBeamMeUpOrDefault()
-                        end
-                    end, 260)
+                    self:PositionExpandedWindowForMap()
                 end
             elseif newState == SCENE_FRAGMENT_HIDING then
+                self:CloseBattlegroundDropdown()
                 self.openedWithMap = false
                 self.isDockedUnderBMU = false
+                self:RestoreStandaloneWindowPosition()
+                self:SyncMapBarSelection()
             end
         end)
 
@@ -2947,15 +5145,19 @@ function KoS:ToggleWindow(fromKeybind)
     local isHidden = self.ui.window:IsHidden()
     if isHidden then
         self.openedWithMap = false
+        self.isDockedUnderBMU = false
+        self:RestoreStandaloneWindowPosition()
         self:SelectTab(self.activeTab or self.sv.activeTab or "guildhalls")
         self.ui.window:SetHidden(false)
         if fromKeybind then
-            ChatMsg("Opened |cFFD700KoS Gaming Hub|r.")
+            ChatMsg("Opened |cD8BC73KoS Gaming Hub|r.")
         end
     else
         self.openedWithMap = false
+        self.isDockedUnderBMU = false
         self.ui.window:SetHidden(true)
     end
+    self:SyncMapBarSelection()
 end
 
 function KoSGamingHub.ToggleHubFromKeybind()
@@ -2967,8 +5169,24 @@ local function OnAddonLoaded(event, addonName)
     EVENT_MANAGER:UnregisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED)
 
     KoS.sv = ZO_SavedVars:NewAccountWide("KoSGamingHub_SV", 1, nil, DEFAULTS, GetWorldName())
-    if KoS.sv.autoOpenWithMap == nil then
-        KoS.sv.autoOpenWithMap = true
+    if not KoS.sv.migratedV120 then
+        if KoS.sv.autoOpenWithMap == false then
+            KoS.sv.mapMode = "off"
+        else
+            KoS.sv.mapMode = "compact_bar"
+        end
+        KoS.sv.uiScale = 1.0
+        KoS.sv.migratedV120 = true
+    end
+    if not KoS.sv.posFixedV120 then
+        KoS.sv.point = CENTER
+        KoS.sv.relPoint = CENTER
+        KoS.sv.offsetX = 0
+        KoS.sv.offsetY = 0
+        KoS.sv.posFixedV120 = true
+    end
+    if not KoS.sv.mapMode or not MAP_MODE_LABELS[KoS.sv.mapMode] then
+        KoS.sv.mapMode = "compact_bar"
     end
     if not KoS.sv.favoritesMigratedV109 then
         local normalizedPlayers = {}
@@ -3029,6 +5247,12 @@ local function OnAddonLoaded(event, addonName)
         if not win or win:IsHidden() then
             return false
         end
+        if KoS.openedWithMap and KoS:GetMapMode() == "compact_bar" then
+            KoS.openedWithMap = false
+            win:SetHidden(true)
+            KoS:SyncMapBarSelection()
+            return true
+        end
         if KoS.openedWithMap or KoS.isDockedUnderBMU then
             return false
         end
@@ -3050,9 +5274,24 @@ local function OnAddonLoaded(event, addonName)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_QuestComplete", EVENT_QUEST_COMPLETE, OnQuestChanged)
     EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_QuestCondition", EVENT_QUEST_CONDITION_COUNTER_CHANGED, OnQuestChanged)
 
-    SLASH_COMMANDS["/kos"] = function() KoS:ToggleWindow(false) end
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_LFGStatus", EVENT_ACTIVITY_FINDER_STATUS_UPDATE, function()
+        KoS:RefreshQueueStatus()
+    end)
+
+    EVENT_MANAGER:RegisterForEvent(ADDON_NAME .. "_SkillPoints", EVENT_SKILL_POINTS_CHANGED, function(_, pointsBefore, pointsNow, partialBefore, partialNow)
+        KoS:HandleSkillPointsChangedForPublicDungeon(pointsBefore, pointsNow, partialBefore, partialNow)
+    end)
+
+    SLASH_COMMANDS["/kos"] = function(args)
+        local raw = tostring(args or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+        if raw == "debug" then
+            KoS:PrintQueueDiagnostics()
+            return
+        end
+        KoS:ToggleWindow(false)
+    end
     SLASH_COMMANDS["/kosgaming"] = function() KoS:ToggleWindow(false) end
-    SLASH_COMMANDS["/kosmap"] = function() KoS:ToggleAutoOpenWithMap() end
+    SLASH_COMMANDS["/kosmap"] = function(args) KoS:ToggleAutoOpenWithMap(args) end
     SLASH_COMMANDS["/kosresetbtn"] = function()
         if KoS.sv then
             KoS.sv.chatBtnOffsetX = 0
@@ -3061,6 +5300,24 @@ local function OnAddonLoaded(event, addonName)
         end
         KoS:SyncChatButtonWithWindow()
         ChatMsg("Reset chat button position above the chat window.")
+    end
+
+    SLASH_COMMANDS["/kosresetpos"] = function()
+        if KoS.sv then
+            KoS.sv.point = CENTER
+            KoS.sv.relPoint = CENTER
+            KoS.sv.offsetX = 0
+            KoS.sv.offsetY = 0
+            KoS.sv.mapWinHasCustomPos = false
+            KoS.sv.mapWinOffsetX = 0
+            KoS.sv.mapWinOffsetY = 0
+            KoS.sv.mapBarHasCustomPos = false
+            KoS.sv.mapBarOffsetX = 0
+            KoS.sv.mapBarOffsetY = 0
+        end
+        KoS:RestoreStandaloneWindowPosition()
+        KoS:PositionMapBar()
+        ChatMsg("Reset KoS hub window and compact map bar positions to defaults.")
     end
 
     SLASH_COMMANDS["/kossize"] = function(args)
@@ -3075,21 +5332,22 @@ local function OnAddonLoaded(event, addonName)
             if num < 1.0 then num = 1.0 end
             KoS:ApplyHubScale(num)
             local pct = math.floor(((KoS.sv and KoS.sv.uiScale) or 1.0) * 100 + 0.5)
-            ChatMsg(string.format("KoS Gaming Hub size set to |cFFD700%d%%|r (base 100%% is fixed minimum).", pct))
+            ChatMsg(string.format("KoS Gaming Hub size set to |cD8BC73%d%%|r (base 100%% is fixed minimum).", pct))
         else
             KoS:CycleHubScale()
         end
     end
 
     SLASH_COMMANDS["/koshelp"] = function()
-        ChatMsg("|cFFD700Kill On Sight Gaming (KoS) Hub Commands:|r")
-        ChatMsg("|cFFD700/kos|r or |cFFD700/kosgaming|r — Toggle the KoS Gaming Hub window.")
-        ChatMsg("|cFFD700/kosmap|r — Toggle auto-opening KoS Gaming Hub with the World Map (M).")
-        ChatMsg("|cFFD700/kosresetbtn|r — Reset the KoS chat launcher button above chat.")
-        ChatMsg("|cFFD700/kossize [100|115|130]|r — Cycle or set larger hub size (100% base is fixed minimum).")
+        ChatMsg("|cD8BC73Kill On Sight Gaming (KoS) Hub Commands:|r")
+        ChatMsg("|cD8BC73/kos|r or |cD8BC73/kosgaming|r — Toggle the KoS Gaming Hub window.")
+        ChatMsg("|cD8BC73/kosmap [bar|right|full|off]|r — Cycle or set map mode (default: compact bar).")
+        ChatMsg("|cD8BC73/kosresetpos|r — Reset hub window and map bar positions to defaults.")
+        ChatMsg("|cD8BC73/kosresetbtn|r — Reset the KoS chat launcher button above chat.")
+        ChatMsg("|cD8BC73/kossize [100|115|130]|r — Cycle or set larger hub size (100% base is fixed minimum).")
     end
 
-    ChatMsg("Loaded v" .. ADDON_VERSION .. " — Click KoS button, press your bound key, or type |cFFD700/kos|r (|cFFD700/koshelp|r for commands).")
+    ChatMsg("Loaded v" .. ADDON_VERSION .. " — Compact map bar enabled (/kosmap to change, /koshelp for commands).")
 end
 
 EVENT_MANAGER:RegisterForEvent(ADDON_NAME, EVENT_ADD_ON_LOADED, OnAddonLoaded)

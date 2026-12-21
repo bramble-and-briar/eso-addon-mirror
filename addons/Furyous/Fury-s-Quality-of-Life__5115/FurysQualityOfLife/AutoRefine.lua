@@ -56,7 +56,7 @@ local function MeticulousShort()
     local spent = GetNumPointsSpentOnChampionSkill(METICULOUS_DISASSEMBLY)
     local most = GetChampionSkillMaxPoints(METICULOUS_DISASSEMBLY)
     if spent >= most then return nil end
-    return zo_strformat("<<1>>", GetChampionSkillName(METICULOUS_DISASSEMBLY)) .. GetString(FURYSQUALITYOFLIFE_IS_NOT_MAXED) .. spent .. GetString(FURYSQUALITYOFLIFE_OF) .. most .. GetString(FURYSQUALITYOFLIFE_POINTS)
+    return zo_strformat(GetString(FURYSQUALITYOFLIFE_STAR_IS_NOT_MAXED_POINTS), GetChampionSkillName(METICULOUS_DISASSEMBLY), tostring(spent), tostring(most))
 end
 
 -- 2026.12.13.14 (Albert: never wait for a hand-in, writs are turned in elsewhere): only a "craft
@@ -205,7 +205,7 @@ local function BlockedBecause(craftType)
     if sv.refineNeedRoom and not IsESOPlusSubscriber() then
         local free = GetNumBagFreeSlots(BAG_BACKPACK)
         if free < FREE_SLOTS then
-            return GetString(FURYSQUALITYOFLIFE_ONLY) .. free .. GetString(FURYSQUALITYOFLIFE_FREE_BAG_SLOTS), true
+            return zo_strformat(GetString(FURYSQUALITYOFLIFE_ONLY_N_FREE_BAG_SLOTS), tostring(free)), true
         end
     end
     return nil
@@ -248,7 +248,7 @@ local function Report()
     end
     local parts = {}
     for _, link in ipairs(order) do parts[#parts + 1] = link .. " x" .. refined[link] end
-    Ran(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_RAN) .. table.concat(parts, ", ") .. ".")
+    Ran(zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_RAN_LIST), table.concat(parts, ", ")))
 end
 
 -- One batch: as much as the game takes in one go. Returns true when a batch was sent,
@@ -261,9 +261,11 @@ local function NextBatch()
         stopped = true
         local free = GetNumBagFreeSlots(BAG_BACKPACK)
         if batches == 0 then
-            DidNot(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_ONLY) .. free .. GetString(FURYSQUALITYOFLIFE_FREE_BAG_SLOTS_2))
+            DidNot(zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_ONLY_N_FREE_BAG_SLOTS), tostring(free)))
+        elseif batches == 1 then
+            DidNot(zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_1_BATCH_ONLY_N_FREE), tostring(free)))
         else
-            DidNot(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER) .. batches .. (batches == 1 and (GetString(FURYSQUALITYOFLIFE_BATCH)) or GetString(FURYSQUALITYOFLIFE_BATCHES)) .. GetString(FURYSQUALITYOFLIFE_ONLY_2) .. free .. GetString(FURYSQUALITYOFLIFE_FREE_BAG_SLOTS_2))
+            DidNot(zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_N_BATCHES_ONLY_N_FREE), tostring(batches), tostring(free)))
         end
         return false
     end
@@ -328,7 +330,11 @@ local function Step()
         if batches == 0 then
             DidNot(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_THE))
         else
-            DidNot(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER) .. batches .. (batches == 1 and (GetString(FURYSQUALITYOFLIFE_BATCH)) or GetString(FURYSQUALITYOFLIFE_BATCHES)) .. GetString(FURYSQUALITYOFLIFE_THE_STATION_WAS_STILL_CRAFTING_AFTER))
+            if batches == 1 then
+                DidNot(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_1_BATCH_STATION_STILL_CRAFTING))
+            else
+                DidNot(zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_STOPPED_AFTER_N_BATCHES_STATION_STILL_CRAFTING), tostring(batches)))
+            end
         end
         busySince = nil
         Finish()
@@ -357,7 +363,7 @@ local function OnStationOpened(_, craftType, _, craftMode)
     -- behind the writ wait
     local early, room = BlockedBecause(craftType)
     if early then
-        local line = GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN) .. early .. "."
+        local line = zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_REASON), early)
         if room then DidNot(line) else Skipped(line) end
         return
     end
@@ -366,7 +372,7 @@ local function OnStationOpened(_, craftType, _, craftMode)
         if not craft then return end
         local reason, room = BlockedBecause(craft)
         if reason then
-            local line = GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN) .. reason .. "."
+            local line = zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_REASON), reason)
             if room then DidNot(line) else Skipped(line) end
             if QOL.AutoDeconAfterRefine then QOL.AutoDeconAfterRefine() end
             return
@@ -382,7 +388,7 @@ local function OnStationOpened(_, craftType, _, craftMode)
     local step = HasWrit(craftType)
     if step and WhenWritDone("refine", craftType, Begin) then
         writWaiting = true
-        Waiting(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_WAITING_YOUR) .. CRAFT_NAMES[craftType] .. GetString(FURYSQUALITYOFLIFE_WRIT_STILL_NEEDS) .. step .. GetString(FURYSQUALITYOFLIFE_IT_STARTS_ONCE_THAT_S_MADE))
+        Waiting(zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_WAITING_FOR_WRIT), CRAFT_NAMES[craftType], step))
         return
     end
     Begin()
@@ -390,7 +396,7 @@ end
 
 local function OnStationClosed()
     if writWaiting and craft then
-        Skipped(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_YOU) .. CRAFT_NAMES[craft] .. GetString(FURYSQUALITYOFLIFE_WRIT_WAS_CRAFTED))
+        Skipped(zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_REFINE_DIDN_T_RUN_YOU_LEFT_BEFORE_WRIT), CRAFT_NAMES[craft]))
     end
     craft = nil
     writWaiting = false

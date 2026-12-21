@@ -170,6 +170,14 @@ TP.TRIALS = {
                     {healer = {4}, dps = {1, 2, 3}}
                 ),
             }),
+            -- Tombs(Healer): T1 and T2 are healer slots; T3 is a DD slot.
+            mechanic("Tombs(Healer)", {"T1", "T2", "T3"}, {
+                assignment = roleAssignment(
+                    TP.ASSIGNMENT_STRATEGIES.ROLE_SLOTS,
+                    {"healer", "dps"},
+                    {healer = {1, 2}, dps = {3}}
+                ),
+            }),
             -- Portals: Assign the left, middle and right portal positions.
             mechanic("Portals", {"P.Left", "P.Middle", "P.Right"}),
             -- Positions(HM): Eight numbered slots for the hard-mode assignment.

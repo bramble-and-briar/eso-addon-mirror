@@ -1,5 +1,4 @@
--- Ramaladni Tracker v0.9.23 — Sorcerer isolated runtime.
--- Mechanics copied from the v0.9.22 reference; other classes are not modified.
+-- Ramaladni Sorcerer mastery runtime.
 local M=RamaladniMastery
 local TEXT_ALIGN_BOTTOM = TEXT_ALIGN_BOTTOM
 local TEXT_ALIGN_LEFT = TEXT_ALIGN_LEFT
@@ -12,12 +11,10 @@ local tonumber = tonumber
 local tostring = tostring
 local type = type
 local BOTTOMLEFT = BOTTOMLEFT
-local BUFF_EFFECT_TYPE_DEBUFF = BUFF_EFFECT_TYPE_DEBUFF
 local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
 local COMBAT_MECHANIC_FLAGS_MAGICKA = COMBAT_MECHANIC_FLAGS_MAGICKA
 local COMBAT_MECHANIC_FLAGS_STAMINA = COMBAT_MECHANIC_FLAGS_STAMINA
 local COMBAT_MECHANIC_FLAGS_ULTIMATE = COMBAT_MECHANIC_FLAGS_ULTIMATE
-local COMBAT_UNIT_TYPE_NONE = COMBAT_UNIT_TYPE_NONE
 local COMBAT_UNIT_TYPE_PLAYER = COMBAT_UNIT_TYPE_PLAYER
 local CT_LABEL = CT_LABEL
 local DoesUnitExist = DoesUnitExist
@@ -29,9 +26,6 @@ local EVENT_ACTION_SLOT_ABILITY_USED = EVENT_ACTION_SLOT_ABILITY_USED
 local EVENT_COMBAT_EVENT = EVENT_COMBAT_EVENT
 local EVENT_EFFECT_CHANGED = EVENT_EFFECT_CHANGED
 local GetAbilityBaseCostInfo = GetAbilityBaseCostInfo
-local GetAbilityCastInfo = GetAbilityCastInfo
-local GetAbilityDescription = GetAbilityDescription
-local GetAbilityName = GetAbilityName
 local GetNumSkillAbilities = GetNumSkillAbilities
 local GetNumSkillLines = GetNumSkillLines
 local GetSkillAbilityId = GetSkillAbilityId
@@ -41,8 +35,8 @@ local GetSpecificSkillAbilityKeysByAbilityId = GetSpecificSkillAbilityKeysByAbil
 local GetUnitName = GetUnitName
 local GetUnitPower = GetUnitPower
 local REGISTER_FILTER_ABILITY_ID = REGISTER_FILTER_ABILITY_ID
+local REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE = REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE
 local REGISTER_FILTER_UNIT_TAG = REGISTER_FILTER_UNIT_TAG
-local REGISTER_FILTER_UNIT_TAG_PREFIX = REGISTER_FILTER_UNIT_TAG_PREFIX
 local SKILL_TYPE_CLASS = SKILL_TYPE_CLASS
 local SLASH_COMMANDS = SLASH_COMMANDS
 local WINDOW_MANAGER = WINDOW_MANAGER
@@ -70,7 +64,7 @@ M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
-local e={key="Sorcerer:Calculated Defense",class="Sorcerer",en="Calculated Defense",title="Расчётливая защита / Calculated Defense",passiveId=263873,candidateIDs={264991,268274},model="timed_percent",value=6,cap=0,target=false,kind="two_phase_timer+percent",mechanic="0.5 sec shield when Sorcerer ability or cast-time skill begins; if shield survives, self/nearby group +6% Weapon/Spell Damage",durationRule="0.5 sec shield; 20 sec bonus ONLY when actual own mastery proc is observed"}
+local e={key="Sorcerer:Calculated Defense",class="Sorcerer",en="Calculated Defense",title="Расчётливая оборона / Calculated Defense",passiveId=263873,candidateIDs={264991,268274},model="timed_percent",value=6,cap=0,target=false,kind="two_phase_timer+percent",mechanic="0.5 sec shield when Sorcerer ability or cast-time skill begins; if shield survives, self/nearby group +6% Weapon/Spell Damage",durationRule="0.5 sec shield; 20 sec bonus ONLY when actual own mastery proc is observed"}
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
@@ -94,13 +88,10 @@ local SORC_SPHERE='Sorcerer:Sphere of Influence'
 local SORC_KEYS={SORC_CONSERVATION,SORC_FONT,SORC_STATIC,SORC_DEFENSE,SORC_SPHERE}
 local sorc={initialized=false,debug=false,casts=0,paid=0,classCasts=0,
   conservation={at=-100,count=0,lastId=0},font={untilTime=0,observed=false,lastId=0},
-  static={at=-100,count=0,lastId=0},defense={shieldUntil=0,bonusUntil=0,
-       shieldObserved=false,bonusObserved=false,lastId=0},
-  sphere={shieldUntil=0,recoveryUntil=0,shieldObserved=false,recoveryObserved=false,
-          shieldId=0,recoveryId=0,lastId=0,lastCastId=0,lastUnit='',
-          lastSource='none',lastCandidate=0},
-  recentCastAt=-100,lastEligibleAt=-100,lastShieldCastAt=-100,unknownPets=nil,
-  shieldEvents=0,lastShieldReason='none',
+  static={at=-100,count=0,lastId=0},
+  defense={ [264991]={finish=0}, [268274]={finish=0} },
+  sphere={ [263915]={finish=0}, [268275]={finish=0} },
+  recentCastAt=-100,unknownPets=nil,
   lastAbility=0,lastCost=0,lastPerTick=nil,lastClass=nil}
 local function SorcPrint(message)
   d('|c8AB5FFRamaladni Sorc|r '..tostring(message))
@@ -185,105 +176,39 @@ end
 local function SorcOwnSource(sourceType)
   return sourceType==nil or sourceType==COMBAT_UNIT_TYPE_PLAYER
 end
--- Sphere of Influence triggers on a SHIELD CAST, not merely when either
--- candidate effect ID happens to appear. This also supports shields whose
--- spawned ESO effect IDs differ from the ESO Logs catalog.
--- The prediction is explicitly marked ~ until the client confirms an aura.
-local SORC_SHIELD_NAMES={
-  ['conjured ward']=true,['hardened ward']=true,
-  ['regenerative ward']=true,['empowered ward']=true,
-  ['призванный оберег']=true,['закалённый оберег']=true,
-  ['закаленный оберег']=true,['регенерирующий оберег']=true,
-  ['прочный оберег']=true,['призванный оберег']=true,
-  ['сияющий щит']=true,['лечебный оберег']=true,
-  ['поглощение магии']=true,['магический оберег']=true,
-  ['dampen magic']=true,['harness magicka']=true,
-  ['healing ward']=true,['steadfast ward']=true,
-  ['shimmering shield']=true,['radiant ward']=true,
-}
-local function SorcShieldAbility(id)
-  if type(id)~='number' or id<=0 then return false,'bad-id' end
-  local name=GetAbilityName(id)
-  local normalized=(type(name)=='string' and name or ''):lower()
-  normalized=normalized:gsub('%^%a+$',''):gsub('^%s+',''):gsub('%s+$','')
-  if SORC_SHIELD_NAMES[normalized] then return true,'skill-name' end
-  -- The full ability text is not always available for morphed skills.
-  -- Detect clear shield-only spell names in that case, but avoid the
-  -- unrelated passive's own 263874 ID and its effect candidates.
-  if id~=263874 and id~=263915 and id~=268275 and
-      (normalized:find('щит',1,true) or normalized:find('оберег',1,true) or
-       normalized:find('shield',1,true) or
-       (normalized:find('ward',1,true) and not normalized:find('reward',1,true))) then
-    return true,'shield-name'
+-- Each personal effect has its own lifetime, independent of casts and other effects.
+local personalPhases={}
+local function ObservePersonal(id,start,finish,change,now)
+  local phase=personalPhases[id]
+  local begin=type(start)=='number' and start>0 and start or nil
+  if begin and phase.start and begin<phase.start then return end
+  if change==EFFECT_RESULT_FADED then
+    if not begin and type(finish)=='number' and finish>0 and finish<phase.finish and
+       phase.start and finish<=phase.start then return end
+    phase.faded=begin or phase.start
+    phase.finish=0
+    return
   end
-  local description=GetAbilityDescription(id,nil,'player')
-  if type(description)~='string' or description=='' then return false,'empty-tooltip' end
-  local d=description:lower()
-  -- Use shield-specific descriptions in either ESO language; merely seeing
-  -- the word 'protection' does not imply an actual damage shield cast.
-  if d:find('damage shield',1,true) or d:find('shield that absorbs',1,true) or
-     d:find('щит',1,true) or d:find('поглощает',1,true) and d:find('урон',1,true) then
-    return true,'tooltip'
-  end
-  return false,'non-shield'
+  if type(finish)~='number' or finish<=now then return end
+  if phase.faded and change~=EFFECT_RESULT_GAINED and (not begin or begin<=phase.faded) then return end
+  if not change and phase.finish>finish and (not begin or begin==phase.start) then return end
+  phase.start=begin or phase.start
+  phase.finish=finish
+  phase.faded=nil
 end
-local function SorcStartSpherePrediction(id,now)
-  local p=sorc.sphere
-  sorc.lastShieldCastAt=now
-  p.lastCastId=id
-  p.lastSource='shield-cast (estimated)'
-  p.lastUnit='own cast / target not guaranteed'
-  p.shieldUntil=now+4
-  p.recoveryUntil=now+12
-  p.shieldObserved=false
-  p.recoveryObserved=false
-  p.shieldId=0
-  p.recoveryId=0
-end
--- The client can expose a shield application even when it does not send
--- EVENT_ACTION_SLOT_ABILITY_USED (or the slot's tooltip cannot be resolved).
--- This is only a fallback for OUR shield on player/group member, not a
--- generic source-less group aura.
-local function SorcShieldApplied(_,change,_,name,unitTag,start,finish,stacks,
-                                 icon,buffType,effectType,abilityType,statusType,
-                                 unitName,unitId,abilityId,sourceType)
-  if change~=EFFECT_RESULT_GAINED and change~=EFFECT_RESULT_FULL_REFRESH then return end
-  if effectType==BUFF_EFFECT_TYPE_DEBUFF then return end
-  if not (unitTag=='player' or
-     (type(unitTag)=='string' and unitTag:match('^group%d+$'))) then return end
-  if type(abilityId)~='number' or abilityId<=0 or
-     abilityId==263874 or abilityId==263915 or abilityId==268275 then return end
-  -- Do not assume the passive exists when its ownership is explicitly false.
-  if SkillState(M.byKey[SORC_SPHERE])==false then return end
-  local now=LeadNow()
-  local own=SorcOwnSource(sourceType) and sourceType~=nil and
-            (sourceType==COMBAT_UNIT_TYPE_PLAYER)
-  -- NONE is only accepted when an own shield cast was just detected.
-  if not own and now-sorc.lastShieldCastAt>1.5 then return end
-  local isShield,reason=SorcShieldAbility(abilityId)
-  if not isShield and type(name)=='string' then
-    local normalized=name:lower()
-    if SORC_SHIELD_NAMES[normalized] or
-       normalized:find('оберег',1,true) or
-       normalized:find('damage shield',1,true) then
-       isShield=true;reason='effect-name'
-    end
-  end
-  if not isShield then return end
-  sorc.shieldEvents=sorc.shieldEvents+1
-  sorc.lastShieldReason=reason
-  -- An aura often arrives just after the action-slot callback. Do NOT
-  -- restart the prediction for the same cast, or a refresh tick.
-  if now-sorc.lastShieldCastAt>=1.5 then
-    SorcStartSpherePrediction(abilityId,now)
-    sorc.sphere.lastSource='own-shield-aura ('..reason..', estimated)'
-    sorc.sphere.lastUnit=unitTag
-  end
-  if sorc.debug then
-    SorcPrint(string.format('SPHERE shield applied id=%s name=%s target=%s reason=%s',
-       tostring(abilityId),tostring(name),tostring(unitTag),tostring(reason)))
+-- The event manager filters ID, recipient and caster before dispatch.
+local function PersonalEvent(_,change,_,_,_,start,finish,_,_,_,_,_,_,_,_,id)
+  if change==EFFECT_RESULT_GAINED or change==EFFECT_RESULT_UPDATED or
+     change==EFFECT_RESULT_FULL_REFRESH or change==EFFECT_RESULT_FADED then
+    ObservePersonal(id,start,finish,change,LeadNow())
   end
 end
+local personalSets={[SORC_DEFENSE]=sorc.defense,[SORC_SPHERE]=sorc.sphere}
+for key,phases in pairs(personalSets) do
+  M.byKey[key].ownAuraObserver=ObservePersonal
+  for id,phase in pairs(phases) do personalPhases[id]=phase end
+end
+
 local function SorcAbilityCast(_,slot)
   if not (type(slot)=='number') then return end
   local id=GetSlotBoundId(slot)
@@ -297,11 +222,6 @@ local function SorcAbilityCast(_,slot)
   if classSkill then sorc.classCasts=sorc.classCasts+1 end
   local paid,cost,perTick=SorcAbilityPaid(id)
   sorc.lastCost=cost or 0;sorc.lastPerTick=perTick
-  local isShield,shieldReason=SorcShieldAbility(id)
-  if isShield and SkillState(M.byKey[SORC_SPHERE])~=false then
-    SorcStartSpherePrediction(id,now)
-    sorc.lastShieldReason=shieldReason
-  end
   if paid and SorcLearned(SORC_CONSERVATION) and
       SorcRank2(SORC_BLOOD_NAMES)==true then
     sorc.paid=sorc.paid+1
@@ -313,27 +233,17 @@ local function SorcAbilityCast(_,slot)
     local proc=sorc.font
     proc.untilTime=now+10;proc.observed=false;proc.lastId=id
   end
-  -- Only the short initial shield is predicted. Survival cannot be inferred
-  -- from a cast, so the 20 sec group bonus needs its own real observed proc.
-  local _,duration=GetAbilityCastInfo(id,nil,'player')
-  local castTime=duration or 0
-  if (classSkill or castTime>0) and SorcLearned(SORC_DEFENSE) then
-    sorc.defense.shieldUntil=now+.5
-    sorc.defense.shieldObserved=false
-    sorc.lastEligibleAt=now
-  end
   if sorc.debug then
-    SorcPrint(string.format('cast id=%s sorc=%s paid=%s cost=%s perTick=%s castMS=%s shield=%s (%s)',
+    SorcPrint(string.format('cast id=%s sorc=%s paid=%s cost=%s perTick=%s',
       tostring(id),tostring(classSkill),tostring(paid),tostring(cost),
-      tostring(perTick),tostring(castTime),tostring(isShield),tostring(shieldReason)))
+      tostring(perTick)))
   end
 end
 -- Known candidate IDs are for event discovery only; do not infer an aura
 -- duration from them, and do not treat another player's aura as our mastery.
 local SORC_AURA_IDS={
   [263877]=SORC_CONSERVATION,[263901]=SORC_CONSERVATION,
-  [263878]=SORC_FONT,[264991]=SORC_DEFENSE,[268274]=SORC_DEFENSE,
-  [263915]=SORC_SPHERE,[268275]=SORC_SPHERE,
+  [263878]=SORC_FONT,
 }
 local function SorcAura(_,change,_,name,unitTag,start,finish,stacks,
                         icon,buffType,effectType,abilityType,statusType,
@@ -341,16 +251,7 @@ local function SorcAura(_,change,_,name,unitTag,start,finish,stacks,
   local key=SORC_AURA_IDS[abilityId]
   if not key or not SorcLearned(key) then return end
   local now=LeadNow()
-  if key==SORC_SPHERE then
-    -- A Sphere shield/recovery can land on an ALLY rather than on 'player'.
-    -- Some ESO buffs report sourceType NONE, so own shield-cast correlation
-    -- is stronger than requiring COMBAT_UNIT_TYPE_PLAYER unconditionally.
-    if now-sorc.lastShieldCastAt>2.5 then return end
-    if not (SorcOwnSource(sourceType) or
-       (sourceType==COMBAT_UNIT_TYPE_NONE)) then return end
-  elseif unitTag~='player' or not SorcOwnSource(sourceType) then
-    return
-  end
+  if not SorcOwnSource(sourceType) then return end
   local gained=change==EFFECT_RESULT_GAINED or change==EFFECT_RESULT_UPDATED or
                change==EFFECT_RESULT_FULL_REFRESH
   if key==SORC_CONSERVATION then
@@ -365,43 +266,6 @@ local function SorcAura(_,change,_,name,unitTag,start,finish,stacks,
       sorc.font.untilTime=finish;sorc.font.observed=true
       sorc.font.lastId=abilityId
     end
-  elseif key==SORC_DEFENSE then
-    if gained and type(finish)=='number' and finish>now then
-      local duration=(type(start)=='number' and start>0) and finish-start or finish-now
-      if duration>=8 and now-sorc.lastEligibleAt<=2 then
-        sorc.defense.bonusUntil=finish
-        sorc.defense.bonusObserved=true;sorc.defense.bonusId=abilityId;sorc.defense.lastId=abilityId
-      elseif duration>0 and duration<=1.3 then
-        sorc.defense.shieldUntil=finish
-        sorc.defense.shieldObserved=true;sorc.defense.shieldId=abilityId;sorc.defense.lastId=abilityId
-      end
-    elseif change==EFFECT_RESULT_FADED then
-      -- A 0.5s shield fade must NEVER cancel a separate 20s group bonus.
-      if sorc.defense.shieldId==abilityId then sorc.defense.shieldUntil=0 end
-      if sorc.defense.bonusId==abilityId and
-          (sorc.defense.shieldId~=abilityId or now>=sorc.defense.shieldUntil) then
-        sorc.defense.bonusUntil=0
-      end
-    end
-  elseif key==SORC_SPHERE then
-    local p=sorc.sphere
-    if gained and type(finish)=='number' and finish>now then
-      local duration=(type(start)=='number' and start>0) and finish-start or finish-now
-      if duration>=8 and duration<=18 then
-        p.recoveryUntil=finish;p.recoveryObserved=true;p.recoveryId=abilityId
-      elseif duration>0 and duration<=6 then
-        p.shieldUntil=finish;p.shieldObserved=true;p.shieldId=abilityId
-      end
-      p.lastId=abilityId;p.lastUnit=unitTag or unitName or 'unknown'
-      p.lastSource='ESO effect'
-    elseif change==EFFECT_RESULT_FADED then
-      -- Expiry of the shield must never stop the independent regeneration.
-      -- Old fades must not erase a newer shield cast from the same ability.
-      if p.shieldObserved and p.shieldId==abilityId and
-          p.shieldUntil<=now+0.5 then p.shieldUntil=0 end
-      if p.recoveryObserved and p.recoveryId==abilityId and
-          p.recoveryUntil<=now+0.5 then p.recoveryUntil=0 end
-    end
   end
   if sorc.debug then
     SorcPrint(string.format('aura key=%s id=%s change=%s duration=%s finish=%s',
@@ -413,7 +277,7 @@ end
 local function SorcStaticHit(_,result,isError,abilityName,abilityGraphic,slotType,
                              sourceName,sourceType,targetName,targetType,hitValue,
                              powerType,damageType,log,sourceUnitId,targetUnitId,abilityId)
-  if abilityId~=263928 or isError or not SorcLearned(SORC_STATIC) or
+  if isError or not SorcLearned(SORC_STATIC) or
      not SorcOwnSource(sourceType) then return end
   if type(hitValue)~='number' or hitValue<=0 then return end
   local now=LeadNow()
@@ -462,7 +326,7 @@ local function SorcDisplay(key,state,now)
   -- Some game builds expose Class Mastery passives under a separate skill
   -- line; unknown ownership must not silently suppress an observed shield.
   local owned=SkillState(M.byKey[key])
-  if owned==false or (owned~=true and key~=SORC_SPHERE) then
+  if owned~=true then
     HideState(state);state.cooldownUntil=0;return true,nil
   end
   state.cooldownUntil=0
@@ -493,30 +357,21 @@ local function SorcDisplay(key,state,now)
     if chance~=nil then return true,string.format('%.1f%%',chance) end
     return true,nil
   elseif key==SORC_DEFENSE then
-    local proc=sorc.defense
-    if proc.bonusUntil>now then
-      state.untilTime=proc.bonusUntil;state.activeFlag=true
-      state.timerEstimated=not proc.bonusObserved
-      return true,'6%'
-    end
-    if proc.shieldUntil>now then
-      state.untilTime=proc.shieldUntil;state.activeFlag=true
-      state.timerEstimated=not proc.shieldObserved
-      return true,'щит'
+    local bonus=sorc.defense[268274].finish
+    local shield=sorc.defense[264991].finish
+    if bonus>now or shield>now then
+      state.untilTime=bonus>now and bonus or shield
+      state.activeFlag=true
+      return true,bonus>now and '6%' or 'щит'
     end
   elseif key==SORC_SPHERE then
-    local proc=sorc.sphere
-    -- 12 sec recovery is the primary timer; if only the shield is present,
-    -- show its 4 sec window instead. Distinct observed procs, no cast guesses.
-    if proc.recoveryUntil>now then
-      state.untilTime=proc.recoveryUntil;state.activeFlag=true
-      state.timerEstimated=not proc.recoveryObserved
-      return true,'+225'
-    end
-    if proc.shieldUntil>now then
-      state.untilTime=proc.shieldUntil;state.activeFlag=true
-      state.timerEstimated=not proc.shieldObserved
-      return true,'щит'
+    local regen=sorc.sphere[268275].finish
+    local shield=sorc.sphere[263915].finish
+    if regen>now or shield>now then
+      state.untilTime=regen>now and regen or shield
+      state.activeFlag=true
+      state.timerEstimated=false
+      return true,regen>now and '+225' or 'щит'
     end
   end
   HideState(state)
@@ -524,13 +379,18 @@ local function SorcDisplay(key,state,now)
 end
 local function SorcDebug(input)
   local command=(input or ''):lower():match('^%s*(.-)%s*$')
-  if command=='sphere test' then
-    if SkillState(M.byKey[SORC_SPHERE])==false then
-      SorcPrint('Sphere TEST: passive explicitly not learned.');return
-    end
-    SorcStartSpherePrediction(0,LeadNow())
-    sorc.sphere.lastSource='explicit TEST (not actual effect)'
-    SorcPrint('Sphere TEST: ~12 / +225 and ~Щ4 should show on the HUD.')
+  if command=='defense' then
+    local now=LeadNow()
+    SorcPrint(string.format('Defense: selected=%s shield 264991=%.1fs bonus 268274=%.1fs',
+      tostring(SorcLearned(SORC_DEFENSE)),math.max(0,sorc.defense[264991].finish-now),
+      math.max(0,sorc.defense[268274].finish-now)))
+    return
+  end
+  if command=='sphere' or command=='sphere test' then
+    local now=LeadNow()
+    SorcPrint(string.format('Sphere: selected=%s shield 263915=%.1fs recovery 268275=%.1fs',
+      tostring(SorcLearned(SORC_SPHERE)),math.max(0,sorc.sphere[263915].finish-now),
+      math.max(0,sorc.sphere[268275].finish-now)))
     return
   end
   if command=='debug' then
@@ -552,50 +412,33 @@ local function SorcDebug(input)
     tostring(m),tostring(s),chance and string.format('%.1f%%',chance) or '?',
     tostring(pets),tostring(sorc.unknownPets),sorc.static.count))
   SorcPrint(string.format('fontUntil=%.1f defenseShield=%.1f defenseBonus=%.1f sphereShield=%.1f sphereRegen=%.1f',
-    sorc.font.untilTime,sorc.defense.shieldUntil,sorc.defense.bonusUntil,
-    sorc.sphere.shieldUntil,sorc.sphere.recoveryUntil))
-  local p=sorc.sphere
-  SorcPrint(string.format('sphere lastCast=%s shieldLeft=%.1fs regenLeft=%.1fs shieldESO=%s regenESO=%s eventId=%s source=%s target=%s',
-    tostring(p.lastCastId),math.max(0,p.shieldUntil-LeadNow()),
-    math.max(0,p.recoveryUntil-LeadNow()),tostring(p.shieldObserved),
-    tostring(p.recoveryObserved),tostring(p.lastId),p.lastSource,p.lastUnit))
-  SorcPrint('shield events='..tostring(sorc.shieldEvents)..
-    ' lastShieldReason='..tostring(sorc.lastShieldReason))
+    sorc.font.untilTime,sorc.defense[264991].finish,sorc.defense[268274].finish,
+    sorc.sphere[263915].finish,sorc.sphere[268275].finish))
 end
--- The former unfiltered SphereProbe was diagnostic-only. Keep production
--- shield correlation and known aura registrations; /rmsorc debug still
--- reports the actual shield/aura/cast diagnostics without a global listener.
 local syncEvents=M.NewEventSet()
 runtime.SyncEvents=function(selected)
   if not selected[SORC_CONSERVATION] then sorc.conservation.at=-100 end
   if not selected[SORC_FONT] then sorc.font.untilTime=0;sorc.font.observed=false end
   if not selected[SORC_STATIC] then sorc.static.at=-100 end
-  if not selected[SORC_DEFENSE] then
-    sorc.defense.shieldUntil=0;sorc.defense.bonusUntil=0;sorc.lastEligibleAt=-100
-    sorc.defense.shieldObserved=false;sorc.defense.bonusObserved=false
-  end
-  if not selected[SORC_SPHERE] then
-    sorc.sphere.shieldUntil=0;sorc.sphere.recoveryUntil=0;sorc.lastShieldCastAt=-100
-    sorc.sphere.shieldObserved=false;sorc.sphere.recoveryObserved=false
-  end
   syncEvents(function(Add)
-    if selected[SORC_CONSERVATION] or selected[SORC_FONT] or selected[SORC_DEFENSE] or selected[SORC_SPHERE] then
+    if selected[SORC_CONSERVATION] or selected[SORC_FONT] then
       Add('RamaladniSorc_Cast',EVENT_ACTION_SLOT_ABILITY_USED,SorcAbilityCast)
     end
-    if selected[SORC_SPHERE] then
-      -- No ability-ID restriction: unknown shields are valid. Exact player
-      -- and group-prefix filters are disjoint; Lua still validates group tags.
-      Add('RamaladniSorc_ShieldPlayer',EVENT_EFFECT_CHANGED,SorcShieldApplied,REGISTER_FILTER_UNIT_TAG,'player')
-      Add('RamaladniSorc_ShieldGroup',EVENT_EFFECT_CHANGED,SorcShieldApplied,REGISTER_FILTER_UNIT_TAG_PREFIX,'group')
+    for key,phases in pairs(personalSets) do
+      for id,phase in pairs(phases) do
+        if selected[key] then
+          Add((key==SORC_SPHERE and 'RamaladniSorc_Sphere_' or 'RamaladniSorc_Defense_')..id,EVENT_EFFECT_CHANGED,PersonalEvent,
+            REGISTER_FILTER_ABILITY_ID,id,REGISTER_FILTER_UNIT_TAG,'player',
+            REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,COMBAT_UNIT_TYPE_PLAYER)
+        else
+          phase.start,phase.finish,phase.faded=nil,0,nil
+        end
+      end
     end
     for id,key in pairs(SORC_AURA_IDS) do
       if selected[key] then
-        if key==SORC_SPHERE then
-          Add('RamaladniSorc_Aura_'..id,EVENT_EFFECT_CHANGED,SorcAura,REGISTER_FILTER_ABILITY_ID,id)
-        else
-          Add('RamaladniSorc_Aura_'..id,EVENT_EFFECT_CHANGED,SorcAura,
-            REGISTER_FILTER_ABILITY_ID,id,REGISTER_FILTER_UNIT_TAG,'player')
-        end
+        Add('RamaladniSorc_Aura_'..id,EVENT_EFFECT_CHANGED,SorcAura,
+          REGISTER_FILTER_ABILITY_ID,id,REGISTER_FILTER_UNIT_TAG,'player')
       end
     end
     if selected[SORC_STATIC] then
@@ -637,10 +480,9 @@ runtime.UpdateWidgetExtras=function(entry,widget,now)
     widget.amount:SetFont('$(BOLD_FONT)|17|soft-shadow-thick')
     widget.sphereSmallFont=true
   end
-  local p=sorc.sphere
-  local remaining=p.shieldUntil-now
+  local remaining=sorc.sphere[263915].finish-now
   if remaining>0 then
-    local value=(p.shieldObserved and '' or '~')..'Щ'..tostring(math.ceil(remaining))
+    local value='Щ'..tostring(math.ceil(remaining))
     if widget.sphereLastShieldText~=value then
       widget.sphereShieldLabel:SetText(value)
       widget.sphereLastShieldText=value

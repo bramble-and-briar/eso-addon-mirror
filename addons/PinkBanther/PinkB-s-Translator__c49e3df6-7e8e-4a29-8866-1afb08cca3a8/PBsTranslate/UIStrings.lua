@@ -510,6 +510,14 @@ local function Sentence(sentence, context, spans, discourse)
 	local ja
 	if itemContexts[context] and T.Syntax.enabled and ending~="?" and not T.userLexicon[T.Lower(words)] then
 		ja=addon.ReadItemLore(words,vocabulary,discourse)
+		if ja and discourse and discourse.previous and start==" " then
+			local direct=T.Lower(words)
+			local query=direct:match("^no one (%a+) ") or direct:match("^nobody (%a+) ")
+			local first=direct:match("^(%a+) ")
+			if discourse.current and (direct:find("^the %a+ ") or first=="it" or first=="its" or first=="they" or first=="his" or first=="her" or first=="their") or query=="knows" or query=="remembers" then
+				start=""
+			end
+		end
 	end
 	if not ja then
 		if words:find("[^A-Za-z0-9 #',:()/>+%-]") then return sentence end
@@ -544,11 +552,7 @@ local function PlainText(text, context, spans)
 	local discourse=itemContexts[context] and text:find("[.!?]%s+%a") and {}
 	return (text:gsub("[^.!?]+[.!?]*", function(sentence)
 		if discourse then discourse.previous,discourse.current=discourse.current,nil end
-		local value=Sentence(sentence, context, spans, discourse)
-		if discourse and discourse.previous and discourse.current and sentence:find("^ [Tt]he %a+ ") then
-			value=value:gsub("^ ","")
-		end
-		return value
+		return Sentence(sentence, context, spans, discourse)
 	end))
 end
 
@@ -566,14 +570,20 @@ local function SameSpans(source, translated)
 end
 
 local function RenderLine(source, context)
-	if not source:find("[A-Za-z]") or source:find("[#@]") or source:find("<<", 1, true)
+	if not source:find("[A-Za-z]") or source:find("#",1,true) or source:find("<<", 1, true)
 		or source:find("%%[0-9$%.%-]*[A-Za-z]") or source:find("://", 1, true)
 		or source:find("[Ww][Ww][Ww]%.") or source:find("^%s*/") then return source end
+	local original = source
+	-- A structured identity row can be anonymous in a gamepad tooltip.
+	-- Never send its value to noun translation, including the kana fallback.
+	local field = source:match("^%s*([A-Za-z _%-]+)%s*:")
+	if field and T.PlayerNames.IsField(field) then return source end
+	if source:find("^%s*@") and context~="subtitle" then return source end
 	local speaker = ""
 	if context == "subtitle" then
 		local name, separator, speech = source:match("^([^|:]+)(: +)(.+)$")
 		if name then
-			speaker = (NounPhrase(name) or name) .. separator
+			speaker = (T.PlayerNames.IsName(name) and name or NounPhrase(name) or name) .. separator
 			source = speech
 		end
 	end
@@ -582,18 +592,25 @@ local function RenderLine(source, context)
 		spans[#spans + 1] = value
 		return "#" .. #spans .. "#"
 	end
+	source = T.PlayerNames.Mask(source, "ui", Protect)
+	if source:find("@",1,true) then return original end
 	local parts, cursor = {}, 1
 	while cursor <= #source do
-		local pos = source:find("[|0-9]", cursor)
+		local pos = source:find("[|0-9#]", cursor)
 		if not pos then parts[#parts + 1] = source:sub(cursor); break end
-		if source:sub(pos, pos) == "|" then
+		if source:sub(pos, pos) == "#" then
+			local last = source:find("#",pos+1,true)
+			if not last then return original end
+			parts[#parts+1] = source:sub(cursor,last)
+			cursor = last+1
+		elseif source:sub(pos, pos) == "|" then
 			local raw = source:match("^|H.-|h.-|h", pos) or source:match("^|[tT][^|]+|[tT]", pos)
 			if raw then
 				parts[#parts + 1] = source:sub(cursor, pos - 1) .. Protect(raw)
 				cursor = pos + #raw
 			else
 				local color = source:match("^|[cC]%x%x%x%x%x%x", pos) or source:match("^|r", pos)
-				if not color then return speaker .. source end
+				if not color then return original end
 				parts[#parts + 1] = source:sub(cursor, pos - 1) .. color
 				cursor = pos + #color
 			end
@@ -609,7 +626,7 @@ local function RenderLine(source, context)
 	local function Restore(text)
 		return (text:gsub("#(%d+)#", function(id) return spans[tonumber(id)] end))
 	end
-	if addon.ContainsJapanese(line) then return speaker .. source end
+	if addon.ContainsJapanese(line) then return original end
 	line = line:gsub("(|[cC]%x%x%x%x%x%x)([^|]-)(|r%%?)", function(open, body, close)
 		local inner = PlainText(body, context, spans)
 		if not SameSpans(body, inner) then inner = body end
@@ -622,10 +639,10 @@ local function RenderLine(source, context)
 		end
 		return marker
 	end)
-	if line:find("|", 1, true) then return speaker .. source end
+	if line:find("|", 1, true) then return original end
 	local translated = PlainText(line, context, spans)
 	-- Never drop or duplicate an inline link, texture or number during reordering.
-	if not SameSpans(line, translated) then return speaker .. source end
+	if not SameSpans(line, translated) then return original end
 	return speaker .. Restore(translated)
 end
 

@@ -1,4 +1,4 @@
--- Ramaladni Buff & Debuff Tracker v1.0.4-Stable
+-- Ramaladni Buff & Debuff Tracker v1.0.5-Stable
 -- No external libraries. Player buffs do not depend on reticle target.
 -- Debuffs are tracked from effect events even if reticle moves away.
 -- Effect duration comes from observed ESO start/end. User cooldown is editable only for manual IDs.
@@ -24,6 +24,7 @@ local tostring = tostring
 local type = type
 local AreUnitsEqual = AreUnitsEqual
 local BOTTOMRIGHT = BOTTOMRIGHT
+local BUFF_EFFECT_TYPE_BUFF = BUFF_EFFECT_TYPE_BUFF
 local BUFF_EFFECT_TYPE_DEBUFF = BUFF_EFFECT_TYPE_DEBUFF
 local CT_BACKDROP = CT_BACKDROP
 local CT_BUTTON = CT_BUTTON
@@ -32,7 +33,6 @@ local CT_LABEL = CT_LABEL
 local CT_TEXTURE = CT_TEXTURE
 local DoesUnitExist = DoesUnitExist
 local EFFECT_RESULT_FADED = EFFECT_RESULT_FADED
-local EFFECT_RESULT_FULL_REFRESH = EFFECT_RESULT_FULL_REFRESH
 local EFFECT_RESULT_GAINED = EFFECT_RESULT_GAINED
 local EFFECT_RESULT_UPDATED = EFFECT_RESULT_UPDATED
 local EVENT_ADD_ON_LOADED = EVENT_ADD_ON_LOADED
@@ -41,6 +41,9 @@ local EVENT_EFFECTS_FULL_UPDATE = EVENT_EFFECTS_FULL_UPDATE
 local EVENT_EFFECT_CHANGED = EVENT_EFFECT_CHANGED
 local EVENT_MANAGER = EVENT_MANAGER
 local REGISTER_FILTER_ABILITY_ID = REGISTER_FILTER_ABILITY_ID
+local REGISTER_FILTER_UNIT_TAG = REGISTER_FILTER_UNIT_TAG
+local REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE = REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE
+local COMBAT_UNIT_TYPE_PLAYER = COMBAT_UNIT_TYPE_PLAYER
 local EVENT_PLAYER_ACTIVATED = EVENT_PLAYER_ACTIVATED
 local EVENT_PLAYER_COMBAT_STATE = EVENT_PLAYER_COMBAT_STATE
 local EVENT_RETICLE_TARGET_CHANGED = EVENT_RETICLE_TARGET_CHANGED
@@ -65,6 +68,8 @@ local TOPRIGHT = TOPRIGHT
 local WINDOW_MANAGER = WINDOW_MANAGER
 local ZO_CreateStringId = ZO_CreateStringId
 local MASTERY=RamaladniMastery
+local EVENT_BOSSES_CHANGED=EVENT_BOSSES_CHANGED
+local OB=MASTERY.OffBalance
 local GROUPS=MASTERY.EffectGroups
 local SEARCH=MASTERY.EffectSearch
 local WEREWOLF=MASTERY.Werewolf
@@ -75,7 +80,7 @@ local ZO_CheckButton_SetToggleFunction=ZO_CheckButton_SetToggleFunction
 local WM = WINDOW_MANAGER
 local EM = EVENT_MANAGER
 local R = {sv=nil, entries={}, autoMastery={}, autoWerewolf={}, masteryDirty=true, ui={}, widgets={}, states={}, selected={},
-           widgetsFree={}, widgetsMade=0, index={byId={},byName={},hasNames=false},
+           widgetsFree={}, widgetsMade=0, index={byId={},byName={},hasNames=false,off={},ownObservers={},ownEffects={}},
            combat=false, cleanupPending=false, debug=false, hudVisible=true, hudSceneVisible=false,
            debugWindow=0, debugPrinted=0, debugSuppressed=0}
 local MAX_TARGETS_PER_EFFECT=64
@@ -101,7 +106,7 @@ local PRESETS = {
         -- ID 62588 does not exist in the imported U52 database.
         -- No safe universal Minor Breach effect ID; keep it in the manual/catalog path.
         -- U52 Major Brittle: 145977 is the generic status record (duration 0).
-        -- Effect variants 263825 (Chilled, 2.1s) and 167681 (Nunatak, 4s)
+        -- Effect variants 263825 (Chilled) and 167681 (Nunatak, 4s)
         -- have the same major_minor_id=12. Track all by exact ID, use ESO expiry.
         { name='Великая хрупкость / Major Brittle', id=145977, aliases={263825,167681} },
         { name='Великая уязвимость / Major Vulnerability', id=122389 },
@@ -218,6 +223,7 @@ local OFF_BALANCE_SET={}
 for _,id in ipairs(OFF_BALANCE_IDS) do OFF_BALANCE_SET[id]=true end
 local function IsOffBalanceEntry(entry)
   if entry.kind~='debuff' then return false end
+  if entry.abilityId==OB.immunityId then return false end
   if OFF_BALANCE_SET[entry.abilityId] then return true end
   local name=NormalizeTitle(entry.name or '')
   return name=='off balance' or name=='off-balance' or
@@ -592,8 +598,37 @@ local function RebuildTrackingIndex()
   end
   R.entries=entries
   local byId,byName={},{}
+  local reticleEntry,reticleIds=nil,{}
+  local off,ownObservers,ownEffects={},{},{}
+  local ownMark,vulnerability,resetCount
+  local buffAura,debuffAura,statusFocus
   for _,entry in ipairs(R.entries) do
-    if entry.kind~="werewolf" then
+    local meta=entry.kind=='mastery' and MASTERY.byKey[entry.masteryKey]
+    if meta and meta.timedAura then
+      if meta.target then debuffAura=meta.timedAura else buffAura=meta.timedAura end
+    elseif meta and meta.classEvents then
+      if meta.statusFocus then statusFocus=meta.statusFocus end
+      if meta.trackVulnerability then vulnerability=entry.uid end
+      if meta.resetCount then resetCount=meta.resetCount end
+    elseif meta and meta.ownUnit then
+      local effect={uid=entry.uid,unit=meta.ownUnit,observe=meta.observeOwn,
+                    source=meta.sourceType or COMBAT_UNIT_TYPE_PLAYER}
+      -- Pet buffs cannot be recovered from castByPlayer. Restore an existing
+      -- personal aura once on load, then use only source-filtered events.
+      if meta.sourceType then effect.restore=not R.states[entry.uid].initialAuraChecked end
+      ownEffects[meta.candidateIDs[1]]=effect
+      if meta.target then
+        effect.clear=meta.clearMark
+        ownMark=effect
+      end
+    elseif meta and meta.ownAuraObserver then
+      -- The class module owns its filtered events. Reuse the player scan on reload.
+      for _,id in ipairs(meta.candidateIDs) do ownObservers[id]=meta.ownAuraObserver end
+    elseif meta and meta.reticleOnly then
+      -- Wildfire Embers uses only the live scan, never the global event index.
+      reticleEntry=entry
+      for _,id in ipairs(meta.candidateIDs) do reticleIds[id]=true end
+    elseif entry.kind~="werewolf" then
     local id=entry.abilityId
     SyncEffectIds(entry)
     local assigned=entry.groupKey
@@ -616,7 +651,12 @@ local function RebuildTrackingIndex()
       end
     end
     if IsOffBalanceEntry(entry) then
-      -- Off Balance is a separate mechanic with its own source-ID list.
+      -- Keep immunity out of the saved green effect IDs and the search catalog.
+      off[entry.uid]=entry
+      Register(OB.immunityId)
+      for _,label in ipairs({'off balance','off-balance','потеря равновесия','Потеря равновесия'}) do
+        AddIndexedName(byName,label,entry)
+      end
       for _,aliasId in ipairs(OFF_BALANCE_IDS) do Register(aliasId) end
       for _,aliasId in ipairs({45902,39077,62988}) do
         local localized=NormalizeTitle(GetAbilityName(aliasId))
@@ -636,13 +676,14 @@ local function RebuildTrackingIndex()
     end
     end -- ordinary/mastery index; werewolf has native player+ID filters
   end
-  R.index={byId=byId,byName=byName,hasNames=(next(byName)~=nil),
+  R.index={statusFocus=statusFocus,buff=buffAura,debuff=debuffAura,vulnerability=vulnerability,resetCount=resetCount,ownMark=ownMark,ownEffects=ownEffects,ownObservers=ownObservers,off=off,reticleEntry=reticleEntry,reticleIds=reticleIds,byId=byId,byName=byName,hasNames=(next(byName)~=nil),
            nameMemo={},nameMemoRing={},memoNext=1}
   if R.effectEventsReady then SyncEffectEvents() end
 end
 local EMPTY_MATCHES={}
 local NAME_MEMO_CAP=256
-local function MatchingEntries(id,name)
+-- Name aliases are restricted to existing player and reticle scans.
+local function ScanMatches(id,name)
   local idx=R.index
   local byId=idx.byId[id]
   -- Most tracked IDs do not require localized-name fallback. Skip all string
@@ -660,9 +701,8 @@ local function MatchingEntries(id,name)
   end
   local byName=idx.byName[normalized]
   if not byId then return byName or EMPTY_MATCHES end
-  if not byName or byId==byName then return byId end
-  -- At most 12 entries are tracked, so prefer a short scan over allocating
-  -- a second hash table for every event where ID and name both match.
+  if not byName or byId==byName or (#byId==1 and #byName==1 and byId[1]==byName[1]) then return byId end
+  -- Merge distinct manual aliases only for scans with multiple matches.
   local candidates={}
   local found={}
   for _,entry in ipairs(byId) do found[entry.uid]=true; candidates[#candidates+1]=entry end
@@ -703,17 +743,6 @@ local function ApplyEffect(entry,beginTime,endTime,source,actualId)
     if R.debug then DebugSay(string.format('START %s id=%d begin=%.1f end=%.1f cooldown=%.1f via=%s',entry.kind,entry.abilityId,begin,endTime,entry.cooldown or 0,source)) end
   end
   state.untilTime=endTime
-end
--- ESO can reuse a named effect for several sources and IDs. The catalog
--- displays RU/EN names, so match by name as a fallback when a preset ID
--- does not match the real effect ID returned by this character's client.
-local function EntryMatches(entry,seenId,seenName)
-  if entry.abilityId==seenId then return true end
-  if type(seenName)~='string' or seenName=='' then return false end
-  local left,right=(entry.name or ''):match('^(.-)%s+/%s+(.+)$')
-  if not left then return false end -- Manual custom labels are ID-only.
-  local actual=NormalizeTitle(seenName)
-  return actual==NormalizeTitle(left) or actual==NormalizeTitle(right)
 end
 local function IsPlayerUnit(unitTag,unitName)
   if unitTag=='player' then return true end
@@ -839,31 +868,7 @@ local function ApplyDebuff(entry,beginTime,endTime,unitId,unitName,unitTag,sourc
   end
   local old=state.targets[key]
   local begin=(type(beginTime)=='number' and beginTime>0) and beginTime or now
-  local estimated=false
-  if type(endTime)~='number' or endTime<=now then
-    -- Rare case: ESO reports an Off Balance GAIN event without expiry.
-    -- Its game-mechanic duration is 7s. We show '~' for this estimate.
-    -- Never start a new 7s timer from periodic scan/update: doing so
-    -- would create a permanent, incorrectly refreshed indicator.
-    if not IsOffBalanceEntry(entry) then return end
-    if change==EFFECT_RESULT_GAINED then
-      begin=now
-      endTime=now+7
-      estimated=true
-    elseif source=='reticle-scan' and type(beginTime)=='number'
-           and beginTime>0 and beginTime<=now and now-beginTime<7 then
-      -- Scanned start timestamp is known; remaining time is estimated.
-      begin=beginTime
-      endTime=beginTime+7
-      estimated=true
-    else
-      if R.debug and (change==EFFECT_RESULT_UPDATED or change==EFFECT_RESULT_FULL_REFRESH) then
-        DebugSay('OFFBALANCE: no valid endTime, no new timer; check /ramaladni offbalance')
-      end
-      return
-    end
-  end
-  if endTime<=now then return end
+  if type(endTime)~='number' or endTime<=now then return end
   local prevEnd=old and old.untilTime or nil
   -- The reticle scan can lag behind a Nazaray extension event. Never let
   -- an older scan shorten an authoritative, still-active expiry. Fades and
@@ -878,16 +883,11 @@ local function ApplyDebuff(entry,beginTime,endTime,unitId,unitName,unitTag,sourc
   -- Preserve original application time for a true prolongation: no cooldown
   -- restart and no artificial timer reset. For a new cast use its new begin.
   local effectiveBegin=(old and extended) and old.beginTime or begin
-  state.targets[key]={beginTime=effectiveBegin,untilTime=endTime,estimated=estimated,
+  state.targets[key]={beginTime=effectiveBegin,untilTime=endTime,estimated=false,
                       unitName=(type(unitName)=='string' and NormalizeTitle(unitName)) or (old and old.unitName)}
   if not old then CapTargets(state) end
   if newCast and entry.cooldown and entry.cooldown>0 then
     state.cooldownUntil=math.max(state.cooldownUntil,begin+entry.cooldown)
-  end
-  if IsOffBalanceEntry(entry) then
-    -- Off Balance immunity: 15s AFTER the actual 7s debuff expires.
-    -- It is deliberately a separate RED cooldown, not a green debuff.
-    state.cooldownUntil=math.max(state.cooldownUntil,endTime+15)
   end
   RefreshDebuffState(state,now)
   if R.debug then
@@ -988,6 +988,9 @@ local function UpdateWidgets()
       if untilTime>now then
         SetHudMode(w,'active')
         SetHudTime(w,untilTime-now,s.timerEstimated and (entry.kind=='mastery' or IsOffBalanceEntry(entry)))
+      elseif s.primaryText then
+        SetHudMode(w,'active')
+        if w.lastText~=s.primaryText then w.timer:SetText(s.primaryText);w.lastText=s.primaryText end
       elseif entry.kind=='werewolf' and entry.werewolfKey=='rampage' and WEREWOLF.IsTransformed() then
         -- Native werewolf resource only; do not estimate if the API differs.
         local power=WEREWOLF.GetFury()
@@ -1011,7 +1014,7 @@ local function UpdateWidgets()
         if not staticCritCap and w.lastText~='--' then w.timer:SetText('--');w.lastText='--' end
       elseif cooldownUntil>now then
         SetHudMode(w,'cooldown')
-        SetHudTime(w,cooldownUntil-now)
+        SetHudTime(w,cooldownUntil-now,s.cooldownEstimated and s.testCD<=now)
       else
         SetHudMode(w,'idle')
         if not staticCritCap then
@@ -1030,9 +1033,38 @@ end
 local ApplyMastery
 -- Reused only for player buff scans; no temporary table allocation per tick.
 local buffSeen={}
-local function ScanUnit(kind)
+local function ScanUnit(kind,focusChanged)
   local unitTag=(kind=='buff') and 'player' or 'reticleover'
-  if kind=='debuff' and not DoesUnitExist(unitTag) then return end
+  local aura=R.index[kind]
+  if aura then
+    local proc=aura.proc
+    proc.untilTime,proc.observedId,proc.active=0,nil,false
+  end
+  local missing=kind=='debuff' and not DoesUnitExist(unitTag)
+  local focus=kind=='debuff' and R.index.statusFocus
+  if focus then focus.begin(focusChanged,missing) end
+  local veil=kind=='debuff' and R.index.vulnerability and R.states[R.index.vulnerability]
+  if veil then veil.vulnerabilityEnd=0 end
+  local mark=kind=='debuff' and R.index.ownMark
+  if mark and (focusChanged or missing) then
+    mark.clear(R.states[mark.uid])
+  end
+  local entry=kind=='debuff' and R.index.reticleEntry
+  local current=entry and R.states[entry.uid]
+  if current then
+    -- Rebuild from this unit alone, even when two targets share a name.
+    current.targets.reticleover=nil
+    current.untilTime,current.stacks,current.targetCount=0,0,0
+    current.activeFlag,current.timerEstimated=false,false
+    current.observedId,current.lastBegin=nil,nil
+  end
+  if missing then
+    for uid in pairs(R.index.off) do
+      local state=R.states[uid]
+      if state and state.ob then OB.Reset(state) end
+    end
+    return
+  end
   local now=Now()
   local count=GetNumBuffs(unitTag) or 0
   local seen=nil
@@ -1042,12 +1074,55 @@ local function ScanUnit(kind)
     FOOD.BeginScan()
   end
   local unitName=(kind=='debuff' and GetUnitName(unitTag)) or ''
+  if focus then focus.name=unitName end
   for i=1,count do
-    local name,start,finish,_,stacks,icon,_,_,_,_,id,removable=GetUnitBuffInfo(unitTag,i)
+    local name,start,finish,buffSlot,stacks,icon,_,effectType,_,_,id,removable,own=GetUnitBuffInfo(unitTag,i)
+    if focus and focus.ids[id] and finish>now then
+      focus.visible[id]=math.max(focus.visible[id] or 0,finish)
+    end
+    -- Only Harvest checks duration. Brittle uses the observed deadline.
+    if aura and own and aura.ids[id] and finish>now and finish>aura.proc.untilTime
+       and effectType==(kind=='buff' and BUFF_EFFECT_TYPE_BUFF or BUFF_EFFECT_TYPE_DEBUFF)
+       and (not aura.tenths or math.floor((finish-start)*10+0.5)==aura.tenths) then
+      local proc=aura.proc
+      proc.untilTime,proc.observedId,proc.active=finish,id,true
+    end
+    if veil and own and effectType==BUFF_EFFECT_TYPE_DEBUFF and finish>now
+       and GROUPS.Find('debuff',id)=='debuff:Major Vulnerability' then
+      veil.vulnerabilityEnd=math.max(veil.vulnerabilityEnd,finish)
+    end
+    if current and R.index.reticleIds[id] and own and effectType==BUFF_EFFECT_TYPE_DEBUFF
+       and type(finish)=='number' and finish>now then
+      local n=tonumber(stacks) or 0
+      -- Keep a single coherent observation if the client lists both IDs.
+      if n>current.stacks or (n==current.stacks and finish>current.untilTime) then
+        local target=current.reticleTarget or {}
+        current.reticleTarget=target
+        target.beginTime,target.untilTime=start,finish
+        current.targets.reticleover=target
+        current.untilTime,current.stacks,current.targetCount=finish,n,1
+        current.observedId,current.lastBegin=id,start
+      end
+    end
     if ValidId(id) then
-      if kind=='buff' then WEREWOLF.ObserveScan(id,start,finish,stacks); FOOD.Observe(id,name,start,finish,icon,removable) end
-      for _,entry in ipairs(MatchingEntries(id,name)) do
-        if entry.kind=='mastery' then
+      local effect=R.index.ownEffects[id]
+      if effect and effect.unit==unitTag and (effect.restore or
+          (effect.source==COMBAT_UNIT_TYPE_PLAYER and own)) then
+        if seen then seen[effect.uid]=true end
+        effect.observe(R.states[effect.uid],nil,start,finish,stacks,now,nil,buffSlot)
+      end
+      if kind=='buff' then
+        local observer=own and R.index.ownObservers[id]
+        if observer then observer(id,start,finish,nil,now) end
+        WEREWOLF.ObserveScan(id,start,finish,stacks)
+        FOOD.Observe(id,name,start,finish,icon,removable)
+      end
+      for _,entry in ipairs(ScanMatches(id,name)) do
+        if R.index.off[entry.uid] then
+          if kind=='debuff' and (id==OB.immunityId or effectType==BUFF_EFFECT_TYPE_DEBUFF) then
+            OB.Scan(R.states[entry.uid],id,start,finish,now)
+          end
+        elseif entry.kind=='mastery' then
           local meta=MASTERY.byKey[entry.masteryKey]
           if meta and ((meta.target and kind=='debuff') or (not meta.target and kind=='buff')) then
             local state=R.states[entry.uid]
@@ -1072,6 +1147,14 @@ local function ScanUnit(kind)
   end
   if kind=='buff' then
     FOOD.EndScan(now)
+    for _,effect in pairs(R.index.ownEffects) do
+      if effect.restore then
+        effect.restore=false
+        R.states[effect.uid].initialAuraChecked=true
+      elseif effect.unit=='player' and not seen[effect.uid] then
+        R.states[effect.uid].ignoreFadedScan=nil
+      end
+    end
     for _,entry in ipairs(R.entries) do
       if entry.kind=='buff' and not seen[entry.uid] then
         local state=R.states[entry.uid]
@@ -1100,8 +1183,8 @@ local function Tick()
   ScanUnit('buff')
   if WEREWOLF.ConsumeChanges(Now()) then SyncAutoWerewolf() end
   GROUPFRENZY.Tick(Now(),R.hudVisible and R.hudSceneVisible,WEREWOLF.IsTransformed())
-  -- Reticle is an optional extra source for debuffs. EVENT_EFFECT_CHANGED
-  -- tracks debuffs even after the reticle leaves the affected enemy.
+  -- The live reticle selects Wildfire Embers, Malevolent Promise and Off Balance. Other debuffs
+  -- continue to track event targets after the reticle moves.
   ScanUnit('debuff')
   UpdateWidgets()
 end
@@ -1142,12 +1225,13 @@ ApplyMastery=function(entry,change,start,finish,stacks,unitTag,unitName,unitId,s
   return true
 end
 local function OnEffectChanged(_,change,slot,effectName,unitTag,start,finish,stacks,iconName,buffType,effectType,abilityType,statusEffectType,unitName,unitId,abilityId,sourceType)
-  if not ValidId(abilityId) then return end
-  local entries=MatchingEntries(abilityId,effectName)
-  if #entries==0 then return end -- irrelevant event: no UI work, no timer scan
+  local entries=R.index.byId[abilityId]
+  if not entries then return end
   local changed=false
   for _,entry in ipairs(entries) do
-    if entry.kind=='mastery' then
+    if R.index.off[entry.uid] then
+      if OB.Event(R.states[entry.uid],abilityId,start,finish,change,unitTag,unitId,Now()) then changed=true end
+    elseif entry.kind=='mastery' then
       if ApplyMastery(entry,change,start,finish,stacks,unitTag,unitName,unitId,'effect-event',abilityId,effectType) then changed=true end
     else
     local relevant
@@ -1184,24 +1268,42 @@ local function OnEffectChanged(_,change,slot,effectName,unitTag,start,finish,sta
   end
   if changed then UpdateWidgets() end
 end
--- One broad subscription only if the old name-based fallback is required.
--- Never combine it with ID subscriptions to the same handler.
+local function OnBossRosterChanged()
+  for uid in pairs(R.index.off) do
+    local state=R.states[uid]
+    if state and state.bossRecords then
+      state.bossRecords=nil
+      OB.Reset(state)
+    end
+  end
+  UpdateWidgets()
+end
+-- A rejected filter is unregistered by NewEventSet. Other IDs remain filtered.
+local function OnOwnMastery(_,change,slot,_,_,start,finish,stacks,_,_,_,_,_,_,unitId,id)
+  local effect=R.index.ownEffects[id]
+  local state=R.states[effect.uid]
+  if effect.restore then
+    state.initialAuraChecked=true
+    effect.restore=false
+  end
+  effect.observe(state,change,start,finish,stacks,Now(),unitId,slot)
+  UpdateWidgets()
+end
 local syncEffectSet=MASTERY.NewEventSet()
 SyncEffectEvents=function()
-  local function Compatibility(Add)
-    Add(ADDON..'Effects',EVENT_EFFECT_CHANGED,OnEffectChanged)
-  end
-  if R.index.hasNames then
-    syncEffectSet(Compatibility)
-    return
-  end
-  local ok=syncEffectSet(function(Add)
+  R.filtersOK=syncEffectSet(function(Add)
+    if next(R.index.off) then
+      Add(ADDON..'BossRoster',EVENT_BOSSES_CHANGED,OnBossRosterChanged)
+    end
+    for id,effect in pairs(R.index.ownEffects) do
+      Add(ADDON..'OwnMastery_'..id,EVENT_EFFECT_CHANGED,OnOwnMastery,
+          REGISTER_FILTER_ABILITY_ID,id,REGISTER_FILTER_UNIT_TAG,effect.unit,
+          REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE,effect.source)
+    end
     for id in pairs(R.index.byId) do
       Add(ADDON..'Effect_'..id,EVENT_EFFECT_CHANGED,OnEffectChanged,REGISTER_FILTER_ABILITY_ID,id)
     end
   end)
-  -- A rejected native filter must not silently drop an effect.
-  if not ok then syncEffectSet(Compatibility) end
 end
 -- Combat exit is delayed and cancellable. Retain still-valid debuffs and
 -- cooldowns: a tank can leave combat while the raid is still fighting.
@@ -1210,20 +1312,33 @@ local function CombatCleanup()
   R.cleanupPending=false
   if R.combat or (IsUnitInCombat('player')) then return end
   local now=Now()
-  for _,state in pairs(R.states) do
-    for key,target in pairs(state.targets) do
-      if (target.untilTime or 0)<=now then state.targets[key]=nil end
+  for _,entry in ipairs(R.entries) do
+    local state=R.states[entry.uid]
+    if state then
+      local meta=entry.kind=='mastery' and MASTERY.byKey[entry.masteryKey]
+      local targeted=entry.kind=='debuff' or (meta and meta.target)
+      if targeted then
+        RefreshDebuffState(state,now)
+      elseif entry.kind=='buff' and Grouped(entry) then
+        RefreshGroupBuff(state,now)
+      end
+      -- Zero can mean a live, untimed passive. Its class module owns that state.
+      if state.untilTime<=now and (state.untilTime>0 or targeted or not meta) then
+        state.untilTime=0
+        state.lastBegin=nil
+        state.activeFlag=false
+        state.stacks=0
+        state.timerEstimated=false
+      end
+      if state.cooldownUntil<=now then state.cooldownUntil=0 end
+      if state.testUntil<=now then state.testUntil=0 end
+      if state.testCD<=now then state.testCD=0 end
     end
-    RefreshDebuffState(state,now)
-    if state.untilTime<=now then state.untilTime=0;state.lastBegin=nil end
-    if state.cooldownUntil<=now then state.cooldownUntil=0 end
-    if state.untilTime<=now then state.activeFlag=false;state.stacks=0 end
-    if state.testUntil<=now then state.testUntil=0 end
-    if state.testCD<=now then state.testCD=0 end
   end
   UpdateWidgets()
 end
 local function OnCombatStateChanged(_,inCombat)
+  if inCombat and not R.combat and R.index.resetCount then R.index.resetCount() end
   R.combat=(inCombat==true)
   if R.cleanupPending then EM:UnregisterForUpdate(ADDON..'CombatCleanup');R.cleanupPending=false end
   if not inCombat then
@@ -1232,9 +1347,12 @@ local function OnCombatStateChanged(_,inCombat)
   end
 end
 local function OnTargetChange()
-  -- v0.4 cleared all debuffs here, making tracking impossible as soon as
-  -- the player looked away. Keep per-enemy timers until their real expiry.
-  ScanUnit('debuff')
+  -- Discard the previous reticle binding before reading the next unit.
+  for uid in pairs(R.index.off) do
+    local state=R.states[uid]
+    if state then OB.Focus(state,Now()) end
+  end
+  ScanUnit('debuff',true)
   UpdateWidgets()
 end
 -- Search uses only the explicitly classified dictionary and verified presets.
@@ -1688,7 +1806,7 @@ local function Config()
   local copyright=Label(win,'Copyright © 2026 Northknightwest (Ramaladni).',110,14,555,26,'$(MEDIUM_FONT)|16|soft-shadow-thin')
   copyright:SetColor(.83,.77,.59,1)
   copyright:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-  local heading=Label(win,'RAMALADNI BUFF & DEBUFF TRACKER v1.0.4 Stable',80,48,615,36,'$(BOLD_FONT)|25|soft-shadow-thick')
+  local heading=Label(win,'RAMALADNI BUFF & DEBUFF TRACKER v1.0.5 Stable',80,48,615,36,'$(BOLD_FONT)|25|soft-shadow-thick')
   heading:SetColor(1,1,1,1)
   heading:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
   Button('RamaladniCloseV3',win,'X',723,15,30,30,function()
@@ -1820,24 +1938,30 @@ local function Inspect(kind)
 end
 local function InspectOffBalance()
   local tag='reticleover'
-  if not DoesUnitExist(tag) then Say('Нет цели под прицелом.');return end
+  local count=0
+  for _ in pairs(R.index.byId) do count=count+1 end
+  for _ in pairs(R.index.ownEffects) do count=count+1 end
+  Say(string.format('Tracker filters: requested=%d status=%s',count,R.filtersOK and 'OK' or 'CHECK'))
+  local uid=next(R.index.off)
+  Say(OB.Describe(uid and R.states[uid],Now()))
+  if not DoesUnitExist(tag) then Say('No reticle target.');return end
   local n=GetNumBuffs(tag) or 0
   local found=0
   for i=1,n do
     local name,start,finish,_,_,_,_,effectType,_,_,id=GetUnitBuffInfo(tag,i)
     local normalized=NormalizeTitle(name)
     local localized=NormalizeTitle(GetAbilityName(45902))
-    if OFF_BALANCE_SET[id] or normalized=='off balance' or
+    if id==OB.immunityId or OFF_BALANCE_SET[id] or normalized=='off balance' or
        normalized=='off-balance' or normalized=='потеря равновесия' or
        (localized~='' and localized==normalized) then
       found=found+1
       local remaining=type(finish)=='number' and (finish-Now()) or -1
-      Say(string.format('OFF BALANCE: name=%s type=%s start=%s end=%s left=%.1fs',
-        tostring(name),tostring(effectType),tostring(start),
+      Say(string.format('Off Balance scan: id=%s name=%s type=%s start=%s end=%s left=%.1fs',
+        tostring(id),tostring(name),tostring(effectType),tostring(start),
         tostring(finish),remaining))
     end
   end
-  if found==0 then Say('На текущей цели Off Balance не обнаружен в GetUnitBuffInfo.') end
+  if found==0 then Say('No matching aura in the current target scan.') end
 end
 local function NormalizeEntries()
   local valid={}
@@ -1910,6 +2034,17 @@ local function OnLoaded(_,name)
     elseif arg=='debug' then R.debug=not R.debug;R.debugWindow=Now();R.debugPrinted=0;R.debugSuppressed=0;Say('Режим диагностики: '..(R.debug and 'ON' or 'OFF'))
     elseif arg=='inspect' then Inspect('debuff')
     elseif arg=='inspect self' then Inspect('buff')
+    elseif arg=='embers' then
+      local tag='reticleover'
+      if not DoesUnitExist(tag) then Say('No reticle target.');return end
+      Say('Wildfire Embers: target='..GetUnitName(tag)..' tracked='..tostring(R.index.reticleEntry~=nil))
+      for i=1,GetNumBuffs(tag) do
+        local name,_,finish,_,n,_,_,kind,_,_,id,_,own=GetUnitBuffInfo(tag,i)
+        if R.index.reticleIds[id] or own then
+          Say(string.format('%s id=%s own=%s type=%s stacks=%s remaining=%.1fs',
+            name,tostring(id),tostring(own),tostring(kind),tostring(n),(finish or 0)-Now()))
+        end
+      end
     elseif arg=='offbalance' then InspectOffBalance()
     elseif arg=='food' then FOOD.Debug()
     elseif arg=='fury' then
@@ -1918,7 +2053,7 @@ local function OnLoaded(_,name)
       local w=entry and R.widgets[entry.uid]
       Say('Rampage HUD: '..tostring(w~=nil)..' text='..tostring(w and w.lastText)..' hidden='..tostring(w and w.win:IsHidden()))
     elseif arg=='test' then Test()
-    else Say('Команды: /ramaladni, debug, inspect, inspect self, offbalance, food, fury, test.') end
+    else Say('Команды: /ramaladni, debug, inspect, inspect self, embers, offbalance, food, fury, test.') end
   end
   EM:RegisterForEvent(ADDON..'Ready',EVENT_PLAYER_ACTIVATED,function()
     EM:UnregisterForEvent(ADDON..'Ready',EVENT_PLAYER_ACTIVATED)

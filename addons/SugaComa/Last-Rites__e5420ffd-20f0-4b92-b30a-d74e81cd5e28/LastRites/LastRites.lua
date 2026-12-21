@@ -1,5 +1,5 @@
--- Last Rites 1.1.12
-local NAME, TITLE, VERSION = "LastRites", "Last Rites", "1.1.12"
+-- Last Rites 1.1.14
+local NAME, TITLE, VERSION = "LastRites", "Last Rites", "1.1.14"
 local HISTORY_LIMIT = 10
 local SHIELD_MATCH_MS, DEBUG_SHIELD_MATCH_MS, ZERO_HIT_LIMIT = 5, 100, 32
 local TRACE_LIMIT, TRACE_NAMESPACE = 120, NAME .. "ShieldTrace"
@@ -617,12 +617,14 @@ local function FindShieldPairs(death)
                 for key, value in pairs(shield) do display[key] = value end
                 display.ability, display.abilityId = attack.ability, attack.abilityId
                 display.diagnosticId = attack.diagnosticId or shield.diagnosticId
+                display.shieldDiagnosticId = shield.diagnosticId
                 display.shieldMatch = {kind = attack.kind, element = attack.element, critical = attack.critical,
                     amount = shield.amount, ability = shield.ability}
                 paired[shield] = display
             elseif IsVisibleHit(attack) then
                 local display = {}
                 for key, value in pairs(attack) do display[key] = value end
+                display.shieldDiagnosticId = shield.diagnosticId
                 display.shieldMatch = {amount = shield.amount, ability = shield.ability}
                 paired[attack], hidden[shield] = display, true
             end
@@ -841,6 +843,8 @@ end
 
 local inspection, inspectorPanel, inspectorKeys
 local DELETE_DIAGNOSTICS_DIALOG = "LAST_RITES_DELETE_DIAGNOSTICS"
+local INSPECTOR_ROW_HEIGHT, INSPECTOR_HEADING_HEIGHT = 134, 44
+local INSPECTOR_MATCH_MS = 5
 local diagnosticResults = {}
 Map(diagnosticResults, {"Stunned", "ESO reported a stun-related result for this action."}, ACTION_RESULT_STUNNED)
 Map(diagnosticResults, {"Queued", "ESO queued this action. This callback reports its queue status."}, ACTION_RESULT_QUEUED)
@@ -923,7 +927,14 @@ local function FormatDiagnosticSummary(events, index)
         headline = ability .. "  |  +" .. Number(event.amount) .. " " .. (resource or "resource")
         colour = "A6DEFF"
     elseif style then
-        headline = ability .. "  |  " .. style[1] .. " " .. Number(event.amount)
+        if kind == "Shielded" or kind == "Absorbed" then
+            headline = ability .. "  |  " .. Number(event.amount) .. " absorbed"
+        else
+            headline = ability .. "  |  " .. style[1] .. " " .. Number(event.amount)
+            local element = elements[event.damageType]
+            if kind ~= "Heal" and element then headline = headline .. "  |  " .. element end
+            if IsCritical(event.result) then headline = headline .. "  |  Critical" end
+        end
         colour = style[2]
     else
         headline = ability .. "  |  " .. headline
@@ -949,16 +960,61 @@ end
 local function JournalInspection(death, rows)
     local recording = death and death.diagnostics
     if not saved.advancedDiagnostics or not recording or #recording.events == 0 then return end
-    local bySequence, selectable, linked = {}, {}, false
-    for index, event in ipairs(recording.events) do bySequence[event.sequence] = index end
+    local events = recording.events
+    local bySequence, selectable, chronological, linked = {}, {}, {}, false
+    for index, event in ipairs(events) do bySequence[event.sequence] = index end
     for rowIndex, row in ipairs(rows) do
         if not row.heading and not row.trace then
             local index = row.diagnosticId and bySequence[row.diagnosticId]
-            selectable[#selectable + 1] = {rowIndex = rowIndex, eventIndex = index}
+            local shieldIndex = row.shieldDiagnosticId and bySequence[row.shieldDiagnosticId]
+            local start = index
+            if shieldIndex and index and math.abs(events[shieldIndex].age - events[index].age) <= INSPECTOR_MATCH_MS then
+                start = math.min(start, shieldIndex)
+            end
+            local card = {rowIndex = rowIndex, eventIndex = index, start = start,
+                age = index and events[index].age or row.age, ability = row.ability}
+            selectable[#selectable + 1], chronological[#chronological + 1] = card, card
             if index then linked = true end
         end
     end
+    table.sort(chronological, function(a, b)
+        if a.age ~= b.age then return a.age > b.age end
+        if a.eventIndex ~= b.eventIndex then return (a.eventIndex or math.huge) < (b.eventIndex or math.huge) end
+        return a.rowIndex < b.rowIndex
+    end)
+    local cursor, firstUnused = 1, 1
+    for position, card in ipairs(chronological) do
+        while events[cursor] and events[cursor].age > card.age do cursor = cursor + 1 end
+        card.start = math.max(firstUnused, card.start or cursor)
+        firstUnused = math.max(card.start, card.eventIndex and (card.eventIndex + 1) or 1)
+        local previous = chronological[position - 1]
+        if previous then previous.nextCard = card end
+    end
     return {death = death, recording = recording, selectable = selectable, linked = linked, controls = {}, selection = 1}
+end
+
+local function InspectorWindow(state, card)
+    local events = state.recording.events
+    local first, stop = 1, #events + 1
+    local previewStop = stop
+    if card and card.eventIndex then
+        local nextCard = card.nextCard
+        first, stop = card.start, nextCard and nextCard.start or stop
+        if nextCard and nextCard.nextCard then previewStop = nextCard.nextCard.start end
+    end
+    local entries, height = {}, 0
+    for index = first, #events do
+        if index >= previewStop then break end
+        if index == stop then
+            -- Preview only the first timestamp of the next recap window.
+            height = height + INSPECTOR_HEADING_HEIGHT
+        elseif index > stop and events[index].age ~= events[stop].age then
+            break
+        end
+        entries[#entries + 1] = {index = index, top = height, preview = index >= stop}
+        height = height + INSPECTOR_ROW_HEIGHT
+    end
+    return entries, height, stop, previewStop > stop
 end
 
 local function FormatDiagnostic(event)
@@ -1096,28 +1152,124 @@ local function SelectJournalEvent(offset)
     KEYBIND_STRIP:UpdateKeybindButtonGroup(journalKeys)
 end
 
-local function ShowDiagnosticEvent(offset)
+local function RenderInspectorCards()
     local state = inspection
     local events = state.recording.events
-    state.eventIndex = math.max(1, math.min(#events, state.eventIndex + offset))
-    local title = string.format("Event Inspector  |  Recorded callback %d/%d", state.eventIndex, #events)
-    local coverage = string.format("Saved range  %+.3f to %+.3f s relative to death", -events[1].age / 1000, -events[#events].age / 1000)
-    if state.recording.full then coverage = coverage .. "  |  Earlier events dropped" end
-    inspectorPanel.title:SetText(title)
-    local body = state.showRaw and FormatDiagnostic(events[state.eventIndex])
-        or FormatDiagnosticSummary(events, state.eventIndex)
-    inspectorPanel.body:SetText(body .. "\n\n" .. coverage)
+    local list = inspectorPanel.list
+    local _, offset = list.scroll:GetScrollOffsets()
+    local height = list.scroll:GetHeight()
+    local visible, nearest = 0, nil
+    for position, entry in ipairs(state.entries) do
+        if entry.top + INSPECTOR_ROW_HEIGHT > offset and entry.top < offset + height then
+            if not nearest or math.abs(position - state.callbackSelection) < math.abs(nearest - state.callbackSelection) then
+                nearest = position
+            end
+            visible = visible + 1
+            local row = inspectorPanel.cards[visible]
+            if not row then
+                row = inspectorPanel.createCard(visible)
+                inspectorPanel.cards[visible] = row
+            end
+            local event = events[entry.index]
+            local card = row.lastRitesCard
+            local diagnostic = FormatDiagnosticSummary(events, entry.index)
+            local summary, snapshot = diagnostic:match("^([^\n]+)\n([^\n]+)")
+            local companion = diagnostic:match("\n(Paired callback[^\n]+)$")
+            local texture = event.abilityId and event.abilityId > 0 and GetAbilityIcon(event.abilityId)
+            local source = event.displayName or CleanName(event.source)
+            card.source:SetText(string.format("%d/%d  %s", entry.index, #events, source))
+            card.time:SetText(string.format("%+.3fs", -event.age / 1000))
+            card.skill:SetText(companion and (summary .. "\n" .. companion) or summary)
+            card.snapshot:SetText(snapshot:match("Sampled HP.*") or snapshot)
+            card.icon:SetTexture(texture and texture ~= "" and texture or FALLBACK_ICON)
+            row:ClearAnchors()
+            row:SetAnchor(TOPLEFT, list.scrollChild, TOPLEFT, 0, entry.top)
+            row:SetHeight(124)
+            row:SetAlpha(entry.preview and 0.8 or 1)
+            row.lastRitesCallback = position
+            row:SetHidden(false)
+        end
+    end
+    if not state.movingCallback and nearest then state.callbackSelection = nearest end
+    for index, row in ipairs(inspectorPanel.cards) do
+        if index > visible then row:SetHidden(true)
+        elseif row.lastRitesCallback == state.callbackSelection then row:SetEdgeColor(1, 0.82, 0.35, 1)
+        else row:SetEdgeColor(0.58, 0.62, 0.66, 0.85) end
+    end
     KEYBIND_STRIP:UpdateKeybindButtonGroup(inspectorKeys)
+end
+
+local function ShowDiagnosticEvent(offset)
+    local state = inspection
+    local list = inspectorPanel.list
+    state.callbackSelection = math.max(1, math.min(#state.entries, state.callbackSelection + offset))
+    local entry = state.entries[state.callbackSelection]
+    local _, scrollOffset = list.scroll:GetScrollOffsets()
+    local height = list.scroll:GetHeight()
+    state.movingCallback = true
+    if entry.top < scrollOffset then SetJournalScroll(list, entry.top)
+    elseif entry.top + INSPECTOR_ROW_HEIGHT > scrollOffset + height then
+        SetJournalScroll(list, entry.top + INSPECTOR_ROW_HEIGHT - height)
+    end
+    RenderInspectorCards()
+    state.movingCallback = nil
+end
+
+local function ToggleDiagnosticDetails()
+    local state = inspection
+    local list = inspectorPanel.list
+    state.showRaw = not state.showRaw
+    list:SetDisabled(state.showRaw)
+    list:SetAlpha(state.showRaw and 0 or 1)
+    inspectorPanel.body:SetHidden(not state.showRaw)
+    if state.showRaw then
+        local index = state.entries[state.callbackSelection].index
+        local events = state.recording.events
+        inspectorPanel.title:SetText(string.format("Event Inspector  |  Callback %d/%d", index, #events))
+        inspectorPanel.body:SetText(FormatDiagnostic(events[index]))
+    else
+        inspectorPanel.title:SetText(state.windowTitle)
+    end
+    KEYBIND_STRIP:UpdateKeybindButtonGroup(inspectorKeys)
+end
+
+local function LoadInspectorWindow(state, selected)
+    local events = state.recording.events
+    local entries, height, stop, showPreview = InspectorWindow(state, selected)
+    state.entries, state.callbackSelection = entries, 1
+    if selected and selected.eventIndex then
+        state.windowTitle = string.format("%s  |  %+.3fs to %s", selected.ability, -selected.age / 1000,
+            events[stop] and string.format("before %+.3fs", -events[stop].age / 1000) or "death")
+    else
+        state.windowTitle = "Recorded callbacks"
+        if state.recording.full then state.windowTitle = state.windowTitle .. "  |  Earlier events dropped" end
+    end
+    local list = inspectorPanel.list
+    list.scrollChild:SetHeight(height)
+    list:SetAlpha(1)
+    inspectorPanel.title:SetText(state.windowTitle)
+    inspectorPanel.body:SetHidden(true)
+    inspectorPanel.nextWindow:SetHidden(not showPreview)
+    if showPreview then
+        local firstPreview = 1
+        while not entries[firstPreview].preview do firstPreview = firstPreview + 1 end
+        inspectorPanel.nextWindow:ClearAnchors()
+        inspectorPanel.nextWindow:SetAnchor(TOPLEFT, list.scrollChild, TOPLEFT, 12, entries[firstPreview].top - INSPECTOR_HEADING_HEIGHT + 5)
+        inspectorPanel.nextWindow:SetText(string.format("Next recap card  |  %+.3fs", -events[stop].age / 1000))
+    end
+    list.timeline:Stop()
+    list:ResetToTop()
 end
 
 local function OpenInspector()
     local state = inspection
     if not state or state.eventIndex then return end
-    state.showRaw = false
     FollowJournalScroll()
     local selected = state.selectable[state.selection]
     if state.linked and not selected.eventIndex then return end
+    state.showRaw, state.fullRecording = false, not state.linked
     state.eventIndex = selected and selected.eventIndex or 1
+    LoadInspectorWindow(state, selected)
     local container = recap.scrollContainer
     local _, offset = container.scroll:GetScrollOffsets()
     state.scrollOffset = offset
@@ -1125,21 +1277,54 @@ local function OpenInspector()
     container:DisableUpdateHandler()
     container:SetDisabled(true)
     KEYBIND_STRIP:RemoveKeybindButtonGroup(journalKeys)
-    inspectorPanel:SetHidden(false)
     KEYBIND_STRIP:AddKeybindButtonGroup(inspectorKeys)
-    ShowDiagnosticEvent(0)
+    inspectorPanel:SetHidden(false)
+    inspectorPanel.list:SetDisabled(false)
+    RenderInspectorCards()
 end
 
 local function CloseInspector(returnToJournal)
     if not inspection or not inspection.eventIndex then return end
     KEYBIND_STRIP:RemoveKeybindButtonGroup(inspectorKeys)
+    inspectorPanel.list:SetDisabled(true)
     inspectorPanel:SetHidden(true)
     local container = recap.scrollContainer
     container:EnableUpdateHandler()
     container:SetDisabled(false)
     SetJournalScroll(container, inspection.scrollOffset)
-    inspection.eventIndex, inspection.scrollOffset = nil, nil
+    inspection.eventIndex, inspection.scrollOffset, inspection.entries = nil, nil, nil
     if returnToJournal then KEYBIND_STRIP:AddKeybindButtonGroup(journalKeys) end
+end
+
+local function CreateInspectorKeys()
+    local keys = {
+        alignment = KEYBIND_STRIP_ALIGN_LEFT,
+        {name = function() return inspection.showRaw and "Callback list" or "Full details" end,
+            keybind = "UI_SHORTCUT_PRIMARY", callback = ToggleDiagnosticDetails},
+        {name = "Previous callback", keybind = "UI_SHORTCUT_LEFT_TRIGGER",
+            visible = function() return not inspection.showRaw end,
+            enabled = function() return inspection.callbackSelection > 1 end, callback = function() ShowDiagnosticEvent(-1) end},
+        {name = "Next callback", keybind = "UI_SHORTCUT_RIGHT_TRIGGER",
+            visible = function() return not inspection.showRaw end,
+            enabled = function() return inspection.callbackSelection < #inspection.entries end, callback = function() ShowDiagnosticEvent(1) end},
+        {name = function() return inspection.fullRecording and "Card window" or "All callbacks" end,
+            keybind = "UI_SHORTCUT_QUATERNARY",
+            visible = function() return inspection.linked and not inspection.showRaw end, callback = function()
+                local state = inspection
+                state.fullRecording = not state.fullRecording
+                local selected
+                if not state.fullRecording then selected = state.selectable[state.selection] end
+                LoadInspectorWindow(state, selected)
+                RenderInspectorCards()
+            end},
+        {name = "Delete recording", keybind = "UI_SHORTCUT_TERTIARY", callback = function()
+            ZO_Dialogs_ShowPlatformDialog(DELETE_DIAGNOSTICS_DIALOG, inspection.death)
+        end},
+    }
+    ZO_Gamepad_AddBackNavigationKeybindDescriptors(keys, GAME_NAVIGATION_TYPE_BUTTON, function()
+        if inspection.showRaw then ToggleDiagnosticDetails() else CloseInspector(true) end
+    end)
+    return keys
 end
 
 local renderGeneration = 0
@@ -1317,10 +1502,7 @@ local function CreateViewer()
     recap = DEATH_RECAP
     ZO_PostHookHandler(recap.scrollContainer.scroll, "OnScrollOffsetChanged", FollowJournalScroll)
     local parent = recap.scrollControl:GetNamedChild("Attacks")
-    local cardId = 0
-    rowPool = ZO_ObjectPool:New(function()
-        cardId = cardId + 1
-        local prefix = NAME .. "Card" .. cardId
+    local function CreateCard(prefix, parent)
         local row = WINDOW_MANAGER:CreateControl(prefix, parent, CT_BACKDROP)
         row:SetWidth(704)
         row:SetCenterColor(0.045, 0.055, 0.065, 0.94)
@@ -1350,6 +1532,11 @@ local function CreateViewer()
             snapshot = Label("Snapshot", 72, 95, 615, "ZoFontGamepad22", TEXT_ALIGN_LEFT),
         }
         return row
+    end
+    local cardId = 0
+    rowPool = ZO_ObjectPool:New(function()
+        cardId = cardId + 1
+        return CreateCard(NAME .. "Card" .. cardId, parent)
     end, function(row)
         row:SetHidden(true)
         row:ClearAnchors()
@@ -1428,6 +1615,7 @@ local function CreateViewer()
     end
     local function CreateInspectorPanel()
         inspectorPanel = WINDOW_MANAGER:CreateControl(NAME .. "Inspector", recap.control, CT_BACKDROP)
+        inspectorPanel:SetHidden(true)
         inspectorPanel:SetAnchorFill(recap.scrollContainer)
         inspectorPanel:SetDrawTier(DT_HIGH)
         inspectorPanel:SetCenterColor(0.045, 0.055, 0.065, 1)
@@ -1436,13 +1624,37 @@ local function CreateViewer()
         inspectorPanel:SetMouseEnabled(true)
         local title = WINDOW_MANAGER:CreateControl(NAME .. "InspectorTitle", inspectorPanel, CT_LABEL)
         title:SetAnchor(TOPLEFT, inspectorPanel, TOPLEFT, 32, 28)
+        title:SetAnchor(TOPRIGHT, inspectorPanel, TOPRIGHT, -32, 28)
         title:SetFont("ZoFontGamepad34")
+        title:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        title:SetMaxLineCount(1)
         inspectorPanel.title = title
         local body = WINDOW_MANAGER:CreateControl(NAME .. "InspectorBody", inspectorPanel, CT_LABEL)
         body:SetAnchor(TOPLEFT, inspectorPanel, TOPLEFT, 32, 82)
         body:SetAnchor(TOPRIGHT, inspectorPanel, TOPRIGHT, -32, 82)
         body:SetFont("ZoFontGamepad22")
         inspectorPanel.body = body
+        local list = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "InspectorList", inspectorPanel, "ZO_ScrollContainer_Gamepad")
+        list:SetAnchor(TOPLEFT, inspectorPanel, TOPLEFT, 20, 82)
+        list:SetAnchor(BOTTOMRIGHT, inspectorPanel, BOTTOMRIGHT, -20, -16)
+        list.scrollChild = list.scroll:GetNamedChild("Child")
+        list.scrollChild:SetResizeToFitDescendents(false)
+        list.scrollChild:SetWidth(704)
+        list:SetDisabled(true)
+        inspectorPanel.list, inspectorPanel.cards = list, {}
+        inspectorPanel.createCard = function(index)
+            local row = CreateCard(NAME .. "CallbackCard" .. index, list.scrollChild)
+            row.lastRitesCard.amount:SetHidden(true)
+            return row
+        end
+        local nextWindow = WINDOW_MANAGER:CreateControl(NAME .. "InspectorNextWindow", list.scrollChild, CT_LABEL)
+        nextWindow:SetFont("ZoFontGamepad22")
+        inspectorPanel.nextWindow = nextWindow
+        ZO_PostHookHandler(list.scroll, "OnScrollOffsetChanged", function()
+            if inspection and inspection.entries and not inspection.showRaw and not inspectorPanel:IsHidden() then
+                RenderInspectorCards()
+            end
+        end)
     end
     ZO_Dialogs_RegisterCustomDialog(DELETE_DIAGNOSTICS_DIALOG, {
         gamepadInfo = {dialogType = GAMEPAD_DIALOGS.BASIC},
@@ -1462,26 +1674,7 @@ local function CreateViewer()
             {text = SI_DIALOG_CANCEL, keybind = "DIALOG_NEGATIVE"},
         },
     })
-    inspectorKeys = {
-        alignment = KEYBIND_STRIP_ALIGN_LEFT,
-        {name = function() return inspection.showRaw and "Summary" or "Raw details" end,
-            keybind = "UI_SHORTCUT_PRIMARY", callback = function()
-                inspection.showRaw = not inspection.showRaw
-                ShowDiagnosticEvent(0)
-            end},
-        {name = "Previous event", keybind = "UI_SHORTCUT_LEFT_TRIGGER",
-            enabled = function() return inspection.eventIndex > 1 end, callback = function() ShowDiagnosticEvent(-1) end},
-        {name = "Next event", keybind = "UI_SHORTCUT_RIGHT_TRIGGER",
-            enabled = function() return inspection.eventIndex < #inspection.recording.events end, callback = function() ShowDiagnosticEvent(1) end},
-        {name = "First event", keybind = "UI_SHORTCUT_QUATERNARY",
-            enabled = function() return inspection.eventIndex > 1 end, callback = function()
-                ShowDiagnosticEvent(1 - inspection.eventIndex)
-            end},
-        {name = "Delete recording", keybind = "UI_SHORTCUT_TERTIARY", callback = function()
-            ZO_Dialogs_ShowPlatformDialog(DELETE_DIAGNOSTICS_DIALOG, inspection.death)
-        end},
-    }
-    ZO_Gamepad_AddBackNavigationKeybindDescriptors(inspectorKeys, GAME_NAVIGATION_TYPE_BUTTON, function() CloseInspector(true) end)
+    inspectorKeys = CreateInspectorKeys()
     journalKeys = {
         alignment = KEYBIND_STRIP_ALIGN_LEFT,
         {name = "Newer death", keybind = "UI_SHORTCUT_LEFT_SHOULDER", visible = function() return view == "journal" end, callback = function() NavigateDeath(-1) end},

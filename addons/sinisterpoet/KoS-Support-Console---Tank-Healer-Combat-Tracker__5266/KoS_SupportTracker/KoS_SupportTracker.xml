@@ -1,0 +1,803 @@
+<GuiXml>
+    <Controls>
+        <TopLevelControl name="KoS_SupportTracker_LiveHUD" clampedToScreen="true" movable="true" mouseEnabled="true" hidden="false">
+            <Dimensions x="720" y="34" />
+            <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="390" offsetY="110" />
+
+            <Controls>
+                <Backdrop name="$(parent)_BG">
+                    <AnchorFill />
+                </Backdrop>
+
+                <Backdrop name="$(parent)_TopRule">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="1" offsetY="1" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-1" offsetY="1" />
+                    <Dimensions y="2" />
+                </Backdrop>
+
+                <Button name="$(parent)_ModeBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)" relativePoint="LEFT" offsetX="6" offsetY="1" />
+                    <Dimensions x="58" y="26" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_RoleBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_ModeBtn" relativePoint="RIGHT" offsetX="2" offsetY="0" />
+                    <Dimensions x="92" y="26" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontWinH4" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Label name="$(parent)_Stat1" font="ZoFontGameBold" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                    <Anchor point="LEFT" relativeTo="$(parent)_RoleBtn" relativePoint="RIGHT" offsetX="3" offsetY="0" />
+                    <Dimensions x="116" y="28" />
+                </Label>
+
+                <Label name="$(parent)_Stat2" font="ZoFontGameBold" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                    <Anchor point="LEFT" relativeTo="$(parent)_Stat1" relativePoint="RIGHT" offsetX="3" offsetY="0" />
+                    <Dimensions x="118" y="28" />
+                </Label>
+
+                <Label name="$(parent)_Stat3" font="ZoFontGameBold" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                    <Anchor point="LEFT" relativeTo="$(parent)_Stat2" relativePoint="RIGHT" offsetX="3" offsetY="0" />
+                    <Dimensions x="118" y="28" />
+                </Label>
+
+                <Label name="$(parent)_Stat4" font="ZoFontGameBold" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                    <Anchor point="LEFT" relativeTo="$(parent)_Stat3" relativePoint="RIGHT" offsetX="3" offsetY="0" />
+                    <Dimensions x="128" y="28" />
+                </Label>
+
+                <Button name="$(parent)_LockBtn" mouseEnabled="true">
+                    <Anchor point="RIGHT" relativeTo="$(parent)" relativePoint="RIGHT" offsetX="-6" offsetY="1" />
+                    <Dimensions x="50" y="24" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+            </Controls>
+        </TopLevelControl>
+
+        <TopLevelControl name="KoS_SupportTracker_SummaryCard" clampedToScreen="true" movable="true" mouseEnabled="true" hidden="true">
+            <Dimensions x="512" y="196" />
+            <Anchor point="TOPLEFT" relativeTo="KoS_SupportTracker_LiveHUD" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="8" />
+
+            <Controls>
+                <Backdrop name="$(parent)_BG">
+                    <AnchorFill />
+                </Backdrop>
+
+                <Backdrop name="$(parent)_TopRule">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="1" offsetY="1" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-1" offsetY="1" />
+                    <Dimensions y="2" />
+                </Backdrop>
+
+                <Label name="$(parent)_Title" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" wrapMode="ELLIPSIS">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="14" offsetY="10" />
+                    <Dimensions x="386" y="22" />
+                </Label>
+
+                <Button name="$(parent)_CloseBtn" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-8" offsetY="8" />
+                </Button>
+
+                <Button name="$(parent)_NextBtn" mouseEnabled="true">
+                    <Anchor point="RIGHT" relativeTo="$(parent)_CloseBtn" relativePoint="LEFT" offsetX="-6" offsetY="0" />
+                    <Dimensions x="22" y="20" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameBold" horizontalAlignment="CENTER" verticalAlignment="CENTER" text="&gt;">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_PrevBtn" mouseEnabled="true">
+                    <Anchor point="RIGHT" relativeTo="$(parent)_NextBtn" relativePoint="LEFT" offsetX="-4" offsetY="0" />
+                    <Dimensions x="22" y="20" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameBold" horizontalAlignment="CENTER" verticalAlignment="CENTER" text="&lt;">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Label name="$(parent)_Line1" font="ZoFontGame" horizontalAlignment="LEFT" verticalAlignment="CENTER" wrapMode="ELLIPSIS">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Title" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="8" />
+                    <Dimensions x="484" y="22" />
+                </Label>
+
+                <Label name="$(parent)_Line2" font="ZoFontGame" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Line1" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="4" />
+                    <Dimensions x="484" y="22" />
+                </Label>
+
+                <Label name="$(parent)_Line3" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Line2" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="4" />
+                    <Dimensions x="484" y="20" />
+                </Label>
+
+                <Label name="$(parent)_DeltaLine" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Line3" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="4" />
+                    <Dimensions x="484" y="20" />
+                </Label>
+
+                <Label name="$(parent)_Note" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_DeltaLine" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Dimensions x="484" y="24" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+
+        <TopLevelControl name="KoS_SupportTracker_DetailWindow" clampedToScreen="true" movable="true" mouseEnabled="true" hidden="true">
+            <Dimensions x="960" y="576" />
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="0" />
+
+            <Controls>
+                <Backdrop name="$(parent)_BG">
+                    <AnchorFill />
+                </Backdrop>
+
+                <Backdrop name="$(parent)_TopRule">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="1" offsetY="1" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-1" offsetY="1" />
+                    <Dimensions y="2" />
+                </Backdrop>
+
+                <Backdrop name="$(parent)_HeaderBG">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="8" offsetY="8" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-8" offsetY="8" />
+                    <Dimensions y="38" />
+                </Backdrop>
+
+                <Label name="$(parent)_Title" font="ZoFontWinH3" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                    <Anchor point="LEFT" relativeTo="$(parent)_HeaderBG" relativePoint="LEFT" offsetX="12" offsetY="0" />
+                    <Dimensions x="490" y="26" />
+                </Label>
+
+                <Button name="$(parent)_ScaleBtn" mouseEnabled="true">
+                    <Anchor point="RIGHT" relativeTo="$(parent)_HeaderBG" relativePoint="RIGHT" offsetX="-34" offsetY="0" />
+                    <Dimensions x="86" y="26" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Label name="$(parent)_Subtitle" font="ZoFontGameBold" horizontalAlignment="RIGHT" verticalAlignment="CENTER" wrapMode="ELLIPSIS">
+                    <Anchor point="RIGHT" relativeTo="$(parent)_ScaleBtn" relativePoint="LEFT" offsetX="-6" offsetY="0" />
+                    <Dimensions x="316" y="24" />
+                </Label>
+
+                <Button name="$(parent)_CloseBtn" inherits="ZO_CloseButton">
+                    <Anchor point="RIGHT" relativeTo="$(parent)_HeaderBG" relativePoint="RIGHT" offsetX="-6" offsetY="0" />
+                </Button>
+
+                <Backdrop name="$(parent)_TabBarBG">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_HeaderBG" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)_HeaderBG" relativePoint="BOTTOMRIGHT" offsetX="0" offsetY="6" />
+                    <Dimensions y="30" />
+                </Backdrop>
+
+                <Button name="$(parent)_TabOverviewBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_TabBarBG" relativePoint="LEFT" offsetX="6" offsetY="0" />
+                    <Dimensions x="78" y="22" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_TabHealerBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_TabOverviewBtn" relativePoint="RIGHT" offsetX="4" offsetY="0" />
+                    <Dimensions x="68" y="22" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_TabTankBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_TabHealerBtn" relativePoint="RIGHT" offsetX="4" offsetY="0" />
+                    <Dimensions x="60" y="22" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_TabGroupBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_TabTankBtn" relativePoint="RIGHT" offsetX="4" offsetY="0" />
+                    <Dimensions x="64" y="22" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_TabIncomingBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_TabGroupBtn" relativePoint="RIGHT" offsetX="4" offsetY="0" />
+                    <Dimensions x="80" y="22" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_TabTimelineBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_TabIncomingBtn" relativePoint="RIGHT" offsetX="4" offsetY="0" />
+                    <Dimensions x="78" y="22" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_TabSkillsBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_TabTimelineBtn" relativePoint="RIGHT" offsetX="4" offsetY="0" />
+                    <Dimensions x="64" y="22" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_TabCompareBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_TabSkillsBtn" relativePoint="RIGHT" offsetX="4" offsetY="0" />
+                    <Dimensions x="78" y="22" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_DiscordBtn" mouseEnabled="true">
+                    <Anchor point="RIGHT" relativeTo="$(parent)_TabBarBG" relativePoint="RIGHT" offsetX="-6" offsetY="0" />
+                    <Dimensions x="96" y="22" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_ExportBtn" mouseEnabled="true">
+                    <Anchor point="RIGHT" relativeTo="$(parent)_DiscordBtn" relativePoint="LEFT" offsetX="-4" offsetY="0" />
+                    <Dimensions x="82" y="22" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_ClearBtn" mouseEnabled="true">
+                    <Anchor point="RIGHT" relativeTo="$(parent)_ExportBtn" relativePoint="LEFT" offsetX="-4" offsetY="0" />
+                    <Dimensions x="82" y="22" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Backdrop name="$(parent)_HistoryBG">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_TabBarBG" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)_TabBarBG" relativePoint="BOTTOMRIGHT" offsetX="0" offsetY="6" />
+                    <Dimensions y="28" />
+                </Backdrop>
+
+                <Button name="$(parent)_PrevFightBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_HistoryBG" relativePoint="LEFT" offsetX="6" offsetY="0" />
+                    <Dimensions x="82" y="22" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_NextFightBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_PrevFightBtn" relativePoint="RIGHT" offsetX="4" offsetY="0" />
+                    <Dimensions x="82" y="22" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_LiveFightBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_NextFightBtn" relativePoint="RIGHT" offsetX="4" offsetY="0" />
+                    <Dimensions x="52" y="22" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_FightBrowserBtn" mouseEnabled="true">
+                    <Anchor point="RIGHT" relativeTo="$(parent)_HistoryBG" relativePoint="RIGHT" offsetX="-6" offsetY="0" />
+                    <Dimensions x="118" y="22" />
+                    <Controls>
+                        <Backdrop name="$(parent)_BG">
+                            <AnchorFill />
+                        </Backdrop>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Label name="$(parent)_HistoryLabel" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER" wrapMode="ELLIPSIS">
+                    <Anchor point="LEFT" relativeTo="$(parent)_LiveFightBtn" relativePoint="RIGHT" offsetX="8" offsetY="0" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)_FightBrowserBtn" relativePoint="LEFT" offsetX="-8" offsetY="0" />
+                    <Dimensions y="20" />
+                </Label>
+
+                <Backdrop name="$(parent)_Col1BG">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_HistoryBG" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="7" />
+                    <Dimensions x="306" y="410" />
+                </Backdrop>
+
+                <Label name="$(parent)_Col1Hdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Col1BG" relativePoint="TOPLEFT" offsetX="10" offsetY="8" />
+                    <Dimensions x="286" y="22" />
+                </Label>
+
+                <Label name="$(parent)_Row1" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Col1Hdr" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Dimensions x="286" y="180" />
+                </Label>
+
+                <Label name="$(parent)_Col1SubHdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Row1" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Dimensions x="286" y="22" />
+                </Label>
+
+                <Label name="$(parent)_Row2" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Col1SubHdr" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Dimensions x="286" y="152" />
+                </Label>
+
+                <Backdrop name="$(parent)_Col2BG">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Col1BG" relativePoint="TOPRIGHT" offsetX="8" offsetY="0" />
+                    <Dimensions x="298" y="410" />
+                </Backdrop>
+
+                <Label name="$(parent)_Col2Hdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Col2BG" relativePoint="TOPLEFT" offsetX="10" offsetY="8" />
+                    <Dimensions x="278" y="22" />
+                </Label>
+
+                <Label name="$(parent)_Row3" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Col2Hdr" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Dimensions x="278" y="180" />
+                </Label>
+
+                <Label name="$(parent)_Col2SubHdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Row3" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Dimensions x="278" y="22" />
+                </Label>
+
+                <Label name="$(parent)_Row4" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Col2SubHdr" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Dimensions x="278" y="152" />
+                </Label>
+
+                <Backdrop name="$(parent)_Col3BG">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Col2BG" relativePoint="TOPRIGHT" offsetX="8" offsetY="0" />
+                    <Dimensions x="324" y="410" />
+                </Backdrop>
+
+                <Label name="$(parent)_Col3Hdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Col3BG" relativePoint="TOPLEFT" offsetX="10" offsetY="8" />
+                    <Dimensions x="224" y="22" />
+                </Label>
+
+                <Button name="$(parent)_BossFilterBtn" mouseEnabled="true" hidden="true">
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)_Col3BG" relativePoint="TOPRIGHT" offsetX="-8" offsetY="8" />
+                    <Dimensions x="88" y="20" />
+                    <Controls>
+                        <Backdrop name="$(parent)_BG">
+                            <AnchorFill />
+                        </Backdrop>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER" wrapMode="ELLIPSIS">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Label name="$(parent)_Row5" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Col3Hdr" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Dimensions x="304" y="180" />
+                </Label>
+
+                <Label name="$(parent)_Col3SubHdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Row5" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Dimensions x="304" y="22" />
+                </Label>
+
+                <Label name="$(parent)_Row6" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Col3SubHdr" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                    <Dimensions x="304" y="152" />
+                </Label>
+
+                <Control name="$(parent)_IncomingHost" hidden="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Col1BG" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)_Col3BG" relativePoint="BOTTOMRIGHT" offsetX="0" offsetY="0" />
+                    <Controls>
+                        <Backdrop name="$(parent)_LeftBG">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
+                            <Dimensions x="616" y="410" />
+                        </Backdrop>
+
+                        <Label name="$(parent)_TableHdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cD95A52INCOMING ENEMY ABILITY BREAKDOWN|r">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_LeftBG" relativePoint="TOPLEFT" offsetX="12" offsetY="8" />
+                            <Dimensions x="390" y="22" />
+                        </Label>
+
+                        <Label name="$(parent)_TableSub" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)_LeftBG" relativePoint="TOPRIGHT" offsetX="-12" offsetY="10" />
+                            <Dimensions x="200" y="18" />
+                        </Label>
+
+                        <Backdrop name="$(parent)_ColBarBG">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_LeftBG" relativePoint="TOPLEFT" offsetX="10" offsetY="34" />
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)_LeftBG" relativePoint="TOPRIGHT" offsetX="-10" offsetY="34" />
+                            <Dimensions y="20" />
+                        </Backdrop>
+
+                        <Label name="$(parent)_ColBarText" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cD8BC73  ABILITY                                       TYPE    SHARE     TOTAL      HITS   BLK/DDG    MAX|r">
+                            <Anchor point="LEFT" relativeTo="$(parent)_ColBarBG" relativePoint="LEFT" offsetX="4" offsetY="0" />
+                            <Anchor point="RIGHT" relativeTo="$(parent)_ColBarBG" relativePoint="RIGHT" offsetX="-4" offsetY="0" />
+                            <Dimensions y="18" />
+                        </Label>
+
+                        <Control name="$(parent)_RowsHost">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_ColBarBG" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="4" />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)_LeftBG" relativePoint="BOTTOMRIGHT" offsetX="-10" offsetY="-10" />
+                        </Control>
+
+                        <Label name="$(parent)_EmptyLbl" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER" text="|cA8A49BNo incoming enemy hits recorded yet. Tank a pull or engage enemies to populate.|r">
+                            <Anchor point="CENTER" relativeTo="$(parent)_RowsHost" relativePoint="CENTER" offsetX="0" offsetY="0" />
+                            <Dimensions x="560" y="40" />
+                        </Label>
+
+                        <Backdrop name="$(parent)_RightTopBG">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_LeftBG" relativePoint="TOPRIGHT" offsetX="8" offsetY="0" />
+                            <Dimensions x="320" y="196" />
+                        </Backdrop>
+
+                        <Label name="$(parent)_TypeHdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cD8BC73DAMAGE TYPES &amp; HIT MIX|r">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_RightTopBG" relativePoint="TOPLEFT" offsetX="10" offsetY="8" />
+                            <Dimensions x="300" y="22" />
+                        </Label>
+
+                        <Control name="$(parent)_TypeBarsHost">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_TypeHdr" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="4" />
+                            <Dimensions x="300" y="114" />
+                        </Control>
+
+                        <Label name="$(parent)_HitMixLbl" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP">
+                            <Anchor point="BOTTOMLEFT" relativeTo="$(parent)_RightTopBG" relativePoint="BOTTOMLEFT" offsetX="10" offsetY="-8" />
+                            <Dimensions x="300" y="38" />
+                        </Label>
+
+                        <Backdrop name="$(parent)_RightBotBG">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_RightTopBG" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="8" />
+                            <Dimensions x="320" y="206" />
+                        </Backdrop>
+
+                        <Label name="$(parent)_DeathHdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cD95A52PERSONAL DEATH RECAP|r">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_RightBotBG" relativePoint="TOPLEFT" offsetX="10" offsetY="8" />
+                            <Dimensions x="300" y="22" />
+                        </Label>
+
+                        <Label name="$(parent)_DeathBody" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="TOP">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_DeathHdr" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                            <Dimensions x="300" y="160" />
+                        </Label>
+                    </Controls>
+                </Control>
+
+                <Control name="$(parent)_TimelineHost" hidden="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Col1BG" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)_Col3BG" relativePoint="BOTTOMRIGHT" offsetX="0" offsetY="0" />
+                    <Controls>
+                        <Backdrop name="$(parent)_Chart1BG">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="0" offsetY="0" />
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="0" offsetY="0" />
+                            <Dimensions y="132" />
+                        </Backdrop>
+
+                        <Label name="$(parent)_Chart1Hdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|c5BB988EFFECTIVE HPS|r  |cA8A49B&amp; OVERHEAL TIMELINE|r">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_Chart1BG" relativePoint="TOPLEFT" offsetX="12" offsetY="6" />
+                            <Dimensions x="460" y="20" />
+                        </Label>
+
+                        <Label name="$(parent)_Chart1Stats" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)_Chart1BG" relativePoint="TOPRIGHT" offsetX="-12" offsetY="7" />
+                            <Dimensions x="420" y="18" />
+                        </Label>
+
+                        <Control name="$(parent)_Chart1Plot">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_Chart1BG" relativePoint="TOPLEFT" offsetX="12" offsetY="30" />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)_Chart1BG" relativePoint="BOTTOMRIGHT" offsetX="-12" offsetY="-18" />
+                        </Control>
+
+                        <Label name="$(parent)_Chart1Axis" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                            <Anchor point="BOTTOMLEFT" relativeTo="$(parent)_Chart1BG" relativePoint="BOTTOMLEFT" offsetX="12" offsetY="-2" />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)_Chart1BG" relativePoint="BOTTOMRIGHT" offsetX="-12" offsetY="-2" />
+                            <Dimensions y="14" />
+                        </Label>
+
+                        <Backdrop name="$(parent)_Chart2BG">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_Chart1BG" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="7" />
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)_Chart1BG" relativePoint="BOTTOMRIGHT" offsetX="0" offsetY="7" />
+                            <Dimensions y="132" />
+                        </Backdrop>
+
+                        <Label name="$(parent)_Chart2Hdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cD95A52INCOMING DAMAGE|r  |cA8A49B&amp; MITIGATION TIMELINE|r">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_Chart2BG" relativePoint="TOPLEFT" offsetX="12" offsetY="6" />
+                            <Dimensions x="460" y="20" />
+                        </Label>
+
+                        <Label name="$(parent)_Chart2Stats" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)_Chart2BG" relativePoint="TOPRIGHT" offsetX="-12" offsetY="7" />
+                            <Dimensions x="420" y="18" />
+                        </Label>
+
+                        <Control name="$(parent)_Chart2Plot">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_Chart2BG" relativePoint="TOPLEFT" offsetX="12" offsetY="30" />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)_Chart2BG" relativePoint="BOTTOMRIGHT" offsetX="-12" offsetY="-18" />
+                        </Control>
+
+                        <Label name="$(parent)_Chart2Axis" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER">
+                            <Anchor point="BOTTOMLEFT" relativeTo="$(parent)_Chart2BG" relativePoint="BOTTOMLEFT" offsetX="12" offsetY="-2" />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)_Chart2BG" relativePoint="BOTTOMRIGHT" offsetX="-12" offsetY="-2" />
+                            <Dimensions y="14" />
+                        </Label>
+
+                        <Backdrop name="$(parent)_Chart3BG">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_Chart2BG" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="7" />
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)_Chart2BG" relativePoint="BOTTOMRIGHT" offsetX="0" offsetY="7" />
+                            <Dimensions y="132" />
+                        </Backdrop>
+
+                        <Label name="$(parent)_Chart3Hdr" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cD8BC73BUFF / DEBUFF COVERAGE|r  |cA8A49B&amp; BURST MARKERS|r">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_Chart3BG" relativePoint="TOPLEFT" offsetX="12" offsetY="6" />
+                            <Dimensions x="460" y="20" />
+                        </Label>
+
+                        <Label name="$(parent)_Chart3Stats" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
+                            <Anchor point="TOPRIGHT" relativeTo="$(parent)_Chart3BG" relativePoint="TOPRIGHT" offsetX="-12" offsetY="7" />
+                            <Dimensions x="420" y="18" />
+                        </Label>
+
+                        <Control name="$(parent)_Chart3Plot">
+                            <Anchor point="TOPLEFT" relativeTo="$(parent)_Chart3BG" relativePoint="TOPLEFT" offsetX="12" offsetY="30" />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)_Chart3BG" relativePoint="BOTTOMRIGHT" offsetX="-12" offsetY="-18" />
+                        </Control>
+
+                        <Label name="$(parent)_Chart3Legend" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cD8BC73Gold Bar:|r Buff Coverage   |cD95A52Crimson Bar:|r Boss Debuff Coverage   |cEAE4D8Tall Gold Tick:|r Ult/Horn Cast   |cFF5555Red Tick:|r Death   |cA8A49BHover any bar for exact second details|r">
+                            <Anchor point="BOTTOMLEFT" relativeTo="$(parent)_Chart3BG" relativePoint="BOTTOMLEFT" offsetX="12" offsetY="-2" />
+                            <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)_Chart3BG" relativePoint="BOTTOMRIGHT" offsetX="-12" offsetY="-2" />
+                            <Dimensions y="14" />
+                        </Label>
+                    </Controls>
+                </Control>
+
+                <Backdrop name="$(parent)_FooterBG">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_Col1BG" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="7" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)_Col3BG" relativePoint="BOTTOMRIGHT" offsetX="0" offsetY="7" />
+                    <Dimensions y="26" />
+                </Backdrop>
+
+                <Label name="$(parent)_FooterLabel" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER" wrapMode="ELLIPSIS">
+                    <Anchor point="LEFT" relativeTo="$(parent)_FooterBG" relativePoint="LEFT" offsetX="10" offsetY="0" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)_FooterBG" relativePoint="RIGHT" offsetX="-10" offsetY="0" />
+                    <Dimensions y="20" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+
+        <TopLevelControl name="KoS_SupportTracker_FightBrowser" tier="HIGH" layer="OVERLAY" level="40" clampedToScreen="true" movable="true" mouseEnabled="true" hidden="true">
+            <Dimensions x="660" y="424" />
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="0" />
+
+            <Controls>
+                <Backdrop name="$(parent)_BG">
+                    <AnchorFill />
+                </Backdrop>
+
+                <Backdrop name="$(parent)_TopRule">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="1" offsetY="1" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-1" offsetY="1" />
+                    <Dimensions y="2" />
+                </Backdrop>
+
+                <Label name="$(parent)_Title" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cD8BC73KoS|r |cC94E42SAVED FIGHTS|r">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="14" offsetY="10" />
+                    <Dimensions x="460" y="22" />
+                </Label>
+
+                <Label name="$(parent)_CountLabel" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-38" offsetY="11" />
+                    <Dimensions x="140" y="20" />
+                </Label>
+
+                <Button name="$(parent)_CloseBtn" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-8" offsetY="8" />
+                </Button>
+
+                <Label name="$(parent)_Hint" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cA8A49BLeft-click to inspect a fight  -  Right-click to pin as Compare Baseline  -  Esc to close|r">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="14" offsetY="34" />
+                    <Dimensions x="632" y="18" />
+                </Label>
+
+                <Backdrop name="$(parent)_HeaderRowBG">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="12" offsetY="56" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-12" offsetY="56" />
+                    <Dimensions y="22" />
+                </Backdrop>
+
+                <Label name="$(parent)_ColHdrIdx" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cD8BC73#|r">
+                    <Anchor point="LEFT" relativeTo="$(parent)_HeaderRowBG" relativePoint="LEFT" offsetX="8" offsetY="0" />
+                    <Dimensions x="38" y="20" />
+                </Label>
+                <Label name="$(parent)_ColHdrMode" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cD8BC73MODE|r">
+                    <Anchor point="LEFT" relativeTo="$(parent)_HeaderRowBG" relativePoint="LEFT" offsetX="48" offsetY="0" />
+                    <Dimensions x="54" y="20" />
+                </Label>
+                <Label name="$(parent)_ColHdrEnc" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cD8BC73ENCOUNTER|r">
+                    <Anchor point="LEFT" relativeTo="$(parent)_HeaderRowBG" relativePoint="LEFT" offsetX="104" offsetY="0" />
+                    <Dimensions x="276" y="20" />
+                </Label>
+                <Label name="$(parent)_ColHdrRole" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER" text="|cD8BC73ROLE|r">
+                    <Anchor point="LEFT" relativeTo="$(parent)_HeaderRowBG" relativePoint="LEFT" offsetX="384" offsetY="0" />
+                    <Dimensions x="42" y="20" />
+                </Label>
+                <Label name="$(parent)_ColHdrTime" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER" text="|cD8BC73TIME|r">
+                    <Anchor point="LEFT" relativeTo="$(parent)_HeaderRowBG" relativePoint="LEFT" offsetX="430" offsetY="0" />
+                    <Dimensions x="52" y="20" />
+                </Label>
+                <Label name="$(parent)_ColHdrMetric" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER" text="|cD8BC73KEY METRIC|r">
+                    <Anchor point="LEFT" relativeTo="$(parent)_HeaderRowBG" relativePoint="LEFT" offsetX="490" offsetY="0" />
+                    <Dimensions x="96" y="20" />
+                </Label>
+                <Label name="$(parent)_ColHdrGrd" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER" text="|cD8BC73GRD|r">
+                    <Anchor point="LEFT" relativeTo="$(parent)_HeaderRowBG" relativePoint="LEFT" offsetX="594" offsetY="0" />
+                    <Dimensions x="34" y="20" />
+                </Label>
+
+                <Control name="$(parent)_ListHost">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_HeaderRowBG" relativePoint="BOTTOMLEFT" offsetX="0" offsetY="4" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-12" offsetY="-42" />
+                </Control>
+
+                <Button name="$(parent)_PrevPageBtn" mouseEnabled="true">
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" offsetX="12" offsetY="-10" />
+                    <Dimensions x="92" y="24" />
+                    <Controls>
+                        <Backdrop name="$(parent)_BG">
+                            <AnchorFill />
+                        </Backdrop>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER" text="|cD8BC73&lt; Newer|r">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_NextPageBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_PrevPageBtn" relativePoint="RIGHT" offsetX="6" offsetY="0" />
+                    <Dimensions x="92" y="24" />
+                    <Controls>
+                        <Backdrop name="$(parent)_BG">
+                            <AnchorFill />
+                        </Backdrop>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER" text="|cD8BC73Older &gt;|r">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Button name="$(parent)_BossOnlyBtn" mouseEnabled="true">
+                    <Anchor point="LEFT" relativeTo="$(parent)_NextPageBtn" relativePoint="RIGHT" offsetX="10" offsetY="0" />
+                    <Dimensions x="116" y="24" />
+                    <Controls>
+                        <Backdrop name="$(parent)_BG">
+                            <AnchorFill />
+                        </Backdrop>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER" text="|cB4B9C4Boss Only: OFF|r">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Label name="$(parent)_PageLabel" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER">
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-14" offsetY="-12" />
+                    <Dimensions x="200" y="20" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+
+        <TopLevelControl name="KoS_SupportTracker_DiscordModal" tier="HIGH" layer="OVERLAY" level="50" clampedToScreen="true" movable="true" mouseEnabled="true" hidden="true">
+            <Dimensions x="680" y="420" />
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" offsetX="0" offsetY="0" />
+
+            <Controls>
+                <Backdrop name="$(parent)_BG">
+                    <AnchorFill />
+                </Backdrop>
+
+                <Backdrop name="$(parent)_TopRule">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="1" offsetY="1" />
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-1" offsetY="1" />
+                    <Dimensions y="2" />
+                </Backdrop>
+
+                <Label name="$(parent)_Title" font="ZoFontWinH4" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cD8BC73KoS|r |c5BB988Discord Summary Export|r (Press Ctrl+C to Copy)">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="14" offsetY="10" />
+                    <Dimensions x="616" y="24" />
+                </Label>
+
+                <Button name="$(parent)_CloseBtn" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT" offsetX="-8" offsetY="8" />
+                </Button>
+
+                <Label name="$(parent)_SubHint" font="ZoFontGameSmall" horizontalAlignment="LEFT" verticalAlignment="CENTER" text="|cCCCCCCPress Ctrl+C to copy, then paste into Discord.|r">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="14" offsetY="34" />
+                    <Dimensions x="652" y="18" />
+                </Label>
+
+                <Backdrop name="$(parent)_BoxBG" inherits="ZO_EditBackdrop">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT" offsetX="14" offsetY="56" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-14" offsetY="-46" />
+                </Backdrop>
+
+                <EditBox name="$(parent)_EditBox" font="ZoFontGameSmall" multiLine="true" maxInputCharacters="4000" newLineEnabled="true" mouseEnabled="true" editEnabled="true">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)_BoxBG" relativePoint="TOPLEFT" offsetX="8" offsetY="8" />
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)_BoxBG" relativePoint="BOTTOMRIGHT" offsetX="-8" offsetY="-8" />
+                    <OnEscape>
+                        KoS_SupportTracker.HideDiscordModal()
+                    </OnEscape>
+                </EditBox>
+
+                <Button name="$(parent)_SelectAllBtn" mouseEnabled="true">
+                    <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" offsetX="14" offsetY="-12" />
+                    <Dimensions x="110" y="24" />
+                    <Controls>
+                        <Label name="$(parent)_Label" font="ZoFontGameSmall" horizontalAlignment="CENTER" verticalAlignment="CENTER" text="|cD8BC73Select All|r">
+                            <AnchorFill />
+                        </Label>
+                    </Controls>
+                </Button>
+
+                <Label name="$(parent)_Hint" font="ZoFontGameSmall" horizontalAlignment="RIGHT" verticalAlignment="CENTER" text="|cCCCCCCAuto-selected: press Ctrl+C, then paste into Discord.|r">
+                    <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT" offsetX="-14" offsetY="-14" />
+                    <Dimensions x="520" y="20" />
+                </Label>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

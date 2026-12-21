@@ -3,8 +3,8 @@
 ## Title: LibLFCrafting
 ## Description: Shared furniture crafting, item previews, deconstruction and writ handling for crafting addons.
 ## Author: @flyingparchment
-## Version: 0.2.0
-## AddOnVersion: 2
+## Version: 0.2.1
+## AddOnVersion: 3
 ## APIVersion: 101051 101052
 ## IsLibrary: true
 ## SavedVariables: LibLFCraftingSavedVariables

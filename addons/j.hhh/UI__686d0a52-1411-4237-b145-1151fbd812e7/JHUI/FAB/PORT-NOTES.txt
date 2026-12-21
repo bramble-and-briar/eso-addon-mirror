@@ -1,4 +1,4 @@
-JH UI 1.0.57 - Embedded Fancy Action Bar+ 2.19.9
+JH UI 1.0.64 - Embedded Fancy Action Bar+ 2.19.9
 Original authors: Incanus, dack_janiels, nogetrandom, andy.s.
 Source: user-supplied FancyActionBarPlus-main.zip; original runtime, ability config, templates and textures.
 Personal test port: no extra LAM panel, no new SavedVariables, no GCD display, no global texture redirections; JH owns root anchor.
@@ -14,3 +14,17 @@ Original FAB mechanics and JH mover preserved. Only presentation settings and ic
 1.0.55: refine JH console layout: 76-unit icons, 3-unit black HUD-only frames, centered five-skill rows, symmetric 85-unit side-slot gaps, default y=-88, subdued inactive row, clearer active row and white ultimate count. Synchronize native bounce sizes without altering timings. Saved mover anchors and ability/event logic unchanged.
 1.0.56: fixed 62-unit slots and 59-unit animated art; all text sizes preserved from 1.0.55. Anchor seven full-size HUD layers to the same flipcard, replace padded abilityInset with flat local tile, match backdrop tier and inset to inactive icons. Dynamic cooldown geometry unchanged. The mail display remains unverified; read-only /jhfab mailcheck reports selected-row texture paths once, without changing mail controls.
 1.0.57: five-unit black HUD frame, 8-unit horizontal gap to prevent frame overlap, 69-unit highlight matching the frame; ultimate value and companion value use native Quickslot bottom-right inset when available, otherwise -4/0. No changed fonts, skills, timers, or mail behavior.
+
+1.0.58: fixed compact account-only JoGroup layout; no level/class row; no active-bar marker or timed-effect borders; Quickslot countdown +5 upwards, ability countdown 3 downwards, ultimate count white and +3 right/down from prior inset; Pragmatic Fatecarver native channel timing restored selectively.
+
+1.0.59: JoGroup class icon inline before account name; independent font size and HP bar height sliders, preserved old height on migration and preview updates. No FAB runtime changes.
+
+1.0.60: JoGroup exact current health + shield - trauma (floor percent) matching AlternativeAttributes; HP fill independent of mitigation effects; removed redundant shield overlay controls and abbreviated-value setting; adaptive value-label width and existing group event refresh. No actionbar or player attribute changes.
+
+1.0.61: group and player health labels prioritize trauma over shielding when both are active; remaining shields appear again immediately after trauma expires. No fill or effect tracking changes.
+
+1.0.62: audited embedded runtime. Removed the dormant standalone FAB menu/preset data, translation strings, GCD and standalone mover controls, individual effect widgets and their unused textures. Kept the JH mover, native HUD-only styling, both bar timers, stack/target counts, ultimate, quickslot, mail diagnostic and beam handling. Removed unused boss frame DDS and unused JoGroup backdrops. Deduplicated frequent attribute/boss/group text or animation updates; fixed group tag reuse and offline cleanup, synchronized combined boss event/poll health, skipped native-width fallback events when alternative attributes are active, and avoided reapplying unchanged chat/NPC anchors. Tests run with simulated ESO controls; PS5 runtime and actual memory usage remain unverified.
+
+1.0.63: gamepad ability duration moved down 7 UI units (both rows), Quickslot duration moved up 5 UI units; no other display or tracking changes.
+
+1.0.64: default frames explicitly enabled; one-time identity restore of the four original FAB frame texture routes at initialization when the API is available. JH slot skin unchanged. Mail fix requires console confirmation.

@@ -65,19 +65,28 @@ end
 local GRACE_S = 10      -- seconds after arriving that the game may still bring one out by itself
 local arrivedAt = nil   -- not saved: a reload inside is not an arrival, so nothing is checked then
 
+-- One chat line naming the pet, the companion or both (each a whole sentence for translators).
+local function Report(pet, companion, petId, companionId, bothId)
+    local text
+    if pet and companion then text = zo_strformat(GetString(bothId), pet, companion)
+    elseif pet then text = zo_strformat(GetString(petId), pet)
+    elseif companion then text = zo_strformat(GetString(companionId), companion) end
+    if text then QOL.Msg(text, "pets", "minor") end
+end
+
 -- Only what you had out when you ARRIVED is brought back when you leave. A companion the game
 -- pops out later is put away again but never brought back, and
 -- nothing you dismissed yourself comes back.
 local function PutAway(arrived)
     local sv = QOL.SV()
     local saved = Saved()
-    local done = {}
+    local petName, companionName
     if sv.petsAway then
         local pet = GetActiveCollectibleByType(COLLECTIBLE_CATEGORY_TYPE_VANITY_PET, PLAYER)
         if pet ~= 0 then
             UseCollectible(pet, PLAYER)
             if arrived then saved.pet = pet end
-            done[#done + 1] = GetString(FURYSQUALITYOFLIFE_YOUR_PET) .. Name(pet)
+            petName = Name(pet)
         end
     end
     if sv.companionAway then
@@ -85,21 +94,21 @@ local function PutAway(arrived)
         if companion ~= 0 then
             UseCollectible(companion, PLAYER)
             if arrived then saved.companion = companion end
-            done[#done + 1] = GetString(FURYSQUALITYOFLIFE_YOUR_COMPANION) .. Name(companion)
+            companionName = Name(companion)
         end
     end
-    if #done > 0 then QOL.Msg(GetString(FURYSQUALITYOFLIFE_PUT_AWAY) .. table.concat(done, GetString(FURYSQUALITYOFLIFE_AND)) .. ".", "pets", "minor") end
+    Report(petName, companionName, FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_PET, FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_COMPANION, FURYSQUALITYOFLIFE_PUT_AWAY_YOUR_PET_AND_COMPANION)
 end
 
 local function BringBack()
     local saved = Saved()
-    local done = {}
+    local petName, companionName
     if saved.pet then
         if GetActiveCollectibleByType(COLLECTIBLE_CATEGORY_TYPE_VANITY_PET, PLAYER) ~= 0 then
             saved.pet = nil   -- you already have a pet out
         elseif IsCollectibleUsable(saved.pet, PLAYER) then
             UseCollectible(saved.pet, PLAYER)
-            done[#done + 1] = GetString(FURYSQUALITYOFLIFE_YOUR_PET) .. Name(saved.pet)
+            petName = Name(saved.pet)
             saved.pet = nil
         end                   -- else not allowed here (a house, Cyrodiil): try again next place
     end
@@ -108,11 +117,11 @@ local function BringBack()
             saved.companion = nil
         elseif IsCollectibleUsable(saved.companion, PLAYER) then
             UseCollectible(saved.companion, PLAYER)
-            done[#done + 1] = GetString(FURYSQUALITYOFLIFE_YOUR_COMPANION) .. Name(saved.companion)
+            companionName = Name(saved.companion)
             saved.companion = nil
         end
     end
-    if #done > 0 then QOL.Msg(GetString(FURYSQUALITYOFLIFE_BROUGHT_BACK) .. table.concat(done, GetString(FURYSQUALITYOFLIFE_AND)) .. ".", "pets", "minor") end
+    Report(petName, companionName, FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_PET, FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_COMPANION, FURYSQUALITYOFLIFE_BROUGHT_BACK_YOUR_PET_AND_COMPANION)
 end
 
 function QOL.CheckPets()

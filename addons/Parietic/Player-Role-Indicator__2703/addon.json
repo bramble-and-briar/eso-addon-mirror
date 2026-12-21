@@ -18,7 +18,7 @@
     "PlayerRoleIndicator"
   ],
   "download_url": "https://www.esoui.com/downloads/dl2703/",
-  "fingerprint": "c15c6e27a6d8e14f501b57103ad445bc229e615243acb68407dcf6c6961fd698",
+  "fingerprint": "c2583dfd70be16cd01e66108b4a4d8f977dd0ceef20e3e7e83859bad656100cf",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw9197.png",
     "https://cdn-eso.mmoui.com/preview/pvw9195.png",
@@ -30,11 +30,11 @@
   "source_id": "2703",
   "source_url": "https://www.esoui.com/downloads/info2703-PlayerRoleIndicator.html",
   "stats": {
-    "downloads": 68244,
-    "favorites": 86,
-    "monthly_downloads": 2869
+    "downloads": 71680,
+    "favorites": 89,
+    "monthly_downloads": 752
   },
   "title": "Player Role Indicator",
-  "updated_at": 1791999969000,
-  "version": "1.4.1.32"
+  "updated_at": 1797809352000,
+  "version": "1.4.2.34"
 }

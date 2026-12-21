@@ -12,18 +12,17 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_LEVEL", "Level %s %s %s  ·  %s") -- ho
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ON_THIS_ACCOUNT", "On this account") -- hover tip of an unread board row, shown instead of level line | long, wraps | character roster
 ZO_CreateStringId("FURYSCHARACTERTRACKER_MAXED_ON", "Maxed on") -- first cell of the board footer row, counts per column follow | tight, ~12 chars | maxed skill lines
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CHARACTER", "character") -- singular noun in a count (1 character) | short | chat output
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ACCOUNT_AS_SAVED_AT_ITS_LAST_LOGOUT", "%s as saved at its last logout") -- status line under the board, %s = account label | one line, ~100 chars | saved data
 ZO_CreateStringId("FURYSCHARACTERTRACKER_AS_SAVED", "%s as saved %s") -- status line under the board: %s = account label, %s = date or next text | one line, ~100 chars | saved data
-ZO_CreateStringId("FURYSCHARACTERTRACKER_AT_ITS_LAST_LOGOUT", "at its last logout") -- fragment: fills the second %s of the as-saved status line | one line | saved data
 ZO_CreateStringId("FURYSCHARACTERTRACKER_LOG_IN_ON_THAT_ACCOUNT_TO", "log in on that account to update it") -- status line part under the board, joined with  ·  | one line, ~100 chars | offline account data
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTHING_READ_YET_THIS_CHARACTER_IS", "Nothing read yet. This character is read a few seconds after you log in.") -- status line under the board on a fresh character | one line, wraps | character reading
 ZO_CreateStringId("FURYSCHARACTERTRACKER_LAST_READ_BY_AN_OLDER_VERSION", "%d last read by an older version: log in on each once to fill the new columns") -- status line part under the board, %d = count | one line, wraps | addon update, new columns
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NOT_READ_YET_THE_DIM_ROWS", "%d not read yet (the dim rows)%s") -- status line part under the board, %d = count, %s = next text or empty | one line | unread characters
-ZO_CreateStringId("FURYSCHARACTERTRACKER_LOG_IN_ON_EACH_ONCE", ": log in on each once") -- fragment: appended to the not-read-yet status part | short | unread characters
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N_NOT_READ_YET_THE_DIM_ROWS", "%d not read yet (the dim rows)") -- status line part under the board, %d = count | one line | unread characters
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N_NOT_READ_YET_THE_DIM_ROWS_LOG_IN", "%d not read yet (the dim rows): log in on each once") -- status line part under the board, %d = count | one line | unread characters
 ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_THIS_ACCOUNT_IS", "every character on this account is here") -- status line part under the board | one line | character roster
 ZO_CreateStringId("FURYSCHARACTERTRACKER_FCT_UNREAD_LISTS_THE_OUT_OF", "/fct unread lists the out-of-date ones") -- status line part under the board, slash command stays | one line | unread characters
-ZO_CreateStringId("FURYSCHARACTERTRACKER_WRITS_RESET_AT", "  ·  writs reset at ") -- fragment: count .. this .. time .. your time, status line on the Daily tab | one line | daily crafting writs
-ZO_CreateStringId("FURYSCHARACTERTRACKER_YOUR_TIME", " your time") -- fragment: follows the writ reset time on the Daily tab status line | short | daily writs
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTHING_TO_COMPARE_YET_ONE_LINE", "  ·  nothing to compare yet: one line is saved for each day you play a character, and what it gained shows here from the next day on") -- fragment: appended to the count in the status line of the progress tab | wraps | daily progress history
+ZO_CreateStringId("FURYSCHARACTERTRACKER_WRITS_RESET_AT_YOUR_TIME", "  ·  writs reset at %s your time") -- Daily tab status line after the character count, %s = clock time (the player's own time) | one line | daily crafting writs
+ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTHING_TO_COMPARE_YET_ONE_LINE", "  ·  nothing to compare yet: one line is saved for each day you play a character, and what it gained shows here from the next day on") -- appended to the count in the status line of the progress tab | wraps | daily progress history
 ZO_CreateStringId("FURYSCHARACTERTRACKER_LEVEL_READ_FROM_THE_GAME", "%s  ·  Level %s %s %s  ·  %s  ·  read from the game %s (%s)") -- subtitle of the character details page | one line, ~110 chars | character info
 ZO_CreateStringId("FURYSCHARACTERTRACKER_PROGRESS", "Progress") -- block title on the character details page and tab title | ~20 chars | character progress
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CLICK_TO_TURN_IT", "[ %s ]  %s: %s  Click to turn it %s.") -- line in the Alerts section of the guide page: [state] label: about  Click to turn it on/off | wraps | alert switches
@@ -31,32 +30,35 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_ON", "ON") -- state shown in brackets b
 ZO_CreateStringId("FURYSCHARACTERTRACKER_OFF", "off") -- word for off, inserted into chat line and switch lines | very short | alert switches
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ON_2", "on") -- word for on, inserted into chat line and switch lines | very short | alert switches
 ZO_CreateStringId("FURYSCHARACTERTRACKER_N4_ALERTS", "4. Alerts") -- section title on the How the board works page | one line, ~40 chars | chat alerts
-ZO_CreateStringId("FURYSCHARACTERTRACKER_CLICK_FOR_ITS_ESOUI_PAGE_THE", "  Click for its ESOUI page (the game asks first).") -- fragment: appended to an addon name and description in the More section | wraps | other Fury addons
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ADDON_ABOUT_CLICK_FOR_ITS_ESOUI_PAGE", "%s: %s  Click for its ESOUI page (the game asks first).") -- line in the More section, %s = addon name, %s = what it does | wraps | other Fury addons
 ZO_CreateStringId("FURYSCHARACTERTRACKER_HOW_THE_BOARD_WORKS", "How the board works") -- LAM button half width in guide, also page title | ~14 chars, cut off | board help page
 ZO_CreateStringId("FURYSCHARACTERTRACKER_START_HERE", "Start here") -- LAM button half width, also page title | ~14 chars, cut off | first setup guide
 ZO_CreateStringId("FURYSCHARACTERTRACKER_OPEN_THIS_PAGE_AGAIN_FROM_THE", "open this page again from the last step of Start here, or /fct guide") -- subtitle hint on the How the board works page | one line, wraps | help pages
 ZO_CreateStringId("FURYSCHARACTERTRACKER_OPEN_THIS_PAGE_AGAIN_WITH_THE", "open this page again with the Start here button on the board") -- subtitle hint on the start page (offline viewer) | one line, wraps | help pages
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTHING_TO_SHOW_EVERY_CHARACTER_HERE", "Nothing to show: every character here knows every trait, or none has been read yet (log in on each once).") -- summary line of the Research timers window when empty | wraps | trait research
-ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCHING_FREE", "%d researching  ·  %s free") -- summary line of the Research timers window, %d = running, %s = free slots | one line | trait research
-ZO_CreateStringId("FURYSCHARACTERTRACKER_SLOT", "slot") -- singular noun in a count (1 slot) | short | crafting research slots
-ZO_CreateStringId("FURYSCHARACTERTRACKER_AS_SAVED_AT_THAT_ACCOUNT_S", "  ·  as saved at that account's last logout") -- fragment: appended to the research timers summary for another account | one line | saved data
+ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCHING_1_SLOT_FREE", "%d researching  ·  1 slot free") -- Research timers summary, %d = researching now; one slot free | one line | trait research slots
+ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCHING_N_SLOTS_FREE", "%d researching  ·  %d slots free") -- Research timers summary, %d = researching now, %d = free slots (0 or 2 and more) | one line | trait research slots
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N1_SLOT_FREE", "1 slot free") -- Research timers list cell, count 1 | tight | trait research slots
+ZO_CreateStringId("FURYSCHARACTERTRACKER_NAME_1_SLOT_CRAFTS", "%s: 1 slot (%s)") -- Command Center tooltip line, %s = character, one free research slot, %s = crafts | one line | free research slots
+ZO_CreateStringId("FURYSCHARACTERTRACKER_AS_SAVED_AT_THAT_ACCOUNT_S", "  ·  as saved at that account's last logout") -- appended to the research timers summary for another account | one line | saved data
 ZO_CreateStringId("FURYSCHARACTERTRACKER_DONE", "Done") -- cell value in Weekly and writ columns | tight, 64 to 190 px | weekly runs and daily writs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SLOT_FREE_START_MORE", "slot free: start more") -- cell in the Ends column of the Research timers window | tight, ~22 chars | trait research slots
-ZO_CreateStringId("FURYSCHARACTERTRACKER_FREE", " free") -- fragment: count of slots .. free, cell in the Research timers list | tight | trait research slots
 ZO_CreateStringId("FURYSCHARACTERTRACKER_IDLE", "Idle") -- cell in the Time left column of the Research timers list | very tight, ~10 chars | idle research slot
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTHING_RESEARCHING", "nothing researching") -- cell in the Ends column of the Research timers list | tight, ~22 chars | trait research
 ZO_CreateStringId("FURYSCHARACTERTRACKER_YEARS_NONSTOP", "%.1f years, nonstop") -- note under the Hours played tile on the brag card | ~25 chars | playtime
 ZO_CreateStringId("FURYSCHARACTERTRACKER_DAYS_NONSTOP", "%s days, nonstop") -- note under the Hours played tile on the brag card | ~25 chars | playtime
 ZO_CreateStringId("FURYSCHARACTERTRACKER_HOURS_PLAYED", "Hours played") -- line label in character details | ~40 chars | played time
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CHAMPION_POINTS", "Champion Points") -- tile label on the brag card | ~25 chars | champion points
-ZO_CreateStringId("FURYSCHARACTERTRACKER_OF", "of ") -- fragment: of .. number .. rest, note under a brag card tile | ~25 chars total | brag card stats
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ACCOUNT_WIDE", ", account-wide") -- fragment: follows the CP max in the brag card tile note | short | champion points
+ZO_CreateStringId("FURYSCHARACTERTRACKER_OF_N_ACCOUNT_WIDE", "of %s, account-wide") -- note under a brag card tile, %s = top number | ~25 chars | champion points
+ZO_CreateStringId("FURYSCHARACTERTRACKER_OF_N_TRACKED", "of %s tracked") -- note under the skill lines tile, %s = total | ~25 chars | skill lines
+ZO_CreateStringId("FURYSCHARACTERTRACKER_OF_N_STICKER_BOOK", "of %s (sticker book)") -- note under the set items tile, %s = total | short | set collections
+ZO_CreateStringId("FURYSCHARACTERTRACKER_OF_N", "of %s") -- note under a brag card tile, %s = total | short | outfit styles
 ZO_CreateStringId("FURYSCHARACTERTRACKER_LOG_IN_TO_READ", "log in to read") -- note under a brag card tile when data is missing | ~25 chars | brag card stats
 ZO_CreateStringId("FURYSCHARACTERTRACKER_MOST_ACHIEVEMENT_POINTS", "Most achievement points") -- tile label on the brag card | ~25 chars | achievements
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED", "Skill points earned") -- label for a progress value (also summary stat label) | ~25 chars | skill points earned
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ACROSS", "across ") -- fragment: across .. N characters, note under the skill points tile | ~25 chars total | skill points
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ACROSS_1_CHARACTER", "across 1 character") -- note under the skill points tile | ~25 chars | skill points
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ACROSS_N_CHARACTERS", "across %d characters") -- note under the skill points tile, %d = count (2 or more) | ~25 chars | skill points
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_LINES_MAXED", "Skill lines maxed") -- tile label on the brag card | ~25 chars | skill lines
-ZO_CreateStringId("FURYSCHARACTERTRACKER_TRACKED", " tracked") -- fragment: of .. N .. tracked, note under the skill lines tile | ~25 chars total | skill lines
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TRAITS_RESEARCHED", "Traits researched") -- summary progress bar label + progress tooltip label | ~25 chars | crafting trait research
 ZO_CreateStringId("FURYSCHARACTERTRACKER_KNOW_EVERY_TRAIT", "%d know every trait") -- note under the traits researched tile on the brag card, %d = characters | ~25 chars | crafting research
 ZO_CreateStringId("FURYSCHARACTERTRACKER_GRANDMASTER_CRAFTERS", "Grandmaster crafters") -- tile label on the brag card | ~25 chars | crafting
@@ -73,31 +75,31 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_MOST_RECIPES_KNOWN", "Most recipes know
 ZO_CreateStringId("FURYSCHARACTERTRACKER_MOST_FURNISHING_PLANS", "Most furnishing plans") -- tile label on the brag card | ~25 chars | furnishing plans (housing)
 ZO_CreateStringId("FURYSCHARACTERTRACKER_MOST_MOTIF_STYLES", "Most motif styles") -- tile label on the brag card | ~25 chars | crafting motifs / styles
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SET_ITEMS_COLLECTED", "Set items collected") -- tile label on the brag card | ~25 chars | set item collections
-ZO_CreateStringId("FURYSCHARACTERTRACKER_STICKER_BOOK", " (sticker book)") -- fragment: of .. N .. (sticker book), note under the set items tile | short | set collections
 ZO_CreateStringId("FURYSCHARACTERTRACKER_OUTFIT_STYLES", "Outfit styles") -- tile label on the brag card | ~25 chars | outfit styles (appearance)
-ZO_CreateStringId("FURYSCHARACTERTRACKER_OF_CHARACTERS_READ", "%d of %d characters read%s") -- fragment: brag card subtitle, %d of %d characters read + optional (/fct unread) | one line | character roster
-ZO_CreateStringId("FURYSCHARACTERTRACKER_FCT_UNREAD", " (/fct unread)") -- fragment: appended to the characters-read count, slash command stays | short | unread characters
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N_OF_N_CHARACTERS_READ", "%d of %d characters read") -- brag card subtitle, %d of %d = characters read of all | one line | character roster
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N_OF_N_CHARACTERS_READ_FCT_UNREAD", "%d of %d characters read (/fct unread)") -- brag card subtitle in game, %d of %d = characters read of all; slash command stays | one line | character roster
 ZO_CreateStringId("FURYSCHARACTERTRACKER_OF_CLASSES", "%s  ·  %d of %d classes  ·  %s") -- subtitle of the brag card: count  ·  classes  ·  megaserver | one line, ~80 chars | character roster
 ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_CLASS_EVERY_ROLE", "Every class. Every role.") -- heading on the brag card, shown when all classes and roles are covered | one line, ~30 chars | classes
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CLASSES_ROLES", "Classes & roles") -- section title on the brag card | ~25 chars | classes and roles
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CHARACTERS_PRESS_CTRL_C_TO_COPY", "%s characters. Press Ctrl+C to copy, then paste into Discord.") -- note in the Copy for Discord window, %s = text length in characters (letters) | wraps | Discord export
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CHARACTERS_MORE_THAN_THE_ONE_DISCORD", "%s characters: more than the %s one Discord message takes without Nitro. Paste it in two parts, or copy a narrower tab.") -- note in the Copy for Discord window, %s = text length, %s = Discord limit | wraps | Discord export
 ZO_CreateStringId("FURYSCHARACTERTRACKER_LEVEL_2", "**%s**  ·  Level %s %s %s  ·  %s") -- first line of a character copied for Discord, ** is Discord bold | no limit | character info
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ROLE", "Role: ") -- fragment: Role: .. role pick, line of Discord text | no limit | roles
-ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_POINTS", "%s / %s skill points") -- part of a Discord text line, %s / %s skill points | no limit | skill points
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS", " achievement points") -- fragment: number .. achievement points, Discord text | no limit | achievements
-ZO_CreateStringId("FURYSCHARACTERTRACKER_HOURS", " hours") -- fragment: number .. hours, Discord text | no limit | playtime
-ZO_CreateStringId("FURYSCHARACTERTRACKER_LINES_MAXED", "Lines maxed: ") -- fragment: label before the maxed skill line groups, Discord text | no limit | skill lines
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ROLE_PICK", "Role: %s") -- line of Discord text, %s = role | no limit | roles
+ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_POINTS", "%s / %s skill points") -- item of a Discord text line, %s / %s = skill points earned / most possible | no limit | skill points
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N_ACHIEVEMENT_POINTS", "%s achievement points") -- Discord text, %s = number | no limit | achievements
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N_HOURS", "%s hours") -- Discord text, %s = number | no limit | playtime
+ZO_CreateStringId("FURYSCHARACTERTRACKER_LINES_MAXED_LIST", "Lines maxed: %s") -- Discord text line, %s = maxed skill line groups | no limit | skill lines
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCH_RIDING_COMPANIONS", "Research %s / %s  ·  Riding %s / %s  ·  Companions %s") -- line of Discord text | no limit | research, riding, companions
-ZO_CreateStringId("FURYSCHARACTERTRACKER_WEARING", "Wearing: ") -- fragment: label before the worn gear sets, Discord text | no limit | gear sets
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTE", "Note: ") -- fragment: joined as X .. note text, on character page and card | no limit | your note on a character
+ZO_CreateStringId("FURYSCHARACTERTRACKER_WEARING_SETS", "Wearing: %s") -- Discord text line, %s = worn gear sets | no limit | gear sets
+ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTE_TEXT", "Note: %s") -- line with your note, %s = the note; on the character page, the name hover tip and Discord text | no limit | your note on a character
 ZO_CreateStringId("FURYSCHARACTERTRACKER_PRESS_CTRL_C_TO_COPY_THEN", "Press Ctrl+C to copy, then paste into Discord.") -- note in the Copy for Discord window for one character | wraps | Discord export
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ROLE_2", "Role") -- column header + label on character page | tight, 88 px (~11 chars) | player role (DPS, tank, healer)
 ZO_CreateStringId("FURYSCHARACTERTRACKER_DPS_GEAR", "DPS gear") -- label on character page + roster pick field title | ~20 chars | gear farmed for DPS role
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TANK_HEALER_GEAR", "Tank/healer gear") -- label on character page + roster pick field title | ~20 chars | gear farmed for tank or healer role
 ZO_CreateStringId("FURYSCHARACTERTRACKER_PLANNED_RACE", "Planned race") -- label on character page + roster pick field title | ~20 chars | planned race change
 ZO_CreateStringId("FURYSCHARACTERTRACKER_LAST_READ_BY_AN_OLDER_VERSION_2", "%d last read by an older version, so the new columns show a dash (log in on each once): %s") -- chat line from /fct unread, %d = count, %s = names | no limit | addon update, unread characters
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ALL_ON_THIS_ACCOUNT_WERE_READ", "All %s on this account were read in the last %d days. Nothing to do.") -- chat line from /fct unread, %s = N characters, %d = days | no limit | unread characters
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ALL_1_CHARACTER_ON_THIS_ACCOUNT_WERE_READ", "All 1 character on this account were read in the last %d days. Nothing to do.") -- chat line (/fct unread), one character, %d = days | no limit | unread characters
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ALL_N_CHARACTERS_ON_THIS_ACCOUNT_WERE_READ", "All %d characters on this account were read in the last %d days. Nothing to do.") -- chat line (/fct unread), %d = characters (2 or more), %d = days | no limit | unread characters
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NEVER_READ_LOG_IN_ON_EACH", "%d never read (log in on each for a few seconds): %s") -- chat line from /fct unread, %d = count, %s = names | no limit | unread characters
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NOT_READ_IN_DAYS_OLDEST_FIRST", "%d not read in %d days, oldest first: %s") -- chat line from /fct unread, %d = count, %d = days, %s = names | no limit | unread characters
 ZO_CreateStringId("FURYSCHARACTERTRACKER_D_H", "%dd %dh") -- time left cell in research timers / board, short units | very tight, ~8 chars | durations
@@ -106,7 +108,7 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_M", "%dm") -- time left cell in researc
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NEVER", "never") -- last-read date cell on the board and chat lines | tight, ~12 chars | last login
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TODAY", "today") -- last-read date cell on the board and chat lines | tight, ~12 chars | last login
 ZO_CreateStringId("FURYSCHARACTERTRACKER_YESTERDAY", "yesterday") -- last-read date cell on the board and chat lines | tight, ~12 chars | last login
-ZO_CreateStringId("FURYSCHARACTERTRACKER_DAYS_AGO", " days ago") -- fragment: number .. days ago, last-read cell | tight, ~12 chars | last login
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N_DAYS_AGO", "%s days ago") -- last-read cell, %s = number of days (2 or more) | tight, ~12 chars | last login
 ZO_CreateStringId("FURYSCHARACTERTRACKER_WEAPONS", "Weapons") -- board tab title and skill group title | tab, tight, ~12 chars | weapon skill lines
 ZO_CreateStringId("FURYSCHARACTERTRACKER_N2H", "2H") -- column header on the Weapons tab (short skill line name) | very tight, ~8 chars | weapon skill lines
 ZO_CreateStringId("FURYSCHARACTERTRACKER_N1H_S", "1H+S") -- column header on the Weapons tab (short skill line name) | very tight, ~8 chars | weapon skill lines
@@ -166,12 +168,9 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_EXPORT_TO_EXCEL", "Export to Excel") --
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SAVES_THE_BOARD_FOR_THE_FREE", "Saves the board for the free Windows tools, which write the Excel file. It reloads the UI, and asks you first.\nNo reload needed: the offline viewer in the Windows tools has its own Save for Excel button.") -- hover tip of the Export to Excel button | long, wraps | Excel export via Windows tools
 ZO_CreateStringId("FURYSCHARACTERTRACKER_READ_THIS_CHARACTER", "Read this character") -- button under the board | button, ~20 chars (font shrinks) | character reading
 ZO_CreateStringId("FURYSCHARACTERTRACKER_READS_THE_CHARACTER_YOU_ARE_ON", "Reads the character you are on right now. It also happens by itself at login and after progress.") -- hover tip of the Read this character button | long, wraps | character reading
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_SAVES_THE_BOARD_AND_RELOADS", "This saves the board and reloads the UI (a few seconds, like /reloadui).\n\n") -- fragment: one of 5 parts joined into the export dialog body, keep the sentence flowing | dialog, wraps | Excel export
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_FILE_ITSELF_IS_WRITTEN_BY", "The file itself is written by the free Windows tools. Get them with /fct tools, then either ") -- fragment: one of 5 parts joined into the export dialog body, keep the sentence flowing | dialog, wraps | Excel export
-ZO_CreateStringId("FURYSCHARACTERTRACKER_OPEN_THE_OFFLINE_VIEWER_AND_CLICK", "open the offline viewer and click Save for Excel (no reload needed at all), or double-click ") -- fragment: one of 5 parts joined into the export dialog body, keep the sentence flowing | dialog, wraps | Excel export
-ZO_CreateStringId("FURYSCHARACTERTRACKER_TURN_ON_AUTO_EXPORT_CMD_IN", "Turn On Auto Export.cmd in the Windows tools folder once (it is a file there, not a setting in game) ") -- fragment: one of 5 parts joined into the export dialog body, keep the sentence flowing | dialog, wraps | Excel export
-ZO_CreateStringId("FURYSCHARACTERTRACKER_AND_ESO_CHARACTERS_CSV_APPEARS_IN", "and ESO Characters.csv appears in Documents\\Elder Scrolls Online after the reload.\n\nReload now?") -- fragment: one of 5 parts joined into the export dialog body, keep the sentence flowing | dialog, wraps | Excel export
-ZO_CreateStringId("FURYSCHARACTERTRACKER_SAVED_FOR_EXPORT_IF_YOU_HAVE", "Saved %s for export. If you have run Turn On Auto Export.cmd from the Windows tools folder, ESO Characters.csv is in Documents\\Elder Scrolls Online in a few seconds. If not, open the offline viewer and click Save for Excel.") -- chat line after export, %s = characters saved | no limit | Excel export
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_SAVES_THE_BOARD_AND_RELOADS_THE_UI", "This saves the board and reloads the UI (a few seconds, like /reloadui).\n\nThe file itself is written by the free Windows tools. Get them with /fct tools, then either open the offline viewer and click Save for Excel (no reload needed at all), or double-click Turn On Auto Export.cmd in the Windows tools folder once (it is a file there, not a setting in game) and ESO Characters.csv appears in Documents\\Elder Scrolls Online after the reload.\n\nReload now?") -- export dialog body; the file names and Save for Excel stay English | dialog, wraps | Excel export
+ZO_CreateStringId("FURYSCHARACTERTRACKER_SAVED_1_CHARACTER_FOR_EXPORT", "Saved 1 character for export. If you have run Turn On Auto Export.cmd from the Windows tools folder, ESO Characters.csv is in Documents\\Elder Scrolls Online in a few seconds. If not, open the offline viewer and click Save for Excel.") -- chat line after the export reload, one character; file names and Save for Excel stay English | no limit | Excel export
+ZO_CreateStringId("FURYSCHARACTERTRACKER_SAVED_N_CHARACTERS_FOR_EXPORT", "Saved %d characters for export. If you have run Turn On Auto Export.cmd from the Windows tools folder, ESO Characters.csv is in Documents\\Elder Scrolls Online in a few seconds. If not, open the offline viewer and click Save for Excel.") -- chat line after the export reload, %d = characters (0 or 2 and more); file names and Save for Excel stay English | no limit | Excel export
 ZO_CreateStringId("FURYSCHARACTERTRACKER_FCT_OPEN_THE_BOARD_ALSO_ON", "/fct  open the board (also on a key: Controls > Keybindings > Fury's Character Tracker)") -- chat line of /fct help: command, two spaces, what it does | no limit | slash commands
 ZO_CreateStringId("FURYSCHARACTERTRACKER_FCT_START_THE_START_HERE_GUIDE", "/fct start  the Start here guide: the first setup, one step at a time") -- chat line of /fct help: command, two spaces, what it does | no limit | slash commands
 ZO_CreateStringId("FURYSCHARACTERTRACKER_FCT_GUIDE_HOW_THE_BOARD_WORKS", "/fct guide  how the board works, in one page") -- chat line of /fct help: command, two spaces, what it does | no limit | slash commands
@@ -253,7 +252,8 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_ROLES_GEAR", "Roles & gear") -- tab nam
 ZO_CreateStringId("FURYSCHARACTERTRACKER_YOUR_OWN_PICKS_AND_NOTE_PER", "Your own picks and note per character, and the sets each one is wearing. Click a blue cell to change it.") -- tab tooltip on the board (hover a tab) | long, wraps | roles and gear
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCH_DONE", "Research done: %s%s, %s %s (%s)") -- chat alert: character+suffix, item, trait, craft | no limit | crafting research
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RIDING_LESSON_READY_2", "Riding lesson ready: %s%s") -- chat alert: character+suffix | no limit | riding lesson
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ALERTS_A_CHAT_LINE_WHEN_RESEARCH", "Alerts %s: a chat line when research or a riding lesson is ready on any character.") -- chat line after /fct alerts, %s = on/off | no limit | alert switches
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ALERTS_ON_A_CHAT_LINE_WHEN_RESEARCH", "Alerts on: a chat line when research or a riding lesson is ready on any character.") -- chat line after turning alerts on | no limit | alerts
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ALERTS_OFF_A_CHAT_LINE_WHEN_RESEARCH", "Alerts off: a chat line when research or a riding lesson is ready on any character.") -- chat line after turning alerts off | no limit | alerts
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCH_FINISHED_ON_FCT_RESEARCH_FOR", "Research finished on %s. /fct research for details.") -- chat line at login, %s = list of characters | no limit | crafting research
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RIDING_LESSON_READY_ON", "Riding lesson ready on %s.") -- chat line at login, %s = list of characters | no limit | riding lesson
 ZO_CreateStringId("FURYSCHARACTERTRACKER_EXPORT_AND_RELOAD", "Export and reload") -- confirm pop-up button (LibFury) | ~20 chars, font shrinks | data export
@@ -262,9 +262,9 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_IS_TURNED_OFF_IN_CHARACTER_TRACKER", "%
 ZO_CreateStringId("FURYSCHARACTERTRACKER_V_COMMANDS", "%s v%s commands:") -- chat line: addon name, version, then command list | no limit | slash commands
 ZO_CreateStringId("FURYSCHARACTERTRACKER_WRITS_OPEN_TODAY", "Writs open today") -- Command Center tile name | ~25 chars, one line | crafting writs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ALL_WRITS_DONE_TODAY", "All writs done today") -- Command Center tile status line | one line, ~40 chars | crafting writs
-ZO_CreateStringId("FURYSCHARACTERTRACKER_OPEN_ON", "%d %s open on %d %s") -- Command Center tile status: writs count, then characters count | one line, ~40 chars | crafting writs
-ZO_CreateStringId("FURYSCHARACTERTRACKER_WRIT", "writ") -- singular noun in a count (1 writ) | short | crafting writs
-ZO_CreateStringId("FURYSCHARACTERTRACKER_WRITS", "writs") -- plural noun in a count (3 writs) | short | crafting writs
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N1_WRIT_OPEN_ON_1_CHARACTER", "1 writ open on 1 character") -- Command Center tile line, one writ on one character | one line | daily writs
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N_WRITS_OPEN_ON_1_CHARACTER", "%d writs open on 1 character") -- Command Center tile line, %d = writs (2 or more) on one character | one line | daily writs
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N_WRITS_OPEN_ON_N_CHARACTERS", "%d writs open on %d characters") -- Command Center tile line, %d = writs, %d = characters (2 or more) | one line | daily writs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CHARACTERS", "characters") -- plural noun in a count (3 characters) | short | chat output
 ZO_CreateStringId("FURYSCHARACTERTRACKER_DAILY_CRAFTING_WRITS_NOT_DONE_YET", "Daily crafting writs not done yet today, for the crafts each character did in the last two weeks. None right now.") -- Command Center tile tooltip | long, wraps | crafting writs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_WRITS_NOT_DONE_YET_TODAY", "Writs not done yet today:") -- Command Center tile tooltip, list heading | wraps | crafting writs
@@ -276,10 +276,10 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_OF_DAILY_ENDEAVORS_LEFT", "%d of %d dai
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_ACCOUNT_S_DAILY_ENDEAVORS_CHALLENGES", "The account's daily endeavors (Challenges) not finished yet today. Click to open the Daily tab.") -- Command Center tile tooltip | long, wraps | daily endeavors
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RANDOM_DUNGEON", "random dungeon") -- activity name inserted into tooltip sentences | short | group finder daily reward
 ZO_CreateStringId("FURYSCHARACTERTRACKER_BATTLEGROUND", "battleground") -- activity name inserted into tooltip sentences | short | group finder daily reward
-ZO_CreateStringId("FURYSCHARACTERTRACKER_TALES_OF_TRIBUTE", "Tales of Tribute") -- activity name in tooltip lines | short | Tales of Tribute
 ZO_CreateStringId("FURYSCHARACTERTRACKER_WEEKLY_TRIAL", "Weekly trial") -- column title on the board Weekly tab | ~190 px, short | weekly trial leaderboard
 ZO_CreateStringId("FURYSCHARACTERTRACKER_WEEKLY_ARENA", "Weekly arena") -- column title on the board Weekly tab | ~190 px, short | weekly arena leaderboard
-ZO_CreateStringId("FURYSCHARACTERTRACKER_SLOTS", "slots") -- plural noun in a count (3 slots) | short | crafting research slots
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N_SLOTS_FREE", "%d slots free") -- Research timers list cell, %d = count (2 or more) | tight | trait research slots
+ZO_CreateStringId("FURYSCHARACTERTRACKER_NAME_N_SLOTS_CRAFTS", "%s: %d slots (%s)") -- Command Center tooltip line, %s = character, %d = free research slots (2 or more), %s = crafts | one line | free research slots
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CHARACTERS_WITH_FREE_RESEARCH_SLOTS", "Characters with free research slots") -- Command Center tooltip group heading | wraps | crafting research
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCH_2", "research") -- unit word for the research group count in Command Center | short | crafting research
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RIDING_LESSONS_READY", "Riding lessons ready") -- Command Center tooltip group heading | wraps | riding lessons
@@ -287,17 +287,17 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_RIDING", "riding") -- unit word for the
 ZO_CreateStringId("FURYSCHARACTERTRACKER_DAILY_REWARDS_WAITING_HERE", "Daily rewards waiting here") -- Command Center tooltip group heading | wraps | daily group finder rewards
 ZO_CreateStringId("FURYSCHARACTERTRACKER_DAILY_REWARDS", "daily rewards") -- unit word for the reward group count in Command Center | short | daily group finder rewards
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_POINTS_TO_SPEND", "Skill points to spend") -- Command Center tooltip group heading | wraps | skill points
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N_SKILL_POINTS_WAITING_TO_BE_SPENT", "%d skill points waiting to be spent.") -- cell hover tip, %d = count (2 or more) | no limit | unassigned skill points
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_POINTS_3", "skill points") -- count word, plural: shown as N skill points | short | skill points
-ZO_CreateStringId("FURYSCHARACTERTRACKER_WEEKLY_LEFT", "%d weekly %s left") -- Command Center tooltip line: count, endeavor word | wraps | weekly endeavors
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ENDEAVOR", "endeavor") -- singular noun in a count (1 endeavor) | short | endeavors
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ENDEAVORS", "endeavors") -- plural noun in a count (3 endeavors) | short | endeavors
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N1_WEEKLY_ENDEAVOR_LEFT", "1 weekly endeavor left") -- Command Center tooltip line, one weekly endeavor | one line | weekly endeavors
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N_WEEKLY_ENDEAVORS_LEFT", "%d weekly endeavors left") -- Command Center tooltip line, %d = weekly endeavors (2 or more) | one line | weekly endeavors
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NO_SCORE_YET", "%s: %s, no score yet") -- Command Center tooltip line: activity, character name | wraps | weekly leaderboards
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NO_SCORE_YET_2", ": no score yet") -- fragment: joined after an activity name | wraps | weekly leaderboards
+ZO_CreateStringId("FURYSCHARACTERTRACKER_NAME_NO_SCORE_YET", "%s: no score yet") -- Command Center tile tooltip line, %s = activity | no limit | weekly leaderboards
 ZO_CreateStringId("FURYSCHARACTERTRACKER_WEEKLIES_LEFT", "Weeklies left") -- Command Center tooltip group heading | wraps | weekly activities
 ZO_CreateStringId("FURYSCHARACTERTRACKER_WEEKLIES", "weeklies") -- unit word for the weekly group count in Command Center | short | weekly activities
 ZO_CreateStringId("FURYSCHARACTERTRACKER_READY_FOR_YOU", "Ready for you") -- Command Center tile name | ~25 chars, one line | things ready on the account
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTHING_READY_FOR_YOU", "Nothing ready for you") -- Command Center tile status line | one line, ~40 chars | things ready
-ZO_CreateStringId("FURYSCHARACTERTRACKER_READY", "Ready: ") -- Command Center tile status prefix, joined with a list | one line | things ready
+ZO_CreateStringId("FURYSCHARACTERTRACKER_READY_LIST", "Ready: %s") -- Command Center tile line, %s = list of counts | one line | ready for you
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCH_SLOTS_RIDING_LESSONS_DAILY_REWARDS", "Research slots, riding lessons, daily rewards, skill points and weeklies. Nothing waiting on this account right now.") -- Command Center tile tooltip | long, wraps | things ready
 ZO_CreateStringId("FURYSCHARACTERTRACKER_AND_MORE", "   ...and %d more") -- Command Center tooltip line under a group | wraps | list overflow
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ON_THIS_ACCOUNT_CHARACTERS_COUNT_FROM", "On this account. Characters count from their last login. Click to open the Research tab, Shift+click for the others.") -- Command Center tile tooltip footer | long, wraps | things ready
@@ -306,36 +306,34 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_DAILY_TAB", "Daily tab") -- Command Cen
 ZO_CreateStringId("FURYSCHARACTERTRACKER_WEEKLY_TAB", "Weekly tab") -- Command Center tile right-click menu entry | ~30 chars | board tabs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_COLLECTIONS_TAB_RIDING", "Collections tab (riding)") -- Command Center tile right-click menu entry | ~30 chars | board tabs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_POINTS_TAB", "Skill points tab") -- Command Center tile right-click menu entry | ~30 chars | board tabs
-ZO_CreateStringId("FURYSCHARACTERTRACKER_AND_MORE_THIS_WEEK", " (and %d more this week)") -- fragment: joined after a research item name | wraps | crafting research
-ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCH_DONE_2", "Research done: ") -- Command Center timer list prefix, joined with character name | one line | crafting research
-ZO_CreateStringId("FURYSCHARACTERTRACKER_RIDING_LESSON_READY_3", "Riding lesson ready: ") -- Command Center timer list prefix, joined with character name | one line | riding lesson
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ITEM_TRAIT_AND_N_MORE_THIS_WEEK", "%s, %s (and %d more this week)") -- Command Center line under a research timer, %s = item, %s = trait, %d = more this week | wraps | crafting research
+ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCH_DONE_NAME", "Research done: %s") -- Command Center timer line, %s = character name | no limit | crafting research timer
+ZO_CreateStringId("FURYSCHARACTERTRACKER_RIDING_LESSON_READY_NAME", "Riding lesson ready: %s") -- Command Center timer line, %s = character name | no limit | riding lesson timer
 ZO_CreateStringId("FURYSCHARACTERTRACKER_DUNGEON", "Dungeon") -- column header on the Daily tab | very tight | group finder daily reward
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_FIRST_RANDOM_DUNGEON_OF_THE", "The first random dungeon of the day, normal or veteran, pays a large XP bonus on top of the reward.") -- column tooltip text | wraps | random dungeon XP bonus
 ZO_CreateStringId("FURYSCHARACTERTRACKER_BATTLEGROUND_2", "Battleground") -- column header on the Daily tab | very tight | group finder daily reward
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_FIRST_BATTLEGROUND_OF_THE_DAY", "The first battleground of the day pays a large XP bonus on top of the reward.") -- column tooltip text | wraps | battleground XP bonus
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TRIBUTE", "Tribute") -- column header on the Daily tab | very tight | Tales of Tribute daily reward
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TALES_OF_TRIBUTE_MATCH", "Tales of Tribute match") -- activity name inserted into tooltip sentences | short | Tales of Tribute daily reward
-ZO_CreateStringId("FURYSCHARACTERTRACKER_CHALLENGES_HAVE_RESET_SINCE_THE_LAST", " challenges have reset since the last read") -- fragment: joined after daily or weekly | wraps | endeavors
+ZO_CreateStringId("FURYSCHARACTERTRACKER_CHALLENGES_HAVE_RESET_SINCE_THE_LAST_READ", "%s challenges have reset since the last read") -- Daily tab top line, joined with  ·  , %s = daily or weekly | one line | endeavors
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CHALLENGES_OF_DONE", "%s challenges %d of %d done") -- line in character details: kind, done, total | wraps | endeavors
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TODAY_S_REWARD_FOR_A_FROM", "Today's reward for a %s from the group finder.%s\nDone = earned, with the time until it can be earned again. Ready = waiting to be earned.") -- column header tooltip: activity name, bonus line | long, wraps | group finder daily reward
 ZO_CreateStringId("FURYSCHARACTERTRACKER_READY_2", "Ready") -- cell value + character page value | very tight, ~9 chars | riding lesson ready
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NOT_READ_YET_LOG_IN_ON_3", "Not read yet: log in on this character once.") -- cell tooltip and details line | wraps | character gear
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_DAILY_REWARD_IS_WAITING", "The daily %s reward is waiting%s.") -- cell tooltip: activity name, bonus fragment | wraps | group finder daily reward
-ZO_CreateStringId("FURYSCHARACTERTRACKER_WITH_ITS_LARGE_XP_BONUS", ", with its large XP bonus") -- fragment: inserted into the reward waiting sentence | wraps | XP bonus
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_DAILY_REWARD_IS_WAITING_NAME", "The daily %s reward is waiting.") -- cell hover tip, %s = activity name | wraps | group finder daily reward
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_DAILY_REWARD_IS_WAITING_WITH_XP_BONUS", "The daily %s reward is waiting, with its large XP bonus.") -- cell hover tip, %s = activity name | wraps | group finder daily reward and XP bonus
 ZO_CreateStringId("FURYSCHARACTERTRACKER_DAILY_REWARD_EARNED_THE_NEXT_ONE", "Daily %s reward earned. The next one is ready in %s.") -- cell tooltip: activity name, time left | wraps | group finder daily reward
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TRIALS", "Trials") -- column header on the Daily tab | very tight, width 96 px | trial quests
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TRIALS_TRIAL_QUESTS_THIS_CHARACTER_HANDED", "Trials: trial quests this character handed in during the last 7 days.\nCounted from the day you started using this version.") -- column header tooltip on the board | long, wraps | trial quests
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NO_TRIAL_QUEST_HANDED_IN_DURING", "No trial quest handed in during the last 7 days.") -- cell tooltip | wraps | trial quests
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TRIAL_QUESTS_HANDED_IN_LAST_7", "Trial quests handed in, last 7 days") -- cell tooltip heading | wraps | trial quests
-ZO_CreateStringId("FURYSCHARACTERTRACKER_DAILY_2", "Daily ") -- fragment: Daily .. activity name .. reward, in character details | wraps | group finder daily reward
-ZO_CreateStringId("FURYSCHARACTERTRACKER_REWARD_AND_XP_BONUS", " reward and XP bonus") -- fragment: Daily .. activity name .. this | wraps | group finder daily reward
-ZO_CreateStringId("FURYSCHARACTERTRACKER_REWARD", " reward") -- fragment: Daily .. activity name .. this | wraps | group finder daily reward
+ZO_CreateStringId("FURYSCHARACTERTRACKER_DAILY_ACTIVITY_REWARD_AND_XP_BONUS", "Daily %s reward and XP bonus") -- label in character details, %s = activity name | wraps | group finder daily reward and XP bonus
+ZO_CreateStringId("FURYSCHARACTERTRACKER_DAILY_ACTIVITY_REWARD", "Daily %s reward") -- label in character details, %s = activity name | wraps | group finder daily reward
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TRIAL_QUESTS_LAST_7_DAYS", "Trial quests, last 7 days") -- line label in character details | ~40 chars | trial quests
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CHARACTER_2", "Character") -- column header on the board (name column) | very tight, width 184 px | characters
 ZO_CreateStringId("FURYSCHARACTERTRACKER_YOUR_CHARACTERS_CLICK_ONE_FOR_EVERYTHING", "Your characters. Click one for everything saved about it. Right-click for the menu.") -- column header tooltip on the board | long, wraps | characters
 ZO_CreateStringId("FURYSCHARACTERTRACKER_LEVEL_READ_FROM_THE_GAME_2", "%s\nLevel %s %s %s\nRead from the game %s (%s)") -- cell tooltip: name, level, race, class, date read | wraps | character info
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTE_2", "\n\nNote: ") -- fragment: appended to the name cell tooltip, then the note | wraps | character note
-ZO_CreateStringId("FURYSCHARACTERTRACKER_CLICK_FOR_DETAILS_RIGHT_CLICK_FOR", "\n\nClick for details. Right-click for the menu.") -- fragment: appended to the name cell tooltip | wraps | character info
+ZO_CreateStringId("FURYSCHARACTERTRACKER_CLICK_FOR_DETAILS_RIGHT_CLICK_FOR", "\n\nClick for details. Right-click for the menu.") -- appended to the name cell tooltip | wraps | character info
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_CHARACTER_S_CLASS", "The character's class.") -- column header tooltip on the board | long, wraps | character class
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RACE", "Race") -- column header on the board | very tight, width 96 px | character race
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_CHARACTER_S_RACE", "The character's race.") -- column header tooltip on the board | long, wraps | character race
@@ -345,31 +343,28 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_LEVEL_3", "Level") -- column header on 
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CHARACTER_LEVEL_50_IS_THE_TOP", "Character level. 50 is the top; after that it is Champion Points, which the whole account shares.") -- column header tooltip on the board | long, wraps | character level
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ACH_POINTS", "Ach. points") -- column header on the board | very tight, width 84 px | achievement points
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS_EARNED_ON_THIS_CHARACTER", "Achievement points earned on this character.") -- column header tooltip on the board | long, wraps | achievement points
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS_2", "Achievement points: ") -- cell tooltip prefix, joined with a number | wraps | achievement points
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS_N", "Achievement points: %s") -- cell hover tip, %s = points | short | achievements
 ZO_CreateStringId("FURYSCHARACTERTRACKER_HOURS_2", "Hours") -- column header on the board | very tight, width 76 px | played time
 ZO_CreateStringId("FURYSCHARACTERTRACKER_HOURS_PLAYED_PLAYED", "Hours played (/played)") -- cell tooltip | wraps | played time
 ZO_CreateStringId("FURYSCHARACTERTRACKER_HOURS_PLAYED_ON_THIS_CHARACTER", "Hours played on this character.") -- column header tooltip on the board | long, wraps | played time
 ZO_CreateStringId("FURYSCHARACTERTRACKER_UPDATED_2", "Updated") -- column header on the board | very tight, width 96 px | last scan date
 ZO_CreateStringId("FURYSCHARACTERTRACKER_UPDATED_THE_LAST_DAY_THIS_CHARACTER", "Updated: the last day this character was read from the game.") -- column header tooltip on the board | long, wraps | last scan date
-ZO_CreateStringId("FURYSCHARACTERTRACKER_READ_FROM_THE_GAME", "Read from the game ") -- fragment: joined as this .. time ago .. next fragment | wraps | last scan date
-ZO_CreateStringId("FURYSCHARACTERTRACKER_FCT_UNREAD_LISTS_THE_CHARACTERS_THAT", ".\n/fct unread lists the characters that are out of date.") -- fragment: follows the time ago in the Updated cell tooltip | wraps | last scan date
+ZO_CreateStringId("FURYSCHARACTERTRACKER_READ_FROM_THE_GAME_AGO", "Read from the game %s.\n/fct unread lists the characters that are out of date.") -- Updated cell hover tip, %s = today, yesterday or N days ago; slash command stays | wraps | last scan date
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS_3", "Achievement points") -- line label in character details | ~40 chars | achievement points
-ZO_CreateStringId("FURYSCHARACTERTRACKER_PURE", "Pure ") -- fragment: Pure .. class name .. all three lines text | wraps | class build
+ZO_CreateStringId("FURYSCHARACTERTRACKER_PURE_CLASS_ALL_THREE_LINES_ARE_ITS_OWN", "Pure %s: all three lines are its own, so it has class mastery.") -- cell hover tip, %s = class name | wraps | class build
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CLASS_2", "class") -- fallback for the class name in the Pure line | short | class build
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ALL_THREE_LINES_ARE_ITS_OWN", ": all three lines are its own, so it has class mastery.") -- fragment: follows Pure .. class name | wraps | class build
-ZO_CreateStringId("FURYSCHARACTERTRACKER_SUBCLASSING_FROM_ANOTHER_CLASS_SO_NO", "Subclassing: %s from another class, so no class mastery.") -- line in character details, %s = 2 lines etc | wraps | class build subclassing
-ZO_CreateStringId("FURYSCHARACTERTRACKER_LINE", "line") -- singular noun in a count (1 line) | short | class skill lines
+ZO_CreateStringId("FURYSCHARACTERTRACKER_SUBCLASSING_1_LINE_FROM_ANOTHER_CLASS", "Subclassing: 1 line from another class, so no class mastery.") -- cell hover tip, one class line from another class | wraps | class build
+ZO_CreateStringId("FURYSCHARACTERTRACKER_SUBCLASSING_N_LINES_FROM_ANOTHER_CLASS", "Subclassing: %d lines from another class, so no class mastery.") -- cell hover tip, %d = class lines from another class (2 or more) | wraps | class build
 ZO_CreateStringId("FURYSCHARACTERTRACKER_IN_TRAINING", "in training") -- state word in brackets after a skill line name | short | class skill lines
-ZO_CreateStringId("FURYSCHARACTERTRACKER_CLASS_LINE", "Class line ") -- column header, joined with the number 1 to 3 | tight, width 156 px | class skill lines
-ZO_CreateStringId("FURYSCHARACTERTRACKER_A_CLASS_SKILL_LINE_THIS_CHARACTER", "A class skill line this character is using, and its rank (the top rank is ") -- fragment: this .. 50 .. next fragment, column tooltip | wraps | class skill lines
-ZO_CreateStringId("FURYSCHARACTERTRACKER_WITH_SUBCLASSING_UP_TO_TWO_OF", ").\nWith subclassing, up to two of the three can come from another class.") -- fragment: follows the top rank number, column tooltip | wraps | class skill lines
+ZO_CreateStringId("FURYSCHARACTERTRACKER_CLASS_LINE_N", "Class line %s") -- column header, %s = 1, 2 or 3 | tight, ~156 px | class skill lines
+ZO_CreateStringId("FURYSCHARACTERTRACKER_A_CLASS_SKILL_LINE_THIS_CHARACTER_IS_USING", "A class skill line this character is using, and its rank (the top rank is %s).\nWith subclassing, up to two of the three can come from another class.") -- column header hover tip, %s = top rank | wraps | class skill lines
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NO_CLASS_LINE_HERE", "No class line here.") -- cell tooltip | wraps | class skill lines
 ZO_CreateStringId("FURYSCHARACTERTRACKER_BUILD", "Build") -- column header on the board | very tight, width 82 px | class build
 ZO_CreateStringId("FURYSCHARACTERTRACKER_BUILD_PURE_WHEN_ALL_THREE_CLASS", "Build: Pure when all three class lines in use are the character's own, Subclass when one or two come from another class.\nA pure class build has class mastery; subclassing gives it up.") -- column header tooltip on the board | long, wraps | class build
 ZO_CreateStringId("FURYSCHARACTERTRACKER_PURE_2", "Pure") -- cell value in the Build column | very tight, width 82 px | class build
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SUBCLASS", "Subclass") -- cell value in the Build column | very tight, width 82 px | class build
 ZO_CreateStringId("FURYSCHARACTERTRACKER_MAXED", "Maxed") -- cell value + column header | very tight, 62 to 72 px (~8 chars) | riding or skill line maxed
-ZO_CreateStringId("FURYSCHARACTERTRACKER_MAXED_HOW_MANY_OF_THE_THREE", "Maxed: how many of the three class lines in use are at rank ") -- fragment: column tooltip, joined with top rank number and a dot | wraps | class skill lines
+ZO_CreateStringId("FURYSCHARACTERTRACKER_MAXED_HOW_MANY_OF_THE_THREE_AT_RANK", "Maxed: how many of the three class lines in use are at rank %s.") -- column header hover tip, %s = top rank | wraps | class skill lines
 ZO_CreateStringId("FURYSCHARACTERTRACKER_OTHER_CLASS_LINES", "Other class lines") -- column header on the board | very tight, width 110 px | class skill lines
 ZO_CreateStringId("FURYSCHARACTERTRACKER_OTHER_CLASS_LINES_THIS_CHARACTER_HAS", "Other class lines this character has: lines in training, and lines trained earlier that are not in use now.\nHover a cell for the whole list.") -- column header tooltip on the board | long, wraps | class skill lines
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NO_OTHER_CLASS_LINES_TRAINED", "No other class lines trained.") -- cell tooltip | wraps | class skill lines
@@ -379,11 +374,11 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_LEVEL_4", "%s (level %d)") -- companion
 ZO_CreateStringId("FURYSCHARACTERTRACKER_COMPANIONS", "Companions") -- column header on the board | very tight, width 100 px | companions
 ZO_CreateStringId("FURYSCHARACTERTRACKER_COMPANIONS_THIS_CHARACTER_CAN_SUMMON_EACH", "Companions this character can summon.\nEach character has to finish a companion's first quest before it can use them.\nHover a cell for their names and levels.") -- column header tooltip on the board | long, wraps | companions
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NO_COMPANIONS_UNLOCKED", "No companions unlocked") -- cell tooltip | wraps | companions
-ZO_CreateStringId("FURYSCHARACTERTRACKER_UNLOCKED", "Unlocked: ") -- cell tooltip prefix, joined with a name list | wraps | companions
-ZO_CreateStringId("FURYSCHARACTERTRACKER_LEVEL_5", "Level ") -- prefix joined with a level number, in character details | short | companions
+ZO_CreateStringId("FURYSCHARACTERTRACKER_UNLOCKED_LIST", "Unlocked: %s") -- cell hover tip, %s = list of companion names | no limit | companions
+ZO_CreateStringId("FURYSCHARACTERTRACKER_LEVEL_N", "Level %s") -- value on the character page, %s = companion level | short | companion level
 ZO_CreateStringId("FURYSCHARACTERTRACKER_OF_2", "%s %s of %s") -- line: companion name, rapport, max rapport | wraps | companions
 ZO_CreateStringId("FURYSCHARACTERTRACKER_UNLOCKED_2", "unlocked") -- state word next to a companion name in character details | short | companions
-ZO_CreateStringId("FURYSCHARACTERTRACKER_RAPPORT", "Rapport: ") -- line prefix in character details, joined with a list | wraps | companion rapport
+ZO_CreateStringId("FURYSCHARACTERTRACKER_RAPPORT_LIST", "Rapport: %s") -- line on the character page, %s = rapport of each companion | no limit | companion rapport
 ZO_CreateStringId("FURYSCHARACTERTRACKER_A_COMPANION_S_LEVEL_SHOWS_HERE", "A companion's level shows here after you have had them out once with this version.") -- line in character details | wraps | companions
 ZO_CreateStringId("FURYSCHARACTERTRACKER_HEAD", "Head") -- gear slot name in the Wearing cell tooltip | ~20 chars | character gear
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SHOULDERS", "Shoulders") -- gear slot name in the Wearing cell tooltip | ~20 chars | character gear
@@ -402,7 +397,7 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_WEARING_2", "Wearing") -- column header
 ZO_CreateStringId("FURYSCHARACTERTRACKER_WEARING_THE_SETS_THIS_CHARACTER_HAD", "Wearing: the sets this character had on when it was last read, with how many pieces of each.\nHover a cell for every slot.") -- column header tooltip on the board | long, wraps | character gear
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NO_SETS", "no sets") -- cell value in the Wearing column | short | character gear
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTHING_EQUIPPED", "Nothing equipped.") -- cell tooltip | wraps | character gear
-ZO_CreateStringId("FURYSCHARACTERTRACKER_OF_3", " of ") -- fragment: value .. this .. total, in details lines | short | collections
+ZO_CreateStringId("FURYSCHARACTERTRACKER_KNOWN_VALUE_OF_TOTAL", "%s: %s of %s") -- details line, %s = what, %s = count known, %s = total | no limit | recipes, plans, motifs, scribing
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RECIPES", "Recipes") -- column header in character list + summary progress label | tight, 84 px (~11 chars) | provisioning recipes
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RECIPES_PROVISIONING_RECIPES_FOOD_AND_DRINK", "Recipes: provisioning recipes (food and drink) this character knows.") -- column header hover tip | long, wraps | provisioning recipes known
 ZO_CreateStringId("FURYSCHARACTERTRACKER_PROVISIONING_RECIPES_KNOWN", "Provisioning recipes known") -- cell hover tooltip | long, wraps | provisioning recipes known, followed by count
@@ -413,7 +408,7 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_FURNISHING_PLANS", "Furnishing plans") 
 ZO_CreateStringId("FURYSCHARACTERTRACKER_MOTIFS", "Motifs") -- column header in character list | very tight, 72 px (~9 chars) | crafting motifs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_MOTIFS_CRAFTING_STYLES_THIS_CHARACTER_KNOWS", "Motifs: crafting styles this character knows in full.") -- column header hover tip | long, wraps | crafting motifs known in full
 ZO_CreateStringId("FURYSCHARACTERTRACKER_MOTIF_STYLES_KNOWN_IN_FULL", "Motif styles known in full") -- cell hover tooltip | long, wraps | crafting motifs known in full, followed by count
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_GAME_S_OWN_COUNT_IT", "\nThe game's own count; it can be off by one or two from crafting addons.") -- fragment: appended to the motif cell tooltip, starts with newline | no limit | crafting motifs
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_GAME_S_OWN_COUNT_IT", "\nThe game's own count; it can be off by one or two from crafting addons.") -- appended to the motif cell tooltip, starts with newline | no limit | crafting motifs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_MOTIF_STYLES", "Motif styles") -- summary progress bar label on character page | ~25 chars | crafting motifs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SCRIBING", "Scribing") -- column header + summary progress label | tight, 80 px (~10 chars) | scribing (grimoires and scripts)
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SCRIBING_GRIMOIRES_AND_SCRIPTS_THIS_CHARACTER", "Scribing: grimoires and scripts this character has learned.") -- column header hover tip | long, wraps | scribing
@@ -421,16 +416,16 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_SCRIBING_LEARNED_OF_GRIMOIRES_SCRIPTS",
 ZO_CreateStringId("FURYSCHARACTERTRACKER_GRIMOIRES_SCRIPTS", "\nGrimoires %d / %d\nScripts %d / %d") -- tooltip lines appended, start with newline | no limit | scribing grimoires and scripts counts
 ZO_CreateStringId("FURYSCHARACTERTRACKER_GRIMOIRES", "Grimoires") -- summary progress bar label on character page | ~25 chars | scribing grimoires
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SCRIPTS", "Scripts") -- summary progress bar label on character page | ~25 chars | scribing scripts
-ZO_CreateStringId("FURYSCHARACTERTRACKER_YOUR_OWN_PICK_CLICK_A_CELL", ": your own pick. Click a cell to choose.\n") -- fragment: joined as column title .. X .. field tip, header hover tip | long, wraps | your own picks per character
+ZO_CreateStringId("FURYSCHARACTERTRACKER_PICK_HEADER_YOUR_OWN_PICK", "%s: your own pick. Click a cell to choose.\n%s") -- header hover tip, %s = column title, %s = what the column is for | long, wraps | your own picks per character
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ROLE_YOUR_OWN_PICK_CHANGE_IT", "Role: your own pick. Change it on the Roles & gear tab.") -- column header hover tip | long, wraps | player role, set on Roles & gear tab
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_ROLE_S_YOU_PLAY_THIS", "The role(s) you play this character in.") -- fragment: field tip after the pick header hover text | long, wraps | player role
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_DPS_GEAR_YOU_HAVE_FARMED", "The DPS gear you have farmed for this character.") -- fragment: field tip after the pick header hover text | long, wraps | DPS gear farmed
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_TANK_OR_HEALER_GEAR_YOU", "The tank or healer gear you have farmed for this character.\nFor a DPS/Healer: DPS gear = DPS role, this = healer role.") -- fragment: field tip after the pick header hover text | long, wraps | tank or healer gear farmed
-ZO_CreateStringId("FURYSCHARACTERTRACKER_A_RACE_CHANGE_YOU_PLAN_BLANK", "A race change you plan (blank = none).") -- fragment: field tip after the pick header hover text | long, wraps | planned race change
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_ROLE_S_YOU_PLAY_THIS", "The role(s) you play this character in.") -- field tip after the pick header hover text | long, wraps | player role
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_DPS_GEAR_YOU_HAVE_FARMED", "The DPS gear you have farmed for this character.") -- field tip after the pick header hover text | long, wraps | DPS gear farmed
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_TANK_OR_HEALER_GEAR_YOU", "The tank or healer gear you have farmed for this character.\nFor a DPS/Healer: DPS gear = DPS role, this = healer role.") -- field tip after the pick header hover text | long, wraps | tank or healer gear farmed
+ZO_CreateStringId("FURYSCHARACTERTRACKER_A_RACE_CHANGE_YOU_PLAN_BLANK", "A race change you plan (blank = none).") -- field tip after the pick header hover text | long, wraps | planned race change
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTE_3", "Note") -- column header in character list | tight, 96 px (~12 chars) | your note on a character
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTE_ANYTHING_YOU_WANT_TO_REMEMBER", "Note: anything you want to remember about this character. Click a cell to write one.") -- column header hover tip | long, wraps | your note on a character
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NO_NOTE_YET", "No note yet.") -- cell hover tooltip when empty | long, wraps | your note on a character
-ZO_CreateStringId("FURYSCHARACTERTRACKER_CLICK_TO_EDIT", "\n\nClick to edit.") -- fragment: appended to the note tooltip, starts with blank line | no limit | your note on a character
+ZO_CreateStringId("FURYSCHARACTERTRACKER_CLICK_TO_EDIT", "\n\nClick to edit.") -- appended to the note tooltip, starts with blank line | no limit | your note on a character
 ZO_CreateStringId("FURYSCHARACTERTRACKER_YOUR_PICKS", "Your picks") -- section title on character page | one line, ~30 chars | your own picks (role, gear, race)
 ZO_CreateStringId("FURYSCHARACTERTRACKER_GOLD", "Gold") -- column header + label on character page | tight, 112 px (~15 chars) | gold currency
 ZO_CreateStringId("FURYSCHARACTERTRACKER_GOLD_CARRIED", "Gold carried") -- value name in tooltips and header tip | ~25 chars | gold currency
@@ -444,30 +439,29 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_SINCE_NOW", "%s: %s since %s\nNow: %s")
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TRACKED_SINCE", "Tracked since") -- column header in character list | 112 px (~15 chars) | progress history start day
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TRACKED_SINCE_THE_FIRST_DAY_THIS", "Tracked since: the first day this character's progress was saved.") -- column header hover tip | long, wraps | progress history start day
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TRACKING_STARTS_THE_NEXT_TIME_YOU", "Tracking starts the next time you log in on this character.") -- cell hover tooltip | long, wraps | progress history not started yet
-ZO_CreateStringId("FURYSCHARACTERTRACKER_DAY", "day") -- count word, singular: shown as 1 day | short | progress history
-ZO_CreateStringId("FURYSCHARACTERTRACKER_SAVED_ONE_FOR_EVERY_DAY_YOU", " saved, one for every day you played this character.") -- fragment: after N days count in tooltip | no limit | progress history
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N1_DAY_SAVED_ONE_FOR_EVERY_DAY", "1 day saved, one for every day you played this character.") -- Tracked since cell hover tip, count 1 | no limit | progress history
 ZO_CreateStringId("FURYSCHARACTERTRACKER_DAYS", "%s, %d days") -- label on character page: %s = value name, %d = days | ~30 chars | progress over time
 ZO_CreateStringId("FURYSCHARACTERTRACKER_PROGRESS_OVER_TIME", "Progress over time") -- section title on character page | one line, ~30 chars | progress over time
-ZO_CreateStringId("FURYSCHARACTERTRACKER_TRAIT", "trait ") -- fragment: fallback name trait .. number, when trait name unknown | short | crafting trait research
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ITEM", "item ") -- fragment: fallback name item .. number, when item name unknown | short | crafting trait research
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NOT_READ_YET_LOG_IN_ON_4", "\nNot read yet: log in on this character.") -- fragment: craft name .. X, cell hover tooltip | no limit | crafting trait research
+ZO_CreateStringId("FURYSCHARACTERTRACKER_TRAIT_N", "trait %s") -- fallback trait name when unknown, %s = number | short | crafting trait research
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ITEM_N", "item %s") -- fallback item name when unknown, %s = number | short | crafting trait research
+ZO_CreateStringId("FURYSCHARACTERTRACKER_NOT_READ_YET_LOG_IN_ON_4", "\nNot read yet: log in on this character.") -- own line under the craft name, cell hover tooltip | no limit | crafting trait research
 ZO_CreateStringId("FURYSCHARACTERTRACKER_OF_TRAITS", "%s: %d of %d traits") -- cell hover tooltip | long, wraps | %s = craft name, traits known of total
 ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_TRAIT_RESEARCHED", "Every trait researched.") -- cell hover tooltip | long, wraps | crafting trait research complete for a craft
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCHING_OF_SLOTS", "\nResearching %d of %d slots") -- tooltip line, starts with newline | no limit | crafting research slots in use
-ZO_CreateStringId("FURYSCHARACTERTRACKER_LEFT", " left") -- fragment: time .. X, e.g. 2h left | short | crafting research timer
+ZO_CreateStringId("FURYSCHARACTERTRACKER_DURATION_LEFT", "%s left") -- research timer, %s = time (e.g. 2h 5m) | short | crafting research timer
 ZO_CreateStringId("FURYSCHARACTERTRACKER_DONE_LOG_IN_TO_UPDATE", "done (log in to update)") -- tooltip text in place of time left | ~30 chars | crafting research timer
 ZO_CreateStringId("FURYSCHARACTERTRACKER_MISSING", "\nMissing") -- tooltip heading line, starts with newline | short | crafting traits still missing
 ZO_CreateStringId("FURYSCHARACTERTRACKER_OF_TRAITS_2", "%d of %d traits") -- tooltip line: traits missing count for one item | short | crafting trait research
-ZO_CreateStringId("FURYSCHARACTERTRACKER_SLOTS_BUSY", "%s: %d/%d slots busy%s%s") -- chat line: craft name, busy/total slots, then 2 optional fragments | no limit | crafting research slots
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NEXT_DONE_IN", ", next done in ") -- fragment: inside chat line after slots busy, before a duration | no limit | crafting research timer
-ZO_CreateStringId("FURYSCHARACTERTRACKER_IDLE_2", ". Idle: ") -- fragment: inside chat line, followed by idle crafts list | no limit | free research slots
+ZO_CreateStringId("FURYSCHARACTERTRACKER_SLOTS_BUSY_N", "%s: %d/%d slots busy") -- chat line (/fct research), %s = character, %d/%d = busy/all slots | no limit | crafting research
+ZO_CreateStringId("FURYSCHARACTERTRACKER_SLOTS_BUSY_NEXT_DONE_IN", "%s: %d/%d slots busy, next done in %s") -- chat line (/fct research), %s = character, %d/%d = busy/all slots, %s = duration | no limit | crafting research timer
+ZO_CreateStringId("FURYSCHARACTERTRACKER_SLOTS_BUSY_IDLE", "%s: %d/%d slots busy. Idle: %s") -- chat line (/fct research), %s = character, %d/%d = busy/all slots, %s = idle crafts | no limit | free research slots
+ZO_CreateStringId("FURYSCHARACTERTRACKER_SLOTS_BUSY_NEXT_DONE_IN_IDLE", "%s: %d/%d slots busy, next done in %s. Idle: %s") -- chat line (/fct research), %s = character, %d/%d = busy/all slots, %s = duration, %s = idle crafts | no limit | crafting research
 ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_CHARACTER_HAS_EVERY_TRAIT_RESEARCHED", "Every character has every trait researched.") -- chat line | no limit | crafting trait research complete on all characters
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TRAITS_RESEARCHED_SMITHING_CLOTHING_WOODWORKING", "Traits researched (smithing, clothing, woodworking, jewelry)") -- cell hover tooltip | long, wraps | crafting trait research, 4 crafts
-ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCH_TRAITS_RESEARCHED_OUT_OF", "Research: traits researched, out of ") -- fragment: X .. total count .. next string, header hover tip | long, wraps | crafting trait research
-ZO_CreateStringId("FURYSCHARACTERTRACKER_N9_TRAITS_ON_EACH_OF_36", ".\n9 traits on each of 36 items, in smithing, clothing, woodworking and jewelry.") -- fragment: after total count in header hover tip, starts with period | long, wraps | crafting trait research
-ZO_CreateStringId("FURYSCHARACTERTRACKER_TRAITS_RESEARCHED_IN_THIS_CRAFT_HOVER", ": traits researched in this craft.\nHover a cell for what is researching now and every trait still missing.") -- fragment: craft name .. X, header hover tip | long, wraps | crafting trait research
+ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCH_TRAITS_RESEARCHED_OUT_OF_N", "Research: traits researched, out of %s.\n9 traits on each of 36 items, in smithing, clothing, woodworking and jewelry.") -- column header hover tip, %s = total traits | long, wraps | crafting trait research
+ZO_CreateStringId("FURYSCHARACTERTRACKER_CRAFT_TRAITS_RESEARCHED_IN_THIS_CRAFT", "%s: traits researched in this craft.\nHover a cell for what is researching now and every trait still missing.") -- column header hover tip, %s = craft name | long, wraps | crafting trait research
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ALL", "all") -- cell value in a craft column | very tight, ~8 chars | crafting trait research complete
-ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_TRAIT_RESEARCHED_2", "\nEvery trait researched.") -- fragment: craft name .. X, cell hover tooltip | no limit | crafting trait research
+ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_TRAIT_RESEARCHED_2", "\nEvery trait researched.") -- own line under the craft name, cell hover tooltip | no limit | crafting trait research
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SLOTS_2", "Slots") -- column header in character list | tight, 84 px (~11 chars) | crafting research slots
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SLOTS_RESEARCH_SLOTS_IN_USE_OUT", "Slots: research slots in use, out of the slots this character has.") -- column header hover tip | long, wraps | crafting research slots
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCH_SLOTS_BUSY_RIGHT_NOW_ACROSS", "Research slots busy right now, across the crafts that still have traits to learn.\nViolet = every slot working. Counts down live, even for characters you are not on.") -- cell hover tooltip | long, wraps | crafting research slots busy
@@ -477,31 +471,30 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_NO_FREE_RESEARCH_SLOT", "No free resear
 ZO_CreateStringId("FURYSCHARACTERTRACKER_FREE_RESEARCH_SLOTS", "Free research slots") -- tooltip heading line | short | free crafting research slots
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NEXT_DONE", "Next done") -- column header in character list | tight, 104 px (~14 chars) | crafting research timer
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NEXT_DONE_TIME_UNTIL_THIS_CHARACTER", "Next done: time until this character's next research finishes.") -- column header hover tip | long, wraps | crafting research timer
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NEXT_RESEARCH_FINISHES_IN", "Next research finishes in ") -- fragment: X .. duration, cell hover tooltip | no limit | crafting research timer
+ZO_CreateStringId("FURYSCHARACTERTRACKER_NEXT_RESEARCH_FINISHES_IN_TIME", "Next research finishes in %s") -- cell hover tip, %s = duration | no limit | crafting research timer
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTHING_RESEARCHING_2", "Nothing researching") -- cell hover tooltip | long, wraps | crafting research timer, nothing running
 ZO_CreateStringId("FURYSCHARACTERTRACKER_FINISHED_SINCE_THIS_CHARACTER_WAS_LAST", "\n%d finished since this character was last read") -- tooltip line, starts with newline | no limit | crafting research finished
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCH_DETAILS_NOT_READ_YET_LOG", "Research details not read yet: log in on this character once.") -- line on character page research section | no limit | crafting trait research
-ZO_CreateStringId("FURYSCHARACTERTRACKER_OF_TRAITS_3", "%s: %d of %d traits%s") -- line on character page: craft, known, total, then a fragment | no limit | crafting trait research
-ZO_CreateStringId("FURYSCHARACTERTRACKER_COMPLETE", "  ·  complete") -- fragment: appended to research line on character page | short | crafting trait research complete
-ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCH_SLOTS", "  ·  %d research slots") -- fragment: appended to research line on character page | short | crafting research slots
+ZO_CreateStringId("FURYSCHARACTERTRACKER_OF_TRAITS_COMPLETE", "%s: %d of %d traits  ·  complete") -- bold research line on the character page, %s = craft, %d of %d = traits | no limit | crafting trait research complete
+ZO_CreateStringId("FURYSCHARACTERTRACKER_OF_TRAITS_RESEARCH_SLOTS", "%s: %d of %d traits  ·  %d research slots") -- bold research line on the character page, %s = craft, %d of %d = traits, %d = research slots | no limit | crafting research slots
 ZO_CreateStringId("FURYSCHARACTERTRACKER_DONE_2", "done") -- line on character page in place of time left | short | crafting research timer
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RESEARCHING", "    Researching %s: %s  ·  %s") -- indented line on character page: item, trait, time left | no limit | crafting research in progress
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RIDING_2", "Riding") -- column header in character list | very tight, 72 px (~9 chars) | riding skill
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SPEED_STAMINA_CARRY_CAPACITY", "Speed + stamina + carry capacity") -- cell hover tooltip | long, wraps | riding skill: speed, stamina, carry capacity
-ZO_CreateStringId("FURYSCHARACTERTRACKER_RIDING_SPEED_STAMINA_CARRY_CAPACITY_OUT", "Riding: speed + stamina + carry capacity, out of ") -- fragment: X .. max total .. next string, header hover tip | long, wraps | riding skill
-ZO_CreateStringId("FURYSCHARACTERTRACKER_N60_EACH", " (60 each).") -- fragment: after max total in header hover tip | long, wraps | riding skill
+ZO_CreateStringId("FURYSCHARACTERTRACKER_RIDING_SPEED_STAMINA_CARRY_CAPACITY_OUT_OF_N", "Riding: speed + stamina + carry capacity, out of %s (60 each).") -- column header hover tip, %s = top riding total | long, wraps | riding skill
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RIDING_LESSON", "Riding lesson") -- column header + label on character page | 110 px (~14 chars) | riding lesson
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RIDING_LESSON_TIME_UNTIL_THIS_CHARACTER", "Riding lesson: time until this character can buy its next lesson at a stable.\nReady = it can buy one now. Maxed = nothing left to learn.") -- column header hover tip | long, wraps | riding lesson timer
-ZO_CreateStringId("FURYSCHARACTERTRACKER_RIDING_MAXED_2", "Riding maxed (") -- fragment: X .. riding n / max .. ), cell hover tooltip | no limit | riding skill
+ZO_CreateStringId("FURYSCHARACTERTRACKER_RIDING_MAXED_N_OF_N", "Riding maxed (%s / %s)") -- cell hover tip, %s / %s = riding total / top total | no limit | riding skill
 ZO_CreateStringId("FURYSCHARACTERTRACKER_A_RIDING_LESSON_IS_READY_VISIT", "A riding lesson is ready: visit a stablemaster.") -- cell hover tooltip | long, wraps | riding lesson ready at stable
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NEXT_RIDING_LESSON_AT", "Next riding lesson at ") -- fragment: X .. day and time, cell hover tooltip | no limit | riding lesson timer
-ZO_CreateStringId("FURYSCHARACTERTRACKER_AT", "at ") -- fragment: X .. day and time, value on character page (guess) | short | riding lesson timer
+ZO_CreateStringId("FURYSCHARACTERTRACKER_NEXT_RIDING_LESSON_AT_TIME", "Next riding lesson at %s") -- cell hover tip, %s = day and time | no limit | riding lesson timer
+ZO_CreateStringId("FURYSCHARACTERTRACKER_AT_TIME", "at %s") -- value on the character page, %s = day and time | short | riding lesson timer
 ZO_CreateStringId("FURYSCHARACTERTRACKER_AND_MORE_2", "  and %d more") -- tooltip line in a list of zones | no limit | skyshards and public dungeons
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SKYSHARDS", "Skyshards") -- column header + summary progress label | tight, 100 px (~13 chars) | skyshards
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SKYSHARDS_COLLECTED_OUT_OF_EVERY_SKYSHARD", "Skyshards collected, out of every skyshard in the game. Three skyshards make one skill point.\nHover a cell for the zones that still have some.") -- column header hover tip | long, wraps | skyshards
 ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_SKYSHARD_COLLECTED", "Every skyshard collected.") -- cell hover tooltip | long, wraps | skyshards all collected
-ZO_CreateStringId("FURYSCHARACTERTRACKER_SKYSHARDS_OF_LEFT_WORTH", "Skyshards: %d of %d\n%d left, worth %s.") -- cell hover tooltip | long, wraps | skyshards collected, left, skill points worth
-ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_POINT", "skill point") -- count word, singular: shown as 1 skill point | short | skill points
+ZO_CreateStringId("FURYSCHARACTERTRACKER_SKYSHARDS_OF_LEFT_WORTH_1_SKILL_POINT", "Skyshards: %d of %d\n%d left, worth 1 skill point.") -- cell hover tip, %d of %d = skyshards found of total, %d = left; worth one skill point | no limit | skyshards
+ZO_CreateStringId("FURYSCHARACTERTRACKER_SKYSHARDS_OF_LEFT_WORTH_N_SKILL_POINTS", "Skyshards: %d of %d\n%d left, worth %d skill points.") -- cell hover tip, %d of %d = skyshards found of total, %d = left, %d = skill points (0 or 2 and more) | no limit | skyshards
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N1_SKILL_POINT_WAITING_TO_BE_SPENT", "1 skill point waiting to be spent.") -- cell hover tip, count 1 | no limit | unassigned skill points
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ZONES_WITH_SKYSHARDS_LEFT", "\nZones with skyshards left") -- tooltip heading line, starts with newline | no limit | zones with skyshards left
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SHARD_PTS_LEFT", "Shard pts left") -- column header in character list | tight, 108 px (~14 chars) | skill points left from skyshards
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_POINTS_THIS_CHARACTER_CAN_STILL", "Skill points this character can still earn from skyshards.") -- column header hover tip | long, wraps | skill points left from skyshards
@@ -509,43 +502,43 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_POINTS_STILL_TO_EARN_FROM", "Skil
 ZO_CreateStringId("FURYSCHARACTERTRACKER_PUBLIC_DUNGEONS", "Public dungeons") -- column header + summary progress label | tight, 124 px (~16 chars) | public dungeons
 ZO_CreateStringId("FURYSCHARACTERTRACKER_PUBLIC_DUNGEONS_WHERE_THIS_CHARACTER_HAS", "Public dungeons where this character has done the group event. Each group event gives one skill point.\nHover a cell for the ones still to do.") -- column header hover tip | long, wraps | public dungeon group events
 ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_PUBLIC_DUNGEON_GROUP_EVENT_DONE", "Every public dungeon group event done.") -- cell hover tooltip | long, wraps | public dungeon group events all done
-ZO_CreateStringId("FURYSCHARACTERTRACKER_PUBLIC_DUNGEON_GROUP_EVENTS_DONE_OF", "Public dungeon group events done: %d of %d\n%s still to earn here.") -- cell hover tooltip | long, wraps | public dungeon group events, skill points left
+ZO_CreateStringId("FURYSCHARACTERTRACKER_PUBLIC_DUNGEON_GROUP_EVENTS_DONE_1_SKILL_POINT", "Public dungeon group events done: %d of %d\n1 skill point still to earn here.") -- cell hover tip, %d of %d = done of total; one skill point still to earn | no limit | public dungeon group events
+ZO_CreateStringId("FURYSCHARACTERTRACKER_PUBLIC_DUNGEON_GROUP_EVENTS_DONE_N_SKILL_POINTS", "Public dungeon group events done: %d of %d\n%d skill points still to earn here.") -- cell hover tip, %d of %d = done of total, %d = skill points still to earn (2 or more) | no limit | public dungeon group events
 ZO_CreateStringId("FURYSCHARACTERTRACKER_STILL_TO_DO", "\nStill to do") -- tooltip heading line, starts with newline | no limit | public dungeons still to do
 ZO_CreateStringId("FURYSCHARACTERTRACKER_AVA_RANK", "AvA rank") -- column header in character list | very tight, 88 px (~11 chars) | Alliance War (PvP) rank
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ALLIANCE_WAR_RANK_OUT_OF", "Alliance War rank, out of ") -- fragment: X .. max rank .. next string, header hover tip | long, wraps | Alliance War rank
-ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_RANK_GIVES_ONE_SKILL_POINT", ". Every rank gives one skill point.") -- fragment: after max rank in header hover tip | long, wraps | Alliance War rank
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ALLIANCE_WAR_RANK_OF_STILL_TO", "Alliance War rank %d of %d\n%s still to earn here.") -- cell hover tooltip | long, wraps | Alliance War rank, skill points left
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ALLIANCE_WAR_RANK_OUT_OF_N", "Alliance War rank, out of %s. Every rank gives one skill point.") -- column header hover tip, %s = top rank | long, wraps | Alliance War rank
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ALLIANCE_WAR_RANK_OF_1_SKILL_POINT_TO_EARN", "Alliance War rank %d of %d\n1 skill point still to earn here.") -- cell hover tip, %d of %d = rank of top rank; one skill point still to earn | no limit | Alliance War rank
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ALLIANCE_WAR_RANK_OF_N_SKILL_POINTS_TO_EARN", "Alliance War rank %d of %d\n%d skill points still to earn here.") -- cell hover tip, %d of %d = rank of top rank, %d = skill points still to earn (0 or 2 and more) | no limit | Alliance War rank
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_POINTS_STILL_TO_EARN", "Skill points still to earn") -- section title on character page | one line, ~30 chars | skill points still to earn
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ALLIANCE_WAR_RANK", "Alliance War rank") -- summary progress bar label | ~25 chars | Alliance War rank
-ZO_CreateStringId("FURYSCHARACTERTRACKER_SKYSHARDS_LEFT_IN", "Skyshards left in: ") -- fragment: X .. zone list, character page line | no limit | skyshards left
-ZO_CreateStringId("FURYSCHARACTERTRACKER_GROUP_EVENTS_LEFT", "Group events left: ") -- fragment: X .. dungeon list, character page line | no limit | public dungeon group events left
+ZO_CreateStringId("FURYSCHARACTERTRACKER_SKYSHARDS_LEFT_IN_ZONES", "Skyshards left in: %s") -- character page line, %s = list of zones | no limit | skyshards left
+ZO_CreateStringId("FURYSCHARACTERTRACKER_GROUP_EVENTS_LEFT_LIST", "Group events left: %s") -- character page line, %s = list of public dungeons | no limit | public dungeon group events left
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ALLIANCE_WAR_ASSAULT_SUPPORT_RANKS_WITH", "Alliance War: Assault (Support ranks with it)") -- column header hover tip for a skill line | long, wraps | Alliance War skill lines
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ANTIQUITIES_EXCAVATION_SCRYING_RANKS_WITH_IT", "Antiquities: Excavation (Scrying ranks with it)") -- column header hover tip for a skill line | long, wraps | Antiquities skill lines
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_GAME_HIDES_THIS_LINE_WHEN", "\nThe game hides this line when you are cured; this shows the best rank ever seen.") -- fragment: skill line name .. X, hover tip | long, wraps | vampire and werewolf skill lines
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_GAME_HIDES_THIS_LINE_WHEN", "\nThe game hides this line when you are cured; this shows the best rank ever seen.") -- own line under the skill line name, hover tip | long, wraps | vampire and werewolf skill lines
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_LINE_RANK_THE_TOP_RANK", "%s\nSkill line rank. The top rank is %d.") -- column header hover tip | long, wraps | %s = skill line, %d = top rank
 ZO_CreateStringId("FURYSCHARACTERTRACKER_HOW_MANY_OF_THE_SKILL_LINES", "%s: how many of the %d %s skill lines are at their top rank.\nHover a cell for each line, or open the %s tab.") -- column header hover tip | long, wraps | %s skill group, %d lines; last %s = tab name
 ZO_CreateStringId("FURYSCHARACTERTRACKER_GRANDMASTER_CRAFTER_ALL_7_LINES_MAXED", "Grandmaster Crafter: all 7 lines maxed and every trait researched") -- tooltip line | no limit | Grandmaster Crafter achievement
-ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED_THE_ONES_SPENT", "Skill points earned: the ones spent plus the ones not assigned yet.\nThe most a character can earn is ") -- fragment: X .. max points .. period, header hover tip | long, wraps | skill points
+ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED_THE_MOST_A_CHARACTER_CAN", "Skill points earned: the ones spent plus the ones not assigned yet.\nThe most a character can earn is %s.") -- column header hover tip, %s = most skill points a character can earn | long, wraps | skill points
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED_OF_NOT_ASSIGNED", "Skill points earned: %d of %d\nNot assigned yet: %s") -- cell hover tooltip | long, wraps | skill points earned and unassigned
 ZO_CreateStringId("FURYSCHARACTERTRACKER_UNASSIGNED", "Unassigned") -- column header in character list | tight, 92 px (~12 chars) | unassigned skill points
 ZO_CreateStringId("FURYSCHARACTERTRACKER_UNASSIGNED_SKILL_POINTS_THIS_CHARACTER_HAS", "Unassigned: skill points this character has earned and not spent yet.") -- column header hover tip | long, wraps | unassigned skill points
 ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_SKILL_POINT_IS_SPENT", "Every skill point is spent.") -- cell hover tooltip | long, wraps | all skill points spent
-ZO_CreateStringId("FURYSCHARACTERTRACKER_WAITING_TO_BE_SPENT", " waiting to be spent.") -- fragment: after N skill points, cell hover tooltip | no limit | unassigned skill points
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NOT_ASSIGNED", "Not assigned") -- label on character page | ~20 chars | unassigned skill points
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CRAFTING_LINES_AT_50", "Crafting lines at 50") -- summary progress bar label | ~25 chars | crafting skill lines
 ZO_CreateStringId("FURYSCHARACTERTRACKER_OF_MAXED", "%s (%d of %d maxed)") -- section title on character page: %s = group name | one line, ~40 chars | skill lines maxed
 ZO_CreateStringId("FURYSCHARACTERTRACKER_BANK_NOT_READ_YET_LOG_IN", "Bank: not read yet. Log in on any character of this account.") -- cell hover tooltip | long, wraps | account bank not read yet
 ZO_CreateStringId("FURYSCHARACTERTRACKER_BANK_GOLD_TEL_VAR_AP_VOUCHERS", "Bank: %s gold  ·  %s Tel Var  ·  %s AP  ·  %s vouchers  ·  space %d/%d") -- bank summary line, %s amounts, %d/%d space | no limit | account bank currencies
 ZO_CreateStringId("FURYSCHARACTERTRACKER_IN_THE_BANK", "In the bank") -- tooltip heading line | short | account bank currencies
-ZO_CreateStringId("FURYSCHARACTERTRACKER_GOLD_2", "  Gold  ") -- fragment: indented label .. amount, tooltip | short | bank gold
-ZO_CreateStringId("FURYSCHARACTERTRACKER_TEL_VAR", "  Tel Var  ") -- fragment: indented label .. amount, tooltip | short | bank Tel Var stones
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ALLIANCE_POINTS", "  Alliance Points  ") -- fragment: indented label .. amount, tooltip | short | bank Alliance Points
-ZO_CreateStringId("FURYSCHARACTERTRACKER_WRIT_VOUCHERS", "  Writ vouchers  ") -- fragment: indented label .. amount, tooltip | short | bank writ vouchers
+ZO_CreateStringId("FURYSCHARACTERTRACKER_BANK_GOLD_N", "  Gold  %s") -- indented tooltip line, %s = amount | short | bank gold
+ZO_CreateStringId("FURYSCHARACTERTRACKER_BANK_TEL_VAR_N", "  Tel Var  %s") -- indented tooltip line, %s = amount | short | bank Tel Var stones
+ZO_CreateStringId("FURYSCHARACTERTRACKER_BANK_ALLIANCE_POINTS_N", "  Alliance Points  %s") -- indented tooltip line, %s = amount | short | bank Alliance Points
+ZO_CreateStringId("FURYSCHARACTERTRACKER_BANK_WRIT_VOUCHERS_N", "  Writ vouchers  %s") -- indented tooltip line, %s = amount | short | bank writ vouchers
 ZO_CreateStringId("FURYSCHARACTERTRACKER_BANK_SPACE", "  Bank space  %d / %d") -- tooltip line: used / total | short | bank space
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SHARED_BY_THE_WHOLE_ACCOUNT", "\nShared by the whole account") -- tooltip heading line, starts with newline | short | account-wide currencies
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ACCOUNT", "  ·  Account: ") -- fragment: summary line .. X .. account currencies list | no limit | account-wide currencies
-ZO_CreateStringId("FURYSCHARACTERTRACKER_BY_THIS_CHARACTER_THE_BOTTOM_ROW", " by this character. The bottom row is the total.") -- fragment: value name .. X, header hover tip | long, wraps | currency column totals
-ZO_CreateStringId("FURYSCHARACTERTRACKER_CP", "CP ") -- fragment: X .. tree number, column header | very tight, ~6 chars | champion point trees
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ACCOUNT_CURRENCIES", "  ·  Account: %s") -- end of the Wallet tab top line, %s = account currencies list | no limit | account-wide currencies
+ZO_CreateStringId("FURYSCHARACTERTRACKER_VALUE_BY_THIS_CHARACTER_THE_BOTTOM_ROW", "%s by this character. The bottom row is the total.") -- column header hover tip, %s = what is counted (e.g. Gold carried) | long, wraps | currency column totals
+ZO_CreateStringId("FURYSCHARACTERTRACKER_CP_TREE_N", "CP %s") -- column header when no tree name is known, %s = tree number | very tight, ~6 chars | champion point trees
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CHAMPION_POINTS_SPENT_IN_THIS_TREE", "Champion Points spent in this tree, out of the points this character has for it.") -- column header hover tip | long, wraps | champion point trees
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NOT_READ_YET", "Not read yet") -- cell hover tooltip | long, wraps | data not read yet
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SPENT_NOT_SPENT_VIOLET_EVERY_POINT", "%s: %d spent, %d not spent\nViolet = every point in this tree spent") -- cell hover tooltip | long, wraps | %s = CP tree name, spent and unspent
@@ -560,61 +553,58 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_BAG_BACKPACK_SLOTS_USED_OUT_OF", "Bag: 
 ZO_CreateStringId("FURYSCHARACTERTRACKER_BACKPACK_USED_FREE", "Backpack: %d used, %d free") -- cell hover tooltip | long, wraps | backpack space
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ALLIANCE_POINTS_2", "Alliance Points") -- label on character page | ~25 chars | Alliance Points
 ZO_CreateStringId("FURYSCHARACTERTRACKER_WRIT_VOUCHERS_2", "Writ vouchers") -- label on character page | ~25 chars | writ vouchers
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_WEEKLY_TRIAL_A_TRIAL_OR", "the weekly trial (a trial, or some weeks a group arena)") -- fragment: lowercase subject in column tooltip and tile | long, wraps | weekly trial leaderboard
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_WEEKLY_ARENA_CHALLENGE", "the weekly arena challenge") -- fragment: lowercase subject in column tooltip and tile | long, wraps | weekly arena leaderboard
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_WEEKLY_TRIAL_A_TRIAL_OR", "the weekly trial (a trial, or some weeks a group arena)") -- lowercase subject in column tooltip and tile | long, wraps | weekly trial leaderboard
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_WEEKLY_ARENA_CHALLENGE", "the weekly arena challenge") -- lowercase subject in column tooltip and tile | long, wraps | weekly arena leaderboard
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ARCHIVE_SOLO", "Archive solo") -- column title on the board Weekly tab | tight, ~150 px | Infinite Archive solo leaderboard
-ZO_CreateStringId("FURYSCHARACTERTRACKER_INFINITE_ARCHIVE_SOLO", "Infinite Archive, solo") -- fragment: subject inside column header tooltip | long, wraps | Infinite Archive solo leaderboard
+ZO_CreateStringId("FURYSCHARACTERTRACKER_INFINITE_ARCHIVE_SOLO", "Infinite Archive, solo") -- subject inside column header tooltip | long, wraps | Infinite Archive solo leaderboard
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ARCHIVE_DUO", "Archive duo") -- column title on the board Weekly tab | tight, ~150 px | Infinite Archive duo leaderboard
-ZO_CreateStringId("FURYSCHARACTERTRACKER_INFINITE_ARCHIVE_DUO", "Infinite Archive, duo") -- fragment: subject inside column header tooltip | long, wraps | Infinite Archive duo leaderboard
+ZO_CreateStringId("FURYSCHARACTERTRACKER_INFINITE_ARCHIVE_DUO", "Infinite Archive, duo") -- subject inside column header tooltip | long, wraps | Infinite Archive duo leaderboard
 ZO_CreateStringId("FURYSCHARACTERTRACKER_BATTLEGROUNDS", "Battlegrounds") -- column title on the board Weekly tab | tight, ~150 px | battleground leaderboard
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_BATTLEGROUND_LEADERBOARD", "the battleground leaderboard") -- fragment: lowercase subject inside column header tooltip | long, wraps | battleground leaderboard
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NO_PLACE", "  no place") -- fragment: cell joined as score .. this (instead of #42) | tight, 150 to 190 px | leaderboard place
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_BATTLEGROUND_LEADERBOARD", "the battleground leaderboard") -- lowercase subject inside column header tooltip | long, wraps | battleground leaderboard
+ZO_CreateStringId("FURYSCHARACTERTRACKER_SCORE_NO_PLACE", "%s  no place") -- bottom row cell, %s = score, no leaderboard place | tight, 150 to 190 px | leaderboard place
 ZO_CreateStringId("FURYSCHARACTERTRACKER_STARTED", "Started") -- cell value in Weekly and Daily writ columns | tight, ~74 px | weekly runs and daily writs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_CHARACTER_NOT_READ_YET_LOG", "This character: not read yet. Log in on it once.") -- cell tooltip line | no limit | weekly leaderboards, character not scanned yet
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_CHARACTER_NOT_READ_SINCE_THE", "This character: not read since the new week started.") -- cell tooltip line | no limit | weekly leaderboards, data from last week
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_CHARACTER", "This character: ") -- fragment: tooltip line joined as this .. state text (next 3 ids) | no limit | weekly leaderboards
-ZO_CreateStringId("FURYSCHARACTERTRACKER_COMPLETED_IT_THIS_WEEK", "completed it this week.") -- fragment: tooltip line, follows This character:  | no limit | weekly leaderboards
-ZO_CreateStringId("FURYSCHARACTERTRACKER_STARTED_IT_THIS_WEEK_NOT_COMPLETED", "started it this week, not completed.") -- fragment: tooltip line, follows This character:  | no limit | weekly leaderboards
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NOT_RUN_THIS_WEEK", "not run this week.") -- fragment: tooltip line after This character: (run = played it) | no limit | weekly leaderboards
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_CHARACTER_COMPLETED_IT_THIS_WEEK", "This character: completed it this week.") -- tooltip line, it = this week's trial or arena | no limit | weekly leaderboards
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_CHARACTER_STARTED_IT_THIS_WEEK_NOT", "This character: started it this week, not completed.") -- tooltip line, it = this week's trial or arena | no limit | weekly leaderboards
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_CHARACTER_NOT_RUN_THIS_WEEK", "This character: not run this week.") -- tooltip line, run = played it | no limit | weekly leaderboards
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_ACCOUNT_NO_SCORE_THIS_WEEK", "This account: no score this week.") -- cell tooltip line | no limit | weekly leaderboards, account score
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_ACCOUNT_BEST_SCORE", "This account: best score %s, %s.") -- cell tooltip line, %s = score, %s = place text | no limit | weekly leaderboards
-ZO_CreateStringId("FURYSCHARACTERTRACKER_PLACE", "place ") -- fragment: joined as this .. place number, fills 2nd %s of best score line | no limit | leaderboard rank
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NO_PLACE_ON_THE_LEADERBOARD", "no place on the leaderboard") -- fragment: fills 2nd %s of best score line | no limit | leaderboard rank
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_ACCOUNT_BEST_SCORE_PLACE", "This account: best score %s, place %s.") -- tooltip line, %s = score, %s = leaderboard place | no limit | leaderboard rank
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_ACCOUNT_BEST_SCORE_NO_PLACE", "This account: best score %s, no place on the leaderboard.") -- tooltip line, %s = score | no limit | leaderboard rank
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_LEADERBOARD_REWARDS_GO_TO_THE", "The leaderboard rewards go to the top %d accounts, so this needs a better run.") -- cell tooltip line, %d = number of rewarded places | no limit | weekly leaderboard rewards
 ZO_CreateStringId("FURYSCHARACTERTRACKER_INSIDE_THE_TOP_WHERE_THE_LEADERBOARD", "Inside the top %d, where the leaderboard rewards go. The place can move while others play.") -- cell tooltip line, %d = number of rewarded places | no limit | weekly leaderboard rewards
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_WEEK_ENDS_IN", "The week ends in ") -- fragment: tooltip line joined as this .. duration .. . | no limit | weekly reset
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_WEEK_ENDS_IN_TIME", "The week ends in %s.") -- tooltip line, %s = duration | no limit | weekly reset
 ZO_CreateStringId("FURYSCHARACTERTRACKER_A_LEADERBOARD_KEEPS_ONE_ENTRY_PER", "A leaderboard keeps one entry per account: its best score. It is on the bottom row.") -- cell tooltip line | no limit | weekly leaderboards
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_WEEK_EACH_ROW_WHETHER_THAT", "%s, this week.\nEach row: whether that character has run it (Done or Started).\nBottom row: this account's best score and place. A leaderboard keeps one entry per account, and its rewards go to the top %d.\nAmber = a score outside the top %d, or with no place: it needs a better run.") -- column header tooltip, %s = board subject, %d twice = rewarded places | long, wraps | weekly leaderboards
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTHING_READ_FOR_THIS_WEEK_YET", "Nothing read for this week yet: log in on a character of this account") -- Command Center tile tooltip line (guess) | no limit | weekly leaderboards, no data yet
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_WEEK_ENDS_IN_2", "the week ends in ") -- fragment: tile text joined as this .. duration | no limit | weekly reset
+ZO_CreateStringId("FURYSCHARACTERTRACKER_SUMMARY_THE_WEEK_ENDS_IN_TIME", "the week ends in %s") -- Weekly tab top line, joined with  ·  , %s = duration | no limit | weekly reset
 ZO_CreateStringId("FURYSCHARACTERTRACKER_BOTTOM_ROW_THIS_ACCOUNT_S_BEST", "bottom row = this account's best score and place") -- tile tooltip part | no limit | weekly leaderboards
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NEEDS_A_BETTER_RUN_FOR_THE", "needs a better run for the rewards: ") -- fragment: tile text joined as this .. list of board names | no limit | weekly leaderboard rewards
+ZO_CreateStringId("FURYSCHARACTERTRACKER_NEEDS_A_BETTER_RUN_FOR_THE_REWARDS", "needs a better run for the rewards: %s") -- Weekly tab top line, joined with  ·  , %s = list of board names | no limit | weekly leaderboard rewards
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CYRODIIL", "Cyrodiil") -- column title on the board Weekly tab | tight, ~96 px | Cyrodiil PvP campaign
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CYRODIIL_THE_REWARD_TIER_THIS_CHARACTER", "Cyrodiil: the reward tier this character has earned in its home campaign.\nThe rewards are mailed when the campaign ends. A campaign lasts 7 or 30 days: hover a cell for which one and when it ends.") -- column header tooltip | long, wraps | Cyrodiil campaign reward tier (PvP)
-ZO_CreateStringId("FURYSCHARACTERTRACKER_TIER", "Tier ") -- fragment: joined as this .. tier number, cell | tight, ~96 px | Cyrodiil campaign reward tier
+ZO_CreateStringId("FURYSCHARACTERTRACKER_TIER_N", "Tier %s") -- cell and details value, %s = tier number | tight, ~96 px | Cyrodiil campaign reward tier
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NO_HOME_CAMPAIGN_OR_NOT_READ", "No home campaign, or not read yet: log in on this character once.") -- cell tooltip | no limit | Cyrodiil home campaign
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_CAMPAIGN_HAS_ENDED_SINCE_THIS", "The campaign has ended since this character was last read.") -- cell tooltip | no limit | Cyrodiil home campaign
-ZO_CreateStringId("FURYSCHARACTERTRACKER_HOME_CAMPAIGN", "Home campaign: ") -- fragment: tooltip line joined as this .. campaign name | no limit | Cyrodiil home campaign
-ZO_CreateStringId("FURYSCHARACTERTRACKER_REWARD_TIER_EARNED", "Reward tier earned: ") -- fragment: tooltip line joined as this .. tier number | no limit | Cyrodiil campaign reward tier
+ZO_CreateStringId("FURYSCHARACTERTRACKER_HOME_CAMPAIGN_NAME", "Home campaign: %s") -- tooltip line, %s = campaign name | no limit | Cyrodiil home campaign
+ZO_CreateStringId("FURYSCHARACTERTRACKER_REWARD_TIER_EARNED_N", "Reward tier earned: %s") -- tooltip line, %s = tier number | no limit | Cyrodiil campaign reward tier
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NO_REWARD_TIER_EARNED_YET", "No reward tier earned yet.") -- cell tooltip line | no limit | Cyrodiil campaign reward tier
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NEXT_TIER_OF_ALLIANCE_POINTS", "Next tier: %s of %s Alliance Points") -- cell tooltip line, %s = current AP, %s = AP needed | no limit | Cyrodiil reward tier, Alliance Points
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_CAMPAIGN_ENDS_IN", "The campaign ends in ") -- fragment: tooltip line joined as this .. duration | no limit | Cyrodiil campaign end
-ZO_CreateStringId("FURYSCHARACTERTRACKER_CYRODIIL_2", "Cyrodiil: ") -- fragment: detail list label joined as this .. campaign name | ~half row | Cyrodiil campaign
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_CAMPAIGN_ENDS_IN_TIME", "The campaign ends in %s.") -- tooltip line, %s = duration | no limit | Cyrodiil campaign end
+ZO_CreateStringId("FURYSCHARACTERTRACKER_CYRODIIL_CAMPAIGN", "Cyrodiil: %s") -- detail list label, %s = campaign name | ~half row | Cyrodiil campaign
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_WEEK", "This week") -- section title in character detail list | ~25 chars | weekly activities
 ZO_CreateStringId("FURYSCHARACTERTRACKER_DELIVER", "Deliver") -- cell value in writ columns (state label) | tight, ~74 px | daily crafting writs, ready to hand in
-ZO_CreateStringId("FURYSCHARACTERTRACKER_WRIT_TODAY_NOT_TAKEN_STARTED_DELIVER", " writ today: - not taken, Started, Deliver (ready to hand in) or Done.") -- fragment: column header tooltip joined as craft name .. this | long, wraps | daily crafting writs
-ZO_CreateStringId("FURYSCHARACTERTRACKER_WRIT_NOT_TAKEN_TODAY", " writ: not taken today") -- fragment: cell tooltip joined as craft name .. this | no limit | daily crafting writs
+ZO_CreateStringId("FURYSCHARACTERTRACKER_CRAFT_WRIT_TODAY_NOT_TAKEN_STARTED_DELIVER", "%s writ today: - not taken, Started, Deliver (ready to hand in) or Done.") -- column header hover tip, %s = craft name | long, wraps | daily crafting writs
+ZO_CreateStringId("FURYSCHARACTERTRACKER_CRAFT_WRIT_NOT_TAKEN_TODAY", "%s writ: not taken today") -- cell hover tip, %s = craft name | no limit | daily crafting writs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_WRIT_2", "%s writ: %s (%s)") -- cell tooltip, %s = craft name, %s = state, %s = time | no limit | daily crafting writs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_STARTED_2", "started") -- fills 2nd %s of the writ tooltip (state) | no limit | daily crafting writs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_READY_TO_DELIVER", "ready to deliver") -- fills 2nd %s of the writ tooltip (state) | no limit | daily crafting writs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_DONE_TODAY", "done today") -- fills 2nd %s of the writ tooltip (state) | no limit | daily crafting writs
-ZO_CreateStringId("FURYSCHARACTERTRACKER_WRITS_RESET_DAILY_AT", "\nWrits reset daily at ") -- fragment: tooltip joined as this .. clock time .. your time. | no limit | daily writ reset
-ZO_CreateStringId("FURYSCHARACTERTRACKER_YOUR_TIME_2", " your time.") -- fragment: tooltip end, follows clock time (local time of the player) | no limit | daily writ reset
+ZO_CreateStringId("FURYSCHARACTERTRACKER_WRITS_RESET_DAILY_AT_YOUR_TIME", "\nWrits reset daily at %s your time.") -- end of a cell hover tip (new line), %s = clock time (the player's own time) | no limit | daily writ reset
 ZO_CreateStringId("FURYSCHARACTERTRACKER_DONE_CRAFTING_WRITS_TURNED_IN_SINCE", "Done: crafting writs turned in since today's reset, out of 7.") -- column header tooltip | long, wraps | daily crafting writs count
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CRAFTING_WRITS_TURNED_IN_SINCE_TODAY", "Crafting writs turned in since today's reset") -- cell tooltip | no limit | daily crafting writs count
-ZO_CreateStringId("FURYSCHARACTERTRACKER_WRIT_3", " writ") -- fragment: detail list label joined as craft name .. this | ~half row | daily crafting writs
+ZO_CreateStringId("FURYSCHARACTERTRACKER_CRAFT_WRIT", "%s writ") -- detail list label, %s = craft name | ~half row | daily crafting writs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_WINDOWS_MOVED_BACK_TO_THE_MIDDLE", "Windows moved back to the middle of the screen.") -- chat line | no limit | window positions
-ZO_CreateStringId("FURYSCHARACTERTRACKER_TURNED_ON", "Turned on: ") -- fragment: checkbox tooltip joined as this .. what the switch does | long, wraps | feature switches
+ZO_CreateStringId("FURYSCHARACTERTRACKER_TURNED_ON_ABOUT", "Turned on: %s") -- checkbox tooltip, %s = what the switch does | long, wraps | feature switches
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTHING_OF_ITS_OWN_A_COLUMN", "Nothing of its own: a column shows while the tab it comes from is on.") -- settings tooltip text for the Overview tab switch | long, wraps | tracked tabs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CLASS_SKILL_LINES_IN_USE_SUBCLASSING", "Class skill lines in use, subclassing.") -- settings tooltip text for the Class tab switch | long, wraps | tracked tabs, class skill lines
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SKILL_LINES_ONE_READER_SERVES_WEAPONS", "Skill lines. One reader serves Weapons, Armor, Guilds & AvA, World, Crafting and Skill points: it runs while any of them is on.") -- settings tooltip text for the Weapons tab switch | long, wraps | tracked tabs, skill lines
@@ -632,30 +622,25 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_GAINS_OVER_7_AND_30_DAYS", "Gains over 
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_SETS_EACH_CHARACTER_IS_WEARING", "The sets each character is wearing. Your picks and notes always stay.") -- settings tooltip text for the Sets tab switch | long, wraps | tracked tabs, gear sets
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TABS_TO_TRACK", "Tabs to track") -- LAM header (submenu box title) | one line, ~40 chars | tracked tabs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_PICK_THE_TABS_YOU_USE_A", "Pick the tabs you use. A tab turned off leaves the board, and what only it reads is not read.") -- LAM header tooltip | long, wraps | tracked tabs
-ZO_CreateStringId("FURYSCHARACTERTRACKER_EACH_TAB_READS_ITS_OWN_PART", "Each tab reads its own part of your characters. A tab you turn off leaves the board at once. After a reload the addon stops reading that part: ") -- fragment: LAM description joined as this .. next id | long, wraps | tracked tabs
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NO_GAME_EVENTS_NO_TIMERS_WHAT", "no game events, no timers. What it read before is kept, so a tab you turn back on picks up where it left off. Every tab starts on.") -- fragment: LAM description, follows previous id after a colon | long, wraps | tracked tabs
+ZO_CreateStringId("FURYSCHARACTERTRACKER_EACH_TAB_READS_ITS_OWN_PART_OF_YOUR", "Each tab reads its own part of your characters. A tab you turn off leaves the board at once. After a reload the addon stops reading that part: no game events, no timers. What it read before is kept, so a tab you turn back on picks up where it left off. Every tab starts on.") -- LAM description above the tab switches | long, wraps | tracked tabs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TURN_ALL_ON", "Turn all on") -- LAM button half width (tabs and characters) | ~14 chars, cut off | tracked tabs and characters
 ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_TAB_ON_THE_BOARD_AND", "Every tab on the board, and everything read.") -- LAM button tooltip | long, wraps | tracked tabs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TURN_ALL_OFF", "Turn all off") -- LAM button half width (tabs and characters) | ~14 chars, cut off | tracked tabs and characters
 ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_TAB_OFF_SO_YOU_CAN", "Every tab off, so you can turn on only the few you want.\nWith every tab off the board keeps Overview.") -- LAM button tooltip | long, wraps | tracked tabs
-ZO_CreateStringId("FURYSCHARACTERTRACKER_READS", "Reads: ") -- fragment: checkbox tooltip joined as this .. what the tab reads .. next id | long, wraps | tracked tabs
-ZO_CreateStringId("FURYSCHARACTERTRACKER_TURNED_OFF_THE_TAB_LEAVES_THE", "\nTurned off: the tab leaves the board, and after a reload what only it reads is not read.") -- fragment: checkbox tooltip end, starts with a new line | long, wraps | tracked tabs
+ZO_CreateStringId("FURYSCHARACTERTRACKER_READS_TURNED_OFF_THE_TAB_LEAVES_THE_BOARD", "Reads: %s\nTurned off: the tab leaves the board, and after a reload what only it reads is not read.") -- checkbox tooltip, %s = what the tab reads | long, wraps | tracked tabs
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CHARACTERS_TO_TRACK", "Characters to track") -- LAM header (submenu box title) | one line, ~40 chars | tracked characters
 ZO_CreateStringId("FURYSCHARACTERTRACKER_PICK_THE_CHARACTERS_ON_THE_BOARD", "Pick the characters on the board, on every account on this PC. One turned off is not read when you log in on it.") -- LAM header tooltip | long, wraps | tracked characters
-ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_EVERY_ACCOUNT_THAT", "Every character on every account that plays on this PC, under its account. One you turn off leaves the board, and the addon reads nothing when you log in on it ") -- fragment: LAM description joined as this .. next 2 ids | long, wraps | tracked characters
-ZO_CreateStringId("FURYSCHARACTERTRACKER_FROM_THE_NEXT_RELOAD_IF_YOU", "(from the next reload if you are on it now). What it read before is kept. Right-click > Remove on the board turns a character off too. Every character starts on.\n") -- fragment: LAM description middle part, follows log in on it  | long, wraps | tracked characters
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ANOTHER_ACCOUNT_S_LIST_IS_THE", "Another account's list is the one it saved at its last logout; your choice for it is saved when you log out or reload here, and counts when that account logs in.") -- fragment: LAM description last part | long, wraps | tracked characters on other accounts
+ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_EVERY_ACCOUNT_THAT_PLAYS", "Every character on every account that plays on this PC, under its account. One you turn off leaves the board, and the addon reads nothing when you log in on it (from the next reload if you are on it now). What it read before is kept. Right-click > Remove on the board turns a character off too. Every character starts on.\nAnother account's list is the one it saved at its last logout; your choice for it is saved when you log out or reload here, and counts when that account logs in.") -- LAM description above the character switches; Right-click > Remove = board menu | long, wraps | tracked characters
 ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_EVERY_ACCOUNT_ON", "Every character on every account on the board and read at login.") -- LAM button tooltip | long, wraps | tracked characters
 ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_EVERY_ACCOUNT_OFF", "Every character on every account off, so you can turn on only the few you want.") -- LAM button tooltip | long, wraps | tracked characters
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_ACCOUNT_2", "  (this account)") -- fragment: LAM sub header joined as account name .. this | one line, ~40 chars | tracked characters
-ZO_CreateStringId("FURYSCHARACTERTRACKER_YOU_ARE_ON_THIS_CHARACTER_NOW", "\nYou are on this character now.") -- fragment: checkbox tooltip line | long, wraps | tracked characters
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ACCOUNT_THIS_ACCOUNT", "%s  (this account)") -- LAM sub header, %s = account name | one line, ~40 chars | tracked characters
+ZO_CreateStringId("FURYSCHARACTERTRACKER_YOU_ARE_ON_THIS_CHARACTER_NOW", "\nYou are on this character now.") -- checkbox tooltip line | long, wraps | tracked characters
 ZO_CreateStringId("FURYSCHARACTERTRACKER_LEVEL_6", "Level %d %s.") -- checkbox tooltip line, %d = level, %s = class name | long, wraps | tracked characters
-ZO_CreateStringId("FURYSCHARACTERTRACKER_TURNED_OFF_NOT_ON_THE_BOARD", "\nTurned off: not on the board, and not read when you log in on it.") -- fragment: checkbox tooltip end, starts with a new line | long, wraps | tracked characters
+ZO_CreateStringId("FURYSCHARACTERTRACKER_TURNED_OFF_NOT_ON_THE_BOARD", "\nTurned off: not on the board, and not read when you log in on it.") -- checkbox tooltip end, starts with a new line | long, wraps | tracked characters
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RELOAD_NOW", "Reload now?") -- confirm dialog title | one line, ~30 chars | UI reload
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_BOARD_ALREADY_SHOWS_ONLY_THE", "The board already shows only the tabs and characters you picked.\n\nA reload stops reading what you turned off and starts reading what you turned on. You can also leave it for your next login.") -- confirm dialog text | long, wraps | UI reload after settings change
 ZO_CreateStringId("FURYSCHARACTERTRACKER_RELOAD_NOW_2", "Reload now") -- confirm dialog button | ~20 chars | UI reload
-ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_ONE_BOARD_FCT", "Every character on one board. /fct opens it. New here? Start here walks you through the first setup, one step at a time. ") -- fragment: LAM description at top of settings, joined as this .. next id | long, wraps | addon intro
-ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERYTHING_BELOW_STARTS_TURNED_OFF_ON", "Everything below starts turned off on a new install. Each feature sits in its own box: click a box to open it.") -- fragment: LAM description at top of settings | long, wraps | addon intro
+ZO_CreateStringId("FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_ONE_BOARD_FCT_OPENS_IT", "Every character on one board. /fct opens it. New here? Start here walks you through the first setup, one step at a time. Everything below starts turned off on a new install. Each feature sits in its own box: click a box to open it.") -- LAM description at the top of the settings; Start here = button name | long, wraps | addon intro
 ZO_CreateStringId("FURYSCHARACTERTRACKER_A_SHORT_GUIDE_THROUGH_THE_FIRST", "A short guide through the first setup: the alerts, what happens at login and the Windows tools.\n(also /fct start)") -- LAM button tooltip | long, wraps | first setup guide
 ZO_CreateStringId("FURYSCHARACTERTRACKER_OPEN_THE_BOARD", "Open the board") -- LAM button in guide and settings (full and half width) | half ~14 chars, cut off | open character board
 ZO_CreateStringId("FURYSCHARACTERTRACKER_OPENS_THE_CHARACTER_BOARD_ALSO_FCT", "Opens the character board.\n(also /fct, or a key you bind)") -- LAM button tooltip | long, wraps | open character board
@@ -669,19 +654,15 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_MOVES_EVERY_WINDOW_OF_THE_ADDON", "Move
 ZO_CreateStringId("FURYSCHARACTERTRACKER_KEY_BINDINGS_FOR_THE_BOARD_THE", "Key bindings for the board, the brag card and research timers: Controls > Fury's Addons > Fury's Character Tracker.") -- LAM description | long, wraps | key bindings
 ZO_CreateStringId("FURYSCHARACTERTRACKER_WINDOWS_TOOLS", "Windows tools") -- LAM header (submenu box title) | one line, ~40 chars | Windows tools (offline viewer, Excel export)
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_OFFLINE_VIEWER_AND_THE_EXPORT", "The offline viewer and the export to Excel, a separate free download.") -- LAM header tooltip | long, wraps | Windows tools (offline viewer, Excel export)
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_OFFLINE_VIEWER_AND_THE_EXCEL", "The offline viewer and the Excel export run outside the game, so ESOUI's rules keep them out of the addon download. ") -- fragment: LAM description joined as this .. next id | long, wraps | Windows tools download
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THEY_RE_A_SEPARATE_FREE_ZIP", "They're a separate free zip: unzip it into any folder, for example Documents\\Elder Scrolls Online.") -- fragment: LAM description, follows previous id | long, wraps | Windows tools download
+ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_OFFLINE_VIEWER_AND_THE_EXCEL_EXPORT_RUN", "The offline viewer and the Excel export run outside the game, so ESOUI's rules keep them out of the addon download. They're a separate free zip: unzip it into any folder, for example Documents\\Elder Scrolls Online.") -- LAM description | long, wraps | Windows tools download
 ZO_CreateStringId("FURYSCHARACTERTRACKER_GET_THE_WINDOWS_TOOLS", "Get the Windows tools") -- LAM button in guide and settings | ~30 chars, cut off | Windows tools download
 ZO_CreateStringId("FURYSCHARACTERTRACKER_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB", "Opens the download page on GitHub in your browser. The game asks before it opens.") -- LAM button tooltip | long, wraps | Windows tools download
 ZO_CreateStringId("FURYSCHARACTERTRACKER_EXPORT_TO_EXCEL_WINDOWS", "Export to Excel (Windows)") -- LAM sub header | one line, ~40 chars | Excel export
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NEEDS_THE_WINDOWS_TOOLS_BUTTON_ABOVE", "Needs the Windows tools (button above). The easy way: open the offline viewer and click Save for Excel there. Nothing to set up, no reload. ") -- fragment: LAM description joined as this .. next 2 ids (Save for Excel stays English) | long | Excel export
-ZO_CreateStringId("FURYSCHARACTERTRACKER_THE_OTHER_WAY_DOUBLE_CLICK_TURN", "The other way: double-click Turn On Auto Export.cmd in the Windows tools folder once (a file there, not a setting here). It starts a small helper, and after that Export to Excel here or on the board saves ") -- fragment: LAM description middle, ends mid sentence before the file name | long, wraps | Excel export
-ZO_CreateStringId("FURYSCHARACTERTRACKER_ESO_CHARACTERS_CSV_IN_DOCUMENTS_ELDER", "ESO Characters.csv in Documents\\Elder Scrolls Online a few seconds after the UI reloads.") -- fragment: LAM description end, completes the previous sentence | long, wraps | Excel export
+ZO_CreateStringId("FURYSCHARACTERTRACKER_NEEDS_THE_WINDOWS_TOOLS_THE_EASY_WAY", "Needs the Windows tools (button above). The easy way: open the offline viewer and click Save for Excel there. Nothing to set up, no reload. The other way: double-click Turn On Auto Export.cmd in the Windows tools folder once (a file there, not a setting here). It starts a small helper, and after that Export to Excel here or on the board saves ESO Characters.csv in Documents\\Elder Scrolls Online a few seconds after the UI reloads.") -- LAM description; Save for Excel and the .cmd file names stay English | long, wraps | Excel export
 ZO_CreateStringId("FURYSCHARACTERTRACKER_EXPORT_TO_EXCEL_NOW", "Export to Excel now") -- LAM button full width | ~30 chars, cut off | Excel export
 ZO_CreateStringId("FURYSCHARACTERTRACKER_SAVES_THE_BOARD_FOR_THE_WINDOWS", "Saves the board for the Windows tools and reloads the UI. It asks first, and you can cancel.") -- LAM button tooltip | long, wraps | Excel export
 ZO_CreateStringId("FURYSCHARACTERTRACKER_OFFLINE_VIEWER_WINDOWS", "Offline viewer (Windows)") -- LAM sub header | one line, ~40 chars | offline viewer
-ZO_CreateStringId("FURYSCHARACTERTRACKER_OPEN_OFFLINE_VIEWER_CMD_IN_THE", "Open Offline Viewer.cmd in the Windows tools shows everything saved, for every account and megaserver on this PC, in your browser with no game running. ") -- fragment: LAM description joined as this .. next id | long, wraps | offline viewer
-ZO_CreateStringId("FURYSCHARACTERTRACKER_IT_HAS_ITS_OWN_START_HERE", "It has its own Start here page and a Save for Excel button. The game saves when you log out or /reloadui; run it again to see new data.") -- fragment: LAM description after previous id (viewer names stay English) | long, wraps | offline viewer
+ZO_CreateStringId("FURYSCHARACTERTRACKER_OPEN_OFFLINE_VIEWER_CMD_SHOWS_EVERYTHING_SAVED", "Open Offline Viewer.cmd in the Windows tools shows everything saved, for every account and megaserver on this PC, in your browser with no game running. It has its own Start here page and a Save for Excel button. The game saves when you log out or /reloadui; run it again to see new data.") -- LAM description; viewer names stay English | long, wraps | offline viewer
 ZO_CreateStringId("FURYSCHARACTERTRACKER_COMMAND_CENTER_TILES", "Command Center tiles") -- LAM header (submenu box title) | one line, ~40 chars | Command Center tiles
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_ADDON_S_TILES_ON_THE", "This addon's tiles on the Command Center.") -- LAM header tooltip | long, wraps | Command Center tiles
 ZO_CreateStringId("FURYSCHARACTERTRACKER_THIS_ADDON_S_TILES_ON_THE_2", "This addon's tiles on the Command Center strip show what is waiting on your characters. Turn each one on or off in Command Center settings (/fury settings), in the Fury's Character Tracker box under Tiles.") -- LAM description | long, wraps | Command Center tiles
@@ -692,11 +673,10 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_SAVES_THE_NOTE_AND_CLOSES_THIS", "Saves
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CLEAR_NOTE", "Clear note") -- button in text window (LibFury, width 150 px) | ~150 px, font shrinks to 13 | character note
 ZO_CreateStringId("FURYSCHARACTERTRACKER_REMOVES_THIS_CHARACTER_S_NOTE", "Removes this character's note.") -- button tooltip | no limit | character note
 ZO_CreateStringId("FURYSCHARACTERTRACKER_PRESS_CTRL_C_TO_COPY_THEN_2", "Press Ctrl+C to copy, then paste.") -- text window hint line | ~one line, wraps | copy text for Discord
-ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTE_FOR", "Note for ") -- fragment: text window title joined as this .. character name | ~30 chars | character note
+ZO_CreateStringId("FURYSCHARACTERTRACKER_NOTE_FOR_NAME", "Note for %s") -- text window title, %s = character name | ~30 chars | character note
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ANYTHING_YOU_WANT_TO_REMEMBER_ABOUT", "Anything you want to remember about this character, up to %d letters. It shows on the Roles & gear tab and when you hover the name.") -- text window hint, %d = max letters | ~2 lines, wraps | character note
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CRAFT", "Craft") -- column header in Research timers list | tight, ~8 chars | crafting research
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ITEM_2", "Item") -- column header in Research timers list | tight, ~10 chars | crafting research, researched item
-ZO_CreateStringId("FURYSCHARACTERTRACKER_TRAIT_2", "Trait") -- column header in Research timers list | tight, ~10 chars | crafting research, item trait
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TIME_LEFT", "Time left") -- column header in Research timers list | tight, ~10 chars | crafting research time
 ZO_CreateStringId("FURYSCHARACTERTRACKER_FINISHES", "Finishes") -- column header in Research timers list (finish clock time) | tight, ~10 chars | crafting research time
 ZO_CreateStringId("FURYSCHARACTERTRACKER_CLICK_TO_SORT_BY_THIS_COLUMN_2", "Click to sort by this column. Click again to turn the order around; a third click goes back to what needs you first.") -- column header tooltip | no limit | list sorting
@@ -777,25 +757,22 @@ ZO_CreateStringId("FURYSCHARACTERTRACKER_OPENS_CHARACTER_TRACKER_SETTINGS_WHERE_
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ONE_PAGE_ON_READING_THE_BOARD", "One page on reading the board: the colors, what each tab is for, and more.\n(also /fct guide)") -- tooltip: How the board works button, setup guide | long, wraps | board help page, slash command
 ZO_CreateStringId("FURYSCHARACTERTRACKER_WANT_THIS_GUIDE_AGAIN_LATER_CLICK", "Want this guide again later? Click Start here in the board's title bar, or type /fct start.") -- last-step text in setup guide; Start here = title bar button | long, wraps | reopen the guide
 ZO_CreateStringId("FURYSCHARACTERTRACKER_FURY_S_CHARACTER_TRACKER_START_HERE", "Fury's Character Tracker: Start here") -- title bar of the setup guide window | one line, ~45 chars | setup walkthrough
-ZO_CreateStringId("FURYSCHARACTERTRACKER_YOU", "  (you)") -- fragment: added after your own account name in the account drop-down | short | account picker
+ZO_CreateStringId("FURYSCHARACTERTRACKER_ACCOUNT_YOU", "%s  (you)") -- entry of the account drop-down, %s = your own account name | short | account picker
 ZO_CreateStringId("FURYSCHARACTERTRACKER_NONE", "(none)") -- right-click menu item, empty choice for a manual field | short, ~20 chars | character roster fields
-ZO_CreateStringId("FURYSCHARACTERTRACKER_DETAILS_FOR", "Details for ") -- fragment: right-click menu on a character row, joined as X .. name | ~30 chars plus name | character roster
+ZO_CreateStringId("FURYSCHARACTERTRACKER_DETAILS_FOR_NAME", "Details for %s") -- right-click menu on a character row, %s = character name | ~30 chars plus name | character roster
 ZO_CreateStringId("FURYSCHARACTERTRACKER_EDIT_THE_NOTE", "Edit the note") -- right-click menu item on a character row | ~25 chars | character notes
 ZO_CreateStringId("FURYSCHARACTERTRACKER_WRITE_A_NOTE", "Write a note") -- right-click menu item on a character row | ~25 chars | character notes
-ZO_CreateStringId("FURYSCHARACTERTRACKER_COPY", "Copy ") -- fragment: right-click menu, joined as X .. name .. Y (Y = for Discord) | ~30 chars total | Discord copy text
-ZO_CreateStringId("FURYSCHARACTERTRACKER_FOR_DISCORD", " for Discord") -- fragment: right-click menu, joined as X .. name .. Y (X = Copy) | ~30 chars total | Discord copy text
+ZO_CreateStringId("FURYSCHARACTERTRACKER_COPY_NAME_FOR_DISCORD", "Copy %s for Discord") -- right-click menu on a character row, %s = character name | ~30 chars plus name | Discord copy text
 ZO_CreateStringId("FURYSCHARACTERTRACKER_MOVE_UP", "Move up") -- right-click menu item on a character row, moves it one row up | ~25 chars | board row order
 ZO_CreateStringId("FURYSCHARACTERTRACKER_MOVE_DOWN", "Move down") -- right-click menu item on a character row, moves it one row down | ~25 chars | board row order
 ZO_CreateStringId("FURYSCHARACTERTRACKER_MOVE_TO_THE_TOP", "Move to the top") -- right-click menu item on a character row | ~25 chars | board row order
 ZO_CreateStringId("FURYSCHARACTERTRACKER_MOVE_TO_THE_BOTTOM", "Move to the bottom") -- right-click menu item on a character row | ~25 chars | board row order
-ZO_CreateStringId("FURYSCHARACTERTRACKER_REMOVE", "Remove ") -- fragment: right-click menu, joined as X .. name .. Y (Y = from the board) | ~35 chars total | hide from board
-ZO_CreateStringId("FURYSCHARACTERTRACKER_FROM_THE_BOARD", " from the board") -- fragment: right-click menu, joined as X .. name .. Y (X = Remove) | ~35 chars total | hide from board
+ZO_CreateStringId("FURYSCHARACTERTRACKER_REMOVE_NAME_FROM_THE_BOARD", "Remove %s from the board") -- right-click menu on a character row, %s = character name | ~35 chars plus name | hide from board
 ZO_CreateStringId("FURYSCHARACTERTRACKER_TURNED_OFF_IT_LEFT_THE_BOARD", "Turned %s off: it left the board and is not read when you log in on it. Character Tracker settings > Characters to track turns it back on.") -- chat line after removing a character, %s = character name | no limit | tracked characters
 ZO_CreateStringId("FURYSCHARACTERTRACKER_ACCOUNT_2", "Account: ") -- prefix on the account drop-down button, board top right | tight, ~10 chars | account and server picker
 
 -- Plural words (the code used to add an "s")
-ZO_CreateStringId("FURYSCHARACTERTRACKER_PLURAL_LINES", "lines") -- plural noun in a count (2 lines) | short | class skill lines
-ZO_CreateStringId("FURYSCHARACTERTRACKER_PLURAL_DAYS", "days") -- count word, plural: shown as N days | short | progress history
+ZO_CreateStringId("FURYSCHARACTERTRACKER_N_DAYS_SAVED_ONE_FOR_EVERY_DAY", "%d days saved, one for every day you played this character.") -- Tracked since cell hover tip, %d = count (0 or 2 and more) | no limit | progress history
 
 -- Your picks on screen: role, gear, planned race (the saved data and the Excel export keep the English words)
 ZO_CreateStringId("FURYSCHARACTERTRACKER_PICK_TANK", "Tank") -- pick value in the Role column and its right-click menu | tight, ~14 chars | group roles

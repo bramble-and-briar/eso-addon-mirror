@@ -49,10 +49,10 @@ local function Extraction(self, bag, slot)
 end
 
 -- Gear operations have separate jewellery checks in newer FCOIS versions.
-local function Gear(self, kind, jewelry, bag, slot)
+local function Gear(self, kind, jewellery, bag, slot)
     local key = "Is" .. kind .. "Locked"
 
-    if jewelry then return Locked(self, "IsJewelry" .. kind .. "Locked", key, bag, slot) end
+    if jewellery then return Locked(self, "IsJewelry" .. kind .. "Locked", key, bag, slot) end
 
     return Locked(self, key, nil, bag, slot)
 end

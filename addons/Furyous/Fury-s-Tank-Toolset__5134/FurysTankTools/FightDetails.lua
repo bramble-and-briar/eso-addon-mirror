@@ -44,6 +44,7 @@ local function NewDetails(now)
         graph = { h = {}, s = {}, m = {}, dmg = {}, boss = {} }, graphDamage = 0,
         bossLast = nil, bossName = nil, result = nil,
         cc = 0, breaks = 0, synergies = {},   -- 1.0.51
+        given = {},                           -- 2026.12.20.02: synergies you gave (your casts)
     }
 end
 d = NewDetails(0)
@@ -239,6 +240,24 @@ end
 -- within OPENER_MS of it (TT.DetailsNewFight).
 local OPENER_MS = 2000
 local openerName, openerAt
+-- 2026.12.20.02 (Albert): a slotted skill whose text offers a synergy is a synergy you gave each
+-- time you cast it (who took it is not reported to addons). English text only.
+local synergyGiver = {}   -- ability id -> true/false, worked out once per id
+local function GivesSynergy(slotNum)
+    local bar = GetActiveHotbarCategory()
+    local kind, id = GetSlotType(slotNum, bar), GetSlotBoundId(slotNum, bar)
+    if kind == ACTION_TYPE_CRAFTED_ABILITY then id = GetAbilityIdForCraftedAbilityId(id)
+    elseif kind ~= ACTION_TYPE_ABILITY then return false end
+    if not id or id == 0 then return false end
+    local known = synergyGiver[id]
+    if known == nil then
+        local text = string.gsub(string.gsub(GetAbilityDescription(id, nil, "player"), "|c%x%x%x%x%x%x", ""), "|r", "")
+        known = string.find(string.lower(text), "synergy", 1, true) ~= nil
+        synergyGiver[id] = known
+    end
+    return known
+end
+
 local function OnSlotUsed(_, slotNum)
     if not TT.FightTracking() then return end
     if slotNum < 3 then return end   -- 3 to 8: the five skills and the ultimate
@@ -246,6 +265,7 @@ local function OnSlotUsed(_, slotNum)
     if name == "" then return end
     if d.active then
         Count(d.casts, name)
+        if GivesSynergy(slotNum) then Count(d.given, name) end
     else
         openerName, openerAt = name, GetFrameTimeMilliseconds()
     end
@@ -684,6 +704,8 @@ function TT.DetailsSnapshot(now)
     snap.cc, snap.breaks = d.cc, d.breaks
     snap.synergies = Top(d.synergies, "n", TOP_SYNERGIES)
     for index, entry in ipairs(snap.synergies) do snap.synergies[index] = ZO_ShallowTableCopy(entry) end
+    snap.given = Top(d.given, "n", TOP_SYNERGIES)   -- 2026.12.20.02
+    for index, entry in ipairs(snap.given) do snap.given[index] = ZO_ShallowTableCopy(entry) end
     snap.deaths = ZO_DeepTableCopy(d.deaths)
     snap.stamina = { spent = d.power[POWERTYPE_STAMINA].spent, gained = d.power[POWERTYPE_STAMINA].gained }
     snap.magicka = { spent = d.power[POWERTYPE_MAGICKA].spent, gained = d.power[POWERTYPE_MAGICKA].gained }

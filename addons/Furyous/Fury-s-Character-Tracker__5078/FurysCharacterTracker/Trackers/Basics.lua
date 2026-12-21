@@ -49,7 +49,7 @@ CT.Track({
               local c = e.c
               local text = string.format(GetString(FURYSCHARACTERTRACKER_LEVEL_READ_FROM_THE_GAME_2), e.name, c.level or "?", c.race or "", c.class or "",
                                          U.Ago(c.lastScan), U.FormatDate(c.lastScan))
-              if e.m.note then text = text .. GetString(FURYSCHARACTERTRACKER_NOTE_2) .. e.m.note end
+              if e.m.note then text = text .. "\n\n" .. string.format(GetString(FURYSCHARACTERTRACKER_NOTE_TEXT), e.m.note) end
               return text .. GetString(FURYSCHARACTERTRACKER_CLICK_FOR_DETAILS_RIGHT_CLICK_FOR)
           end },
         { key = "class", title = GetString(FURYSCHARACTERTRACKER_CLASS), width = 120, align = "left", value = function(e) return e.c.class or "" end, icon = ClassIcon,
@@ -65,12 +65,12 @@ CT.Track({
         { key = "achievements", title = GetString(FURYSCHARACTERTRACKER_ACH_POINTS), width = 84, value = function(e) return e.c.achievementPoints or 0 end,
           head = GetString(FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS_EARNED_ON_THIS_CHARACTER),
           display = function(v) return U.Comma(v) end,
-          tip = function(e) return GetString(FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS_2) .. U.Comma(e.c.achievementPoints) end },
+          tip = function(e) return string.format(GetString(FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS_N), U.Comma(e.c.achievementPoints)) end },
         { key = "hours", title = GetString(FURYSCHARACTERTRACKER_HOURS_2), width = 76, sum = true, value = function(e) return e.c.playedHours or 0 end,
           display = function(v) return U.Comma(v) end, tip = GetString(FURYSCHARACTERTRACKER_HOURS_PLAYED_PLAYED), head = GetString(FURYSCHARACTERTRACKER_HOURS_PLAYED_ON_THIS_CHARACTER) },
         { key = "updated", title = GetString(FURYSCHARACTERTRACKER_UPDATED_2), width = 96, value = function(e) return U.FormatDate(e.c.lastScan) end,
           head = GetString(FURYSCHARACTERTRACKER_UPDATED_THE_LAST_DAY_THIS_CHARACTER),
-          tip = function(e) return GetString(FURYSCHARACTERTRACKER_READ_FROM_THE_GAME) .. U.Ago(e.c.lastScan) .. GetString(FURYSCHARACTERTRACKER_FCT_UNREAD_LISTS_THE_CHARACTERS_THAT) end },
+          tip = function(e) return string.format(GetString(FURYSCHARACTERTRACKER_READ_FROM_THE_GAME_AGO), U.Ago(e.c.lastScan)) end },
     },
     summary = function(e)
         return { { GetString(FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS_3), U.Comma(e.c.achievementPoints) }, { GetString(FURYSCHARACTERTRACKER_HOURS_PLAYED), U.Comma(e.c.playedHours) } }

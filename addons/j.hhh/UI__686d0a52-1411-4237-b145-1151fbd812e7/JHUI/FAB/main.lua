@@ -50,9 +50,6 @@ FancyActionBar.overlays = {}    -- normal skill button overlays
 FancyActionBar.ultOverlays = {} -- player and companion ultimate skill button overlays
 
 FancyActionBar.qsOverlay = nil  -- shortcut for.. reasons..
-FancyActionBar.effectWidgets = {}
-FancyActionBar.effectWidgetControls = {}
-FancyActionBar.widgetEffects = {} -- external end-times keyed by abilityId, isolated from main effects table
 FancyActionBar.externalTrackingIds = {}
 
 FancyActionBar.wasMoved = false              -- don't move action bar if it wasn't moved to begin with
@@ -60,7 +57,6 @@ FancyActionBar.wasStopped = false            -- don't register updates if alread
 FancyActionBar.useGamepadActionBar = false   -- gamepad action bar style active
 FancyActionBar.style = nil                   -- 1 = keyboard, 2 = gamepad (set by UpdateStyle)
 
-FancyActionBar.inCombat = false              -- for GCD
 
 FancyActionBar.weaponFront = WEAPONTYPE_NONE -- for getting correct id's for destro staff skills on back bar
 FancyActionBar.weaponBack = WEAPONTYPE_NONE
@@ -95,7 +91,6 @@ local debug = false    -- debug mode
 local scale = 1        -- action bar scale factor (ApplyBarFoundation)
 local updateRate = 100 -- overlay update interval
 
-local hasEnabledEffectWidgets = false
 local companionOverlayActive = false
 
 local channeledAbility =
@@ -1210,24 +1205,6 @@ local function EnsureAbilityConfigProfiles(savedVars)
     savedVars.configChanges = {}
 end
 
-function FancyActionBar.EnsureUserUIPresetsStored(savedVars)
-    savedVars = savedVars or SV
-    local defaultPresets = FancyActionBar.defaultSettings.userUIPresets
-
-    if type(savedVars.userUIPresets) ~= "table" or savedVars.userUIPresets == defaultPresets then
-        if type(savedVars.userUIPresets) == "table" and next(savedVars.userUIPresets) ~= nil then
-            savedVars.userUIPresets = ZO_DeepTableCopy(savedVars.userUIPresets)
-        else
-            savedVars.userUIPresets = {}
-        end
-    end
-
-    if type(savedVars.nextUIPresetId) ~= "number" or savedVars.nextUIPresetId < 1 then
-        savedVars.nextUIPresetId = 1
-    end
-
-    return savedVars.userUIPresets
-end
 
 function FancyActionBar.GetAbilityConfigProfiles()
     local savedVars = GetAbilityConfigSavedVars()
@@ -1882,6 +1859,10 @@ local function IsChannelCancelFade(effect, currentTime)
     return effect.castEndTime == 0 and effect.endTime and effect.endTime + SV.fadeDelay > currentTime
 end
 
+local function IsPragmaticBeam(abilityId)
+    return abilityId == 186366 or abilityId == 193398
+end
+
 local function IsChanneledRecast(effectId)
     return channeledAbility.id == effectId and (channeledAbility.pending or channeledAbility.active)
 end
@@ -2158,31 +2139,6 @@ function FancyActionBar.IsEffectSlotted(effectId)
     return false
 end
 
-local function GetWidgetEffectId(abilityId)
-    if abilityConfig[abilityId] == false then
-        return nil
-    end
-    return FancyActionBar.GetTrackedEffectId(abilityId)
-end
-
-function FancyActionBar.IsEffectWidgetTracked(effectId)
-    if not effectId or effectId == 0 then
-        return false
-    end
-    local widgets = GetAbilityConfigSavedVars().effectWidgets
-    if not widgets then
-        return false
-    end
-    for abilityId, widget in pairs(widgets) do
-        if widget and widget.enabled ~= false then
-            if abilityId == effectId or GetWidgetEffectId(abilityId) == effectId then
-                return true
-            end
-        end
-    end
-    return false
-end
-
 local function ShouldTrackEffectChange(abilityId)
     local trackedId = FancyActionBar.GetTrackedEffectId(abilityId)
     if trackedId ~= 0 and FancyActionBar.effects[trackedId] then
@@ -2193,7 +2149,6 @@ local function ShouldTrackEffectChange(abilityId)
         return true
     end
 
-    local widgets = GetAbilityConfigSavedVars().effectWidgets
     if abilityConfig[abilityId]
         or FancyActionBar.toggled[abilityId]
         or FancyActionBar.passive[abilityId]
@@ -2202,7 +2157,6 @@ local function ShouldTrackEffectChange(abilityId)
         or FancyActionBar.bannerBearer[abilityId]
         or FancyActionBar.fixedStacks[abilityId]
         or (SV.debuffTable and SV.debuffTable[abilityId])
-        or (widgets and widgets[abilityId])
         or trackedId ~= abilityId
     then
         return true
@@ -2210,7 +2164,6 @@ local function ShouldTrackEffectChange(abilityId)
 
     return FancyActionBar.IsAbilitySlotted(abilityId)
         or FancyActionBar.IsEffectSlotted(abilityId)
-        or FancyActionBar.IsEffectWidgetTracked(abilityId)
 end
 
 function FancyActionBar.IsAbilitySlotted(abilityId, excludeIndex)
@@ -2690,7 +2643,7 @@ function FancyActionBar.UpdateEffectDuration(index, updateTime, overlay, stacksO
     local ultEndTime, instantFade, timerColor
     local hasActiveCastWindow = FancyActionBar.IsChanneledAbilityActive(effect, currentTime)
 
-    if SV.showCastDuration and hasActiveCastWindow then
+    if (SV.showCastDuration or IsPragmaticBeam(effect.id) or IsPragmaticBeam(slot and slot.abilityId)) and hasActiveCastWindow then
         UpdateChanneledAbilityCastState(effect, currentTime)
         if effect.castEndTime and effect.castEndTime >= currentTime then
             duration = effect.castEndTime - currentTime
@@ -3133,33 +3086,7 @@ function FancyActionBar.UpdateQuickSlotOverlay() -- from LUI. update every 500ms
     end
 end
 
---------------
--- GCD
---------------
 
--- Helper function to get just cooldown and duration
-local function GetCooldownInfo(slotIndex)
-    local cooldown, duration = GetSlotCooldownInfo(slotIndex, HOTBAR_CATEGORY_PRIMARY)
-    return cooldown, duration
-end
-
-function FancyActionBar.UpdateGCD()
-    local cooldown, duration = GetCooldownInfo(MIN_INDEX)
-    local cooldown2, duration2 = GetCooldownInfo(MIN_INDEX + 1)
-
-    if (cooldown2 > cooldown) or (duration2 > duration) then
-        cooldown = cooldown2
-        duration = duration2
-    end
-
-    if duration <= 1 then
-        duration = 1
-    end
-
-    local height = (cooldown / duration) * SV.gcd.sizeY
-    FAB_GCD.fill:SetHeight(height)
-    FAB_GCD.fill:SetHidden(height <= 0)
-end
 
 --------------
 -- Ultimate
@@ -3257,35 +3184,7 @@ function FancyActionBar.UpdateUltimateCost() -- manual ultimate value update
 end
 
 function FancyActionBar.GetUltimateValueColor(current, hotbar)
-    -- Localize constants to avoid repeated table lookups
-    local constants = FancyActionBar.constants.ult.value
-    local baseColor = constants.color
-    local maxColor = constants.maxColor
-
-    -- Early return for max value case
-    if current == 500 then return maxColor end
-
-    -- Get ability ID and handle special cases
-    local ultAbilityId = FancyActionBar.GetSlotBoundAbilityId(ULT_INDEX, hotbar)
-    if not ultAbilityId or ultAbilityId <= 0 then return baseColor end
-
-    -- Calculate cost
-    local cost = ultAbilityId == 113105 and 70 or GetAbilityCost(ultAbilityId, COMBAT_MECHANIC_FLAGS_ULTIMATE, nil, "player")
-    if cost == 0 then return baseColor end
-
-    -- Calculate color based on thresholds
-    local ratio = current / cost
-    local usableColor = constants.usableColor
-    local threshold = constants.threshold
-    local thresholdColor = constants.usableThresholdColor
-
-    if current >= cost then
-        return usableColor
-    elseif ratio >= threshold then
-        return thresholdColor
-    end
-
-    return baseColor
+    return FancyActionBar.constants.ult.value.color
 end
 
 --------------------------------------------------------------------------------
@@ -3469,8 +3368,6 @@ function FancyActionBar.OnEffectGainedFromAlly(eventCode, change, effectSlot, ef
     local t = time()
     local fadeHasEffect, fadeDuration
     local doFullUpdate = true
-    local trackExternalForWidgets = FancyActionBar.IsEffectWidgetExternalAllowed(abilityId)
-    local allowExternalTracking = SV.externalBuffs or trackExternalForWidgets
     local stackableBuff = FancyActionBar.stackableBuff[abilityId]
     local didSourceAction = false
     local sourceCount
@@ -3487,7 +3384,7 @@ function FancyActionBar.OnEffectGainedFromAlly(eventCode, change, effectSlot, ef
         didSourceAction = true
     end
 
-    if not allowExternalTracking then
+    if not SV.externalBuffs then
         if didSourceAction then
             FancyActionBar.SetStacks(stackableBuff, sourceCount, sourceCount ~= nil)
         end
@@ -3535,39 +3432,6 @@ function FancyActionBar.OnEffectGainedFromAlly(eventCode, change, effectSlot, ef
         end
     end
 
-    -- Widget-level external tracking: keep a dedicated table so widgets can reliably
-    -- resolve external-only timing without depending on shared effect state.
-    if trackExternalForWidgets then
-        local slotMapped = sourceAbilities[abilityId]
-        if not slotMapped or slotMapped == abilityId then
-            local widgetStateId = abilityId
-            local we = FancyActionBar.widgetEffects[widgetStateId] or { endTime = 0, stacks = 0 }
-            if (change == EFFECT_RESULT_GAINED or change == EFFECT_RESULT_UPDATED and buffType ~= BUFF_EFFECT_TYPE_DEBUFF) then
-                if beginTime ~= endTime
-                    and endTime > t + FancyActionBar.durationMin
-                    and endTime < t + FancyActionBar.durationMax
-                then
-                    if endTime > (we.endTime or 0) then
-                        we.endTime = endTime
-                    end
-                end
-
-                we.stacks = stackCount or we.stacks
-            elseif change == EFFECT_RESULT_FADED then
-                if fadeHasEffect == nil then
-                    fadeHasEffect, fadeDuration = FancyActionBar.CheckForActiveEffect(abilityId)
-                end
-                if fadeHasEffect then
-                    we.endTime = fadeDuration == -1 and -1 or ((fadeDuration and fadeDuration ~= 0) and (t + fadeDuration) or -1)
-                else
-                    we.endTime = t
-                end
-                we.stacks = stackCount or (fadeHasEffect and we.stacks or 0)
-            end
-
-            FancyActionBar.widgetEffects[widgetStateId] = we
-        end
-    end
     if stackableBuff then
         FancyActionBar.SetStacks(stackableBuff, sourceCount, sourceCount ~= nil)
     end
@@ -3590,17 +3454,6 @@ function FancyActionBar.SetExternalBuffTracking() -- buffs gained from others
         local trackedExternalIds = {}
         for id in pairs(FancyActionBar.stackableBuff) do
             trackedExternalIds[id] = true
-        end
-
-        local widgets = GetAbilityConfigSavedVars().effectWidgets
-        for abilityId, widget in pairs(widgets) do
-            if widget and widget.enabled ~= false and widget.allowExternal then
-                trackedExternalIds[abilityId] = true
-                local trackedEffectId = GetWidgetEffectId(abilityId)
-                if trackedEffectId and trackedEffectId ~= abilityId then
-                    trackedExternalIds[trackedEffectId] = true
-                end
-            end
         end
 
         for id in pairs(trackedExternalIds) do
@@ -3880,378 +3733,6 @@ function FancyActionBar.CreateQuickSlotOverlay(index) -- create quickslot button
     return overlay
 end
 
-function FancyActionBar.SaveEffectWidgetPosition(abilityId)
-    local widgets = GetAbilityConfigSavedVars().effectWidgets
-    local widget = widgets[abilityId]
-    local control = FancyActionBar.effectWidgetControls[abilityId]
-    if not widget or not control then
-        return
-    end
-
-    local cx, cy = control:GetCenter()
-    widget.x = cx
-    widget.y = cy
-    -- If the settings menu is open, update the sliders so they show the new values
-    local sliderX = WM:GetControlByName("EffectWidget_X_Slider")
-    if sliderX and sliderX.UpdateValue then
-        sliderX:UpdateValue()
-    end
-    local sliderY = WM:GetControlByName("EffectWidget_Y_Slider")
-    if sliderY and sliderY.UpdateValue then
-        sliderY:UpdateValue()
-    end
-end
-
-local function EnsureEffectWidgetPositionDefaults(abilityId, widget)
-    if widget.x and widget.y then
-        return
-    end
-
-    local actionBarLeft = ACTION_BAR and ACTION_BAR:GetLeft() or 0
-    local actionBarTop = ACTION_BAR and ACTION_BAR:GetTop() or 0
-    local widgetCount = 0
-    for _ in pairs(FancyActionBar.effectWidgetControls) do
-        widgetCount = widgetCount + 1
-    end
-    local rowIndex = (widgetCount % 6)
-    local columnIndex = zo_floor(widgetCount / 6)
-
-    -- Compute defaults as center coordinates. Account for any saved scale if present.
-    local control = FancyActionBar.effectWidgetControls[abilityId]
-    local baseW, baseH = 50, 50
-    if control then
-        baseW = control:GetWidth() or baseW
-        baseH = control:GetHeight() or baseH
-    end
-    local widgetScale = tonumber(widget and widget.scale) or 1
-    local topLeftX = (actionBarLeft or 0) + (rowIndex * 55)
-    local topLeftY = (actionBarTop or 0) - 60 - (columnIndex * 55)
-    widget.x = topLeftX + (baseW * widgetScale) / 2
-    widget.y = topLeftY + (baseH * widgetScale) / 2
-end
-
-local function CreateEffectWidgetControl(abilityId, widget)
-    local control = FancyActionBar.effectWidgetControls[abilityId]
-    local parent = GuiRoot
-    if not control then
-        control = WM:CreateControlFromVirtual("FAB_EffectWidget" .. tostring(abilityId), parent, "FAB_EffectWidget_Template")
-        control.icon = control:GetNamedChild("Icon")
-        control.timer = control:GetNamedChild("Duration")
-        control.stack = control:GetNamedChild("Stacks")
-        control.target = control:GetNamedChild("Targets")
-        control.bg = control:GetNamedChild("BG")
-        control:SetHandler("OnMoveStop", function ()
-            FancyActionBar.SaveEffectWidgetPosition(abilityId)
-        end)
-        FancyActionBar.effectWidgetControls[abilityId] = control
-    end
-
-    EnsureEffectWidgetPositionDefaults(abilityId, widget)
-    local x = widget and widget.x or 0
-    local y = widget and widget.y or 0
-    control:ClearAnchors()
-    control:SetAnchor(CENTER, GuiRoot, TOPLEFT, x, y, control:GetResizeToFitConstrains())
-    control:SetScale(tonumber(widget and widget.scale) or 1)
-    local locked = GetAbilityConfigSavedVars().effectWidgetsLocked ~= false
-    control:SetMovable(not locked)
-    control:SetMouseEnabled(not locked)
-    control:SetClampedToScreen(true)
-
-    if control.icon then
-        local iconTexture = GetAbilityIcon(abilityId)
-        if iconTexture and iconTexture ~= "" then
-            control.icon:SetTexture(iconTexture)
-        end
-    end
-
-    return control
-end
-
-local function RemoveEffectWidgetControl(abilityId)
-    local control = FancyActionBar.effectWidgetControls[abilityId]
-    if control then
-        control:SetHidden(true)
-        FancyActionBar.effectWidgetControls[abilityId] = nil
-    end
-end
-
-local function FormatEffectWidgetDurationText(duration)
-    local updateConfig = FancyActionBar.constants.update or FancyActionBar.RefreshUpdateConfiguration()
-    if duration <= 0 then
-        return ""
-    end
-
-    if updateConfig.showDecimal and duration <= updateConfig.showDecimalStart then
-        return strformat("%0.1f", duration)
-    end
-
-    return strformat("%0.0f", duration)
-end
-
-local function ResolveWidgetDuration(effect, currentTime, allowExternal, externalOnly)
-    local duration = 0
-    local activeSources = 0
-    local we = effect and FancyActionBar.widgetEffects[effect.id]
-    local instantWidgetFade = effect and (effect.instantFade or FancyActionBar.removeInstantly[effect.id])
-
-    if not externalOnly and effect and effect.endTime and effect.endTime > currentTime then
-        duration = effect.endTime - currentTime
-    end
-
-    if we and instantWidgetFade then
-        we.persistEndTime = nil
-        we.endTime = 0
-    end
-
-    if we and we.persistEndTime and not instantWidgetFade then
-        if we.persistEndTime > currentTime then
-            duration = zo_max(duration, we.persistEndTime - currentTime)
-        else
-            we.persistEndTime = nil
-        end
-    end
-
-    -- Merge widget-only external end time (populated when SV.externalBuffs is off but widget allows external)
-    if (allowExternal or externalOnly) and effect and not instantWidgetFade then
-        if we and we.endTime and we.endTime > currentTime then
-            duration = zo_max(duration, we.endTime - currentTime)
-        end
-    end
-
-    local playerOnlyEnd = nil
-    local externalOnlyEnd = nil
-    if effect and effect.sources and effect.sources.times then
-        local sourceCount, _, maxEndTime = FancyActionBar.RecomputeUnits(effect.id, currentTime, "sources")
-        activeSources = sourceCount or 0
-        if activeSources and activeSources > 0 then
-            if externalOnly then
-                for _, entry in pairs(effect.sources.times) do
-                    if entry
-                        and entry.endTime
-                        and entry.endTime > currentTime
-                        and not (entry.meta and entry.meta.castByPlayer)
-                    then
-                        externalOnlyEnd = externalOnlyEnd and zo_max(externalOnlyEnd, entry.endTime) or entry.endTime
-                    end
-                end
-                if externalOnlyEnd and externalOnlyEnd > currentTime then
-                    duration = zo_max(duration, externalOnlyEnd - currentTime)
-                end
-            elseif allowExternal then
-                if maxEndTime and maxEndTime > currentTime then
-                    duration = zo_max(duration, maxEndTime - currentTime)
-                end
-            else
-                for _, entry in pairs(effect.sources.times) do
-                    if entry and entry.endTime and entry.endTime > currentTime and entry.meta and entry.meta.castByPlayer then
-                        playerOnlyEnd = playerOnlyEnd and zo_max(playerOnlyEnd, entry.endTime) or entry.endTime
-                    end
-                end
-                if playerOnlyEnd and playerOnlyEnd > currentTime then
-                    duration = zo_max(duration, playerOnlyEnd - currentTime)
-                end
-            end
-        end
-    end
-
-    return duration, playerOnlyEnd, externalOnlyEnd, activeSources
-end
-
-function FancyActionBar.UpdateSingleEffectWidget(abilityId, widget, control, updateTime)
-    local widgetVars = GetAbilityConfigSavedVars()
-    local showForMove = widgetVars.effectWidgetsLocked == false
-    local activeAlpha = zo_clamp(tonumber(widget.activeAlpha) or widgetVars.effectWidgetActiveAlphaDefault or defaultSettings.effectWidgetActiveAlphaDefault, 0, 1)
-    local inactiveAlpha = zo_clamp(tonumber(widget.inactiveAlpha) or widgetVars.effectWidgetInactiveAlphaDefault or defaultSettings.effectWidgetInactiveAlphaDefault, 0, 1)
-    local showWhenInactive = not showForMove and inactiveAlpha > 0
-    local effectId = GetWidgetEffectId(abilityId)
-    local effect = effectId and FancyActionBar.effects[effectId] or nil
-    if not effect then
-        control:SetHidden(not (showForMove or showWhenInactive))
-        if showForMove or showWhenInactive then
-            control:SetAlpha(showForMove and activeAlpha or inactiveAlpha)
-            control.timer:SetText("")
-            control.stack:SetText("")
-            control.target:SetText("")
-        end
-        return
-    end
-
-    local currentTime = updateTime or time()
-    local duration, playerOnlyEnd, externalOnlyEnd, activeSources = ResolveWidgetDuration(effect, currentTime, widget.allowExternal, widget.externalOnly)
-    if effect.endTime and effect.endTime > currentTime and not (effect.instantFade or FancyActionBar.removeInstantly[effect.id]) then
-        local we = FancyActionBar.widgetEffects[effect.id] or {}
-        we.persistEndTime = zo_max(we.persistEndTime or 0, effect.endTime)
-        FancyActionBar.widgetEffects[effect.id] = we
-    end
-    local hasDuration = duration > 0
-    local isToggled = FancyActionBar.toggles[FancyActionBar.bannerBearer[effect.id] and "banner" or effect.id]
-
-    local restrictSources = widget.externalOnly or not widget.allowExternal
-    if restrictSources then
-        local trackingEnd = widget.externalOnly and externalOnlyEnd or playerOnlyEnd
-        if trackingEnd then
-            hasDuration = true
-        elseif activeSources > 0 and not effect.hasActiveCast and not isToggled then
-            hasDuration = false
-            duration = 0
-        end
-    end
-
-    local isActive = hasDuration or isToggled
-    local showWidget = isActive or showForMove or showWhenInactive
-    control:SetHidden(not showWidget)
-
-    if not showWidget then
-        return
-    end
-
-    if showForMove or isActive then
-        control:SetAlpha(activeAlpha)
-    else
-        control:SetAlpha(inactiveAlpha)
-    end
-
-    if isToggled and not hasDuration then
-        control.timer:SetText("T")
-    else
-        control.timer:SetText(FormatEffectWidgetDurationText(duration))
-    end
-
-    if not effect.stackSources then
-        local effectStackEntry = FancyActionBar.GetStackMap(effect.id)
-        local abilityStackEntry = FancyActionBar.GetStackMap(abilityId)
-        effect.stackSources = ResolveStackSources(abilityId, effect.id, effectStackEntry, abilityStackEntry)
-        effect.stackOwnerId = effectStackEntry.ownerId
-    end
-
-    local resolvedStacks = FancyActionBar.GetDisplayStacks(effect, currentTime)
-    if (not resolvedStacks or resolvedStacks == 0) and widget.allowExternal then
-        local we = FancyActionBar.widgetEffects[effect.id]
-        if we and we.stacks and we.stacks ~= 0 then
-            resolvedStacks = we.stacks
-        end
-    end
-    control.stack:SetText(resolvedStacks and resolvedStacks ~= 0 and tostring(resolvedStacks) or "")
-
-    local targetData = FancyActionBar.GetUnits(effect.id, "targets")
-    if targetData and targetData.times then
-        local activeCount, _, _ = FancyActionBar.RecomputeUnits(effect.id, currentTime, "targets")
-        local displayCount = FancyActionBar.ShouldShowTargetCount(effect, activeCount)
-        control.target:SetText(displayCount and tostring(displayCount) or "")
-    else
-        control.target:SetText("")
-    end
-end
-
-function FancyActionBar.IsEffectWidgetExternalAllowed(abilityId)
-    local widgets = GetAbilityConfigSavedVars().effectWidgets
-    for widgetAbilityId, widget in pairs(widgets) do
-        if widget and widget.enabled ~= false and widget.allowExternal then
-            local trackedEffectId = GetWidgetEffectId(widgetAbilityId)
-            if widgetAbilityId == abilityId or trackedEffectId == abilityId then
-                return true
-            end
-        end
-    end
-    return false
-end
-
-function FancyActionBar.AddEffectWidget(abilityId, allowExternal, scaleOffset, activeAlpha, inactiveAlpha, externalOnly)
-    if not abilityId then
-        return false
-    end
-
-    local widgetVars = GetAbilityConfigSavedVars()
-    local widgets = widgetVars.effectWidgets
-    local widget = widgets[abilityId] or {}
-    local resolvedScale = tonumber(scaleOffset)
-    if resolvedScale == nil then
-        resolvedScale = tonumber(widget.scale) or 1
-    end
-    local resolvedActiveAlpha = activeAlpha
-    if resolvedActiveAlpha == nil then
-        resolvedActiveAlpha = widget.activeAlpha
-    end
-    resolvedActiveAlpha = zo_clamp(tonumber(resolvedActiveAlpha) or widgetVars.effectWidgetActiveAlphaDefault or defaultSettings.effectWidgetActiveAlphaDefault, 0, 1)
-
-    local resolvedInactiveAlpha = inactiveAlpha
-    if resolvedInactiveAlpha == nil then
-        resolvedInactiveAlpha = widget.inactiveAlpha
-    end
-    resolvedInactiveAlpha = zo_clamp(tonumber(resolvedInactiveAlpha) or widgetVars.effectWidgetInactiveAlphaDefault or defaultSettings.effectWidgetInactiveAlphaDefault, 0, 1)
-
-    local resolvedExternalOnly = externalOnly
-    if resolvedExternalOnly == nil then
-        resolvedExternalOnly = widget.externalOnly == true
-    end
-
-    widget.enabled = true
-    widget.allowExternal = allowExternal == true
-    widget.externalOnly = widget.allowExternal and resolvedExternalOnly == true
-    widget.scale = resolvedScale
-    widget.activeAlpha = resolvedActiveAlpha
-    widget.inactiveAlpha = resolvedInactiveAlpha
-
-    EnsureEffectWidgetPositionDefaults(abilityId, widget)
-    widgets[abilityId] = widget
-
-    FancyActionBar.RefreshEffectWidgets()
-    FancyActionBar.SetExternalBuffTracking()
-
-    return true
-end
-
-function FancyActionBar.RemoveEffectWidget(abilityId)
-    if not abilityId then
-        return
-    end
-
-    local widgets = GetAbilityConfigSavedVars().effectWidgets
-    widgets[abilityId] = nil
-    FancyActionBar.widgetEffects[abilityId] = nil
-    local trackedEffectId = GetWidgetEffectId(abilityId)
-    if trackedEffectId and trackedEffectId ~= abilityId then
-        FancyActionBar.widgetEffects[trackedEffectId] = nil
-    end
-    RemoveEffectWidgetControl(abilityId)
-    FancyActionBar.SetExternalBuffTracking()
-end
-
-function FancyActionBar.RefreshEffectWidgets()
-    local widgets = GetAbilityConfigSavedVars().effectWidgets
-    hasEnabledEffectWidgets = false
-
-    for abilityId in pairs(FancyActionBar.effectWidgetControls) do
-        local widget = widgets[abilityId]
-        if not widget or widget.enabled == false then
-            RemoveEffectWidgetControl(abilityId)
-        else
-            hasEnabledEffectWidgets = true
-            CreateEffectWidgetControl(abilityId, widget)
-        end
-    end
-
-    for abilityId, widget in pairs(widgets) do
-        if widget and widget.enabled ~= false then
-            hasEnabledEffectWidgets = true
-            if not FancyActionBar.effectWidgetControls[abilityId] then
-                CreateEffectWidgetControl(abilityId, widget)
-            end
-        end
-    end
-end
-
-function FancyActionBar.UpdateEffectWidgets(updateTime)
-    for abilityId, widget in pairs(GetAbilityConfigSavedVars().effectWidgets) do
-        if widget and widget.enabled ~= false then
-            local control = FancyActionBar.effectWidgetControls[abilityId]
-            if control then
-                FancyActionBar.UpdateSingleEffectWidget(abilityId, widget, control, updateTime)
-            end
-        end
-    end
-end
-
 local function positionUltimateSlots()
     if FancyActionBar.constants.mode == 2 then
         FancyActionBar.AdjustUltimateSpacing()
@@ -4512,7 +3993,7 @@ function FancyActionBar.SetupActionBar(style)
     else
         weaponSwapControl:SetAnchor(LEFT, FAB_ActionBarFakeQS, RIGHT, 0, 0)
     end
-    if SV.useDefaultWeaponSwap then
+    if SV.useDefaultWeaponSwap and SV.showArrow then
         weaponSwapControl:SetAlpha(1)
         weaponSwapControl:SetMouseEnabled(true)
     else
@@ -4589,7 +4070,7 @@ end
 --- Setup the button status.
 --- @param button {status:TextureControl}
 function FancyActionBar.SetupButtonStatus(button)
-    if highlights.regular.toggled or highlights.regular.show then
+    if FancyActionBar.useGamepadActionBar or highlights.regular.toggled or highlights.regular.show then
         button.status:SetTexture("JHUI/FAB/texture/blank.dds")
     else
         button.status:SetTexture("EsoUI/Art/ActionBar/ActionSlot_toggledon.dds")
@@ -4973,49 +4454,7 @@ function FancyActionBar.ApplyBarFoundation()
     FancyActionBar.SetScale()
 end
 
-function FancyActionBar.RefreshSlottedAbilityConfigurations()
-    local refreshedIds = {}
 
-    for slot = MIN_INDEX, ULT_INDEX do
-        local frontAbilityId = FancyActionBar.GetSlotBoundAbilityId(slot, HOTBAR_CATEGORY_PRIMARY)
-        local backAbilityId = FancyActionBar.GetSlotBoundAbilityId(slot, HOTBAR_CATEGORY_BACKUP)
-
-        if frontAbilityId and frontAbilityId ~= 0 and not refreshedIds[frontAbilityId] then
-            refreshedIds[frontAbilityId] = true
-            FancyActionBar.SlotCurrentAbilityConfiguration(frontAbilityId)
-        end
-
-        if backAbilityId and backAbilityId ~= 0 and not refreshedIds[backAbilityId] then
-            refreshedIds[backAbilityId] = true
-            FancyActionBar.SlotCurrentAbilityConfiguration(backAbilityId)
-        end
-    end
-end
-
-function FancyActionBar.RefreshAfterPresetApply(abilityDataApplied)
-    FancyActionBar.useGamepadActionBar = MyUIMover.IsGamepad() or SV.forceGamepadStyle
-    FancyActionBar.RefreshHighlightConfiguration()
-    FancyActionBar.UpdateDurationLimits()
-    debug = SV.debug
-
-    if abilityDataApplied then
-        FancyActionBar.BuildAbilityConfig()
-        FancyActionBar.SetExternalBuffTracking()
-    end
-
-    FancyActionBar.UpdateBarSettings(isWeaponSwapLocked, { skipSlots = true })
-    FancyActionBar.RefreshActiveBarSlots()
-    FancyActionBar.SlotEffects()
-    FancyActionBar.SyncEffectState("slotted")
-    FancyActionBar.RefreshHotbarPresentation(nil, false)
-
-    if abilityDataApplied then
-        FancyActionBar.RefreshSlottedAbilityConfigurations()
-        FancyActionBar.RefreshEffectWidgets()
-    end
-    FancyActionBar.ToggleUltimateValue()
-    FancyActionBar.SetUltFrameAlpha()
-end
 
 function FancyActionBar.OnUIModeChanged()
     FancyActionBar.useGamepadActionBar = MyUIMover.IsGamepad() or SV.forceGamepadStyle
@@ -6006,7 +5445,6 @@ local function OnSlotChanged(_, slotNum, hotbarCategory)
         if (slotIndex == ULT_INDEX or slotIndex == ULT_INDEX + SLOT_INDEX_OFFSET) then
             FancyActionBar.UpdateUltimateCost()
         end
-        FancyActionBar.UpdateSlottedSkillsDecriptions()
     end
     FancyActionBar.UpdateBackbarButtonActionIds(slotNum <= MAX_INDEX and slotNum or nil)
 
@@ -6193,8 +5631,6 @@ local function OnAllHotbarsUpdated()
         FancyActionBar.PaintAbilityOverlays(nil, activeHotbar)
     end
     tickOverlayTimers(time(), layoutHotbar)
-    FancyActionBar.RefreshEffectWidgets()
-    FancyActionBar.UpdateSlottedSkillsDecriptions()
     HideAllAbilityActionButtonDropCallouts()
 end
 
@@ -6274,16 +5710,22 @@ local function OnAbilityUsed(_, n)
         FancyActionBar.AddSystemMessage("3 [ActionButton%d]<%s> #%d: " .. O .. ".", index, name, effect.id)
     end
 
-    if SV.showCastDuration and slot and slot.abilityId == id and slot.effectId then
+    if (SV.showCastDuration or IsPragmaticBeam(id)) and slot and slot.abilityId == id and slot.effectId then
         effect = effect or FancyActionBar.effects[slot.effectId] or FancyActionBar.SlotEffect(index, id)
         if effect then
             channeledAbility.wasBlockActive = IsBlockActive()
             local isChannel, castTimeMs, channelTimeMs = GetAbilityCastInfo(id, nil, "player")
-            local durationMs = (castTimeMs and castTimeMs > 0) and castTimeMs or channelTimeMs
+            local durationMs = isChannel and channelTimeMs and channelTimeMs > 0 and channelTimeMs
+                or (castTimeMs and castTimeMs > 0) and castTimeMs or channelTimeMs
             local castDuration = durationMs and durationMs > 1000 and (durationMs / 1000) or nil
             if castDuration then
                 effect.castDuration = castDuration
                 if effect.isChanneled or isChannel then
+                    -- Restore the queued channel fallback only for the requested beam.
+                    -- The native slot effect update supplies authoritative remaining time.
+                    if IsPragmaticBeam(id) and not FancyActionBar.IsChanneledAbilityActive(effect, t) then
+                        FancyActionBar.ChanneledAbilityQueued(effect.id, castDuration)
+                    end
                 else
                     FancyActionBar.ChanneledAbilityBegin(effect.id, time() + castDuration)
                 end
@@ -6752,7 +6194,7 @@ local function SyncFadedEffect(effect)
     end
 end
 
--- Drop a cached effect entry when it has no widget, active timer, or specialEffect active and is not a debuff
+-- Drop a cached effect entry when it has no active timer or specialEffect active and is not a debuff
 function FancyActionBar.ReleaseEffect(id, fade)
     if not id or id == 0 then
         return
@@ -6762,9 +6204,6 @@ function FancyActionBar.ReleaseEffect(id, fade)
         return
     end
     if effect.isDebuff or FancyActionBar.specialEffects[effect.id] then
-        return
-    end
-    if FancyActionBar.IsEffectWidgetTracked(id) then
         return
     end
     if slottedEffectIds[id] then
@@ -6945,16 +6384,12 @@ end
 local function Update()
     local currentTime = time()
     tickOverlayTimers(currentTime)
-    if hasEnabledEffectWidgets then
-        FancyActionBar.UpdateEffectWidgets(currentTime)
-    end
     if companionOverlayActive then
         FancyActionBar.UpdateOverlay(ULT_INDEX + COMPANION_INDEX_OFFSET, currentTime)
     end
 end
 
 local function OnPlayerActivated(_eventId, _initial)
-    FancyActionBar.SetMarker()
     FancyActionBar.UpdateDebuffTracking()
     FancyActionBar.RegisterClassEffects()
     SyncWeaponTypes()
@@ -7240,11 +6675,28 @@ function FancyActionBar.OnSkillLineAdded(eventCode, skillType, skillLineIndex, a
     FancyActionBar.RegisterClassEffects(skillLineId)
 end
 
+-- Restore the four native frame resources affected by the original FAB options.
+-- Identity redirects only; never redirect shared textures to custom JH artwork.
+-- Some console builds do not expose this API. Do not block initialization there.
+local function RestoreNativeFrameTextures()
+    if type(RedirectTexture) ~= "function" then return end
+    for _, path in ipairs({
+        "esoui/art/miscellaneous/gamepad/gp_tooltip_edge_semitrans_16.dds",
+        "esoui/art/miscellaneous/gamepad/gp_tooltip_center_semitrans_16.dds",
+        "/esoui/art/actionbar/abilityframe64_up.dds",
+        "/esoui/art/actionbar/abilityframe64_down.dds",
+    }) do
+        pcall(RedirectTexture, path, path)
+    end
+end
+
 function FancyActionBar.Initialize()
     SV = ZO_DeepTableCopy(defaultSettings)
     CV = ZO_DeepTableCopy(FancyActionBar.defaultCharacter)
     -- Fixed console settings. Do not enable the separate FAB settings panel or mover.
     SV.forceGamepadStyle = false
+    SV.hideDefaultFrames = false
+    SV.useThinFrames = false
     SV.showHotkeys = false
     SV.showHotkeysUltGP = false
     SV.hideLockedBar = false
@@ -7257,10 +6709,8 @@ function FancyActionBar.Initialize()
     SV.moveSynergy = false
     SV.forceReposition = false
     SV.forceAzurahMover = true
-    SV.showMarker = false
     SV.showDeath = false
     SV.showCastDuration = false
-    SV.gcd.enable = false
     SV.lockInTrade = false
     -- Initialize saved variables
     if SV.abMove == nil then
@@ -7274,18 +6724,13 @@ function FancyActionBar.Initialize()
     if SV.abMove.gp == nil then
         SV.abMove.gp = { enable = false, x = 0, y = -88, prevX = 0, prevY = -88 }
     end
-    if type(SV.effectWidgets) ~= "table" then
-        SV.effectWidgets = {}
-    end
-    if type(CV.effectWidgets) ~= "table" then
-        CV.effectWidgets = {}
-    end
 
     if SV.qsScaling == nil then
         SV.qsScaling = defaultSettings.qsScaling
     end
 
     FancyActionBar.ValidateVariables()
+    RestoreNativeFrameTextures()
     FancyActionBar.BuildStackMapLookups()
 
     FancyActionBar.useGamepadActionBar = MyUIMover.IsGamepad() or SV.forceGamepadStyle
@@ -7294,7 +6739,6 @@ function FancyActionBar.Initialize()
     FancyActionBar.RefreshHighlightConfiguration()
     InstallActionButtonHooks()
 
-    FancyActionBar.UpdateTextures()
 
     SLASH_COMMANDS[slashCommand] = FancyActionBar.SlashCommand
 
@@ -7302,7 +6746,6 @@ function FancyActionBar.Initialize()
     FancyActionBar:InitializeDebuffs(NAME, SV)
     FancyActionBar.BuildMenu(SV, CV, defaultSettings)
     FancyActionBar.BuildAbilityConfig()
-    FancyActionBar.RefreshEffectWidgets()
     debug = SV.debug
 
     FancyActionBar.player.name = zo_strformat("<<!aC:1>>", GetUnitName("player"))
@@ -7442,7 +6885,6 @@ local function ValidateSavedVariables(d)
     local settings =
     {
         "dynamicAbilityConfig",
-        "effectWidgets",
         "showDecimal",
         "alphaInactive",
         "desaturationInactive",
@@ -7473,8 +6915,6 @@ local function ValidateSavedVariables(d)
         "useThinFrames",
         "showFrames",
         "frameColor",
-        "showMarker",
-        "markerSize",
         "showHighlight",
         "highlightColor",
         "highlightExpire",
@@ -7515,7 +6955,6 @@ local function ValidateSavedVariables(d)
         end
     end
 
-    FancyActionBar.EnsureUserUIPresetsStored(sv)
 
     local ultHighlightDefaults =
     {

@@ -75,7 +75,7 @@ local function OnHit(_, result, isError, abilityName, _, _, sourceName, sourceTy
     miss.last = hitValue
     miss.lastMs = now
     miss.biggest = math.max(miss.biggest, hitValue)
-    table.insert(miss.recent, 1, { name = late and (name .. GetString(FURYSTANKTOOLS_LATE_BLOCK)) or name, value = hitValue })
+    table.insert(miss.recent, 1, { name = late and string.format(GetString(FURYSTANKTOOLS_NAME_LATE_BLOCK), name) or name, value = hitValue })
     if #miss.recent > KEEP then table.remove(miss.recent) end
 end
 

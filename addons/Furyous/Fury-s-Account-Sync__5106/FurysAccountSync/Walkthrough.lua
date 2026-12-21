@@ -39,8 +39,8 @@ local function StepMain()
         controls = {
             { type = "description", text = function()
                 if not sv.main then return GetString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_2) end
-                if AS.IsMain() then return GetString(FURYSACCOUNTSYNC_DONE_THIS_ACCOUNT) .. AS.Theme.Account(sv.main) .. GetString(FURYSACCOUNTSYNC_IS_THE_MAIN) end
-                return GetString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS) .. AS.Theme.Account(sv.main) .. GetString(FURYSACCOUNTSYNC_SNAPSHOT_2) .. (sv.snapshot and AS.When(sv.snapshot.time) or GetString(FURYSACCOUNTSYNC_NONE_YET)) .. "."
+                if AS.IsMain() then return zo_strformat(GetString(FURYSACCOUNTSYNC_DONE_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN), AS.Theme.Account(sv.main)) end
+                return zo_strformat(GetString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_ACCOUNT_SNAPSHOT), AS.Theme.Account(sv.main), sv.snapshot and AS.When(sv.snapshot.time) or GetString(FURYSACCOUNTSYNC_NONE_YET))
               end },
             { type = "button", name = GetString(FURYSACCOUNTSYNC_MAKE_THIS_ACCOUNT_THE_MAIN),
               tooltip = GetString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES_2),
@@ -106,8 +106,8 @@ local function StepWhat()
     }
     for _, p in ipairs(AS.PANELS) do
         local key = p.key
-        controls[#controls + 1] = { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_SETTINGS_2) .. p.name,
-            tooltip = GetString(FURYSACCOUNTSYNC_EVERYTHING_ON_THE_GAME_S) .. p.name .. GetString(FURYSACCOUNTSYNC_SETTINGS_PAGE),
+        controls[#controls + 1] = { type = "checkbox", name = zo_strformat(GetString(FURYSACCOUNTSYNC_SETTINGS_PAGE_NAME), p.name),
+            tooltip = zo_strformat(GetString(FURYSACCOUNTSYNC_EVERYTHING_ON_THE_GAME_S_PAGE_SETTINGS), p.name),
             getFunc = function() return sv.what.panels[key] end,
             setFunc = function(v) sv.what.panels[key] = v; AS.RefreshWindow() end }
     end
@@ -198,7 +198,7 @@ local function StepDone()
             { type = "description", text = function()
                 if not sv.main then return GetString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_YET_NEXT_LOG) end
                 if AS.IsMain() then return GetString(FURYSACCOUNTSYNC_THIS_IS_THE_MAIN_ACCOUNT_NEXT) end
-                return GetString(FURYSACCOUNTSYNC_THIS_ACCOUNT_COPIES) .. AS.Theme.Account(sv.main) .. GetString(FURYSACCOUNTSYNC_NEXT_OPEN_THE_FAS_WINDOW_AND)
+                return zo_strformat(GetString(FURYSACCOUNTSYNC_THIS_ACCOUNT_COPIES_ACCOUNT_NEXT_OPEN), AS.Theme.Account(sv.main))
               end },
             { type = "description", text = function()
                 local names, pages = {}, 0
@@ -211,7 +211,7 @@ local function StepDone()
                 if sv.what.addons then names[#names + 1] = GetString(FURYSACCOUNTSYNC_ADDON_SETTINGS_3) end
                 if sv.what.layout then names[#names + 1] = GetString(FURYSACCOUNTSYNC_CHAT_WINDOW_METERS_QUEST_TRACKER_AND_2) end
                 if #names == 0 then return GetString(FURYSACCOUNTSYNC_NOTHING_IS_TICKED_TO_COPY_YET) end
-                return GetString(FURYSACCOUNTSYNC_TICKED_TO_COPY) .. table.concat(names, ", ") .. GetString(FURYSACCOUNTSYNC_AUTOMATIC_SNAPSHOT) .. (sv.autoSnapshot and (GetString(FURYSACCOUNTSYNC_ON_3)) or GetString(FURYSACCOUNTSYNC_OFF_2)) .. "."
+                return zo_strformat(GetString(sv.autoSnapshot and FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_ON or FURYSACCOUNTSYNC_TICKED_TO_COPY_AUTOMATIC_SNAPSHOT_OFF), table.concat(names, ", "))
               end },
             { type = "button", name = GetString(FURYSACCOUNTSYNC_OPEN_THE_WINDOW), width = "half",
               tooltip = GetString(FURYSACCOUNTSYNC_OPENS_THE_FAS_WINDOW_TAKE_SNAPSHOT),

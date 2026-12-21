@@ -24,7 +24,7 @@ local zo_callLater            = zo_callLater
 -- Declarations & Versioning
 --------------------------------------------------------------------------------
 
-local ADDON_VERSION = "2.1.0"
+local ADDON_VERSION = "2.1.5"
 
 AbilityIconsFramework.version = ADDON_VERSION
 AbilityIconsFramework.name    = "AbilityIconsFramework"
@@ -97,23 +97,20 @@ end
 --- un-redirected low-res textures waiting in ambush on your backbar.
 function AbilityIconsFramework.UpdateAllSlots()
     local activeHotbarCategory = GetActiveHotbarCategory()
-    local inactiveHotbarCategory = activeHotbarCategory == HOTBAR_CATEGORY_BACKUP and HOTBAR_CATEGORY_PRIMARY or
-    HOTBAR_CATEGORY_BACKUP
 
-    -- 1. Base Game Action Bars (Vanilla UI & active bar of FancyActionBar / FancyActionBar+)
+    -- 1. Base Game Action Bars (active bar only)
     for slotIndex = AbilityIconsFramework.MIN_INDEX, AbilityIconsFramework.MAX_INDEX do
         AbilityIconsFramework.HandleSlotChanged(slotIndex, activeHotbarCategory)
-        AbilityIconsFramework.HandleSlotChanged(slotIndex, inactiveHotbarCategory)
     end
 
-    -- Quickslot button (slot 9)
-    AbilityIconsFramework.HandleSlotChanged(9, activeHotbarCategory)
-    AbilityIconsFramework.HandleSlotChanged(9, inactiveHotbarCategory)
+    -- Quickslot wheel (uses GetCurrentQuickslot on HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
+    AbilityIconsFramework.HandleSlotChanged(GetCurrentQuickslot(), HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
 
-    -- 2. FancyActionBar+ & FancyActionBar inactive/backbar buttons compatibility
-    -- Backbar buttons in FAB/FAB+ use offset physical indices (23-28) rather than
-    -- standard action slots, requiring specialized texture injection via our bridge.
-    if FancyActionBar and AbilityIconsFramework.UpdateInactiveBarButtonFAB then
+    -- 2. FancyActionBar+ & FancyActionBar inactive/backbar buttons (primary/backup only)
+    if FancyActionBar and AbilityIconsFramework.UpdateInactiveBarButtonFAB
+        and (activeHotbarCategory == HOTBAR_CATEGORY_PRIMARY or activeHotbarCategory == HOTBAR_CATEGORY_BACKUP) then
+        local inactiveHotbarCategory = activeHotbarCategory == HOTBAR_CATEGORY_BACKUP and HOTBAR_CATEGORY_PRIMARY or
+            HOTBAR_CATEGORY_BACKUP
         for slotIndex = AbilityIconsFramework.MIN_INDEX, AbilityIconsFramework.MAX_INDEX do
             AbilityIconsFramework.UpdateInactiveBarButtonFAB(slotIndex, inactiveHotbarCategory)
         end
@@ -134,11 +131,35 @@ function AbilityIconsFramework.OnAddOnLoaded(eventCode, addOnName)
     EVENT_MANAGER:UnregisterForEvent(AbilityIconsFramework.name, EVENT_ADD_ON_LOADED)
 
     AbilityIconsFramework.InitializeSettings()
+    AbilityIconsFramework.InitializePowerPotions()
     AbilityIconsFramework.CreateSlashCommands()
 
-    -- Re-apply scribed icons whenever you finish crafting a new Grimoire at the Scribing altar.
-    -- ESO fires "CraftingAnimationsStopped" once the altar craft sequence completes.
+    -- Re-apply scribed icons once the Scribing altar craft animation completes.
+    -- OnScribingUpdate gates directly on GetLastCraftingResultAbilityId() / scribing scene (A12),
+    -- avoiding the EVENT_CRAFT_COMPLETED listener-order lag where ZO_CraftingResults_Base fires first.
     CALLBACK_MANAGER:RegisterCallback("CraftingAnimationsStopped", AbilityIconsFramework.OnScribingUpdate)
+
+    local function RefreshScribingIcons()
+        if not AbilityIconsFramework.isInitialized then return end
+        local settings = AbilityIconsFramework.GetSettings()
+        if not (settings and settings.showCustomScribeIcons) then return end
+        AbilityIconsFramework.UpdateDefaultScribingIcons()
+        AbilityIconsFramework.UpdateAllSlots()
+    end
+
+    EVENT_MANAGER:RegisterForEvent(AbilityIconsFramework.name .. "_CraftedAbilityReset", EVENT_CRAFTED_ABILITY_RESET,
+        function(_, _, _, isLastReset)
+            if isLastReset ~= false then
+                RefreshScribingIcons()
+            end
+        end)
+
+    EVENT_MANAGER:RegisterForEvent(AbilityIconsFramework.name .. "_ArmoryBuildRestore", EVENT_ARMORY_BUILD_RESTORE_RESPONSE,
+        function(_, result)
+            if result == ARMORY_BUILD_RESTORE_RESULT_SUCCESS then
+                RefreshScribingIcons()
+            end
+        end)
 
     -- Defer primary initialization until PLAYER_ACTIVATED.
     -- At this point, all external icon pack addons, SavedVariables, skills data managers,
@@ -152,7 +173,10 @@ function AbilityIconsFramework.OnAddOnLoaded(eventCode, addOnName)
             -- Deferred update: gives third-party action bar addons (like FancyActionBar+)
             -- and inventory managers a brief moment to finish their own initial layouts
             -- so our texture overrides aren't immediately clobbered by their startup logic.
-            zo_callLater(AbilityIconsFramework.UpdateAllSlots, 100)
+            zo_callLater(function()
+                AbilityIconsFramework.RefreshInventoryPowerPotions()
+                AbilityIconsFramework.UpdateAllSlots()
+            end, 100)
         end)
 end
 

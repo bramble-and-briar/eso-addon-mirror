@@ -293,6 +293,9 @@ local function RecordQuestStarted(charRec, classified, questName, questId, today
     local rec = ResolveQuestBucket(charRec, classified, true)
     if not rec then return end
     MarkTaskQuestStarted(rec, qKey, questName, questId, effectiveStartDay, isPickup, isReady)
+    if classified.kind == "event" and isPickup then
+        rec.acceptedDay = todayKey
+    end
     if classified.kind == "task" then
         PropagateTaskUnlock(charRec, classified.taskKey)
     end
@@ -544,12 +547,33 @@ local CRAFT_DELIVER_PATTERNS = {
     "送达",        -- ZH-CN variant
 }
 
+-- Localized turn-in condition phrases for non-crafting dailies / Undaunted pledges
+-- whose final turn-in step uses a normal step type instead of QUEST_STEP_TYPE_END.
+local TURN_IN_CONDITION_PATTERNS = {
+    "return to ",        -- EN ("Return to Urgarlag Chief-Bane", "Return to Maj al-Ragath", ...)
+    "report back to ",   -- EN ("Report back to ...")
+    "kehrt zu",          -- DE ("Kehrt zu ...")
+    "kehrt nach",        -- DE ("Kehrt nach ...")
+    "retournez voir",    -- FR ("Retournez voir ...")
+    "retournez auprès",  -- FR ("Retournez auprès de ...")
+    "regresa con",       -- ES ("Regresa con ...")
+    "vuelve con",        -- ES ("Vuelve con ...")
+    "вернитесь к",       -- RU ("Вернитесь к ...")
+    "に戻る",             -- JP ("...に戻る")
+    "のところに戻る",      -- JP ("...のところに戻る")
+    "wróć do",           -- PL ("Wróć do ...")
+    "回到",               -- ZH-CN ("回到...")
+    "复命",               -- ZH-CN ("向...复命")
+}
+
 -- Native ESO turn-in readiness check (zero per-quest lookup tables):
--- 1. GetJournalQuestIsComplete(jIdx): authoritative for quests whose objectives are complete (pledges, IA, zone/event/guild dailies)
+-- 1. GetJournalQuestIsComplete(jIdx): authoritative for quests whose objectives are complete
 -- 2. GetJournalQuestStepInfo(..., QUEST_MAIN_STEP_INDEX) -> QUEST_STEP_TYPE_END: main step is the terminal turn-in step
 -- 3. IsJournalQuestStepEnding(jIdx, QUEST_MAIN_STEP_INDEX, 1): catches step-ending turn-in states
--- 4. For QUEST_TYPE_CRAFTING only: scans main-step conditions for localized "Deliver" turn-in condition
+-- 4. For QUEST_TYPE_CRAFTING: scans main-step conditions for localized "Deliver" turn-in condition
 --    (reqItemId == 0) with zero remaining incomplete item conditions (matches DolgubonsLazyWritCreator StatusBar.lua).
+-- 5. For non-crafting quests (e.g. Undaunted Pledges): scans visible main-step conditions for a localized
+--    "Return to ..." turn-in condition with zero other incomplete visible conditions.
 local function IsJournalQuestReadyToTurnIn(jIdx, questType)
     if not jIdx or not IsValidQuestIndex(jIdx) then return false end
     if GetJournalQuestIsComplete and GetJournalQuestIsComplete(jIdx) then
@@ -566,33 +590,63 @@ local function IsJournalQuestReadyToTurnIn(jIdx, questType)
         return true
     end
 
-    local qType = questType or (GetJournalQuestType and GetJournalQuestType(jIdx)) or 0
-    if qType == QUEST_TYPE_CRAFTING and GetJournalQuestConditionInfo then
+    local qType = questType or GetJournalQuestType(jIdx)
+    if GetJournalQuestConditionInfo then
         local numCond = (GetJournalQuestNumConditions and GetJournalQuestNumConditions(jIdx, mainStep)) or 0
         if numCond > 0 then
-            local hasDeliverCondition = false
-            local hasIncompleteItemCondition = false
-            for cIdx = 1, numCond do
-                local condText, curCount, maxCount, isFail, isCondComplete = GetJournalQuestConditionInfo(jIdx, mainStep, cIdx)
-                if not isFail then
-                    local reqItemId = (GetQuestConditionItemInfo and GetQuestConditionItemInfo(jIdx, mainStep, cIdx)) or 0
-                    if reqItemId and reqItemId > 0 then
-                        if not isCondComplete and (maxCount or 0) > 0 and (curCount or 0) < maxCount then
-                            hasIncompleteItemCondition = true
-                        end
-                    elseif condText and condText ~= "" then
-                        local lowerCond = SafeLower(zo_strformat("<<1>>", condText))
-                        for _, pat in ipairs(CRAFT_DELIVER_PATTERNS) do
-                            if lowerCond:find(pat, 1, true) then
-                                hasDeliverCondition = true
-                                break
+            if qType == QUEST_TYPE_CRAFTING then
+                local hasDeliverCondition = false
+                local hasIncompleteItemCondition = false
+                for cIdx = 1, numCond do
+                    local condText, curCount, maxCount, isFail, isCondComplete = GetJournalQuestConditionInfo(jIdx, mainStep, cIdx)
+                    if not isFail then
+                        local reqItemId = (GetQuestConditionItemInfo and GetQuestConditionItemInfo(jIdx, mainStep, cIdx)) or 0
+                        if reqItemId and reqItemId > 0 then
+                            if not isCondComplete and (maxCount or 0) > 0 and (curCount or 0) < maxCount then
+                                hasIncompleteItemCondition = true
+                            end
+                        elseif condText and condText ~= "" then
+                            local lowerCond = SafeLower(zo_strformat("<<1>>", condText))
+                            for _, pat in ipairs(CRAFT_DELIVER_PATTERNS) do
+                                if lowerCond:find(pat, 1, true) then
+                                    hasDeliverCondition = true
+                                    break
+                                end
                             end
                         end
                     end
                 end
-            end
-            if hasDeliverCondition and not hasIncompleteItemCondition then
-                return true
+                if hasDeliverCondition and not hasIncompleteItemCondition then
+                    return true
+                end
+            else
+                local hasTurnInCondition = false
+                local hasOtherIncompleteCondition = false
+                for cIdx = 1, numCond do
+                    local condText, curCount, maxCount, isFail, isCondComplete, _, isVisible = GetJournalQuestConditionInfo(jIdx, mainStep, cIdx)
+                    if not isFail and isVisible ~= false and condText and condText ~= "" then
+                        local isDone = (isCondComplete == true)
+                            or ((maxCount or 0) > 0 and (curCount or 0) >= maxCount)
+                        if not isDone then
+                            local lowerCond = SafeLower(zo_strformat("<<1>>", condText))
+                            local matchedTurnIn = false
+                            for _, pat in ipairs(TURN_IN_CONDITION_PATTERNS) do
+                                if lowerCond:find(pat, 1, true) then
+                                    matchedTurnIn = true
+                                    break
+                                end
+                            end
+                            if matchedTurnIn then
+                                hasTurnInCondition = true
+                            else
+                                hasOtherIncompleteCondition = true
+                            end
+                        end
+                    end
+                end
+                if hasTurnInCondition and not hasOtherIncompleteCondition then
+                    return true
+                end
             end
         end
     end
@@ -600,14 +654,17 @@ local function IsJournalQuestReadyToTurnIn(jIdx, questType)
 end
 
 local function ReadJournalQuestDescriptor(jIdx, npcName)
-    local questName = GetJournalQuestName(jIdx) or ""
-    local questType = GetJournalQuestType(jIdx) or 0
-    local repeatType = GetJournalQuestRepeatType(jIdx) or 0
+    local questName = GetJournalQuestName(jIdx)
+    local questType = GetJournalQuestType(jIdx)
+    local repeatType = GetJournalQuestRepeatType(jIdx)
     -- Strictly repeatable quests only (excludes both QUEST_REPEAT_NOT_REPEATABLE [0]
     -- and once-per-event holiday intros QUEST_REPEAT_EVENT_RESET [3])
     local isRepeatable = (repeatType == QUEST_REPEAT_DAILY or repeatType == QUEST_REPEAT_REPEATABLE)
     local zoneName, _, zoneIndex = GetJournalQuestLocationInfo(jIdx)
-    local zoneId = (zoneIndex and GetZoneId) and GetZoneId(zoneIndex) or 0
+    local zoneId = 0
+    if zoneIndex then
+        zoneId = GetZoneId(zoneIndex)
+    end
     local questId = (GetJournalQuestId and GetJournalQuestId(jIdx)) or 0
     -- 11th return of GetJournalQuestInfo is zoneDisplayType (ZONE_DISPLAY_TYPE_DUNGEON, etc.)
     local instanceType = GetJournalQuestInfo and select(11, GetJournalQuestInfo(jIdx)) or nil
@@ -725,7 +782,7 @@ local function SnapshotActiveJournal(charRec, todayKey, now)
     local maxSlots = MAX_JOURNAL_QUESTS or 25
     for jIdx = 1, maxSlots do
         if IsValidQuestIndex(jIdx) then
-            local peekName = GetJournalQuestName(jIdx) or ""
+            local peekName = GetJournalQuestName(jIdx)
             local peekId = (GetJournalQuestId and GetJournalQuestId(jIdx)) or 0
             local preservedNpc = GetSavedActiveQuestNpc(charRec, peekId, peekName)
             if preservedNpc == "" then
@@ -821,14 +878,14 @@ local function OnQuestAdded(eventCode, journalIndex, questName, objectiveName)
     -- Keep I.lastInteractName alive until OnChatterEnd so multi-quest NPCs/boards retain attribution,
     -- and only attach it while actively in an NPC/quest interaction (prevents attributing shared quests).
     local npcName = ""
-    local interactType = GetInteractionType and GetInteractionType() or nil
+    local interactType = GetInteractionType()
     local inNpcInteraction = (interactType == nil)
         or (interactType == INTERACTION_CONVERSATION)
         or (interactType == INTERACTION_QUEST)
     if inNpcInteraction then
         npcName = I.lastInteractName or ""
         if npcName == "" and GetUnitName then
-            npcName = zo_strformat("<<1>>", GetUnitName("interact") or "")
+            npcName = zo_strformat("<<1>>", GetUnitName("interact"))
         end
     end
 
@@ -953,9 +1010,12 @@ local function OnQuestRemoved(eventCode, isCompleted, journalIndex, questName, z
                 end
                 local cZoneName = ""
                 if GetCompletedQuestLocationInfo then
-                    cZoneName = GetCompletedQuestLocationInfo(resolvedQuestId) or ""
+                    cZoneName = GetCompletedQuestLocationInfo(resolvedQuestId)
                 end
-                local zId = (zoneIndex and GetZoneId) and GetZoneId(zoneIndex) or 0
+                local zId = 0
+                if zoneIndex then
+                    zId = GetZoneId(zoneIndex)
+                end
                 local resolvedName = (cName and cName ~= "") and cName or (questName or "")
                 classified = DT.QuestCatalog.ClassifyQuest({
                     questName = resolvedName,

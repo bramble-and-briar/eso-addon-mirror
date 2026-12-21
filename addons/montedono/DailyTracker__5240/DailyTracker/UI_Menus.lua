@@ -226,6 +226,70 @@ local function ShowCellContextMenu(control, charRec, acctRec, rowDef, server)
 
     ClearMenu()
 
+    if rowDef.id == "trait_research" and charRec
+        and DT.DataStore and DT.DataStore.RESEARCH_OPTIONAL_TRAITS
+        and DT.DataStore.GetEffectiveOptionalResearchTraits
+    then
+        local isFirstPrimaryOrAlt = DT.DataStore.IsFirstPrimaryOrAltChar
+            and DT.DataStore.IsFirstPrimaryOrAltChar(charRec, server) == true
+            or false
+        local effective = DT.DataStore.GetEffectiveOptionalResearchTraits(charRec, isFirstPrimaryOrAlt)
+        local hasCustom = DT.DataStore.HasCustomResearchOptionalTraits
+            and DT.DataStore.HasCustomResearchOptionalTraits(charRec) == true
+            or false
+
+        local entries = {
+            {
+                label = "Require All Traits (None Optional)",
+                callback = function()
+                    DT.DataStore.SetResearchOptionalPreset(charRec, "all_required")
+                    UI.Refresh(false)
+                end,
+            },
+            {
+                label = (DT.DataStore.FormatDefaultOptionalTraitsLabel and DT.DataStore.FormatDefaultOptionalTraitsLabel()) or "Default Optional",
+                callback = function()
+                    DT.DataStore.SetResearchOptionalPreset(charRec, "default_optional")
+                    UI.Refresh(false)
+                end,
+            },
+        }
+        if hasCustom then
+            table.insert(entries, {
+                label = "Reset to Column Default",
+                callback = function()
+                    DT.DataStore.SetResearchOptionalPreset(charRec, "reset")
+                    UI.Refresh(false)
+                end,
+            })
+        end
+        if type(AddCustomSubMenuItem) == "function" then
+            table.insert(entries, { label = "-" })
+        end
+        for _, spec in ipairs(DT.DataStore.RESEARCH_OPTIONAL_TRAITS) do
+            local traitKey = spec.key
+            local isOpt = (effective[traitKey] == true)
+            table.insert(entries, {
+                label = (isOpt and "[x] " or "[ ] ") .. spec.label,
+                callback = function()
+                    DT.DataStore.SetResearchOptionalTrait(charRec, traitKey, not isOpt, isFirstPrimaryOrAlt)
+                    UI.Refresh(false)
+                end,
+            })
+        end
+
+        if type(AddCustomSubMenuItem) == "function" then
+            AddCustomSubMenuItem("Research Optional Traits", entries)
+        else
+            AddMenuItem("|c76A5AF-- Research Optional Traits --|r", function() end)
+            for _, entry in ipairs(entries) do
+                if entry.label ~= "-" and type(entry.callback) == "function" then
+                    AddMenuItem("  " .. entry.label, entry.callback)
+                end
+            end
+        end
+    end
+
     if rowDef.id == "research_scroll" and charRec then
         AddMenuItem("Record Research Scroll Used Now (+20h)", function()
             local cdUntil = GetTimeStamp() + (20 * 3600)

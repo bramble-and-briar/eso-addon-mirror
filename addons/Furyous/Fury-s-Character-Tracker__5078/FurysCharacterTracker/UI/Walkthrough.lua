@@ -23,7 +23,7 @@ end
 -- 1.9.27: suggested = true adds the (suggested) tag; the switch still starts off and is the user's click.
 local function Checkbox(field, suggested)
     local switch = Switch(field)
-    return { type = "checkbox", name = switch.label, tooltip = GetString(FURYSCHARACTERTRACKER_TURNED_ON) .. switch.about, suggested = suggested,
+    return { type = "checkbox", name = switch.label, tooltip = string.format(GetString(FURYSCHARACTERTRACKER_TURNED_ON_ABOUT), switch.about), suggested = suggested,
         getFunc = function() return CT.Pages.SwitchOn(switch) end,
         setFunc = function(on) CT.SetSwitch(switch, on) end }
 end

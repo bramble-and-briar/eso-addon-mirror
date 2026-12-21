@@ -1035,8 +1035,23 @@ end
 -- ---------------------------------------------------------------------
 -- Mapa del jugador (se comprueba cada segundo y al cambiar de zona)
 -- ---------------------------------------------------------------------
+-- Al llegar a un sitio (viajar a un jugador, una pantalla de carga) el juego
+-- a veces da un momento el mapa con 1 sola pieza: esa pieza estirada dejaba el
+-- círculo de un solo color. El número de piezas también cuenta para saber si
+-- el mapa es otro, y así se vuelve a dibujar en cuanto el juego da el bueno.
 local function MapKey()
-    return tostring(GetMapTileTexture(1)) .. "|" .. tostring(GetMapType())
+    local nh, nv = GetMapNumTiles()
+    return tostring(GetMapTileTexture(1)) .. "|" .. tostring(nh) .. "x" .. tostring(nv) .. "|" .. tostring(GetMapType())
+end
+
+-- Las piezas que se ven son las del mapa actual (una sola comparación de
+-- texto por pieza, una vez por segundo)
+local function TilesOk()
+    for i = 1, (st.nh or 1) * (st.nv or 1) do
+        local t = tiles[i]
+        if not t or t:GetTextureFileName() ~= GetMapTileTexture(i) then return false end
+    end
+    return true
 end
 
 local function Rebuild()
@@ -1197,6 +1212,12 @@ local function SlowTick()
         -- otro (el juego u otro addon) cambió el mapa actual: se vuelve al
         -- tuyo y solo se redibuja si de verdad cambiaste de mapa
         MM.CheckMap()
+    elseif not TilesOk() then
+        -- mismo mapa, pero alguna pieza llegó vacía o de otro mapa: se
+        -- vuelven a poner las piezas (los iconos ya estaban bien)
+        MM.tileFixes = (MM.tileFixes or 0) + 1
+        BuildTiles()
+        LayoutTiles()
     end
     MM.slowAt = GetFrameTimeMilliseconds()
     -- la misión que sigues: su posición se vuelve a pedir si te moviste
@@ -1275,7 +1296,8 @@ function MM.Diag()
     local pending = 0
     for _ in pairs(questTasks) do pending = pending + 1 end
     local lines = {
-        string.format("mapa=%s tipo=%s piezas=%dx%d ancho=%d", tostring(GetMapName()), tostring(GetMapType()), st.nh or 0, st.nv or 0, math.floor(st.W)),
+        string.format("mapa=%s tipo=%s piezas=%dx%d (juego %s) bien=%s arregladas=%d ancho=%d", tostring(GetMapName()), tostring(GetMapType()),
+            st.nh or 0, st.nv or 0, table.concat({ GetMapNumTiles() }, "x"), tostring(TilesOk()), MM.tileFixes or 0, math.floor(st.W)),
         string.format("tú=%.3f,%.3f visible=%s pausa=%s últimoCambio=%s", x or 0, y or 0, tostring(shown), tostring(MM.paused), tostring(MM.lastSetMap)),
         string.format("misiones: pedidas=%d respuestas=%d iconos=%d seguida=%d áreas=%d repedida=%d veces", pending, MM.questAnswers or 0, #questPins, assisted, MM.areaCount or 0, MM.followCount or 0),
     }
@@ -1459,7 +1481,13 @@ function MM.Init()
     NWUI.On("NWUIC_MM_DigTrack", "EVENT_ANTIQUITY_TRACKING_UPDATE", RefreshDigSites)
     ANTIQUITY_DATA_MANAGER:RegisterCallback("AntiquitiesUpdated", RefreshDigSites)
     ANTIQUITY_DATA_MANAGER:RegisterCallback("SingleAntiquityDigSitesUpdated", RefreshDigSites)
-    NWUI.On("NWUIC_MM_EVENT_PLAYER_ACTIVATED", "EVENT_PLAYER_ACTIVATED", function() MM.CheckMap(true) end)
+    -- tras una pantalla de carga (viajar, ir con un jugador) el mapa se
+    -- dibuja enseguida y se vuelve a mirar unas veces por si el juego aún
+    -- no tenía el mapa completo
+    NWUI.On("NWUIC_MM_EVENT_PLAYER_ACTIVATED", "EVENT_PLAYER_ACTIVATED", function()
+        MM.CheckMap(true)
+        CheckSoon()
+    end)
     NWUI.On("NWUIC_MM_EVENT_ZONE_CHANGED", "EVENT_ZONE_CHANGED", CheckSoon)
     -- si el juego (o el mapa al cerrarlo) cambia de mapa, se sigue
     -- (un momento después, para no cruzarse con el juego mientras abre el mapa)

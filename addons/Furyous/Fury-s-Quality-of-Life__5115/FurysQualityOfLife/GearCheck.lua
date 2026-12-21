@@ -85,9 +85,9 @@ local function EmptySlots(lines)
         end
     end
     if #empty == 1 then
-        lines[#lines + 1] = empty[1] .. GetString(FURYSQUALITYOFLIFE_IS_EMPTY)
+        lines[#lines + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_GEAR_SLOT_IS_EMPTY), empty[1])
     elseif #empty > 1 then
-        lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_EMPTY) .. table.concat(empty, ", ")
+        lines[#lines + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_EMPTY_SLOTS_LIST), table.concat(empty, ", "))
     end
 end
 
@@ -151,8 +151,6 @@ local function Mundus(lines)
     lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_NO_MUNDUS_STONE)
 end
 
-local ROLE_WORDS = { [LFG_ROLE_TANK] = GetString(FURYSQUALITYOFLIFE_A_TANK), [LFG_ROLE_HEAL] = GetString(FURYSQUALITYOFLIFE_A_HEALER), [LFG_ROLE_DPS] = GetString(FURYSQUALITYOFLIFE_A_DAMAGE_DEALER) }
-
 local function ArmorWeight(lines)
     local heavy, medium, light, worn = 0, 0, 0, 0
     for _, slot in ipairs(ARMOR) do
@@ -166,7 +164,6 @@ local function ArmorWeight(lines)
     end
     if worn == 0 then return end
     local role = GetSelectedLFGRole()
-    local words = ROLE_WORDS[role] or GetString(FURYSQUALITYOFLIFE_A_DAMAGE_DEALER)
     if role == LFG_ROLE_TANK then
         if heavy < 4 then
             lines[#lines + 1] = string.format(GetString(FURYSQUALITYOFLIFE_ONLY_OF_7_ARMOR_PIECES_ARE), heavy)
@@ -174,7 +171,7 @@ local function ArmorWeight(lines)
         return
     end
     if heavy >= 4 then
-        lines[#lines + 1] = string.format(GetString(FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY), heavy, words)
+        lines[#lines + 1] = string.format(GetString(role == LFG_ROLE_HEAL and FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_HEALER or FURYSQUALITYOFLIFE_OF_7_ARMOR_PIECES_ARE_HEAVY_DAMAGE_DEALER), heavy)
         return
     end
     local _, maxMagicka = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_MAGICKA)
@@ -221,7 +218,7 @@ local function Show(lines, chatOnly, quietWhenFine)
         ZO_Dialogs_ShowDialog(Dialog(), nil, { mainTextParams = { text } })
     else
         for _, line in ipairs(lines) do
-            QOL.Msg(GetString(FURYSQUALITYOFLIFE_GEAR_CHECK_2) .. line, "gearcheck", "imp")
+            QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_GEAR_CHECK_LINE), line), "gearcheck", "imp")
         end
         if chatOnly then
             QOL.Alert(#lines == 1 and (GetString(FURYSQUALITYOFLIFE_GEAR_CHECK_1_THING_SEE_CHAT)) or string.format(GetString(FURYSQUALITYOFLIFE_GEAR_CHECK_THINGS_SEE_CHAT), #lines), "NONE", 2500, "warn")
@@ -294,6 +291,12 @@ end
 -- Check now (settings button, /fqol gearcheck): what it finds now, wherever you are.
 function QOL.GearCheckNow()
     Show(Findings(), false, false)
+end
+
+-- 2026.12.20.01: the Group finder window, after you join a group you applied to: waits out a fight,
+-- says nothing when all is fine.
+function QOL.GearCheckOnJoin()
+    Check(false)
 end
 
 function QOL.InitGearCheck()

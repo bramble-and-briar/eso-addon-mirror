@@ -43,8 +43,7 @@ local function SetLanguage(code)
         if language[1] == code then name = language[2] end
     end
     QOL.Theme.Confirm(QOL.title,
-        GetString(FURYSQUALITYOFLIFE_SWITCH_THE_GAME_TO) .. name .. GetString(FURYSQUALITYOFLIFE_THE_UI_RELOADS_RIGHT_AWAY_SPOKEN) ..
-        GetString(FURYSQUALITYOFLIFE_ADDONS_THAT_ONLY_KNOW_ENGLISH_MAY),
+        zo_strformat(GetString(FURYSQUALITYOFLIFE_SWITCH_THE_GAME_TO_LANGUAGE), name),
         GetString(FURYSQUALITYOFLIFE_RELOAD_UI), function()
             SetCVar("Language.2", code)
             ReloadUI("ingame")
@@ -58,12 +57,9 @@ function QOL.GameSettingsOptions(options)
     local list = {
         { type = "header", name = GetString(FURYSQUALITYOFLIFE_HIDDEN_GAME_SETTINGS) },
         { type = "description",
-          text = GetString(FURYSQUALITYOFLIFE_GAME_SETTINGS_THE_MENUS_DON_T) ..
-                 GetString(FURYSQUALITYOFLIFE_AND_THEY_STAY_AS_YOU_SET) ..
-                 GetString(FURYSQUALITYOFLIFE_THE_BACKGROUND_FRAME_RATE_LIMIT_AND) },
+          text = GetString(FURYSQUALITYOFLIFE_GAME_SETTINGS_THE_MENUS_DONT_SHOW_THEY) },
         { type = "slider", name = GetString(FURYSQUALITYOFLIFE_FRAME_RATE_LIMIT),
-          tooltip = GetString(FURYSQUALITYOFLIFE_THE_MOST_FRAMES_PER_SECOND_THE) ..
-                    GetString(FURYSQUALITYOFLIFE_TAKES_FULL_EFFECT_AFTER_YOU_LOG),
+          tooltip = GetString(FURYSQUALITYOFLIFE_THE_MOST_FRAMES_PER_SECOND_THE_GAME),
           min = 30, max = 240, step = 5,
           getFunc = QOL.GetFrameLimit,
           setFunc = QOL.SetFrameLimit },

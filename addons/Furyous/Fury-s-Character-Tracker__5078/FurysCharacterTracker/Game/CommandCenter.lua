@@ -15,8 +15,6 @@ local ADDON = CT.Theme.MENU_NAME
 
 local RECENT_DAYS = 14   -- a craft counts for a character when it did that writ in the last two weeks
 
-local function Plural(n, one, many) return n == 1 and one or many end
-
 ------------------------------------------------------------------------------
 -- D2a: writs open today. A character's writs count for the crafts it did in the last two weeks
 -- (the same rule the Daily tab uses), and only on the account you are logged in on.
@@ -54,7 +52,9 @@ CC:RegisterTile({
     line = function()
         local list, total = OpenWrits()
         if total == 0 then return GetString(FURYSCHARACTERTRACKER_ALL_WRITS_DONE_TODAY) end
-        return string.format(GetString(FURYSCHARACTERTRACKER_OPEN_ON), total, Plural(total, GetString(FURYSCHARACTERTRACKER_WRIT), GetString(FURYSCHARACTERTRACKER_WRITS)), #list, Plural(#list, GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS)))
+        if total == 1 then return GetString(FURYSCHARACTERTRACKER_N1_WRIT_OPEN_ON_1_CHARACTER) end
+        if #list == 1 then return string.format(GetString(FURYSCHARACTERTRACKER_N_WRITS_OPEN_ON_1_CHARACTER), total) end
+        return string.format(GetString(FURYSCHARACTERTRACKER_N_WRITS_OPEN_ON_N_CHARACTERS), total, #list)
     end,
     tip = function()
         local list = OpenWrits()
@@ -116,7 +116,7 @@ CC:RegisterTile({
 -- Starts turned off on the strip.
 ------------------------------------------------------------------------------
 local REWARDS = { { id = "dungeon", what = GetString(FURYSCHARACTERTRACKER_RANDOM_DUNGEON) }, { id = "battleground", what = GetString(FURYSCHARACTERTRACKER_BATTLEGROUND) },
-                  { id = "tribute", what = GetString(FURYSCHARACTERTRACKER_TALES_OF_TRIBUTE) } }
+                  { id = "tribute", what = zo_strformat("<<1>>", GetString(SI_ACTIVITY_FINDER_CATEGORY_TRIBUTE)) } }
 local BOARDS = { { id = "trial", what = GetString(FURYSCHARACTERTRACKER_WEEKLY_TRIAL) }, { id = "arena", what = GetString(FURYSCHARACTERTRACKER_WEEKLY_ARENA) } }
 
 -- One saved weekly board for the account: nil when never read or its week is over, else { score =, name = }.
@@ -160,7 +160,8 @@ local function Ready()
         end
         if free > 0 then
             n = n + 1   -- characters, not slots, so a few alts can't swamp the number
-            lines[#lines + 1] = string.format("%s: %d %s (%s)", e.name, free, Plural(free, GetString(FURYSCHARACTERTRACKER_SLOT), GetString(FURYSCHARACTERTRACKER_SLOTS)), table.concat(crafts, ", "))
+            lines[#lines + 1] = free == 1 and string.format(GetString(FURYSCHARACTERTRACKER_NAME_1_SLOT_CRAFTS), e.name, table.concat(crafts, ", "))
+                or string.format(GetString(FURYSCHARACTERTRACKER_NAME_N_SLOTS_CRAFTS), e.name, free, table.concat(crafts, ", "))
         end
     end
     Group(GetString(FURYSCHARACTERTRACKER_CHARACTERS_WITH_FREE_RESEARCH_SLOTS), GetString(FURYSCHARACTERTRACKER_RESEARCH_2), n, lines)
@@ -203,13 +204,13 @@ local function Ready()
     local left = WeeklyEndeavorsLeft(now)
     if left and left > 0 then
         n = n + left
-        lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_WEEKLY_LEFT), left, Plural(left, GetString(FURYSCHARACTERTRACKER_ENDEAVOR), GetString(FURYSCHARACTERTRACKER_ENDEAVORS)))
+        lines[#lines + 1] = left == 1 and GetString(FURYSCHARACTERTRACKER_N1_WEEKLY_ENDEAVOR_LEFT) or string.format(GetString(FURYSCHARACTERTRACKER_N_WEEKLY_ENDEAVORS_LEFT), left)
     end
     for _, def in ipairs(BOARDS) do
         local board = Board(def.id, now)
         if board and board.score == 0 then
             n = n + 1
-            lines[#lines + 1] = board.name ~= "" and string.format(GetString(FURYSCHARACTERTRACKER_NO_SCORE_YET), def.what, board.name) or (def.what .. GetString(FURYSCHARACTERTRACKER_NO_SCORE_YET_2))
+            lines[#lines + 1] = board.name ~= "" and string.format(GetString(FURYSCHARACTERTRACKER_NO_SCORE_YET), def.what, board.name) or string.format(GetString(FURYSCHARACTERTRACKER_NAME_NO_SCORE_YET), def.what)
         end
     end
     Group(GetString(FURYSCHARACTERTRACKER_WEEKLIES_LEFT), GetString(FURYSCHARACTERTRACKER_WEEKLIES), n, lines)
@@ -230,7 +231,7 @@ CC:RegisterTile({
         for _, g in ipairs(groups) do
             if g.n > 0 then parts[#parts + 1] = string.format("%s %d", g.short, g.n) end
         end
-        return GetString(FURYSCHARACTERTRACKER_READY) .. table.concat(parts, ", ")
+        return string.format(GetString(FURYSCHARACTERTRACKER_READY_LIST), table.concat(parts, ", "))
     end,
     tip = function()
         local groups, total = Ready()
@@ -294,13 +295,13 @@ if CC.RegisterTimeline then
                         end
                     end
                     if first then
-                        local what = first.item .. ", " .. first.trait
-                        if count > 1 then what = what .. string.format(GetString(FURYSCHARACTERTRACKER_AND_MORE_THIS_WEEK), count - 1) end
-                        items[#items + 1] = { at = first.endsAt, text = GetString(FURYSCHARACTERTRACKER_RESEARCH_DONE_2) .. e.name, sub = what, open = OpenResearch }
+                        local what = count > 1 and string.format(GetString(FURYSCHARACTERTRACKER_ITEM_TRAIT_AND_N_MORE_THIS_WEEK), first.item, first.trait, count - 1)
+                                    or (first.item .. ", " .. first.trait)
+                        items[#items + 1] = { at = first.endsAt, text = string.format(GetString(FURYSCHARACTERTRACKER_RESEARCH_DONE_NAME), e.name), sub = what, open = OpenResearch }
                     end
                     local riding = e.c.ridingReadyAt
                     if riding and riding > now then
-                        items[#items + 1] = { at = riding, text = GetString(FURYSCHARACTERTRACKER_RIDING_LESSON_READY_3) .. e.name, open = OpenRiding }
+                        items[#items + 1] = { at = riding, text = string.format(GetString(FURYSCHARACTERTRACKER_RIDING_LESSON_READY_NAME), e.name), open = OpenRiding }
                     end
                 end
             end

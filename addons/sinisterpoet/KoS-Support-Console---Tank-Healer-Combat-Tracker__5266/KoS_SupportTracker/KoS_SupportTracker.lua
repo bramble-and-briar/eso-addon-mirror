@@ -1,0 +1,734 @@
+KoS_SupportTracker = KoS_SupportTracker or {}
+local K = KoS_SupportTracker
+local Num = K.Num
+local state = K.state
+
+if ZO_CreateStringId then
+    ZO_CreateStringId("SI_BINDING_NAME_KOS_SUPPORT_TRACKER_TOGGLE_CONSOLE", "Toggle Console Window")
+    ZO_CreateStringId("SI_BINDING_NAME_KOS_SUPPORT_TRACKER_TOGGLE_ROLE", "Switch Tank / Healer Role")
+    ZO_CreateStringId("SI_BINDING_NAME_KOS_SUPPORT_TRACKER_BOSS_FILTER", "Cycle Boss Debuff Filter")
+    ZO_CreateStringId("SI_BINDING_NAME_KOS_SUPPORT_TRACKER_BOSS_ONLY", "Toggle Boss-Only Fight Filter")
+    ZO_CreateStringId("SI_BINDING_NAME_KOS_SUPPORT_TRACKER_DISCORD", "Open Discord Summary Export")
+end
+
+local function HandleModeCommand(args)
+    local raw = string.lower((args or ""):gsub("^%s*(.-)%s*$", "%1"))
+    if raw == "" then
+        d(string.format("|cE0B229[KoS Mode]|r Active: |cFFFFFF%s|r (override: %s). Usage: /kosmode auto/solo/dungeon/trial/pvp",
+            K.DetectModeProfile(), tostring((K.savedVars and K.savedVars.modeOverride) or "auto")))
+        return
+    end
+    K.SetModeOverride(raw, true)
+end
+
+local function HandleCommand(args)
+    local rawArgs = (args or ""):gsub("^%s*(.-)%s*$", "%1")
+    local cmd = string.lower(rawArgs)
+    local sv = K.savedVars
+
+    if cmd == "" or cmd == "w" or cmd == "win" or cmd == "window" or cmd == "report" or cmd == "cm" then
+        K.ToggleDetailWindow()
+    elseif cmd == "discord" or cmd == "dc" then
+        K.ShowDiscordModal()
+    elseif string.match(cmd, "^mode%s+(%S+)$") then
+        K.SetModeOverride(string.match(cmd, "^mode%s+(%S+)$"), true)
+    elseif cmd == "mode" then
+        K.CycleModeOverride(true)
+    elseif cmd == "role auto" then
+        sv.roleMode = "auto"
+        d("|cE0B229[KoS]|r Role selection set to |c7FD399Auto|r.")
+    elseif cmd == "role manual" then
+        sv.roleMode = "manual"
+        d("|cE0B229[KoS]|r Role selection set to |cE0B229Manual|r. Use /kos tank or /kos healer to choose.")
+    elseif cmd == "alerts" or cmd == "alert" then
+        local cur = tostring(sv.alertsMode or "off")
+        local nextMode = (cur == "off") and "minimal" or ((cur == "minimal") and "full" or "off")
+        sv.alertsMode = nextMode
+        sv.alertsEnabled = (nextMode ~= "off")
+        state.alertCooldowns = {}
+        local label = (nextMode == "off") and "|cE05252OFF (no mid-fight spam)|r"
+            or ((nextMode == "minimal") and "|cE0B229MINIMAL (taunt drop only)|r" or "|c7FD399FULL (all live alerts)|r")
+        d("|cE0B229[KoS]|r Live Alerts: " .. label .. "  Usage: /kos alerts [off|minimal|full]")
+    elseif string.match(cmd, "^alerts?%s+(%a+)$") then
+        local modeArg = string.match(cmd, "^alerts?%s+(%a+)$")
+        if modeArg == "off" or modeArg == "minimal" or modeArg == "full" then
+            sv.alertsMode = modeArg
+            sv.alertsEnabled = (modeArg ~= "off")
+            state.alertCooldowns = {}
+            local label = (modeArg == "off") and "|cE05252OFF (no mid-fight spam)|r"
+                or ((modeArg == "minimal") and "|cE0B229MINIMAL (taunt drop only)|r" or "|c7FD399FULL (all live alerts)|r")
+            d("|cE0B229[KoS]|r Live Alerts set to " .. label .. ".")
+        else
+            d("|cE0B229[KoS]|r Usage: /kos alerts [off|minimal|full]")
+        end
+    elseif string.match(cmd, "^alerts?%s+([%d%.]+)$") then
+        local thresh = tonumber(string.match(cmd, "^alerts?%s+([%d%.]+)$"))
+        if thresh and thresh >= 0.5 and thresh <= 30 then
+            sv.alertsMode = "full"
+            sv.alertsEnabled = true
+            sv.alertGapThresholdSec = thresh
+            state.alertCooldowns = {}
+            d(string.format("|cE0B229[KoS]|r Live Alerts |c7FD399FULL|r (gap threshold: %.1fs).", thresh))
+        else
+            d("|cE0B229[KoS]|r Usage: /kos alerts [off|minimal|full] or [0.5-30 sec]")
+        end
+    elseif cmd == "autophase" or cmd == "autop" then
+        sv.autoPhaseSplit = not (sv.autoPhaseSplit == false)
+        K.UpdateLiveHUD()
+        d("|cE0B229[KoS]|r Auto Boss HP/Phase Split is now " .. (sv.autoPhaseSplit and "|c7FD399ON|r." or "|cE05252OFF|r."))
+    elseif string.match(cmd, "^roster%s+(%S+)$") then
+        local mode = string.match(cmd, "^roster%s+(%S+)$")
+        if mode == "4" or mode == "4m" then
+            sv.rosterCapOverride = 4
+            state.current.groupRosterCap = 4
+            d("|cE0B229[KoS]|r Roster cap locked to |cE0B2294-man dungeon|r.")
+        elseif mode == "12" or mode == "12m" then
+            sv.rosterCapOverride = 12
+            state.current.groupRosterCap = 12
+            d("|cE0B229[KoS]|r Roster cap locked to |cE0B22912-man trial|r.")
+        elseif mode == "auto" or mode == "0" then
+            sv.rosterCapOverride = 0
+            state.current.groupRosterCap = K.ComputeExpectedRosterCap(state.current.mode or state.current.contextTag)
+            K.SyncGroupRosterFromLiveGroup(state.current)
+            d("|cE0B229[KoS]|r Roster cap set to |c7FD399Auto (4m / 12m / Group)|r.")
+        else
+            d("|cE0B229[KoS]|r Usage: /kos roster 4, /kos roster 12, /kos roster auto")
+        end
+        K.UpdateLiveHUD()
+    elseif string.match(cmd, "^splitset%s+(.+)$") then
+        local rawList = string.match(rawArgs, "^[Ss][Pp][Ll][Ii][Tt][Ss][Ee][Tt]%s+(.+)$")
+        local parsed = K.ParseThresholdList(rawList)
+        if #parsed > 0 then
+            sv.phaseThresholds = parsed
+            state.triggeredHpThresholds = {}
+            K.UpdateLiveHUD()
+            d("|cE0B229[KoS]|r Auto-split HP thresholds set to: " .. table.concat(parsed, "%, ") .. "%")
+        else
+            d("|cE0B229[KoS]|r Usage: /kos splitset 75,50,25")
+        end
+    elseif cmd == "phase" or cmd == "split" or string.match(cmd, "^phase%s+(.+)$") or string.match(cmd, "^split%s+(.+)$") then
+        local customLabel = string.match(rawArgs, "^[Pp][Hh][Aa][Ss][Ee]%s+(.+)$") or string.match(rawArgs, "^[Ss][Pp][Ll][Ii][Tt]%s+(.+)$")
+        local ok, msg = K.SplitCurrentEncounterPhase(customLabel, false)
+        d("|cE0B229[KoS]|r " .. msg)
+        K.UpdateLiveHUD()
+    elseif cmd == "skills" or cmd == "sk" or cmd == "gaps" then
+        K.SetConsoleTab("skills")
+        K.ToggleDetailWindow(true)
+    elseif cmd == "incoming" or cmd == "inc" or cmd == "dmg" then
+        K.SetConsoleTab("incoming")
+        K.ToggleDetailWindow(true)
+    elseif cmd == "timeline" or cmd == "tl" or cmd == "graph" or cmd == "graphs" then
+        K.SetConsoleTab("timeline")
+        K.ToggleDetailWindow(true)
+    elseif cmd == "fights" or cmd == "browser" then
+        K.ToggleDetailWindow(true)
+        if K.ToggleFightBrowser then K.ToggleFightBrowser(true) end
+    elseif cmd == "boss" then
+        if K.CycleBossDebuffFilter then K.CycleBossDebuffFilter() end
+    elseif cmd == "bossonly" or cmd == "bo" then
+        if K.ToggleBossOnlyMode then K.ToggleBossOnlyMode(true) end
+    elseif cmd == "sync" then
+        sv.syncEnabled = not (sv.syncEnabled == false)
+        d("|cD8BC73[KoS Sync]|r Peer Sync is now " .. (sv.syncEnabled and "|c5BB988ON|r" or "|cC94E42OFF|r")
+            .. " (backend: " .. tostring(state.syncBackend or "standalone") .. ").")
+        K.UpdateLiveHUD()
+    elseif cmd == "horn" then
+        sv.hornCalloutEnabled = not (sv.hornCalloutEnabled == false)
+        d("|cD8BC73[KoS]|r Smart Horn / Major Force Hold Callout is now " .. (sv.hornCalloutEnabled and "|c5BB988ON|r." or "|cC94E42OFF|r."))
+    elseif cmd == "stats" then
+        local enc = K.GetViewedEncounter()
+        if enc and enc.playerStats then
+            local ps = enc.playerStats
+            d(string.format("|cD8BC73[KoS Stats]|r Phys %s, Spell %s, CritRes %s, HP %s",
+                K.GetResistCapTag(ps.peakPhysResist),
+                K.GetResistCapTag(ps.peakSpellResist),
+                K.FormatCompactNumber(ps.peakCritResist),
+                K.FormatCompactNumber(ps.peakHealth)))
+        end
+    elseif cmd == "f" or cmd == "f live" or cmd == "live" then
+        state.selectedEncounterIndex = nil
+        state.selectedBossFilter = ""
+        K.ToggleDetailWindow(true)
+        d("|cD8BC73[KoS]|r Showing live/latest encounter (" .. tostring(#state.encounters) .. " saved fights stored).")
+    elseif string.match(cmd, "^f%s+(%d+)$") then
+        local idx = tonumber(string.match(cmd, "^f%s+(%d+)$"))
+        if idx and state.encounters[idx] then
+            state.selectedEncounterIndex = idx
+            K.ToggleDetailWindow(true)
+            d("|cE0B229[KoS]|r Viewing fight #" .. tostring(idx) .. ": " .. state.encounters[idx].label)
+        else
+            d("|cE0B229[KoS]|r Fight #" .. tostring(idx) .. " not found. Saved fights: " .. tostring(#state.encounters))
+        end
+    elseif string.match(cmd, "^cmp%s+(%d+)$") then
+        local idx = tonumber(string.match(cmd, "^cmp%s+(%d+)$"))
+        if idx and state.encounters[idx] then
+            state.compareBaseIndex = idx
+            K.SetConsoleTab("compare")
+            K.ToggleDetailWindow(true)
+            d("|cE0B229[KoS]|r Compare baseline set to Fight #" .. tostring(idx) .. ": " .. state.encounters[idx].label)
+        else
+            d("|cE0B229[KoS]|r Fight #" .. tostring(idx) .. " not found.")
+        end
+    elseif cmd == "cmp" or cmd == "compare" then
+        K.SetConsoleTab("compare")
+        K.ToggleDetailWindow(true)
+    elseif cmd == "clear" or cmd == "wipe" then
+        K.ClearAllFights()
+        K.UpdateLiveHUD()
+    elseif cmd == "exportfull" or cmd == "export multi" or cmd == "exportall" or cmd == "multi" then
+        K.ExportMultiEncounterReport()
+    elseif cmd == "export" or cmd == "log" then
+        K.ExportCurrentEncounterReport()
+    elseif cmd == "h" or cmd == "healer" or cmd == "heal" then
+        K.SetRole("healer", true)
+    elseif cmd == "t" or cmd == "tank" then
+        K.SetRole("tank", true)
+    elseif cmd == "r" or cmd == "role" or cmd == "swap" then
+        K.ToggleRole(true)
+    elseif cmd == "hud" or cmd == "toggle" then
+        sv.hudHidden = not sv.hudHidden
+        K.ApplyVisibility()
+        d("|cE0B229[KoS]|r Live HUD is now " .. (sv.hudHidden and "|cE05252HIDDEN|r." or "|cE0B229SHOWN|r."))
+    elseif cmd == "l" or cmd == "lock" then
+        K.SetLocked(not sv.locked, true)
+    elseif cmd == "m" or cmd == "move" or cmd == "unlock" then
+        K.SetLocked(false, true)
+    elseif cmd == "s" or cmd == "sum" or cmd == "summary" then
+        if state.lastSummary then
+            K.ShowSummaryCard()
+        else
+            d("|cE0B229[KoS]|r No completed fight summary recorded yet.")
+        end
+    elseif string.match(cmd, "^sumhide%s+(%d+)$") then
+        local sec = tonumber(string.match(cmd, "^sumhide%s+(%d+)$"))
+        if sec and sec >= 0 and sec <= 120 then
+            sv.autoHideSummarySec = math.floor(sec)
+            if sv.autoHideSummarySec == 0 then
+                d("|cE0B229[KoS]|r Summary card auto-hide |cE0B229DISABLED|r.")
+            else
+                d(string.format("|cE0B229[KoS]|r Summary card auto-hide set to |c7FD399%ds|r.", sv.autoHideSummarySec))
+            end
+        else
+            d("|cE0B229[KoS]|r Usage: /kos sumhide [0-120 sec]")
+        end
+    elseif cmd == "sumhide" then
+        local curSec = Num(sv.autoHideSummarySec, 0)
+        sv.autoHideSummarySec = (curSec > 0) and 0 or 14
+        d("|cE0B229[KoS]|r Summary card auto-hide is now " .. ((sv.autoHideSummarySec > 0) and ("|c7FD399ON (" .. tostring(sv.autoHideSummarySec) .. "s)|r.") or "|cE0B229OFF (stays until next fight)|r."))
+    elseif cmd == "reset" then
+        sv.hudHidden = false
+        sv.locked = false
+        sv.rosterCapOverride = 0
+        sv.roleMode = "auto"
+        sv.modeOverride = "auto"
+        sv.offsetX = 390
+        sv.offsetY = 110
+        sv.hudScale = 1.0
+        sv.detailScale = 1.0
+        K.ApplyLockAndPosition()
+        K.ApplyHudScale()
+        K.ApplyDetailWindowScale()
+        K.ApplyVisibility()
+        K.UpdateLiveHUD()
+        d("|cE0B229[KoS]|r Reset HUD position, unlocked movement, and set mode/roster to Auto.")
+    else
+        d("|cD8BC73[KoS v" .. K.VERSION .. "]|r /kos, /kos alerts [off|minimal|full], /kos sumhide [0-120], /kos inc, /kos tl, /kos fights, /kos bossonly, /kos sync, /kos horn, /kos boss, /kos stats, /kosmode, /koslock, /kosdiscord")
+    end
+end
+
+local function RegisterSlashCommands()
+    SLASH_COMMANDS["/kos"] = HandleCommand
+    SLASH_COMMANDS["/kost"] = HandleCommand
+    SLASH_COMMANDS["/kosmode"] = HandleModeCommand
+    SLASH_COMMANDS["/kosdiscord"] = function() K.ShowDiscordModal() end
+    SLASH_COMMANDS["/koslock"] = function()
+        local sv = K.savedVars
+        K.SetLocked(not sv.locked, true)
+    end
+    SLASH_COMMANDS["/kosscale"] = function(arg)
+        local sv = K.savedVars
+        local raw = string.gsub(arg or "", "^%s*(.-)%s*$", "%1")
+        local val = tonumber(raw)
+        if not val then
+            d(string.format("|cE0B229[KoS Scale]|r Current HUD scale: |cFFFFFF%.2f|r. Usage: /kosscale 0.7 to 1.4", Num(sv.hudScale, 1.0)))
+            return
+        end
+        val = math.max(0.7, math.min(1.4, val))
+        sv.hudScale = val
+        K.ApplyHudScale()
+        d(string.format("|cE0B229[KoS Scale]|r HUD scale set to |c7FD399%.2f|r.", val))
+    end
+    SLASH_COMMANDS["/koshud"] = function()
+        local sv = K.savedVars
+        sv.hudHidden = not sv.hudHidden
+        K.ApplyVisibility()
+        d("|cE0B229[KoS]|r Live HUD is now " .. (sv.hudHidden and "|cE05252HIDDEN|r." or "|cE0B229SHOWN|r."))
+    end
+end
+
+local function BindUIHandlers()
+    local closeBtn = KoS_SupportTracker_SummaryCard_CloseBtn
+    if closeBtn then
+        closeBtn:SetHandler("OnClicked", function() K.HideSummaryCard() end)
+    end
+    local sumPrevBtn = KoS_SupportTracker_SummaryCard_PrevBtn
+    if sumPrevBtn then
+        sumPrevBtn:SetHandler("OnClicked", function()
+            if K.StepSelectedFight(-1) then
+                K.ShowSummaryCard()
+                K.UpdateLiveHUD()
+            end
+        end)
+    end
+    local sumNextBtn = KoS_SupportTracker_SummaryCard_NextBtn
+    if sumNextBtn then
+        sumNextBtn:SetHandler("OnClicked", function()
+            if K.StepSelectedFight(1) then
+                K.ShowSummaryCard()
+                K.UpdateLiveHUD()
+            end
+        end)
+    end
+    local sumCard = KoS_SupportTracker_SummaryCard
+    if sumCard then
+        local sv = K.savedVars
+        if sv and sv.summaryOffsetX ~= nil and sv.summaryOffsetY ~= nil then
+            sumCard:ClearAnchors()
+            sumCard:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, Num(sv.summaryOffsetX, 390), Num(sv.summaryOffsetY, 152))
+        end
+        sumCard:SetHandler("OnMoveStop", function(control)
+            if K.savedVars then
+                K.savedVars.summaryOffsetX = math.floor(control:GetLeft() + 0.5)
+                K.savedVars.summaryOffsetY = math.floor(control:GetTop() + 0.5)
+            end
+        end)
+    end
+
+    local winCloseBtn = KoS_SupportTracker_DetailWindow_CloseBtn
+    if winCloseBtn then
+        winCloseBtn:SetHandler("OnClicked", function() KoS_SupportTracker_DetailWindow:SetHidden(true) end)
+    end
+
+    local scaleBtn = KoS_SupportTracker_DetailWindow_ScaleBtn
+    if scaleBtn then
+        scaleBtn:SetHandler("OnMouseUp", function(_, button, upInside)
+            if upInside then
+                if button == MOUSE_BUTTON_INDEX_RIGHT then
+                    K.AdjustDetailWindowScale(-1)
+                elseif button == MOUSE_BUTTON_INDEX_MIDDLE then
+                    K.AdjustDetailWindowScale(0)
+                else
+                    K.AdjustDetailWindowScale(1)
+                end
+            end
+        end)
+        scaleBtn:SetHandler("OnMouseEnter", function()
+            if InitializeTooltip then
+                InitializeTooltip(InformationTooltip, scaleBtn, BOTTOM, 0, -4)
+                InformationTooltip:AddLine("Left-click: cycle size (70%-140%)  |  Right-click: shrink  |  Middle-click: 100%", "ZoFontGameSmall")
+            end
+        end)
+        scaleBtn:SetHandler("OnMouseExit", function()
+            if InformationTooltip then InformationTooltip:ClearLines() end
+        end)
+    end
+
+    local discordCloseBtn = KoS_SupportTracker_DiscordModal_CloseBtn
+    if discordCloseBtn then
+        discordCloseBtn:SetHandler("OnClicked", function() K.HideDiscordModal() end)
+    end
+
+    local discordSelectBtn = KoS_SupportTracker_DiscordModal_SelectAllBtn
+    if discordSelectBtn then
+        discordSelectBtn:SetHandler("OnClicked", function()
+            local box = KoS_SupportTracker_DiscordModal_EditBox
+            if box then
+                if box.SetEditEnabled then box:SetEditEnabled(true) end
+                box:TakeFocus()
+                if box.SelectAll then box:SelectAll() end
+            end
+        end)
+    end
+
+    local tabMap = {
+        { name = "KoS_SupportTracker_DetailWindow_TabOverviewBtn", tab = "overview" },
+        { name = "KoS_SupportTracker_DetailWindow_TabHealerBtn", tab = "healer" },
+        { name = "KoS_SupportTracker_DetailWindow_TabTankBtn", tab = "tank" },
+        { name = "KoS_SupportTracker_DetailWindow_TabGroupBtn", tab = "group" },
+        { name = "KoS_SupportTracker_DetailWindow_TabIncomingBtn", tab = "incoming" },
+        { name = "KoS_SupportTracker_DetailWindow_TabTimelineBtn", tab = "timeline" },
+        { name = "KoS_SupportTracker_DetailWindow_TabSkillsBtn", tab = "skills" },
+        { name = "KoS_SupportTracker_DetailWindow_TabCompareBtn", tab = "compare" },
+    }
+    for _, item in ipairs(tabMap) do
+        local btn = _G[item.name]
+        if btn then
+            btn:SetHandler("OnClicked", function() K.SetConsoleTab(item.tab) end)
+        end
+    end
+
+    local clearBtn = KoS_SupportTracker_DetailWindow_ClearBtn
+    if clearBtn then
+        clearBtn:SetHandler("OnClicked", function()
+            K.ClearAllFights()
+            K.UpdateLiveHUD()
+        end)
+    end
+
+    local exportBtn = KoS_SupportTracker_DetailWindow_ExportBtn
+    if exportBtn then
+        exportBtn:SetHandler("OnClicked", function() K.ExportCurrentEncounterReport() end)
+    end
+
+    local discordBtn = KoS_SupportTracker_DetailWindow_DiscordBtn
+    if discordBtn then
+        discordBtn:SetHandler("OnClicked", function() K.ShowDiscordModal() end)
+    end
+
+    local prevBtn = KoS_SupportTracker_DetailWindow_PrevFightBtn
+    if prevBtn then
+        prevBtn:SetHandler("OnClicked", function()
+            state.selectedBossFilter = ""
+            K.StepSelectedFight(-1)
+            K.UpdateLiveHUD()
+        end)
+    end
+
+    local nextBtn = KoS_SupportTracker_DetailWindow_NextFightBtn
+    if nextBtn then
+        nextBtn:SetHandler("OnClicked", function()
+            state.selectedBossFilter = ""
+            K.StepSelectedFight(1)
+            K.UpdateLiveHUD()
+        end)
+    end
+
+    local liveBtn = KoS_SupportTracker_DetailWindow_LiveFightBtn
+    if liveBtn then
+        liveBtn:SetHandler("OnClicked", function()
+            state.selectedEncounterIndex = nil
+            state.selectedBossFilter = ""
+            K.UpdateLiveHUD()
+        end)
+    end
+
+    local browserBtn = KoS_SupportTracker_DetailWindow_FightBrowserBtn
+    if browserBtn then
+        browserBtn:SetHandler("OnClicked", function()
+            if K.ToggleFightBrowser then K.ToggleFightBrowser() end
+        end)
+    end
+
+    local bossFilterBtn = KoS_SupportTracker_DetailWindow_BossFilterBtn
+    if bossFilterBtn then
+        bossFilterBtn:SetHandler("OnClicked", function()
+            if K.CycleBossDebuffFilter then K.CycleBossDebuffFilter() end
+        end)
+        bossFilterBtn:SetHandler("OnMouseEnter", function()
+            if InitializeTooltip then
+                InitializeTooltip(InformationTooltip, bossFilterBtn, BOTTOM, 0, -4)
+                InformationTooltip:AddLine("Click to cycle per-boss debuff filter (All / Boss 1 / Boss 2...)", "ZoFontGameSmall")
+            end
+        end)
+        bossFilterBtn:SetHandler("OnMouseExit", function()
+            if InformationTooltip then InformationTooltip:ClearLines() end
+        end)
+    end
+
+    local fbClose = KoS_SupportTracker_FightBrowser_CloseBtn
+    if fbClose then
+        fbClose:SetHandler("OnClicked", function()
+            if K.HideFightBrowser then K.HideFightBrowser() end
+        end)
+    end
+
+    local fbPrev = KoS_SupportTracker_FightBrowser_PrevPageBtn
+    if fbPrev then
+        fbPrev:SetHandler("OnClicked", function()
+            if K.StepFightBrowserPage then K.StepFightBrowserPage(-1) end
+        end)
+    end
+
+    local fbNext = KoS_SupportTracker_FightBrowser_NextPageBtn
+    if fbNext then
+        fbNext:SetHandler("OnClicked", function()
+            if K.StepFightBrowserPage then K.StepFightBrowserPage(1) end
+        end)
+    end
+
+    local fbBossOnly = KoS_SupportTracker_FightBrowser_BossOnlyBtn
+    if fbBossOnly then
+        fbBossOnly:SetHandler("OnClicked", function()
+            if K.ToggleBossOnlyMode then K.ToggleBossOnlyMode(true) end
+        end)
+    end
+
+    local fbWin = KoS_SupportTracker_FightBrowser
+    if fbWin then
+        fbWin:SetHandler("OnMouseWheel", function(_, delta)
+            if K.StepFightBrowserPage then
+                K.StepFightBrowserPage(delta > 0 and -1 or 1)
+            end
+        end)
+    end
+
+    local detailWin = KoS_SupportTracker_DetailWindow
+    if ZO_PreHook and ZO_SceneManager_ToggleGameMenuBinding then
+        ZO_PreHook("ZO_SceneManager_ToggleGameMenuBinding", function()
+            if KoS_SupportTracker_DiscordModal and not KoS_SupportTracker_DiscordModal:IsHidden() then
+                K.HideDiscordModal()
+                return true
+            end
+            if KoS_SupportTracker_FightBrowser and not KoS_SupportTracker_FightBrowser:IsHidden() then
+                if K.HideFightBrowser then K.HideFightBrowser() else KoS_SupportTracker_FightBrowser:SetHidden(true) end
+                return true
+            end
+            if KoS_SupportTracker_DetailWindow and not KoS_SupportTracker_DetailWindow:IsHidden() then
+                KoS_SupportTracker_DetailWindow:SetHidden(true)
+                return true
+            end
+            if KoS_SupportTracker_SummaryCard and not KoS_SupportTracker_SummaryCard:IsHidden() then
+                K.HideSummaryCard()
+                return true
+            end
+            return false
+        end)
+    end
+
+    if detailWin then
+        detailWin:SetHandler("OnMouseWheel", function(_, delta)
+            if delta > 0 then
+                K.StepSelectedFight(-1)
+            elseif delta < 0 then
+                K.StepSelectedFight(1)
+            end
+            K.UpdateLiveHUD()
+        end)
+    end
+
+    local AUTO_CLOSE_SCENES = {
+        gameMenuInGame = true,
+        worldMap = true,
+        inventory = true,
+        skills = true,
+        championPerks = true,
+        mailInbox = true,
+        store = true,
+        guild = true,
+        collectionsBook = true,
+        groupMenuKeyboard = true,
+        journal = true,
+        questJournal = true,
+        loreLibrary = true,
+        achievements = true,
+        cadwellsAlmanac = true,
+        campaignOverview = true,
+        tradinghouse = true,
+        bank = true,
+    }
+    if SCENE_MANAGER and SCENE_MANAGER.RegisterCallback then
+        SCENE_MANAGER:RegisterCallback("SceneStateChanged", function(scene, oldState, newState)
+            if newState ~= SCENE_SHOWING and newState ~= SCENE_SHOWN then return end
+            local sceneName = (scene and scene.GetName and scene:GetName()) or ""
+            -- Never close on Enter/chat or hud/hudui transitions
+            if sceneName == "" or sceneName == "hud" or sceneName == "hudui" or sceneName == "chat" then return end
+            if CHAT_SYSTEM and CHAT_SYSTEM.IsTextEntryOpen and CHAT_SYSTEM:IsTextEntryOpen() then return end
+            if SCENE_MANAGER.IsShowing and SCENE_MANAGER:IsShowing("chat") then return end
+            if AUTO_CLOSE_SCENES[sceneName] then
+                if KoS_SupportTracker_DetailWindow and not KoS_SupportTracker_DetailWindow:IsHidden() then
+                    KoS_SupportTracker_DetailWindow:SetHidden(true)
+                end
+                if KoS_SupportTracker_FightBrowser and not KoS_SupportTracker_FightBrowser:IsHidden() then
+                    KoS_SupportTracker_FightBrowser:SetHidden(true)
+                end
+                if KoS_SupportTracker_DiscordModal and not KoS_SupportTracker_DiscordModal:IsHidden() then
+                    KoS_SupportTracker_DiscordModal:SetHidden(true)
+                end
+            end
+        end)
+    end
+
+    local modeBtn = KoS_SupportTracker_LiveHUD_ModeBtn
+    if modeBtn then
+        modeBtn:SetHandler("OnClicked", function(_, button)
+            if button == MOUSE_BUTTON_INDEX_LEFT then
+                K.CycleModeOverride(true)
+            elseif button == MOUSE_BUTTON_INDEX_RIGHT then
+                K.SetModeOverride("auto", true)
+            end
+        end)
+    end
+
+    local roleBtn = KoS_SupportTracker_LiveHUD_RoleBtn
+    if roleBtn then
+        roleBtn:SetHandler("OnClicked", function(_, button)
+            if button == MOUSE_BUTTON_INDEX_LEFT or button == MOUSE_BUTTON_INDEX_RIGHT then
+                K.ToggleRole(true)
+            end
+        end)
+        roleBtn:SetHandler("OnMouseEnter", function()
+            if InitializeTooltip then
+                InitializeTooltip(InformationTooltip, roleBtn, TOP, 0, 4)
+                InformationTooltip:AddLine("Auto-syncs when you change Tank/Healer in ESO's Group menu. Click to toggle manually.", "ZoFontGameSmall")
+            end
+        end)
+        roleBtn:SetHandler("OnMouseExit", function()
+            if InformationTooltip then InformationTooltip:ClearLines() end
+        end)
+    end
+
+    local lockBtn = KoS_SupportTracker_LiveHUD_LockBtn
+    if lockBtn then
+        lockBtn:SetHandler("OnClicked", function(_, button)
+            if button == MOUSE_BUTTON_INDEX_LEFT or button == MOUSE_BUTTON_INDEX_RIGHT then
+                K.SetLocked(not K.savedVars.locked, true)
+            end
+        end)
+    end
+
+    local hud = KoS_SupportTracker_LiveHUD
+    if hud then
+        hud:SetHandler("OnMouseUp", function(control, button, upInside)
+            if button == MOUSE_BUTTON_INDEX_RIGHT and upInside then
+                K.ToggleRole(true)
+                return
+            end
+            if button == MOUSE_BUTTON_INDEX_LEFT then
+                local left, top = control:GetLeft(), control:GetTop()
+                if left and top then
+                    K.savedVars.offsetX = left
+                    K.savedVars.offsetY = top
+                end
+            end
+        end)
+        hud:SetHandler("OnMoveStop", function(control)
+            local left, top = control:GetLeft(), control:GetTop()
+            if left and top then
+                K.savedVars.offsetX = left
+                K.savedVars.offsetY = top
+            end
+        end)
+    end
+end
+
+local function OnAddonLoaded(_, addonName)
+    if addonName ~= K.ADDON_NAME then return end
+    EVENT_MANAGER:UnregisterForEvent(K.ADDON_NAME, EVENT_ADD_ON_LOADED)
+
+    K.savedVars = ZO_SavedVars:NewAccountWide("KoS_SupportTracker_SavedVars", 1, nil, K.DEFAULTS)
+    local sv = K.savedVars
+    if not sv.v372DefaultsMigrated then
+        sv.alertsMode = "off"
+        sv.alertsEnabled = false
+        sv.autoHideSummarySec = 0
+        sv.v372DefaultsMigrated = true
+    end
+    if sv.alertsMode ~= "off" and sv.alertsMode ~= "minimal" and sv.alertsMode ~= "full" then
+        sv.alertsMode = "off"
+    end
+    sv.alertsEnabled = (sv.alertsMode ~= "off")
+    if sv.autoHideSummarySec == nil then sv.autoHideSummarySec = 0 end
+    if sv.alertGapThresholdSec == nil then sv.alertGapThresholdSec = 2.0 end
+    if sv.autoPhaseSplit == nil then sv.autoPhaseSplit = true end
+    if type(sv.phaseThresholds) ~= "table" then sv.phaseThresholds = { 75, 50, 25 } end
+    if sv.rosterCapOverride == nil then sv.rosterCapOverride = 0 end
+    if not sv.migratedModeAutoV377 then
+        sv.modeOverride = "auto"
+        sv.migratedModeAutoV377 = true
+    end
+    if sv.modeOverride == nil then sv.modeOverride = "auto" end
+    if type(sv.bestBossFights) ~= "table" then sv.bestBossFights = {} end
+    state.bestBossFights = sv.bestBossFights
+    state.role = (sv.role == "tank") and "tank" or "healer"
+    state.consoleTab = sv.consoleTab or "overview"
+    state.current = K.SanitizeEncounterSnapshot(state.current)
+    state.current.mode = K.DetectModeProfile()
+    K.RestoreSavedFights(sv)
+    if #state.encounters > 0 then
+        state.lastSummary = K.ComputeMetricsForEncounter(state.encounters[#state.encounters])
+    end
+
+    if sv.syncEnabled == nil then sv.syncEnabled = true end
+    if sv.hornCalloutEnabled == nil then sv.hornCalloutEnabled = true end
+    if sv.tauntCountdownEnabled == nil then sv.tauntCountdownEnabled = true end
+    if sv.bossOnlyFilter == nil then sv.bossOnlyFilter = false end
+    if sv.modeOverride == "solo" and IsUnitGrouped and IsUnitGrouped("player") then
+        d("|cD8BC73[KoS Mode]|r You are grouped, but mode is locked to |cE0B229Solo|r. Use |cFFFFFF/kosmode auto|r for automatic [4-Man]/[12-Man] labels.")
+    end
+    BindUIHandlers()
+    K.ApplyThemeColors()
+    K.ApplyLockAndPosition()
+    K.ApplyHudScale()
+    K.ApplyDetailWindowScale()
+    K.ApplyVisibility()
+    RegisterSlashCommands()
+    if K.InitGroupCombatStatsSync then
+        K.InitGroupCombatStatsSync()
+    end
+
+    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_PLAYER_COMBAT_STATE, K.OnCombatStateChanged)
+    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_COMBAT_EVENT, K.OnCombatEvent)
+    if EVENT_MANAGER.AddFilterForEvent and REGISTER_FILTER_IS_ERROR then
+        EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
+    end
+
+    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_POWER_UPDATE, K.OnPowerUpdate)
+    if EVENT_MANAGER.AddFilterForEvent and REGISTER_FILTER_UNIT_TAG then
+        EVENT_MANAGER:AddFilterForEvent(K.ADDON_NAME, EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
+    end
+
+    EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_EFFECT_CHANGED, K.OnEffectChanged)
+    if EVENT_UNIT_DEATH_STATE_CHANGED then
+        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_UNIT_DEATH_STATE_CHANGED, K.OnUnitDeathStateChanged)
+    end
+
+    -- Instant sync when changing Tank/Healer in ESO's Group & Activity Finder UI (even solo/unqueued)
+    if PREFERRED_ROLES and PREFERRED_ROLES.RegisterCallback then
+        PREFERRED_ROLES:RegisterCallback("LFGRoleChanged", function()
+            if K.SyncRoleFromESO then
+                K.SyncRoleFromESO(nil, true, true)
+            end
+        end)
+    end
+    if ZO_PostHook and PREFERRED_ROLES and PREFERRED_ROLES.SetRoleToggled then
+        ZO_PostHook(PREFERRED_ROLES, "SetRoleToggled", function(_, role, isSelected)
+            if isSelected ~= false and (role == LFG_ROLE_TANK or role == LFG_ROLE_HEAL) and K.SyncRoleFromESO then
+                K.SyncRoleFromESO(role, true, true)
+            elseif K.SyncRoleFromESO then
+                K.SyncRoleFromESO(nil, true, true)
+            end
+        end)
+    end
+    if EVENT_GROUP_MEMBER_ROLE_CHANGED then
+        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_GROUP_MEMBER_ROLE_CHANGED, function(_, unitTag, newRole)
+            if unitTag == "player" or (AreUnitsEqual and AreUnitsEqual(unitTag, "player")) then
+                if K.SyncRoleFromESO then
+                    K.SyncRoleFromESO(newRole, true, true)
+                end
+            end
+        end)
+    end
+    if EVENT_GROUP_UPDATE then
+        EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_GROUP_UPDATE, function()
+            if K.SyncRoleFromESO then
+                K.SyncRoleFromESO(nil, false, false)
+            end
+        end)
+    end
+    if ZO_PostHook and UpdateSelectedLFGRole then
+        ZO_PostHook("UpdateSelectedLFGRole", function(newRole)
+            if K.SyncRoleFromESO then
+                K.SyncRoleFromESO(newRole, true, true)
+            end
+        end)
+    end
+    if K.SyncRoleFromESO then
+        K.SyncRoleFromESO(nil, false, true)
+    end
+
+    EVENT_MANAGER:RegisterForUpdate(K.ADDON_NAME .. "_LiveTick", 200, K.OnPeriodicUpdate)
+
+    K.UpdateLiveHUD()
+end
+
+EVENT_MANAGER:RegisterForEvent(K.ADDON_NAME, EVENT_ADD_ON_LOADED, OnAddonLoaded)

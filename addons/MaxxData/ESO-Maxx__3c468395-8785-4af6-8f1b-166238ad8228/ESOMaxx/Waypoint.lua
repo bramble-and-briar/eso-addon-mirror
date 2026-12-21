@@ -13,6 +13,30 @@ local function CompassOffset(x, y, px, py, heading, width, size)
 	return position * math.max(0, width / 2 - inset)
 end
 
+local function PinTypeLabel(pinType)
+	if pinType == MAP_PIN_TYPE_PLAYER_WAYPOINT then return "My waypoint" end
+	for _, family in ipairs({ { "", "Quest" }, { "REPEATABLE_", "Repeatable quest" }, { "ZONE_STORY_", "Zone story quest" } }) do
+		for _, kind in ipairs({ { "CONDITION", "objective" }, { "OPTIONAL_CONDITION", "optional objective" }, { "ENDING", "ending" } }) do
+			for _, tracking in ipairs({ "ASSISTED_", "TRACKED_", "" }) do
+				local value = _G["MAP_PIN_TYPE_" .. tracking .. "QUEST_" .. family[1] .. kind[1]]
+				if value ~= nil and pinType == value then return family[2] .. " " .. kind[2] end
+			end
+		end
+	end
+	return "Unknown pin type: " .. tostring(pinType)
+end
+
+local function TargetRejection(target, px, py)
+	if not ZO_MapPin.QUEST_PIN_TYPES[target.pinType] then return "type" end
+	if not target.insideCurrentMapWorld then return "world" end
+	if target.symbolicState ~= QUEST_PIN_STATE_NONE and target.symbolicState ~= QUEST_PIN_STATE_HAS_ADDITIONAL_SYMBOLIC_POSITION then return "symbolic" end
+	if not IsFinite(target.areaRadius) then return "radius missing/invalid" end
+	if target.areaRadius ~= 0 then return "radius nonzero" end
+	local x, y = target.xLoc, target.yLoc
+	if not IsFinite(x) or not IsFinite(y) or x < 0 or x > 1 or y < 0 or y > 1 then return "coordinates" end
+	if x == px and y == py then return "coincident" end
+end
+
 function ESOMaxxInitializeWaypoint(settings)
 	local compass = COMPASS and COMPASS.container
 	if not compass or not CT_CONTROL or not CENTER or not TOP or not BOTTOM then
@@ -43,7 +67,9 @@ function ESOMaxxInitializeWaypoint(settings)
 		pointerError = "required control type unavailable: CT_TEXTURE"
 	end
 
-	local distance, details
+	local distance, details, details2, diagnostic
+	local nextDiagnostic = 0
+	local debugReported = false
 	local questGlyphs = {}
 	local questError
 	if not CT_TEXTURE then
@@ -80,19 +106,23 @@ function ESOMaxxInitializeWaypoint(settings)
 		distance:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 		distance:SetHidden(true)
 		if TEXT_WRAP_MODE_ELLIPSIS then
-			details = WINDOW_MANAGER:CreateControl(nil, distance, CT_LABEL)
-			details:SetMouseEnabled(false)
-			details:SetKeyboardEnabled(false)
-			details:SetInheritAlpha(true)
-			details:SetInheritScale(true)
-			details:SetFont("ZoFontGamepadBold34")
-			details:SetColor(1, 1, 1, 1)
-			details:SetDimensions(400, 60)
-			details:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-			details:SetMaxLineCount(1)
-			details:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-			details:SetAnchor(TOP, distance, BOTTOM, 0, 0)
-			details:SetHidden(true)
+			local function CreateSlot(offset)
+				local slot = WINDOW_MANAGER:CreateControl(nil, distance, CT_LABEL)
+				slot:SetMouseEnabled(false)
+				slot:SetKeyboardEnabled(false)
+				slot:SetInheritAlpha(true)
+				slot:SetInheritScale(true)
+				slot:SetFont("ZoFontGamepadBold34")
+				slot:SetColor(1, 1, 1, 1)
+				slot:SetDimensions(600, 60)
+				slot:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+				slot:SetMaxLineCount(1)
+				slot:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+				slot:SetAnchor(TOP, distance, BOTTOM, 0, offset)
+				slot:SetHidden(true)
+				return slot
+			end
+			details, details2 = CreateSlot(0), CreateSlot(60)
 		end
 	end
 
@@ -102,11 +132,82 @@ function ESOMaxxInitializeWaypoint(settings)
 		if glyph then glyph:SetHidden(true) end
 		for _, cue in ipairs(questGlyphs) do cue:SetHidden(true) end
 		if details then details:SetHidden(true) end
+		if details2 then details2:SetHidden(true) end
 		if distance then distance:SetHidden(true) end
+	end
+
+	local function UpdateDiagnostic()
+		if not diagnostic or not settings.debuggingEnabled then return end
+		local now = GetFrameTimeMilliseconds()
+		if now < nextDiagnostic then return end
+		nextDiagnostic = now + 1000
+		local lines = {}
+		if questError then
+			lines[1] = "Quest data unavailable: " .. questError
+		else
+			local px, py, _, shown, symbolic = GetMapPlayerPosition("player")
+			local heading, width = GetPlayerCameraHeading(), compass:GetWidth()
+			local validPlayer = shown and not symbolic and IsFinite(px) and IsFinite(py) and px >= 0 and px <= 1 and py >= 0 and py <= 1
+				and IsFinite(heading) and IsFinite(width) and width > 0
+			local quests, records, eligible, pending, rejected = 0, 0, 0, 0, {}
+			for index = 1, MAX_JOURNAL_QUESTS do
+				if IsValidQuestIndex(index) and GetTrackedIsAssisted(TRACK_TYPE_QUEST, index) then
+					quests = quests + 1
+					local steps = WORLD_MAP_QUEST_BREADCRUMBS:GetSteps(index)
+					if not steps then pending = pending + 1 else
+						for _, conditions in pairs(steps) do
+							for _, target in pairs(conditions) do
+								records = records + 1
+								local reason = TargetRejection(target, px, py)
+								if reason then rejected[reason] = (rejected[reason] or 0) + 1 else eligible = eligible + 1 end
+							end
+						end
+					end
+				end
+			end
+			lines[1] = string.format("Map match: %s | Player valid: %s | Cue on: %s",
+				tostring(DoesCurrentMapMatchMapForPlayerLocation()), tostring(not not validPlayer), tostring(not not settings.questCompassEnabled))
+			lines[2] = string.format("Quests: %d | No cache: %d | Records: %d | Eligible: %d", quests, pending, records, eligible)
+			lines[3] = string.format("First rejection: type=%d world=%d symbolic=%d coords=%d same=%d",
+				rejected.type or 0, rejected.world or 0, rejected.symbolic or 0, rejected.coordinates or 0, rejected.coincident or 0)
+			lines[4] = string.format("Radius rejected: missing/invalid=%d nonzero=%d",
+				rejected["radius missing/invalid"] or 0, rejected["radius nonzero"] or 0)
+		end
+		local manager = type(ZO_WorldMap_GetPinManager) == "function" and ZO_WorldMap_GetPinManager()
+		local points, areas, invalid = 0, 0, 0
+		local mapSummary = "Map pin data unavailable"
+		if manager and type(manager.ActiveObjectIterator) == "function" then
+			for _, pin in manager:ActiveObjectIterator() do
+				if type(pin.IsQuest) ~= "function" or type(pin.IsAssisted) ~= "function" or type(pin.IsLocationValid) ~= "function" or type(pin.ShouldShowPin) ~= "function" then
+					mapSummary = "Map pin methods unavailable"
+					invalid = nil
+					break
+				end
+				if pin:IsQuest() and pin:IsAssisted() then
+					if not pin:IsLocationValid() then invalid = invalid + 1
+					elseif pin:ShouldShowPin() then points = points + 1 else areas = areas + 1 end
+				end
+			end
+			if invalid then mapSummary = string.format("Map pins: point=%d, area-only=%d, invalid=%d", points, areas, invalid) end
+		end
+		local center = "Centered pin API unavailable"
+		if type(compass.GetNumCenterOveredPins) == "function" and type(compass.GetCenterOveredPinInfo) == "function" then
+			local types, total = {}, compass:GetNumCenterOveredPins()
+			for index = 1, math.min(total, 6) do
+				local _, pinType, _, _, _, suppressed = compass:GetCenterOveredPinInfo(index)
+				types[#types + 1] = tostring(pinType) .. (suppressed and "*" or "")
+			end
+			center = "Centered types (* suppressed): " .. (#types > 0 and table.concat(types, ", ") or "none") .. (total > 6 and " (+more)" or "")
+		end
+		lines[#lines + 1] = mapSummary
+		lines[#lines + 1] = center
+		diagnostic:SetText(table.concat(lines, "\n"))
+		diagnostic:SetHidden(false)
 	end
 
 	local function Update()
 		Hide()
+		UpdateDiagnostic()
 		local wx, wy
 		if type(GetMapPlayerWaypoint) == "function" then wx, wy = GetMapPlayerWaypoint() end
 		local hasWaypoint = type(GetMapPlayerWaypoint) == "function" and not (wx == 0 and wy == 0)
@@ -136,8 +237,7 @@ function ESOMaxxInitializeWaypoint(settings)
 							for _, conditions in pairs(steps) do
 								for _, target in pairs(conditions) do
 									local x, y = target.xLoc, target.yLoc
-									if ZO_MapPin.QUEST_PIN_TYPES[target.pinType] and target.insideCurrentMapWorld and (target.symbolicState == QUEST_PIN_STATE_NONE or target.symbolicState == QUEST_PIN_STATE_HAS_ADDITIONAL_SYMBOLIC_POSITION)
-										and IsFinite(target.areaRadius) and target.areaRadius == 0 and IsFinite(x) and IsFinite(y) and x >= 0 and x <= 1 and y >= 0 and y <= 1 and (x ~= px or y ~= py) then
+									if not TargetRejection(target, px, py) then
 										count = count + 1
 										local cue = questGlyphs[count]
 										if not cue then
@@ -165,7 +265,7 @@ function ESOMaxxInitializeWaypoint(settings)
 			end
 		end
 		if not distance or reticle:IsControlHidden() then return end
-		local suppressedWaypoint, selectedDescription, selectedDistance, selectedLabel = false, nil, nil, nil
+		local suppressedWaypoint, selectedDescription, selectedDistance, selectedType = false, nil, nil, nil
 		local questTypes = ZO_MapPin and ZO_MapPin.ASSISTED_PIN_TYPES
 		for index = 1, compass:GetNumCenterOveredPins() do
 			local description, pinType, centimeters, _, _, suppressed = compass:GetCenterOveredPinInfo(index)
@@ -173,22 +273,28 @@ function ESOMaxxInitializeWaypoint(settings)
 				if suppressed then
 					suppressedWaypoint = true
 				else
-					selectedDescription, selectedDistance, selectedLabel = description, centimeters, "My waypoint"
+					selectedDescription, selectedDistance, selectedType = description, centimeters, pinType
 					break
 				end
-			elseif settings.questDistanceEnabled and type(questTypes) == "table" and questTypes[pinType] and not suppressed and not selectedLabel then
-				selectedDescription, selectedDistance, selectedLabel = description, centimeters, "Assisted quest"
+			elseif settings.questDistanceEnabled and type(questTypes) == "table" and questTypes[pinType] and not suppressed and not selectedType then
+				selectedDescription, selectedDistance, selectedType = description, centimeters, pinType
 			end
 		end
-		if selectedLabel then
-			local description, centimeters, pinLabel = selectedDescription, selectedDistance, selectedLabel
+		if selectedType then
+			local description, centimeters = selectedDescription, selectedDistance
 			if IsFinite(centimeters) and centimeters >= 0 and centimeters < 214748364700 then
 				distance:SetText(string.format("%d m", math.floor(centimeters / 100 + 0.5)))
 				distance:SetHidden(false)
-				if settings.showPinDetails and details then
-					if type(description) == "string" and description ~= "" then pinLabel = pinLabel .. ": " .. description end
-					details:SetText(pinLabel)
-					details:SetHidden(false)
+				if details then
+					local hasDescription = settings.showPinDesc and type(description) == "string" and description ~= ""
+					if settings.showPinType then
+						details:SetText(PinTypeLabel(selectedType))
+						details:SetHidden(false)
+						if hasDescription then details2:SetText(description) details2:SetHidden(false) end
+					elseif hasDescription then
+						details:SetText(description)
+						details:SetHidden(false)
+					end
 				end
 			elseif settings.waypointWarnings then
 				distance:SetText("Distance unavailable")
@@ -212,6 +318,8 @@ function ESOMaxxInitializeWaypoint(settings)
 			running = false
 			EVENT_MANAGER:UnregisterForUpdate(UPDATE_NAME)
 			Hide()
+			if diagnostic then diagnostic:SetHidden(true) end
+			nextDiagnostic = 0
 		end
 	end
 	container:SetHandler("OnEffectivelyShown", Sync)
@@ -219,7 +327,25 @@ function ESOMaxxInitializeWaypoint(settings)
 
 	return function(newSettings)
 		settings = newSettings
-		local enabled = settings.enabled and settings.experimentalEnabled
+		local enabled = settings.enabled
+		if settings.enabled and settings.debuggingEnabled then
+			if not CT_LABEL or not TEXT_ALIGN_CENTER or not TEXT_WRAP_MODE_ELLIPSIS or type(GetFrameTimeMilliseconds) ~= "function" then
+				if not debugReported then d("ESO Maxx debugging unavailable: required label constants or frame clock missing.") debugReported = true end
+			elseif not diagnostic then
+				diagnostic = WINDOW_MANAGER:CreateControl(nil, container, CT_LABEL)
+				diagnostic:SetMouseEnabled(false)
+				diagnostic:SetKeyboardEnabled(false)
+				diagnostic:SetFont("ZoFontGamepadBold34")
+				diagnostic:SetColor(1, 1, 1, 1)
+				diagnostic:SetDimensions(1100, 300)
+				diagnostic:SetScale(0.75)
+				diagnostic:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+				diagnostic:SetMaxLineCount(6)
+				diagnostic:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+				diagnostic:SetAnchor(TOP, compass, BOTTOM, 0, 100)
+			end
+		end
+		if diagnostic and not settings.debuggingEnabled then diagnostic:SetHidden(true) nextDiagnostic = 0 end
 		if enabled and settings.waypointEnabled and pointerError and not pointerReported then
 			d("ESO Maxx waypoint pointer unavailable: " .. pointerError)
 			pointerReported = true
@@ -236,7 +362,7 @@ function ESOMaxxInitializeWaypoint(settings)
 			d("ESO Maxx waypoint distance unavailable: " .. waypointDistanceError)
 			waypointDistanceReported = true
 		end
-		if enabled and settings.showPinDetails and distance and not details and not detailsReported then
+		if enabled and (settings.showPinType or settings.showPinDesc) and distance and not details and not detailsReported then
 			d("ESO Maxx pin details unavailable: text truncation constant unavailable.")
 			detailsReported = true
 		end
@@ -259,8 +385,9 @@ function ESOMaxxInitializeWaypoint(settings)
 			distance:SetAnchor(CENTER, reticle, CENTER, 0, -settings.waypointOffset)
 		end
 		local questDistanceAvailable = ZO_MapPin and type(ZO_MapPin.ASSISTED_PIN_TYPES) == "table"
-		container:SetHidden(not enabled or not ((settings.waypointEnabled and not pointerError) or (settings.questCompassEnabled and not questError)
-			or (not distanceError and ((settings.waypointDistanceEnabled and not waypointDistanceError) or (settings.questDistanceEnabled and questDistanceAvailable)))))
+		local effectsAvailable = enabled and ((settings.waypointEnabled and not pointerError) or (settings.questCompassEnabled and not questError)
+			or (not distanceError and ((settings.waypointDistanceEnabled and not waypointDistanceError) or (settings.questDistanceEnabled and questDistanceAvailable))))
+		container:SetHidden(not (effectsAvailable or (settings.enabled and settings.debuggingEnabled and diagnostic)))
 		Sync()
 		if running then Update() end
 	end

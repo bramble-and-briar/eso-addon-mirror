@@ -100,19 +100,24 @@ end
 local objectives={scroll="星霜の書",relic="遺物",flag="旗"}
 local function objective(w,i)
 	i=skipArticle(w,i)
+	local owned=w[i]=="our"
+	if owned then i=i+1 end
 	if w[i]=="elder" and w[i+1]=="scroll" then i=i+1 end
-	if objectives[w[i]] then return objectives[w[i]].."を",i+1 end
+	if objectives[w[i]] then return (owned and "自軍の" or "")..objectives[w[i]].."を",i+1 end
 end
 local report={gone="なくなった",missing="なくなっている",stolen="盗まれた",lost="失われた"}
 local cognition={notice=true,notices=true,realize=true,realizes=true,realise=true,realises=true}
+local reported={took="取った",grabbed="取った",lost="失った",dropped="落とした",stole="盗んだ"}
 local function perceived(w,i,last,theme)
 	if w[i]=="that" then i=i+1 end
 	if theme and w[i]=="it" and w[i+1]=="is" and i+2<=last and report[w[i+2]] then
 		return report[w[i+2]].."と",i+3
 	end
-	if i+2<=last and (w[i]=="we" or w[i]=="i") and verbs[w[i+1]]=="take" and (w[i+1]=="took" or w[i+1]=="grabbed") then
-		local obj,k=objective(w,i+2)
-		if obj then return obj.."取ったと",k,true end
+	local v=w[i+1]=="ever" and i+2 or i+1
+	if v<last and (w[i]=="we" or w[i]=="i") and reported[w[v]] then
+		local obj,k=objective(w,v+1)
+		if w[v+1]=="it" and theme then obj,k=theme,v+2 end
+		if obj then return obj..reported[w[v]].."と",k,obj end
 	end
 	local object,k=objective(w,i)
 	if object and k<last and w[k]=="is" and report[w[k+1]] then
@@ -120,7 +125,7 @@ local function perceived(w,i,last,theme)
 	end
 end
 local avoided={losing="失わずに",dropping="落とさずに",taking="取らずに"}
-local function without(w,i,last)
+local function without(w,i,last,theme)
 	i=i+1
 	local token=w[i]
 	if avoided[token] then
@@ -147,6 +152,14 @@ local function without(w,i,last)
 	end
 	local who,k=observer(w,i)
 	if not who or k>last then return end
+	if w[k]=="knowing" or w[k]=="realizing" or w[k]=="realising" or w[k]=="noticing" and theme then
+		local report,finish,topic=perceived(w,k+1,last,theme)
+		if report and topic then
+			local agent=w[i]=="them" and "" or who
+			if agent~="" then return report:gsub("と$","ことを")..agent.."知られずに",finish,topic end
+			return report:gsub("と$","ことに").."気づかれずに",finish,topic
+		end
+	end
 	local verb=perception[w[k]]
 	if not verb or not w[k]:find("ing$") then return end
 	if w[k+1]=="us" or w[k+1]=="me" then return who..verb,k+2 end
@@ -163,12 +176,13 @@ local function whenClause(w,i,last,theme)
 	local who=actors[w[j]] or participants[w[j]]
 	local verb,finish=event(w,j+1,last)
 	local discover=(w[j+1]=="find" or w[j+1]=="finds") and w[j+2]=="out"
+	local know=w[j+1]=="knows" or w[j+1]=="know"
 	local state,k,actionReport=perceived(w,discover and j+3 or j+2,last,theme)
-	if who and (discover or cognition[w[j+1]]) and state then
-		local agent=w[j]=="they" and "" or who:gsub("が$","に")
+	if who and (discover or know or cognition[w[j+1]]) and state then
+		local agent=w[j]=="they" and "" or w[j]=="anyone" and "誰かに" or who:gsub("が$","に")
 		local indirect=discover and actionReport
 		who=(indirect and state:gsub("と$","のが") or state)..agent
-		verb,finish={ja=indirect and "ばれる" or "気づかれる",class="1"},k
+		verb,finish={ja=indirect and "ばれる" or know and "知られる" or "気づかれる",class="1"},k
 	elseif who and j+2<=last and detection[w[j+1]] and (w[j+2]=="us" or w[j+2]=="me") then
 		verb,finish={ja="見つかる",class="5"},j+3
 		who=w[j]=="they" and "" or who:gsub("が$","に")
@@ -180,7 +194,7 @@ local function whenClause(w,i,last,theme)
 	end
 	if not who or not verb then return end
 	local time=link=="before" and (verb.ja.."前に") or (T.PlainPast(verb.ja,verb.class).."後に")
-	return who..time,finish
+	return who..time,finish,actionReport
 end
 
 local manner={["in time"]="時間内に",["on time"]="時間どおりに",safely="無事に",quickly="急いで",together="一緒に"}
@@ -189,7 +203,12 @@ local function action(w,i,last,theme,question)
 	local initial=w[i]
 	local op=verbs[initial]
 	local motion,finish=event(w,i,last)
-	if not motion and initial=="get" then op="take" end
+	-- A particle can precede a full noun, but not an object pronoun.
+	-- With no following objective, "get back" remains motion.
+	local front=(initial=="take" or initial=="get") and w[i+1]=="back" and objective(w,i+2)
+	if front then motion,finish,op=nil,i+2,"take"
+	elseif not motion and initial=="get" then op="take" end
+	local pending=false
 	if not op and not motion then return end
 	i=finish or i+1
 	local obj,ja,class="",nil,"5"
@@ -208,7 +227,10 @@ local function action(w,i,last,theme,question)
 			if w[i]~="up" then return end
 			i=i+1
 		end
-		obj,i=objective(w,i)
+		if question and (initial=="take" or initial=="get") and w[i]=="it" and w[i+1]=="back" then
+			obj,i=theme or "",i+1
+			pending=not theme
+		else obj,i=objective(w,i) end
 		if not obj then return end
 		ja=(initial=="get" or question and op=="take") and "取る" or "拾う"
 	elseif op=="synergy" or op=="use" then
@@ -239,7 +261,13 @@ local function action(w,i,last,theme,question)
 	elseif op=="dodge" then ja,class="回避する","s"
 	else return end
 
-	local how,where,time,adv,avoid
+	local recovering=front or op=="take" and w[i]=="back" and (initial=="get" or initial=="take")
+	if recovering then
+		if not pending then theme=obj end
+		ja="取り戻す"
+		if not front then i=i+1 end
+	end
+	local how,where,time,adv,avoid,reportedTheme
 	while i<=last do
 		local prep=w[i]
 		local phrase=i<last and manner[prep.." "..w[i+1]]
@@ -247,11 +275,18 @@ local function action(w,i,last,theme,question)
 			adv=phrase or manner[prep]
 			i=i+(phrase and 2 or 1)
 		elseif (prep=="before" or prep=="after") and not time then
-			time,i=whenClause(w,i,last,theme)
+			time,i,reportedTheme=whenClause(w,i,last,theme)
 			if not time then return end
+			if pending and reportedTheme then theme=reportedTheme end
+			if recovering and reportedTheme==obj then obj="" end
 		elseif prep=="without" and not avoid then
-			avoid,i=without(w,i,last)
+			local topic
+			avoid,i,topic=without(w,i,last,theme)
 			if not avoid then return end
+			if topic then
+				if pending then theme=topic end
+				if recovering and obj==topic then obj="" end
+			end
 		elseif prep=="with" and not how then
 			local aid=w[i+1]
 			if aid=="heals" or aid=="healing" then how="回復を受けながら"
@@ -267,8 +302,8 @@ local function action(w,i,last,theme,question)
 			where,i=noun..post,i+1
 		else break end
 	end
-	if op=="jump" and not where then return end
-	return {ja=ja,class=class,theme=(op=="take" or op=="pick") and obj,time=time or "",avoid=avoid,adjunct=(avoid or "")..(adv or "")..(motion and motion.manner or "")..(how or "")..(where or "")..obj},i
+	if op=="jump" and not where or pending and not theme then return end
+	return {ja=ja,class=class,recovering=recovering,reportedTheme=reportedTheme,theme=recovering and theme or (op=="take" or op=="pick") and obj,time=time or "",avoid=avoid,adjunct=(avoid or "")..(adv or "")..(motion and motion.manner or "")..(how or "")..(where or "")..obj},i
 end
 
 local outcomes={survive="生き残れる",escape="逃げ切れる",win="勝てる",die="倒れる",wipe="全滅する"}
@@ -330,8 +365,9 @@ local function render(w,n)
 			local node,finish=action(w,pos,n,theme,true)
 			if not node then break end
 			local prefix=node.time..node.adjunct
+			if #parts>0 and theme and node.reportedTheme==theme then prefix=prefix:sub(#theme+1) end
 			if finish==n+1 then
-				if node.avoid or #parts>0 or node.time~="" and event(w,pos,n) then
+				if node.avoid or #parts>0 or node.time~="" and (node.recovering or event(w,pos,n)) then
 					parts[#parts+1]=prefix..T.PotentialStem(node.ja,node.class)..(think and "ると思う？" or "るかな？")
 					return table.concat(parts,"、")
 				end

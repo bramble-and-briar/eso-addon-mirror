@@ -249,6 +249,8 @@ function PAD.UpdateMarker()
     end
     -- etiqueta "se puede aprender" / "pieza sin vincular" bajo la casilla
     NWUI.Slot.PadMark(PAD.hlCtrl)
+    -- objeto elegido: el cuadro de estadísticas lo compara con lo que llevas
+    NWUI.Slot.Compare(PAD.hlCtrl)
 end
 
 -- ---------------------------------------------------------------------

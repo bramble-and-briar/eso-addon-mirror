@@ -28,7 +28,7 @@ local WINDOWS = {
       sample = GetString(FURYSQUALITYOFLIFE_READY_CHECK_F_READY_G_NOT),
       control = function() return ZO_PlayerToPlayerAreaPromptContainer end },
     { key = "revive", point = CENTER, x = 0, y = 0, w = 128, h = 128, dy = 0,
-      label = GetString(FURYSQUALITYOFLIFE_GAME_REVIVE_BAR), sample = GetString(FURYSQUALITYOFLIFE_REVIVE),
+      label = GetString(FURYSQUALITYOFLIFE_GAME_REVIVE_BAR), sample = GetString(SI_DEATH_PROMPT_REVIVE_LABEL),
       control = function() return ZO_PlayerToPlayerResurrectProgress end },
     { key = "death", point = BOTTOM, x = 0, y = -16, w = 800, h = 116, dy = 0,
       label = GetString(FURYSQUALITYOFLIFE_GAME_DEATH_PANEL), sample = GetString(FURYSQUALITYOFLIFE_YOU_DIED_1_REVIVE_AT_WAYSHRINE),
@@ -159,7 +159,7 @@ local function MakeHudBox(element)
     box:SetHidden(true)
     local hud = T.Hud(name, box)
     hud.Set(false, true)
-    hud.tag:SetText(GetString(FURYSQUALITYOFLIFE_GAME) .. element:GetDisplayName())
+    hud.tag:SetText(zo_strformat(GetString(FURYSQUALITYOFLIFE_GAME_WINDOW_NAME), element:GetDisplayName()))
     box:SetHandler("OnMoveStop", function()
         local x, y = ZO_GetControlPointOffsetFromGuiRoot(box, box.furyPoint)
         element:ApplyOffset(x, y)

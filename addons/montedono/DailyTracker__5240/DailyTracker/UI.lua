@@ -440,7 +440,7 @@ function UI.Initialize()
     if legendLabel then
         legendLabel:SetText(
             "|c44DD55[DONE]|r  |cF08228[TURN IN]|r  |cEED044[Started Today]|r  |cCC88BB[Started Earlier]|r  " ..
-            "|c33CCDD[MAX]|r  |c5C94A8[Nirnhoned]|r  |cCC44CC[LOW LVL]|r  |cEE7777[DO THIS]|r  |cFF5555[Mail <=3d]|r"
+            "|c33CCDD[MAX]|r  |c5C94A8[ENOUGH]|r  |cCC44CC[LOW LVL]|r  |cEE7777[DO THIS]|r  |cFF5555[Mail <=3d]|r"
         )
     end
     if DailyTrackerGridHostLegend then
@@ -451,7 +451,7 @@ function UI.Initialize()
             "|cEED044[Started Today]|r Quest in progress (started today) / open research slot",
             "|cCC88BB[Started Earlier]|r Banked quest from an earlier day",
             "|c33CCDD[MAX]|r Maxed riding / skill line / class mastery / all sets",
-            "|c5C94A8[Nirnhoned]|r Trait research: only Nirnhoned traits remaining",
+            "|c5C94A8[ENOUGH]|r Trait research: all required traits done (only optional traits remain)",
             "|cCC44CC[LOW LVL]|r Below required level / skill line not maxed",
             "|cEE7777[DO THIS]|r Manually flagged priority",
             "|cFF5555[Mail <=3d]|r Mail expiring soon / expired",

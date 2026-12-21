@@ -1,14 +1,16 @@
 ## Title: kwibus random things
 ## Author: |ce6202dKwiebe-Kwibus|r
-## Version: 1.5.0
-## APIVersion: 101050 101051
+## Version: 1.8.2
+## APIVersion: 101051 101052
 ## DependsOn: LibAddonMenu-2.0>=41
 ## OptionalDependsOn: LibSkillBlocker>=110
 ## SavedVariables: KwibusRandomThingsSV
 KwibusRandomThings_Core.lua
+Core/Overlay.lua
+Core/InstanceMonitor.lua
+Core/ISI_Analyzer.lua
+Core/KWS_Automation.lua
 
-KwibusInCombat.xml
-EAL.xml
 Modules/KM.lua
 Modules/KIC.lua
 Modules/KWR.lua
@@ -20,3 +22,4 @@ Modules/EAL.lua
 Modules/GUID.lua
 Modules/KOW.lua
 Modules/KSPI.lua
+Modules/KPIP.lua

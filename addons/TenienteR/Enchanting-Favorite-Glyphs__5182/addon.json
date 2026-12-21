@@ -22,12 +22,14 @@
     "EnchantingFavoriteGlyphs"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5182/",
-  "fingerprint": "998308f91aee8dc6cf0debc6da5d15ae76aed9a244163bd03d48c3650d2f9e1a",
+  "fingerprint": "5da7328cb6ccbabadd1213c4c3c37ed3b9471efeeca98bf3e2385af61d7b6a5c",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw19186.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19187.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19188.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19189.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19575.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19574.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19573.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19572.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19571.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19576.png"
   ],
   "platform": "pc",
   "published": true,
@@ -35,11 +37,11 @@
   "source_id": "5182",
   "source_url": "https://www.esoui.com/downloads/info5182-EnchantingFavoriteGlyphs.html",
   "stats": {
-    "downloads": 6,
+    "downloads": 45,
     "favorites": 1,
-    "monthly_downloads": 0
+    "monthly_downloads": 42
   },
   "title": "Enchanting Favorite Glyphs",
-  "updated_at": 1796693704000,
-  "version": "1.0.0"
+  "updated_at": 1797829180000,
+  "version": "1.0.2"
 }

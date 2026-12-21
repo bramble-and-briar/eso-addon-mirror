@@ -5,11 +5,14 @@
 
 ## Title: Accurate World Map |t32:32:AccurateWorldMap/misc/map.dds|t
 ## Description: Accurate World Map replaces the in-game world maps with higher quality and more lore accurate ones.
-## Author: |C7851A9Xiokro|r, |C42ffbdVylaera|r & |C8587FFThal-J|r(EU) 
-## DependsOn: LibMapThemer>=2 LibAddonMenu-2.0
-## Version: 2.2.0
-## AddOnVersion: 3
-## APIVersion: 101041 101042 101043
+## Author: TheMrPancake, Vylaera, Thal-J(EU) & Xiokro
+## DependsOn: LibMapThemer>=5 LibAddonMenu-2.0>=43
+## Version: 2.3.3
+## AddOnVersion: 2330
+## APIVersion: 101052
+
+lang/default.lua
+lang/$(language).lua
 
 Theme.lua
 
@@ -25,5 +28,7 @@ blobs/misc/mapdata.lua
 
 blobs/chapters/mapdata.lua
 blobs/dlc/mapdata.lua
+
+blobs/zoneblobs.lua
 
 AccurateWorldMap.lua

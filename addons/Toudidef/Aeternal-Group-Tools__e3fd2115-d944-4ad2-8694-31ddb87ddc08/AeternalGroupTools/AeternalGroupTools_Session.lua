@@ -1,8 +1,10 @@
 -- ============================================================================
 -- Aeternal Group Tools — Module Sortie / Session Tracker
--- Suivi des kills de groupe (vrais joueurs PvP uniquement via Kill Feed + LGB),
--- timer (12h max, auto-clôture après 1h hors ligne), pierres d'âme, AP locaux
--- et Top 30 victimes. Optimisé Console / Gamepad : caches bornés, 0 fuite.
+-- Suivi des kills de groupe (vrais joueurs PvP via Kill Feed + LGB),
+-- 100% des morts du groupe (EVENT_UNIT_DEATH_STATE_CHANGED, 0 trafic réseau),
+-- pierres d'âme (Anachorète), balistes normales posées (AD/EP/DC),
+-- AP locaux, timer (12h max, auto-clôture 1h déco) et Top 30 victimes.
+-- Optimisé Console / Gamepad : zéro alloc inutile en gros combat, 0 fuite.
 -- ============================================================================
 
 local AGT = _G.AeternalGroupTools
@@ -27,19 +29,24 @@ local HEARTBEAT_INTERVAL = 10           -- Mise à jour du timestamp toutes les 
 local SEND_THROTTLE_MS = 1500           -- Envoi LibGroupBroadcast groupé (1.5s max)
 local MAX_VICTIM_ENTRIES = 300          -- Plafond mémoire / SavedVariables des victimes
 local MAX_TOP_VICTIMS = 30              -- Top 30 affiché dans le tableau
-local MAX_RETICLE_CACHE = 250           -- Cache borné des cibles visées
-local MAX_TEMP_CACHE = 48               -- Plafond dur des tampons anti-doublons / assists
-local ASSIST_WINDOW_MS = 2500           -- Fenêtre de corrélation DIED_XP <-> Kill Feed
-local DEDUPE_WINDOW_MS = 2000           -- Anti-doublon d'événement Kill Feed
+local MAX_RETICLE_CACHE = 250           -- Cache plat borné (@DisplayName -> classId)
+local MAX_TEMP_CACHE = 48               -- Plafond dur du tampon anti-doublon Kill Feed
+local DEDUPE_WINDOW_MS = 2000           -- Anti-doublon Kill Feed et morts
 local VISIBLE_STATS_ROWS = 14           -- Lignes pré-allouées recyclées au scroll
 local SCROLL_REPEAT_MS = 130            -- Délai de répétition des joysticks
 
--- Plages wraparound correspondant aux numBits du protocole LibGroupBroadcast
+-- Plages wraparound correspondant aux numBits du protocole LibGroupBroadcast (7 octets total)
 local MOD_KB = 16384        -- 14 bits (0..16383)
-local MOD_ASSISTS = 16384   -- 14 bits (0..16383)
 local MOD_GEMS = 16384      -- 14 bits (0..16383)
-local MOD_DEATHS = 4096     -- 12 bits (0..4095)
+local MOD_BALLISTAS = 4096  -- 12 bits (0..4095)
 local MAX_SAFE_DELTA = 250  -- Protection anti-pic en cas de reset externe
+
+-- Item IDs exacts des 3 balistes normales (AD / EP / DC)
+local NORMAL_BALLISTA_IDS = {
+    [36567] = true, -- Baliste du Domaine (AD)
+    [36568] = true, -- Baliste du Pacte (EP)
+    [36569] = true, -- Baliste de l'Alliance (DC)
+}
 
 -- Raccourcis locaux pour les événements chauds
 local math_floor = math.floor
@@ -62,21 +69,30 @@ local AreUnitsEqual = AreUnitsEqual
 local IsUnitGrouped = IsUnitGrouped
 local IsUnitInCombat = IsUnitInCombat
 local IsUnitPlayer = IsUnitPlayer
+local IsInCyrodiil = IsInCyrodiil
 local IsInAvAZone = IsInAvAZone
 local IsActiveWorldBattleground = IsActiveWorldBattleground
+local IsReticleHidden = IsReticleHidden
+local GetInteractionType = GetInteractionType
 local GetBagSize = GetBagSize
 local GetItemType = GetItemType
+local GetItemId = GetItemId
 local ZO_ClearTable = ZO_ClearTable
 local ZO_CommaDelimitNumber = ZO_CommaDelimitNumber
 
-local UNIT_TYPE_PLAYER = COMBAT_UNIT_TYPE_PLAYER or 1
-local UNIT_TYPE_GROUP = COMBAT_UNIT_TYPE_GROUP or 3
-local RESULT_DIED_XP = ACTION_RESULT_DIED_XP
 local BAG_ID_BACKPACK = BAG_BACKPACK or 1
 local TYPE_SOUL_GEM = ITEMTYPE_SOUL_GEM or 19
 local CURRENCY_AP = CURT_ALLIANCE_POINTS or 2
 local LOC_CHARACTER = CURRENCY_LOCATION_CHARACTER or 0
 local REACTION_HOSTILE = UNIT_REACTION_HOSTILE or 1
+-- Interactions qui ne sont PAS une pose de baliste (banque, marchand, échange, courrier)
+local BLOCKED_SIEGE_INTERACTIONS = {}
+if INTERACTION_BANK then BLOCKED_SIEGE_INTERACTIONS[INTERACTION_BANK] = true end
+if INTERACTION_GUILDBANK then BLOCKED_SIEGE_INTERACTIONS[INTERACTION_GUILDBANK] = true end
+if INTERACTION_VENDOR then BLOCKED_SIEGE_INTERACTIONS[INTERACTION_VENDOR] = true end
+if INTERACTION_TRADINGHOUSE then BLOCKED_SIEGE_INTERACTIONS[INTERACTION_TRADINGHOUSE] = true end
+if INTERACTION_MAIL then BLOCKED_SIEGE_INTERACTIONS[INTERACTION_MAIL] = true end
+if INTERACTION_TRADE then BLOCKED_SIEGE_INTERACTIONS[INTERACTION_TRADE] = true end
 
 -- Raisons de changement de monnaie à ignorer (initialisation perso, banque, courrier, échange...)
 local IGNORED_AP_REASONS = {}
@@ -103,23 +119,20 @@ local S = {
     lhasAddon = nil,
     lhasStatusSetting = nil,
     -- Tampon réutilisable pour l'envoi réseau (zéro alloc)
-    reusablePayload = { kb = 0, assists = 0, deaths = 0, gems = 0 },
-    -- Comptes actuellement dans le groupe (pour filtrer les victimes du groupe et purger les baselines)
+    reusablePayload = { kb = 0, gems = 0, ballistas = 0 },
+    -- Comptes actuellement dans le groupe (filtre Top 30 et purge baselines)
     groupAccounts = {},
     -- Baselines par compte (@DisplayName) pour calculer les deltas reçus des équipiers
     peerBaselines = {},
-    -- Cache des slots de pierres d'âme dans BAG_BACKPACK
+    -- Anti-doublon des morts par compte (@DisplayName -> ms)
+    lastDeathMs = {},
+    -- Caches des slots suivis dans BAG_BACKPACK (pierres d'âme & balistes normales)
     soulGemSlots = {},
-    -- Tampons bornés pour anti-doublon Kill Feed et corrélation Assists PvP (0 garde)
+    ballistaSlots = {},
+    -- Tampon borné anti-doublon Kill Feed (uniquement pour les kills du groupe)
     recentKillFeed = {},
     recentKillFeedCount = 0,
-    recentOwnKills = {},
-    recentOwnKillsCount = 0,
-    recentPvpVictims = {},
-    recentPvpVictimsCount = 0,
-    pendingXpDeaths = {},
-    pendingXpDeathsCount = 0,
-    -- Cache borné des cibles hostiles visées au réticule (classe + joueur)
+    -- Cache plat borné des joueurs ennemis visés (@DisplayName -> classId, zéro sous-table)
     reticleCache = {},
     reticleCacheCount = 0,
     -- Contrôles HUD & Panneau Stats
@@ -197,9 +210,9 @@ local function InitStrings()
                                "Kills totaux : |cFFFFFF%d|r    Durée : |cFFFFFF%s|r    AP gagnés : |c33FF44%s|r    Alliés : |cFFFFFF%d|r"),
         COL_PLAYER         = T("Player / Class", "Joueur / Classe"),
         COL_KILLS          = T("Kills", "Kills"),
-        COL_ASSISTS        = T("Assists", "Assists"),
         COL_DEATHS         = T("Deaths", "Morts"),
         COL_GEMS           = T("Soul Gems", "Pierres"),
+        COL_BALLISTAS      = T("Ballistas", "Balistes"),
         COL_ENEMY          = T("Enemy", "Ennemi"),
         COL_COUNT          = T("Killed", "Tué"),
         NO_DATA            = T("No data recorded yet.", "Aucune donnée enregistrée pour le moment."),
@@ -215,8 +228,8 @@ local function InitStrings()
         ),
         RESET_DIALOG_TITLE = T("Reset Outing Stats?", "Réinitialiser la sortie ?"),
         RESET_DIALOG_BODY  = T(
-            "All recorded kills, assists, deaths, soul gems, AP, and Top 30 victims will be permanently cleared across all characters.",
-            "Tous les kills, assists, morts, pierres d'âme, AP et le Top 30 victimes seront définitivement effacés sur tous vos personnages."
+            "All recorded kills, deaths, soul gems, ballistas, AP, and Top 30 victims will be permanently cleared across all characters.",
+            "Tous les kills, morts, pierres d'âme, balistes, AP et le Top 30 victimes seront définitivement effacés sur tous vos personnages."
         ),
         KEY_TAB_ALLIES     = T("Group", "Groupe"),
         KEY_TAB_VICTIMS    = T("Top 30 Victims", "Top 30 Victimes"),
@@ -269,41 +282,35 @@ local function GetCurrentElapsedSeconds()
     return total
 end
 
--- Gestion générique de tampon temporaire borné (zéro fuite mémoire garantie)
-local function PutTimedEntry(tbl, countKey, key, nowMs, ttlMs)
-    if S[countKey] >= MAX_TEMP_CACHE then
+local function PutTimedKillFeed(key, nowMs)
+    if S.recentKillFeedCount >= MAX_TEMP_CACHE then
         local remaining = 0
-        for k, ts in pairs(tbl) do
-            if (nowMs - ts) > ttlMs then
-                tbl[k] = nil
+        for k, ts in pairs(S.recentKillFeed) do
+            if (nowMs - ts) > DEDUPE_WINDOW_MS then
+                S.recentKillFeed[k] = nil
             else
                 remaining = remaining + 1
             end
         end
         if remaining >= MAX_TEMP_CACHE then
-            ZO_ClearTable(tbl)
+            ZO_ClearTable(S.recentKillFeed)
             remaining = 0
         end
-        S[countKey] = remaining
+        S.recentKillFeedCount = remaining
     end
 
-    if tbl[key] == nil then
-        S[countKey] = S[countKey] + 1
+    if S.recentKillFeed[key] == nil then
+        S.recentKillFeedCount = S.recentKillFeedCount + 1
     end
-    tbl[key] = nowMs
+    S.recentKillFeed[key] = nowMs
 end
 
 local function ClearAllTempCaches()
     ZO_ClearTable(S.recentKillFeed)
     S.recentKillFeedCount = 0
-    ZO_ClearTable(S.recentOwnKills)
-    S.recentOwnKillsCount = 0
-    ZO_ClearTable(S.recentPvpVictims)
-    S.recentPvpVictimsCount = 0
-    ZO_ClearTable(S.pendingXpDeaths)
-    S.pendingXpDeathsCount = 0
     ZO_ClearTable(S.reticleCache)
     S.reticleCacheCount = 0
+    ZO_ClearTable(S.lastDeathMs)
 end
 
 -- Résout les références LibHarvensAddonSettings (Console) pour mise à jour live sans saut de curseur
@@ -380,12 +387,14 @@ local function EnsureMemberEntry(accountName, charName, classId)
         m = {
             account = accountName,
             kb = 0,
-            assists = 0,
             deaths = 0,
             gems = 0,
+            ballistas = 0,
             chars = {},
         }
         members[accountName] = m
+    else
+        if m.ballistas == nil then m.ballistas = 0 end
     end
 
     local c = nil
@@ -397,13 +406,16 @@ local function EnsureMemberEntry(accountName, charName, classId)
                 name = cleanChar,
                 classId = classId or 0,
                 kb = 0,
-                assists = 0,
                 deaths = 0,
                 gems = 0,
+                ballistas = 0,
             }
             m.chars[cleanChar] = c
-        elseif classId and classId > 0 and (not c.classId or c.classId == 0) then
-            c.classId = classId
+        else
+            if c.ballistas == nil then c.ballistas = 0 end
+            if classId and classId > 0 and (not c.classId or c.classId == 0) then
+                c.classId = classId
+            end
         end
     end
 
@@ -437,15 +449,20 @@ local function SyncGroupAccountsAndParticipants()
         end
     end
 
-    -- Purge immédiate des baselines des joueurs ayant quitté le groupe (zéro fuite + zéro kill hors groupe)
+    -- Purge immédiate des baselines et timers de mort des joueurs ayant quitté le groupe
     for acc in pairs(S.peerBaselines) do
         if not S.groupAccounts[acc] then
             S.peerBaselines[acc] = nil
         end
     end
+    for acc in pairs(S.lastDeathMs) do
+        if acc ~= S.playerAccount and not S.groupAccounts[acc] then
+            S.lastDeathMs[acc] = nil
+        end
+    end
 end
 
-local function AddStatsToMember(accountName, charName, classId, dKB, dAssists, dDeaths, dGems)
+local function AddStatsToMember(accountName, charName, classId, dKB, dDeaths, dGems, dBallistas)
     local st = GetState()
     if not st or st.status ~= "RUNNING" then return end
 
@@ -453,21 +470,21 @@ local function AddStatsToMember(accountName, charName, classId, dKB, dAssists, d
     if not m then return end
 
     if dKB ~= 0 then
-        m.kb = math_max(0, m.kb + dKB)
+        m.kb = math_max(0, (m.kb or 0) + dKB)
         st.totalGroupKills = math_max(0, (st.totalGroupKills or 0) + dKB)
-        if c then c.kb = math_max(0, c.kb + dKB) end
-    end
-    if dAssists ~= 0 then
-        m.assists = math_max(0, m.assists + dAssists)
-        if c then c.assists = math_max(0, c.assists + dAssists) end
+        if c then c.kb = math_max(0, (c.kb or 0) + dKB) end
     end
     if dDeaths ~= 0 then
-        m.deaths = math_max(0, m.deaths + dDeaths)
-        if c then c.deaths = math_max(0, c.deaths + dDeaths) end
+        m.deaths = math_max(0, (m.deaths or 0) + dDeaths)
+        if c then c.deaths = math_max(0, (c.deaths or 0) + dDeaths) end
     end
     if dGems ~= 0 then
-        m.gems = math_max(0, m.gems + dGems)
-        if c then c.gems = math_max(0, c.gems + dGems) end
+        m.gems = math_max(0, (m.gems or 0) + dGems)
+        if c then c.gems = math_max(0, (c.gems or 0) + dGems) end
+    end
+    if dBallistas ~= 0 then
+        m.ballistas = math_max(0, (m.ballistas or 0) + dBallistas)
+        if c then c.ballistas = math_max(0, (c.ballistas or 0) + dBallistas) end
     end
 
     Session.RefreshHUD()
@@ -483,8 +500,8 @@ local function RecordVictimKill(victimDisplayName, cleanVictimChar)
     local key = (victimDisplayName and victimDisplayName ~= "") and victimDisplayName or cleanVictimChar
     if not key or key == "" then return end
 
-    local ret = (cleanVictimChar and cleanVictimChar ~= "") and S.reticleCache[cleanVictimChar] or nil
-    local classId = (ret and ret.isPlayer and ret.classId) or 0
+    -- Lecture directe O(1) du cache plat (@DisplayName -> classId)
+    local classId = (victimDisplayName and S.reticleCache[victimDisplayName]) or 0
 
     local victims = st.victims
     local entry = victims[key]
@@ -523,7 +540,7 @@ local function RecordVictimKill(victimDisplayName, cleanVictimChar)
 end
 
 -- ============================================================================
--- DIFFUSION LIBGROUPBROADCAST (Protocole 248 : 9 octets, throttlé 1.5s)
+-- DIFFUSION LIBGROUPBROADCAST (Protocole 248 : 7 octets, throttlé 1.5s)
 -- ============================================================================
 
 local function FlushBroadcastStats()
@@ -535,9 +552,8 @@ local function FlushBroadcastStats()
     if not lc then return end
 
     S.reusablePayload.kb = lc.kb or 0
-    S.reusablePayload.assists = lc.assists or 0
-    S.reusablePayload.deaths = lc.deaths or 0
     S.reusablePayload.gems = lc.gems or 0
+    S.reusablePayload.ballistas = lc.ballistas or 0
     S.protocol:Send(S.reusablePayload)
 end
 
@@ -560,13 +576,12 @@ local function OnSessionStatsReceived(unitTag, data)
     S.groupAccounts[acc] = true
 
     local kb = data.kb or 0
-    local assists = data.assists or 0
-    local deaths = data.deaths or 0
     local gems = data.gems or 0
+    local ballistas = data.ballistas or 0
 
     local base = S.peerBaselines[acc]
     if not base then
-        S.peerBaselines[acc] = { kb = kb, assists = assists, deaths = deaths, gems = gems }
+        S.peerBaselines[acc] = { kb = kb, gems = gems, ballistas = ballistas }
         local st = GetState()
         if st and st.status == "RUNNING" then
             EnsureMemberEntry(acc, GetUnitName(unitTag), GetUnitClassId(unitTag))
@@ -575,17 +590,15 @@ local function OnSessionStatsReceived(unitTag, data)
     end
 
     local dKB = ComputeWrappedDelta(kb, base.kb, MOD_KB)
-    local dAssists = ComputeWrappedDelta(assists, base.assists, MOD_ASSISTS)
-    local dDeaths = ComputeWrappedDelta(deaths, base.deaths, MOD_DEATHS)
     local dGems = ComputeWrappedDelta(gems, base.gems, MOD_GEMS)
+    local dBallistas = ComputeWrappedDelta(ballistas, base.ballistas, MOD_BALLISTAS)
 
     base.kb = kb
-    base.assists = assists
-    base.deaths = deaths
     base.gems = gems
+    base.ballistas = ballistas
 
-    if dKB > 0 or dAssists > 0 or dDeaths > 0 or dGems > 0 then
-        AddStatsToMember(acc, GetUnitName(unitTag), GetUnitClassId(unitTag), dKB, dAssists, dDeaths, dGems)
+    if dKB > 0 or dGems > 0 or dBallistas > 0 then
+        AddStatsToMember(acc, GetUnitName(unitTag), GetUnitClassId(unitTag), dKB, 0, dGems, dBallistas)
     end
 end
 
@@ -598,14 +611,11 @@ local function SetupSessionProtocol()
         p:AddField(LibGroupBroadcast.CreateNumericField("kb", {
             numBits = 14, minValue = 0, trimValues = true, defaultValue = 0,
         }))
-        p:AddField(LibGroupBroadcast.CreateNumericField("assists", {
-            numBits = 14, minValue = 0, trimValues = true, defaultValue = 0,
-        }))
-        p:AddField(LibGroupBroadcast.CreateNumericField("deaths", {
-            numBits = 12, minValue = 0, trimValues = true, defaultValue = 0,
-        }))
         p:AddField(LibGroupBroadcast.CreateNumericField("gems", {
             numBits = 14, minValue = 0, trimValues = true, defaultValue = 0,
+        }))
+        p:AddField(LibGroupBroadcast.CreateNumericField("ballistas", {
+            numBits = 12, minValue = 0, trimValues = true, defaultValue = 0,
         }))
         p:OnData(OnSessionStatsReceived)
         p:Finalize({
@@ -621,44 +631,83 @@ local function SetupSessionProtocol()
 end
 
 -- ============================================================================
--- CAPTEURS LOCAUX STRICTEMENT JOUEURS PVP (0 garde, 0 PNJ, 0 joueur extérieur)
+-- CAPTEURS LOCAUX ULTRA-LÉGERS (Kills PvP, Morts natives, Pierres, Balistes, AP)
 -- ============================================================================
 
-local function IncrementLocalCounters(dKB, dAssists, dDeaths, dGems)
+local function IncrementLocalCounters(dKB, dGems, dBallistas)
     local sv = AGT.savedVars
     if not sv or not sv.localCounters then return end
     local lc = sv.localCounters
 
-    if dKB ~= 0 then lc.kb = (lc.kb + dKB) % MOD_KB end
-    if dAssists ~= 0 then lc.assists = (lc.assists + dAssists) % MOD_ASSISTS end
-    if dDeaths ~= 0 then lc.deaths = (lc.deaths + dDeaths) % MOD_DEATHS end
-    if dGems ~= 0 then lc.gems = (lc.gems + dGems) % MOD_GEMS end
+    if dKB ~= 0 then lc.kb = ((lc.kb or 0) + dKB) % MOD_KB end
+    if dGems ~= 0 then lc.gems = ((lc.gems or 0) + dGems) % MOD_GEMS end
+    if dBallistas ~= 0 then lc.ballistas = ((lc.ballistas or 0) + dBallistas) % MOD_BALLISTAS end
 
-    -- Toujours diffuser en groupe (même si nous n'avons pas lancé de sortie, un allié en a peut-être une !)
+    -- Diffuser au groupe (même si nous n'avons pas lancé de sortie, un allié en a peut-être une !)
     QueueBroadcastStats()
 
     -- Mettre à jour notre propre sortie si elle est en cours (y compris en solo)
     if S.playerAccount == "" then RefreshPlayerAccount() end
-    AddStatsToMember(S.playerAccount, GetUnitName("player"), GetUnitClassId("player"), dKB, dAssists, dDeaths, dGems)
+    AddStatsToMember(S.playerAccount, GetUnitName("player"), GetUnitClassId("player"), dKB, 0, dGems, dBallistas)
 end
 
 local function IsInPvPZone()
     return IsInAvAZone() or IsActiveWorldBattleground()
 end
 
--- Événement natif Kill Feed JcJ : se déclenche UNIQUEMENT pour les vrais joueurs PvP (jamais pour les gardes/PNJ)
-local function OnPvPKillFeedDeath(_, _, killerDisplayName, killerCharName, _, _, victimDisplayName, victimCharName)
+-- Comptage 100% fiable des morts (Explosion pestiférée, huile, chute, gardes...) avec anti-doublon 2s
+local function RecordAccountDeath(accountName, charName, classId)
+    if not IsInPvPZone() then return end
+    local st = GetState()
+    if not st or st.status ~= "RUNNING" then return end
+    if not accountName or accountName == "" then return end
+
+    local nowMs = GetFrameTimeMilliseconds()
+    local prevMs = S.lastDeathMs[accountName]
+    if prevMs and (nowMs - prevMs) < DEDUPE_WINDOW_MS then
+        return
+    end
+    S.lastDeathMs[accountName] = nowMs
+
+    AddStatsToMember(accountName, charName, classId, 0, 1, 0, 0)
+end
+
+-- Appelé directement par AeternalGroupTools.lua sur EVENT_UNIT_DEATH_STATE_CHANGED (zéro trafic réseau)
+function Session.OnGroupMemberDied(unitTag)
+    if not unitTag or not DoesUnitExist(unitTag) then return end
+    if AreUnitsEqual(unitTag, "player") then
+        if S.playerAccount == "" then RefreshPlayerAccount() end
+        RecordAccountDeath(S.playerAccount, GetUnitName("player"), GetUnitClassId("player"))
+        return
+    end
+
+    local acc = GetUnitDisplayName(unitTag)
+    if not acc or acc == "" then acc = CleanUnitName(GetUnitName(unitTag)) end
+    RecordAccountDeath(acc, GetUnitName(unitTag), GetUnitClassId(unitTag))
+end
+
+local function OnPlayerDead()
+    if S.playerAccount == "" then RefreshPlayerAccount() end
+    RecordAccountDeath(S.playerAccount, GetUnitName("player"), GetUnitClassId("player"))
+end
+
+-- Kill Feed JcJ : filtrage immédiat sur toi/ton groupe (95% des kills Cyrodiil sortent avec 0 allocation)
+local function OnPvPKillFeedDeath(_, _, killerDisplayName, _, _, _, victimDisplayName, victimCharName)
     if not IsInPvPZone() then return end
     if not killerDisplayName or killerDisplayName == "" or not victimDisplayName or victimDisplayName == "" then
         return
     end
-    if killerDisplayName == victimDisplayName then return end
 
     if S.playerAccount == "" then RefreshPlayerAccount() end
     local myAcc = S.playerAccount
 
-    -- Ignorer si la victime est nous-même ou un membre de notre groupe
-    if victimDisplayName == myAcc or S.groupAccounts[victimDisplayName] then
+    -- Sortie ultra-rapide (0 alloc) si le tueur n'est ni toi ni un membre de ton groupe
+    local isMyKill = (killerDisplayName == myAcc)
+    local isGroupKill = (not isMyKill) and (S.groupAccounts[killerDisplayName] == true)
+    if not isMyKill and not isGroupKill then return end
+
+    -- Ignorer suicide ou victime alliée
+    if killerDisplayName == victimDisplayName or victimDisplayName == myAcc or S.groupAccounts[victimDisplayName] then
         return
     end
 
@@ -668,140 +717,69 @@ local function OnPvPKillFeedDeath(_, _, killerDisplayName, killerCharName, _, _,
     if prevTs and (nowMs - prevTs) < DEDUPE_WINDOW_MS then
         return
     end
-    PutTimedEntry(S.recentKillFeed, "recentKillFeedCount", dedupeKey, nowMs, DEDUPE_WINDOW_MS)
+    PutTimedKillFeed(dedupeKey, nowMs)
 
-    local cleanVictimChar = CleanUnitName(victimCharName)
-    local isMyKill = (killerDisplayName == myAcc)
-    local isGroupKill = (not isMyKill) and (S.groupAccounts[killerDisplayName] == true)
-
-    -- 1. Top 30 Victimes : UNIQUEMENT les joueurs ennemis tués par toi ou par ton groupe
-    if isMyKill or isGroupKill then
-        RecordVictimKill(victimDisplayName, cleanVictimChar)
+    -- 1. Top 30 Victimes (uniquement les vrais joueurs ennemis tués par toi ou ton groupe)
+    local st = GetState()
+    if st and st.status == "RUNNING" then
+        RecordVictimKill(victimDisplayName, CleanUnitName(victimCharName))
     end
 
-    -- 2. Ton propre coup fatal (KB) -> diffusé au groupe via LibGroupBroadcast
+    -- 2. Ton propre coup fatal (diffusé au groupe via LibGroupBroadcast)
     if isMyKill then
-        if cleanVictimChar ~= "" then
-            PutTimedEntry(S.recentOwnKills, "recentOwnKillsCount", cleanVictimChar, nowMs, ASSIST_WINDOW_MS)
-            if S.pendingXpDeaths[cleanVictimChar] then
-                S.pendingXpDeaths[cleanVictimChar] = nil
-                S.pendingXpDeathsCount = math_max(0, S.pendingXpDeathsCount - 1)
-            end
-        end
-        IncrementLocalCounters(1, 0, 0, 0)
-        return
-    end
-
-    -- 3. Corrélation Assist (si DIED_XP est arrivé juste avant le Kill Feed pour ce vrai joueur)
-    if cleanVictimChar ~= "" then
-        local xpTs = S.pendingXpDeaths[cleanVictimChar]
-        if xpTs and (nowMs - xpTs) < ASSIST_WINDOW_MS then
-            S.pendingXpDeaths[cleanVictimChar] = nil
-            S.pendingXpDeathsCount = math_max(0, S.pendingXpDeathsCount - 1)
-            IncrementLocalCounters(0, 1, 0, 0)
-        else
-            -- Mémorise cette mort PvP réelle 2.5s au cas où DIED_XP arrive juste après
-            PutTimedEntry(S.recentPvpVictims, "recentPvpVictimsCount", cleanVictimChar, nowMs, ASSIST_WINDOW_MS)
-        end
+        IncrementLocalCounters(1, 0, 0)
     end
 end
 
--- Assist : validée UNIQUEMENT si la cible correspond à un vrai joueur du Kill Feed (0 garde !)
-local function OnCombatDiedXP(_, _, isError, _, _, _, _, _, targetName, targetType)
-    if isError or not IsInPvPZone() then return end
-    if targetType == UNIT_TYPE_PLAYER or targetType == UNIT_TYPE_GROUP then return end
-    if not targetName or targetName == "" then return end
-
-    local cleanName = CleanUnitName(targetName)
-    if cleanName == "" then return end
-
-    -- Si le cache réticule sait déjà que c'est un PNJ / garde, rejet immédiat
-    local ret = S.reticleCache[cleanName]
-    if ret and ret.isPlayer == false then return end
-
-    local nowMs = GetFrameTimeMilliseconds()
-
-    -- Ne pas compter en assist si on vient de faire nous-même le coup fatal
-    local ownKillTs = S.recentOwnKills[cleanName]
-    if ownKillTs and (nowMs - ownKillTs) < ASSIST_WINDOW_MS then
-        return
-    end
-
-    -- Si le Kill Feed PvP a déjà confirmé la mort de ce vrai joueur, Assist validée !
-    local pvpVictimTs = S.recentPvpVictims[cleanName]
-    if pvpVictimTs and (nowMs - pvpVictimTs) < ASSIST_WINDOW_MS then
-        S.recentPvpVictims[cleanName] = nil
-        S.recentPvpVictimsCount = math_max(0, S.recentPvpVictimsCount - 1)
-        IncrementLocalCounters(0, 1, 0, 0)
-        return
-    end
-
-    -- Sinon, attente brève (2.5s) d'une confirmation du Kill Feed (un garde ne sera jamais confirmé)
-    PutTimedEntry(S.pendingXpDeaths, "pendingXpDeathsCount", cleanName, nowMs, ASSIST_WINDOW_MS)
-end
-
-local function OnPlayerDead()
-    if not IsInPvPZone() then return end
-    IncrementLocalCounters(0, 0, 1, 0)
-end
-
--- Cache borné des cibles hostiles visées (classe des ennemis + filtrage rapide PNJ)
+-- Cache plat des joueurs ennemis visés (@DisplayName -> classId) : 0 gsub, 0 sous-table, 0 garde
 local function OnReticleTargetChanged()
+    local st = GetState()
+    if not st or st.status ~= "RUNNING" then return end
     if not IsInPvPZone() then return end
     if not DoesUnitExist("reticleover") then return end
+    if not IsUnitPlayer("reticleover") then return end
     if GetUnitReaction("reticleover") ~= REACTION_HOSTILE then return end
 
-    local rawName = GetUnitName("reticleover")
-    if not rawName or rawName == "" then return end
+    local displayName = GetUnitDisplayName("reticleover")
+    if not displayName or displayName == "" then return end
 
-    local cleanName = CleanUnitName(rawName)
-    local isPlayer = IsUnitPlayer("reticleover")
-    local classId = isPlayer and (GetUnitClassId("reticleover") or 0) or 0
-    local displayName = isPlayer and (GetUnitDisplayName("reticleover") or "") or ""
+    local classId = GetUnitClassId("reticleover") or 0
+    if classId <= 0 then return end
 
-    local entry = S.reticleCache[cleanName]
-    if not entry then
+    if S.reticleCache[displayName] == nil then
         if S.reticleCacheCount >= MAX_RETICLE_CACHE then
             ZO_ClearTable(S.reticleCache)
             S.reticleCacheCount = 0
         end
-        S.reticleCache[cleanName] = {
-            isPlayer = isPlayer,
-            classId = classId,
-            displayName = displayName,
-        }
         S.reticleCacheCount = S.reticleCacheCount + 1
-    else
-        entry.isPlayer = isPlayer
-        if classId > 0 then entry.classId = classId end
-        if displayName ~= "" then entry.displayName = displayName end
     end
+    S.reticleCache[displayName] = classId
 
     -- Rétro-remplit la classe sur une victime déjà enregistrée si elle était inconnue
-    if isPlayer and classId > 0 then
-        local st = GetState()
-        if st and st.victims then
-            local v = (displayName ~= "" and st.victims[displayName]) or st.victims[cleanName]
-            if v and (not v.classId or v.classId == 0) then
-                v.classId = classId
-            end
-        end
+    local v = st.victims and st.victims[displayName]
+    if v and (not v.classId or v.classId == 0) then
+        v.classId = classId
     end
 end
 
--- Suivi des pierres d'âme consommées en combat (Puissance de l'anachorète) via BAG_BACKPACK
-local function ScanBackpackSoulGems()
+-- Scan unique du sac au chargement / changement de zone (pierres d'âme + balistes normales)
+local function ScanBackpackTrackedItems()
     ZO_ClearTable(S.soulGemSlots)
+    ZO_ClearTable(S.ballistaSlots)
     local bagSize = GetBagSize(BAG_ID_BACKPACK) or 0
     for slotIndex = 0, bagSize - 1 do
-        if GetItemType(BAG_ID_BACKPACK, slotIndex) == TYPE_SOUL_GEM then
+        local itemType = GetItemType(BAG_ID_BACKPACK, slotIndex)
+        if itemType == TYPE_SOUL_GEM then
             S.soulGemSlots[slotIndex] = true
+        elseif NORMAL_BALLISTA_IDS[GetItemId(BAG_ID_BACKPACK, slotIndex)] then
+            S.ballistaSlots[slotIndex] = true
         end
     end
 end
 
 local function OnBackpackSlotUpdate(_, bagId, slotIndex, _, _, _, stackCountChange)
-    local isGem = (GetItemType(bagId, slotIndex) == TYPE_SOUL_GEM)
+    local itemType = GetItemType(bagId, slotIndex)
+    local isGem = (itemType == TYPE_SOUL_GEM)
     local wasGem = (S.soulGemSlots[slotIndex] == true)
 
     if isGem then
@@ -810,8 +788,38 @@ local function OnBackpackSlotUpdate(_, bagId, slotIndex, _, _, _, stackCountChan
         S.soulGemSlots[slotIndex] = nil
     end
 
-    if (isGem or wasGem) and stackCountChange and stackCountChange < 0 and IsUnitInCombat("player") then
-        IncrementLocalCounters(0, 0, 0, -stackCountChange)
+    local isBallista = (not isGem) and (NORMAL_BALLISTA_IDS[GetItemId(bagId, slotIndex)] == true)
+    local wasBallista = (S.ballistaSlots[slotIndex] == true)
+
+    if isBallista then
+        S.ballistaSlots[slotIndex] = true
+    elseif wasBallista then
+        S.ballistaSlots[slotIndex] = nil
+    end
+
+    if not stackCountChange or stackCountChange >= 0 then return end
+
+    -- 1. Pierres d'âme consommées en combat (Puissance de l'anachorète)
+    if (isGem or wasGem) and IsUnitInCombat("player") then
+        IncrementLocalCounters(0, -stackCountChange, 0)
+        return
+    end
+
+    -- 2. Balistes normales posées en Cyrodiil (accepte INTERACTION_NONE et INTERACTION_SIEGE, ignore banque/marchand/inventaire)
+    if (isBallista or wasBallista) and IsInCyrodiil() then
+        local inter = GetInteractionType()
+        local inBlockedMenu = SCENE_MANAGER and (
+            SCENE_MANAGER:IsShowing("gamepad_inventory_root")
+            or SCENE_MANAGER:IsShowing("inventory")
+            or SCENE_MANAGER:IsShowing("gamepad_banking")
+            or SCENE_MANAGER:IsShowing("gamepad_guild_bank")
+            or SCENE_MANAGER:IsShowing("mailGamepad")
+            or SCENE_MANAGER:IsShowing("gamepad_trade")
+            or SCENE_MANAGER:IsShowing("gamepad_store")
+        )
+        if not BLOCKED_SIEGE_INTERACTIONS[inter] and not inBlockedMenu then
+            IncrementLocalCounters(0, 0, -stackCountChange)
+        end
     end
 end
 
@@ -1207,15 +1215,20 @@ end
 -- ============================================================================
 
 local function SortAccountsDesc(a, b)
-    if a.kb ~= b.kb then return a.kb > b.kb end
-    if a.assists ~= b.assists then return a.assists > b.assists end
-    if a.deaths ~= b.deaths then return a.deaths < b.deaths end
+    local aKB, bKB = a.kb or 0, b.kb or 0
+    if aKB ~= bKB then return aKB > bKB end
+    local aD, bD = a.deaths or 0, b.deaths or 0
+    if aD ~= bD then return aD < bD end
+    local aG, bG = a.gems or 0, b.gems or 0
+    if aG ~= bG then return aG > bG end
     return a.account < b.account
 end
 
 local function SortCharsDesc(a, b)
-    if a.kb ~= b.kb then return a.kb > b.kb end
-    if a.assists ~= b.assists then return a.assists > b.assists end
+    local aKB, bKB = a.kb or 0, b.kb or 0
+    if aKB ~= bKB then return aKB > bKB end
+    local aD, bD = a.deaths or 0, b.deaths or 0
+    if aD ~= bD then return aD < bD end
     return a.name < b.name
 end
 
@@ -1582,15 +1595,15 @@ local function RebuildFlatRows()
                     and string_format("%s  |cAAAAAA(%s)|r", m.account, singleChar.name)
                     or m.account
                 PushFlatRow(false, clsId, displayText,
-                    tostring(m.kb), tostring(m.assists), tostring(m.deaths), tostring(m.gems))
+                    tostring(m.kb or 0), tostring(m.deaths or 0), tostring(m.gems or 0), tostring(m.ballistas or 0))
             else
                 local headerText = string_format("%s  |cFFAA44%s|r", m.account, string_format(S.STR.CHARS_TAG, charCount))
                 PushFlatRow(false, 0, headerText,
-                    tostring(m.kb), tostring(m.assists), tostring(m.deaths), tostring(m.gems))
+                    tostring(m.kb or 0), tostring(m.deaths or 0), tostring(m.gems or 0), tostring(m.ballistas or 0))
                 for j = 1, charCount do
                     local c = S.reusableChars[j]
                     PushFlatRow(true, c.classId, c.name,
-                        tostring(c.kb), tostring(c.assists), tostring(c.deaths), tostring(c.gems))
+                        tostring(c.kb or 0), tostring(c.deaths or 0), tostring(c.gems or 0), tostring(c.ballistas or 0))
                 end
             end
         end
@@ -1654,9 +1667,9 @@ function Session.RenderStatsRows()
                 rowUI.c4:SetFont(fontSub)
                 rowUI.c5:SetFont(fontSub)
                 rowUI.c2:SetColor(0.75, 0.95, 0.75, 0.95)
-                rowUI.c3:SetColor(0.80, 0.85, 0.95, 0.90)
-                rowUI.c4:SetColor(0.95, 0.65, 0.65, 0.90)
-                rowUI.c5:SetColor(0.85, 0.70, 0.98, 0.95)
+                rowUI.c3:SetColor(0.95, 0.65, 0.65, 0.90)
+                rowUI.c4:SetColor(0.85, 0.70, 0.98, 0.95)
+                rowUI.c5:SetColor(0.98, 0.80, 0.45, 0.95)
             else
                 if (dataIdx % 2) == 1 then
                     rowUI.bg:SetColor(0.09, 0.09, 0.12, 0.85)
@@ -1675,9 +1688,9 @@ function Session.RenderStatsRows()
                 rowUI.c4:SetFont(fontMain)
                 rowUI.c5:SetFont(fontMain)
                 rowUI.c2:SetColor(0.25, 1.00, 0.35, 1)
-                rowUI.c3:SetColor(0.65, 0.85, 1.00, 1)
-                rowUI.c4:SetColor(1.00, 0.35, 0.35, 1)
-                rowUI.c5:SetColor(0.85, 0.50, 1.00, 1)
+                rowUI.c3:SetColor(1.00, 0.35, 0.35, 1)
+                rowUI.c4:SetColor(0.85, 0.50, 1.00, 1)
+                rowUI.c5:SetColor(1.00, 0.75, 0.20, 1)
             end
 
             local classTex = CFG.CLASS_ICONS[data.classId]
@@ -1719,9 +1732,9 @@ function Session.RefreshStatsPanel()
         ui.tab2Label:SetColor(0.70, 0.70, 0.75, 1)
         ui.hCol1:SetText(S.STR.COL_PLAYER)
         ui.hCol2:SetText(S.STR.COL_KILLS)
-        ui.hCol3:SetText(S.STR.COL_ASSISTS)
-        ui.hCol4:SetText(S.STR.COL_DEATHS)
-        ui.hCol5:SetText(S.STR.COL_GEMS)
+        ui.hCol3:SetText(S.STR.COL_DEATHS)
+        ui.hCol4:SetText(S.STR.COL_GEMS)
+        ui.hCol5:SetText(S.STR.COL_BALLISTAS)
     else
         ui.tab1BG:SetColor(0.12, 0.12, 0.15, 0.90)
         ui.tab1Label:SetColor(0.70, 0.70, 0.75, 1)
@@ -1779,7 +1792,7 @@ function Session.BuildLAMSubmenu()
 
     return {
         type = "submenu",
-        name = T("Outing / Session Tracker (Kills, Gems, AP)", "Suivi de sortie (Kills, Pierres, AP)"),
+        name = T("Outing / Session Tracker (Kills, Gems, Ballistas, AP)", "Suivi de sortie (Kills, Pierres, Balistes, AP)"),
         controls = {
             {
                 type = "description",
@@ -1803,8 +1816,8 @@ function Session.BuildLAMSubmenu()
                 type = "button",
                 name = T("|cFFDD22Pause Outing|r", "|cFFDD22Mettre en pause|r"),
                 tooltip = T(
-                    "Pauses the timer and stops counting kills, assists, soul gems, and AP until resumed.",
-                    "Met le chronomètre en pause et interrompt le comptage des kills, assists, pierres d'âme et AP."
+                    "Pauses the timer and stops counting kills, deaths, soul gems, ballistas, and AP until resumed.",
+                    "Met le chronomètre en pause et interrompt le comptage des kills, morts, pierres d'âme, balistes et AP."
                 ),
                 disabled = function()
                     local st = GetState()
@@ -1946,7 +1959,7 @@ function Session.OnPlayerActivated()
     S.playerReady = true
     ClearAllTempCaches()
     CheckTimeoutAndOfflineLimits()
-    ScanBackpackSoulGems()
+    ScanBackpackTrackedItems()
     SyncGroupAccountsAndParticipants()
     Session.RefreshHUD()
     if IsUnitGrouped("player") then
@@ -1966,24 +1979,23 @@ function Session.Init()
     CreateStatsPanel()
     Session.ApplyHUDVisuals()
     SetupSessionProtocol()
-    ScanBackpackSoulGems()
+    ScanBackpackTrackedItems()
     SyncGroupAccountsAndParticipants()
     UpdateSessionLoopState()
 
-    -- Kills & Top 30 : Kill Feed JcJ natif (100% joueurs réels, 0 garde, 0 PNJ)
+    -- Kills & Top 30 : Kill Feed JcJ natif (100% joueurs réels, 0 garde, 0 alloc hors groupe)
     EVENT_MANAGER:RegisterForEvent(NS .. "_KillFeed", EVENT_PVP_KILL_FEED_DEATH, OnPvPKillFeedDeath)
 
-    -- Assists : filtré C++ sur DIED_XP et corrélé avec le Kill Feed PvP (0 garde)
-    EVENT_MANAGER:RegisterForEvent(NS .. "_XP", EVENT_COMBAT_EVENT, OnCombatDiedXP)
-    EVENT_MANAGER:AddFilterForEvent(NS .. "_XP", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, RESULT_DIED_XP)
-
+    -- Mort locale (solo + secours si groupé, dédupliqué sur 2s avec OnGroupMemberDied)
     EVENT_MANAGER:RegisterForEvent(NS .. "_Dead", EVENT_PLAYER_DEAD, OnPlayerDead)
+
+    -- Cache plat des classes ennemies (uniquement joueurs hostiles quand une sortie tourne)
     EVENT_MANAGER:RegisterForEvent(NS .. "_Reticle", EVENT_RETICLE_TARGET_CHANGED, OnReticleTargetChanged)
 
-    -- Pierres d'âme (BAG_BACKPACK uniquement, filtré C++)
+    -- Pierres d'âme (en combat) + Balistes normales (Cyrodiil) via BAG_BACKPACK filtré C++
     EVENT_MANAGER:RegisterForEvent(NS .. "_BagSlot", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnBackpackSlotUpdate)
     EVENT_MANAGER:AddFilterForEvent(NS .. "_BagSlot", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_ID_BACKPACK)
-    EVENT_MANAGER:RegisterForEvent(NS .. "_BagFull", EVENT_INVENTORY_FULL_UPDATE, ScanBackpackSoulGems)
+    EVENT_MANAGER:RegisterForEvent(NS .. "_BagFull", EVENT_INVENTORY_FULL_UPDATE, ScanBackpackTrackedItems)
 
     -- Points d'Alliance (gains locaux uniquement, hors init perso / banque / courrier)
     EVENT_MANAGER:RegisterForEvent(NS .. "_AP", EVENT_CURRENCY_UPDATE, OnCurrencyUpdate)

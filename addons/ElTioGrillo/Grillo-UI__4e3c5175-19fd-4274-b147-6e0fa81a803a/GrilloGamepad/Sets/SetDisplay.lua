@@ -35,7 +35,7 @@ local function secondaryText(tile,value,color,size,height)
     if tile.secondary~=value then
         tile.secondary=value
         tile.pill:SetHidden(value=="")
-        if value~="" then tile.cooldown:SetText(value) end
+        if value~="" then runtime.NumberText(tile.cooldown,value) end
     end
     if value=="" then return end
     if tile.subColor~=color then
@@ -57,13 +57,64 @@ local function resourceStatus(kind)
 end
 
 
-function S.Draw(now,center,tiles,makeTile,paint)
+-- Each automatic slot keeps its index even if an adjacent set is pinned.
+-- Both menu and renderer use the same bottom-center coordinates.
+function S.Position(index,t)
+    local c=S.cfg
+    local pin=c.setPositions and c.setPositions[tostring(t.id)]
+    if pin then return pin.x,pin.y,true end
+    local step=(index-1)*(c.setSize+(c.setGap or 9))
+    local dir=c.setDirection or 1
+    local x=c.setX+(dir==3 and -step or dir==4 and step or 0)
+    local y=c.setY+(dir==1 and -step or dir==2 and step or 0)
+    return x,y,false
+end
+
+-- Move the secondary caption, never the icon, if another icon occupies its space.
+local function placeCaption(tile,tiles,count,center,size,height)
+    local side=0
+    local x,y=tile.x,tile.y
+    for i=1,count do
+        local other=tiles[i]
+        if other~=tile and math.abs(other.x-x)<size and other.y>y and other.y-size<y+height+4 then
+            side=x<0 and -1 or 1
+            local screenX=center:GetCenter()+x
+            if screenX-GuiRoot:GetLeft()<size*1.5+6 then side=1
+            elseif GuiRoot:GetLeft()+GuiRoot:GetWidth()-screenX<size*1.5+6 then side=-1 end
+            break
+        end
+    end
+    if tile.captionSide==side then return end
+    tile.captionSide=side
+    local pill=tile.pill
+    pill:ClearAnchors()
+    if side==0 then pill:SetAnchor(TOP,tile.box,BOTTOM,0,4)
+    elseif side<0 then pill:SetAnchor(RIGHT,tile.box,LEFT,-4,0)
+    else pill:SetAnchor(LEFT,tile.box,RIGHT,4,0) end
+end
+
+function S.Draw(now,center,tiles,makeTile,paint,concealed)
     cfg=S.cfg
+    if concealed and cfg.showSets then
+        -- Keep tracking procs without playing or queuing stale ready notices.
+        for _,t in ipairs(S.list) do
+            t.tile=nil
+            local v=S.View(t,now)
+            if t.rule.cd and v.ready and v.ready<=now then
+                runtime.SetLight(t,nil,t.id,v.ready,true)
+            end
+        end
+        for _,tile in ipairs(tiles) do
+            if not tile.box:IsHidden() then
+                tile.box:SetHidden(true)
+                runtime.SetLight(tile,nil)
+                runtime.SetPulse(tile.box,false)
+            end
+        end
+        return
+    end
     local back=GetActiveHotbarCategory()==HOTBAR_CATEGORY_BACKUP
-    local x,y,size=cfg.setX,cfg.setY,cfg.setSize
-    -- Lay out from the bottom upwards. A pill consumes space only while visible.
-    local cursor,column=y,x
-    local limit=GuiRoot:GetTop()-center:GetTop()+4
+    local size=cfg.setSize
     local pillHeight=math.max(18,math.floor(size*.36))
     local n=0
     if cfg.showSets then
@@ -127,12 +178,7 @@ function S.Draw(now,center,tiles,makeTile,paint)
             end
             if not cfg.setDetails then extra=nil end
             if cd and state==3 then extra,extraTint=seconds(cd),cfg.setCooldown end
-            local offset=extra and pillHeight+4 or 0
-            if cursor~=y and cursor-offset-size<limit then
-                cursor,column=y,column-size-10
-            end
-            local bottom=cursor-offset
-            cursor=bottom-size-9
+            local column,bottom=S.Position(n,t)
             tiles[n]=tiles[n] or makeTile(true)
             local tile=tiles[n]
             if tile.setId~=t.id then
@@ -148,7 +194,7 @@ function S.Draw(now,center,tiles,makeTile,paint)
                 setTextColor(tile.text,tint)
                 tile.dim,tile.tint,tile.lastState=inactive,tint,state
             end
-            if tile.detail~=stacks then tile.info:SetText(stacks) tile.detail=stacks end
+            if tile.detail~=stacks then runtime.NumberText(tile.info,stacks) tile.detail=stacks end
             local stackTint=inactive and cfg.setInactive or cfg.stackColor or tint
             if tile.stackTint~=stackTint then setTextColor(tile.info,stackTint) tile.stackTint=stackTint end
             secondaryText(tile,extra or "",inactive and cfg.setInactive or extraTint or tint,size,pillHeight)
@@ -164,6 +210,10 @@ function S.Draw(now,center,tiles,makeTile,paint)
                 and t.rule and t.rule.cd and v.ready and v.ready<=now
             runtime.SetLight(tile,available and cfg.setGlow and not inactive and "ready" or nil,t.id,v.ready,available)
         end
+    end
+    for i=1,n do
+        local tile=tiles[i]
+        if tile.secondary and tile.secondary~="" then placeCaption(tile,tiles,n,center,size,pillHeight) end
     end
     for i=n+1,#tiles do tiles[i].box:SetHidden(true) runtime.SetLight(tiles[i],nil) runtime.SetPulse(tiles[i].box,false) end
 end

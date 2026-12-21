@@ -51,8 +51,8 @@ local TYPES = {
     heraldry     = { label = GetString(FURYSGUILDTOOLSET_PAID_FOR_HERALDRY), group = "gold" },
     sale         = { label = GetString(FURYSGUILDTOOLSET_SOLD),              group = "trader" },
     milestone    = { label = GetString(FURYSGUILDTOOLSET_UNLOCK),            group = "milestone" },
-    activity     = { label = GetString(FURYSGUILDTOOLSET_CUSTOMIZATION),     group = "activity" },
-    ava          = { label = GetString(FURYSGUILDTOOLSET_ALLIANCE_WAR),      group = "ava" },
+    activity     = { label = GetString(SI_GUILDHISTORYEVENTCATEGORY5),     group = "activity" },
+    ava          = { label = GetString(SI_GUILDHISTORYEVENTCATEGORY6),      group = "ava" },
 }
 EventLog.TYPES = TYPES
 
@@ -216,7 +216,7 @@ function EventLog:ImportOldLog()
     if failed > 0 then
         self.importNote = string.format(GetString(FURYSGUILDTOOLSET_HISTORY_LOG_OF_OLD_EVENTS_COULD), failed, #old)
     elseif added > 0 then
-        self.importNote = string.format(GetString(FURYSGUILDTOOLSET_HISTORY_LOG_NOW_SAVED_IN_THE), ZO_CommaDelimitNumber(added), added == 1 and (GetString(FURYSGUILDTOOLSET_EVENT_IS)) or GetString(FURYSGUILDTOOLSET_EVENTS_ARE), BACKUP_DAYS)
+        self.importNote = string.format(GetString(added == 1 and FURYSGUILDTOOLSET_HISTORY_LOG_1_EVENT_NOW_SAVED or FURYSGUILDTOOLSET_HISTORY_LOG_N_EVENTS_NOW_SAVED), ZO_CommaDelimitNumber(added), BACKUP_DAYS)
     elseif now - sv.oldLogSince >= BACKUP_DAYS * 86400 then
         sv.entries, sv.oldLogSince = nil, nil
     end
@@ -485,8 +485,7 @@ function EventLog:GapDone(added)
         if bank.sv.enabled then bank:AlertUncovered(oldCases) end   -- 2026.12.09.03: today's new alerts pop up
     end
     if hoppers and hoppers.sv then hoppers:RebuildFromLog(self.entries) end
-    U.Tell("history", "minor", GetString(FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_LIBHISTOIRE_SKIPPED_ADDED), added,
-        added == 1 and (GetString(FURYSGUILDTOOLSET_EVENT)) or GetString(FURYSGUILDTOOLSET_EVENTS), added == 1 and (GetString(FURYSGUILDTOOLSET_WAS)) or GetString(FURYSGUILDTOOLSET_WERE))
+    U.Tell("history", "minor", GetString(added == 1 and FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_1_EVENT_ADDED or FURYSGUILDTOOLSET_HISTORY_GAP_CHECK_N_EVENTS_ADDED), added)
     GT.Report:RefreshIfShown()
 end
 
@@ -508,7 +507,7 @@ function EventLog:BuildSettings(options)
           getFunc = function() return sv.keepDays end, setFunc = function(v) sv.keepDays = v end, default = defaults.keepDays },
         { type = "description", text = GetString(FURYSGUILDTOOLSET_THE_LOG_IS_ALSO_SAVED_IN) },
         { type = "button", name = GetString(FURYSGUILDTOOLSET_REMOVE_OLD_LOG_BACKUP),
-          tooltip = GetString(FURYSGUILDTOOLSET_VERSION_1_28_0_SAVES_THE) .. BACKUP_DAYS .. GetString(FURYSGUILDTOOLSET_DAYS_CLICK_TO_REMOVE_THAT_BACKUP),
+          tooltip = string.format(GetString(FURYSGUILDTOOLSET_VERSION_1_28_0_SAVES_THE_HISTORY_LOG), BACKUP_DAYS),
           func = function()
               GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_REMOVE_THE_OLD_LOG_BACKUP), GetString(FURYSGUILDTOOLSET_REMOVE_THE_OLD_COPY_OF_THE),
                   function() self:RemoveOldLog() end)

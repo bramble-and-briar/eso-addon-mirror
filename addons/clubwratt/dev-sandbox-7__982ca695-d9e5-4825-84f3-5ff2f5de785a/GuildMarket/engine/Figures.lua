@@ -73,7 +73,16 @@
 --
 --   Figures.Seen(i)                when standing listing i was last seen standing (facts/Still: Still.SeenAt, the
 --                                  read open as the making began), seconds; F.seenAt is the representative's
---   Figures.Hear(fn)               fn(item, F) is called after each making (the index writes its codes there)
+--   Figures.Hear(fn)               fn(item, F) is called after each making, every fn in the order they were handed
+--                                  in (the index writes its codes there first, as engine loads before features;
+--                                  the tooltip's kept figures are refreshed there)
+--   Figures.Standing(item, now) -> count, lowEach   the item's standing listings walked alone, with the rule's own
+--                                  filter: what F.count and F.lowEach would be, for a fraction of a making's time
+--                                  and no garbage (it reads no other fact)
+--   Figures.Place(item) -> category, filed   what F.category and F.filed would be, from the kept answers of the
+--                                  item's first kind alone: no figure is made and no garbage
+--   Figures.SETTINGS               the names of the settings the rules read (below): a change of one of them moves
+--                                  figures, a change of any other moves none
 --   Figures.CATEGORIES             the names of the categories, by number (facts/Answers' list)
 --
 -- What sells alike. A plain item, and an item by its key, is one level (0) whatever the form. A gear name has a
@@ -111,6 +120,7 @@ local LISTING_S = Evidence.LISTING_S
 local DAY = 86400
 local SETTINGS = { "keep", "dealGold", "quickGold", "fastSales", "minTier", "frameConf", "frameDays", "frameGold",
   "framePercent", "daysCounted", "listPercent", "bumpPercent" }
+Figures.SETTINGS = SETTINGS
 
 local floor = math.floor
 local In, Out = Evidence.In, Evidence.Out
@@ -147,7 +157,7 @@ local used, usedCount, kindCount = {}, 0, 0
 local run, gear = 0, false
 local outsideKey = {}
 
-local heard = nil
+local heard, hearers = {}, 0
 
 -- The level a gear's kind is of.
 local function LevelOf(subtype, level)
@@ -169,7 +179,8 @@ Signal.On("item touched", Touched)
 Signal.On("item folded", Touched)
 
 function Figures.Hear(fn)
-  heard = fn
+  hearers = hearers + 1
+  heard[hearers] = fn
 end
 
 local function KindOf(kind)
@@ -316,6 +327,19 @@ local function Settle(now)
   In.turnMid, In.watched, In.recent, In.ownGuilds = TraderTable.Shared()
 end
 
+-- The item's place among the categories, as F holds it: its category, filing, whether the game was never asked its
+-- category, whether its first kind is a set's piece, and its kinds (their run left open, for Items.Kind).
+local function Placing(item, isGear)
+  local count = Items.Kinds(item)
+  local _, category, _, _, piece, filed = Answers.Of(count > 0 and Items.Kind(1) or 0)
+  return category or (isGear and GEAR_CATEGORY or OTHER_CATEGORY), filed or 0, category == nil, piece, count
+end
+
+function Figures.Place(item)
+  local category, filed = Placing(item, Items.Sort(item) == Items.GEAR)
+  return category, filed
+end
+
 function Figures.Of(item, now)
   local minute = floor(now / 60)
   if item == memoItem and minute == memoMinute and touches == memoTouches and Settings.Version() == memoSettings
@@ -327,13 +351,11 @@ function Figures.Of(item, now)
   run, usedCount = run + 1, 0
   local sort = Items.Sort(item) or Items.UNKNOWN
   gear = sort == Items.GEAR
-  kindCount = Items.Kinds(item)
-  local firstId = kindCount > 0 and Items.Kind(1) or 0
-  local _, category, _, _, piece, filed = Answers.Of(firstId)
+  local category, filed, bare, piece
+  category, filed, bare, piece, kindCount = Placing(item, gear)
   In.byQuality = (gear and not piece) and 1 or 0
   F.item, F.now, F.sort = item, now, sort
-  F.category = category or (gear and GEAR_CATEGORY or OTHER_CATEGORY)
-  F.bare, F.filed = category and 0 or 1, filed or 0
+  F.category, F.bare, F.filed = category, bare and 1 or 0, filed
   openTrader, openBegan = Reads.Began()
   FillListings(item, now)
   FillSales(item, now)
@@ -346,8 +368,8 @@ function Figures.Of(item, now)
   CopyListings()
   memoItem, memoMinute, memoTouches = item, minute, touches
   memoSettings, memoOutside, memoTraders = Settings.Version(), Outside.Version(), TraderTable.Version()
-  if heard then
-    heard(item, F)
+  for i = 1, hearers do
+    heard[i](item, F)
   end
   return F
 end
@@ -428,6 +450,21 @@ end
 
 function Figures.Seen(i)
   return listSeen[i]
+end
+
+-- (FillListings' filter, then Deal's Walk: a listing stands where its end is past now and its stack is over 0; the
+-- cheapest is the least price for one.)
+function Figures.Standing(item, now)
+  local count, low = 0, 0
+  for i = 1, Listings.Open(item) do
+    local _, _, stack, price, ends = Listings.Read(i)
+    if Listings.Stands(ends, now) and stack > 0 then
+      local each = price / stack
+      count = count + 1
+      low = (low == 0 or each < low) and each or low
+    end
+  end
+  return count, low
 end
 
 GM.Figures = Figures

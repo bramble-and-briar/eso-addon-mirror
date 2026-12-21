@@ -4,6 +4,7 @@ local strings = {
     SI_AIF_PANEL_DESC             = "Framework pour personnaliser les icônes de compétences et l'interface de combat.",
     SI_AIF_SETTINGS_HEADER        = "Paramètres",
     SI_AIF_GLOBAL_SETTINGS        = "Utiliser les mêmes paramètres pour tous les personnages",
+    SI_AIF_GLOBAL_SETTINGS_WARN   = "Basculer copie vos paramètres actuels d'écriture, d'icônes de base et de résolution vers le profil cible.",
     SI_AIF_SCRIBING_ICONS         = "Utiliser les icônes d'écriture personnalisées",
     SI_AIF_BASE_GAME_ICONS        = "Remplacer les icônes du jeu de base",
     SI_AIF_RESOLUTION             = "Résolution des icônes du jeu de base",

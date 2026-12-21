@@ -4,6 +4,7 @@ local strings = {
     SI_AIF_PANEL_DESC             = "Framework for customizing ability icons and combat UI.",
     SI_AIF_SETTINGS_HEADER        = "Settings",
     SI_AIF_GLOBAL_SETTINGS        = "Use the same settings for all characters",
+    SI_AIF_GLOBAL_SETTINGS_WARN   = "Switching copies your current scribing, base-icon, and resolution settings onto the destination profile.",
     SI_AIF_SCRIBING_ICONS         = "Use Custom Scribed Ability Icons",
     SI_AIF_BASE_GAME_ICONS        = "Replace Base Game Icons",
     SI_AIF_RESOLUTION             = "Base game icons resolution",
@@ -25,5 +26,5 @@ local strings = {
 
 for stringId, stringValue in pairs(strings) do
     ZO_CreateStringId(stringId, stringValue)
-    SafeAddVersion(stringId, 1)
+    SafeAddVersion(_G[stringId], 1)
 end

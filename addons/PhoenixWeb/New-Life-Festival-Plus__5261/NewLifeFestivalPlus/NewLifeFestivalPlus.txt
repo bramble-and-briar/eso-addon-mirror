@@ -1,0 +1,16 @@
+## Title: New Life Festival Plus (Updated for 2025) |t22:22:NewLifeFestivalPlus/s.dds|t
+## Author: |c595959tim99|r, |c8334ebPhoenix|rWeb
+## Version: 1.0
+## AddOnVersion: 1.0
+## APIVersion: 101052 101053
+## SavedVariables: NewLifeFestivalPlusSettings
+## DependsOn: LibAddonMenu-2.0 
+## OptionalDependsOn: pchat
+## Description: New Life Festival helper fork based on the original addon by tim99; maintained by PhoenixWeb.
+
+lang/en.lua
+lang/$(language).lua
+
+newlifeEvent.lua
+layout.xml
+bindings.xml

@@ -58,4 +58,4 @@ CSI('MAP_PINS_SI_SEASONS_OF_THE_WORM_CULT', 'Сезон культу черв\'�
 
 CSI('MAP_PINS_SI_IS_CHEST', 'Скриня') 
 CSI('MAP_PINS_SI_IS_TIME_BREACH', 'Часовий Розрив')
-CSI('MAP_PINS_SI_IS_THIEVES_TROVE', 'Thieves Trove')
+CSI('MAP_PINS_SI_IS_THIEVES_TROVE', 'Крадійський сховок')

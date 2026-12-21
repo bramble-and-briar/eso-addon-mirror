@@ -67,7 +67,36 @@ BankWatch.guildKeys = { "countMode", "windowMode", "windowHours", "warnAt", "dem
 
 -- This guild's bank alert settings.
 function BankWatch:G(guildId)
-    return GT:GuildSettings(self, guildId)
+    local g = GT:GuildSettings(self, guildId)
+    if not g.ignoreRanks then self:MakeRankChecklist(guildId, g) end
+    return g
+end
+
+-- 2026.12.20.05: ranks to ignore are one checkbox per rank, kept by rank id (so they follow a
+-- rank that is moved or renamed). The first time, the old "top N ranks" number and rank name
+-- list become the ticks. Waits while the game has no ranks for the guild yet.
+function BankWatch:MakeRankChecklist(guildId, g)
+    local numRanks = GetNumGuildRanks(guildId)
+    if numRanks == 0 then return end
+    local top, names, set = g.excludeTopRanks or 0, U.ParseList(g.excludeRanks), {}
+    for rankIndex = 1, numRanks do
+        if rankIndex <= top or names[zo_strlower(GetFinalGuildRankName(guildId, rankIndex))] then
+            set[GetGuildRankId(guildId, rankIndex)] = true
+        end
+    end
+    g.ignoreRanks = set
+end
+
+-- "Guildmaster, Officer" for the login summary.
+function BankWatch:IgnoredRankNames(guildId, g)
+    local names = {}
+    for rankIndex = 1, GetNumGuildRanks(guildId) do
+        if g.ignoreRanks and g.ignoreRanks[GetGuildRankId(guildId, rankIndex)] then
+            names[#names + 1] = GetFinalGuildRankName(guildId, rankIndex)
+        end
+    end
+    if #names == 0 then return GetString(FURYSGUILDTOOLSET_NONE) end
+    return table.concat(names, ", ")
 end
 
 function BankWatch:Initialize(sv)
@@ -697,7 +726,7 @@ function BankWatch:ShowLoginSummary()
         if #newCases > 5 then U.Print(GetString(FURYSGUILDTOOLSET_AND_MORE_TYPE_FGT_BANK_TO), #newCases - 5) end
         if self.sv.openWindowOnLogin then GT.Report:Show("bank") end
     else
-        U.Print(GetString(FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED), openCases, openCases == 1 and (GetString(FURYSGUILDTOOLSET_ALERT)) or GetString(FURYSGUILDTOOLSET_ALERTS))
+        U.Print(GetString(openCases == 1 and FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_1_ALERT or FURYSGUILDTOOLSET_GUILD_BANK_YOU_HAVEN_T_LOOKED_N_ALERTS), openCases)
     end
 end
 
@@ -747,8 +776,10 @@ function BankWatch:PrintStatus()
             top[#top + 1] = string.format("%s %d%s", list[i].who, list[i].peak, excluded and (GetString(FURYSGUILDTOOLSET_IGNORED)) or "")
         end
         if GT:IsAlertGuild(guildId) then
-            U.Print(GetString(FURYSGUILDTOOLSET_IGNORING_TOP_RANKS), U.GuildName(guildId), self:DescribeLimits(guildId), g.excludeTopRanks,
-                (g.excludeRanks ~= "" or g.excludeNames ~= "") and (GetString(FURYSGUILDTOOLSET_PLUS_YOUR_NAME_RANK_LISTS)) or "")
+            local namesSuffix = ""
+            if g.excludeNames ~= "" then namesSuffix = GetString(FURYSGUILDTOOLSET_PLUS_YOUR_NAME_LIST) end
+            U.Print(GetString(FURYSGUILDTOOLSET_IGNORING_RANKS), U.GuildName(guildId), self:DescribeLimits(guildId),
+                self:IgnoredRankNames(guildId, g), namesSuffix)
         else
             U.Print(GetString(FURYSGUILDTOOLSET_ALERTS_OFF), U.GuildName(guildId))
         end
@@ -872,9 +903,9 @@ function BankWatch:GetCaseRow(case)
     end
     local state
     if case.status == "rankset" and case.rankSetTo then
-        state = GetString(FURYSGUILDTOOLSET_SET_TO) .. case.rankSetTo .. "|r"
+        state = string.format(GetString(FURYSGUILDTOOLSET_SET_TO_RANK), case.rankSetTo)
     elseif case.status == "demoted" and case.autoDemoted then
-        state = GetString(FURYSGUILDTOOLSET_AUTO_DEMOTED_TO) .. (case.rankSetTo or "?") .. "|r"
+        state = string.format(GetString(FURYSGUILDTOOLSET_AUTO_DEMOTED_TO_RANK), case.rankSetTo or "?")
         if case.mailSending then state = state .. GetString(FURYSGUILDTOOLSET_SENDING_MAIL)
         elseif case.mailPending then state = state .. GetString(FURYSGUILDTOOLSET_MAIL_NOT_SENT)
         elseif case.mailSentAt then state = state .. GetString(FURYSGUILDTOOLSET_MAIL_SENT_2) end
@@ -892,7 +923,7 @@ function BankWatch:GetCaseRow(case)
 
     local lines = {
         zo_strformat(GetString(FURYSGUILDTOOLSET_IN_3), case.name, case.guildName),
-        GetString(FURYSGUILDTOOLSET_RANK_WHEN_FLAGGED) .. (case.rankName or GetString(FURYSGUILDTOOLSET_UNKNOWN)),
+        string.format(GetString(FURYSGUILDTOOLSET_RANK_WHEN_FLAGGED_RANK), case.rankName or GetString(FURYSGUILDTOOLSET_UNKNOWN)),
         string.format(GetString(FURYSGUILDTOOLSET_FROM_TO), U.FormatDate(case.firstTs), U.FormatDate(case.lastTs)),
     }
     if case.kind == "items" then
@@ -942,7 +973,7 @@ function BankWatch:CaseItems(case)
         end
         -- Both ways to warn; the one picked under "Warn by" in settings comes first.
         for _, method in ipairs(g.warnMethod == "mail" and { "mail", "whisper" } or { "whisper", "mail" }) do
-            Add({ label = GetString(FURYSGUILDTOOLSET_WARN_BY) .. (method == "mail" and GetString(FURYSGUILDTOOLSET_BY_MAIL) or GetString(FURYSGUILDTOOLSET_BY_WHISPER)), fn = function() self:WarnCase(case, method) end })
+            Add({ label = GetString(method == "mail" and FURYSGUILDTOOLSET_WARN_BY_MAIL or FURYSGUILDTOOLSET_WARN_BY_WHISPER), fn = function() self:WarnCase(case, method) end })
         end
         Add({ label = GetString(FURYSGUILDTOOLSET_DEMOTE_ASKS_FIRST), fn = function()
             A.Demote(case.guildId, case.name, g.demoteToRank, function()
@@ -957,7 +988,7 @@ function BankWatch:CaseItems(case)
                 if lowered then self:MailDemotion(case) end
             end, DEMOTE_MAIL_NOTE)
         end })
-        Add({ label = (case.notedAt and (GetString(FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_AGAIN)) or GetString(FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE)) .. GetString(FURYSGUILDTOOLSET_ASKS_FIRST), fn = function()
+        Add({ label = GetString(case.notedAt and FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_AGAIN_ASKS_FIRST or FURYSGUILDTOOLSET_ADD_TO_GUILD_NOTE_ASKS_FIRST), fn = function()
             A.AppendNote(case.guildId, case.name, self:GetNoteLine(case), function()
                 case.notedAt = GetTimeStamp()
                 GT.Report:RefreshIfShown()
@@ -988,7 +1019,7 @@ end
 function BankWatch:DescribeLimits(guildId)
     local g = self:G(guildId)
     local function At(n) return n > 0 and tostring(n) or GetString(FURYSGUILDTOOLSET_OFF_2) end
-    return string.format(GetString(FURYSGUILDTOOLSET_WARN_DEMOTE_KICK), g.countMode == "withdrawals" and (GetString(FURYSGUILDTOOLSET_STACKS)) or GetString(FURYSGUILDTOOLSET_ITEMS),
+    return string.format(GetString(g.countMode == "withdrawals" and FURYSGUILDTOOLSET_STACKS_PERIOD_WARN_DEMOTE_KICK or FURYSGUILDTOOLSET_ITEMS_PERIOD_WARN_DEMOTE_KICK),
         self:PeriodLabel(guildId), At(g.warnAt), At(g.demoteAt), At(g.kickAt))
 end
 
@@ -1086,7 +1117,7 @@ function BankWatch:TodayText(guildId)
             end
         end
     end
-    return string.format(GetString(FURYSGUILDTOOLSET_TODAY_TAKEN_PUT_BACK), taken, taken == 1 and (GetString(FURYSGUILDTOOLSET_STACK)) or GetString(FURYSGUILDTOOLSET_STACKS), back)
+    return string.format(GetString(taken == 1 and FURYSGUILDTOOLSET_TODAY_1_STACK_TAKEN_PUT_BACK or FURYSGUILDTOOLSET_TODAY_N_STACKS_TAKEN_PUT_BACK), taken, back)
 end
 
 -- 2026.12.11.03 (Albert): one line per ticked guild: space, today's withdrawals, last restack.
@@ -1111,7 +1142,7 @@ function BankWatch:TabSummary()
     end
     if #parts == 0 then return "" end   -- the tab says so itself (GT:FeatureOffText)
     local lines = self:GuildLines()
-    lines[#lines + 1] = table.concat(parts, ".  ") .. GetString(FURYSGUILDTOOLSET_STACKS_PUT_BACK_WHOLE_DON_T)
+    lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_LIMITS_STACKS_PUT_BACK_WHOLE_DON_T), table.concat(parts, ".  "))
     return table.concat(lines, "\n")
 end
 
@@ -1216,14 +1247,23 @@ function BankWatch:BuildGuildSettings(controls, guildId)
           tooltip = GetString(FURYSGUILDTOOLSET_GOLD_TAKEN_FROM_THE_GUILD_BANK_2),
           getFunc = function() return g.goldKickAt end, setFunc = function(v) g.goldKickAt = v end, default = defaults.goldKickAt },
         { type = "header", name = "Bank: who to ignore" },
-        { type = "slider", name = GetString(FURYSGUILDTOOLSET_IGNORE_THE_TOP_N_RANKS), min = 0, max = 10, step = 1,
-          tooltip = GetString(FURYSGUILDTOOLSET_RANK_1_IS_THE_GUILD_MASTER),
-          getFunc = function() return g.excludeTopRanks end, setFunc = function(v) g.excludeTopRanks = v end, default = defaults.excludeTopRanks },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_IGNORE_THESE_RANK_NAMES), tooltip = GetString(FURYSGUILDTOOLSET_COMMA_SEPARATED_FOR_EXAMPLE_OFFICER_BANKER),
-          isMultiline = false, getFunc = function() return g.excludeRanks end, setFunc = function(v) g.excludeRanks = v end },
+        { type = "description", title = GetString(FURYSGUILDTOOLSET_IGNORE_THESE_RANKS), text = "" },
+    }
+    -- One checkbox per rank of this guild, top rank first (2026.12.20.05).
+    for rankIndex = 1, GetNumGuildRanks(guildId) do
+        local rankId = GetGuildRankId(guildId, rankIndex)
+        list[#list + 1] = { type = "checkbox", name = string.format("%d %s", rankIndex, GetFinalGuildRankName(guildId, rankIndex)),
+          tooltip = GetString(FURYSGUILDTOOLSET_BANK_ALERTS_NEVER_FLAG_THIS_RANK),
+          getFunc = function() return g.ignoreRanks and g.ignoreRanks[rankId] or false end,
+          setFunc = function(v)
+              g.ignoreRanks = g.ignoreRanks or {}
+              g.ignoreRanks[rankId] = v or nil
+          end,
+          default = rankIndex <= defaults.excludeTopRanks }
+    end
+    local rest = {
         { type = "editbox", name = GetString(FURYSGUILDTOOLSET_IGNORE_THESE_NAMES), tooltip = GetString(FURYSGUILDTOOLSET_COMMA_OR_LINE_SEPARATED_FOR_EXAMPLE),
           isMultiline = true, getFunc = function() return g.excludeNames end, setFunc = function(v) g.excludeNames = v end },
-        { type = "description", text = GT.Settings:DescribeGuildRanks(guildId) },
         { type = "header", name = "Bank: actions and mail" },
         { type = "dropdown", name = GetString(FURYSGUILDTOOLSET_WARN_BY_2), tooltip = GetString(FURYSGUILDTOOLSET_THE_RIGHT_CLICK_MENU_ON_A), choices = { GetString(FURYSGUILDTOOLSET_WHISPER_YOU_PRESS_ENTER), GetString(FURYSGUILDTOOLSET_MAIL_YOU_PRESS_SEND) },
           choicesValues = { "whisper", "mail" }, getFunc = function() return g.warnMethod end,
@@ -1254,4 +1294,5 @@ function BankWatch:BuildGuildSettings(controls, guildId)
           default = defaults.autoDemoteNote, disabled = function() return not g.autoDemote end },
     }
     for _, control in ipairs(list) do controls[#controls + 1] = control end
+    for _, control in ipairs(rest) do controls[#controls + 1] = control end
 end

@@ -1,0 +1,25 @@
+;This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates.
+;The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries.
+;All rights reserved.
+
+## Title: LibMapThemer
+## Description: Theme Your Maps!
+## Author: Xiokro, TheMrPancake
+## DependsOn: LibGPS>=73 LibZone>=0898 LibMapPing>=1240
+## OptionalDependsOn: LibDebugLogger LibChatMessage LibAddonMenu-2.0
+## Version: 1.2.0
+## AddOnVersion: 5
+## APIVersion: 101050
+## SavedVariables: LibMapThemerVars
+## IsLibrary: true
+
+LibMapThemer.xml
+LibMapThemer.lua
+
+libthemes/Overrides.lua
+libthemes/Renames.lua
+libthemes/Pois.lua
+libthemes/Zones.lua
+libthemes/Core.lua
+
+;PolygonRecorder.lua

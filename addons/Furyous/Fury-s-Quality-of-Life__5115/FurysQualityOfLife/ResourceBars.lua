@@ -104,9 +104,9 @@ local function Make()
         if CanUnitGainChampionPoints("player") then
             local need = GetNumChampionXPInChampionPoint(GetPlayerChampionPointsEarned())
             if not need then return GetString(FURYSQUALITYOFLIFE_CHAMPION_POINTS_ALL_EARNED) end
-            return GetString(FURYSQUALITYOFLIFE_NEXT_CHAMPION_POINT) .. ZO_CommaDelimitNumber(GetPlayerChampionXP()) .. " / " .. ZO_CommaDelimitNumber(need) .. GetString(FURYSQUALITYOFLIFE_EXPERIENCE)
+            return zo_strformat(GetString(FURYSQUALITYOFLIFE_NEXT_CHAMPION_POINT_XP), ZO_CommaDelimitNumber(GetPlayerChampionXP()), ZO_CommaDelimitNumber(need))
         end
-        return GetString(FURYSQUALITYOFLIFE_NEXT_LEVEL) .. ZO_CommaDelimitNumber(GetUnitXP("player")) .. " / " .. ZO_CommaDelimitNumber(GetUnitXPMax("player")) .. GetString(FURYSQUALITYOFLIFE_EXPERIENCE)
+        return zo_strformat(GetString(FURYSQUALITYOFLIFE_NEXT_LEVEL_XP), ZO_CommaDelimitNumber(GetUnitXP("player")), ZO_CommaDelimitNumber(GetUnitXPMax("player")))
     end)
     piece.DragFrom(tip)
 end
@@ -133,7 +133,7 @@ local function PaintHead()
     if CanUnitGainChampionPoints("player") then
         name = name .. " " .. CP_GOLD:Colorize("(" .. GetPlayerChampionPointsEarned() .. ")")
     else
-        name = name .. " " .. CP_GOLD:Colorize(GetString(FURYSQUALITYOFLIFE_LV_2) .. GetUnitLevel("player") .. ")")
+        name = name .. " " .. CP_GOLD:Colorize(zo_strformat(GetString(FURYSQUALITYOFLIFE_LEVEL_N_IN_BRACKETS), tostring(GetUnitLevel("player"))))
     end
     nameLabel:SetText(name)
 end

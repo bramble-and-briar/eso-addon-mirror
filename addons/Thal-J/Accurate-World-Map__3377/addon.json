@@ -1,14 +1,19 @@
 {
+  "archive_format": "zip",
   "archive_path": "addons/Thal-J/Accurate-World-Map__3377",
   "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
-  "archived": false,
+  "archived": true,
   "author": "Thal-J",
   "canonical_id": "esoui:3377",
   "category_id": "24",
   "compatibility": [
     {
-      "name": "Gold Road",
-      "version": "10.0.0"
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
     }
   ],
   "content_id": "esoui:3377",
@@ -17,11 +22,11 @@
     "AccurateWorldMap"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3377/",
-  "fingerprint": "f06c5cb8f5c68c3edf91279bb9e74e29924391e8f2c6814e8b18396a1a091523",
+  "fingerprint": "7679069777c38cb50d0ae0490e84ff83e8bc0e7370a9d49151afd786f41ce587",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw13162.png",
-    "https://cdn-eso.mmoui.com/preview/pvw13169.png",
-    "https://cdn-eso.mmoui.com/preview/pvw13170.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19577.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19569.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19570.png"
   ],
   "platform": "pc",
   "published": true,
@@ -29,11 +34,11 @@
   "source_id": "3377",
   "source_url": "https://www.esoui.com/downloads/info3377-AccurateWorldMap.html",
   "stats": {
-    "downloads": 48750,
-    "favorites": 78,
-    "monthly_downloads": 237
+    "downloads": 49523,
+    "favorites": 79,
+    "monthly_downloads": 160
   },
   "title": "Accurate World Map",
-  "updated_at": 1719628596000,
-  "version": "2.2.0"
+  "updated_at": 1797830122000,
+  "version": "2.3.3"
 }

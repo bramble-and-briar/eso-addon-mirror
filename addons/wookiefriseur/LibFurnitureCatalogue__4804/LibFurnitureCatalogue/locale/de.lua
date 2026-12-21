@@ -3,10 +3,11 @@
 -- Edit values between START/END markers
 local strings = {
   -- ////// START : DON'T REMOVE THIS LINE
-  SI_FURC_ACHIEVEMENT_UNKNOWN = "Errungenschaft^n",
+  SI_FURC_ACHIEVEMENT_UNKNOWN = "Errungenschaft^f",
   SI_FURC_CHAT_BAD_ITEM = "<<1>> ist weder ein Gegenstandslink noch eine Gegenstands-ID",
   SI_FURC_CHAT_BUILDING = "Die Datenbank wird noch aufgebaut, bitte gleich noch einmal versuchen.",
   SI_FURC_CHAT_MATS = "Materialien:",
+  SI_FURC_CHAT_NOT_IN_CLIENT = "nicht in diesem Spielclient",
   SI_FURC_CHAT_NO_MATS = "Nicht herstellbar.",
   SI_FURC_CHAT_NO_SOURCE = "Keine bekannte Quelle.",
   SI_FURC_CHAT_UNKNOWN = "<<1>> ist nicht in der Datenbank",
@@ -80,9 +81,11 @@ local strings = {
   SI_FURC_SRC_HARVEST = "Ernten^N,durch",
   SI_FURC_SRC_ITEMBUNDLE = "Kronen-Shop-Paket: <<1>>",
   SI_FURC_SRC_ITEMPACK = "Teil von <<1>>",
+  SI_FURC_SRC_LEADS = "mehrere Spuren",
   SI_FURC_SRC_LVLUP = "Stufenaufstiegs-Belohnung^f,durch",
   SI_FURC_SRC_MISCHOUSE = "Beim Kauf bestimmter Häuser",
   SI_FURC_SRC_PICK = "Taschendiebstahl^M,durch",
+  SI_FURC_SRC_PLAYER_GUILD = "Spielergilde^f,von",
   SI_FURC_SRC_QUEST = "Quest^f,von",
   SI_FURC_SRC_QUEST_DAILY = "tägliche Quests^pt,von",
   SI_FURC_SRC_RNDMOB = "zufälliger Gegner^m,von",

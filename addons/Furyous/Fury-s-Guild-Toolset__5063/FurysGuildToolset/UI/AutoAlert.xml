@@ -36,7 +36,7 @@
                     <OnMouseEnter>FurysGuildToolset.Report.ShowTip(self, GetString(FURYSGUILDTOOLSET_TIP_CLOSES_THIS_ALERT_AND_OPENS_HISTORY))</OnMouseEnter>
                     <OnMouseExit>FurysGuildToolset.Report.HideTip()</OnMouseExit>
                 </Button>
-                <Button name="$(parent)Dismiss" inherits="ZO_DefaultButton" text="FURYSGUILDTOOLSET_CLOSE">
+                <Button name="$(parent)Dismiss" inherits="ZO_DefaultButton" text="SI_DIALOG_CLOSE">
                     <Dimensions x="160" y="30" />
                     <Anchor point="TOPLEFT" relativeTo="$(parent)Body" relativePoint="BOTTOM" offsetX="6" offsetY="18" />
                     <OnClicked>FurysGuildToolset.AutoLog:HideAlert()</OnClicked>

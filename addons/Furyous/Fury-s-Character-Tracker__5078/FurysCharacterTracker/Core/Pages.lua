@@ -80,7 +80,7 @@ function Pages.Start()
     if CT.live then
         local more = { title = "6. " .. CT.Theme.MORE_TITLE, lines = {} }
         for _, entry in ipairs(CT.Theme.More()) do
-            more.lines[#more.lines + 1] = { entry.name .. ": " .. entry.about .. GetString(FURYSCHARACTERTRACKER_CLICK_FOR_ITS_ESOUI_PAGE_THE), more = entry.url }
+            more.lines[#more.lines + 1] = { string.format(GetString(FURYSCHARACTERTRACKER_ADDON_ABOUT_CLICK_FOR_ITS_ESOUI_PAGE), entry.name, entry.about), more = entry.url }
         end
         more.lines[#more.lines + 1] = CT.Theme.MORE_FOOT
         sections[#sections + 1] = more
@@ -103,14 +103,14 @@ function Pages.TimersSummary(rows)
     for _, row in ipairs(rows) do
         if row.kind == "timer" then running = running + 1 else waiting = waiting + (row.count or 1) end
     end
-    local summary = string.format(GetString(FURYSCHARACTERTRACKER_RESEARCHING_FREE), running, U.Count(waiting, GetString(FURYSCHARACTERTRACKER_SLOT), GetString(FURYSCHARACTERTRACKER_SLOTS)))
+    local summary = waiting == 1 and string.format(GetString(FURYSCHARACTERTRACKER_RESEARCHING_1_SLOT_FREE), running) or string.format(GetString(FURYSCHARACTERTRACKER_RESEARCHING_N_SLOTS_FREE), running, waiting)
     if not CT.IsHome() then summary = summary .. GetString(FURYSCHARACTERTRACKER_AS_SAVED_AT_THAT_ACCOUNT_S) end
     return summary
 end
 
 -- "Sat Nov 21, 03:15 PM"
 function Pages.When(timestamp)
-    if CT.Theme and CT.Theme.Time then return os.date("%a %b %d, ", timestamp) .. CT.Theme.Time(timestamp) end
+    if CT.Theme and CT.Theme.Time then return CT.Theme.OsDate("%a %b %d, ", timestamp) .. CT.Theme.Time(timestamp) end
     return os.date("%a %b %d, %I:%M %p", timestamp)
 end
 
@@ -123,7 +123,7 @@ function Pages.TimerRow(row, now)
     elseif row.kind == "done" then
         return { name = row.name, craft = row.craftName, item = row.item, trait = row.trait, left = GetString(FURYSCHARACTERTRACKER_DONE), ends = GetString(FURYSCHARACTERTRACKER_SLOT_FREE_START_MORE), waiting = true }
     end
-    return { name = row.name, craft = row.craftName, item = U.Count(row.count, GetString(FURYSCHARACTERTRACKER_SLOT), GetString(FURYSCHARACTERTRACKER_SLOTS)) .. GetString(FURYSCHARACTERTRACKER_FREE), trait = "", left = GetString(FURYSCHARACTERTRACKER_IDLE),
+    return { name = row.name, craft = row.craftName, item = (row.count == 1 and GetString(FURYSCHARACTERTRACKER_N1_SLOT_FREE) or string.format(GetString(FURYSCHARACTERTRACKER_N_SLOTS_FREE), row.count)), trait = "", left = GetString(FURYSCHARACTERTRACKER_IDLE),
              ends = GetString(FURYSCHARACTERTRACKER_NOTHING_RESEARCHING), waiting = true }
 end
 
@@ -210,11 +210,11 @@ function Pages.Brag()
     local tiles = {
         { value = U.Comma(s.hours), label = GetString(FURYSCHARACTERTRACKER_HOURS_PLAYED), note = timeNote },
         { value = cp and U.Comma(cp) or "?", label = GetString(FURYSCHARACTERTRACKER_CHAMPION_POINTS),
-          note = cp and (GetString(FURYSCHARACTERTRACKER_OF) .. U.Comma(CT.CP_MAX) .. GetString(FURYSCHARACTERTRACKER_ACCOUNT_WIDE)) or GetString(FURYSCHARACTERTRACKER_LOG_IN_TO_READ), pct = cp and Pct(cp, CT.CP_MAX) or nil },
+          note = cp and string.format(GetString(FURYSCHARACTERTRACKER_OF_N_ACCOUNT_WIDE), U.Comma(CT.CP_MAX)) or GetString(FURYSCHARACTERTRACKER_LOG_IN_TO_READ), pct = cp and Pct(cp, CT.CP_MAX) or nil },
         { value = U.Comma(s.bestAch), label = GetString(FURYSCHARACTERTRACKER_MOST_ACHIEVEMENT_POINTS), note = s.bestAchName, pct = Pct(s.bestAch, achTotal) },
-        { value = U.Comma(s.skillPoints), label = GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED), note = GetString(FURYSCHARACTERTRACKER_ACROSS) .. U.Count(n, GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS)),
+        { value = U.Comma(s.skillPoints), label = GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED), note = (n == 1 and GetString(FURYSCHARACTERTRACKER_ACROSS_1_CHARACTER) or string.format(GetString(FURYSCHARACTERTRACKER_ACROSS_N_CHARACTERS), n)),
           pct = Pct(s.skillPoints, n * CT.SKILL_POINTS_MAX) },
-        { value = U.Comma(s.linesMaxed), label = GetString(FURYSCHARACTERTRACKER_SKILL_LINES_MAXED), note = GetString(FURYSCHARACTERTRACKER_OF) .. U.Comma(s.linesTotal) .. GetString(FURYSCHARACTERTRACKER_TRACKED),
+        { value = U.Comma(s.linesMaxed), label = GetString(FURYSCHARACTERTRACKER_SKILL_LINES_MAXED), note = string.format(GetString(FURYSCHARACTERTRACKER_OF_N_TRACKED), U.Comma(s.linesTotal)),
           pct = Pct(s.linesMaxed, s.linesTotal) },
         { value = U.Comma(s.research), label = GetString(FURYSCHARACTERTRACKER_TRAITS_RESEARCHED), note = string.format(GetString(FURYSCHARACTERTRACKER_KNOW_EVERY_TRAIT), s.researchAll),
           pct = Pct(s.research, s.researchTotal) },
@@ -227,10 +227,10 @@ function Pages.Brag()
         { value = U.Comma(s.bestPlans), label = GetString(FURYSCHARACTERTRACKER_MOST_FURNISHING_PLANS), note = s.bestPlansName, pct = Pct(s.bestPlans, s.plansTotal) },
         { value = U.Comma(s.bestMotifs), label = GetString(FURYSCHARACTERTRACKER_MOST_MOTIF_STYLES), note = s.bestMotifsName, pct = Pct(s.bestMotifs, s.motifsTotal) },
         { value = U.Comma(account.setPieces), label = GetString(FURYSCHARACTERTRACKER_SET_ITEMS_COLLECTED),
-          note = account.setPiecesTotal and (GetString(FURYSCHARACTERTRACKER_OF) .. U.Comma(account.setPiecesTotal) .. GetString(FURYSCHARACTERTRACKER_STICKER_BOOK)) or GetString(FURYSCHARACTERTRACKER_LOG_IN_TO_READ),
+          note = account.setPiecesTotal and string.format(GetString(FURYSCHARACTERTRACKER_OF_N_STICKER_BOOK), U.Comma(account.setPiecesTotal)) or GetString(FURYSCHARACTERTRACKER_LOG_IN_TO_READ),
           pct = Pct(account.setPieces, account.setPiecesTotal) },
         { value = U.Comma(account.outfitStyles), label = GetString(FURYSCHARACTERTRACKER_OUTFIT_STYLES),
-          note = account.outfitStylesTotal and (GetString(FURYSCHARACTERTRACKER_OF) .. U.Comma(account.outfitStylesTotal)) or GetString(FURYSCHARACTERTRACKER_LOG_IN_TO_READ),
+          note = account.outfitStylesTotal and string.format(GetString(FURYSCHARACTERTRACKER_OF_N), U.Comma(account.outfitStylesTotal)) or GetString(FURYSCHARACTERTRACKER_LOG_IN_TO_READ),
           pct = Pct(account.outfitStyles, account.outfitStylesTotal) },
     }
     for _, tile in ipairs(tiles) do
@@ -256,14 +256,14 @@ function Pages.Brag()
     end
 
     local onAccount = #CT.Roster:AccountRoster()
-    local count = (n < onAccount) and string.format(GetString(FURYSCHARACTERTRACKER_OF_CHARACTERS_READ), n, onAccount, CT.live and (GetString(FURYSCHARACTERTRACKER_FCT_UNREAD)) or "")
+    local count = (n < onAccount) and string.format(GetString(CT.live and FURYSCHARACTERTRACKER_N_OF_N_CHARACTERS_READ_FCT_UNREAD or FURYSCHARACTERTRACKER_N_OF_N_CHARACTERS_READ), n, onAccount)
                                   or U.Count(n, GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS))
     return {
         title = CT.view and CT.Theme.Account(CT.view.account) or "",
         subtitle = string.format(GetString(FURYSCHARACTERTRACKER_OF_CLASSES), count, #s.classOrder, CLASS_COUNT, CT.view and CT.view.world or ""),
         tiles = tiles, classes = classes, classCount = CLASS_COUNT,
         coverageTitle = everything and (GetString(FURYSCHARACTERTRACKER_EVERY_CLASS_EVERY_ROLE)) or GetString(FURYSCHARACTERTRACKER_CLASSES_ROLES),
-        date = os.date("%B %d, %Y", GetTimeStamp()), credit = "Fury's Character Tracker v" .. CT.version,
+        date = (CT.Theme and CT.Theme.OsDate or os.date)("%B %d, %Y", GetTimeStamp()), credit = "Fury's Character Tracker v" .. CT.version,
     }
 end
 
@@ -314,18 +314,18 @@ function Pages.DiscordCharacter(e)
     local function Text(key) return Cell(Column(key), e).text end
     local lines = { string.format(GetString(FURYSCHARACTERTRACKER_LEVEL_2), e.name, c.level or "?", c.race or "", c.class or "", c.alliance or "") }
     local first = {}
-    if e.m.role then first[#first + 1] = GetString(FURYSCHARACTERTRACKER_ROLE) .. CT.Roster.PickText(e.m.role) end
+    if e.m.role then first[#first + 1] = string.format(GetString(FURYSCHARACTERTRACKER_ROLE_PICK), CT.Roster.PickText(e.m.role)) end
     first[#first + 1] = string.format(GetString(FURYSCHARACTERTRACKER_SKILL_POINTS), U.Comma(c.skillPoints), U.Comma(CT.SKILL_POINTS_MAX))
-    first[#first + 1] = U.Comma(c.achievementPoints) .. GetString(FURYSCHARACTERTRACKER_ACHIEVEMENT_POINTS)
-    first[#first + 1] = U.Comma(c.playedHours) .. GetString(FURYSCHARACTERTRACKER_HOURS)
+    first[#first + 1] = string.format(GetString(FURYSCHARACTERTRACKER_N_ACHIEVEMENT_POINTS), U.Comma(c.achievementPoints))
+    first[#first + 1] = string.format(GetString(FURYSCHARACTERTRACKER_N_HOURS), U.Comma(c.playedHours))
     lines[#lines + 1] = table.concat(first, "  ·  ")
     local maxed = {}
     for _, group in ipairs(CT.GROUPS) do maxed[#maxed + 1] = group.title .. " " .. Text("group." .. group.id) end
-    lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_LINES_MAXED) .. table.concat(maxed, "  ·  ")
+    lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_LINES_MAXED_LIST), table.concat(maxed, "  ·  "))
     lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_RESEARCH_RIDING_COMPANIONS), U.Whole(c.research or 0), U.Whole(c.researchTotal or CT.RESEARCH_TOTAL),
                                       U.Whole(c.riding or 0), U.Whole(c.ridingMax or CT.RIDING_MAX), Text("companions"))
     local sets = CT.GearSets(c, "  ·  ")
-    if sets ~= "" then lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_WEARING) .. sets end
-    if e.m.note then lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_NOTE) .. e.m.note end
+    if sets ~= "" then lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_WEARING_SETS), sets) end
+    if e.m.note then lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_NOTE_TEXT), e.m.note) end
     return table.concat(lines, "\n"), GetString(FURYSCHARACTERTRACKER_PRESS_CTRL_C_TO_COPY_THEN)
 end

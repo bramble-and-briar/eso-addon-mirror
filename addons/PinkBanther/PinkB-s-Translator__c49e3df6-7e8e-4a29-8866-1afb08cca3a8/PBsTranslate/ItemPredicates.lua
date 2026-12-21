@@ -4,14 +4,16 @@ local A=PBS_TRANSLATE
 if not A then return end
 local T=A.engine
 local actions={
+	warm={"暖める","1"},want={"望む","5"},cool={"冷やす","5"},swallow={"飲み込む","5"},devour={"むさぼる","5"},
 	burn={"燃やす","5"},lift={"持ち上げる","1"},fold={"折り畳む","5"},deliver={"届ける","1"},mend={"繕う","5"},
 	bury={"埋める","1"},store={"保管する","s"},place={"置く","5"},
-	give={"与える","1"},build={"建てる","1"},ring={"鳴らす","5"},taste={"味わう","5"},forget={"忘れる","1"},
+	["return"]={"返す","5"},take={"取る","5"},claim={"手に入れる","1"},spare={"見逃す","5"},survive={"生き延びる","1"},
+	receive={"受け取る","5"},borrow={"借りる","1"},give={"与える","1"},build={"建てる","1"},ring={"鳴らす","5"},taste={"味わう","5"},forget={"忘れる","1"},
 	lock={"施錠する","s"},sharpen={"研ぐ","5"},bind={"縛る","5"},tear={"破る","5"},
 	cut={"切る","5"},destroy={"破壊する","s"},drink={"飲む","5"},spill={"こぼす","5"},
 	see={"見る","1"},touch={"触れる","1"},hear={"聞く","5"},repair={"修理する","s"},
 	close={"閉める","1"},light={"火をつける","1"},scratch={"引っかく","5"},erase={"消す","5"},
-	remove={"取り除く","5"},draw={"描く","5"},clean={"掃除する","s"},wash={"洗う","5"},
+	remove={"取り除く","5"},draw={"描く","5"},clean={"掃除する","s"},wash={"洗う","5"},guide={"導く","5"},watch={"見つめる","1"},follow={"追う","5"},sweep={"掃く","5"},carry={"運ぶ","5"},cover={"覆う","5"},
 	hold={"持つ","5"},unlock={"解錠する","s"},fill={"満たす","5"},polish={"磨く","5"},
 	write={"書く","5","書き手"},send={"送る","5","差出人"},read={"読む","5","読者"},
 	carve={"彫る","5","彫り手"},make={"作る","5","作り手"},craft={"作る","5","作り手"},
@@ -32,7 +34,7 @@ local resemblance={look="に見える",feel="のように感じられる",sound=
 local passive={sent="送られ",made="作られ",used="使われ",worn="身に着けられ",read="読まれ",
 	written="書かれ",hidden="隠され",stolen="盗まれ",forgotten="忘れ去られ",lost="失われ",
 	painted="描かれ",forged="鍛えられ",carved="彫られ",sold="売られ",opened="開けられ",destroyed="破壊され"}
-local irregular={left="leave",lost="lose",hung="hang",lay="lie",sat="sit",stood="stand",rang="ring",hid="hide",
+local irregular={tore="tear",swept="sweep",fled="flee",left="leave",lost="lose",hung="hang",lay="lie",sat="sit",stood="stand",rang="ring",hid="hide",
 	painted="paint",carved="carve",forged="forge",crafted="craft",sealed="seal"}
 local function root(word)
 	if not word or T.userLexicon[word] then return end
@@ -289,6 +291,7 @@ function A.ItemPredicates(w,commas,subject,property,grammar,embedded,timeAt)
 			end
 		elseif questions[q] then
 			if k+1==j and prior then
+				if prior.sentence and q=="why" and w[k]=="knows" then return "なぜかは誰も知らない" end
 				local omitted={why="その理由",when="いつのことか",where="その場所",how="その方法"}
 				return omitted[q].."は誰も"..memory[w[k]]
 			end
@@ -312,7 +315,7 @@ function A.ItemPredicates(w,commas,subject,property,grammar,embedded,timeAt)
 				inner=(place and "どこに" or questions[q])..(same and "" or actor.ja.."が")..when..value
 			end
 		end
-		if inner then return inner.."のか"..(prior and "は" or "、").."誰も"..memory[w[k]] end
+		if inner then return inner..(prior and prior.sentence and "か" or "のか")..(prior and "は" or "、").."誰も"..memory[w[k]] end
 	end
 
 	return function(i,j,prior)

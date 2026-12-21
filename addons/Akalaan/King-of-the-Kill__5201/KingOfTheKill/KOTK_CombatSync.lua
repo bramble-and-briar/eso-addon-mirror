@@ -1,18 +1,21 @@
+KingOfTheKill = KingOfTheKill or {}
+local KOTK = KingOfTheKill
+local INTERNAL = (KOTK._TakeInternal and KOTK._TakeInternal()) or {}
 local EM = EVENT_MANAGER
 local ADDON_SYNC = "KOTK_CombatSync"
 
-KOTK_SessionData = KOTK_SessionData or {
+KOTK.SessionData = KOTK.SessionData or {
     kills = 0, deaths = 0, assists = 0,
     done = 0, heal = 0, taken = 0,
     apGained = 0, telvarGained = 0,
     impactPts = 0
 }
-KOTK_GroupData = KOTK_GroupData or {}
-KOTK_GroupStats = KOTK_GroupData
+KOTK.GroupData = KOTK.GroupData or {}
 
 local isMetricsActive = false
 local syncCycle = 0
 local lastPingMs = 0
+local lastEnemyHitName, lastEnemyHitMs = nil, 0
 
 local function IsInAnyPvPZone()
     return IsPlayerInAvAWorld() or IsActiveWorldBattleground()
@@ -21,13 +24,13 @@ end
 local function SendSingleCyclePing(forceCycle)
     if not IsInAnyPvPZone() or not IsUnitGrouped("player") then return end
     local now = GetGameTimeMilliseconds()
-    if (now - (_G.KOTK_LastPriorityPingMs or 0)) < 2500 then return end; if not forceCycle and (now - lastPingMs) < 2500 then return end
+    if (now - (KOTK.LastPriorityPingMs or 0)) < 2500 then return end; if (now - lastPingMs) < (forceCycle and 1200 or 2500) then return end
     lastPingMs = now
 
     local cycle = forceCycle or ((syncCycle % 2) + 1)
     syncCycle = syncCycle + 1
 
-    local sd = KOTK_SessionData
+    local sd = KOTK.SessionData
     local px, py
     if cycle == 1 then
         local k = math.min(999, math.max(0, math.floor(sd.kills or 0)))
@@ -44,7 +47,7 @@ local function SendSingleCyclePing(forceCycle)
         py = 0.60 + tk / 100000
     end
 
-    if WORLD_MAP_SCENE and not WORLD_MAP_SCENE:IsShowing() and SetMapToPlayerLocation then SetMapToPlayerLocation() end
+    if WORLD_MAP_SCENE and not WORLD_MAP_SCENE:IsShowing() and SetMapToPlayerLocation and (not GetMapType or GetMapType() ~= MAPTYPE_ZONE) then SetMapToPlayerLocation() end
     if LibMapPing and LibMapPing.PingMap then pcall(function() LibMapPing:PingMap(MAP_PING_TYPE_PLAYER, MAP_TYPE_LOCATION_CHANGED, px, py) end) elseif PingMap then pcall(PingMap, MAP_PING_TYPE_PLAYER, MAP_DISPLAY_TYPE_MAP, px, py) end
 end
 
@@ -55,18 +58,24 @@ local function StoreGroupEntry(pingTag, updater)
     if disp == "" and char == "" then return end
 
     local key = (disp ~= "" and disp) or char
-    local entry = KOTK_GroupData[key]
-        or (disp ~= "" and KOTK_GroupData[string.lower(disp)])
-        or (char ~= "" and KOTK_GroupData[string.lower(char)])
+    local entry = KOTK.GroupData[key]
+        or (disp ~= "" and KOTK.GroupData[string.lower(disp)])
+        or (char ~= "" and KOTK.GroupData[string.lower(char)])
         or { kills = 0, deaths = 0, assists = 0, done = 0, heal = 0, taken = 0, impactPts = 0, lastSeen = 0 }
     entry.lastSeen = GetGameTimeMilliseconds()
     if updater then updater(entry) end
 
-    if disp ~= "" then KOTK_GroupData[disp] = entry; KOTK_GroupData[string.lower(disp)] = entry end
-    if char ~= "" then KOTK_GroupData[char] = entry; KOTK_GroupData[string.lower(char)] = entry end
+    if disp ~= "" then KOTK.GroupData[disp] = entry; KOTK.GroupData[string.lower(disp)] = entry end
+    if char ~= "" then KOTK.GroupData[char] = entry; KOTK.GroupData[string.lower(char)] = entry end
 
-    if KOTKMainWindow and not KOTKMainWindow:IsHidden() and KOTK_RefreshWindow then
-        KOTK_RefreshWindow()
+    if KOTKMainWindow and not KOTKMainWindow:IsHidden() and KOTK.RefreshWindow and not KOTK._refreshQueued then
+        KOTK._refreshQueued = true
+        zo_callLater(function()
+            KOTK._refreshQueued = false
+            if KOTKMainWindow and not KOTKMainWindow:IsHidden() and KOTK.RefreshWindow then
+                KOTK.RefreshWindow()
+            end
+        end, 200)
     end
 end
 local function OnMapPing(_, pingEventType, pingType, pingTag, offsetX, offsetY, isLocalPlayerOwner)
@@ -105,49 +114,67 @@ local function OnMapPing(_, pingEventType, pingType, pingTag, offsetX, offsetY, 
     end
 end
 
-local function OnCombatEvent(_, result, isError, _, _, _, _, sourceType, _, targetType, hitValue)
-    if isError or not hitValue or hitValue <= 0 then return end
-    local isDamage = (result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE or result == ACTION_RESULT_DOT_TICK or result == ACTION_RESULT_DOT_TICK_CRITICAL or result == ACTION_RESULT_BLOCKED_DAMAGE)
-    local isHeal   = (result == ACTION_RESULT_HEAL or result == ACTION_RESULT_CRITICAL_HEAL or result == ACTION_RESULT_HOT_TICK or result == ACTION_RESULT_HOT_TICK_CRITICAL)
+local function OnCombatOut(_, result, isError, _, _, _, _, _, _, targetType, hitValue)
+    if isError or not hitValue or hitValue <= 0 or targetType == COMBAT_UNIT_TYPE_PLAYER then return end
+    if result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE or result == ACTION_RESULT_DOT_TICK or result == ACTION_RESULT_DOT_TICK_CRITICAL or result == ACTION_RESULT_BLOCKED_DAMAGE then
+        KOTK.SessionData.done = (KOTK.SessionData.done or 0) + hitValue
+        if INTERNAL.AddDailyStat then INTERNAL.AddDailyStat("done", hitValue) end
+    elseif result == ACTION_RESULT_HEAL or result == ACTION_RESULT_CRITICAL_HEAL or result == ACTION_RESULT_HOT_TICK or result == ACTION_RESULT_HOT_TICK_CRITICAL then
+        KOTK.SessionData.heal = (KOTK.SessionData.heal or 0) + hitValue
+        if INTERNAL.AddDailyStat then INTERNAL.AddDailyStat("heal", hitValue) end
+    end
+end
 
-    if sourceType == COMBAT_UNIT_TYPE_PLAYER and targetType ~= COMBAT_UNIT_TYPE_PLAYER then
-        if isDamage then KOTK_SessionData.done = (KOTK_SessionData.done or 0) + hitValue; if KOTK_AddDailyStat then KOTK_AddDailyStat("done", hitValue) end
-        elseif isHeal then KOTK_SessionData.heal = (KOTK_SessionData.heal or 0) + hitValue; if KOTK_AddDailyStat then KOTK_AddDailyStat("heal", hitValue) end end
-    elseif targetType == COMBAT_UNIT_TYPE_PLAYER and sourceType ~= COMBAT_UNIT_TYPE_PLAYER and isDamage then
-        KOTK_SessionData.taken = (KOTK_SessionData.taken or 0) + hitValue; if KOTK_AddDailyStat then KOTK_AddDailyStat("taken", hitValue) end
+local function OnCombatIn(_, result, isError, _, _, _, sourceName, sourceType, _, _, hitValue)
+    if isError or not hitValue or hitValue <= 0 or sourceType == COMBAT_UNIT_TYPE_PLAYER then return end
+    if result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE or result == ACTION_RESULT_DOT_TICK or result == ACTION_RESULT_DOT_TICK_CRITICAL or result == ACTION_RESULT_BLOCKED_DAMAGE then
+        if sourceType == COMBAT_UNIT_TYPE_OTHER and sourceName and sourceName ~= "" then
+            lastEnemyHitName = sourceName
+            lastEnemyHitMs = GetGameTimeMilliseconds()
+        end
+        KOTK.SessionData.taken = (KOTK.SessionData.taken or 0) + hitValue
+        if INTERNAL.AddDailyStat then INTERNAL.AddDailyStat("taken", hitValue) end
     end
 end
 
 local function OnPlayerDead()
     if not IsInAnyPvPZone() then return end
-    KOTK_SessionData.deaths = (KOTK_SessionData.deaths or 0) + 1
-    if KOTK_ResetInternalStreaks then KOTK_ResetInternalStreaks() end
-    if KOTK_AddDailyStat then KOTK_AddDailyStat("deaths", 1) end
+    KOTK.SessionData.deaths = (KOTK.SessionData.deaths or 0) + 1
+    if KOTK.ResetInternalStreaks then KOTK.ResetInternalStreaks() end
+    if INTERNAL.AddDailyStat then INTERNAL.AddDailyStat("deaths", 1) end; if lastEnemyHitName and (GetGameTimeMilliseconds() - lastEnemyHitMs) <= 8000 and INTERNAL.RecordNemesisDeath then INTERNAL.RecordNemesisDeath(lastEnemyHitName, IsActiveWorldBattleground() and "BG" or (IsInImperialCity() and "IC" or "Cyro")) end
     SendSingleCyclePing(1)
 end
 
 local function OnAlliancePointUpdate(_, _, _, diff)
     if not IsInAnyPvPZone() or not diff or diff <= 0 then return end
-    KOTK_SessionData.apGained = (KOTK_SessionData.apGained or 0) + diff
-    if KOTK_AddDailyStat then KOTK_AddDailyStat("ap", diff) end
-    if KOTK_UpdateHudDisplay then KOTK_UpdateHudDisplay() end
+    if KOTK.BindTheaterSession and KOTK.GetCurrentPvPTheater then
+        KOTK.BindTheaterSession(KOTK.GetCurrentPvPTheater(), false)
+    end
+    KOTK.SessionData.apGained = (KOTK.SessionData.apGained or 0) + diff
+    if INTERNAL.AddDailyStat then INTERNAL.AddDailyStat("apGained", diff) end
+    if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay() end
 end
 
-local function OnTelvarStoneUpdate(_, _, _, diff)
-    if not IsInAnyPvPZone() or not diff or diff <= 0 then return end
-    KOTK_SessionData.telvarGained = (KOTK_SessionData.telvarGained or 0) + diff
-    if KOTK_AddDailyStat then KOTK_AddDailyStat("telvar", diff) end
-    if KOTK_UpdateHudDisplay then KOTK_UpdateHudDisplay() end
+local function OnTelvarStoneUpdate(_, newTelvar, oldTelvar, reason)
+    if not IsInAnyPvPZone() then return end
+    local diff = (tonumber(newTelvar) or 0) - (tonumber(oldTelvar) or 0)
+    if diff <= 0 then return end
+    if KOTK.BindTheaterSession and KOTK.GetCurrentPvPTheater then
+        KOTK.BindTheaterSession(KOTK.GetCurrentPvPTheater(), false)
+    end
+    KOTK.SessionData.telvarGained = (KOTK.SessionData.telvarGained or 0) + diff
+    if INTERNAL.AddDailyStat then INTERNAL.AddDailyStat("telvarGained", diff) end
+    if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay() end
 end
 
-function KOTK_SyncBGAssistsNow()
+function KOTK.SyncBGAssistsNow()
     if not IsActiveWorldBattleground or not IsActiveWorldBattleground() then return end
     local getNum = GetNumScoreboardEntries or GetNumBattlegroundScoreboardEntries
     local getInfo = GetScoreboardEntryInfo or GetBattlegroundScoreboardEntryInfo
     if not getNum or not getInfo or not GetScoreboardEntryScoreByType then return end
 
     local myAcc = string.lower(GetDisplayName() or "")
-    local myChar = string.lower(zo_strformat(SI_UNIT_NAME, GetUnitName("player") or ""))
+    if not KOTK._myCharLower or KOTK._myCharLower == "" then KOTK._myCharLower = string.lower(zo_strformat(SI_UNIT_NAME, GetUnitName("player") or "")) end; local myChar = KOTK._myCharLower
     local scoreType = SCORE_TRACKER_TYPE_ASSISTS or SCORE_TRACKER_TYPE_ASSIST or 2
     local n = getNum()
 
@@ -157,12 +184,12 @@ function KOTK_SyncBGAssistsNow()
         local dMatch = disp and disp ~= "" and (string.lower(disp) == myAcc)
         if isLocal == true or dMatch or cMatch then
             local a = tonumber(GetScoreboardEntryScoreByType(i, scoreType)) or 0
-            if a > (KOTK_SessionData.assists or 0) then
-                local diff = a - (KOTK_SessionData.assists or 0)
-                KOTK_SessionData.assists = a
-                if KOTK_AddDailyStat then KOTK_AddDailyStat("assists", diff) end
-                if KOTK_UpdateHudDisplay then KOTK_UpdateHudDisplay() end
-                if KOTKMainWindow and not KOTKMainWindow:IsHidden() and KOTK_RefreshWindow then KOTK_RefreshWindow() end
+            if a > (KOTK.SessionData.assists or 0) then
+                local diff = a - (KOTK.SessionData.assists or 0)
+                KOTK.SessionData.assists = a
+                if INTERNAL.AddDailyStat then INTERNAL.AddDailyStat("assists", diff) end
+                if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay() end
+                if KOTKMainWindow and not KOTKMainWindow:IsHidden() and KOTK.RefreshWindow then KOTK.RefreshWindow() end
             end
             break
         end
@@ -173,38 +200,44 @@ local function SetMetricsActive(active)
     if isMetricsActive == active then return end
     isMetricsActive = active
     if active then
-        EM:RegisterForEvent(ADDON_SYNC .. "_Combat", EVENT_COMBAT_EVENT, OnCombatEvent)
+        EM:RegisterForEvent(ADDON_SYNC .. "_CombatOut", EVENT_COMBAT_EVENT, OnCombatOut)
+        EM:AddFilterForEvent(ADDON_SYNC .. "_CombatOut", EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+        EM:AddFilterForEvent(ADDON_SYNC .. "_CombatOut", EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
+        EM:RegisterForEvent(ADDON_SYNC .. "_CombatIn", EVENT_COMBAT_EVENT, OnCombatIn)
+        EM:AddFilterForEvent(ADDON_SYNC .. "_CombatIn", EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+        EM:AddFilterForEvent(ADDON_SYNC .. "_CombatIn", EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
         EM:RegisterForEvent(ADDON_SYNC .. "_Dead", EVENT_PLAYER_DEAD, OnPlayerDead)
         EM:RegisterForEvent(ADDON_SYNC .. "_AP", EVENT_ALLIANCE_POINT_UPDATE, OnAlliancePointUpdate)
         EM:RegisterForEvent(ADDON_SYNC .. "_Telvar", EVENT_TELVAR_STONE_UPDATE, OnTelvarStoneUpdate)
         EM:RegisterForEvent(ADDON_SYNC .. "_Ping", EVENT_MAP_PING, OnMapPing)
-        EM:RegisterForUpdate(ADDON_SYNC .. "_Heartbeat", (3800 + math.random(0, 1800)), function() KOTK_SyncBGAssistsNow(); SendSingleCyclePing(nil) end)
+        EM:RegisterForUpdate(ADDON_SYNC .. "_Heartbeat", (3800 + math.random(0, 1800)), function() KOTK.SyncBGAssistsNow(); SendSingleCyclePing(nil) end)
         SendSingleCyclePing(1)
     else
-        EM:UnregisterForEvent(ADDON_SYNC .. "_Combat", EVENT_COMBAT_EVENT)
+        EM:UnregisterForEvent(ADDON_SYNC .. "_CombatOut", EVENT_COMBAT_EVENT)
+        EM:UnregisterForEvent(ADDON_SYNC .. "_CombatIn", EVENT_COMBAT_EVENT)
         EM:UnregisterForEvent(ADDON_SYNC .. "_Dead", EVENT_PLAYER_DEAD)
         EM:UnregisterForEvent(ADDON_SYNC .. "_AP", EVENT_ALLIANCE_POINT_UPDATE)
         EM:UnregisterForEvent(ADDON_SYNC .. "_Telvar", EVENT_TELVAR_STONE_UPDATE)
         EM:UnregisterForEvent(ADDON_SYNC .. "_Ping", EVENT_MAP_PING)
         EM:UnregisterForUpdate(ADDON_SYNC .. "_Heartbeat")
-        KOTK_SyncBGAssistsNow()
-        KOTK_ResetSession()
+        KOTK.SyncBGAssistsNow()
     end
 end
 
-function KOTK_ForceGroupSyncNow() SendSingleCyclePing(1) end
-KOTK_BroadcastGroupStats = KOTK_ForceGroupSyncNow
+function KOTK.ForceGroupSyncNow() SendSingleCyclePing(nil) end
+KOTK.BroadcastGroupStats = KOTK.ForceGroupSyncNow
 
-function KOTK_ResetSession()
-    KOTK_SessionData = { kills = 0, deaths = 0, assists = 0, done = 0, heal = 0, taken = 0, apGained = 0, telvarGained = 0, impactPts = 0 }
-    KOTK_GroupData = {}; KOTK_GroupStats = KOTK_GroupData
-    if KOTK_ResetHudCounters then KOTK_ResetHudCounters() end
-    if KOTK_UpdateHudDisplay then KOTK_UpdateHudDisplay(0) end
+function KOTK.ResetSession()
+    if KOTK.BindTheaterSession and KOTK.GetCurrentPvPTheater then KOTK.BindTheaterSession(KOTK.GetCurrentPvPTheater(), true) else KOTK.SessionData = { kills = 0, deaths = 0, assists = 0, done = 0, heal = 0, taken = 0, apGained = 0, telvarGained = 0, impactPts = 0 } end
+    KOTK.GroupData = {}; KingOfTheKill._farmLog = {}; if KOTK.ClearReticleCache then KOTK.ClearReticleCache() end;     if KOTK.ResetHudCounters then KOTK.ResetHudCounters() end
+    if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay(0) end
     SendSingleCyclePing(1)
 end
 
-local function OnZoneOrGroupChanged()
-    SetMetricsActive(IsInAnyPvPZone())
+local function OnZoneOrGroupChanged(eventCode)
+    if eventCode == EVENT_PLAYER_ACTIVATED then
+        SetMetricsActive(IsInAnyPvPZone())
+    end
     if IsInAnyPvPZone() and IsUnitGrouped("player") then SendSingleCyclePing(1) end
 end
 

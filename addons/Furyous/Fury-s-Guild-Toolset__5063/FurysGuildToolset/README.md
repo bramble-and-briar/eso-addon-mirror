@@ -54,11 +54,11 @@ ESO keeps your guild's records locked inside the game. Here, every tab has an **
 
 ### What you need
 
-You need five small libraries. They are free, and the addon won't load without them. Minion 3 does not add libraries for you, so search for each one in Minion and install it.
+You need five small libraries. They are free, and the addon won't load without them. In Minion, search for each one and install it.
 
 - **LibHistoire** (AddOn version 1112 or newer), by sirinsidiator. It downloads guild history.
 - [LibAddonMenu-2.0](https://www.esoui.com/downloads/info7-LibAddonMenu.html) (version 43 or newer). It makes the settings pages.
-- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.18.02 or newer). It holds the look, pop-ups and settings windows that all Fury addons share.
+- [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html) (2026.12.20.02 or newer). It holds the look, pop-ups and settings windows that all Fury addons share.
 - [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html) (7.3.0 or newer), by votan. It makes the right-click menus.
 - [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 or newer), by votan, Sharlikran and Dack. It spreads the addon's work out so your game stays smooth.
 
@@ -171,7 +171,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 
 - In Guild Toolset settings, tick your guilds under **Guilds to get alerts from** and turn on **Bank alerts > Enable bank alerts**, and reload. (The Start here guide has the same switches.)
 - On the **Guild rules** page, set each guild's limits with the **Items: warn at**, **demote at** and **kick at** sliders: X stacks per day (0 = never). Demote starts at 50; warn and kick start turned off.
-- Add your bankers and restocking officers under **Ignore rank names** or **Ignore @names**. The top 2 ranks are ignored from the start.
+- Tick the ranks of your bankers and restocking officers under **Ignore these ranks** (one checkbox per rank of that guild), and add bank alts under **Ignore these @names**. The top 2 ranks are ticked from the start.
 - Optional: gold withdrawals, with their own **Gold: warn at**, **demote at** and **kick at** sliders (all start at 0, which means gold is not watched), counting items instead of stacks, or a rolling window of hours instead of midnight to midnight.
 
 **Use it**
@@ -215,7 +215,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 
 **Members tab**
 
-- `/fgt members`: every member's rank, time in guild, time at rank, last online and guild note (hover a row for their last promotion). Join and rank dates come from all the roster history LibHistoire has saved for the guild and from the toolset's own History log (the first time, reading it can take a minute); anyone who joined or got their rank before the oldest history it has shows **before** that date. Drop-downs pick **Show** (Everyone, Online or Offline), **Rank**, **Group** and **Guild**; search and sort. Offline members are drawn a bit faded, so the ones online now stand out.
+- `/fgt members`: every member's rank, time in guild, time at rank, last online and guild note (hover a row for their last promotion). Join and rank dates come from all the roster history LibHistoire has saved for the guild and from the toolset's own History log (the first time, reading it can take a minute); anyone who joined or got their rank before the oldest history it has shows **before** that date. Drop-downs pick **Show** (Everyone, Online or Offline), **Rank**, **Group** and **Guild**; search and sort. Offline members are drawn a bit faded, so the ones online now stand out. **Add member** opens the game's guild invite box. **Show: Removed** lists people who left or were kicked, with the rank they had then; when one of them joins again, right-click them for **Give back old rank** (asks first). Members and inactivity settings can also put a chat line up when they come back. Returning members show in gold with the game's returning player icon for 14 days (also former members who apply, on the Recruit tab's Applications view); the Recruit tab's **View: Removed** shows the same Removed list.
 - Right-click a member to whisper or mail them, **Invite to group**, **Invite to Tales of Tribute**, **Add friend**, **Edit note** (the game's own note box), **Promote**, **Demote**, **Set rank**, **Kick** or **Kick and blacklist**. Each rank change and kick asks first.
 
 **Turn on inactivity alerts**
@@ -231,6 +231,7 @@ The old names (`/gt`, `/gtsettings`, `/crier`) still work.
 - Rather pick the moment yourself? Turn off **Put it in the chat box by itself**: you get one chat line with up to 3 [Say congrats] links you click one at a time (once per login), and **Ding when one is waiting** plays a short sound with it.
 - By default it waits until the member is online, so they see it. Waiting congratulations are on the **Anniversaries** button on the Members tab (the Command Center tile opens that list), and `/fgt congrats` (or a keybind) puts the next one for someone online in chat. A name stays on the list until your own line naming them shows in guild chat, so pressing Esc loses nothing.
 - Write your own message: `{member}`, `{guild}`, `{time}` ("30 days" or "1 year") and `{days}` are filled in.
+- **Each guild has its own days and message:** Guild rules page > that guild > **10. Member anniversaries** (days, **Every year after that too**, message). What you had before carries over to every guild. To leave a guild out, empty its days and untick **Every year after that too**.
 - Join dates come from roster history (Time in guild on the Members tab), so members who joined before your oldest roster history are left out. A milestone counts on the day or up to 3 days later, and each one is offered once.
 
 **Inactive tab**
@@ -576,7 +577,7 @@ No. The first time, it looks back 30 days so you can review older withdrawals. N
 Addons can't send chat messages. Press Enter to send it. Mails open filled in and you press Send.  
 
 **My bankers keep getting flagged.**  
-Add their rank name or @name to the ignore lists in that guild's rules (Guild rules page), then type `/fgt reset`.  
+Tick their rank under **Ignore these ranks** or add their @name to **Ignore these @names** in that guild's rules (Guild rules page), then type `/fgt reset`.  
 
 **I don't see a Rules for section for my guild.**  
 Tick it under Guilds to get alerts from in Guild Toolset settings (or in the Start here guide) and reload. The Rules for sections are on the Guild rules page.  

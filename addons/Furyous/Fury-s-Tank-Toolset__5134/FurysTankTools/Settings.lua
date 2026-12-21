@@ -41,7 +41,7 @@ local function LineSwitches(lines, field, refresh, partOf, tipOf, pick)
         if not pick or pick(line) then
             local key = line.key
             controls[#controls + 1] = {
-                type = "checkbox", name = "      " .. line.label .. GetString(FURYSTANKTOOLS_LINE), tooltip = tipOf(line),
+                type = "checkbox", name = "      " .. string.format(GetString(FURYSTANKTOOLS_LABEL_LINE), line.label), tooltip = tipOf(line),
                 getFunc = function() return not TT.SV()[field][key] end,
                 setFunc = function(value)
                     TT.SV()[field][key] = (not value) or nil
@@ -72,7 +72,7 @@ local function Box(name, tip, groups, state)
     -- 1.0.41: state (a saved field) adds "on" or "off" to the name of a box with a main switch.
     return { type = "submenu", name = name, controls = controls, fixed = (name == GetString(FURYSTANKTOOLS_CHARACTERS)),
              state = state and function() return TT.SV()[state] == true end or nil,
-             tooltip = GetString(FURYSTANKTOOLS_CLICK_TO_SHOW_OR_HIDE_THE) .. name .. GetString(FURYSTANKTOOLS_SETTINGS) .. tip }
+             tooltip = string.format(GetString(FURYSTANKTOOLS_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS), name, tip) }
 end
 
 -- Adds a list of controls to a group.
@@ -125,13 +125,13 @@ function TT.InitSettings()
     local function MeterLines(part)
         return LineSwitches(TT.METER_LINES, "meterHide", TT.RefreshMeter,
             function(line) return TT.SV().meterOn and TT.SV()[line.part] end,
-            function(line) return GetString(FURYSTANKTOOLS_SHOWS_THE) .. line.label .. GetString(FURYSTANKTOOLS_LINE_ON_THE_METER_GREYED_OUT) end,
+            function(line) return string.format(GetString(FURYSTANKTOOLS_SHOWS_THE_LINE_ON_THE_METER), line.label) end,
             function(line) return line.part == part end)
     end
     local function MiniLines(debuff)
         return LineSwitches(TT.MINI_LINES, "miniHide", TT.RefreshMini,
             function(line) return TT.SV().miniOn and (not line.debuff or TT.SV().miniDebuffs) end,
-            function(line) return type(line.tip) == "string" and (GetString(FURYSTANKTOOLS_SHOWS_THIS_LINE) .. line.tip) or GetString(FURYSTANKTOOLS_SHOWS_THIS_LINE_2) end,
+            function(line) return type(line.tip) == "string" and string.format(GetString(FURYSTANKTOOLS_SHOWS_THIS_LINE_TIP), line.tip) or GetString(FURYSTANKTOOLS_SHOWS_THIS_LINE_2) end,
             function(line) return (line.debuff or false) == debuff end)
     end
 
@@ -149,7 +149,7 @@ function TT.InitSettings()
     Add(meterShows, { Off(Switch("meterExtra", GetString(FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE),
         GetString(FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_AND_YOUR_CRITICAL), TT.RefreshMeter)) })
     Add(meterShows, MeterLines("meterExtra"))
-    Add(meterShows, { Off(Switch("meterBlock", GetString(FURYSTANKTOOLS_BLOCK),
+    Add(meterShows, { Off(Switch("meterBlock", GetString(SI_DERIVEDSTATS14),
         GetString(FURYSTANKTOOLS_BLOCK_MITIGATION_HOW_MUCH_OF_A), TT.RefreshMeter)) })
     Add(meterShows, MeterLines("meterBlock"))
     Add(meterShows, { Off(Switch("meterMitigation", GetString(FURYSTANKTOOLS_MITIGATION),
@@ -174,9 +174,7 @@ function TT.InitSettings()
 
     local options = {
         { type = "description",
-          text = GetString(FURYSTANKTOOLS_TOOLS_FOR_TANKS_FTANK_OPENS_THE) ..
-                 GetString(FURYSTANKTOOLS_EACH_FEATURE_HAS_ITS_OWN_BOX_2) ..
-                 GetString(FURYSTANKTOOLS_NEW_HERE_START_HERE_WALKS_YOU) },
+          text = GetString(FURYSTANKTOOLS_TOOLS_FOR_TANKS_FTANK_OPENS_THE) },
         { type = "button", name = GetString(FURYSTANKTOOLS_START_HERE), width = "half",
           tooltip = GetString(FURYSTANKTOOLS_A_STEP_BY_STEP_GUIDE_THROUGH),
           func = function() TT.ShowWalkthrough() end },
@@ -219,7 +217,7 @@ function TT.InitSettings()
                 choices = shapeNames, choicesValues = shapeKeys,
                 getFunc = GetShape, setFunc = SetShape, default = "shield" },
               Slider("crossSize", GetString(FURYSTANKTOOLS_SIZE), GetString(FURYSTANKTOOLS_HOW_BIG_THE_WARNING_ICON_IS), 16, 128, 2, TT.RefreshCrosshair, 40),
-              { type = "colorpicker", name = GetString(FURYSTANKTOOLS_COLOR),
+              { type = "colorpicker", name = GetString(SI_GUILD_HERALDRY_COLOR),
                 tooltip = GetString(FURYSTANKTOOLS_THE_COLOR_OF_THE_WARNING_ICON),
                 getFunc = GetColor, setFunc = SetColor, default = { r = 1, g = 0.25, b = 0.3, a = 1 } } },
         }, "crossOn"),
@@ -301,11 +299,7 @@ function TT.InitSettings()
             { heading = GetString(FURYSTANKTOOLS_WHAT_IT_SHOWS), tip = GetString(FURYSTANKTOOLS_TURN_THE_WARNING_ON),
               { type = "description",
                 text = function()
-                    local text = GetString(FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE)
-                    if not TT.GameTipsOn() then
-                        text = text .. GetString(FURYSTANKTOOLS_THE_GAME_S_ACTIVE_COMBAT_TIPS)
-                    end
-                    return text
+                    return GetString(TT.GameTipsOn() and FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE or FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE_TIPS_OFF)
                 end },
               Switch("warnOn", GetString(FURYSTANKTOOLS_SHOW_THE_COMBAT_WARNING),
                 GetString(FURYSTANKTOOLS_SHOWS_A_BIG_WORD_WHEN_THE), TT.RefreshWarn) },

@@ -4964,7 +4964,12 @@ local function SplitGluedCalls(items)
 
 	-- Leading ESO @AccountID mention before a clause ("@Player_Name-123 can you rez me pls?")
 	if items[1].kind == "raw" and items[1].v and items[1].v:sub(1, 1) == "@" and #items >= 3 then
-		return { Slice(items, 1, 1), Slice(items, 2, #items) }
+		-- A named subject followed by a finite verb is not a vocative.
+		local second = W(items[2])
+		if second ~= "is" and second ~= "was" and second ~= "has" and second ~= "needs"
+			and items[2].infl ~= "third" and items[2].infl ~= "past" then
+			return { Slice(items, 1, 1), Slice(items, 2, #items) }
+		end
 	end
 
 	-- Leading "give me a sec <clause>" / "wait a sec <clause>" without punctuation

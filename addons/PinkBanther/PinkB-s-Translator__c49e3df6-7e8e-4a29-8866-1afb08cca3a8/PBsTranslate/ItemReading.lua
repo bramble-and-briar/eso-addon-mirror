@@ -121,7 +121,7 @@ local states={
 	missing={default="なくなっている",person="行方不明だ",animal="行方不明だ"},
 	fresh={default="新鮮だ",pigment="新しい",text="新しい"},
 	old={default="古い",person="年老いている"},soft="柔らかい",sharp="鋭い",hard="硬い",
-	wet={default="濡れている",pigment="乾いていない"},dry="乾いている",locked="鍵がかかっている",flawless="完璧だ",blank="白紙だ",cold={location="寒い",person="寒い",default="冷たい"},warm={location="暖かい",default="温かい"},
+	wet={default="濡れている",pigment="乾いていない"},dry="乾いている",locked="鍵がかかっている",unfinished="未完成だ",flawless="完璧だ",blank="白紙だ",cold={location="寒い",person="寒い",default="冷たい"},warm={location="暖かい",default="温かい"},
 	faded="色あせている",empty="空だ",full="いっぱいだ",torn="破れている",faint="かすかだ",
 	sealed="封がされている",broken="壊れている",cracked="ひびが入っている",rusted="錆びている",rusty="錆びている",
 	visible="見える",strong={binding="丈夫だ",default="強い"},legible="読める",readable="読める",unreadable="読めない",intact="無傷だ",
@@ -132,7 +132,7 @@ local states={
 }
 local verbs={remain="残っている",remains="残っている",shine="輝いている",shines="輝いている",
 	glow="光っている",glows="光っている",burn="燃えている",burns="燃えている"}
-local sequence={["and"]="、",but="が、",yet="が、",though="が、",["while"]="一方、"}
+local sequence={["and"]="、",but="が、",yet="が、",though="が、",although="が、",["while"]="一方、"}
 local function connect(ja)
 	if ja:find("ない$") then return (ja:gsub("ない$","なく")) end
 	if ja:find("だ$") then return (ja:gsub("だ$","で")) end
@@ -192,7 +192,7 @@ local function makeReader(v,s,noun,objects)
 			-- Use lexical compounds before trying either side as a clause.
 			if possessive[form] then
 				local key=table.concat(w," ",start,j)
-				ja=override(key) or objects[key]
+				ja=override(key) or objects[key] or R.plural(key)
 			end
 			if not ja then ja=noun(v,phrase) end
 		end
@@ -278,7 +278,11 @@ local degree={barely="かろうじて",scarcely="かろうじて",clearly="は�
 	nearly="ほとんど",partially="部分的に",now="今は",still="まだ",already="すでに",almost="ほとんど",completely="完全に",once="かつて"}
 local resultative={faded=true,cracked=true,rusted=true,torn=true,broken=true}
 local function analyze(v,w,raw,np,scene,describe,commas,grammar,genitive,previous)
-	local meaning=A.CreateItemMeaning(w,np,property,genitive)
+	local operators={}
+	local resolve,substitute=A.ItemReferences(w,np,property,operators)
+	np=resolve
+	local meaning=A.CreateItemMeaning(w,np,property,genitive,substitute)
+	operators.qualify=meaning.qualify
 	local function text(i,j) return table.concat(raw," ",i,j) end
 	local function subject(i,j,prior)
 		if i>j then return end
@@ -320,8 +324,10 @@ local function analyze(v,w,raw,np,scene,describe,commas,grammar,genitive,previou
 				local title=same and "" or item.ja..(item.inclusive and "も" or "は")
 				return title..(when or "")..time..result,item
 			end
-			if T.Syntax.L.BE[w[k]] then be=k;break end
-			if w[k]=="has" or w[k]=="have" then be,perfect=k,true;break end
+			local aux=w[k]=="has" or w[k]=="have"
+			if (aux or T.Syntax.L.BE[w[k]]) and (k==i or subject(i,k-1,prior)) then
+				be,perfect=k,aux;break
+			end
 		end
 		local who,implicit,past
 		if be then
@@ -382,7 +388,11 @@ local function analyze(v,w,raw,np,scene,describe,commas,grammar,genitive,previou
 		if verbs[w[j]] then
 			local noun,same=subject(i,j-1,prior)
 			if i==j then noun,same=who,true end
-			if noun then return (same and "" or noun.ja.."は")..(when or "")..lead..verbs[w[j]],noun end
+			if noun then
+				local owns=prior and (noun.det=="its" or prior.kind=="person" and (noun.det=="his" or noun.det=="her")) and not override(noun.det)
+				local topic=same and "" or (owns and "その" or "")..noun.ja.."は"
+				return topic..(when or "")..lead..verbs[w[j]],noun
+			end
 		end
 		if who and implicit and w[i] and w[i]:find("s$") and w[i+1]=="of" then
 			local obj=np(i+2,j)
@@ -526,6 +536,20 @@ local function analyze(v,w,raw,np,scene,describe,commas,grammar,genitive,previou
 	local function clause(i,j,prior,depth)
 		budget=budget-1
 		if i>j or depth>4 or budget<0 then return end
+		if (w[i]=="though" or w[i]=="although") and not override(w[i]) then
+			for k=i+2,j-2 do
+				if commas[k] then
+					local a=clause(i+1,k,prior,depth+1)
+					local b,actor=clause(k+1,j,prior,depth+1)
+					if a and b then return a:gsub("だ$","な").."のに、"..b,actor end
+					break
+				end
+			end
+		end
+		if w[i]=="even" then
+			local result,actor=meaning.concession(i,j)
+			if result then return result,actor end
+		end
 		if w[i]=="unless" and not override("unless") then
 			for k=i+3,j-1 do
 				if commas[k] then
@@ -602,6 +626,9 @@ local function analyze(v,w,raw,np,scene,describe,commas,grammar,genitive,previou
 				if a then
 					local b,other=clause(k+1,j,subj,depth+1)
 					if b then
+						if (w[k]=="though" or w[k]=="although") and other and other.dated and not other.implicit then return b.."のに、"..a,subj end
+						-- The second subject can disambiguate the medium of the first.
+						if subj and subj.picture and other and (other.kind=="image" or other.head=="eye" or other.head=="face") then a=subj.picture end
 						if w[k]=="and" and other and other.attr and w[j]=="not" then link="が、"
 						elseif w[k]=="and" then
 							if other and (other.sharedVoice or other.resumed) and a:find("れている$") then a=a:sub(1,-10)
@@ -645,7 +672,15 @@ local function analyze(v,w,raw,np,scene,describe,commas,grammar,genitive,previou
 		end
 		return predicate(i,j,prior)
 	end
-	local prior=previous and (subjects[w[1]] or w[1]=="the" and meaning.isSelector(w[2])) and previous
+	-- Reopen only slots licensed by a pronoun or a stranded auxiliary.
+	local aux=w[#w]=="not" and not override("not") and w[#w-1] or w[#w]
+	local gap=aux=="did" or aux=="does" or aux=="do" or aux=="has" or aux=="have" or T.Syntax.L.BE[aux]
+	local prior=previous and (subjects[w[1]] or possessive[w[1]] or gap or w[1]=="the" and meaning.isSelector(w[2]) or w[1]=="nobody" or w[1]=="no") and previous
+	-- Use the outer noun only after accounting for its entire modifier.
+	local whole=np(1,#w)
+	if whole and whole.attached then return whole.ja,whole end
+	local qualified,actor=meaning.qualify(1,#w,nil,commas)
+	if qualified then return qualified,actor end
 	return clause(1,#w,prior,1)
 end
 
@@ -658,12 +693,19 @@ function R.create(objects,people,noun,scene,describe,imposed,location,degreeRead
 			or key:find(" containing ",1,true) or key:find(" with ",1,true)
 		local predicate=key:find(" is ") or key:find(" are ") or key:find(" was ") or key:find(" were ")
 			or key:find(", ") or key:find(" that ") or key:find(" which ")
-			or key:find(" whose ") or key:find(" who ") or key:find(" why ") or key:find(" where ")
+			or key:find(" only ") or key:find(" when ") or key:find("^when ") or key:find(" whose ") or key:find(" who ") or key:find(" why ") or key:find(" where ")
 			or key:find("^whoever ") or key:find("^what ") or key:find(" has ") or key:find(" have ") or key:find(" can ")
 			or key:find(" before ") or key:find(" after ") or key:find(" during ")
 			or key:find("^before ") or key:find("^after ") or key:find("^during ")
+		if previous and (previous.activeEvent or previous.memory or key:find(" not$")) then predicate=true end
 		if not predicate then
-			for word in key:gmatch("%S+") do if transition[word] or A.IsItemPredicate(word) or A.ItemScopeWord[word] then predicate=true;break end end
+			for word in key:gmatch("%S+") do if transition[word] or A.IsItemPredicate(word) or A.ItemScopeWord[word] or A.ItemVerbs.hasComplement(word) then predicate=true;break end end
+		end
+		-- A final finite verb can close a relative without "that".
+		if not predicate and key:find(" %a+ %a+ %a+") then
+			local last=key:match("(%a+)$")
+			local root=last and A.ItemVerbs.lemma(last)
+			predicate=root and A.ItemVerbs.actions[root]
 		end
 		if not (nominal or predicate) then return end
 		local w,words,np,commas,genitive=makeReader(v,raw,noun,objects)

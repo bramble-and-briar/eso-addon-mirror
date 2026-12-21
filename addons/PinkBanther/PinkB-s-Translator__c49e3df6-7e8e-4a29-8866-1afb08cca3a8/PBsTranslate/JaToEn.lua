@@ -1328,7 +1328,7 @@ end
 
 -- Translate. Returns the English, a list of the Japanese it could not read (empty when
 -- everything was understood), and how many pieces it did read.
-function T.TranslateJaToEn(text, skipGroup)
+local function TranslateText(text, skipGroup)
 	T.ReclaimTemporaryMemory()
 	local out, unknown, known = {}, {}, 0
 	text = tostring(text or "")
@@ -1655,4 +1655,15 @@ function T.TranslateJaToEn(text, skipGroup)
 
 	-- One clause per callout, joined the way chat joins them.
 	return table.concat(out, ", "), unknown, known
+end
+
+function T.TranslateJaToEn(text, skipGroup)
+	if skipGroup or not T.PlayerNames or type(text) ~= "string" then return TranslateText(text, skipGroup) end
+	local masked, restore = T.PlayerNames.Chat(text, true)
+	local english, unknown, known = TranslateText(masked)
+	if restore then
+		english = restore(english)
+		if not english then return "", {text}, 0 end
+	end
+	return english, unknown, known
 end

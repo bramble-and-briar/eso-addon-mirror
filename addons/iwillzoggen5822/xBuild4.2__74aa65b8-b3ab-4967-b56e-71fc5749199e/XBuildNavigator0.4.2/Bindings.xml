@@ -1,0 +1,18 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="XBuild Navigator">
+            <Action name="XBN_ROTATION_NEXT"><Down>XBN.RotationNext()</Down></Action>
+            <Action name="XBN_INVENTORY_TOGGLE"><Down>XBN.ToggleInventory()</Down></Action>
+            <Action name="XBN_INVENTORY_NEXT"><Down>XBN.InventoryPage(1)</Down></Action>
+            <Action name="XBN_MENU_TOGGLE"><Down>XBN.ToggleMenu()</Down></Action>
+            <Action name="XBN_MENU_PREVIOUS"><Down>if XBN.db.menuOpen then XBN.MenuMove(-1) elseif XBN.db.inventoryOpen then XBN.InventoryMove(-1) elseif XBN.db.dungeonOpen then XBN.DungeonMove(-1,false) end</Down></Action>
+            <Action name="XBN_MENU_NEXT"><Down>if XBN.db.menuOpen then XBN.MenuMove(1) elseif XBN.db.inventoryOpen then XBN.InventoryMove(1) elseif XBN.db.dungeonOpen then XBN.DungeonMove(1,false) end</Down></Action>
+            <Action name="XBN_MENU_SELECT"><Down>if XBN.db.menuOpen then XBN.MenuSelect() elseif XBN.db.inventoryOpen then XBN.InventoryTrack() elseif XBN.db.dungeonOpen then XBN.DungeonTrack() end</Down></Action>
+            <Action name="XBN_INVENTORY_PREVIOUS"><Down>XBN.InventoryPage(-1)</Down></Action>
+            <Action name="XBN_DUNGEON_TOGGLE"><Down>XBN.ToggleDungeon()</Down></Action>
+            <Action name="XBN_DUNGEON_NEXT_GROUP"><Down>XBN.DungeonMove(1,true)</Down></Action>
+            <Action name="XBN_DUNGEON_PREVIOUS_GROUP"><Down>XBN.DungeonMove(-1,true)</Down></Action>
+            <Action name="XBN_DUNGEON_NEXT_PAGE"><Down>XBN.DungeonPage(1)</Down></Action>
+        </Category>
+    </Layer>
+</Bindings>

@@ -61,7 +61,7 @@ function AutoLog:OnPlayerActivated()
     end
     local n = self:CountNew()
     if n > 0 then
-        U.Tell("auto", "imp", GetString(FURYSGUILDTOOLSET_AUTOMATIC_YOU_HAVEN_T_REVIEWED_TYPE), n, n == 1 and (GetString(FURYSGUILDTOOLSET_ACTION)) or GetString(FURYSGUILDTOOLSET_ACTIONS))
+        U.Tell("auto", "imp", GetString(n == 1 and FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_YOU_HAVEN_T_REVIEWED or FURYSGUILDTOOLSET_N_AUTOMATIC_ACTIONS_YOU_HAVEN_T_REVIEWED), n)
     end
 end
 
@@ -261,7 +261,7 @@ function AutoLog:NewestNewText()
         if e.new then
             local text = KIND_WORD[e.kind] or e.kind or GetString(FURYSGUILDTOOLSET_ACTION_2)
             if e.who then text = text .. " " .. e.who end
-            if e.guild then text = text .. GetString(FURYSGUILDTOOLSET_IN_2) .. e.guild end
+            if e.guild then text = string.format(GetString(FURYSGUILDTOOLSET_TEXT_IN_GUILD), text, e.guild) end
             return text
         end
     end
@@ -290,10 +290,10 @@ local function RankStateText(e)
 end
 
 local function MailText(e)
-    if e.mail == "sent" then return GetString(FURYSGUILDTOOLSET_MAIL_SENT) .. Time(e.mailTs) .. "|r" end
-    if e.mail == "failed" then return GetString(FURYSGUILDTOOLSET_MAIL_FAILED) .. (e.mailReason or "?") .. "|r" end
+    if e.mail == "sent" then return string.format(GetString(FURYSGUILDTOOLSET_MAIL_SENT_TIME), Time(e.mailTs)) end
+    if e.mail == "failed" then return string.format(GetString(FURYSGUILDTOOLSET_MAIL_FAILED_REASON), e.mailReason or "?") end
     if e.mail == "queued" then return GetString(FURYSGUILDTOOLSET_MAIL_SENDING) end
-    if e.mail == "manual" then return GetString(FURYSGUILDTOOLSET_MAIL_OPENED_BY_YOU) .. Time(e.mailTs) .. "|r" end
+    if e.mail == "manual" then return string.format(GetString(FURYSGUILDTOOLSET_MAIL_OPENED_BY_YOU_TIME), Time(e.mailTs)) end
     return GetString(FURYSGUILDTOOLSET_AUTO_MAIL_OFF)
 end
 
@@ -309,7 +309,7 @@ function AutoLog:GetTooltip(e)
     local lines = { U.FormatDate(e.ts) }
     if e.kind == "demote" then
         lines[#lines + 1] = zo_strformat(GetString(FURYSGUILDTOOLSET_IN_TO), e.who, e.guild, e.fromRank or "?", e.toRank)
-        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_RULE) .. e.rule
+        lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_RULE_TEXT), e.rule)
         lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_TOOK_BETWEEN_AND), e.amount, U.FormatDate(e.firstTs), U.FormatDate(e.lastTs))
         for i = 1, math.min(25, #e.withdrawals) do
             local w = e.withdrawals[i]
@@ -317,16 +317,16 @@ function AutoLog:GetTooltip(e)
         end
         local hidden = #e.withdrawals + (e.moreWithdrawals or 0) - 25
         if hidden > 0 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_AND_MORE_EXPORT_COPY_SHOWS_ALL), hidden) end
-        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_RANK_CHANGE) .. PlainRank(e)
-        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_DEMOTION_MAIL) .. PlainMail(e)
+        lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_RANK_CHANGE_TEXT), PlainRank(e))
+        lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_DEMOTION_MAIL_TEXT), PlainMail(e))
         if e.note == "added" then
-            lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_GUILD_NOTE_ADDED) .. (e.noteLine or "") .. "\""
+            lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_GUILD_NOTE_ADDED_TEXT), e.noteLine or "")
         elseif e.note then
-            lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_GUILD_NOTE_NOT_ADDED) .. e.note .. ")"
+            lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_GUILD_NOTE_NOT_ADDED_REASON), e.note)
         end
     elseif e.reason then
         if e.who then lines[#lines + 1] = zo_strformat(GetString(FURYSGUILDTOOLSET_IN_3), e.who, e.guild) end
-        lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_WHY) .. e.reason
+        lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_WHY_REASON), e.reason)
         if e.amount then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_TOOK_RULE), e.amount, e.rule) end
     end
     return table.concat(lines, "\n")

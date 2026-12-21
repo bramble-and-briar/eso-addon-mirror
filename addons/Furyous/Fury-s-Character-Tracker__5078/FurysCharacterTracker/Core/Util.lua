@@ -18,7 +18,7 @@ end
 function U.DayTime(timestamp)
     -- 1.9.10: in the game, the clock picked in Fury's Command Center (12 or 24 hour). The offline
     -- viewer has no Theme and keeps the 12-hour form.
-    if CT.Theme and CT.Theme.Time then return os.date("%a ", timestamp) .. CT.Theme.Time(timestamp) end
+    if CT.Theme and CT.Theme.Time then return CT.Theme.OsDate("%a ", timestamp) .. CT.Theme.Time(timestamp) end
     return os.date("%a %I:%M %p", timestamp)
 end
 
@@ -107,7 +107,7 @@ function U.Ago(timestamp)
     local days = U.DaysBetween(timestamp, GetTimeStamp())
     if days <= 0 then return GetString(FURYSCHARACTERTRACKER_TODAY) end
     if days == 1 then return GetString(FURYSCHARACTERTRACKER_YESTERDAY) end
-    return days .. GetString(FURYSCHARACTERTRACKER_DAYS_AGO)
+    return string.format(GetString(FURYSCHARACTERTRACKER_N_DAYS_AGO), days)
 end
 
 -- Splits "a|b|c" into { "a", "b", "c" } (empty parts kept).

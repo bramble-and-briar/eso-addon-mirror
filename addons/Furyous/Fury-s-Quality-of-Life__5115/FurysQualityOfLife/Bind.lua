@@ -74,9 +74,10 @@ end
 -- levels: "Bound" is informational, "Couldn't bind" important.
 local byHand = false
 
-local function Pieces(n)
-    if n == 1 then return GetString(FURYSQUALITYOFLIFE_N1_SET_PIECE) end
-    return n .. GetString(FURYSQUALITYOFLIFE_SET_PIECES)
+-- A whole sentence for one piece or for several (translators see the full line).
+local function Pieces(n, oneId, manyId)
+    if n == 1 then return GetString(oneId) end
+    return zo_strformat(GetString(manyId), tostring(n))
 end
 
 local function NextBind()
@@ -105,7 +106,7 @@ local function NextBind()
     while slot and not Wanted(BAG_BACKPACK, slot) do slot = table.remove(queue, 1) end
     if not slot then
         if bound > 0 then
-            QOL.Msg(GetString(FURYSQUALITYOFLIFE_BOUND) .. Pieces(bound) .. GetString(FURYSQUALITYOFLIFE_THEY_ARE_IN_YOUR_SET_COLLECTION), "bind", not byHand and "minor" or nil)
+            QOL.Msg(Pieces(bound, FURYSQUALITYOFLIFE_BOUND_1_SET_PIECE_IN_YOUR_SET_COLLECTION, FURYSQUALITYOFLIFE_BOUND_N_SET_PIECES_IN_YOUR_SET_COLLECTION), "bind", not byHand and "minor" or nil)
         end
         bound = 0
         byHand = false
@@ -128,13 +129,16 @@ function QOL.BindForCollection()
     local slots = Find()
     if #slots == 0 then
         local quality = QOL.SV().bindQuality
-        local better = quality < ITEM_FUNCTIONAL_QUALITY_LEGENDARY and (GetString(FURYSQUALITYOFLIFE_OR_BETTER_THAN) .. QOL.QUALITY_NAMES[quality]) or ""
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG) .. better .. ".")
+        if quality < ITEM_FUNCTIONAL_QUALITY_LEGENDARY then
+            QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG_OR_BETTER_THAN), QOL.QUALITY_NAMES[quality]))
+        else
+            QOL.Msg(GetString(FURYSQUALITYOFLIFE_NO_SET_PIECES_IN_YOUR_BAG_TO_BIND))
+        end
         return
     end
     local n = #slots
     QOL.Theme.Confirm(QOL.title,
-        GetString(FURYSQUALITYOFLIFE_BIND) .. Pieces(n) .. GetString(FURYSQUALITYOFLIFE_FOR_YOUR_SET_COLLECTION_BOUND_ITEMS),
+        Pieces(n, FURYSQUALITYOFLIFE_BIND_1_SET_PIECE_FOR_YOUR_SET_COLLECTION, FURYSQUALITYOFLIFE_BIND_N_SET_PIECES_FOR_YOUR_SET_COLLECTION),
         GetString(FURYSQUALITYOFLIFE_BIND_2), function() BindSlots(Find(), true) end)
 end
 

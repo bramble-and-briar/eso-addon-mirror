@@ -89,7 +89,7 @@ function U.FormatDuration(seconds)
 end
 
 function U.FormatAgo(timestamp)
-    return U.FormatDuration(GetTimeStamp() - (timestamp or 0)) .. GetString(FURYSGUILDTOOLSET_AGO)
+    return string.format(GetString(FURYSGUILDTOOLSET_TIME_AGO), U.FormatDuration(GetTimeStamp() - (timestamp or 0)))
 end
 
 function U.FormatDate(timestamp)
@@ -141,7 +141,8 @@ end
 
 -- Shared exclusion check used by any module that has "ignore these people" settings.
 -- settings.excludeNames: "@a, @b"   settings.excludeRanks: "Officer, Banker"
--- settings.excludeTopRanks: ignore rank indexes 1..N (1 = Guild Master)
+-- settings.ignoreRanks: { [rankId] = true } ticked on the rank checklist (2026.12.20.05). Before
+-- that: settings.excludeTopRanks (rank indexes 1..N) + settings.excludeRanks (rank names).
 function U.IsExcluded(guildId, displayName, settings)
     if displayName == GetDisplayName() then return true end
     local names = U.ParseList(settings.excludeNames)
@@ -150,9 +151,13 @@ function U.IsExcluded(guildId, displayName, settings)
     end
     local rankIndex, rankName = U.GetMemberRank(guildId, displayName)
     if rankIndex then
-        if (settings.excludeTopRanks or 0) >= rankIndex then return true end
-        local ranks = U.ParseList(settings.excludeRanks)
-        if rankName and ranks[zo_strlower(rankName)] then return true end
+        if settings.ignoreRanks then
+            if settings.ignoreRanks[GetGuildRankId(guildId, rankIndex)] then return true end
+        else
+            if (settings.excludeTopRanks or 0) >= rankIndex then return true end
+            local ranks = U.ParseList(settings.excludeRanks)
+            if rankName and ranks[zo_strlower(rankName)] then return true end
+        end
     end
     return false
 end

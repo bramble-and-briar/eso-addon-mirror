@@ -7,7 +7,7 @@ local FIL = FurysInventoryLedger
 
 FIL.name    = "FurysInventoryLedger"
 FIL.title   = "Fury's Inventory Ledger"
-FIL.version = "2026.12.19.04"
+FIL.version = "2026.12.20.02"
 -- The Windows tools (Excel export) can't ship in the ESOUI zip; this page has the download.
 FIL.toolsUrl = "https://github.com/AlbertHoffpauir/FurysInventoryLedger#downloads"
 FIL.COPY_SCENE    = "FurysInventoryLedgerCopy"
@@ -1391,8 +1391,7 @@ local function BuildSettings()
     if #marketKeys == 0 then marketNames, marketKeys = { GetString(FURYSINVENTORYLEDGER_NONE_INSTALLED) }, { "none" } end
     local options = {
         { type = "description",
-          text = GetString(FURYSINVENTORYLEDGER_EVERY_ITEM_YOU_OWN_IN_ONE) ..
-                 GetString(FURYSINVENTORYLEDGER_EVERYTHING_STARTS_TURNED_OFF_EACH_FEATURE) },
+          text = GetString(FURYSINVENTORYLEDGER_EVERY_ITEM_YOU_OWN_IN_ONE_LIST_OPENS) },
         { type = "button", name = GetString(FURYSINVENTORYLEDGER_START_HERE), width = "half",
           tooltip = GetString(FURYSINVENTORYLEDGER_A_SHORT_GUIDE_THROUGH_THE_FIRST),
           func = function() FIL.ShowWalkthrough() end },
@@ -1429,9 +1428,7 @@ local function BuildSettings()
               return false
           end },
         { type = "description",
-          text = GetString(FURYSINVENTORYLEDGER_A_WINDOW_WITH_EVERY_ITEM_YOU) ..
-                 GetString(FURYSINVENTORYLEDGER_EACH_FILTER_TAKES_SEVERAL_PICKS_AT) ..
-                 GetString(FURYSINVENTORYLEDGER_HOVER_A_ROW_FOR_THE_ITEM) },
+          text = GetString(FURYSINVENTORYLEDGER_A_WINDOW_WITH_EVERY_ITEM_YOU_OWN_FILTER) },
         { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_SHOW_BESIDE_THE_BAG),
           tooltip = GetString(FURYSINVENTORYLEDGER_THE_WINDOW_OPENS_ON_THE_LEFT),
           getFunc = function() return (SV.settings.browserDock or {}).bag end,
@@ -1463,9 +1460,7 @@ local function BuildSettings()
         { type = "header", name = GetString(FURYSINVENTORYLEDGER_MARKET_VALUE), tip = GetString(FURYSINVENTORYLEDGER_WHAT_YOUR_ITEMS_WOULD_SELL_FOR),
           state = function() return SV.settings.market == true end },
         { type = "description",
-          text = GetString(FURYSINVENTORYLEDGER_ADDS_WHAT_YOUR_ITEMS_WOULD_SELL) ..
-                 GetString(FURYSINVENTORYLEDGER_ONLY_ITEMS_THAT_ARE_NOT_BOUND_2) ..
-                 GetString(FURYSINVENTORYLEDGER_ITEMS_WITH_NO_PRICE_SHOW_NO) },
+          text = GetString(FURYSINVENTORYLEDGER_ADDS_WHAT_YOUR_ITEMS_WOULD_SELL_FOR_TILE) },
         { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_SHOW_MARKET_VALUE),
           tooltip = GetString(FURYSINVENTORYLEDGER_TURNS_ON_THE_MARKET_VALUE_TILE),
           getFunc = function() return SV.settings.market == true end,
@@ -1475,8 +1470,7 @@ local function BuildSettings()
               FIL.MarketChanged()
           end },
         { type = "dropdown", name = GetString(FURYSINVENTORYLEDGER_PRICES_FROM),
-          tooltip = GetString(FURYSINVENTORYLEDGER_WHICH_PRICE_ADD_ON_THE_PRICES) ..
-                    GetString(FURYSINVENTORYLEDGER_TAMRIEL_TRADE_CENTRE_GIVES_ITS_SALE),
+          tooltip = GetString(FURYSINVENTORYLEDGER_WHICH_PRICE_ADD_ON_THE_PRICES_COME_FROM),
           choices = marketNames, choicesValues = marketKeys,
           disabled = function() return not SV.settings.market or marketKeys[1] == "none" end,
           getFunc = function() return FIL.Price.Source() or "none" end,
@@ -1501,8 +1495,7 @@ local function BuildSettings()
               Msg(GetString(FURYSINVENTORYLEDGER_RESCANNED_THIS_CHARACTER_BANK_CRAFT_BAG))
           end },
         { type = "description",
-          text = GetString(FURYSINVENTORYLEDGER_THE_ADDON_READS_THE_CHARACTER_YOU) ..
-                 GetString(FURYSINVENTORYLEDGER_THE_SUMMARY_LISTS_WHAT_IS_STILL) },
+          text = GetString(FURYSINVENTORYLEDGER_THE_ADDON_READS_THE_CHARACTER_YOU_ARE_ON) },
 
     }
     -- 1.8.3: the Command Center tiles' settings, when the Command Center is installed (CommandCenter.lua)
@@ -1511,8 +1504,7 @@ local function BuildSettings()
     local windowsTools = {
         { type = "header", name = GetString(FURYSINVENTORYLEDGER_WINDOWS_TOOLS), fixed = true, tip = GetString(FURYSINVENTORYLEDGER_ONE_SPREADSHEET_FILE_WITH_EVERY_ITEM) },
         { type = "description",
-          text = GetString(FURYSINVENTORYLEDGER_FOR_ONE_SPREADSHEET_FILE_WITH_EVERY) ..
-                 GetString(FURYSINVENTORYLEDGER_THE_TOOLS_RUN_OUTSIDE_THE_GAME) },
+          text = GetString(FURYSINVENTORYLEDGER_FOR_ONE_SPREADSHEET_FILE_WITH_EVERY_ITEM_CLICK) },
         { type = "button", name = GetString(FURYSINVENTORYLEDGER_PREPARE_THE_EXCEL_FILE),
           tooltip = GetString(FURYSINVENTORYLEDGER_BUILDS_THE_FULL_LIST_FOR_THE),
           func = function() FIL.PrepareExport() end },
@@ -1608,7 +1600,7 @@ local START = {
 -- 1.8.22: this page is now "How the ledger works" (last step of Start here, /ledger guide).
 function FIL.ShowStart()
     FIL.Theme.StartPage(FurysInventoryLedger_StartHere,
-        FIL.title .. " v" .. FIL.version .. GetString(FURYSINVENTORYLEDGER_EVERY_ITEM_YOU_OWN_IN_ONE_2), START)
+        zo_strformat(GetString(FURYSINVENTORYLEDGER_ADDON_VERSION_EVERY_ITEM_YOU_OWN), FIL.title, FIL.version), START)
     FurysInventoryLedger_StartHereTitle:SetText(GetString(FURYSINVENTORYLEDGER_HOW_THE_LEDGER_WORKS))
 end
 
@@ -1747,8 +1739,8 @@ local function StepMarket()
     local none = #keys == 0
     if none then names, keys = { GetString(FURYSINVENTORYLEDGER_NONE_INSTALLED) }, { "none" } end
     return { title = GetString(FURYSINVENTORYLEDGER_WHAT_IS_IT_ALL_WORTH_OPTIONAL),
-        intro = GetString(FURYSINVENTORYLEDGER_THE_LEDGER_CAN_SHOW_WHAT_YOUR) ..
-                (none and (GetString(FURYSINVENTORYLEDGER_YOU_DON_T_HAVE_ONE_TURNED)) or GetString(FURYSINVENTORYLEDGER_YOU_HAVE_ONE_SO_YOU_CAN)),
+        intro = none and GetString(FURYSINVENTORYLEDGER_THE_LEDGER_CAN_SHOW_WHAT_YOUR_ITEMS_NONE_ON)
+                or GetString(FURYSINVENTORYLEDGER_THE_LEDGER_CAN_SHOW_WHAT_YOUR_ITEMS_HAVE_ONE),
         controls = {
             { type = "checkbox", name = GetString(FURYSINVENTORYLEDGER_SHOW_MARKET_VALUE),
               tooltip = GetString(FURYSINVENTORYLEDGER_A_MARKET_VALUE_TILE_AND_COLUMN),
@@ -1806,7 +1798,7 @@ local function StepDone()
                     return GetString(FURYSINVENTORYLEDGER_YOU_TURNED_NO_EXTRAS_ON_AND)
                 end
                 table.sort(on)
-                return GetString(FURYSINVENTORYLEDGER_YOU_TURNED_ON) .. table.concat(on, ", ") .. GetString(FURYSINVENTORYLEDGER_NOTHING_HERE_NEEDS_A_RELOAD)
+                return zo_strformat(GetString(FURYSINVENTORYLEDGER_YOU_TURNED_ON_NOTHING_NEEDS_A_RELOAD), table.concat(on, ", "))
               end },
             { type = "description", text = GetString(FURYSINVENTORYLEDGER_NEXT_LOG_IN_ON_EACH_CHARACTER) },
             { type = "button", name = GetString(FURYSINVENTORYLEDGER_OPEN_THE_SUMMARY), width = "half",
@@ -1878,7 +1870,7 @@ local function Slash(args)
             Msg(GetString(FURYSINVENTORYLEDGER_USAGE_FLEDGER_SEP_TAB_OR_FLEDGER))
         end
     else
-        Help(FIL.title .. " v" .. FIL.version .. GetString(FURYSINVENTORYLEDGER_COMMANDS))
+        Help(zo_strformat(GetString(FURYSINVENTORYLEDGER_ADDON_VERSION_COMMANDS), FIL.title, FIL.version))
         Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_OPEN_THE_SUMMARY))
         Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_START_THE_START_HERE_GUIDE))
         Help(GetString(FURYSINVENTORYLEDGER_FLEDGER_GUIDE_HOW_THE_LEDGER_WORKS))
@@ -2049,7 +2041,7 @@ local function OnLoaded(_, addonName)
     -- 1.6.2: the same header as every Fury addon (LibFury): title and version, Start here
     -- after them, the gear and close button at the right, each with a hover tip.
     local T = FIL.Theme
-    T.SetTitle(FurysInventoryLedgerWindow, FIL.title .. GetString(FURYSINVENTORYLEDGER_EXPORT_COPY), FIL.version)
+    T.SetTitle(FurysInventoryLedgerWindow, zo_strformat(GetString(FURYSINVENTORYLEDGER_ADDON_EXPORT_COPY_TITLE), FIL.title), FIL.version)
     T.SetTitle(FurysInventoryLedgerSummary, FIL.title, FIL.version)
     T.StartButton(FurysInventoryLedgerSummary, FIL.ShowWalkthrough,
         GetString(FURYSINVENTORYLEDGER_NEW_HERE_A_SHORT_GUIDE_THROUGH))

@@ -194,13 +194,13 @@ function Board.Summary(view, entries, unread)
     local parts = { U.Count(count, GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS)) }
     if not home and CT.view then
         local saved = (data.account or {}).lastScan
-        parts[#parts + 1] = string.format(GetString(FURYSCHARACTERTRACKER_AS_SAVED), CT.ViewLabel(), saved and U.FormatDate(saved) or GetString(FURYSCHARACTERTRACKER_AT_ITS_LAST_LOGOUT))
+        parts[#parts + 1] = saved and string.format(GetString(FURYSCHARACTERTRACKER_AS_SAVED), CT.ViewLabel(), U.FormatDate(saved)) or string.format(GetString(FURYSCHARACTERTRACKER_ACCOUNT_AS_SAVED_AT_ITS_LAST_LOGOUT), CT.ViewLabel())
         if CT.live then parts[#parts + 1] = GetString(FURYSCHARACTERTRACKER_LOG_IN_ON_THAT_ACCOUNT_TO) end
     end
     if count == 0 and home then parts = { GetString(FURYSCHARACTERTRACKER_NOTHING_READ_YET_THIS_CHARACTER_IS) } end
     -- New columns of this version stay "-" until a character is read by it.
     if old > 0 then parts[#parts + 1] = string.format(GetString(FURYSCHARACTERTRACKER_LAST_READ_BY_AN_OLDER_VERSION), old) end
-    if never > 0 then parts[#parts + 1] = string.format(GetString(FURYSCHARACTERTRACKER_NOT_READ_YET_THE_DIM_ROWS), never, (home and old == 0) and (GetString(FURYSCHARACTERTRACKER_LOG_IN_ON_EACH_ONCE)) or "") end
+    if never > 0 then parts[#parts + 1] = string.format(GetString((home and old == 0) and FURYSCHARACTERTRACKER_N_NOT_READ_YET_THE_DIM_ROWS_LOG_IN or FURYSCHARACTERTRACKER_N_NOT_READ_YET_THE_DIM_ROWS), never) end
     if home and count > 0 and old == 0 and never == 0 then
         parts[#parts + 1] = GetString(FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_THIS_ACCOUNT_IS)
         parts[#parts + 1] = GetString(FURYSCHARACTERTRACKER_FCT_UNREAD_LISTS_THE_OUT_OF)
@@ -210,7 +210,7 @@ function Board.Summary(view, entries, unread)
         return CT.WalletSummary(data)
     elseif view.id == "daily" and CT.view then
         local now = GetTimeStamp()
-        summary = U.Count(count, GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS)) .. GetString(FURYSCHARACTERTRACKER_WRITS_RESET_AT) .. os.date("%I:%M %p", CT.Daily.LastReset(CT.view.world, now) + 86400) .. GetString(FURYSCHARACTERTRACKER_YOUR_TIME)
+        summary = U.Count(count, GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS)) .. string.format(GetString(FURYSCHARACTERTRACKER_WRITS_RESET_AT_YOUR_TIME), (CT.Theme and CT.Theme.OsDate or os.date)("%I:%M %p", CT.Daily.LastReset(CT.view.world, now) + 86400))
         local challenges = CT.ChallengeText(data, now)
         if challenges then summary = summary .. "  ·  " .. challenges end
     elseif view.id == "weekly" then

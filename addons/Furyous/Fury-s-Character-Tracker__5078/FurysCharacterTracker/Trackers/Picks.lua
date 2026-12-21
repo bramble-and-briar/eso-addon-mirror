@@ -8,7 +8,7 @@ local function Pick(key, width, field, tip)
     return { key = key, title = F[field].title, width = width, value = function(e) return e.m[field] or "" end,
              display = function(v) return CT.Roster.PickText(v) end,
              pick = { field = field, values = F[field].values }, tip = tip,
-             head = F[field].title .. GetString(FURYSCHARACTERTRACKER_YOUR_OWN_PICK_CLICK_A_CELL) .. tip }
+             head = string.format(GetString(FURYSCHARACTERTRACKER_PICK_HEADER_YOUR_OWN_PICK), F[field].title, tip) }
 end
 
 CT.Track({
@@ -31,7 +31,7 @@ CT.Track({
         local section = { title = GetString(FURYSCHARACTERTRACKER_YOUR_PICKS), items = {
             { GetString(FURYSCHARACTERTRACKER_ROLE_2), CT.Roster.PickText(m.role) or "-" }, { GetString(FURYSCHARACTERTRACKER_DPS_GEAR), CT.Roster.PickText(m.dpsGear) or "-" },
             { GetString(FURYSCHARACTERTRACKER_TANK_HEALER_GEAR), CT.Roster.PickText(m.roleGear) or "-" }, { GetString(FURYSCHARACTERTRACKER_PLANNED_RACE), CT.Roster.PickText(m.plannedRace) or "-" } } }
-        if m.note then section.lines = { GetString(FURYSCHARACTERTRACKER_NOTE) .. m.note } end
+        if m.note then section.lines = { string.format(GetString(FURYSCHARACTERTRACKER_NOTE_TEXT), m.note) } end
         return { section }
     end,
     export = {

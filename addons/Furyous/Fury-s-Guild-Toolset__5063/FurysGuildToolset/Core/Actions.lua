@@ -63,9 +63,10 @@ function Actions.AskNumber(title, body, onNumber)
     })
 end
 
-local function Need(guildId, permission, what)
+-- textId: the whole chat line for the missing permission ("Your rank in %s can't ...").
+local function Need(guildId, permission, textId)
     if U.HasPermission(guildId, permission) then return true end
-    U.Print(GetString(FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T), U.GuildName(guildId), what)
+    U.Print(GetString(textId), U.GuildName(guildId))
     return false
 end
 
@@ -126,7 +127,7 @@ end
 -- note: optional extra line for the confirm dialog (e.g. that a mail will open).
 function Actions.Demote(guildId, displayName, targetRankIndex, onDone, note)
     if not NeedMember(guildId, displayName) then return end
-    if not Need(guildId, GUILD_PERMISSION_DEMOTE, GetString(FURYSGUILDTOOLSET_DEMOTE_MEMBERS)) then return end
+    if not Need(guildId, GUILD_PERMISSION_DEMOTE, FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_DEMOTE_MEMBERS) then return end
     local currentRank = U.GetMemberRank(guildId, displayName)
     local numRanks = GetNumGuildRanks(guildId)
     local useSetRank = targetRankIndex and targetRankIndex > 0 and targetRankIndex <= numRanks
@@ -134,9 +135,10 @@ function Actions.Demote(guildId, displayName, targetRankIndex, onDone, note)
         U.Print(GetString(FURYSGUILDTOOLSET_IS_ALREADY_AT_OR_BELOW), displayName, GetFinalGuildRankName(guildId, targetRankIndex))
         return
     end
-    local toText = useSetRank and GetFinalGuildRankName(guildId, targetRankIndex) or GetString(FURYSGUILDTOOLSET_ONE_RANK_LOWER)
+    local question = useSetRank and zo_strformat(GetString(FURYSGUILDTOOLSET_DEMOTE_IN_TO), displayName, U.GuildName(guildId), GetFinalGuildRankName(guildId, targetRankIndex))
+        or zo_strformat(GetString(FURYSGUILDTOOLSET_DEMOTE_IN_ONE_RANK_LOWER), displayName, U.GuildName(guildId))
     Actions.Confirm(GetString(FURYSGUILDTOOLSET_DEMOTE_MEMBER),
-        zo_strformat(GetString(FURYSGUILDTOOLSET_DEMOTE_IN_TO), displayName, U.GuildName(guildId), toText) .. (note and ("\n\n" .. note) or ""),
+        question .. (note and ("\n\n" .. note) or ""),
         function()
             if useSetRank then
                 GuildSetRank(guildId, displayName, targetRankIndex)
@@ -393,12 +395,12 @@ end
 -- line says why.
 function Actions.RankEntries(guildId, displayName, onDone, demoteNote)
     if not U.IsMember(guildId, displayName) then
-        return { { label = displayName .. GetString(FURYSGUILDTOOLSET_IS_NOT_IN) .. U.GuildName(guildId) .. GetString(FURYSGUILDTOOLSET_ANY_MORE), disabled = true } }
+        return { { label = string.format(GetString(FURYSGUILDTOOLSET_NAME_IS_NOT_IN_GUILD_ANY_MORE), displayName, U.GuildName(guildId)), disabled = true } }
     end
     local currentRank = U.GetMemberRank(guildId, displayName)
     local myRank = U.GetMemberRank(guildId, GetDisplayName()) or 1
     if currentRank and currentRank <= myRank then
-        return { { label = displayName .. GetString(FURYSGUILDTOOLSET_IS_AT_OR_ABOVE_YOUR_RANK), disabled = true } }
+        return { { label = string.format(GetString(FURYSGUILDTOOLSET_NAME_IS_AT_OR_ABOVE_YOUR_RANK), displayName), disabled = true } }
     end
     -- 1.34.52: only the ranks you may set are listed: higher ones need the right to promote,
     -- lower ones the right to demote. Their current rank stays in the list, as a marker.
@@ -411,9 +413,9 @@ function Actions.RankEntries(guildId, displayName, onDone, demoteNote)
         if allowed then
             local rankName = GetFinalGuildRankName(guildId, rankIndex)
             local label = rankName
-            if rankIndex == currentRank then label = label .. GetString(FURYSGUILDTOOLSET_CURRENT) end
+            if rankIndex == currentRank then label = string.format(GetString(FURYSGUILDTOOLSET_RANK_CURRENT), label) end
             if not DoesGuildRankHavePermission(guildId, rankIndex, GUILD_PERMISSION_BANK_WITHDRAW) then
-                label = label .. GetString(FURYSGUILDTOOLSET_NO_BANK)
+                label = string.format(GetString(FURYSGUILDTOOLSET_RANK_NO_BANK), label)
             end
             local index = rankIndex
             entries[#entries + 1] = { label = label, disabled = index == currentRank, callback = function()
@@ -444,8 +446,8 @@ function Actions.SetRank(guildId, displayName, rankIndex, onDone, demoteNote)
     local currentRank = U.GetMemberRank(guildId, displayName)
     local promoting = currentRank and rankIndex < currentRank
     if promoting then
-        if not Need(guildId, GUILD_PERMISSION_PROMOTE, GetString(FURYSGUILDTOOLSET_PROMOTE_MEMBERS)) then return end
-    elseif not Need(guildId, GUILD_PERMISSION_DEMOTE, GetString(FURYSGUILDTOOLSET_DEMOTE_MEMBERS)) then
+        if not Need(guildId, GUILD_PERMISSION_PROMOTE, FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_PROMOTE_MEMBERS) then return end
+    elseif not Need(guildId, GUILD_PERMISSION_DEMOTE, FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_DEMOTE_MEMBERS) then
         return
     end
     local rankName = GetFinalGuildRankName(guildId, rankIndex)
@@ -461,7 +463,7 @@ function Actions.SetRank(guildId, displayName, rankIndex, onDone, demoteNote)
 end
 
 function Actions.Blacklist(guildId, displayName, note, silent)
-    if not Need(guildId, GUILD_PERMISSION_MANAGE_BLACKLIST, GetString(FURYSGUILDTOOLSET_MANAGE_THE_BLACKLIST)) then return false end
+    if not Need(guildId, GUILD_PERMISSION_MANAGE_BLACKLIST, FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_MANAGE_THE_BLACKLIST) then return false end
     note = (note or ""):sub(1, BLACKLIST_NOTE_MAX)
     local result = AddToGuildBlacklistByDisplayName(guildId, displayName, note)
     if result == GUILD_BLACKLIST_RESPONSE_BLACKLIST_SUCCESSFULLY_ADDED then
@@ -508,7 +510,7 @@ end
 
 function Actions.AppendNote(guildId, displayName, line, onDone)
     if not NeedMember(guildId, displayName) then return end
-    if not Need(guildId, GUILD_PERMISSION_NOTE_EDIT, GetString(FURYSGUILDTOOLSET_EDIT_MEMBER_NOTES)) then return end
+    if not Need(guildId, GUILD_PERMISSION_NOTE_EDIT, FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_EDIT_MEMBER_NOTES) then return end
     local memberIndex = GetGuildMemberIndexFromDisplayName(guildId, displayName)
     local _, oldNote = GetGuildMemberInfo(guildId, memberIndex)
     oldNote = oldNote or ""
@@ -624,7 +626,7 @@ local function EnsureRemoveDialog()
         if removeJob.kick then parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_REMOVES_THEM_FROM_THE_GUILD) end
         if removeJob.blacklist then parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_ADDS_THEM_TO_THE_GUILD_BLACKLIST) end
         if removeJob.canMail and removeJob.sendMail then parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_SENDS_THEM_THE_MAIL_HOVER_SEND) end
-        return GetString(FURYSGUILDTOOLSET_DOES_IT_NOW) .. table.concat(parts, GetString(FURYSGUILDTOOLSET_THEN)) .. "."
+        return string.format(GetString(FURYSGUILDTOOLSET_DOES_IT_NOW_LIST), table.concat(parts, GetString(FURYSGUILDTOOLSET_THEN)))
     end)
     R.SetTip(FurysGuildToolset_RemoveDialogMail, MailTip)
     R.SetTip(FurysGuildToolset_RemoveDialogReasonBox, GetString(FURYSGUILDTOOLSET_WHAT_THEY_DID_IT_BECOMES_THEIR))
@@ -653,9 +655,9 @@ end
 function Actions.ConfirmRemove(job)
     if job.kick then
         if not NeedMember(job.guildId, job.name) then return end
-        if not Need(job.guildId, GUILD_PERMISSION_REMOVE, GetString(FURYSGUILDTOOLSET_REMOVE_MEMBERS)) then return end
+        if not Need(job.guildId, GUILD_PERMISSION_REMOVE, FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_REMOVE_MEMBERS) then return end
     end
-    if job.blacklist and not Need(job.guildId, GUILD_PERMISSION_MANAGE_BLACKLIST, GetString(FURYSGUILDTOOLSET_MANAGE_THE_BLACKLIST)) then return end
+    if job.blacklist and not Need(job.guildId, GUILD_PERMISSION_MANAGE_BLACKLIST, FURYSGUILDTOOLSET_YOUR_RANK_IN_CAN_T_MANAGE_THE_BLACKLIST) then return end
     EnsureRemoveDialog()
     local g = MemberTexts(job.guildId)
     local guild = U.GuildName(job.guildId)
@@ -677,7 +679,7 @@ function Actions.ConfirmRemove(job)
                 tostring(job.inactive.days), tostring(job.inactive.limitDays))
         end
     else
-        title = GetString(FURYSGUILDTOOLSET_BLACKLIST)
+        title = GetString(SI_GUILD_RECRUITMENT_CATEGORY_BLACKLIST)
         body = zo_strformat(GetString(FURYSGUILDTOOLSET_ADD_TO_THE_BLACKLIST), job.name, guild)
     end
     if job.kick then body = body .. Actions.NoteWarning(job.guildId, job.name) end

@@ -259,7 +259,7 @@ local function Assemble()
     controls[3] = { type = "description", text = note }
     controls[4] = {
         type = "checkbox", name = "Hide writ quest announcements", default = false,
-        tooltip = "Hide centre-screen messages when you take daily or master writs, "
+        tooltip = "Hide center-screen messages when you take daily or master writs, "
             .. "make progress on their objectives or hand them in. Applies to all crafts.",
         getFunc = LibLFCrafting.Writs.HideAnnouncements,
         setFunc = LibLFCrafting.Writs.SetHideAnnouncements,

@@ -90,16 +90,16 @@ local function WarnOut(lowest, ordinary)
     warnedOut = true
     QOL.OutOfKitsAlert()
     if ordinary then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_IS_DOWN) .. lowest .. GetString(FURYSQUALITYOFLIFE_AND_YOU_HAVE_NO_ORDINARY_REPAIR), "repair", "imp")
+        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_GEAR_IN_YOUR_BAG_IS_DOWN_TO_NO_ORDINARY_KITS), tostring(lowest)), "repair", "imp")
     else
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_YOUR_GEAR_IS_DOWN_TO) .. lowest .. GetString(FURYSQUALITYOFLIFE_AND_YOU_HAVE_NO_REPAIR_KITS), "repair", "imp")
+        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_YOUR_GEAR_IS_DOWN_TO_NO_REPAIR_KITS), tostring(lowest)), "repair", "imp")
     end
 end
 
 local function UseCrown(crown, first)
     RepairItemWithRepairKit(BAG_WORN, first, BAG_BACKPACK, crown[1].slot)
     busyUntil = GetGameTimeMilliseconds() + BUSY_MS
-    QOL.Msg(GetString(FURYSQUALITYOFLIFE_USED_A_CROWN_REPAIR_KIT_EVERYTHING) .. (CountKits(crown) - 1) .. GetString(FURYSQUALITYOFLIFE_LEFT), "repair", "minor")
+    QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_USED_A_CROWN_REPAIR_KIT_N_LEFT), tostring(CountKits(crown) - 1)), "repair", "minor")
 end
 
 local function Run()
@@ -136,10 +136,12 @@ local function Run()
     end
     busyUntil = GetGameTimeMilliseconds() + BUSY_MS
     local parts = {}
-    if repairedWorn > 0 then parts[#parts + 1] = repairedWorn .. (repairedWorn == 1 and (GetString(FURYSQUALITYOFLIFE_PIECE)) or GetString(FURYSQUALITYOFLIFE_PIECES)) .. GetString(FURYSQUALITYOFLIFE_YOU_HAVE_ON) end
-    if repairedBag > 0 then parts[#parts + 1] = repairedBag .. (repairedBag == 1 and (GetString(FURYSQUALITYOFLIFE_PIECE)) or GetString(FURYSQUALITYOFLIFE_PIECES)) .. GetString(FURYSQUALITYOFLIFE_IN_YOUR_BAG) end
+    if repairedWorn == 1 then parts[#parts + 1] = GetString(FURYSQUALITYOFLIFE_N1_PIECE_YOU_HAVE_ON)
+    elseif repairedWorn > 1 then parts[#parts + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_N_PIECES_YOU_HAVE_ON), tostring(repairedWorn)) end
+    if repairedBag == 1 then parts[#parts + 1] = GetString(FURYSQUALITYOFLIFE_N1_PIECE_IN_YOUR_BAG)
+    elseif repairedBag > 1 then parts[#parts + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_N_PIECES_IN_YOUR_BAG), tostring(repairedBag)) end
     if #parts > 0 then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_REPAIRED) .. table.concat(parts, GetString(FURYSQUALITYOFLIFE_AND)) .. GetString(FURYSQUALITYOFLIFE_WITH_REPAIR_KITS) .. CountKits(plain) .. GetString(FURYSQUALITYOFLIFE_KITS_LEFT), "repair", "minor")
+        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_REPAIRED_WITH_REPAIR_KITS_N_KITS_LEFT), table.concat(parts, GetString(SI_LIST_AND_SEPARATOR)), tostring(CountKits(plain))), "repair", "minor")
     end
     if repairedWorn < #worn then
         -- ran out of ordinary kits part way: a Crown Repair Kit does the rest of what you wear, else say so
@@ -161,12 +163,12 @@ local function OnOpenStore()
     local cost = GetRepairAllCost()
     if cost <= 0 then return end
     if cost > GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER) then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_REPAIRING_EVERYTHING_HERE_COSTS) .. ZO_CommaDelimitNumber(cost) .. GetString(FURYSQUALITYOFLIFE_GOLD_MORE_THAN_YOU_CARRY), "repair", "imp")
+        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_REPAIRING_EVERYTHING_HERE_COSTS_GOLD), ZO_CommaDelimitNumber(cost)), "repair", "imp")
         return
     end
     RepairAll()
     PlaySound(SOUNDS.INVENTORY_ITEM_REPAIR)
-    QOL.Msg(GetString(FURYSQUALITYOFLIFE_REPAIRED_EVERYTHING_WORN_AND_IN_YOUR) .. ZO_CommaDelimitNumber(cost) .. GetString(FURYSQUALITYOFLIFE_GOLD), "repair", "minor")
+    QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_REPAIRED_EVERYTHING_FOR_GOLD), ZO_CommaDelimitNumber(cost)), "repair", "minor")
 end
 
 -- Several events can come at once (each piece loses durability on its own): look once, shortly after.

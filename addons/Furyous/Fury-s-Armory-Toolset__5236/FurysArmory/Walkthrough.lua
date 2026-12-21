@@ -75,7 +75,7 @@ local function StepPlan()
             Text(GetString(FURYSARMORY_MORE_SLOTS_LET_YOU_SKIP_THE)),
             Text(function()
                 local slots = GetNumUnlockedArmoryBuilds()
-                return zo_strformat(GetString(FURYSARMORY_YOU_HAVE_ARMORY_YOUR_PLAN_IS), slots, slots == 1 and (GetString(FURYSARMORY_SLOT_6)) or GetString(FURYSARMORY_SLOTS_3))
+                return ((slots == 1) and zo_strformat(GetString(FURYSARMORY_YOU_HAVE_ARMORY_SLOT_YOUR_PLAN_IS), slots) or zo_strformat(GetString(FURYSARMORY_YOU_HAVE_ARMORY_SLOTS_YOUR_PLAN_IS), slots))
             end),
             Box(GetString(FURYSARMORY_VAMPIRE_AND_WEREWOLF_EACH_WITH_THE), Plan(1), GetString(FURYSARMORY_N2_SLOTS_1_ROLE_DPS_TANK)),
             Box(GetString(FURYSARMORY_THE_2_BASES_ABOVE_PLUS_VAMPIRE), Plan(2), GetString(FURYSARMORY_N4_SLOTS_2_ROLES)),
@@ -218,7 +218,7 @@ local function StepShare()
 end
 
 local function StepDone()
-    local function Line(on, name) return (on and (GetString(FURYSARMORY_ON_3)) or GetString(FURYSARMORY_OFF_2)) .. name end
+    local function Line(on, name) return ((on) and zo_strformat(GetString(FURYSARMORY_ON_4), tostring(name)) or zo_strformat(GetString(FURYSARMORY_OFF_4), tostring(name))) end
     return { title = GetString(FURYSARMORY_YOU_RE_SET), note = NOTE_LAST,
         controls = {
             Text(function()

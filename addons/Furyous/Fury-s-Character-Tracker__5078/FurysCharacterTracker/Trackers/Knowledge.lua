@@ -5,7 +5,7 @@ local CT = FurysCharacterTracker
 local U = CT.Util
 
 local function Known(what, value, total)
-    return string.format("%s: %s%s", what, U.Comma(value), total and (GetString(FURYSCHARACTERTRACKER_OF_3) .. U.Comma(total)) or "")
+    return total and string.format(GetString(FURYSCHARACTERTRACKER_KNOWN_VALUE_OF_TOTAL), what, U.Comma(value), U.Comma(total)) or string.format("%s: %s", what, U.Comma(value))
 end
 
 -- Game only -------------------------------------------------------------------------------------

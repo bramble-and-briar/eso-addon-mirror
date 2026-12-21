@@ -76,6 +76,7 @@ local function StepGroups()
             W("largeNoAsk", GetString(FURYSQUALITYOFLIFE_INVITE_INTO_A_LARGE_GROUP_WITHOUT)),
             W("leaderNoPrompt", GetString(FURYSQUALITYOFLIFE_NO_TRAVEL_TO_GROUP_LEADER_PROMPT)),
             W("trackerHide", GetString(FURYSQUALITYOFLIFE_HIDE_THE_QUEST_TRACKER_IN_TRIALS)),
+            W("gf", GetString(FURYSQUALITYOFLIFE_GF_WALK)),
             W("stickerQueue", GetString(FURYSQUALITYOFLIFE_STICKERBOOK_QUEUE_DROP_DOWN)),
             W("cloudrestSwap", GetString(FURYSQUALITYOFLIFE_CLOUDREST_LOCK_THE_BAR_SWAP_DURING)),
             Text(GetString(FURYSQUALITYOFLIFE_AUTO_INVITE_INVITE_ANYONE_WHO_TYPES)),
@@ -93,7 +94,7 @@ local function StepScreen()
     }
     local stack = CLASS_STACK[GetUnitClassId("player")]
     if stack then
-        controls[#controls + 1] = W(stack[1], GetString(FURYSQUALITYOFLIFE_STACK_TRACKER_2) .. stack[2] .. GetString(FURYSQUALITYOFLIFE_THE_ROW_FOR_THIS_CHARACTER_S))
+        controls[#controls + 1] = W(stack[1], zo_strformat(GetString(FURYSQUALITYOFLIFE_STACK_TRACKER_THE_ROW_FOR_THIS_CLASS), stack[2]))
     end
     controls[#controls + 1] = W("quickPicker", GetString(FURYSQUALITYOFLIFE_QUICKSLOT_PICKER_CLICK_A_BOX_TO))
     controls[#controls + 1] = Text(GetString(FURYSQUALITYOFLIFE_EACH_ONE_REPLACES_OR_ADDS_A))
@@ -181,7 +182,7 @@ local function StepFewerClicks()
             W("skipMerchant", GetString(FURYSQUALITYOFLIFE_MERCHANT)),
             W("skipStable", GetString(FURYSQUALITYOFLIFE_STABLEMASTER)),
             W("skipFence", GetString(FURYSQUALITYOFLIFE_FENCE)),
-            W("skipLaunder", GetString(FURYSQUALITYOFLIFE_LAUNDER)),
+            W("skipLaunder", GetString(SI_ITEM_ACTION_LAUNDER)),
             W("skipDecon", GetString(FURYSQUALITYOFLIFE_DECONSTRUCT_ASSISTANT)),
         } }
 end

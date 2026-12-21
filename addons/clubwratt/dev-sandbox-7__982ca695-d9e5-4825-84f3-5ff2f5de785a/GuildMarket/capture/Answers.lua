@@ -20,9 +20,11 @@
 --                              or waits already, where the item waits for its first answer anyway, or where
 --                              CATEGORIES_A_SESSION were queued. Once the answer is kept the item is touched,
 --                              so what was derived from it is made anew
---   Questions.Wanting(on)      whether a screen wants categories now (a category filter is set on the Market on
---                              show). While none does, a queued category is let go unasked as its turn comes,
---                              and counts for nothing
+--   Questions.Wanting(on [, who])   whether `who` wants categories now (nil: the screen on show, which wants them
+--                              while a category filter is set on the Market on show; "marks": the saved searches'
+--                              marks, while one of them is held to a category, features/market/Finds). While none
+--                              wants them, a queued category is let go unasked as its turn comes, and counts for
+--                              nothing
 --   Questions.CategoriesLeft() how many more this session may queue
 --   Questions.Icon(item, kind) -> path   the texture of the icon of an item's kind, for a row in sight:
 --                              ItemInfo.Icon's, asked of the game once an id a UI load and at most
@@ -84,7 +86,8 @@ local wanted = {}              -- ids queued for their category though their ite
 local again = {}               -- ids queued to be asked again: their answer's category is retired, or it has no filing
 local filings = 0              -- how many of those queued this session
 local retired = {}             -- the walk's scratch: the ids of one bucket
-local categories, wanting = 0, false   -- how many of those this session; whether a screen wants them now
+local categories, wanting = 0, false   -- how many of those this session; whether any wants them now
+local wanters = {}                     -- by who: true while it wants them (Questions.Wanting)
 local asked, settled = 0, false
 local asking, folding, sweeping = nil, nil, nil       -- the jobs under way
 local jobAsked, poolBefore = 0, nil     -- the ids asked since the log's last line of them, and the pool before them
@@ -217,8 +220,9 @@ local function Start()
   end
 end
 
-function Questions.Wanting(on)
-  wanting = on == true
+function Questions.Wanting(on, who)
+  wanters[who or "screen"] = on == true or nil
+  wanting = next(wanters) ~= nil
 end
 
 function Questions.CategoriesLeft()

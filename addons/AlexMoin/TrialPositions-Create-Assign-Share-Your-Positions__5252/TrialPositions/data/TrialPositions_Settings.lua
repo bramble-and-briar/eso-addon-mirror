@@ -261,7 +261,9 @@ local function copyPalette(source)
     local copy = {}
     if type(source) ~= "table" then return copy end
     for key, color in pairs(source) do
-        if type(color) == "table" then
+        -- Selection color is derived from the saved background, accent and text.
+        -- Keep it out of custom-theme SavedVariables rather than persisting a stale copy.
+        if key ~= "editSelection" and type(color) == "table" then
             copy[key] = {
                 clampColor(color[1]),
                 clampColor(color[2]),
@@ -540,6 +542,7 @@ local function setQuickAccentColor(r, g, b)
     if not preset then return end
     preset.colors = preset.colors or {}
     TP.Themes:ApplyAccentColor(preset.colors, r, g, b)
+    TP.Themes:InvalidateCustomPaletteCache()
     if TP.UI and TP.UI.ApplyTheme then TP.UI:ApplyTheme() end
     refreshCustomControls()
 end
@@ -551,6 +554,7 @@ local function setQuickSurfaceColor(r, g, b)
     if not preset then return end
     preset.colors = preset.colors or {}
     TP.Themes:ApplySurfaceColor(preset.colors, r, g, b)
+    TP.Themes:InvalidateCustomPaletteCache()
     if TP.UI and TP.UI.ApplyTheme then TP.UI:ApplyTheme() end
     refreshCustomControls()
 end
@@ -612,6 +616,7 @@ local function buildColorControls(group)
                 elseif colorKey == "clearText" then
                     TP.Themes:ApplyAlertColor(preset.colors, color[1], color[2], color[3], color[4])
                 end
+                TP.Themes:InvalidateCustomPaletteCache()
 
                 -- Changes remain pending until Save; refresh all linked swatches
                 -- so the editor never displays stale values for derived roles.
@@ -648,14 +653,14 @@ function TP.InitializeSettings()
         return false
     end
 
-    if TP.settingsPanel and ZO_PostHookHandler then
-        pcall(ZO_PostHookHandler, TP.settingsPanel, "OnShow", function()
-            -- Opening the panel is not an edit. Draft/Undo/Redo are created
-            -- lazily by the first real user change.
-            if refreshCustomControls then refreshCustomControls() end
-            if TP.UI and TP.UI.EnsureShown then TP.UI:EnsureShown() end
-        end)
-    end
+    -- RegisterAddonPanel returned a panel; the earlier nil check exits when
+    -- the optional settings library cannot create one.
+    ZO_PostHookHandler(TP.settingsPanel, "OnShow", function()
+        -- Opening the panel is not an edit. Draft/Undo/Redo are created
+        -- lazily by the first real user change.
+        if refreshCustomControls then refreshCustomControls() end
+        if TP.UI and TP.UI.EnsureShown then TP.UI:EnsureShown() end
+    end)
 
     local options = {
         { type = "header", name = "Appearance" },

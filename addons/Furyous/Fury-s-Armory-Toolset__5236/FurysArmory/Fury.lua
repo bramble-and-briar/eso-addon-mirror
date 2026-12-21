@@ -35,23 +35,23 @@ local XML_LOOK = {
 }
 local ROW_LOOK = {
     FurysArmoryBankRow = {
-        { "Pick", nil, "SELECT" },
+        { "Pick", nil, "SELECT", 1 },
         { "Where", "$(ANTIQUE_FONT)|14|soft-shadow-thin", "SUB" },
         { "Name", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "TEXT" },
     },
     FurysArmoryBankGroup = {
         { "Name", "$(ANTIQUE_FONT)|15|soft-shadow-thick", "BLUE" },
-        { "Line", nil, "BLUE" },
+        { "Line", nil, "BLUE", 0.35 },
     },
     FurysArmorySetRow = {
-        { "Pick", nil, "SELECT" },
+        { "Pick", nil, "SELECT", 1 },
         { "Name", "$(ANTIQUE_FONT)|17|soft-shadow-thin", "TEXT" },
         { "Loc", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
         { "Where", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
     },
     FurysArmoryRow = {
-        { "Fav", nil, "GOLD" },
-        { "Pick", nil, "SELECT" },
+        { "Fav", nil, "GOLD", 0.12 },
+        { "Pick", nil, "SELECT", 1 },
         { "Name", "$(ANTIQUE_FONT)|17|soft-shadow-thin", "TEXT" },
         { "Class", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
         { "Base", "$(ANTIQUE_FONT)|16|soft-shadow-thin", "SUB" },
@@ -60,26 +60,27 @@ local ROW_LOOK = {
     FurysArmoryGroup = {
         { "Name", "$(ANTIQUE_FONT)|17|soft-shadow-thick", "BLUE" },
         { "Hint", "$(ANTIQUE_FONT)|14|soft-shadow-thin", "MUTED" },
-        { "Line", nil, "BLUE" },
+        { "Line", nil, "BLUE", 0.35 },
     },
 }
-local function Look(control, font, color)
+-- 2026.12.20.02 (Voracity: the small window's lists showed empty rows and gaps in the ESO theme):
+-- the alpha comes from the lists above (the XML alpha of see-through textures; 1 for the rest),
+-- not from control:GetColor(), which is not safe on a texture. An error there stopped the row's
+-- setup before its text was set, so new rows stayed blank until they were reused.
+local function Look(control, font, color, alpha)
     if not control then return end
     local T = A.Theme
     if font then control:SetFont(T.Font(font)) end
     if color then
-        -- 2026.12.19.29: keep the XML alpha (a texture's alpha is its color alpha; the favorite tint
-        -- and group lines are see-through, and painting them solid made them solid bars)
         local r, g, b = T[color]:UnpackRGB()
-        local _, _, _, a = control:GetColor()
-        control:SetColor(r, g, b, a)
+        control:SetColor(r, g, b, alpha or 1)
     end
 end
 -- A row made from an XML template: call once when the row is made.
 function A.ThemeRow(row, template)
     if not A.Theme.ESO or row.furyThemed then return end
     row.furyThemed = true
-    for _, s in ipairs(ROW_LOOK[template] or {}) do Look(row:GetNamedChild(s[1]), s[2], s[3]) end
+    for _, s in ipairs(ROW_LOOK[template] or {}) do Look(row:GetNamedChild(s[1]), s[2], s[3], s[4]) end
 end
 EVENT_MANAGER:RegisterForEvent("FurysArmoryTheme", EVENT_ADD_ON_LOADED, function(_, name)
     if name ~= "FurysArmory" then return end

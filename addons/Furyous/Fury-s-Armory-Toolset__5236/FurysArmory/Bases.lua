@@ -165,17 +165,17 @@ end
 function A.ArmoryExtras(slot)
     local out = {}
     local skills = GetArmoryBuildSkillsTotalSpentPoints(slot)
-    if skills > 0 then out[#out + 1] = skills .. GetString(FURYSARMORY_SKILL_POINTS_2) end
+    if skills > 0 then out[#out + 1] = zo_strformat(GetString(FURYSARMORY_SKILL_POINTS_4), tostring(skills)) end
     local cp = A.ArmoryCpSpent(slot)
-    if cp > 0 then out[#out + 1] = cp .. GetString(FURYSARMORY_CHAMPION_POINTS_3) end
+    if cp > 0 then out[#out + 1] = zo_strformat(GetString(FURYSARMORY_CHAMPION_POINTS_5), tostring(cp)) end
     local attrs = 0
     for _, a in ipairs(A.ATTRS) do attrs = attrs + GetArmoryBuildAttributeSpentPoints(slot, a) end
-    if attrs > 0 then out[#out + 1] = attrs .. GetString(FURYSARMORY_ATTRIBUTE_POINTS) end
+    if attrs > 0 then out[#out + 1] = zo_strformat(GetString(FURYSARMORY_ATTRIBUTE_POINTS_2), tostring(attrs)) end
     local gear = 0
     for _, e in ipairs(A.GEAR) do
         if GetArmoryBuildEquipSlotInfo(slot, e) ~= ARMORY_BUILD_EQUIP_SLOT_STATE_EMPTY then gear = gear + 1 end
     end
-    if gear > 0 then out[#out + 1] = gear == 1 and (GetString(FURYSARMORY_N1_PIECE_OF_GEAR)) or (gear .. GetString(FURYSARMORY_PIECES_OF_GEAR)) end
+    if gear > 0 then out[#out + 1] = gear == 1 and (GetString(FURYSARMORY_N1_PIECE_OF_GEAR)) or (zo_strformat(GetString(FURYSARMORY_PIECES_OF_GEAR_2), tostring(gear))) end
     return out
 end
 
@@ -373,7 +373,7 @@ function A.BasesText()
         lines[#lines + 1] = ""
     end
     if #unused > 0 then
-        lines[#lines + 1] = GetString(FURYSARMORY_NOT_USED_BY_ANY_VARIATION) .. table.concat(unused, "; ") .. "."
+        lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_NOT_USED_BY_ANY_VARIATION_3), table.concat(unused, "; "))
     end
     return table.concat(lines, "\n")
 end
@@ -422,14 +422,14 @@ function A.BasesCopyText()
         local w = where[key]
         if type(w) == "table" then
             slots = slots + 1
-            Add(GetString(FURYSARMORY_ARMORY_2), zo_strformat(GetString(FURYSARMORY_SLOT_4), w.slot, w.name))
+            Add(GetString(SI_ARMORY_TITLE), zo_strformat(GetString(FURYSARMORY_SLOT_4), w.slot, w.name))
         elseif w == "add" then
             slots = slots + 1
-            Add(GetString(FURYSARMORY_ARMORY_2), GetString(FURYSARMORY_ADD_IT_TO_YOUR_ARMORY_A))
+            Add(GetString(SI_ARMORY_TITLE), GetString(FURYSARMORY_ADD_IT_TO_YOUR_ARMORY_A))
         elseif n.snap.curse == CURSE_TYPE_NONE then
-            Add(GetString(FURYSARMORY_ARMORY_2), GetString(FURYSARMORY_NO_SLOT_LEFT_FREE_CURE_AT))
+            Add(GetString(SI_ARMORY_TITLE), GetString(FURYSARMORY_NO_SLOT_LEFT_FREE_CURE_AT))
         else
-            Add(GetString(FURYSARMORY_ARMORY_2), GetString(FURYSARMORY_NO_SLOT_LEFT_FOR_IT))
+            Add(GetString(SI_ARMORY_TITLE), GetString(FURYSARMORY_NO_SLOT_LEFT_FOR_IT))
         end
         -- 2026.12.15.28: bases hold no champion points; each variation's stars are bought on load
         if type(w) == "table" then

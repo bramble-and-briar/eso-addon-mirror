@@ -1,7 +1,5 @@
-2026.12.16
-- Standardized most chat and visual onscreen element colors. Will be reviewing/tweaking this for some time as there were many changes here.
-- Added item icon to custom withdraw window so you can see what your withdrawing.
-- More efficiency tweaks around inventory and banking.
+2026.12.21
+- TOMORROWS UPDATE TODAY!
+- Added new teleport option for housing fallback to ONLY use favorite homes giving you some more tuning options.
 ** POSSIBLE FUTURE OPTIONS **
-- bank manager toggle oddities.
-- improve avt efficiency
+- none

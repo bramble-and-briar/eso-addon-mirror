@@ -66,7 +66,7 @@ for _, group in ipairs(CT.GROUPS) do
 end
 columns[#columns + 1] = {
     key = "skillPoints", title = GetString(FURYSCHARACTERTRACKER_SKILL_PTS), width = 76, max = CT.SKILL_POINTS_MAX, value = function(e) return e.c.skillPoints or 0 end,
-    head = GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED_THE_ONES_SPENT) .. CT.SKILL_POINTS_MAX .. ".",
+    head = string.format(GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED_THE_MOST_A_CHARACTER_CAN), CT.SKILL_POINTS_MAX),
     tip = function(e)
         return string.format(GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_EARNED_OF_NOT_ASSIGNED), e.c.skillPoints or 0, CT.SKILL_POINTS_MAX, e.c.unspent or "?")
     end }
@@ -74,7 +74,7 @@ columns[#columns + 1] = {
     key = "unspent", title = GetString(FURYSCHARACTERTRACKER_UNASSIGNED), width = 92, value = function(e) return e.c.unspent or 0 end,
     dim = function(v) return v == 0 end, display = function(v) return v == 0 and "-" or U.Whole(v) end,
     head = GetString(FURYSCHARACTERTRACKER_UNASSIGNED_SKILL_POINTS_THIS_CHARACTER_HAS),
-    tip = function(e) return (e.c.unspent or 0) == 0 and (GetString(FURYSCHARACTERTRACKER_EVERY_SKILL_POINT_IS_SPENT)) or U.Count(e.c.unspent, GetString(FURYSCHARACTERTRACKER_SKILL_POINT), GetString(FURYSCHARACTERTRACKER_SKILL_POINTS_3)) .. GetString(FURYSCHARACTERTRACKER_WAITING_TO_BE_SPENT) end }
+    tip = function(e) return (e.c.unspent or 0) == 0 and (GetString(FURYSCHARACTERTRACKER_EVERY_SKILL_POINT_IS_SPENT)) or (e.c.unspent == 1 and GetString(FURYSCHARACTERTRACKER_N1_SKILL_POINT_WAITING_TO_BE_SPENT) or string.format(GetString(FURYSCHARACTERTRACKER_N_SKILL_POINTS_WAITING_TO_BE_SPENT), e.c.unspent)) end }
 
 -- Game only ---------------------------------------------------------------------------------
 

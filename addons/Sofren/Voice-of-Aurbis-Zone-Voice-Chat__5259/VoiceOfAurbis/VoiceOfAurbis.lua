@@ -1,4 +1,4 @@
-VoiceOfAurbis = {}
+local VoiceOfAurbis = {}
 d("|c00FF00Voice of Aurbis|r: Lua file loaded")
 local SV = nil
 
@@ -46,6 +46,7 @@ function VoiceOfAurbis.Initialize()
         lastZoneId = 0,
         timestamp = 0,
         autoReload = true,
+        bridgeCode = "",
     })
 
     -- Fire on every zone change (loading screen, wayshrine, travel)
@@ -71,7 +72,7 @@ EVENT_MANAGER:RegisterForEvent("VoiceOfAurbis", EVENT_ADD_ON_LOADED, function(ev
                 name = "Voice of Aurbis",
                 displayName = "Voice of Aurbis",
                 author = "@DSofren",
-                version = "0.7",
+                version = "0.6.2",
                 registerForRefresh = true,
                 registerForDefaults = true,
             }
@@ -86,6 +87,46 @@ EVENT_MANAGER:RegisterForEvent("VoiceOfAurbis", EVENT_ADD_ON_LOADED, function(ev
                     setFunc = function(value) SV.autoReload = value end,
                     width = "full",
                     default = true,
+                },
+                {
+                    type = "submenu",
+                    name = "Bridge Code",
+                    tooltip = "Bridge code and Discord settings for the Voice of Aurbis Python bridge.",
+                    controls = {
+                        {
+                            type = "description",
+                            text = '|cCCBBBBPaste your Voice of Aurbis bridge code here.\nThis code is obtained by joining the Discord server,\nthen typing "/voice-bridge code" in the #code-request channel.|r',
+                            width = "full",
+                        },
+                        {
+                            type = "editbox",
+                            name = "Bridge Code:",
+                            getFunc = function() return SV.bridgeCode end,
+                            setFunc = function(value) SV.bridgeCode = value:sub(1, 32) end,
+                            width = "full",
+                            default = "",
+                        },
+                        {
+                            type = "description",
+                            text = "Discord Server Link: |cDDCCFFhttps://discord.gg/gWaDrMPhge|r",
+                            width = "full",
+                        },
+                        {
+                            type = "description",
+                            text = "Bridge Status: " .. (SV.bridgeCode and #SV.bridgeCode == 32 and "|c00FF00Configured. You may now use aurbis_bridge|r" or "|cFF0000Not configured|r"),
+                            tooltip = "Shows whether a valid 32-character bridge code is saved in Settings. aurbis_bridge reads this from SavedVariables.",
+                            width = "full",
+                        },
+                    },
+                },
+                {
+                    type = "button",
+                    name = "Reload UI",
+                    tooltip = "Reloads the UI so SavedVariables flush and the bridge picks up your code.",
+                    func = function()
+                        ReloadUI()
+                    end,
+                    width = "half",
                 },
             }
             LAM2:RegisterOptionControls("VoiceOfAurbisPanel", optionsData)

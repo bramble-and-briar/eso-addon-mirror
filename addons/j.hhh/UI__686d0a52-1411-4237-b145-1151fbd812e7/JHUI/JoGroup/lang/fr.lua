@@ -23,7 +23,8 @@ SafeAddString(SI_JOGROUP_SHOWREGEN, "Afficher les flèches de régen", 1)
 SafeAddString(SI_JOGROUP_SHOWBOTH, "Toujours afficher à la fois les barres de magie et de vigueur", 1)
 
 SafeAddString(SI_JOGROUP_FONTFAM, "Famille des fonts", 1)
-SafeAddString(SI_JOGROUP_FONTSIZE, "Taille des fonts / Hauteur des unités", 1)
+SafeAddString(SI_JOGROUP_FONTSIZE, "Taille de la police", 1)
+SafeAddString(SI_JOGROUP_UNITHEIGHT, "Hauteur de la barre de vie", 1)
 SafeAddString(SI_JOGROUP_UNITWIDTH, "Largueur des unités", 1)
 
 SafeAddString(SI_JOGROUP_TANKCOLOUR, "Couleur barre santé Tank", 1)

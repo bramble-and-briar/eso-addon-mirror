@@ -22,7 +22,7 @@ local QOL = FurysQualityOfLife
 local EVENT_NAME = QOL.name .. "Automation"
 
 ------------------------------------------------------------------------------
--- Pop-ups skipped: one shared hook on the game's dialog function, made the first time any of
+-- Pop-ups skipped: one shared secure post-hook on the game's dialog function, made the first time any of
 -- these switches is turned on. Each entry answers true when it handled the dialog itself.
 ------------------------------------------------------------------------------
 local LOCKED_DIALOGS = {
@@ -100,17 +100,27 @@ local function FillConfirm(name)
     end
 end
 
+-- 2026.12.19.25: a SECURE post-hook. The old ZO_PreHook/ZO_PostHook replaced the game's
+-- ZO_Dialogs_ShowDialog with addon code, so every game dialog ran "untrusted" and protected
+-- calls inside them failed (house preview: "private function 'OpenMarket'"). Now the game's
+-- function stays its own: after a box we skip has opened, we do the action and close it again
+-- in the same frame (no choice callback), so it is never drawn.
+local function OnDialogShown(name, data)
+    if LOCKED_DIALOGS[name] then
+        FillConfirm(name)
+        return
+    end
+    local skip = SKIP[name]
+    if skip and ZO_Dialogs_FindDialog(name) and skip(data) == true then
+        ZO_Dialogs_ReleaseDialog(name, true)
+    end
+end
+
 local dialogHooked = false
 local function HookDialogs()
     if dialogHooked then return end
     dialogHooked = true
-    ZO_PreHook("ZO_Dialogs_ShowDialog", function(name, data)
-        local skip = SKIP[name]
-        return skip ~= nil and skip(data) == true
-    end)
-    ZO_PostHook("ZO_Dialogs_ShowDialog", function(name)
-        if LOCKED_DIALOGS[name] then FillConfirm(name) end
-    end)
+    SecurePostHook(_G, "ZO_Dialogs_ShowDialog", OnDialogShown)
 end
 
 ------------------------------------------------------------------------------
@@ -321,19 +331,24 @@ local function NextSlot(kind)
     end
 end
 
-local function Words(kind, n)
-    if kind == "open" then return n == 1 and (GetString(FURYSQUALITYOFLIFE_N1_CONTAINER)) or n .. GetString(FURYSQUALITYOFLIFE_CONTAINERS) end
-    if kind == "bonus" then return n == 1 and (GetString(FURYSQUALITYOFLIFE_N1_BONUS_CONTAINER)) or n .. GetString(FURYSQUALITYOFLIFE_BONUS_CONTAINERS) end
-    return n == 1 and (GetString(FURYSQUALITYOFLIFE_N1_FISH)) or n .. GetString(FURYSQUALITYOFLIFE_FISH)
+-- The whole "Opened 3 containers." line, singular or plural.
+local DONE_TEXT = {
+    open = { FURYSQUALITYOFLIFE_OPENED_1_CONTAINER, FURYSQUALITYOFLIFE_OPENED_N_CONTAINERS },
+    bonus = { FURYSQUALITYOFLIFE_OPENED_1_BONUS_CONTAINER, FURYSQUALITYOFLIFE_OPENED_N_BONUS_CONTAINERS },
+    fillet = { FURYSQUALITYOFLIFE_FILLETED_1_FISH, FURYSQUALITYOFLIFE_FILLETED_N_FISH },
+}
+local function DoneText(kind, n)
+    local ids = DONE_TEXT[kind] or DONE_TEXT.fillet
+    if n == 1 then return GetString(ids[1]) end
+    return zo_strformat(GetString(ids[2]), tostring(n))
 end
 
 local function Stop(reason)
     if not run then return end
     EVENT_MANAGER:UnregisterForUpdate(RUN_NAME)
-    local verb = run.kind == "fillet" and (GetString(FURYSQUALITYOFLIFE_FILLETED)) or GetString(FURYSQUALITYOFLIFE_OPENED)
-    local text = verb .. Words(run.kind, run.done) .. "."
-    if #run.skipped > 0 then text = text .. GetString(FURYSQUALITYOFLIFE_SKIPPED_DIDN_T_OPEN) .. table.concat(run.skipped, ", ") .. "." end
-    if reason then text = text .. GetString(FURYSQUALITYOFLIFE_STOPPED) .. reason end
+    local text = DoneText(run.kind, run.done)
+    if #run.skipped > 0 then text = text .. " " .. zo_strformat(GetString(FURYSQUALITYOFLIFE_SKIPPED_DIDN_T_OPEN_LIST), table.concat(run.skipped, ", ")) end
+    if reason then text = text .. " " .. zo_strformat(GetString(FURYSQUALITYOFLIFE_STOPPED_REASON), reason) end
     -- Auto fillet stays quiet unless something stopped it. 2026.12.13.19: that line follows the chat
     -- levels (important); Open all and Fillet all are answers to a click and always show.
     if run.kind == "bonus" then
@@ -525,9 +540,10 @@ local function CountEventWrits()
     return n
 end
 
-local function WritWords(n)
-    if n == 1 then return GetString(FURYSQUALITYOFLIFE_N1_EVENT_WRIT) end
-    return n .. GetString(FURYSQUALITYOFLIFE_EVENT_WRITS)
+-- A whole sentence for one writ or for several.
+local function WritText(n, oneId, manyId)
+    if n == 1 then return GetString(oneId) end
+    return zo_strformat(GetString(manyId), tostring(n))
 end
 
 local function DestroyDone()
@@ -536,8 +552,8 @@ local function DestroyDone()
     -- a moment for the server to answer, then say what went and anything that stayed
     zo_callLater(function()
         local left = CountEventWrits()
-        local text = GetString(FURYSQUALITYOFLIFE_DESTROYED) .. WritWords(done) .. "."
-        if left > 0 then text = text .. GetString(FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG) .. WritWords(left) .. GetString(FURYSQUALITYOFLIFE_PRESS_THE_BUTTON_AGAIN) end
+        local text = WritText(done, FURYSQUALITYOFLIFE_DESTROYED_1_EVENT_WRIT, FURYSQUALITYOFLIFE_DESTROYED_N_EVENT_WRITS)
+        if left > 0 then text = text .. " " .. WritText(left, FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG_1_EVENT_WRIT, FURYSQUALITYOFLIFE_STILL_IN_YOUR_BAG_N_EVENT_WRITS) end
         QOL.Msg(text)
         QOL.RefreshOpenAllButtons()
     end, 1000)
@@ -584,12 +600,12 @@ end
 local function ButtonText(kind)
     if run and run.kind == kind then return GetString(FURYSQUALITYOFLIFE_STOP) end
     local n = CountWanted(kind)
-    if kind == "open" then return GetString(FURYSQUALITYOFLIFE_OPEN_ALL) .. n .. ")" end
-    return GetString(FURYSQUALITYOFLIFE_FILLET_ALL) .. n .. ")"
+    if kind == "open" then return zo_strformat(GetString(FURYSQUALITYOFLIFE_OPEN_ALL_N), tostring(n)) end
+    return zo_strformat(GetString(FURYSQUALITYOFLIFE_FILLET_ALL_N), tostring(n))
 end
 
 local function WritButtonText()
-    return GetString(FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS) .. CountEventWrits() .. ")"
+    return zo_strformat(GetString(FURYSQUALITYOFLIFE_DESTROY_EVENT_WRITS_N), tostring(CountEventWrits()))
 end
 
 local function Build()

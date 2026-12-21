@@ -30,19 +30,26 @@ function Chat.Apply()
     end
     -- Apply absolute dimensions based on the session's original game UI,
     -- not the already-enlarged dimensions, avoiding growth on repeated calls.
-    control:SetDimensions(Chat.originalWidth+100,Chat.originalHeight+50)
+    local width,height=control:GetDimensions()
+    if width~=Chat.originalWidth+100 or height~=Chat.originalHeight+50 then
+        control:SetDimensions(Chat.originalWidth+100,Chat.originalHeight+50)
+    end
     local pos=BUI.Vars.MyUI_ChatPosition
     if type(pos)=='table' and type(pos[1])=='number' and type(pos[2])=='number' then
-        control:ClearAnchors()
-        control:SetAnchor(CENTER,GuiRoot,CENTER,pos[1],pos[2])
+        local valid,p,relative,rp,x,y
+        if control.GetAnchor then valid,p,relative,rp,x,y=control:GetAnchor(0) end
+        if not valid or p~=CENTER or relative~=GuiRoot or rp~=CENTER or math.abs((x or 0)-pos[1])>0.1 or math.abs((y or 0)-pos[2])>0.1 or not control.GetNumAnchors or control:GetNumAnchors()~=1 then
+            control:ClearAnchors()
+            control:SetAnchor(CENTER,GuiRoot,CENTER,pos[1],pos[2])
+        end
     end
 end
 
 local function onPlayerActivated()
     if zo_callLater then
-        zo_callLater(function() Chat.Apply() end,700)
-        zo_callLater(function() Chat.Apply() end,2400)
-        zo_callLater(function() Chat.Apply() end,5500)
+        zo_callLater(Chat.Apply,700)
+        zo_callLater(Chat.Apply,2400)
+        zo_callLater(Chat.Apply,5500)
     else
         Chat.Apply()
     end

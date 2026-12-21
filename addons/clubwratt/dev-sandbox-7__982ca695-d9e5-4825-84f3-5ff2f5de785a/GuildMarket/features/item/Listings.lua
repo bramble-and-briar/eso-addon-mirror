@@ -193,11 +193,11 @@ end
 local function Name(row)
   if not Has(row) then
     return His(row) and Colours.Marked(Colours.Quality(ItemWords.Name(shown.item, 0), Quality(row)), false,
-      ShoppingList.Holds(shown.item)) or ""
+      ShoppingList.Marked(shown.item)) or ""
   end
   return Colours.Marked(Colours.Quality(ItemWords.Name(shown.item, R.level[row]), Quality(row)),
     BuyList.Marked(shown.item, R.kind[row], Guild(row), R.stack[row], R.total[row], R.ends[row],
-      Sellers.Of(R.trader[row], R.seller[row]), Alike(row)), ShoppingList.Holds(shown.item))
+      Sellers.Of(R.trader[row], R.seller[row]), Alike(row)), ShoppingList.Marked(shown.item))
 end
 
 local function Words(row, place, add)
@@ -415,7 +415,7 @@ Views.Declare({
     { id = "name", kind = "name", header = "Item", sorts = "text", first = "up", cell = Name,
       text = function(row) return Value(row, "level") and ItemWords.Name(shown.item, Value(row, "level")) or "" end,
       about = "The item's name, in the colour of its quality, with its level for gear; a star before it means this listing is on your Buy List"
-        .. (ShoppingList.Present() and ", a purple asterisk that its item is on your Shopping List" or "") .. "." },
+        .. (ShoppingList.Present() and ", a purple asterisk that its item is on your Shopping List or one of its saved searches finds it" or "") .. "." },
     { id = "age", header = "Age", sorts = true, first = "down",
       cell = function(row) return Cells.Age(Value(row, "ends") - LISTING_S, R.now) end,
       about = "How long this listing has been up: green under a day, orange from a week, red from two weeks." },

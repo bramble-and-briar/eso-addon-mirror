@@ -74,7 +74,7 @@ CC:RegisterTile({
     line = function()
         local total, counts = Applications()
         if total == 0 then return GetString(FURYSGUILDTOOLSET_NO_PENDING_APPLICATIONS) end
-        return string.format(GetString(FURYSGUILDTOOLSET_PENDING_3), total, Plural(total, GetString(FURYSGUILDTOOLSET_APPLICATION), GetString(FURYSGUILDTOOLSET_APPLICATIONS)), PerGuild(counts))
+        return string.format(GetString(Plural(total, FURYSGUILDTOOLSET_PENDING_1_APPLICATION, FURYSGUILDTOOLSET_PENDING_N_APPLICATIONS)), total, PerGuild(counts))
     end,
     tip = GetString(FURYSGUILDTOOLSET_PLAYERS_WAITING_FOR_AN_ANSWER_TO),
     open = function()
@@ -137,7 +137,7 @@ CC:RegisterTile({
         if not (bank.sv and bank.sv.enabled) then return GetString(FURYSGUILDTOOLSET_BANK_ALERTS_ARE_TURNED_OFF) end
         local n = NewAlerts()
         if n == 0 then return GetString(FURYSGUILDTOOLSET_NO_NEW_BANK_ALERTS) end
-        return string.format(GetString(FURYSGUILDTOOLSET_NEW_BANK), n, Plural(n, GetString(FURYSGUILDTOOLSET_ALERT), GetString(FURYSGUILDTOOLSET_ALERTS)))
+        return string.format(GetString(Plural(n, FURYSGUILDTOOLSET_NEW_BANK_1_ALERT, FURYSGUILDTOOLSET_NEW_BANK_N_ALERTS)), n)
     end,
     tip = GetString(FURYSGUILDTOOLSET_MEMBERS_WHO_TOOK_MORE_FROM_A),
     open = function() GT.Report:Show("bank") end,
@@ -155,7 +155,7 @@ CC:RegisterTile({
     line = function()
         local list, counts = OpenCases()
         if #list == 0 then return GetString(FURYSGUILDTOOLSET_NO_WARN_OR_DEMOTE_WAITING) end
-        return string.format(GetString(FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE), #list, Plural(#list, GetString(FURYSGUILDTOOLSET_MEMBER_3), GetString(FURYSGUILDTOOLSET_MEMBERS)), PerGuild(counts))
+        return string.format(GetString(Plural(#list, FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE_1_MEMBER, FURYSGUILDTOOLSET_WAITING_FOR_A_WARN_OR_DEMOTE_N_MEMBERS)), #list, PerGuild(counts))
     end,
     tip = function()
         local list = OpenCases()
@@ -234,7 +234,7 @@ CC:RegisterTile({
         local n = GT.AutoLog:CountNew()
         if n == 0 then return GetString(FURYSGUILDTOOLSET_NO_AUTOMATIC_ACTIONS_TO_REVIEW) end
         local newest = GT.AutoLog:NewestNewText() or ""
-        if n == 1 then return GetString(FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_TO_REVIEW_2) .. newest end
+        if n == 1 then return string.format(GetString(FURYSGUILDTOOLSET_N1_AUTOMATIC_ACTION_TO_REVIEW_NEWEST), newest) end
         return string.format(GetString(FURYSGUILDTOOLSET_AUTOMATIC_ACTIONS_TO_REVIEW_NEWEST_2), n, newest)
     end,
     tip = GetString(FURYSGUILDTOOLSET_THINGS_GUILD_TOOLSET_DID_ON_ITS),
@@ -275,7 +275,7 @@ CC:RegisterTile({
         if #full == 0 then return GetString(FURYSGUILDTOOLSET_NO_GUILD_BANK_IS_NEARLY_FULL) end
         local names = {}
         for _, guildId in ipairs(full) do names[#names + 1] = U.GuildName(guildId) end
-        return string.format(GetString(FURYSGUILDTOOLSET_GUILD_NEARLY_FULL), #full, Plural(#full, GetString(FURYSGUILDTOOLSET_BANK_3), GetString(FURYSGUILDTOOLSET_BANKS)), table.concat(names, ", "))
+        return string.format(GetString(Plural(#full, FURYSGUILDTOOLSET_GUILD_NEARLY_FULL_1_BANK, FURYSGUILDTOOLSET_GUILD_NEARLY_FULL_N_BANKS)), #full, table.concat(names, ", "))
     end,
     tip = function()
         local bank = Bank()
@@ -344,7 +344,7 @@ CC:RegisterTile({
         if not found then return GetString(FURYSGUILDTOOLSET_INACTIVITY_ALERTS_ARE_TURNED_OFF) end
         local n = #found.list
         if n == 0 then return GetString(FURYSGUILDTOOLSET_NOBODY_IS_PAST_YOUR_INACTIVE_LIMITS) end
-        return string.format(GetString(FURYSGUILDTOOLSET_INACTIVE_2), n, Plural(n, GetString(FURYSGUILDTOOLSET_MEMBER_3), GetString(FURYSGUILDTOOLSET_MEMBERS)), PerGuild(found.counts))
+        return string.format(GetString(Plural(n, FURYSGUILDTOOLSET_INACTIVE_1_MEMBER, FURYSGUILDTOOLSET_INACTIVE_N_MEMBERS)), n, PerGuild(found.counts))
     end,
     tip = function()
         local found = Inactive()
@@ -429,7 +429,7 @@ CC:RegisterTile({
         local list = WatchedJoins()
         if not list then return GetString(FURYSGUILDTOOLSET_BANK_HOPPER_REPORT_IS_TURNED_OFF) end
         if #list == 0 then return GetString(FURYSGUILDTOOLSET_NO_WATCHED_PLAYER_JOINED) end
-        return string.format(GetString(FURYSGUILDTOOLSET_WATCHED_JOINED), #list, Plural(#list, GetString(FURYSGUILDTOOLSET_PLAYER), GetString(FURYSGUILDTOOLSET_PLAYERS)))
+        return string.format(GetString(Plural(#list, FURYSGUILDTOOLSET_WATCHED_JOINED_1_PLAYER, FURYSGUILDTOOLSET_WATCHED_JOINED_N_PLAYERS)), #list)
     end,
     tip = function()
         local list = WatchedJoins()
@@ -530,7 +530,7 @@ CC:RegisterTile({
         local items = {}
         for _, item in ipairs(Raffles() or {}) do
             local r = item.r
-            items[#items + 1] = { GetString(FURYSGUILDTOOLSET_RAFFLE_4) .. item.text, function() Raffle:Show(r) end }
+            items[#items + 1] = { string.format(GetString(FURYSGUILDTOOLSET_RAFFLE_TEXT), item.text), function() Raffle:Show(r) end }
         end
         return items
     end,
@@ -549,9 +549,9 @@ end
 local function DaysText(days)
     if days % 365 == 0 then
         local years = days / 365
-        return years == 1 and (GetString(FURYSGUILDTOOLSET_N1_YEAR)) or (years .. GetString(FURYSGUILDTOOLSET_YEARS_2))
+        return years == 1 and (GetString(FURYSGUILDTOOLSET_N1_YEAR)) or string.format(GetString(FURYSGUILDTOOLSET_N_YEARS), years)
     end
-    return days .. GetString(FURYSGUILDTOOLSET_DAYS_2)
+    return string.format(GetString(FURYSGUILDTOOLSET_N_DAYS), days)
 end
 
 CC:RegisterTile({
@@ -577,7 +577,7 @@ CC:RegisterTile({
         local list = Waiting()
         if not list then return GetString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES_ARE_TURNED_OFF) end
         if #list == 0 then return GetString(FURYSGUILDTOOLSET_NO_ANNIVERSARY_WAITING) end
-        local text = string.format(GetString(FURYSGUILDTOOLSET_TO_CONGRATULATE), #list, Plural(#list, GetString(FURYSGUILDTOOLSET_ANNIVERSARY), GetString(FURYSGUILDTOOLSET_ANNIVERSARIES_2)))
+        local text = string.format(GetString(Plural(#list, FURYSGUILDTOOLSET_TO_CONGRATULATE_1_ANNIVERSARY, FURYSGUILDTOOLSET_TO_CONGRATULATE_N_ANNIVERSARIES)), #list)
         local online = Milestones:OnlineCount(list)
         if online > 0 then text = string.format(GetString(FURYSGUILDTOOLSET_ONLINE_NOW_3), text, online) end
         return text
@@ -653,17 +653,17 @@ CC:RegisterTile({
         for _, e in ipairs(list) do
             parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_TODAY_2), U.GuildName(e.guildId), e.sales, e.today)
         end
-        return GetString(FURYSGUILDTOOLSET_SALES_THIS_WEEK) .. table.concat(parts, ", ")
+        return string.format(GetString(FURYSGUILDTOOLSET_SALES_THIS_WEEK_LIST), table.concat(parts, ", "))
     end,
     tip = function()
         local list, start = SalesList()
         if not list then return GetString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS) end
         if not GT:AnyAlertGuild() then return GetString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_THIS_2) end
-        local lines = { string.format(GetString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_SINCE), os.date("%a %b %d %H:%M", start)) }
+        local lines = { string.format(GetString(FURYSGUILDTOOLSET_SALES_AT_YOUR_GUILDS_TRADERS_SINCE), GT.Theme.OsDate("%a %b %d %H:%M", start)) }
         if #list == 0 then lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_NO_SALES_READ_YET_THIS_WEEK) end
         Lines(lines, list, 8, function(e)
-            return string.format(GetString(FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY), U.GuildName(e.guildId),
-                e.sales, Plural(e.sales, GetString(FURYSGUILDTOOLSET_SALE), GetString(FURYSGUILDTOOLSET_SALES_2)), U.FormatGold(e.tax), U.FormatGold(e.value), e.today, U.FormatGold(e.todayTax),
+            return string.format(GetString(Plural(e.sales, FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_1_SALE, FURYSGUILDTOOLSET_THIS_WEEK_SALES_TAX_SOLD_TODAY_N_SALES)), U.GuildName(e.guildId),
+                e.sales, U.FormatGold(e.tax), U.FormatGold(e.value), e.today, U.FormatGold(e.todayTax),
                 e.read == true and "" or e.read == "failed" and (GetString(FURYSGUILDTOOLSET_COULDN_T_READ_TODAY_S_HISTORY)) or GetString(FURYSGUILDTOOLSET_STILL_READING))
         end)
         if not GT.History:IsCaughtUp(GUILD_HISTORY_EVENT_CATEGORY_TRADER, nil, "weekly") then
@@ -694,7 +694,7 @@ if CC.RegisterTimeline then
                 local ev = sv.event
                 local start = Events.StartTime(ev.time, now)
                 if start then
-                    items[#items + 1] = { at = start, text = GetString(FURYSGUILDTOOLSET_GUILD_EVENT) .. ev.title, sub = ev.time,
+                    items[#items + 1] = { at = start, text = string.format(GetString(FURYSGUILDTOOLSET_GUILD_EVENT_TITLE), ev.title), sub = ev.time,
                                           open = function() GT.Report:Show("events") end }
                 end
             end
@@ -703,12 +703,12 @@ if CC.RegisterTimeline then
                     local status = Raffle:Status(r)
                     local at, words
                     if status == "selling" then
-                        at, words = Raffle:EndTime(r), GetString(FURYSGUILDTOOLSET_RAFFLE_ENDS)
+                        at, words = Raffle:EndTime(r), FURYSGUILDTOOLSET_RAFFLE_ENDS_NAME
                     elseif status == "scheduled" then
-                        at, words = Raffle:StartTime(r), GetString(FURYSGUILDTOOLSET_RAFFLE_STARTS)
+                        at, words = Raffle:StartTime(r), FURYSGUILDTOOLSET_RAFFLE_STARTS_NAME
                     end
                     if at then
-                        items[#items + 1] = { at = at, text = words .. Raffle:Name(r), open = function() Raffle:Show(r) end }
+                        items[#items + 1] = { at = at, text = string.format(GetString(words), Raffle:Name(r)), open = function() Raffle:Show(r) end }
                     end
                 end
             end

@@ -1,3 +1,4 @@
+local L=GrilloGamepadRuntime.L or function(text) return text end
 GrilloGamepadHUD = {hasSecond=false}
 local runtime=GrilloGamepadRuntime
 local hudFonts=runtime.NumberFonts
@@ -10,7 +11,7 @@ end
 
 local function SetHudText(label, value)
     if label.grilloText == value then return end
-    label:SetText(value)
+    runtime.NumberText(label,value)
     label.grilloText = value
 end
 
@@ -41,7 +42,7 @@ end
 
 local resourceColors = {
     Grillo = { health={193.8,11.475,17.85}, stamina={33.15,173.4,12.75}, magicka={22.95,48.45,209.1} },
-    Zera = { health={218,52,53}, stamina={32,186,118}, magicka={50,145,246} },
+    Aurora = { health={218,52,53}, stamina={32,186,118}, magicka={50,145,246} },
 }
 local function compactResource(amount)
     if amount<1000 then return tostring(math.floor(amount)) end
@@ -237,7 +238,11 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
     local account = accounts and accounts[GetDisplayName()]
     local existing = account and account["$AccountWide"]
     local saved = ZO_SavedVars:NewAccountWide("GGResourceArcsSV", 1, nil, arcDefaults)
-    if existing and not saved.linkedPosition then
+    if not saved.classicLayout072 then
+        saved.x,saved.y=arcDefaults.x,arcDefaults.y
+        saved.scale,saved.gap,saved.mountY=arcDefaults.scale,arcDefaults.gap,arcDefaults.mountY
+        saved.classicLayout072=true
+    elseif existing and not saved.linkedPosition then
         saved.x = saved.x - (position.x - arcOrigin.x)
         saved.y = saved.y - (position.y - arcOrigin.y)
     end
@@ -279,6 +284,7 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
         tintStamina(colors.stamina)
         tintMagicka(colors.magicka)
     end
+    if saved.resourcePalette and not resourceColors[saved.resourcePalette] then saved.resourcePalette="Aurora" end
     applyPalette(saved.resourcePalette)
     if saved.resourceText~=nil then saved.resourceText=nil end
     local mountBar = WM:CreateControl(nil, canvas, CT_CONTROL)
@@ -432,7 +438,7 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
 
     local updateDps = InitializeDps(canvas, saved)
     local hint = label(canvas, 0, -188, 16)
-    SetHudText(hint, "Arrastra el HUD completo")
+    SetHudText(hint, L("Arrastra el HUD completo"))
     hint:SetHidden(true)
     root:SetHandler("OnMoveStop", function(self)
         local x, y = self:GetCenter()
@@ -443,6 +449,9 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
     end)
 
     local moving = false
+    function runtime.ResourceStance()
+        return moving or not ArePlayerWeaponsSheathed()
+    end
     local function setMoving(enabled)
         moving = enabled
         root:SetMouseEnabled(enabled)
@@ -453,16 +462,16 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
         else
             anchorSkillPanel()
         end
-        d(enabled and "Activa el cursor y arrastra. Escribe /ggarcos bloquear al terminar." or "Posicion bloqueada y guardada.")
+        d(enabled and L("Activa el cursor y arrastra. Escribe /ggarcos bloquear al terminar.") or L("Posicion bloqueada y guardada."))
     end
 
     SLASH_COMMANDS["/ggarcos"] = function(input)
         local command, argument = (input or ""):match("^%s*(%S*)%s*(.-)%s*$")
         if command == "" then
             setMoving(not moving)
-        elseif command == "mover" then
+        elseif (command == "mover" or command == "move") then
             setMoving(true)
-        elseif command == "bloquear" then
+        elseif (command == "bloquear" or command == "lock") then
             setMoving(false)
         elseif command == "reset" then
             saved.x, saved.y = arcDefaults.x, arcDefaults.y
@@ -475,38 +484,39 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
             else
                 anchorSkillPanel()
             end
-            d("Posición del HUD y ajustes de arcos restaurados.")
+            d(L("Posición del HUD y ajustes de arcos restaurados."))
         else
             local number = tonumber(argument)
-            if command == "tamano" and number and number >= 65 and number <= 150 then
+            if (command == "tamano" or command == "size") and number and number >= 65 and number <= 150 then
                 saved.scale = number
-            elseif command == "separacion" and number and number >= -60 and number <= 100 then
+            elseif (command == "separacion" or command == "spacing") and number and number >= -60 and number <= 100 then
                 saved.gap = number
             else
-                d("/ggarcos mover | /ggarcos bloquear | /ggarcos tamano 65-150 | /ggarcos separacion -60 a 100 | /ggarcos reset")
+                d(L("/ggarcos mover | /ggarcos bloquear | /ggarcos tamano 65-150 | /ggarcos separacion -60 a 100 | /ggarcos reset"))
                 return
             end
             layout()
-            d("Tamano: " .. saved.scale .. "% | Separacion: " .. saved.gap)
+            d(L("Tamano: ") .. saved.scale .. L("% | Separacion: ") .. saved.gap)
         end
     end
+    SLASH_COMMANDS["/ggarcs"]=SLASH_COMMANDS["/ggarcos"]
     local options = {
         {
-            type = "dropdown", name = "Paleta de recursos",
-            tooltip = "Cambia los colores de vida, magia y aguante sin recargar la interfaz.",
-            choices = { "Grillo", "Zera" }, default = arcDefaults.resourcePalette,
+            type = "dropdown", name = L("Paleta de recursos"),
+            tooltip = L("Cambia los colores de vida, magia y aguante sin recargar la interfaz."),
+            choices = { "Grillo", "Aurora" }, default = arcDefaults.resourcePalette,
             getFunc = function() return saved.resourcePalette end,
             setFunc = applyPalette,
         },
         {
-            type = "checkbox", name = "Mostrar contador de DPS",
-            tooltip = "Daño del jugador y sus mascotas dividido entre el tiempo del combate, sumado sobre todos los enemigos. Conserva el resultado al terminar y se reinicia en el siguiente combate. Se oculta mientras cabalgas. Colores: blanco por debajo de 40.000, amarillo desde 40.000, naranja fuego desde 70.000 y cian desde 100.000.",
+            type = "checkbox", name = L("Mostrar contador de DPS"),
+            tooltip = L("Daño del jugador y sus mascotas dividido entre el tiempo del combate, sumado sobre todos los enemigos. Conserva el resultado al terminar y se reinicia en el siguiente combate. Se oculta mientras cabalgas. Colores: blanco por debajo de 40.000, amarillo desde 40.000, naranja fuego desde 70.000 y cian desde 100.000."),
             default = true,
             getFunc = function() return saved.showDps end,
             setFunc = function(value) saved.showDps = value end,
         },
         {
-            type = "slider", name = "Tamaño (%)", min = 65, max = 150, step = 1, default = arcDefaults.scale,
+            type = "slider", name = L("Tamaño (%)"), min = 65, max = 150, step = 1, default = arcDefaults.scale,
             getFunc = function() return saved.scale end,
             setFunc = function(value)
                 saved.scale = value
@@ -514,7 +524,7 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
             end,
         },
         {
-            type = "slider", name = "Separación", min = -60, max = 100, step = 1, default = arcDefaults.gap,
+            type = "slider", name = L("Separación"), min = -60, max = 100, step = 1, default = arcDefaults.gap,
             getFunc = function() return saved.gap end,
             setFunc = function(value)
                 saved.gap = value
@@ -522,23 +532,23 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
             end,
         },
         {
-            type = "button", name = "Restaurar ajustes",
+            type = "button", name = L("Restaurar ajustes"),
             func = function() SLASH_COMMANDS["/ggarcos"]("reset") end,
         },
     }
 
     if IsKeyboardUISupported() then
-        table.insert(options,{type="button",name="Desbloquear posición del HUD",func=function() setMoving(true) end})
-        table.insert(options,{type="button",name="Bloquear posición del HUD",func=function() setMoving(false) end})
+        table.insert(options,{type="button",name=L("Desbloquear posición del HUD"),func=function() setMoving(true) end})
+        table.insert(options,{type="button",name=L("Bloquear posición del HUD"),func=function() setMoving(false) end})
     end
-    table.insert(options,{type="header",name="Aguante de la montura"})
-    table.insert(options,{type="checkbox",name="Mostrar porcentaje",default=true,
+    table.insert(options,{type="header",name=L("Aguante de la montura")})
+    table.insert(options,{type="checkbox",name=L("Mostrar porcentaje"),default=true,
         getFunc=function() return saved.mountPercent end,
         setFunc=function(v) saved.mountPercent=v end})
-    table.insert(options,{type="checkbox",name="Ocultar al llegar al 100 %",default=false,
+    table.insert(options,{type="checkbox",name=L("Ocultar al llegar al 100 %"),default=false,
         getFunc=function() return saved.mountHideFull end,
         setFunc=function(v) saved.mountHideFull=v end})
-    table.insert(options,{type="slider",name="Posición vertical de la barra de montura",
+    table.insert(options,{type="slider",name=L("Posición vertical de la barra de montura"),
         min=0,max=300,step=1,default=arcDefaults.mountY,
         getFunc=function() return saved.mountY end,
         setFunc=function(v) saved.mountY=v placeMount() end})
@@ -592,7 +602,7 @@ InitializeResourceArcs = function(position, anchorSkillPanel, followArcs)
     runtime.Add("resources",100,function(now)
         suppressResources()
         local alive=not IsUnitDead("player")
-        local visible = alive and (moving or not ArePlayerWeaponsSheathed())
+        local visible = alive and runtime.ResourceStance()
         local mounted = alive and IsMounted()
         updateDps(now)
         local remaining = channelEnd - now
@@ -1215,22 +1225,13 @@ end
 local function RegisterSettings(arcOptions, placeArcs, IsHudMoving)
     local choices, values = {}, {}
     for index, palette in ipairs(palettes) do
-        values[index], choices[index] = palette[1], palette[2]
+        values[index], choices[index] = palette[1], L(palette[2])
     end
     local skillOptions = {
         {
-            type = "dropdown", name = "Fuente de letras y números",
-            choices = hudFonts,
-            getFunc = function() return settings.font or hudFonts[1] end,
-            setFunc = function(value) settings.font = value end,
-            default = hudFonts[1],
-            requiresReload = true,
-            tooltip = "Cambia la fuente de los textos y números de Grillo UI. Aplica el cambio recargando la interfaz.",
-        },
-        {
             type = "dropdown",
-            name = "Colores de los aros",
-            tooltip = "Elige el color de las dos ultis. La poción siempre usa el rojo de Fuego Infernal. Aplica los ajustes para recargar la interfaz.",
+            name = L("Colores de los aros"),
+            tooltip = L("Elige el color de las dos ultis. La poción siempre usa el rojo de Fuego Infernal. Aplica los ajustes para recargar la interfaz."),
             choices = choices,
             choicesValues = values,
             getFunc = function() return settings.palette end,
@@ -1239,13 +1240,13 @@ local function RegisterSettings(arcOptions, placeArcs, IsHudMoving)
             default = defaultPalette,
         },
         {
-            type = "slider", name = "Tamaño del panel (%)",
+            type = "slider", name = L("Tamaño del panel (%)"),
             min = 75, max = 175, step = 1, default = skillDefaults.scale * 100,
             getFunc = function() return math.floor(settings.scale * 100 + 0.5) end,
             setFunc = function(v) SetPanelScale(v) RefreshKeys() end,
         },
         {
-            type = "slider", name = "Posición horizontal del HUD",
+            type = "slider", name = L("Posición horizontal del HUD"),
             min = -1200, max = 1200, step = 1, default = skillDefaults.x,
             getFunc = function() return settings.x end,
             setFunc = function(value)
@@ -1255,7 +1256,7 @@ local function RegisterSettings(arcOptions, placeArcs, IsHudMoving)
             end,
         },
         {
-            type = "slider", name = "Posición vertical del HUD",
+            type = "slider", name = L("Posición vertical del HUD"),
             min = -1000, max = 0, step = 1, default = skillDefaults.y,
             getFunc = function() return settings.y end,
             setFunc = function(value)
@@ -1266,16 +1267,20 @@ local function RegisterSettings(arcOptions, placeArcs, IsHudMoving)
         },
     }
     return {
-        { type = "submenu", name = "Poción y habilidades máximas", controls = skillOptions },
-        { type = "submenu", name = "Arcos de recursos", controls = arcOptions },
+        { type = "submenu", name = L("Poción y habilidades máximas"), controls = skillOptions },
+        { type = "submenu", name = L("Arcos de recursos"), controls = arcOptions },
     }
 end
 
 function GrilloGamepadHUD.Initialize()
     settings = ZO_SavedVars:NewAccountWide("GGCirclesSV", 1, nil,
         skillDefaults)
+    if not settings.classicLayout072 then
+        settings.x,settings.y,settings.scale=skillDefaults.x,skillDefaults.y,skillDefaults.scale
+        settings.classicLayout072=true
+    end
     settings.font = settings.font or hudFonts[1]
-    hudFont=settings.font
+    hudFont=runtime.font or settings.font
     local palette = palettes[8]
     for _, choice in ipairs(palettes) do
         if choice[1] == settings.palette then

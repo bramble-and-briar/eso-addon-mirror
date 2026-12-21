@@ -619,6 +619,8 @@ function PRI.CreateSettingsWindow()
 
 						for i = 1, PRI.noteNum, 1 do
 							local label, icon = PRI.GetNoteLabel(i)
+							-- Before SetHidden: stopping the fade runs its callback, which hides the label
+							PRI.StopNoteFade(i)
 							label:SetHidden(not newValue)
 							icon:SetHidden(not newValue)
 						end

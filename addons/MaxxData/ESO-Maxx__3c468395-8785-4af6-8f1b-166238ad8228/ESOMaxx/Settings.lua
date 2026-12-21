@@ -14,13 +14,15 @@ local markerImages = {
 for index = 1, 78 do
 	markerImages[#markerImages + 1] = string.format("EsoUI/Art/Armory/BuildIcons/buildIcon_%d.dds", index)
 end
+local positionMarkerImages = { "EsoUI/Art/MapPins/UI-WorldMapPlayerPip.dds" }
+for _, image in ipairs(markerImages) do positionMarkerImages[#positionMarkerImages + 1] = image end
 local legacyMarkerImages = {
 	["EsoUI/Art/Compass/quest_icon_assisted.dds"] = true,
 	["EsoUI/Art/Compass/repeatableQuest_icon_assisted.dds"] = true,
 }
 
-local function MarkerIndex(path)
-	for index, image in ipairs(markerImages) do
+local function MarkerIndex(path, images)
+	for index, image in ipairs(images or markerImages) do
 		if image == path then return index end
 	end
 end
@@ -28,40 +30,58 @@ end
 local defaults = {
 	enabled = true,
 	experimentalEnabled = false,
+	mapMagnifierEnabled = true,
+	mapMagnifierMaximum = 500,
 	questMarkersEnabled = true,
 	questMotion = "Shrink",
-	questFlareMin = 72,
-	questFlareMax = 122,
-	questFlareTime = 1.5,
+	questFlareMin = 50,
+	questFlareMax = 150,
+	questFlareTime = 1,
 	flareSettingsMigrated = false,
-	mapWaypointEnabled = false,
+	mapWaypointEnabled = true,
 	mapWaypointMotion = "Grow",
-	mapFlareMin = 48,
-	mapFlareMax = 96,
-	mapFlareTime = 1.5,
+	mapFlareMin = 50,
+	mapFlareMax = 150,
+	mapFlareTime = 1,
+	positionPinFlareEnabled = true,
+	positionPinFlareDefaultMigrated = false,
+	positionPinFlareMotion = "Traveling",
+	positionPinFlareMarker = positionMarkerImages[1],
+	positionPinFlareMin = 50,
+	positionPinFlareSize = 150,
+	positionPinFlareDistance = 120,
+	positionPinFlareTime = 1,
+	positionPinFlareRed = 1,
+	positionPinFlareGreen = 1,
+	positionPinFlareBlue = 0,
+	positionPinFlareAlpha = 1,
 	count = 6,
 	diameter = 72,
 	spacing = 10,
-	stroke = 5,
+	stroke = 10,
 	interval = 0.25,
 	rainbow = false,
-	red = 1,
-	green = 0,
+	red = 0,
+	green = 1,
 	blue = 0,
 	alpha = 1,
 	waypointEnabled = true,
-	questCompassEnabled = false,
+	questCompassEnabled = true,
 	questCompassMarker = markerImages[1],
 	questCompassSize = 100,
 	questCompassOffset = -20,
 	questCompassUseImageColors = false,
-	questCompassRed = 1,
-	questCompassGreen = 0,
+	questCompassRed = 0,
+	questCompassGreen = 1,
 	questCompassBlue = 0,
 	questCompassAlpha = 1,
 	waypointDistanceEnabled = true,
 	questDistanceEnabled = false,
 	showPinDetails = false,
+	showPinType = false,
+	showPinDesc = false,
+	pinTextMigrated = false,
+	debuggingEnabled = false,
 	waypointWarnings = false,
 	waypointTextScale = 100,
 	waypointOffset = -100,
@@ -69,14 +89,15 @@ local defaults = {
 	waypointPointerOffset = -20,
 	waypointMarker = markerImages[1],
 	waypointUseImageColors = false,
-	waypointRed = 1,
+	waypointRed = 128 / 255,
 	waypointGreen = 0,
-	waypointBlue = 0,
+	waypointBlue = 128 / 255,
 	waypointAlpha = 1,
 	waypointColorMigrated = false,
 }
 
 local ranges = {
+	mapMagnifierMaximum = { 100, 500, 25 },
 	count = { 1, 12, 1 },
 	diameter = { 32, 200, 1 },
 	spacing = { 0, 30, 1 },
@@ -85,6 +106,8 @@ local ranges = {
 	questFlareMin = { 32, 530, 1 }, questFlareMax = { 32, 530, 1 },
 	mapFlareMin = { 32, 530, 1 }, mapFlareMax = { 32, 530, 1 },
 	questFlareTime = { 0.1, 24, 0.05 }, mapFlareTime = { 0.1, 24, 0.05 },
+	positionPinFlareMin = { 24, 200, 1 }, positionPinFlareSize = { 24, 200, 1 }, positionPinFlareDistance = { 8, 530, 1 },
+	positionPinFlareTime = { 0.1, 24, 0.05 },
 	waypointTextScale = { 50, 200, 10 },
 	waypointOffset = { -500, 500, 10 },
 	waypointSize = { 50, 300, 10 },
@@ -93,6 +116,8 @@ local ranges = {
 	questCompassRed = { 0, 1 }, questCompassGreen = { 0, 1 }, questCompassBlue = { 0, 1 }, questCompassAlpha = { 0, 1 },
 	red = { 0, 1 }, green = { 0, 1 }, blue = { 0, 1 }, alpha = { 0, 1 },
 	waypointRed = { 0, 1 }, waypointGreen = { 0, 1 }, waypointBlue = { 0, 1 }, waypointAlpha = { 0, 1 },
+	positionPinFlareRed = { 0, 1 }, positionPinFlareGreen = { 0, 1 },
+	positionPinFlareBlue = { 0, 1 }, positionPinFlareAlpha = { 0, 1 },
 }
 
 local function Fail(message)
@@ -111,12 +136,14 @@ local function Validate(key, value)
 				Fail("invalid increment for " .. key .. ": " .. tostring(value))
 			end
 		end
-	elseif key == "waypointMarker" or key == "questCompassMarker" then
-		if type(value) ~= "string" or not MarkerIndex(value) then Fail("unsupported waypoint marker: " .. tostring(value)) end
-	elseif key == "questMotion" or key == "mapWaypointMotion" then
-		if value ~= "Grow" and value ~= "Shrink" and value ~= "Static" then Fail("invalid " .. key .. ": " .. tostring(value)) end
-	elseif (key == "enabled" or key == "experimentalEnabled" or key == "questMarkersEnabled" or key == "rainbow" or key == "waypointEnabled"
-		or key == "flareSettingsMigrated" or key == "mapWaypointEnabled" or key == "waypointDistanceEnabled" or key == "questDistanceEnabled" or key == "showPinDetails" or key == "waypointWarnings" or key == "waypointColorMigrated" or key == "waypointUseImageColors" or key == "questCompassEnabled" or key == "questCompassUseImageColors") and type(value) ~= "boolean" then
+	elseif key == "waypointMarker" or key == "questCompassMarker" or key == "positionPinFlareMarker" then
+		local images = key == "positionPinFlareMarker" and positionMarkerImages or markerImages
+		if type(value) ~= "string" or not MarkerIndex(value, images) then Fail("unsupported image: " .. tostring(value)) end
+	elseif key == "questMotion" or key == "mapWaypointMotion" or key == "positionPinFlareMotion" then
+		if value ~= "Grow" and value ~= "Shrink" and value ~= "Static" and not (key == "positionPinFlareMotion" and value == "Traveling") then Fail("invalid " .. key .. ": " .. tostring(value)) end
+	elseif (key == "enabled" or key == "experimentalEnabled" or key == "mapMagnifierEnabled" or key == "questMarkersEnabled" or key == "rainbow" or key == "waypointEnabled"
+		or key == "showPinType" or key == "showPinDesc" or key == "pinTextMigrated" or key == "debuggingEnabled"
+		or key == "flareSettingsMigrated" or key == "mapWaypointEnabled" or key == "waypointDistanceEnabled" or key == "questDistanceEnabled" or key == "showPinDetails" or key == "waypointWarnings" or key == "waypointColorMigrated" or key == "waypointUseImageColors" or key == "questCompassEnabled" or key == "questCompassUseImageColors" or key == "positionPinFlareEnabled" or key == "positionPinFlareDefaultMigrated") and type(value) ~= "boolean" then
 		Fail("invalid " .. key .. ": " .. tostring(value))
 	end
 end
@@ -124,10 +151,10 @@ end
 local function Status(settings)
 	local reasons = {}
 	if not settings.enabled then reasons[#reasons + 1] = "ESO Maxx is off" end
-	if not settings.questMarkersEnabled then reasons[#reasons + 1] = "quest markers are off" end
+	if not settings.questMarkersEnabled then reasons[#reasons + 1] = "quest flares are off" end
 	if not settings.rainbow and settings.alpha == 0 then reasons[#reasons + 1] = "single color is transparent" end
-	if #reasons == 0 then return "Rings on" end
-	return "Rings off: " .. table.concat(reasons, "; ")
+	if #reasons == 0 then return "Flares on" end
+	return "Flares off: " .. table.concat(reasons, "; ")
 end
 
 local function Description(label, help)
@@ -144,7 +171,13 @@ function ESOMaxxInitializeSettings(onChange, version)
 	if not lib or type(lib.AddAddon) ~= "function" then
 		Fail("LibHarvensAddonSettings is required and must be enabled")
 	end
-	local saved = ZO_SavedVars:NewAccountWide("ESOMaxxSavedVariables", 1, nil, defaults)
+	local saved = ZO_SavedVars:NewAccountWide("ESOMaxxSavedVariables", 1, nil, {})
+	local fresh = saved.enabled == nil
+	saved = ZO_SavedVars:NewAccountWide("ESOMaxxSavedVariables", 1, nil, defaults)
+	if fresh then
+		saved.flareSettingsMigrated = true
+		saved.waypointColorMigrated = true
+	end
 	if legacyMarkerImages[saved.waypointMarker] and not MarkerIndex(saved.waypointMarker) then
 		markerImages[#markerImages + 1] = saved.waypointMarker
 	end
@@ -154,14 +187,30 @@ function ESOMaxxInitializeSettings(onChange, version)
 	if type(pointerOffset) == "number" and pointerOffset >= -1000 and pointerOffset <= 200 and pointerOffset % 10 == 0 then
 		pointerOffset = math.max(-850, math.min(100, pointerOffset))
 	end
+	local positionSize = saved.positionPinFlareSize
+	if type(positionSize) == "number" and positionSize > 200 and positionSize <= 300 and positionSize % 1 == 0 then
+		positionSize = 200
+	end
 	for key in pairs(defaults) do
 		if key == "waypointPointerOffset" then
 			Validate(key, pointerOffset)
+		elseif key == "positionPinFlareSize" then
+			Validate(key, positionSize)
 		elseif not ((key == "count" and legacyCountOff) or (key == "stroke" and legacyStrokeOff)) then
 			Validate(key, saved[key])
 		end
 	end
 	saved.waypointPointerOffset = pointerOffset
+	saved.positionPinFlareSize = positionSize
+	if saved.positionPinFlareMin > positionSize then Fail("position flare minimum exceeds maximum") end
+	if not saved.positionPinFlareDefaultMigrated then
+		saved.positionPinFlareEnabled = true
+		saved.positionPinFlareDefaultMigrated = true
+	end
+	if not saved.pinTextMigrated then
+		saved.showPinDesc = saved.showPinDetails
+		saved.pinTextMigrated = true
+	end
 	if legacyCountOff or legacyStrokeOff then
 		saved.questMarkersEnabled = false
 		if legacyCountOff then saved.count = 1 end
@@ -194,10 +243,18 @@ function ESOMaxxInitializeSettings(onChange, version)
 		if key == "questFlareMax" and value < saved.questFlareMin then saved.questFlareMin = value end
 		if key == "mapFlareMin" and value > saved.mapFlareMax then saved.mapFlareMax = value end
 		if key == "mapFlareMax" and value < saved.mapFlareMin then saved.mapFlareMin = value end
+		if key == "positionPinFlareMin" and value > saved.positionPinFlareSize then saved.positionPinFlareSize = value end
+		if key == "positionPinFlareSize" and value < saved.positionPinFlareMin then saved.positionPinFlareMin = value end
 		Changed()
 	end
 	local function Add(kind, label, help, key, extra)
 		local item = extra or {}
+		if item.unit == " UI units" then
+			item.unit = ""
+			if not help:find("UI units", 1, true) then help = help .. " Values are in UI units." end
+		elseif item.unit == " seconds" then
+			item.unit = "s"
+		end
 		item.type, item.label, item.tooltip = kind, label, Description(label, help)
 		item.getFunction = function() return saved[key] end
 		item.setFunction = function(value) Set(key, value) end
@@ -206,13 +263,18 @@ function ESOMaxxInitializeSettings(onChange, version)
 	end
 
 	local motionItems = { { name = "Grow" }, { name = "Shrink" }, { name = "Static" } }
+	local positionMotionItems = { { name = "Traveling" }, { name = "Grow" }, { name = "Shrink" }, { name = "Static" } }
 	local function AddMotion(label, key)
 		if not lib.ST_DROPDOWN then Fail("LibHarvensAddonSettings dropdown unavailable") end
+		local isPosition = key == "positionPinFlareMotion"
+		local items = isPosition and positionMotionItems or motionItems
+		local help = isPosition and "Traveling moves outward; Grow and Shrink change size and fade before restarting. Static stays at maximum size. Default: Traveling."
+			or "Choose Grow, Shrink, or Static. Static stays at the maximum size. Grow and Shrink fade briefly before restarting."
 		panel:AddSetting({ type = lib.ST_DROPDOWN, label = label,
-			tooltip = Description(label, "Choose Grow, Shrink, or Static. Static stays at the maximum size. Grow and Shrink fade briefly before restarting."),
-			items = motionItems, default = defaults[key],
+			tooltip = Description(label, help),
+			items = items, default = defaults[key],
 			getFunction = function()
-				for _, item in ipairs(motionItems) do if item.name == saved[key] then return item end end
+				for _, item in ipairs(items) do if item.name == saved[key] then return item end end
 			end,
 			setFunction = function(_, name) Set(key, name) end,
 		})
@@ -227,16 +289,17 @@ function ESOMaxxInitializeSettings(onChange, version)
 			return
 		end
 		local picker
+		local images = key == "positionPinFlareMarker" and positionMarkerImages or markerImages
 		local function MarkerDescription()
 			local legacy = legacyMarkerImages[saved[key]] and "\nPrevious selection; removed from the regular list as a duplicate." or ""
-			return Description(label, "Image " .. MarkerIndex(saved[key]) .. " of " .. #markerImages
+			return Description(label, "Image " .. MarkerIndex(saved[key], images) .. " of " .. #images
 				.. ": " .. saved[key] .. legacy .. "\nImages can resemble ESO target markers; choose one that is clear to you.")
 		end
-		picker = panel:AddSetting({ type = lib.ST_ICONPICKER, label = label, items = markerImages, default = 1,
+		picker = panel:AddSetting({ type = lib.ST_ICONPICKER, label = label, items = images, default = 1,
 			tooltip = MarkerDescription,
-			getFunction = function() return MarkerIndex(saved[key]) end,
+			getFunction = function() return MarkerIndex(saved[key], images) end,
 			setFunction = function(_, index, image)
-				if type(index) ~= "number" or markerImages[index] ~= image or not image then Fail("invalid marker selection: " .. tostring(index)) end
+				if type(index) ~= "number" or images[index] ~= image or not image then Fail("invalid image selection: " .. tostring(index)) end
 				Set(key, image)
 				if lib.list and type(lib.list.GetSelectedData) == "function" and lib.list:GetSelectedData() == picker then
 					if not GAMEPAD_TOOLTIPS or type(GAMEPAD_TOOLTIPS.LayoutSettingTooltip) ~= "function" or not GAMEPAD_LEFT_TOOLTIP then
@@ -250,65 +313,67 @@ function ESOMaxxInitializeSettings(onChange, version)
 	end
 
 	Add(lib.ST_CHECKBOX, "ESO Maxx", "Turn all ESO Maxx effects on or off. Default: On.", "enabled")
-	Add(lib.ST_CHECKBOX, "Experimental features", "Enable experimental compass and waypoint features. Remembered account-wide. Default: Off.", "experimentalEnabled")
-	Add(lib.ST_CHECKBOX, "Show Pin Details", "Show the centered quest or waypoint type and available description below its distance. Requires the corresponding distance option and Experimental features. Default: Off.", "showPinDetails")
-	Add(lib.ST_CHECKBOX, "Warning Messages", "Show direction and distance unavailable messages. Default: Off.", "waypointWarnings")
+	Add(lib.ST_CHECKBOX, "Show Pin Type", "Show the centered pin type in Distance +1. Requires the corresponding distance option. Default: Off.", "showPinType")
+	Add(lib.ST_CHECKBOX, "Show Pin Description", "Show ESO's description in Distance +1 when type is off, or Distance +2 when type is on. Empty descriptions leave the slot blank. Requires the corresponding distance option. Default: Off.", "showPinDesc")
 	Add(lib.ST_SLIDER, "Distance text size", "Scale quest and waypoint distance and pin details text. Default: 100%.", "waypointTextScale",
 		{ min = 50, max = 200, step = 10, format = "%.0f", unit = "%" })
 	Add(lib.ST_SLIDER, "Distance text vertical offset", "Move quest and waypoint distance relative to reticle: positive is up, negative is down. Details follow below. Default: -100 UI units.", "waypointOffset",
 		{ min = -500, max = 500, step = 10, format = "%.0f", unit = " UI units" })
+	local function AddQuestSection()
 	panel:AddSetting({ type = lib.ST_SECTION, label = "Quest Flares", tooltip = Description("Quest Flares", "Quest map and compass settings.") })
 	panel:AddSetting({ type = lib.ST_LABEL, label = "World Map", canSelect = false, tooltip = Description("World Map", "World-map flare settings.") })
 	panel:AddSetting({ type = lib.ST_LABEL, label = function() return Status(saved) end, canSelect = true,
-		tooltip = function() return Description(Status(saved), "Rings require ESO Maxx and Quest markers on, and a visible color.") end })
-	Add(lib.ST_CHECKBOX, "Quest markers", "Show quest marker rings independently of waypoint features. Default: On.", "questMarkersEnabled")
+		tooltip = function() return Description(Status(saved), "Quest flares require ESO Maxx and Quest flares on, and a visible color.") end })
+	Add(lib.ST_CHECKBOX, "Quest flares", "Show quest flares independently of waypoint features. Default: On.", "questMarkersEnabled")
 	AddMotion("Quest flare motion", "questMotion")
-	Add(lib.ST_SLIDER, "Quest flare minimum size", "Minimum point flare diameter. Areas start outside their boundary. Raising this above the maximum also raises the maximum. Default: 72 UI units.", "questFlareMin",
+	Add(lib.ST_SLIDER, "Quest flare minimum size", "Minimum point size. For areas, the difference between sizes controls the outline even in Static. Raising this above maximum also raises maximum. Default: 50 UI units.", "questFlareMin",
 		{ min = 32, max = 530, step = 1, format = "%.0f", unit = " UI units" })
-	Add(lib.ST_SLIDER, "Quest flare maximum size", "Maximum point flare diameter. Areas grow outward by the difference between sizes. Lowering this below the minimum also lowers the minimum. Default: 122 UI units.", "questFlareMax",
+	Add(lib.ST_SLIDER, "Quest max / static size", "Maximum point flare diameter, also used for Static. Areas extend by the difference between sizes. Lowering this below minimum also lowers minimum. Default: 150 UI units.", "questFlareMax",
 		{ min = 32, max = 530, step = 1, format = "%.0f", unit = " UI units" })
-	Add(lib.ST_SLIDER, "Quest flare travel time", "Seconds from minimum to maximum or maximum to minimum. Default: 1.50 seconds.", "questFlareTime",
+	Add(lib.ST_SLIDER, "Quest flare travel time", "Seconds per Grow or Shrink cycle. Also controls rainbow color changes, including in Static. Default: 1.00 second.", "questFlareTime",
 		{ min = 0.1, max = 24, step = 0.05, format = "%.2f", unit = " seconds" })
-	Add(lib.ST_SLIDER, "Stroke width", "Ring thickness. Default: 5 UI units.", "stroke",
+	Add(lib.ST_SLIDER, "Stroke width", "Quest flare outline thickness. Default: 10 UI units.", "stroke",
 		{ min = 1, max = 15, step = 1, format = "%.0f", unit = " UI units" })
 	Add(lib.ST_CHECKBOX, "Rainbow colors", "Change color each quest flare travel-time cycle when on; use the single color when off. Default: Off.", "rainbow")
 	panel:AddSetting({
 		type = lib.ST_COLOR, label = "Single color",
-		tooltip = Description("Single color", "Ring color when rainbow is off. Default: opaque red. Fully transparent hides single-color rings."),
+		tooltip = Description("Single color", "Quest flare color when rainbow is off. Default: opaque green. Fully transparent hides single-color flares."),
 		getFunction = function() return saved.red, saved.green, saved.blue, saved.alpha end,
 		setFunction = function(r, g, b, a)
 			Validate("red", r) Validate("green", g) Validate("blue", b) Validate("alpha", a)
 			saved.red, saved.green, saved.blue, saved.alpha = r, g, b, a
 			Changed()
 		end,
-		default = { 1, 0, 0, 1 },
+		default = { 0, 1, 0, 1 },
 	})
 	panel:AddSetting({ type = lib.ST_LABEL, label = "Compass", canSelect = false, tooltip = Description("Compass", "Quest compass settings.") })
-	Add(lib.ST_CHECKBOX, "Quest compass cue", "Show experimental quest images below the compass using available quest positions. Default: Off.", "questCompassEnabled")
+	Add(lib.ST_CHECKBOX, "Quest compass cue", "Show available assisted-quest images below the compass. Default: On.", "questCompassEnabled")
 	AddMarkerPicker("Quest marker style", "questCompassMarker")
 	Add(lib.ST_SLIDER, "Quest pointer size", "Size of the quest image. Default: 100%.", "questCompassSize", { min = 50, max = 300, step = 10, format = "%.0f", unit = "%" })
 	Add(lib.ST_SLIDER, "Quest pointer vertical offset", "Relative to compass bottom: positive is up, negative is down. Default: -20 UI units.", "questCompassOffset", { min = -850, max = 100, step = 10, format = "%.0f", unit = " UI units" })
 	Add(lib.ST_CHECKBOX, "Quest use image colors", "Show original image colors instead of the selected tint. Transparency still applies. Default: Off.", "questCompassUseImageColors")
-	panel:AddSetting({ type = lib.ST_COLOR, label = "Quest pointer color", tooltip = Description("Quest pointer color", "Quest image tint and transparency. Default: opaque red."),
+	panel:AddSetting({ type = lib.ST_COLOR, label = "Quest pointer color", tooltip = Description("Quest pointer color", "Quest image tint and transparency. Default: opaque green."),
 		getFunction = function() return saved.questCompassRed, saved.questCompassGreen, saved.questCompassBlue, saved.questCompassAlpha end,
 		setFunction = function(r, g, b, a)
 			Validate("questCompassRed", r) Validate("questCompassGreen", g) Validate("questCompassBlue", b) Validate("questCompassAlpha", a)
 			saved.questCompassRed, saved.questCompassGreen, saved.questCompassBlue, saved.questCompassAlpha = r, g, b, a
 			Changed()
-		end, default = { 1, 0, 0, 1 } })
-	Add(lib.ST_CHECKBOX, "Quest distance", "Show the distance reported for a centered assisted quest pin. Uses the shared distance text size and offset. Requires Experimental features. Default: Off.", "questDistanceEnabled")
-	panel:AddSetting({ type = lib.ST_SECTION, label = "My Waypoint", tooltip = Description("My Waypoint", "Experimental map highlight, pointer and distance settings.") })
+		end, default = { 0, 1, 0, 1 } })
+	Add(lib.ST_CHECKBOX, "Quest distance", "Show the distance reported for a centered assisted quest pin. Uses the shared distance text size and offset. Default: Off.", "questDistanceEnabled")
+	end
+	local function AddWaypointSection()
+	panel:AddSetting({ type = lib.ST_SECTION, label = "My Waypoint", tooltip = Description("My Waypoint", "Personal waypoint map flare, pointer and distance settings.") })
 	panel:AddSetting({ type = lib.ST_LABEL, label = "World Map", canSelect = false, tooltip = Description("World Map", "World-map waypoint settings.") })
-	Add(lib.ST_CHECKBOX, "World map waypoint highlight", "Show a separate waypoint-shaped map flare using the pointer color and transparency. Fully transparent is invisible. Its outline grows thicker with size. Requires Experimental features. Default: Off.", "mapWaypointEnabled")
+	Add(lib.ST_CHECKBOX, "World map waypoint flare", "Show a separate waypoint-shaped map flare using the pointer color and transparency. Fully transparent is invisible. Its outline grows thicker with size. Default: On.", "mapWaypointEnabled")
 	AddMotion("World map waypoint flare motion", "mapWaypointMotion")
-	Add(lib.ST_SLIDER, "Waypoint flare minimum size", "Minimum map flare size. Raising this above the maximum also raises the maximum. Default: 48 UI units.", "mapFlareMin",
+	Add(lib.ST_SLIDER, "Waypoint flare minimum size", "Minimum for Grow and Shrink. Raising this above maximum also raises maximum. Default: 50 UI units.", "mapFlareMin",
+		{ min = 32, max = 530, step = 1, format = "%.0f", unit = " UI units", disable = function() return saved.mapWaypointMotion == "Static" end })
+	Add(lib.ST_SLIDER, "Waypoint max / static size", "Maximum map flare size, also used for Static. Lowering this below minimum also lowers minimum. Default: 150 UI units.", "mapFlareMax",
 		{ min = 32, max = 530, step = 1, format = "%.0f", unit = " UI units" })
-	Add(lib.ST_SLIDER, "Waypoint flare maximum size", "Maximum map flare size. Lowering this below the minimum also lowers the minimum. Default: 96 UI units.", "mapFlareMax",
-		{ min = 32, max = 530, step = 1, format = "%.0f", unit = " UI units" })
-	Add(lib.ST_SLIDER, "Waypoint flare travel time", "Seconds from minimum to maximum or maximum to minimum. Default: 1.50 seconds.", "mapFlareTime",
-		{ min = 0.1, max = 24, step = 0.05, format = "%.2f", unit = " seconds" })
+	Add(lib.ST_SLIDER, "Waypoint flare travel time", "Seconds from minimum to maximum or maximum to minimum. Default: 1.00 second.", "mapFlareTime",
+		{ min = 0.1, max = 24, step = 0.05, format = "%.2f", unit = " seconds", disable = function() return saved.mapWaypointMotion == "Static" end })
 	panel:AddSetting({ type = lib.ST_LABEL, label = "Compass", canSelect = false, tooltip = Description("Compass", "Waypoint compass settings.") })
-	Add(lib.ST_CHECKBOX, "Waypoint compass cue", "Show the experimental pointer. Default: On.", "waypointEnabled")
+	Add(lib.ST_CHECKBOX, "Waypoint compass cue", "Show the personal waypoint pointer. Default: On.", "waypointEnabled")
 	AddMarkerPicker("Waypoint marker style", "waypointMarker")
 	Add(lib.ST_SLIDER, "Waypoint pointer size", "Size of the waypoint image. Default: 100%.", "waypointSize",
 		{ min = 50, max = 300, step = 10, format = "%.0f", unit = "%" })
@@ -317,17 +382,56 @@ function ESOMaxxInitializeSettings(onChange, version)
 	Add(lib.ST_CHECKBOX, "Use image colors", "Show the image's original colors when on; apply the pointer color when off. Transparency still applies. Default: Off.", "waypointUseImageColors")
 	panel:AddSetting({
 		type = lib.ST_COLOR, label = "Waypoint pointer color",
-		tooltip = Description("Waypoint pointer color", "Tint used when Use image colors is off. Transparency applies in either mode. Independent of rings. Default: opaque red."),
+		tooltip = Description("Waypoint pointer color", "Tint used when Use image colors is off. Transparency applies in either mode. Independent of quest flares. Default: opaque purple (#800080)."),
 		getFunction = function() return saved.waypointRed, saved.waypointGreen, saved.waypointBlue, saved.waypointAlpha end,
 		setFunction = function(r, g, b, a)
 			Validate("waypointRed", r) Validate("waypointGreen", g) Validate("waypointBlue", b) Validate("waypointAlpha", a)
 			saved.waypointRed, saved.waypointGreen, saved.waypointBlue, saved.waypointAlpha = r, g, b, a
 			Changed()
 		end,
-		default = { 1, 0, 0, 1 },
+		default = { 128 / 255, 0, 128 / 255, 1 },
 	})
-	Add(lib.ST_CHECKBOX, "Waypoint distance", "Show experimental centered waypoint distance independently of the pointer. Default: On.", "waypointDistanceEnabled")
-	panel:AddSetting({ type = lib.ST_SECTION, subMenu = false, label = "Version: " .. version,
+	Add(lib.ST_CHECKBOX, "Waypoint distance", "Show centered personal waypoint distance independently of the pointer. Default: On.", "waypointDistanceEnabled")
+	end
+	local function AddPositionSection()
+	panel:AddSetting({ type = lib.ST_SECTION, label = "Position Pin", tooltip = Description("Position Pin", "World-map flare for the player position pin.") })
+	Add(lib.ST_CHECKBOX, "Position pin flare", "Show the player position flare. Default: On.", "positionPinFlareEnabled")
+	AddMotion("Flare Type", "positionPinFlareMotion")
+	AddMarkerPicker("Position flare style", "positionPinFlareMarker")
+	Add(lib.ST_SLIDER, "Position flare minimum size", "Minimum size for Grow and Shrink. Raising it above maximum also raises maximum. Default: 50 UI units.", "positionPinFlareMin",
+		{ min = 24, max = 200, step = 1, format = "%.0f", unit = " UI units", disable = function() return saved.positionPinFlareMotion == "Traveling" or saved.positionPinFlareMotion == "Static" end })
+	Add(lib.ST_SLIDER, "Position max / fixed size", "Maximum size for Grow and Shrink; fixed size for Traveling and Static. Lowering it below minimum also lowers minimum. Default: 150 UI units.", "positionPinFlareSize",
+		{ min = 24, max = 200, step = 1, format = "%.0f", unit = " UI units" })
+	Add(lib.ST_SLIDER, "Position flare travel distance", "Traveling distance before resetting near the native player pin. Symbolic positions stay centered. Default: 120 UI units.", "positionPinFlareDistance",
+		{ min = 8, max = 530, step = 1, format = "%.0f", unit = " UI units", disable = function() return saved.positionPinFlareMotion ~= "Traveling" end })
+	Add(lib.ST_SLIDER, "Position flare travel time", "Seconds for a Traveling trip or a Grow or Shrink cycle. Default: 1.00 second.", "positionPinFlareTime",
+		{ min = 0.1, max = 24, step = 0.05, format = "%.2f", unit = " seconds", disable = function() return saved.positionPinFlareMotion == "Static" end })
+	panel:AddSetting({ type = lib.ST_COLOR, label = "Position color tint", tooltip = Description("Position color tint", "Tint for the selected image; its original colors can affect the result. Fully transparent hides the flare. Default: opaque yellow."),
+		getFunction = function() return saved.positionPinFlareRed, saved.positionPinFlareGreen, saved.positionPinFlareBlue, saved.positionPinFlareAlpha end,
+		setFunction = function(r, g, b, a)
+			Validate("positionPinFlareRed", r) Validate("positionPinFlareGreen", g) Validate("positionPinFlareBlue", b) Validate("positionPinFlareAlpha", a)
+			saved.positionPinFlareRed, saved.positionPinFlareGreen, saved.positionPinFlareBlue, saved.positionPinFlareAlpha = r, g, b, a
+			Changed()
+		end, default = { 1, 1, 0, 1 } })
+	end
+	local function AddAboutSection()
+	panel:AddSetting({ type = lib.ST_SECTION, label = "About...", tooltip = Description("About...", "Version, experimental feature and diagnostic controls.") })
+	panel:AddSetting({ type = lib.ST_LABEL, label = "Version: " .. version, canSelect = true,
 		tooltip = "Version: " .. version .. "\n\nInstalled ESO Maxx version." })
+	Add(lib.ST_CHECKBOX, "Experimental features", "Allow unfinished or experimental features to run. Individual feature switches remain available. Remembered account-wide. Default: Off.", "experimentalEnabled")
+	Add(lib.ST_CHECKBOX, "Debugging", "Show a six-line diagnostic below the compass, refreshed once per second while the compass is visible. Reports first-rejection counts and centered pin type numbers, not names or coordinates. A * marks a suppressed centered pin. Does not require Experimental Features. Default: Off.", "debuggingEnabled")
+	Add(lib.ST_CHECKBOX, "Warning Messages", "Show direction and distance unavailable messages. Default: Off. Essential feature errors are always reported.", "waypointWarnings")
+	end
+	local function AddMagnifierSection()
+		panel:AddSetting({ type = lib.ST_SECTION, label = "Map Magnifier", tooltip = Description("Map Magnifier", "Experimental world-map zoom settings.") })
+		Add(lib.ST_CHECKBOX, "Map magnifier", "Increase world-map zoom. Requires Experimental features. Default: On.", "mapMagnifierEnabled")
+		Add(lib.ST_SLIDER, "Maximum zoom", "Maximum relative to ESO's normal maximum for the current map. 100% is normal; 500% is five times normal. Default: 500%.", "mapMagnifierMaximum",
+			{ min = 100, max = 500, step = 25, format = "%.0f", unit = "%" })
+	end
+	AddAboutSection()
+	AddMagnifierSection()
+	AddWaypointSection()
+	AddPositionSection()
+	AddQuestSection()
 	return saved
 end

@@ -1,15 +1,12 @@
 AI DISCLOSURE
 
-The code for TrialPositions was created largely with the assistance of AI using
-ChatGPT ("vibe-coded"), with only a few manual wording and language adjustments
-made by the author.
+TrialPositions was developed primarily using AI, with the help of a custom development framework (ESO AI Dev Kit) created by the author to standardize and maintain code quality, documentation, version history, and future development as consistently as possible.
 
-The author has no programming knowledge and does not fully understand the
-underlying code or its implementation.
+The author tests the add-on in-game but has no formal programming background and cannot independently verify all aspects of the underlying code. The development framework helps improve consistency and code quality but does not replace an independent technical audit or guarantee error-free operation.
 
-The add-on has been tested in-game through practical use. However, the author
-cannot guarantee that the code is error-free, reliable, or fully functional in
-every situation, as the code has not been independently developed or technically
-verified by the author.
+Beginning with version 2.0.1 of the add-on, this document will include information about the AI tools, models, and development framework used in the creation and modification of this add-on.
 
 Use this add-on at your own discretion.
+
+AI DEVELOPMENT HISTORY (newest first)
+- 2026-12-21 | TrialPositions v2.1 | AI model(s): OpenAI / ChatGPT GPT-6 (implementation and release review; exact model revision not exposed) | Development kit: TrialPositions AI Dev Kit v1.16

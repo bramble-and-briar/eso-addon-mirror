@@ -26,12 +26,12 @@
             </OnMouseUp>
 
             <Controls>
-                <Texture name="$(parent)Highlight" textureFile="EsoUI/Art/Miscellaneous/listItem_selectedHighlight.dds" hidden="true">
+                <Texture name="$(parent)Highlight" textureFile="EsoUI/Art/Miscellaneous/listItem_selectedHighlight.dds" layer="BACKGROUND" hidden="true">
                     <AnchorFill />
                     <TextureCoords left="0" right="1" top="0" bottom=".625" />
                 </Texture>
 
-                <Texture name="$(parent)Icon">
+                <Texture name="$(parent)Icon" layer="OVERLAY">
                     <Dimensions x="48" y="48" />
                     <Anchor point="LEFT" offsetX="12" />
                 </Texture>

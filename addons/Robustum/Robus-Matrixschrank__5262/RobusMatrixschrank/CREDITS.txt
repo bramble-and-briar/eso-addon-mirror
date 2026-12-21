@@ -1,0 +1,12 @@
+Robus´Matrixschrank – Credits
+
+Autor / Author: Robustum
+
+DE: Dieses Addon wurde von Robustum mit Unterstützung von ChatGPT entwickelt. KI wurde bei der Programmierung, Gestaltung, Fehlerbehebung, Optimierung und Dokumentation eingesetzt. Die Funktionsprüfung im Spiel erfolgt durch Robustum.
+EN: This add-on was developed by Robustum with assistance from ChatGPT. AI was used for programming, design, debugging, optimization and documentation. In-game functionality is tested by Robustum.
+
+LibFoodDrinkBuff – Baertram (separate dependency, version 19+)
+https://www.esoui.com/downloads/info1902-LibFoodDrinkBuff.html
+
+DE: Vielen Dank an Baertram für die Hinweise beim ESOUI-Review. ESO-Spielinhalte, Symbole und Sounds gehören ihren jeweiligen Rechteinhabern.
+EN: Thanks to Baertram for the ESOUI review feedback. ESO game content, icons and sounds belong to their respective rights holders.

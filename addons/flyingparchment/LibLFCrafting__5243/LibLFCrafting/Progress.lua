@@ -238,20 +238,14 @@ local function WatchBackpack(enable)
         EVENT_MANAGER:RegisterForEvent(bagKey, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, BackpackChanged)
         EVENT_MANAGER:AddFilterForEvent(bagKey, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
         EVENT_MANAGER:RegisterForEvent(bagKey, EVENT_INVENTORY_FULL_UPDATE, BackpackChanged)
-
-        if EVENT_INVENTORY_BAG_CAPACITY_CHANGED then
-            EVENT_MANAGER:RegisterForEvent(bagKey, EVENT_INVENTORY_BAG_CAPACITY_CHANGED, BackpackChanged)
-        end
+        EVENT_MANAGER:RegisterForEvent(bagKey, EVENT_INVENTORY_BAG_CAPACITY_CHANGED, BackpackChanged)
 
         UpdateBag()
     else
         pending = nil
         EVENT_MANAGER:UnregisterForEvent(bagKey, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
         EVENT_MANAGER:UnregisterForEvent(bagKey, EVENT_INVENTORY_FULL_UPDATE)
-
-        if EVENT_INVENTORY_BAG_CAPACITY_CHANGED then
-            EVENT_MANAGER:UnregisterForEvent(bagKey, EVENT_INVENTORY_BAG_CAPACITY_CHANGED)
-        end
+        EVENT_MANAGER:UnregisterForEvent(bagKey, EVENT_INVENTORY_BAG_CAPACITY_CHANGED)
     end
 end
 

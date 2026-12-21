@@ -25,6 +25,7 @@ local function InStore() return SCENE_MANAGER:IsShowing("market") end
 -- 2026.12.17.08 (Albert: "check for armory assistant ... an option to auto summon it and put a
 -- button to summon it on that part of the checklist like banker")
 local helperBtn, helperCalled
+local bankerWait = false                     -- 2026.12.20.05: a recheck is already set
 local bankerCalled, bankerTries = false, 0   -- 2026.12.19.03 (Albert: "let's get it to auto summon the banker too")
 
 -- Your armory assistant (an assistant collectible that names the armory), or nil.
@@ -65,7 +66,7 @@ function A.CallAssistant(id, quiet)
     end
     local why = A.AssistantBlocked(id)
     if why then
-        if not quiet then ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, GetString(FURYSARMORY_CAN_T_CALL_YOUR_ASSISTANT_HERE) .. why) end
+        if not quiet then ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, zo_strformat(GetString(FURYSARMORY_CANT_CALL_YOUR_ASSISTANT_HERE), tostring(why))) end
         return false
     end
     UseCollectible(id, GAMEPLAY_ACTOR_CATEGORY_PLAYER)
@@ -105,14 +106,14 @@ local GUILD_HALL_OWNER, GUILD_HALL_HOUSE = "@Furyous", 129   -- nUber Guild Hall
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
 
 local STEPS = {
-    { key = "armory",     name = GetString(FURYSARMORY_ARMORY_2) },
-    { key = "curse",      name = GetString(FURYSARMORY_CURSE_2) },
-    { key = "mundus",     name = GetString(FURYSARMORY_MUNDUS_2) },
+    { key = "armory",     name = GetString(SI_ARMORY_TITLE) },
+    { key = "curse",      name = GetString(SI_GAMEPAD_ARMORY_CURSE_HEADER) },
+    { key = "mundus",     name = GetString(SI_STATS_MUNDUS_TITLE) },
     { key = "champion",   name = GetString(FURYSARMORY_CHAMPION_POINTS_4) },
     { key = "skills",     name = GetString(FURYSARMORY_SKILLS_AND_BARS) },
-    { key = "scribe",     name = GetString(FURYSARMORY_SCRIBE_STEP) },
+    { key = "scribe",     name = GetString(SI_SCRIBING_TITLE) },
     { key = "gear",       name = GetString(FURYSARMORY_GEAR_4) },
-    { key = "attributes", name = GetString(FURYSARMORY_ATTRIBUTES_3) },
+    { key = "attributes", name = GetString(SI_STATS_ATTRIBUTES) },
     { key = "role",       name = GetString(FURYSARMORY_ROLE_3) },
 }
 
@@ -136,10 +137,9 @@ local function Evaluate(target, live)
     if free then
         -- 2026.12.16.16 (AP1): the base it was made on, as a recommendation
         local made = target.curse ~= nil and A.ArmorySlotFor(target)
-        st.armory = { state = "done", how = GetString(FURYSARMORY_ANY_BASE_A_SHARED_BUILD_GOES)
-            .. A.BaseText(target) .. (made and (GetString(FURYSARMORY_ARMORY_BUILD) .. made.name .. ")") or "") .. GetString(FURYSARMORY_THE_BASE_IT_WAS_MADE_ON) }
+        st.armory = { state = "done", how = zo_strformat(GetString(FURYSARMORY_ANY_BASE_A_SHARED_BUILD_GOES_ON), tostring(A.BaseText(target)), tostring((made and (zo_strformat(GetString(FURYSARMORY_ARMORY_BUILD_3), tostring(made.name))) or ""))) }
     elseif baseOk then
-        st.armory = { state = "done", how = GetString(FURYSARMORY_YOU_ARE_ON_ITS_BASE) .. A.BaseText(target) .. "." }
+        st.armory = { state = "done", how = zo_strformat(GetString(FURYSARMORY_YOU_ARE_ON_ITS_BASE_2), tostring(A.BaseText(target))) }
         -- 2026.12.17.15: say so when the base holds more than curse and mundus
         local extra = slot and A.ArmoryExtrasText(slot)
         if extra then st.armory.how = st.armory.how .. " " .. extra end
@@ -159,19 +159,19 @@ local function Evaluate(target, live)
     if mundusSlot then
         st.curse = { state = "todo", how = GetString(FURYSARMORY_CLEAN_AFTER_THE_ARMORY_BUILD_THE) }
     elseif curseOk then
-        st.curse = { state = "done", how = GetString(FURYSARMORY_YOU_ARE) .. A.CurseName(live.curse) .. "." }
+        st.curse = { state = "done", how = zo_strformat(GetString(FURYSARMORY_YOU_ARE_2), tostring(A.CurseName(live.curse))) }
         -- 2026.12.17.21 (Albert: it "did finish the rest of the work with the store open"): the
         -- load waits for the Crown Store to close, and says so
         if cureShown and not started and InStore() then
-            st.curse.how = st.curse.how .. GetString(FURYSARMORY_CLOSE_THE_CROWN_STORE_ESC_OR)
+            st.curse.how = zo_strformat(GetString(FURYSARMORY_CLOSE_THE_CROWN_STORE_ESC_OR_ALT), tostring(st.curse.how))
         end
     elseif slot then
-        st.curse = { state = "todo", how = A.CurseName(target.curse) .. GetString(FURYSARMORY_COMES_WITH_THE_ARMORY_BUILD) }
+        st.curse = { state = "todo", how = zo_strformat(GetString(FURYSARMORY_COMES_WITH_THE_ARMORY_BUILD_2), tostring(A.CurseName(target.curse))) }
     elseif target.curse == CURSE_TYPE_NONE then
         st.cure = true
         st.curse = { state = "todo", how = GetString(FURYSARMORY_CROWN_STORE_VAMPIRE_WEREWOLF_CURE_FREE) }
     else
-        st.curse = { state = "todo", how = GetString(FURYSARMORY_NEEDS) .. A.CurseName(target.curse) .. GetString(FURYSARMORY_SAVE_IT_IN_AN_ARMORY_BUILD) }
+        st.curse = { state = "todo", how = zo_strformat(GetString(FURYSARMORY_NEEDS_SAVE_IT_IN_AN_ARMORY_BUILD), tostring(A.CurseName(target.curse))) }
     end
 
     -- mundus
@@ -179,17 +179,17 @@ local function Evaluate(target, live)
     -- 2026.12.16.01/.02 (EH3, SB6): a build from ESO-Hub or another character names the mundus it
     -- was made with; a reminder only, never in the way of the load
     if target.hubMundus and not target.anyBase and A.MundusText(live.mundus) ~= A.MundusText(target.hubMundus) then
-        st.mundus = { state = "skip", how = GetString(FURYSARMORY_THIS_BUILD_WAS_MADE_WITH) .. A.MundusText(target.hubMundus) .. GetString(FURYSARMORY_VISIT_THAT_STONE_IF_YOU_WANT) }
+        st.mundus = { state = "skip", how = zo_strformat(GetString(FURYSARMORY_THIS_BUILD_WAS_MADE_WITH_VISIT_THAT), tostring(A.MundusText(target.hubMundus))) }
     elseif free then
-        st.mundus = { state = "done", how = GetString(FURYSARMORY_ANY_BASE_YOU_HAVE) .. A.MundusText(live.mundus) .. "." }
+        st.mundus = { state = "done", how = zo_strformat(GetString(FURYSARMORY_ANY_BASE_YOU_HAVE_2), tostring(A.MundusText(live.mundus))) }
     elseif #(target.mundus or {}) == 0 then
         st.mundus = { state = "skip", how = GetString(FURYSARMORY_SAVED_WITH_NO_MUNDUS) }
     elseif mundusOk then
-        st.mundus = { state = "done", how = GetString(FURYSARMORY_YOU_HAVE) .. stones .. "." }
+        st.mundus = { state = "done", how = zo_strformat(GetString(FURYSARMORY_YOU_HAVE_3), tostring(stones)) }
     elseif slot or mundusSlot then
-        st.mundus = { state = "todo", how = stones .. GetString(FURYSARMORY_COMES_WITH_THE_ARMORY_BUILD) }
+        st.mundus = { state = "todo", how = zo_strformat(GetString(FURYSARMORY_COMES_WITH_THE_ARMORY_BUILD_2), tostring(stones)) }
     else
-        st.mundus = { state = "todo", how = GetString(FURYSARMORY_VISIT_THE) .. stones .. (#target.mundus > 1 and GetString(FURYSARMORY_MUNDUS_STONES) or GetString(FURYSARMORY_MUNDUS_STONE)) .. GetString(FURYSARMORY_MOST_GUILD_HALLS_HAVE_MUNDUS_STONES) }
+        st.mundus = { state = "todo", how = ((#target.mundus > 1) and zo_strformat(GetString(FURYSARMORY_VISIT_THE_MUNDUS_STONES_MOST_GUILD_HALLS), tostring(stones)) or zo_strformat(GetString(FURYSARMORY_VISIT_THE_MUNDUS_STONE_MOST_GUILD_HALLS), tostring(stones))) }
         st.travel = true
     end
 
@@ -211,11 +211,9 @@ local function Evaluate(target, live)
             st.cpWait = true
             -- 2026.12.17.02: auto load only a build saved with no points spent (that is what frees them)
             if slot and A.ArmoryCpSpent(slot.slot) == 0 then st.cpSlot = slot.slot end
-            local where = slot and (GetString(FURYSARMORY_ARMORY_BUILD_2) .. slot.name .. GetString(FURYSARMORY_SLOT_5) .. slot.slot .. ")") or GetString(FURYSARMORY_YOUR_BASE)
+            local where = slot and (zo_strformat(GetString(FURYSARMORY_ARMORY_BUILD_SLOT), tostring(slot.name), tostring(slot.slot))) or GetString(FURYSARMORY_YOUR_BASE)
             local zero = slot and A.ArmoryCpSpent(slot.slot) == 0
-            lines[#lines + 1] = GetString(FURYSARMORY_LOAD_2) .. where .. GetString(FURYSARMORY_AT_THE_ARMORY_FREE_TO_GET)
-                .. ((slot and not zero) and (GetString(FURYSARMORY_THAT_BUILD_HAS_POINTS_SPENT_SAVE)) or "")
-                .. GetString(FURYSARMORY_OR_PRESS_LOAD_THE_REST_NOW)
+            lines[#lines + 1] = (((slot and not zero)) and zo_strformat(GetString(FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET), tostring(where)) or zo_strformat(GetString(FURYSARMORY_LOAD_AT_THE_ARMORY_FREE_TO_GET_2), tostring(where)))
         end
         st.champion = { state = "todo", how = table.concat(lines, " ") }
     elseif not IsChampionSystemUnlocked() then
@@ -288,18 +286,14 @@ local function Evaluate(target, live)
         end
         local back = storage and A.Storage().putBack
         if left == 0 then
-            st.gear = { state = "done", how = GetString(FURYSARMORY_ON_WITH_A_NEAR_MATCH_ANOTHER) .. table.concat(near, ", ") .. "." }
+            st.gear = { state = "done", how = zo_strformat(GetString(FURYSARMORY_ON_WITH_A_NEAR_MATCH_ANOTHER_ENCHANT), table.concat(near, ", ")) }
         elseif open > 0 then
-            st.gear = { state = "todo", how = zo_strformat(GetString(FURYSARMORY_OUT_OF_THE_BANK_AND_ON_2),
-                open == 1 and (GetString(FURYSARMORY_N1_PIECE_COMES)) or (open .. GetString(FURYSARMORY_PIECES_COME)), open == 1 and (GetString(FURYSARMORY_GOES)) or GetString(FURYSARMORY_GO), open == 1 and (GetString(FURYSARMORY_ITSELF)) or GetString(FURYSARMORY_THEMSELVES),
-                back and (GetString(FURYSARMORY_THE_LAST_VARIATION_S_GEAR_GOES)) or "") }
+            st.gear = { state = "todo", how = ((open == 1) and zo_strformat(GetString(FURYSARMORY_1_PIECE_COMES_OUT_OF_THE_BANK), back and (GetString(FURYSARMORY_THE_LAST_VARIATION_S_GEAR_GOES)) or "") or zo_strformat(GetString(FURYSARMORY_OUT_OF_THE_BANK_AND_GO_ON), (zo_strformat(GetString(FURYSARMORY_PIECES_COME_2), tostring(open))), back and (GetString(FURYSARMORY_THE_LAST_VARIATION_S_GEAR_GOES)) or "")) }
         elseif bank > 0 then
-            st.gear = { state = "todo", how = zo_strformat(GetString(FURYSARMORY_IN_YOUR_BANK_OR_A_CHEST),
-                bank == 1 and (GetString(FURYSARMORY_N1_PIECE_IS)) or (bank .. GetString(FURYSARMORY_PIECES_ARE)), bank == 1 and (GetString(FURYSARMORY_IT_COMES_OUT)) or GetString(FURYSARMORY_THEY_COME_OUT), bank == 1 and (GetString(FURYSARMORY_ITSELF)) or GetString(FURYSARMORY_THEMSELVES),
-                back and (GetString(FURYSARMORY_AND_THE_GEAR_YOU_TAKE_OFF)) or "") }
+            st.gear = { state = "todo", how = ((bank == 1) and zo_strformat(GetString(FURYSARMORY_1_PIECE_IS_IN_YOUR_BANK_OR), back and (GetString(FURYSARMORY_AND_THE_GEAR_YOU_TAKE_OFF)) or "") or zo_strformat(GetString(FURYSARMORY_IN_YOUR_BANK_OR_A_CHEST_OPEN), (zo_strformat(GetString(FURYSARMORY_PIECES_ARE_2), tostring(bank))), back and (GetString(FURYSARMORY_AND_THE_GEAR_YOU_TAKE_OFF)) or "")) }
             st.banker = not IsBankOpen() and A.BankerOwned() ~= nil
         elseif #missing > 0 then
-            st.gear = { state = "todo", how = (storage and (GetString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR)) or GetString(FURYSARMORY_NOT_IN_YOUR_BAG)) .. table.concat(missing, ", ") .. "." }
+            st.gear = { state = "todo", how = ((storage) and zo_strformat(GetString(FURYSARMORY_NOT_FOUND_IN_YOUR_BAG_OR_BANK), table.concat(missing, ", ")) or zo_strformat(GetString(FURYSARMORY_NOT_IN_YOUR_BAG_3), table.concat(missing, ", "))) }
         else
             st.gear = { state = "todo", how = GetString(FURYSARMORY_GOES_ON_BY_ITSELF_WHILE_THE) }
         end
@@ -310,9 +304,7 @@ local function Evaluate(target, live)
     if finished and st.gear.state == "done" and A.StorageOn() and A.Storage().putBack then
         local n = A.BackWaiting()
         if n > 0 then
-            st.gear = { state = "todo", how = zo_strformat(GetString(FURYSARMORY_YOU_TOOK_OFF_BACK_INTO_YOUR),
-                n == 1 and (GetString(FURYSARMORY_N1_PIECE)) or (n .. GetString(FURYSARMORY_PIECES)), n == 1 and (GetString(FURYSARMORY_GOES)) or GetString(FURYSARMORY_GO), n == 1 and (GetString(FURYSARMORY_IT_GOES)) or GetString(FURYSARMORY_THEY_GO),
-                n == 1 and (GetString(FURYSARMORY_ITSELF)) or GetString(FURYSARMORY_THEMSELVES), n == 1 and (GetString(FURYSARMORY_IT)) or GetString(FURYSARMORY_THEM)) }
+            st.gear = { state = "todo", how = ((n == 1) and GetString(FURYSARMORY_1_PIECE_YOU_TOOK_OFF_GOES_BACK) or zo_strformat(GetString(FURYSARMORY_YOU_TOOK_OFF_GO_BACK_INTO_YOUR), (zo_strformat(GetString(FURYSARMORY_PIECES_5), tostring(n))))) }
             st.banker = not IsBankOpen() and A.BankerOwned() ~= nil
             st.putBack = true
         end
@@ -343,17 +335,17 @@ local function Evaluate(target, live)
     if not target.role then
         st.role = { state = "skip", how = GetString(FURYSARMORY_NO_ROLE_SAVED_PICK_ONE_FOR) }
     elseif GetSelectedLFGRole() == target.role then
-        st.role = { state = "done", how = GetString(FURYSARMORY_YOU_ARE) .. A.RoleName(target.role) .. "." }
+        st.role = { state = "done", how = zo_strformat(GetString(FURYSARMORY_YOU_ARE_2), tostring(A.RoleName(target.role))) }
     elseif CanUpdateSelectedLFGRole() then
-        st.role = { state = "todo", how = A.RoleName(target.role) .. GetString(FURYSARMORY_SET_BY_ITSELF_AT_THE_END) }
+        st.role = { state = "todo", how = zo_strformat(GetString(FURYSARMORY_SET_BY_ITSELF_AT_THE_END_2), tostring(A.RoleName(target.role))) }
     else
-        st.role = { state = "todo", how = A.RoleName(target.role) .. GetString(FURYSARMORY_THE_GAME_WON_T_CHANGE_IT) }
+        st.role = { state = "todo", how = zo_strformat(GetString(FURYSARMORY_THE_GAME_WONT_CHANGE_IT_RIGHT_NOW), tostring(A.RoleName(target.role))) }
     end
 
     -- 2026.12.17.04: what you skipped for this load
     if skip.base then
         for _, key in ipairs({ "armory", "curse", "mundus" }) do
-            st[key] = { state = "skip", byYou = true, how = GetString(FURYSARMORY_SKIPPED_IT_LOADS_ON_THE_BASE) .. A.BaseText(live) .. "." }
+            st[key] = { state = "skip", byYou = true, how = zo_strformat(GetString(FURYSARMORY_SKIPPED_IT_LOADS_ON_THE_BASE_YOU), tostring(A.BaseText(live))) }
         end
         st.travel, st.armorySlot, st.cure = false, nil, false
     end
@@ -565,7 +557,7 @@ local function Draw()
         if not lit and (state == "run" or (state == "todo" and not load)) then isLit, lit = true, true end
         r.box:SetTexture(state == "done" and CHECKED or UNCHECKED)
         r.box:SetAlpha(state == "skip" and 0.35 or 1)
-        r.how:SetText((state == "skip" and not s.byYou) and (GetString(FURYSARMORY_NOT_NEEDED) .. how) or how)
+        r.how:SetText((state == "skip" and not s.byYou) and (zo_strformat(GetString(FURYSARMORY_NOT_NEEDED_2), tostring(how))) or how)
         local color = state == "done" and T().GOOD or (isLit and T().WARN or (state == "skip" and T().MUTED or T().TEXT))
         r.name:SetColor(color:UnpackRGBA())
         r.num:SetColor(color:UnpackRGBA())
@@ -591,9 +583,9 @@ local function Draw()
     nowBtn:SetHidden((st.baseOk and not st.cpWait) or started)
     local title = win:GetNamedChild("Title")
     if finished then
-        title:SetText(all and (var.name .. GetString(FURYSARMORY_IS_ON)) or (GetString(FURYSARMORY_LOADED) .. var.name))
+        title:SetText(all and (zo_strformat(GetString(FURYSARMORY_IS_ON_2), tostring(var.name))) or (zo_strformat(GetString(FURYSARMORY_LOADED_2), tostring(var.name))))
     else
-        title:SetText(GetString(FURYSARMORY_LOADING) .. var.name)
+        title:SetText(zo_strformat(GetString(FURYSARMORY_LOADING_3), tostring(var.name)))
     end
     Layout()
     return all
@@ -627,6 +619,17 @@ function A.RefreshChecklist(fast)
         -- once more if the banker isn't out (up to 5 calls per wait)
         if not st.banker then
             bankerCalled, bankerTries = false, 0
+        -- 2026.12.20.05 (Albert: "it always fails on the first attempt"): the first call went out
+        -- while you still stood at the armory and while the look and skill styles were going back
+        -- on, one collectible at a time; the game refuses an assistant then. Wait until you have
+        -- stepped away and those are done.
+        elseif A.SV().autoBanker and finished and not A.IsLoading() and not SCENE_MANAGER:IsShowing("skills") and not IsUnitInCombat("player")
+            and (GetInteractionType() ~= INTERACTION_NONE or A.LookBusy() or A.StyleBusy()) then
+            -- look again in a second (the checklist itself only looks every few seconds)
+            if not bankerWait then
+                bankerWait = true
+                zo_callLater(function() bankerWait = false A.RefreshChecklist(true) end, 1000)
+            end
         elseif A.SV().autoBanker and finished and not A.IsLoading() and not SCENE_MANAGER:IsShowing("skills") and not IsUnitInCombat("player") then
             -- 2026.12.19.07 (Albert: "trying to exit Skills and Bars without submitting the changes"):
             -- only once the load is over, never while its skills wait in the Skills window
@@ -650,7 +653,7 @@ function A.RefreshChecklist(fast)
             cureShown = true
             ShowMarketAndSearch(CURE_SEARCH, MARKET_OPEN_OPERATION_DIRECT)
         end
-        win:GetNamedChild("Target"):SetText(GetString(FURYSARMORY_BASE) .. A.BaseText(var.snap) .. GetString(FURYSARMORY_YOU_ARE_ON_3) .. A.BaseText(live) .. ".")
+        win:GetNamedChild("Target"):SetText(zo_strformat(GetString(FURYSARMORY_BASE_YOU_ARE_ON), tostring(A.BaseText(var.snap)), tostring(A.BaseText(live))))
         -- the load starts by itself once the base is right
         if st.baseOk and not st.cpWait and not started and not finished and not InStore() and not A.IsLoading() and not IsUnitInCombat("player") then
             A.Load(targetId, skip, startGear)

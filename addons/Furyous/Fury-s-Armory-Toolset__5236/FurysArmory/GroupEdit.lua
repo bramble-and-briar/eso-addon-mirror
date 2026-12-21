@@ -94,8 +94,8 @@ end
 local function Add(id)
     local problem = A.StackProblem(st.list, id)
     if problem then
-        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, A.Sets()[id].name .. GetString(FURYSARMORY_CAN_T_BE_ADDED) .. problem .. GetString(FURYSARMORY_NOTHING_WAS_ADDED))
-        A.Msg(A.Sets()[id].name .. GetString(FURYSARMORY_CAN_T_BE_ADDED) .. problem .. GetString(FURYSARMORY_NOTHING_WAS_ADDED))
+        ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.NEGATIVE_CLICK, zo_strformat(GetString(FURYSARMORY_CANT_BE_ADDED_NOTHING_WAS_ADDED), tostring(A.Sets()[id].name), tostring(problem)))
+        A.Msg(zo_strformat(GetString(FURYSARMORY_CANT_BE_ADDED_NOTHING_WAS_ADDED), tostring(A.Sets()[id].name), tostring(problem)))
         return
     end
     st.list[#st.list + 1] = id
@@ -181,14 +181,14 @@ local function Save()
     local low = zo_strlower(name)
     for otherId, other in pairs(groups) do
         if otherId ~= id and zo_strlower(other.name) == low then
-            A.Msg(GetString(FURYSARMORY_THERE_IS_ALREADY_A_GROUP_CALLED) .. name .. GetString(FURYSARMORY_TYPE_ANOTHER_NAME))
+            A.Msg(zo_strformat(GetString(FURYSARMORY_THERE_IS_ALREADY_A_GROUP_CALLED_TYPE), tostring(name)))
             nameBox.edit:TakeFocus()
             return
         end
     end
     groups[id] = { id = id, name = name, list = list, at = os.time(),
                    tags = { dps = st.tags.dps == true, heal = st.tags.heal == true, tank = st.tags.tank == true } }
-    A.Msg(GetString(FURYSARMORY_SAVED_THE_GROUP) .. name .. ".")
+    A.Msg(zo_strformat(GetString(FURYSARMORY_SAVED_THE_GROUP_2), tostring(name)))
     A.HideGroupEdit()
     A.GroupSaved(id)
 end
@@ -248,60 +248,98 @@ local function MakeRow(i)
     rows[i] = row
 end
 
+local function MakeSteps()
+    local prev
+    local list = {}
+    list[#list + 1] = function()
+        win = FurysArmoryGroupEdit
+        win:SetWidth(620)
+        T().Window(win)
+        T().CloseTip(win:GetNamedChild("Close"))
+        nameCap = Caption("FurysArmoryGroupEditCapName", GetString(FURYSARMORY_NAME), 58)
+        MakeNameBox()
+    end
+    list[#list + 1] = function()
+        tagCap = Caption("FurysArmoryGroupEditCapTags", GetString(FURYSARMORY_TAGS_2), 92)
+        for _, tag in ipairs(TAGS) do
+            local b = T().Button("FurysArmoryGroupEditTag" .. tag.key, win, tag.text, function()
+                st.tags[tag.key] = not st.tags[tag.key]
+                Draw()
+            end, zo_strformat(GetString(FURYSARMORY_LISTS_THE_GROUP_UNDER_ON_THE_GROUPS), tostring(tag.text)))
+            b:SetDimensions(100, 28)
+            if prev then b:SetAnchor(LEFT, prev, RIGHT, 6, 0) else b:SetAnchor(TOPLEFT, win, TOPLEFT, 150, 89) end
+            prev = b
+            tagButtons[tag.key] = b
+        end
+    end
+    list[#list + 1] = function()
+        intro = WINDOW_MANAGER:CreateControl("FurysArmoryGroupEditIntro", win, CT_LABEL)
+        intro:SetFont(T().FONT_SMALL)
+        intro:SetColor(T().MUTED:UnpackRGBA())
+        intro:SetWidth(584)
+        intro:SetAnchor(TOPLEFT, win, TOPLEFT, 18, 54)
+        intro:SetText(GetString(FURYSARMORY_GEAR_SETS_ARE_ONE_LIST_FOR))
+    end
+    for i = 1, MAX_ROWS do list[#list + 1] = function() MakeRow(i) end end
+    list[#list + 1] = function()
+        addSearch = T().SearchBox("FurysArmoryGroupEditFind", win, 220, GetString(FURYSARMORY_SEARCH_SETS), function() end,
+            GetString(FURYSARMORY_TYPE_PART_OF_A_SET_S_2))
+        addButton = T().Button("FurysArmoryGroupEditAdd", win, GetString(FURYSARMORY_ADD_SET), ShowAdd,
+            GetString(FURYSARMORY_LISTS_EVERY_GEAR_SET_A_TO))
+        addButton:SetDimensions(130, 30)
+        addButton:SetAnchor(LEFT, addSearch, RIGHT, 8, 0)
+        newButton = T().Button("FurysArmoryGroupEditNew", win, GetString(FURYSARMORY_NEW_SET), NewSet,
+            GetString(FURYSARMORY_MAKES_A_NEW_GEAR_SET_THE))
+        newButton:SetDimensions(110, 30)
+        newButton:SetAnchor(LEFT, addButton, RIGHT, 8, 0)
+        note = WINDOW_MANAGER:CreateControl("FurysArmoryGroupEditNote", win, CT_LABEL)
+        note:SetFont(T().FONT_SMALL)
+        note:SetColor(T().MUTED:UnpackRGBA())
+        note:SetWidth(584)
+    end
+    list[#list + 1] = function()
+        local worn = T().Button("FurysArmoryGroupEditWorn", win, GetString(FURYSARMORY_FROM_WHAT_I_WEAR), FromWorn,
+            GetString(FURYSARMORY_FINDS_THE_SETS_YOU_HAVE_ON))
+        worn:SetDimensions(190, 30)
+        worn:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)
+        local cancel = T().Button("FurysArmoryGroupEditCancel", win, GetString(SI_CANCEL), function() A.HideGroupEdit() end, GetString(FURYSARMORY_CLOSES_WITHOUT_SAVING_THE_LIST_SETS))
+        cancel:SetDimensions(100, 30)
+        cancel:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
+        local save = T().Button("FurysArmoryGroupEditSave", win, GetString(SI_SAVE), Save, GetString(FURYSARMORY_SAVES_THE_LIST_NOTHING_IS_PUT), "main")
+        save:SetDimensions(100, 30)
+        save:SetAnchor(RIGHT, cancel, LEFT, -8, 0)
+        T().SkinAll(win)
+    end
+    return list
+end
+
+-- 2026.12.19.32 (Albert, profiler B1): the window used to be built on the first click (~150 ms).
+-- Opening the Gear sets page now builds it in the background, one piece per frame; a click
+-- before that is done builds the rest at once.
+local steps, nextStep, prebuilding = nil, 1, false
 local function Build()
     if built then return end
-    built = true
-    win = FurysArmoryGroupEdit
-    win:SetWidth(620)
-    T().Window(win)
-    T().CloseTip(win:GetNamedChild("Close"))
-    nameCap = Caption("FurysArmoryGroupEditCapName", GetString(FURYSARMORY_NAME), 58)
-    MakeNameBox()
-    tagCap = Caption("FurysArmoryGroupEditCapTags", GetString(FURYSARMORY_TAGS_2), 92)
-    local prev
-    for _, tag in ipairs(TAGS) do
-        local b = T().Button("FurysArmoryGroupEditTag" .. tag.key, win, tag.text, function()
-            st.tags[tag.key] = not st.tags[tag.key]
-            Draw()
-        end, GetString(FURYSARMORY_LISTS_THE_GROUP_UNDER) .. tag.text .. GetString(FURYSARMORY_ON_THE_GROUPS_TAB_ONLY_A))
-        b:SetDimensions(100, 28)
-        if prev then b:SetAnchor(LEFT, prev, RIGHT, 6, 0) else b:SetAnchor(TOPLEFT, win, TOPLEFT, 150, 89) end
-        prev = b
-        tagButtons[tag.key] = b
+    steps = steps or MakeSteps()
+    while nextStep <= #steps do
+        local step = steps[nextStep]
+        nextStep = nextStep + 1
+        step()
     end
-    intro = WINDOW_MANAGER:CreateControl("FurysArmoryGroupEditIntro", win, CT_LABEL)
-    intro:SetFont(T().FONT_SMALL)
-    intro:SetColor(T().MUTED:UnpackRGBA())
-    intro:SetWidth(584)
-    intro:SetAnchor(TOPLEFT, win, TOPLEFT, 18, 54)
-    intro:SetText(GetString(FURYSARMORY_GEAR_SETS_ARE_ONE_LIST_FOR))
-    for i = 1, MAX_ROWS do MakeRow(i) end
-    addSearch = T().SearchBox("FurysArmoryGroupEditFind", win, 220, GetString(FURYSARMORY_SEARCH_SETS), function() end,
-        GetString(FURYSARMORY_TYPE_PART_OF_A_SET_S_2))
-    addButton = T().Button("FurysArmoryGroupEditAdd", win, GetString(FURYSARMORY_ADD_SET), ShowAdd,
-        GetString(FURYSARMORY_LISTS_EVERY_GEAR_SET_A_TO))
-    addButton:SetDimensions(130, 30)
-    addButton:SetAnchor(LEFT, addSearch, RIGHT, 8, 0)
-    newButton = T().Button("FurysArmoryGroupEditNew", win, GetString(FURYSARMORY_NEW_SET), NewSet,
-        GetString(FURYSARMORY_MAKES_A_NEW_GEAR_SET_THE))
-    newButton:SetDimensions(110, 30)
-    newButton:SetAnchor(LEFT, addButton, RIGHT, 8, 0)
-    note = WINDOW_MANAGER:CreateControl("FurysArmoryGroupEditNote", win, CT_LABEL)
-    note:SetFont(T().FONT_SMALL)
-    note:SetColor(T().MUTED:UnpackRGBA())
-    note:SetWidth(584)
+    built = true
+end
 
-    local worn = T().Button("FurysArmoryGroupEditWorn", win, GetString(FURYSARMORY_FROM_WHAT_I_WEAR), FromWorn,
-        GetString(FURYSARMORY_FINDS_THE_SETS_YOU_HAVE_ON))
-    worn:SetDimensions(190, 30)
-    worn:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)
-    local cancel = T().Button("FurysArmoryGroupEditCancel", win, GetString(FURYSARMORY_CANCEL), function() A.HideGroupEdit() end, GetString(FURYSARMORY_CLOSES_WITHOUT_SAVING_THE_LIST_SETS))
-    cancel:SetDimensions(100, 30)
-    cancel:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -14)
-    local save = T().Button("FurysArmoryGroupEditSave", win, GetString(FURYSARMORY_SAVE), Save, GetString(FURYSARMORY_SAVES_THE_LIST_NOTHING_IS_PUT), "main")
-    save:SetDimensions(100, 30)
-    save:SetAnchor(RIGHT, cancel, LEFT, -8, 0)
-    T().SkinAll(win)
+function A.PrebuildGroupEdit()
+    if built or prebuilding then return end
+    prebuilding = true
+    steps = steps or MakeSteps()
+    local function Next()
+        if built then return end
+        local step = steps[nextStep]
+        nextStep = nextStep + 1
+        step()
+        if nextStep > #steps then built = true else zo_callLater(function() Next() end, 0) end
+    end
+    zo_callLater(function() Next() end, 0)
 end
 
 local function Open()
@@ -337,7 +375,7 @@ function A.ShowVarSets(id)
     Build()
     A.HideSetEdit()
     st = { mode = "var", id = id, tags = {}, list = A.LiveList(var.sets) }
-    win:GetNamedChild("Title"):SetText(GetString(FURYSARMORY_GEAR_SETS_5) .. var.name)
+    win:GetNamedChild("Title"):SetText(zo_strformat(GetString(FURYSARMORY_GEAR_SETS_6), tostring(var.name)))
     Open()
 end
 

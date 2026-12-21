@@ -21,19 +21,15 @@ end
 
 local function hookScrollDecorationShow(control)
     if not control or control.tpScrollDecorationShowHooked then return end
-    control.tpScrollDecorationShowHooked = true
 
     -- OnShow is attached only to the known decoration children, not to the
     -- scroll viewport or its scrolling content. Post-hooking preserves any
-    -- handler already installed by ESO's template.
-    if type(ZO_PostHookHandler) == "function" then
-        local ok = pcall(ZO_PostHookHandler, control, "OnShow", function(shownControl)
-            hideScrollDecoration(shownControl)
-        end)
-        if not ok then
-            control.tpScrollDecorationShowHooked = nil
-        end
-    end
+    -- handler already installed by ESO's template. ZO_PostHookHandler is a
+    -- global ESO helper in the supported client API, so call it directly.
+    ZO_PostHookHandler(control, "OnShow", function(shownControl)
+        hideScrollDecoration(shownControl)
+    end)
+    control.tpScrollDecorationShowHooked = true
 end
 
 function UI:HideScrollDecorationsFor(viewport, scrollArea)
@@ -305,7 +301,7 @@ function UI:ApplyAdaptivePanelWidth()
     -- after rows are added, removed, or expanded. Setting the child's height
     -- alone can otherwise leave the scrollbar using stale extents until the
     -- next mouse-wheel event.
-    if self.scrollViewport and ZO_Scroll_UpdateScrollBar then
+    if self.scrollViewport then
         ZO_Scroll_UpdateScrollBar(self.scrollViewport, true)
     end
 end
@@ -369,7 +365,7 @@ function UI:RestoreSemanticScrollState(scrollViewport, scrollArea, controls, scr
         end
     end
 
-    if scrollViewport and ZO_Scroll_UpdateScrollBar then
+    if scrollViewport then
         ZO_Scroll_UpdateScrollBar(scrollViewport, true)
     end
     if scrollArea and type(scrollArea.GetScrollExtents) == "function" then
@@ -379,17 +375,14 @@ function UI:RestoreSemanticScrollState(scrollViewport, scrollArea, controls, scr
         end
     end
 
-    if scrollViewport and ZO_Scroll_ScrollAbsoluteInstantly then
+    if scrollViewport then
         if targetOffset > 0 then
             ZO_Scroll_ScrollAbsoluteInstantly(scrollViewport, targetOffset)
-        elseif ZO_Scroll_ResetToTop then
+        else
             ZO_Scroll_ResetToTop(scrollViewport)
         end
-    elseif scrollArea and scrollArea.SetVerticalScroll then
+    elseif scrollArea and type(scrollArea.SetVerticalScroll) == "function" then
         scrollArea:SetVerticalScroll(targetOffset)
-        if scrollViewport and ZO_Scroll_UpdateScrollBar then
-            ZO_Scroll_UpdateScrollBar(scrollViewport, true)
-        end
     end
 end
 
@@ -438,13 +431,13 @@ end
 -- container API so its scrollbar thumb and inner Scroll control both return
 -- to the top before the next view is rendered.
 function UI:ResetMainListScrollPosition()
-    if self.scrollViewport and ZO_Scroll_ResetToTop then
+    if self.scrollViewport then
         ZO_Scroll_ResetToTop(self.scrollViewport)
     end
     if self.scrollArea and self.scrollArea.SetVerticalScroll then
         self.scrollArea:SetVerticalScroll(0)
     end
-    if self.scrollViewport and ZO_Scroll_UpdateScrollBar then
+    if self.scrollViewport then
         ZO_Scroll_UpdateScrollBar(self.scrollViewport, true)
     end
 end
@@ -478,50 +471,33 @@ local getThemedFont = TP.GetThemedFont
 local function clearFallbackChatControl(control)
     if not control then return false end
 
-    local cleared = false
     if type(control.Clear) == "function" then
-        cleared = pcall(control.Clear, control)
+        control:Clear()
+    elseif type(control.SetText) == "function" then
+        control:SetText("")
+    else
+        return false
     end
-    if not cleared and type(control.SetText) == "function" then
-        cleared = pcall(control.SetText, control, "")
+
+    if type(control.LoseFocus) == "function" then
+        control:LoseFocus()
     end
-    if cleared and type(control.LoseFocus) == "function" then
-        pcall(control.LoseFocus, control)
-    end
-    return cleared
+    return true
 end
 
 function TP.ClearChatEntry()
-    local chatSystem = CHAT_SYSTEM
-    local textEntry = chatSystem and chatSystem.textEntry
+    local textEntry = CHAT_SYSTEM and CHAT_SYSTEM.textEntry
 
-    -- TextEntry:Close(false) is ESO's own operation for clearing the draft,
-    -- releasing keyboard focus and ending the chat-input scene state.
-    if textEntry and type(textEntry.Close) == "function" then
-        local closed = pcall(textEntry.Close, textEntry, false)
-        if closed then return true end
+    -- The supported ESO TextEntry class always provides Close(false). Its
+    -- implementation clears the draft and releases focus when the entry is open.
+    if textEntry then
+        textEntry:Close(false)
+        return true
     end
 
-    -- Compatibility fallback for a partially initialized or older chat UI.
-    local editControl = nil
-    if textEntry and type(textEntry.GetEditControl) == "function" then
-        local ok, control = pcall(textEntry.GetEditControl, textEntry)
-        if ok then editControl = control end
-    end
-    editControl = editControl
-        or (textEntry and textEntry.editControl)
-        or _G.ZO_ChatWindowTextEntryEditBox
-
-    local cleared = clearFallbackChatControl(editControl)
-
-    -- A few client/UI variants expose a system-level close method. Use it only
-    -- after the text itself has been cleared successfully or a control exists.
-    if chatSystem and type(chatSystem.CloseEditBox) == "function" then
-        local closed = pcall(chatSystem.CloseEditBox, chatSystem)
-        if closed then return true end
-    end
-
-    return cleared
+    -- The standalone edit control is only a fallback for a not-yet-created
+    -- chat system; optional control methods are checked on that live object.
+    return clearFallbackChatControl(_G.ZO_ChatWindowTextEntryEditBox)
 end
 
 -- Open ESO's regular mail-compose scene with the add-on author prefilled.
@@ -617,109 +593,197 @@ function UI:FormatManualAssignmentCandidate(candidate, requiredRoleId, requiredR
     return formatManualAssignmentCandidate(candidate, requiredRoleId, requiredRoleLabel)
 end
 
+-- One player-context menu is shared by built-in and custom assignments. The
+-- callers provide only mechanic-specific data operations; labels, ordering,
+-- role hints, lock state presentation and menu styling stay identical.
+function UI:ShowAssignmentPlayerContextMenu(context)
+    if type(context) ~= "table" or type(context.playerName) ~= "string"
+        or type(context.positionIndex) ~= "number" then
+        return false
+    end
+
+    local playerName = context.playerName
+    local positionName = context.positionName or "player"
+    local currentRequiredRoleId = context.currentRequiredRoleId
+    local currentRequiredRoleLabel = context.currentRequiredRoleLabel or "DD"
+    local currentLocked = context.currentLocked == true
+    local positions = context.positions or {}
+    local playerUnitTag = TP.GetUnitTagByName(playerName)
+    local playerRoleId = playerUnitTag and TP.GetGroupMemberRole(playerUnitTag) or nil
+    local candidates = TP.GetManualAssignmentCandidates(playerName)
+    local entries = {}
+    local lockedPlayers = {}
+
+    for _, position in ipairs(positions) do
+        if position.locked and position.playerName and position.playerName ~= "@Missing" then
+            lockedPlayers[position.playerName] = true
+        end
+    end
+
+    if IsUnitGroupLeader("player") then
+        table.insert(entries, {
+            label = "Kick " .. playerName .. " From Group",
+            tone = "danger",
+            callback = function()
+                local unitTag = TP.GetUnitTagByName(playerName)
+                if not unitTag then
+                    TP.msg("Player not found in group.")
+                    return
+                end
+                GroupKick(unitTag)
+            end,
+        })
+        table.insert(entries, {separator = true})
+    end
+
+    table.insert(entries, {
+        label = currentLocked and "Unlock player" or "Lock player",
+        tone = currentLocked and "success" or "warning",
+        callback = function()
+            if context.onLockChanged then context.onLockChanged(not currentLocked) end
+        end,
+    })
+    table.insert(entries, {
+        label = currentLocked and "Remove this assignment (unlock first)" or "Remove this assignment",
+        tone = "danger",
+        disabled = currentLocked,
+        callback = function()
+            if context.onRemove then context.onRemove() end
+        end,
+    })
+    table.insert(entries, {separator = true})
+
+    table.insert(entries, {label = "Assign " .. playerName .. " to", header = true})
+    for _, position in ipairs(positions) do
+        local targetIndex = position.index
+        if targetIndex ~= context.positionIndex then
+            local targetRoleLabel = position.requiredRoleLabel or "DD"
+            local targetRoleId = position.requiredRoleId
+            local roleMismatch = playerRoleId ~= nil
+                and targetRoleId ~= nil and playerRoleId ~= targetRoleId
+            local label = string.format("Assign to [%s] [%s slot]", position.name, targetRoleLabel)
+            if playerRoleId == nil and targetRoleId ~= nil then
+                label = label .. " (role unknown)"
+            end
+            table.insert(entries, {
+                label = label,
+                tone = roleMismatch and "warning" or nil,
+                disabled = currentLocked or position.locked == true,
+                callback = function()
+                    if context.onAssign then context.onAssign(targetIndex) end
+                end,
+            })
+        end
+    end
+
+    table.insert(entries, {separator = true})
+    table.insert(entries, {label = "Replace " .. tostring(positionName) .. " with", header = true})
+    for _, candidate in ipairs(candidates) do
+        if candidate.name ~= playerName then
+            local candidateName = candidate.name
+            local candidateLabel, tone = formatManualAssignmentCandidate(
+                candidate, currentRequiredRoleId, currentRequiredRoleLabel)
+            table.insert(entries, {
+                label = candidateLabel,
+                tone = tone,
+                disabled = currentLocked or lockedPlayers[candidateName] == true,
+                callback = function()
+                    if context.onReplace then context.onReplace(candidateName) end
+                end,
+            })
+        end
+    end
+
+    table.insert(entries, {separator = true})
+    table.insert(entries, {
+        label = "Whisper player",
+        callback = function()
+            if context.onWhisper then
+                context.onWhisper()
+            else
+                local unitTag = TP.GetUnitTagByName(playerName)
+                if unitTag then
+                    TP.StartWhisperAssignment(playerName, positionName)
+                else
+                    TP.msg(string.format("Whisper not sent: %s is not currently in your group.", playerName))
+                end
+            end
+        end,
+    })
+
+    self:ShowThemedMenu(context.anchorControl or GuiRoot, entries, {width = 320})
+    return true
+end
+
 local function showPlayerContextMenu(playerName, currentZoneId, mechKey, positionIndex, anchorControl, positionLabel)
     if not playerName then return end
 
-    local assignmentStrategy = TP.GetMechanicAssignmentStrategy(currentZoneId, mechKey)
-    local isKnot = assignmentStrategy == TP.ASSIGNMENT_STRATEGIES.KNOT
-    local isHoF = assignmentStrategy == TP.ASSIGNMENT_STRATEGIES.HOF_LAST_BOSS
+    local strategy = TP.GetMechanicAssignmentStrategy(currentZoneId, mechKey)
+    local isKnot = strategy == TP.ASSIGNMENT_STRATEGIES.KNOT
+    local isHoF = strategy == TP.ASSIGNMENT_STRATEGIES.HOF_LAST_BOSS
     local mechPositions = TP.GetMechanicPositions(currentZoneId, mechKey) or {}
     local savedEntries = TP.savedAssignments
         and TP.savedAssignments[currentZoneId]
         and TP.savedAssignments[currentZoneId][mechKey]
     local currentEntry = savedEntries and savedEntries[positionIndex]
-    local entries = {}
-
-    if IsUnitGroupLeader("player") then
-        table.insert(entries, {label = "Kick " .. playerName .. " From Group", tone = "danger", callback = function()
-            local unitTag = TP.GetUnitTagByName(playerName)
-            if not unitTag then
-                TP.msg("Player not found in group.")
-                return
-            end
-            GroupKick(unitTag)
-        end})
-        table.insert(entries, {separator = true})
-    end
-
-    if isKnot or isHoF then
-        local locked = currentEntry and currentEntry.override == true
-        table.insert(entries, {label = locked and "Unlock position" or "Lock position",
-            tone = locked and "success" or "warning", callback = function()
-                if isKnot then
-                    TP.SetKnotPositionLocked(mechKey, positionIndex, not locked)
-                else
-                    TP.SetHoFPositionLocked(positionIndex, not locked)
-                end
-            end})
-        table.insert(entries, {separator = true})
-    end
-
-    local overrideSub = {}
-    local currentPlayerUnitTag = TP.GetUnitTagByName(playerName)
-    local currentPlayerRoleId = currentPlayerUnitTag and TP.GetGroupMemberRole(currentPlayerUnitTag) or nil
-    for i, pos in ipairs(mechPositions) do
-        local positionNumber = i
-        local targetRoleId, targetRoleLabel = getManualAssignmentRoleInfo(
-            currentZoneId, mechKey, positionNumber)
-        local roleMismatch = currentPlayerRoleId ~= targetRoleId
-        local targetLabel = string.format("Assign to [%s] [%s slot]", pos, targetRoleLabel)
-        if not currentPlayerRoleId then
-            targetLabel = targetLabel .. " (role unknown)"
-        end
-        table.insert(overrideSub, {
-            label = targetLabel,
-            tone = roleMismatch and "warning" or nil,
-            callback = function()
-                if isKnot then
-                    TP.OverrideKnotAssignment(mechKey, positionNumber, playerName, true)
-                elseif isHoF then
-                    TP.OverrideHoFAssignment(positionNumber, playerName, true)
-                else
-                    TP.OverrideAssignment(currentZoneId, mechKey, positionNumber, playerName, true, true)
-                end
-            end
-        })
-    end
-
-    local changeAssignHeader = string.format("Change %s", tostring(playerName))
-    local changeLabel = positionLabel or mechPositions[positionIndex] or "player"
-    local requiredRoleId, requiredRoleLabel = getManualAssignmentRoleInfo(
+    local currentRequiredRoleId, currentRequiredRoleLabel = getManualAssignmentRoleInfo(
         currentZoneId, mechKey, positionIndex)
-    local changePlayerHeader = string.format("Change %s with [%s slot]", tostring(changeLabel), requiredRoleLabel)
-    table.insert(entries, {label = changeAssignHeader, header = true})
-    for _, item in ipairs(overrideSub) do table.insert(entries, item) end
-    table.insert(entries, {separator = true})
-    table.insert(entries, {label = changePlayerHeader, header = true})
+    local positions = {}
 
-    local playerSub = {}
-    -- Manual swaps are intentionally role-agnostic. The menu makes a role
-    -- mismatch explicit instead of preventing the player from being selected.
-    for _, candidate in ipairs(TP.GetManualAssignmentCandidates(playerName)) do
-        local candidateName = candidate.name
-        local candidateLabel, tone = formatManualAssignmentCandidate(
-            candidate, requiredRoleId, requiredRoleLabel)
-        table.insert(playerSub, {
-            label = "Replace with " .. candidateLabel,
-            tone = tone,
-            callback = function()
-                if isKnot then
-                    TP.OverrideKnotAssignment(mechKey, positionIndex, candidateName, true)
-                elseif isHoF then
-                    TP.OverrideHoFAssignment(positionIndex, candidateName, true)
-                else
-                    TP.OverrideAssignment(currentZoneId, mechKey, positionIndex, candidateName, true, true)
-                end
-            end
-        })
+    for index, name in ipairs(mechPositions) do
+        local requiredRoleId, requiredRoleLabel = getManualAssignmentRoleInfo(
+            currentZoneId, mechKey, index)
+        local row = savedEntries and savedEntries[index]
+        positions[#positions + 1] = {
+            index = index,
+            name = name,
+            requiredRoleId = requiredRoleId,
+            requiredRoleLabel = requiredRoleLabel,
+            locked = row and row.locked == true or false,
+            playerName = row and row.name or nil,
+        }
     end
-    for _, item in ipairs(playerSub) do table.insert(entries, item) end
 
-    table.insert(entries, {separator = true})
-    table.insert(entries, {label = "Whisper assignment", callback = function()
-        TP.StartWhisperAssignment(playerName, positionLabel or "?")
-    end})
-    UI:ShowThemedMenu(anchorControl or GuiRoot, entries, {width = 310})
+    UI:ShowAssignmentPlayerContextMenu({
+        playerName = playerName,
+        positionName = positionLabel or mechPositions[positionIndex] or "player",
+        positionIndex = positionIndex,
+        anchorControl = anchorControl,
+        currentLocked = currentEntry and currentEntry.locked == true or false,
+        currentRequiredRoleId = currentRequiredRoleId,
+        currentRequiredRoleLabel = currentRequiredRoleLabel,
+        positions = positions,
+        onLockChanged = function(locked)
+            if isKnot then
+                TP.SetKnotPositionLocked(mechKey, positionIndex, locked)
+            elseif isHoF then
+                TP.SetHoFPositionLocked(positionIndex, locked)
+            else
+                TP.SetAssignmentLocked(currentZoneId, mechKey, positionIndex, locked)
+            end
+        end,
+        onRemove = function()
+            TP.ClearBuiltInAssignment(currentZoneId, mechKey, positionIndex)
+        end,
+        onAssign = function(targetIndex)
+            if isKnot then
+                TP.OverrideKnotAssignment(mechKey, targetIndex, playerName, true)
+            elseif isHoF then
+                TP.OverrideHoFAssignment(targetIndex, playerName, true)
+            else
+                TP.OverrideAssignment(currentZoneId, mechKey, targetIndex, playerName, true, true)
+            end
+        end,
+        onReplace = function(candidateName)
+            if isKnot then
+                TP.OverrideKnotAssignment(mechKey, positionIndex, candidateName, true)
+            elseif isHoF then
+                TP.OverrideHoFAssignment(positionIndex, candidateName, true)
+            else
+                TP.OverrideAssignment(currentZoneId, mechKey, positionIndex, candidateName, true, true)
+            end
+        end,
+    })
 end
 
 function UI:GetCustomThemeById(themeId)
@@ -1547,6 +1611,14 @@ function UI:Create()
         if self.CloseCustomAssignmentChildWindows then
             self:CloseCustomAssignmentChildWindows()
         end
+        -- ESO scene changes can hide the panel without using /tp. Treat that
+        -- exactly like closing: unregister runtime listeners and cancel timers.
+        if TP.UpdateGroupEventSubscriptions then TP.UpdateGroupEventSubscriptions() end
+    end)
+    self.window:SetHandler("OnShow", function()
+        -- Re-enter the active state only while the main window is actually
+        -- visible. This also handles the HUD fragment showing it after a scene.
+        if TP.UpdateGroupEventSubscriptions then TP.UpdateGroupEventSubscriptions() end
     end)
     self.window:SetMovable(true)
     self.window:SetMouseEnabled(true)
@@ -1683,36 +1755,33 @@ function UI:Create()
     -- Mechanic/assignment rows live in an ESO scroll container. The window
     -- grows naturally until 200% of its normal height; only then does overflow
     -- scroll internally. Scrollbar visuals stay hidden and the footer stays fixed.
-    local scrollViewport
-    if wm.CreateControlFromVirtual and ZO_Scroll_Initialize then
-        scrollViewport = wm:CreateControlFromVirtual(
-            "TrialPositionsPanel_ScrollViewport", self.window, "ZO_ScrollContainer")
-        if scrollViewport then
-            ZO_Scroll_Initialize(scrollViewport)
+    local scrollViewport = wm:CreateControlFromVirtual(
+        "TrialPositionsPanel_ScrollViewport", self.window, "ZO_ScrollContainer")
+    if scrollViewport then
+        ZO_Scroll_Initialize(scrollViewport)
 
-            -- Keep native scrolling ENABLED. In this ESO template setting
-            -- useScrollbar=false also disables the scroll path on some client
-            -- builds, so keep the native scroll path enabled and suppress only
-            -- the known visual decoration controls.
-            scrollViewport.useScrollbar = true
-            scrollViewport.scrollIndicatorEnabled = false
-            scrollViewport.useFadeGradient = false
+        -- Keep native scrolling ENABLED. In this ESO template setting
+        -- useScrollbar=false also disables the scroll path on some client
+        -- builds, so keep the native scroll path enabled and suppress only
+        -- the known visual decoration controls.
+        scrollViewport.useScrollbar = true
+        scrollViewport.scrollIndicatorEnabled = false
+        scrollViewport.useFadeGradient = false
 
-            scrollViewport:SetAnchor(TOPLEFT, self.window, TOPLEFT, 10, 66)
-            scrollViewport:SetDimensions(260, 180)
-            local scrollArea = getNamedChildSafe(scrollViewport, "Scroll")
-            local scrollChild = scrollArea and getNamedChildSafe(scrollArea, "ScrollChild")
-                or getNamedChildSafe(scrollViewport, "ScrollChild")
-            if scrollChild then
-                self.scrollViewport = scrollViewport
-                self.scrollArea = scrollArea or (scrollChild.GetParent and scrollChild:GetParent())
-                self.container = scrollChild
-                self:InstallHiddenScrollbarHooks()
-                -- Leave the template's parent/anchor relationship intact until
-                -- ApplyAdaptivePanelWidth stretches the actual scroll area.
-                self.container:SetDimensions(260, 180)
-                self:HideScrollDecorations()
-            end
+        scrollViewport:SetAnchor(TOPLEFT, self.window, TOPLEFT, 10, 66)
+        scrollViewport:SetDimensions(260, 180)
+        local scrollArea = getNamedChildSafe(scrollViewport, "Scroll")
+        local scrollChild = scrollArea and getNamedChildSafe(scrollArea, "ScrollChild")
+            or getNamedChildSafe(scrollViewport, "ScrollChild")
+        if scrollChild then
+            self.scrollViewport = scrollViewport
+            self.scrollArea = scrollArea or (scrollChild.GetParent and scrollChild:GetParent())
+            self.container = scrollChild
+            self:InstallHiddenScrollbarHooks()
+            -- Leave the template's parent/anchor relationship intact until
+            -- ApplyAdaptivePanelWidth stretches the actual scroll area.
+            self.container:SetDimensions(260, 180)
+            self:HideScrollDecorations()
         end
     end
 
@@ -2178,21 +2247,46 @@ function UI:SetSelectedTrial(zoneId, isManual)
     end
 end
 
-function UI:HandlePlayerActivated()
+function UI:HandlePlayerActivated(deferRefresh)
+    local previousZoneId = self.selectedZoneId
     local actualZoneId = TP.GetCurrentPlayerTrialZoneId and TP.GetCurrentPlayerTrialZoneId()
+    local zoneChanged = false
     if actualZoneId then
         -- Entering/loading into a supported trial always selects that trial.
-        -- The user can still choose another one manually after this point.
-        if actualZoneId ~= self.selectedZoneId then self:HideTrialDropdown() end
+        -- A changed zone also invalidates the previously selected built-in or
+        -- custom mechanic so a same-named mechanic cannot leak across trials.
+        zoneChanged = actualZoneId ~= previousZoneId
+        if zoneChanged then
+            self:HideTrialDropdown()
+            TP.lastMechanicShown = nil
+            self.customLastMechanicId = nil
+            TP.lastCustomMechanicShown = nil
+            self.myAssignmentsTrialKey = TP.GetCustomTrialKeyForZone
+                and TP.GetCustomTrialKeyForZone(actualZoneId) or nil
+            if TP.SV then TP.SV.myAssignmentsTrialKey = self.myAssignmentsTrialKey end
+        end
         self.selectedZoneId = actualZoneId
         self.zoneSelectionSource = "zone"
     elseif not self.selectedZoneId or not TP.IsSupportedTrialZone(self.selectedZoneId) then
         local defaultZoneId = TP.GetAlphabeticalFirstTrialZoneId()
+        zoneChanged = defaultZoneId ~= previousZoneId
         self.selectedZoneId = defaultZoneId
         self.zoneSelectionSource = "alphabetical"
+        if zoneChanged then
+            TP.lastMechanicShown = nil
+            self.customLastMechanicId = nil
+            TP.lastCustomMechanicShown = nil
+            self.myAssignmentsTrialKey = TP.GetCustomTrialKeyForZone
+                and TP.GetCustomTrialKeyForZone(defaultZoneId) or nil
+            if TP.SV then TP.SV.myAssignmentsTrialKey = self.myAssignmentsTrialKey end
+        end
     end
 
-    if self.panelEnabled and self.window and not self.window:IsHidden() then
+    -- The activation callback requests deferred work to avoid duplicate roster
+    -- refreshes, but a real zone transition still needs the visible list rebuilt
+    -- immediately for the newly selected trial.
+    if (not deferRefresh or zoneChanged) and self.panelEnabled
+        and self.window and not self.window:IsHidden() then
         self:PopulateMechanicList()
     end
 end
@@ -2294,11 +2388,16 @@ function UI:PopulateMechanicList()
     clearAssignmentsButton:SetHandler("OnClicked", function()
         PlaySound(SOUNDS.DIALOG_ACCEPT)
         TP.savedAssignments = {}
-        if TP.SV then TP.SV.savedAssignments = {} end
+        if TP.SV then
+            TP.SV.savedAssignments = {}
+            -- Clear assignment rows and their player locks for every custom
+            -- trial, while preserving the custom trial/mechanic definitions.
+            TP.SV.customAssignments = {}
+        end
         TP.lastMechanicShown = nil
         -- Clear All also collapses the appended custom-assignment preview.
-        -- The custom templates themselves are preserved; only the expanded
-        -- overview row is reset so the list returns to its compact state.
+        -- Custom templates themselves remain intact; only their saved player
+        -- assignments (including locks) are reset.
         self.customLastMechanicId = nil
         TP.lastCustomMechanicShown = nil
 
@@ -2430,7 +2529,7 @@ function UI:PopulateMechanicList()
                 local isDead = false
                 local unitTag = TP.GetUnitTagByName(playerName)
                 if unitTag then
-                    if type(IsUnitOnline) == "function" and not IsUnitOnline(unitTag) then
+                    if not IsUnitOnline(unitTag) then
                         isOffline = true
                     end
                     isDead = TP.IsGroupMemberDead(unitTag)
@@ -2445,7 +2544,7 @@ function UI:PopulateMechanicList()
                 local assignmentBaseText = TP.FormatPositionAssignmentLabel(
                     playerName, pos, actualRoleLabel, requiredRoleLabel)
                 if isOffline then assignmentBaseText = assignmentBaseText .. " (offline)" end
-                local isLocked = entry.override == true and playerName ~= "@Missing"
+                local isLocked = entry.locked == true and playerName ~= "@Missing"
                 local displayName = TP.FormatAssignmentStatusText(
                     assignmentBaseText, isDead, isLocked)
 
@@ -2477,7 +2576,7 @@ function UI:PopulateMechanicList()
                     if button == MOUSE_BUTTON_INDEX_LEFT and playerName ~= "@Missing" then
                         self:BeginAssignmentDrag(control, dragContextKey, "builtin",
                             currentZoneId, mechName, nil, nil, positionNumber,
-                            playerName, entry.override == true)
+                            playerName, entry.locked == true)
                     end
                 end)
 
@@ -2529,7 +2628,7 @@ function UI:PopulateMechanicList()
 
                 playerLabel:SetHandler("OnMouseEnter", function(control)
                     local isDropTarget = self:TrackAssignmentDragTarget(control, dragContextKey,
-                        positionNumber, entry.override == true, p, baseColor)
+                        positionNumber, entry.locked == true, p, baseColor)
                     if not isDropTarget then control:SetColor(unpack(p.hoverText)) end
                 end)
                 playerLabel:SetHandler("OnMouseExit", function(control)
@@ -2543,6 +2642,7 @@ function UI:PopulateMechanicList()
             offsetY = offsetY + 5
 
         end
+
     end
 
     -- Keep the footer attached to the fixed main window, not the content
@@ -2636,6 +2736,7 @@ function UI:EnsureShown()
     if not self.window then self:Create() end
     self.panelEnabled = true
     SCENE_MANAGER:SetInUIMode(true)
+    self:RegisterFragment()
     self:PopulateMechanicList()
     self:ApplyOpacity()
     self.window:SetHidden(false)
@@ -2668,6 +2769,7 @@ function UI:Toggle()
     if not self.window then self:Create() end
     self.panelEnabled = true
     SCENE_MANAGER:SetInUIMode(true)
+    self:RegisterFragment()
     self:PopulateMechanicList()
     self:ApplyOpacity()
     self.window:SetHidden(false)

@@ -31,6 +31,11 @@ local DEFAULT_SETTINGS = {
     showAllRows = false,
     showMaxedSkillRows = false,
     dateFormat = "MM/DD", -- "MM/DD" (default) or "DD/MM"
+    defaultOptionalJewelryTraits = {
+        triune = true,
+        swift = true,
+        protective = true,
+    },
     setStationsFilter = "missing", -- "missing" (default), "available", or "all"
     hiddenSetStationCols = {},
     setStationColOrder = {},
@@ -64,6 +69,38 @@ local ACCOUNT_MAP_KEYS = {
 }
 
 local STATION_KEYS = { "blacksmithing", "clothing", "woodworking", "jewelry" }
+local RESEARCH_OPTIONAL_TRAITS = {
+    { key = "nirnhoned",    label = "B/C/W: Nirnhoned",      shortLabel = "Nirnhoned",    abbrev = "Nirn",  group = "bcw" },
+    { key = "triune",       label = "Jewelry: Triune",       shortLabel = "Triune",       abbrev = "Triune", group = "jewelry" },
+    { key = "swift",        label = "Jewelry: Swift",        shortLabel = "Swift",        abbrev = "Swift", group = "jewelry" },
+    { key = "protective",   label = "Jewelry: Protective",   shortLabel = "Protective",   abbrev = "Prot",  group = "jewelry" },
+    { key = "bloodthirsty", label = "Jewelry: Bloodthirsty", shortLabel = "Bloodthirsty", abbrev = "Bloodthirsty", group = "jewelry" },
+    { key = "harmony",      label = "Jewelry: Harmony",      shortLabel = "Harmony",      abbrev = "Harmony", group = "jewelry" },
+    { key = "infused",      label = "Jewelry: Infused",      shortLabel = "Infused",      abbrev = "Infused", group = "jewelry" },
+}
+local VALID_OPTIONAL_RESEARCH_TRAIT = {}
+local VALID_OPTIONAL_JEWELRY_TRAIT = {}
+for _, spec in ipairs(RESEARCH_OPTIONAL_TRAITS) do
+    VALID_OPTIONAL_RESEARCH_TRAIT[spec.key] = true
+    if spec.group == "jewelry" then
+        VALID_OPTIONAL_JEWELRY_TRAIT[spec.key] = true
+    end
+end
+local DEFAULT_OPTIONAL_RESEARCH_TRAITS = {
+    nirnhoned  = true,
+    triune     = true,
+    swift      = true,
+    protective = true,
+}
+local EMPTY_OPTIONAL_RESEARCH_TRAITS = {}
+local cachedDefaultOptionalTraits = nil
+
+local function InvalidateDefaultOptionalResearchTraitsCache()
+    cachedDefaultOptionalTraits = nil
+end
+
+DataStore.RESEARCH_OPTIONAL_TRAITS = RESEARCH_OPTIONAL_TRAITS
+DataStore.DEFAULT_OPTIONAL_RESEARCH_TRAITS = DEFAULT_OPTIONAL_RESEARCH_TRAITS
 local PREFERRED_SERVERS = { "NA", "EU", "PTS" }
 local SERVER_RANK = { NA = 1, EU = 2, PTS = 3 }
 local TIER_RANK = { primary = 1, alternate = 2, vanity = 3 }
@@ -98,6 +135,7 @@ local DICT_MAP_KEYS = {
     sectionOrder = true,
     collapsedSections = true,
     tabOrder = true,
+    defaultOptionalJewelryTraits = true,
 }
 
 internal.SCHEMA_VERSION = SCHEMA_VERSION
@@ -371,6 +409,19 @@ local function EnsureCharacterFields(charRec, server, displayAccount, charId)
     if type(tr.unstartedNonNirnhoned) ~= "number" then tr.unstartedNonNirnhoned = 0 end
     if type(tr.crafts) ~= "table" then tr.crafts = {} end
 
+    -- Optional research traits per character (nil = column default; {} = all traits required)
+    if charRec.researchOptionalTraits ~= nil then
+        if type(charRec.researchOptionalTraits) ~= "table" then
+            charRec.researchOptionalTraits = nil
+        else
+            for k, v in pairs(charRec.researchOptionalTraits) do
+                if not VALID_OPTIONAL_RESEARCH_TRAIT[k] or v ~= true then
+                    charRec.researchOptionalTraits[k] = nil
+                end
+            end
+        end
+    end
+
     -- Research scroll cooldown (20h per craft / overall)
     if type(charRec.researchScroll) ~= "table" then charRec.researchScroll = {} end
     local rs = charRec.researchScroll
@@ -516,6 +567,8 @@ internal.HasActiveOverrideFields = HasActiveOverrideFields
 internal.PruneExpiredOverrides = PruneExpiredOverrides
 internal.BuildOrderedCharIds = BuildOrderedCharIds
 internal.NormalizeCharOrder = NormalizeCharOrder
+internal.VALID_OPTIONAL_JEWELRY_TRAIT = VALID_OPTIONAL_JEWELRY_TRAIT
+internal.InvalidateDefaultOptionalResearchTraitsCache = InvalidateDefaultOptionalResearchTraitsCache
 
 function DataStore.GetSettings()
     return DataStore.settings
@@ -694,6 +747,137 @@ function DataStore.SetResearchScrollCooldown(charRec, craftType, readyAt)
     return true
 end
 
+-- Return true if charRec is the 1st character in a Primary or Alternate account's order (column 1).
+function DataStore.IsFirstPrimaryOrAltChar(charRec, server)
+    if type(charRec) ~= "table" or type(charRec.charId) ~= "string" or charRec.charId == "" then
+        return false
+    end
+    local acctName = charRec.account
+    if type(acctName) ~= "string" or acctName == "" then return false end
+    local tier = DataStore.GetAccountTier(acctName)
+    if tier ~= "primary" and tier ~= "alternate" then
+        return false
+    end
+    local srv = server or charRec.server or DT.server
+    local acctRec = DataStore.GetAccountRecord(srv, acctName, false)
+    if not acctRec or type(acctRec.characters) ~= "table" then return false end
+    local ordered = BuildOrderedCharIds(acctRec, { acctRec.charOrder })
+    return ordered[1] == charRec.charId
+end
+
+function DataStore.GetDefaultOptionalResearchTraits()
+    if cachedDefaultOptionalTraits then
+        return cachedDefaultOptionalTraits
+    end
+    local res = { nirnhoned = true }
+    local s = DataStore.settings
+    local src = (type(s) == "table" and type(s.defaultOptionalJewelryTraits) == "table")
+        and s.defaultOptionalJewelryTraits
+        or DEFAULT_SETTINGS.defaultOptionalJewelryTraits
+    for k, enabled in pairs(src) do
+        if enabled == true and VALID_OPTIONAL_JEWELRY_TRAIT[k] then
+            res[k] = true
+        end
+    end
+    cachedDefaultOptionalTraits = res
+    return res
+end
+
+function DataStore.GetDefaultOptionalJewelryTrait(traitKey)
+    if not VALID_OPTIONAL_JEWELRY_TRAIT[traitKey] then return false end
+    local s = DataStore.settings
+    local src = (type(s) == "table" and type(s.defaultOptionalJewelryTraits) == "table")
+        and s.defaultOptionalJewelryTraits
+        or DEFAULT_SETTINGS.defaultOptionalJewelryTraits
+    return src[traitKey] == true
+end
+
+function DataStore.SetDefaultOptionalJewelryTrait(traitKey, isOptional)
+    if not VALID_OPTIONAL_JEWELRY_TRAIT[traitKey] then return false end
+    local s = DataStore.settings
+    if type(s) ~= "table" then return false end
+    if type(s.defaultOptionalJewelryTraits) ~= "table" then
+        s.defaultOptionalJewelryTraits = DeepCopy(DEFAULT_SETTINGS.defaultOptionalJewelryTraits)
+    end
+    s.defaultOptionalJewelryTraits[traitKey] = (isOptional == true) and true or nil
+    InvalidateDefaultOptionalResearchTraitsCache()
+    return true
+end
+
+function DataStore.ResetDefaultOptionalJewelryTraits()
+    local s = DataStore.settings
+    if type(s) ~= "table" then return false end
+    s.defaultOptionalJewelryTraits = DeepCopy(DEFAULT_SETTINGS.defaultOptionalJewelryTraits)
+    InvalidateDefaultOptionalResearchTraitsCache()
+    return true
+end
+
+function DataStore.FormatDefaultOptionalTraitsLabel()
+    local defaultsMap = DataStore.GetDefaultOptionalResearchTraits()
+    local totalJewelry = 0
+    local enabled = {}
+    for _, spec in ipairs(RESEARCH_OPTIONAL_TRAITS) do
+        if spec.group == "jewelry" then
+            totalJewelry = totalJewelry + 1
+            if defaultsMap[spec.key] == true then
+                table.insert(enabled, spec.abbrev or spec.shortLabel or spec.key)
+            end
+        end
+    end
+    if #enabled == 0 then
+        return "Default Optional (Nirn)"
+    elseif #enabled >= totalJewelry then
+        return "Default Optional (Nirn + All Jewelry)"
+    end
+    return "Default Optional (Nirn + " .. table.concat(enabled, "/") .. ")"
+end
+
+function DataStore.HasCustomResearchOptionalTraits(charRec)
+    return type(charRec) == "table" and type(charRec.researchOptionalTraits) == "table"
+end
+
+function DataStore.GetEffectiveOptionalResearchTraits(charRec, isFirstPrimaryOrAlt)
+    if type(charRec) == "table" and type(charRec.researchOptionalTraits) == "table" then
+        return charRec.researchOptionalTraits
+    end
+    if isFirstPrimaryOrAlt == nil and type(charRec) == "table" then
+        isFirstPrimaryOrAlt = DataStore.IsFirstPrimaryOrAltChar(charRec)
+    end
+    if isFirstPrimaryOrAlt then
+        return EMPTY_OPTIONAL_RESEARCH_TRAITS
+    end
+    return DataStore.GetDefaultOptionalResearchTraits()
+end
+
+function DataStore.SetResearchOptionalTrait(charRec, traitKey, isOptional, isFirstPrimaryOrAlt)
+    if type(charRec) ~= "table" or not VALID_OPTIONAL_RESEARCH_TRAIT[traitKey] then
+        return false
+    end
+    if type(charRec.researchOptionalTraits) ~= "table" then
+        if isFirstPrimaryOrAlt == nil then
+            isFirstPrimaryOrAlt = DataStore.IsFirstPrimaryOrAltChar(charRec)
+        end
+        charRec.researchOptionalTraits = isFirstPrimaryOrAlt and {} or DeepCopy(DataStore.GetDefaultOptionalResearchTraits())
+    end
+    charRec.researchOptionalTraits[traitKey] = (isOptional == true) and true or nil
+    return true
+end
+
+function DataStore.SetResearchOptionalPreset(charRec, preset)
+    if type(charRec) ~= "table" then return false end
+    if preset == "reset" then
+        charRec.researchOptionalTraits = nil
+        return true
+    elseif preset == "all_required" then
+        charRec.researchOptionalTraits = {}
+        return true
+    elseif preset == "default_optional" then
+        charRec.researchOptionalTraits = DeepCopy(DataStore.GetDefaultOptionalResearchTraits())
+        return true
+    end
+    return false
+end
+
 -- Prune deleted characters and sync character-select order for the active account/server.
 -- Only runs when GetNumCharacters() > 0 to avoid accidental wipes on unavailable API state.
 function DataStore.PruneDeletedCharacters(server, accountName)
@@ -703,7 +887,7 @@ function DataStore.PruneDeletedCharacters(server, accountName)
     if DataStore.NormalizeAccountName(accountName) ~= GetCurrentAccountKey() then return end
     if not GetNumCharacters or not GetCharacterInfo then return end
 
-    local numChars = GetNumCharacters() or 0
+    local numChars = GetNumCharacters()
     if numChars <= 0 then return end
 
     local acct = DataStore.GetAccountRecord(server, accountName, false)
@@ -851,13 +1035,34 @@ function DataStore.DeleteAccount(server, accountName)
                 end
             end
         end
-        if type(settings.hiddenStickerbookCols) == "table" then
-            settings.hiddenStickerbookCols[acctColKey] = nil
+        local stillInLMAS = false
+        if DataStore.GetStickerbookColumns then
+            local allSBCols = DataStore.GetStickerbookColumns(true)
+            if type(allSBCols) == "table" then
+                for _, col in ipairs(allSBCols) do
+                    if col and col.colId == acctColKey and col.inLMAS then
+                        stillInLMAS = true
+                        break
+                    end
+                end
+            end
         end
-        if type(settings.stickerbookColOrder) == "table" then
-            for i = #settings.stickerbookColOrder, 1, -1 do
-                if settings.stickerbookColOrder[i] == acctColKey then
-                    table.remove(settings.stickerbookColOrder, i)
+        if stillInLMAS then
+            -- Account still exists in LibMultiAccountSets: leave/mark it hidden on the
+            -- Stickerbook tab instead of unhiding it (user can still unhide it later).
+            if type(settings.hiddenStickerbookCols) ~= "table" then
+                settings.hiddenStickerbookCols = {}
+            end
+            settings.hiddenStickerbookCols[acctColKey] = true
+        else
+            if type(settings.hiddenStickerbookCols) == "table" then
+                settings.hiddenStickerbookCols[acctColKey] = nil
+            end
+            if type(settings.stickerbookColOrder) == "table" then
+                for i = #settings.stickerbookColOrder, 1, -1 do
+                    if settings.stickerbookColOrder[i] == acctColKey then
+                        table.remove(settings.stickerbookColOrder, i)
+                    end
                 end
             end
         end

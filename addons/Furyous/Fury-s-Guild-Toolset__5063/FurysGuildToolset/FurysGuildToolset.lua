@@ -6,7 +6,7 @@ local GT = FurysGuildToolset
 
 GT.name = "FurysGuildToolset"
 GT.displayName = "Fury's Guild Toolset"
-GT.version = "2026.12.19.12"
+GT.version = "2026.12.20.06"
 GT.website = "https://www.esoui.com/downloads/info5063.html"
 GT.savedVarsVersion = 1
 
@@ -64,7 +64,7 @@ function GT:FeatureOffText(on, what, perGuild)
     if perGuild and not self:AnyAlertGuild() then
         return GetString(FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_TO_GET)
     end
-    if not on then return what .. GetString(FURYSGUILDTOOLSET_IS_TURNED_OFF_CLICK_SET_UP) end
+    if not on then return string.format(GetString(FURYSGUILDTOOLSET_FEATURE_IS_TURNED_OFF_CLICK_SET_UP), what) end
     return nil
 end
 
@@ -231,8 +231,9 @@ function GT:Rescan()
     local bank, hoppers = self:GetModule("bank"), self:GetModule("hoppers")
     local bankCount = bank and bank.sv and bank:RebuildFromLog(entries) or 0
     local hopperCount = hoppers and hoppers.sv and hoppers:RebuildFromLog(entries) or 0
-    GT.Util.Print(GetString(FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_NEW_BANK_ACTIONS), #entries, bankCount,
-        bankCount == 1 and (GetString(FURYSGUILDTOOLSET_ALERT)) or GetString(FURYSGUILDTOOLSET_ALERTS), hopperCount, hopperCount == 1 and (GetString(FURYSGUILDTOOLSET_HOPPER)) or GetString(FURYSGUILDTOOLSET_HOPPERS))
+    local rescanned = bankCount == 1 and (hopperCount == 1 and FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_1_HOPPER or FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_1_ALERT_N_HOPPERS)
+        or (hopperCount == 1 and FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_1_HOPPER or FURYSGUILDTOOLSET_RESCANNED_LOGGED_EVENTS_N_ALERTS_N_HOPPERS)
+    GT.Util.Print(GetString(rescanned), #entries, bankCount, hopperCount)
     if bankCount > 0 then GT.Report:Show("bank") elseif hopperCount > 0 then GT.Report:Show("watchlist") end
     GT.Report:RefreshIfShown()
 end

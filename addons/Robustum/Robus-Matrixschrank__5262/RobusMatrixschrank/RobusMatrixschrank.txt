@@ -1,0 +1,45 @@
+## Title: Robus´Matrixschrank
+## Author: Robustum
+## Version: 0.0.5
+## AddOnVersion: 5
+## APIVersion: 101051
+## Description: Automatic Gear, Skills and Raid Setup Manager
+## SavedVariables: RobusMatrixschrankSavedVariables
+## DependsOn: LibFoodDrinkBuff>=19
+
+RobusMatrixschrank.lua
+RobusMatrixschrankFoodData.lua
+RobusMatrixschrankFood.lua
+RobusMatrixschrankFoodLibrary.lua
+RobusMatrixschrankChampion.lua
+RobusMatrixschrankTheme.lua
+RobusMatrixschrankUI.lua
+RobusMatrixschrankSave.lua
+RobusMatrixschrankApply.lua
+RobusMatrixschrankApplySkills.lua
+RobusMatrixschrankApplyEquipment.lua
+RobusMatrixschrankApplyChampion.lua
+RobusMatrixschrankApplyFood.lua
+RobusMatrixschrankFoodLearning.lua
+RobusMatrixschrankFoodResolver.lua
+RobusMatrixschrankFoodSecurity.lua
+RobusMatrixschrankFoodConsume.lua
+RobusMatrixschrankFoodTarget.lua
+RobusMatrixschrankFoodRelease.lua
+RobusMatrixschrankFoodDiagnostic.lua
+RobusMatrixschrankApplyComplete.lua
+RobusMatrixschrankRaidBosses.lua
+RobusMatrixschrankRaids.lua
+RobusMatrixschrankRaidPages.lua
+RobusMatrixschrankRaidIntegration.lua
+RobusMatrixschrankGeneral.lua
+RobusMatrixschrankRaidUI.lua
+RobusMatrixschrankPageUI.lua
+RobusMatrixschrankCategoryStatus.lua
+RobusMatrixschrankRaidSelector.lua
+RobusMatrixschrankAutomation.lua
+RobusMatrixschrankAutomationFood.lua
+RobusMatrixschrankPageActions.lua
+RobusMatrixschrankReset.lua
+RobusMatrixschrankDesignPreview.lua
+Bindings.xml

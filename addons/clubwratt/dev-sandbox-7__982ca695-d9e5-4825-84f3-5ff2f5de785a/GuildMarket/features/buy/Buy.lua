@@ -55,7 +55,9 @@
 -- A purchase by the id the scan's read showed that the game refuses (but for want of gold) is looked for once more
 -- today's way: a new flow "buy" with context.searchOnly (the trader's search of the item, then its box). The flow's
 -- end line says which way it bought: "; by its id off the scan's read, page N in hand, nothing searched", and, where
--- refused, ": refused (<why>), so the item's search looks for it". Where a purchase was sent, the line ends with
+-- refused, ": refused (<why>), so the item's search looks for it"; where the listing sought was gone and a cheaper
+-- one of it was asked about instead (the hand-off's seek.cheaper), "; gone, a cheaper one asked instead: <it>". Where
+-- a purchase was sent, the line ends with
 -- what the trader said from the confirm on (Dealings.Trace).
 --
 --   Buy.FLOW, Buy.BOX     "buy", and the question's name
@@ -454,11 +456,13 @@ Signal.On("flow ended", function(name, reason, context)
   if words then
     Alert.Tell("buy B02", words)
   end
-  Log.Add("buy B02", "the purchase's flow ended as \"%s\"%s: %s bought, %s%s%s", reason,
+  Log.Add("buy B02", "the purchase's flow ended as \"%s\"%s: %s bought, %s%s%s%s", reason,
     context.verdict and (" (" .. context.verdict .. ")") or "", Text.Whole(context.bought or 0), SeekWords(seek),
     context.offPage and ("; by its id off the scan's read, page " .. Text.Whole((select(4, TradingHouse.Search())) + 1)
       .. " in hand, nothing searched" .. (context.again and ": refused (" .. tostring(context.why)
-      .. "), so the item's search looks for it" or "")) or "", context.asked and "; " .. Dealings.Trace() or "")
+      .. "), so the item's search looks for it" or "")) or "", context.by == "cheaper" and context.listing
+      and ("; gone, a cheaper one asked instead: " .. ListingWords(context.listing)) or "",
+    context.asked and "; " .. Dealings.Trace() or "")
   if context.again then
     Flow.Start(Buy.FLOW, { seek = seek, run = context.run, searchOnly = true, byItself = true })
   elseif context.scanStopped and reason ~= "left" and TradingHouse.Open() == seek.guildId then

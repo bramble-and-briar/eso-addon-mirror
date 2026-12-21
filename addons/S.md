@@ -43,6 +43,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Screenshot Helper](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sirinsidiator/Screenshot-Helper__701) | sirinsidiator | PC / Mac | 1.5 |
 | [Screenshot Mode](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/stacy5419/Screenshot-Mode__3301) | stacy5419 | PC / Mac | 1.08 |
 | [Screenshot Mode Enhanced](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Calamath/Screenshot-Mode-Enhanced__37f459c1-e6dc-4d21-afd7-eaceb68cfd82) | Calamath | Console | — |
+| [Scribe Presets](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/Scribe-Presets__5267) | dragonskaterxx | PC / Mac | 1.3.0 |
 | [Scribing Walkthrough](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/zelenin/Scribing-Walkthrough__3931) | zelenin | PC / Mac | 0.0.1 |
 | [ScribingUI](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Ace-r/ScribingUI__3888) | Ace'r | PC / Mac | 1.0 |
 | [Script Tracker - Track Scribing Scripts on other Characters](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/akamatsu02/Script-Tracker---Track-Scribing-Scripts-on-other-Characters__3887) | akamatsu02 | PC / Mac | 1.21 |

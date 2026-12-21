@@ -320,8 +320,8 @@ function Report.ContactItems(displayName, opts)
         return { Report.CopyItem(displayName), GT.BankReport.MenuItem(displayName, opts and opts.guildId) }
     end
     local items = {
-        { label = GetString(FURYSGUILDTOOLSET_WHISPER_2) .. displayName, tip = GetString(FURYSGUILDTOOLSET_STARTS_A_WHISPER_TO_THEM_IN), fn = function() GT.Actions.Warn(displayName, "", "", "whisper") end },
-        { label = GetString(FURYSGUILDTOOLSET_MAIL_2) .. displayName, tip = GetString(FURYSGUILDTOOLSET_OPENS_AN_EMPTY_MAIL_TO_THEM), fn = function() GT.Actions.Warn(displayName, "", "", "mail") end },
+        { label = string.format(GetString(FURYSGUILDTOOLSET_WHISPER_NAME), displayName), tip = GetString(FURYSGUILDTOOLSET_STARTS_A_WHISPER_TO_THEM_IN), fn = function() GT.Actions.Warn(displayName, "", "", "whisper") end },
+        { label = string.format(GetString(FURYSGUILDTOOLSET_MAIL_NAME), displayName), tip = GetString(FURYSGUILDTOOLSET_OPENS_AN_EMPTY_MAIL_TO_THEM), fn = function() GT.Actions.Warn(displayName, "", "", "mail") end },
         Report.CopyItem(displayName),
         Report.TravelItem(displayName),
         Report.HouseItem(displayName),
@@ -375,20 +375,20 @@ function Report.RemoveItems(displayName, opts)
     for _, f in ipairs(found) do
         local gid = f.id
         local guild = U.GuildName(gid)
-        local from = (#found > 1) and (GetString(FURYSGUILDTOOLSET_FROM_2) .. guild) or ""
+        local several = #found > 1
         local function Note() return opts.note or GT:GetModule("members"):G(gid).removeNote end
         if f.member then
-            items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_KICK_3) .. from .. GetString(FURYSGUILDTOOLSET_ASKS_FIRST),
+            items[#items + 1] = { label = several and string.format(GetString(FURYSGUILDTOOLSET_KICK_FROM_GUILD_ASKS_FIRST), guild) or GetString(FURYSGUILDTOOLSET_KICK_ASKS_FIRST),
                 tip = string.format(GetString(FURYSGUILDTOOLSET_REMOVES_FROM_A_WINDOW_ASKS_FIRST), displayName, guild),
                 fn = function() GT.Actions.Kick(gid, displayName, false, nil, onDone) end }
         end
         if f.blacklist and f.member then
-            items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_KICK_AND_BLACKLIST) .. from .. GetString(FURYSGUILDTOOLSET_ASKS_FIRST),
+            items[#items + 1] = { label = several and string.format(GetString(FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_FROM_GUILD_ASKS_FIRST), guild) or GetString(FURYSGUILDTOOLSET_KICK_AND_BLACKLIST_ASKS_FIRST),
                 tip = string.format(GetString(FURYSGUILDTOOLSET_REMOVES_FROM_AND_ADDS_THEM_TO), displayName, guild),
                 fn = function() GT.Actions.Kick(gid, displayName, true, Note(), onDone) end }
         elseif f.blacklist then
             -- 2026.12.11.06 (Albert): not a member there, so it only blacklists; always names the guild.
-            items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_BLACKLIST_IN) .. guild .. GetString(FURYSGUILDTOOLSET_ASKS_FIRST),
+            items[#items + 1] = { label = string.format(GetString(FURYSGUILDTOOLSET_BLACKLIST_IN_GUILD_ASKS_FIRST), guild),
                 tip = string.format(GetString(FURYSGUILDTOOLSET_IS_NOT_IN_ANY_MORE_SO), displayName, guild),
                 fn = function() GT.Actions.ConfirmBlacklist(gid, displayName, Note(), onDone) end }
         end
@@ -421,7 +421,7 @@ function Report.RankItems(displayName, opts)
     for _, guildId in ipairs(found) do
         local gid = guildId
         local guild = U.GuildName(gid)
-        items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_SET_RANK) .. ((#found > 1) and (GetString(FURYSGUILDTOOLSET_IN_2) .. guild) or ""),
+        items[#items + 1] = { label = (#found > 1) and string.format(GetString(FURYSGUILDTOOLSET_SET_RANK_IN_GUILD), guild) or GetString(FURYSGUILDTOOLSET_SET_RANK),
             tip = string.format(GetString(FURYSGUILDTOOLSET_PICK_A_NEW_RANK_FOR_IN), displayName, guild,
                 GetFinalGuildRankName(gid, U.GetMemberRank(gid, displayName))),
             submenu = function() return GT.Actions.RankEntries(gid, displayName, onDone) end }
@@ -453,20 +453,20 @@ local function JumpToPlayer(displayName)
 end
 
 function Report.TravelItem(displayName)
-    return { label = GetString(FURYSGUILDTOOLSET_TRAVEL_TO) .. displayName,
+    return { label = string.format(GetString(FURYSGUILDTOOLSET_TRAVEL_TO_NAME), displayName),
         tip = GetString(FURYSGUILDTOOLSET_JUMPS_TO_THEM_LIKE_THE_GAME),
         fn = function() JumpToPlayer(displayName) end }
 end
 
 function Report.HouseItem(displayName)
-    return { label = GetString(FURYSGUILDTOOLSET_VISIT) .. displayName .. GetString(FURYSGUILDTOOLSET_S_PRIMARY_RESIDENCE),
+    return { label = string.format(GetString(FURYSGUILDTOOLSET_VISIT_NAME_S_PRIMARY_RESIDENCE), displayName),
         tip = GetString(FURYSGUILDTOOLSET_TAKES_YOU_TO_THEIR_PRIMARY_HOUSE),
         fn = function() JumpToHouse(displayName) end }
 end
 
 -- "Copy @name" for a right-click menu (1.14.0).
 function Report.CopyItem(text)
-    return { label = GetString(FURYSGUILDTOOLSET_COPY) .. text, tip = GetString(FURYSGUILDTOOLSET_SHOWS_THE_NAME_SELECTED_IN_A), fn = function() Report:ShowCopy(text) end }
+    return { label = string.format(GetString(FURYSGUILDTOOLSET_COPY_TEXT), text), tip = GetString(FURYSGUILDTOOLSET_SHOWS_THE_NAME_SELECTED_IN_A), fn = function() Report:ShowCopy(text) end }
 end
 
 -- Addons can't write to the clipboard: the text goes in the export window, selected, and the
@@ -1161,7 +1161,7 @@ function Report:LayoutHeader(tab, columns, right, canSort)
                 end
             end)
             local sortTip = (tabSorts or windowSorts)
-                and (GetString(FURYSGUILDTOOLSET_CLICK_TO_SORT_BY) .. GT.Util.Lower(column.title) .. GetString(FURYSGUILDTOOLSET_CLICK_AGAIN_TO_REVERSE_THE_ORDER)) or nil
+                and string.format(GetString(FURYSGUILDTOOLSET_CLICK_TO_SORT_BY_COLUMN), GT.Util.Lower(column.title)) or nil
             Report.SetTip(label, column.tip and (sortTip and (column.tip .. "\n" .. sortTip) or column.tip) or sortTip)
             label:SetHidden(false)
             x = x + column.width + COLUMN_GAP
@@ -1253,7 +1253,7 @@ end
 local function SetUpButton(tabId)
     local setup = GT:GetModule("setup")
     return { label = GetString(FURYSGUILDTOOLSET_SET_UP), width = 110,
-        tip = function() return GetString(FURYSGUILDTOOLSET_OPENS) .. setup:SettingsPageForTab(tabId) .. GetString(FURYSGUILDTOOLSET_WHERE_YOU_TURN_THIS_FEATURE_ON) end,
+        tip = function() return string.format(GetString(FURYSGUILDTOOLSET_OPENS_SETTINGS_PAGE_WHERE_YOU_TURN), setup:SettingsPageForTab(tabId)) end,
         fn = function() setup:OpenSettingsForTab(tabId) end }
 end
 
@@ -1569,7 +1569,7 @@ function Report.NameList(list, most)
         names[#names + 1] = entry.name
     end
     local text = table.concat(names, ", ")
-    if #list > most then text = text .. string.format(GetString(FURYSGUILDTOOLSET_AND_MORE_4), #list - most) end
+    if #list > most then text = string.format(GetString(FURYSGUILDTOOLSET_NAMES_AND_N_MORE), text, #list - most) end
     return text
 end
 
@@ -1656,8 +1656,7 @@ function Report.OpenSettings()
 end
 
 function Report.SettingsTip(control)
-    Report.ShowTip(control, GetString(FURYSGUILDTOOLSET_OPENS) .. GT:GetModule("setup"):SettingsPageForTab(Report.currentTab) ..
-        GetString(FURYSGUILDTOOLSET_FOR_THIS_TAB_FGTSETTINGS_ALWAYS_OPENS))
+    Report.ShowTip(control, string.format(GetString(FURYSGUILDTOOLSET_OPENS_SETTINGS_PAGE_FOR_THIS_TAB), GT:GetModule("setup"):SettingsPageForTab(Report.currentTab)))
 end
 
 function Report.OnSearchChanged(editBox)

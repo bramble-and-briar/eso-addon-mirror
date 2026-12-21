@@ -19,6 +19,7 @@ local ROW_HEIGHT = 48
 -- host.cancelRefresh() to discard a queued inventory scan
 -- and host.flushRefresh() to run it before review. Optional host.reset()
 -- switches the assistant back to All. The host owns result events.
+-- Set fitButtonCaptions to shrink filter labels only when space is tight.
 function catalogue.Create(host)
     local window, name = host.parent, host.name
     local protection = LibLFCrafting.FCOIS(name)
@@ -47,9 +48,9 @@ function catalogue.Create(host)
     }
 
     local glyphTypes = {
-        [ITEMTYPE_GLYPH_ARMOR] = "Armour",
+        [ITEMTYPE_GLYPH_ARMOR] = "Armor",
         [ITEMTYPE_GLYPH_WEAPON] = "Weapon",
-        [ITEMTYPE_GLYPH_JEWELRY] = "Jewellery",
+        [ITEMTYPE_GLYPH_JEWELRY] = "Jewelry",
     }
 
     local function SearchBox(parent)
@@ -314,8 +315,7 @@ function catalogue.Create(host)
         end
 
         ListData(view.selection, plan, reset)
-        view.all.label:SetText(limit < #visible and ("Select first " .. limit .. " of " .. #visible)
-            or ("Select all visible (" .. limit .. ")"))
+        view.all.label:SetText(ui.SelectVisibleLabel(limit, #visible))
 
         local count = ItemCount(quantity)
 
@@ -473,7 +473,7 @@ function catalogue.Create(host)
 
             local ids = { "all", "weapons", "armor" }
 
-            Populate(view.scope, { "All", "Weapons", "Armour" }, function(i)
+            Populate(view.scope, { "All", "Weapons", "Armor" }, function(i)
                 if not Editable() then return end
 
                 filter.tab = ids[i]
@@ -661,7 +661,8 @@ function catalogue.Create(host)
     end, nil, "Include items from the bank in the list and bulk selection")
 
     for _, button in ipairs({ view.intricate, view.ornate, view.crafted, view.bank }) do
-        button.label:SetFont("ZoFontGameSmall")
+        if host.fitButtonCaptions then ui.FitButtonCaption(button)
+        else button.label:SetFont("ZoFontGameSmall") end
     end
 
     view.list = CreateList("Items", 24, 304, 458, 22)
@@ -679,7 +680,7 @@ function catalogue.Create(host)
 
         selected, review = {}, false
         RefreshSelection()
-    end, 458)
+    end, 458, ui.SelectVisibleLabel(0, 0))
 
     local footer = wm:CreateControl(nil, content, CT_CONTROL)
     footer:SetAnchor(BOTTOMLEFT, window, BOTTOMLEFT, 526, -24)

@@ -243,7 +243,7 @@ function GI:RefreshAbout()
     local members, online, _, invitees = GetGuildInfo(guildId)
     local trader = GetGuildOwnedKioskInfo(guildId)
     local parts = {
-        string.format(GetString(FURYSGUILDTOOLSET_MEMBERS_ONLINE), members, MAX_GUILD_MEMBERS, online, (invitees or 0) > 0 and (", " .. invitees .. GetString(FURYSGUILDTOOLSET_INVITED_3)) or ""),
+        string.format(GetString(FURYSGUILDTOOLSET_MEMBERS_ONLINE), members, MAX_GUILD_MEMBERS, online, (invitees or 0) > 0 and string.format(GetString(FURYSGUILDTOOLSET_N_INVITED), invitees) or ""),
         GetString(FURYSGUILDTOOLSET_TRADER_2) .. ((trader and trader ~= "") and zo_strformat("<<1>>", trader) or GetString(FURYSGUILDTOOLSET_NONE_THIS_WEEK)),
         GetString(FURYSGUILDTOOLSET_KEEP) .. self:KeepText(guildId),
         GetString(FURYSGUILDTOOLSET_PENDING_APPLICATIONS) .. GetGuildFinderNumGuildApplications(guildId),
@@ -269,8 +269,8 @@ function GI:AskSaveText(which)
     end
     if not self:AboutDirty(which) then U.Print(GetString(FURYSGUILDTOOLSET_NOTHING_CHANGED)) return end
     local title = isMotd and (GetString(FURYSGUILDTOOLSET_MESSAGE_OF_THE_DAY)) or GetString(FURYSGUILDTOOLSET_ABOUT_US)
-    GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_SAVE_2) .. U.Lower(title) .. "?", string.format(GetString(FURYSGUILDTOOLSET_FOR_AS_EVERYONE_WILL_SEE_IT), title, U.GuildName(guildId),
-        text ~= "" and text or GetString(FURYSGUILDTOOLSET_EMPTY)), GetString(FURYSGUILDTOOLSET_SAVE), function()
+    GT.Theme.Confirm(string.format(GetString(FURYSGUILDTOOLSET_SAVE_WHAT), U.Lower(title)), string.format(GetString(FURYSGUILDTOOLSET_FOR_AS_EVERYONE_WILL_SEE_IT), title, U.GuildName(guildId),
+        text ~= "" and text or GetString(FURYSGUILDTOOLSET_EMPTY)), GetString(SI_SAVE), function()
         if isMotd then SetGuildMotD(guildId, text) else SetGuildDescription(guildId, text) end
         box.loaded = text
         U.Print(GetString(FURYSGUILDTOOLSET_SAVED_FOR), title, U.GuildName(guildId))
@@ -292,7 +292,7 @@ function GI:AboutFooter()
     local dirtyMotd, dirtyAbout = self:AboutDirty("motd"), self:AboutDirty("about")
     -- A to Z (Albert: buttons with no better order go A to Z).
     footer[#footer + 1] = { label = GetString(FURYSGUILDTOOLSET_POST_MOTD_IN_GUILD_CHAT),
-        tip = GetString(FURYSGUILDTOOLSET_PUTS_THE_MESSAGE_OF_THE_DAY) .. CHAT_MAX .. GetString(FURYSGUILDTOOLSET_CHARACTERS_3),
+        tip = string.format(GetString(FURYSGUILDTOOLSET_PUTS_THE_MESSAGE_OF_THE_DAY_IN_CHAT), CHAT_MAX),
         fn = function() self:PutInChat(guildId, self.aboutUI and self.aboutUI.motd.edit:GetText() or GetGuildMotD(guildId)) end }
     if guildId and DoesGuildHaveClaimedKeep(guildId) and Can(guildId, GUILD_PERMISSION_RELEASE_AVA_RESOURCE) then
         footer[#footer + 1] = { label = GetString(FURYSGUILDTOOLSET_RELEASE_KEEP_OWNERSHIP), tip = GetString(FURYSGUILDTOOLSET_GIVES_UP_THE_KEEP_YOUR_GUILD),
@@ -542,7 +542,7 @@ function GI:FillListing()
     SetEditable(ui.headline, editable)
     SetEditable(ui.message, editable)
     local notes = {}
-    if not editable then notes[#notes + 1] = WARN .. GetString(FURYSGUILDTOOLSET_READ_ONLY_YOUR_RANK_IN) .. U.GuildName(guildId) .. GetString(FURYSGUILDTOOLSET_NEEDS_EDIT_RECRUITMENT_TO_CHANGE_THE) end
+    if not editable then notes[#notes + 1] = WARN .. string.format(GetString(FURYSGUILDTOOLSET_READ_ONLY_YOUR_RANK_NEEDS_EDIT_RECRUITMENT), U.GuildName(guildId)) end
     if self:ListingDirty() then notes[#notes + 1] = GetString(FURYSGUILDTOOLSET_YOU_HAVE_CHANGES_THAT_AREN_T) end
     ui.note:SetText(table.concat(notes, "\n"))
 end
@@ -557,7 +557,7 @@ function GI:AskSaveListing()
     end
     if not self:ListingDirty() then U.Print(GetString(FURYSGUILDTOOLSET_NOTHING_CHANGED)) return end
     GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_SAVE_GUILD_FINDER_LISTING), string.format(GetString(FURYSGUILDTOOLSET_SAVE_THE_GUILD_FINDER_LISTING_OF),
-        U.GuildName(guildId), GetString("SI_GUILDRECRUITMENTSTATUSATTRIBUTEVALUE", d.status), d.headline ~= "" and d.headline or GetString(FURYSGUILDTOOLSET_EMPTY)), GetString(FURYSGUILDTOOLSET_SAVE), function()
+        U.GuildName(guildId), GetString("SI_GUILDRECRUITMENTSTATUSATTRIBUTEVALUE", d.status), d.headline ~= "" and d.headline or GetString(FURYSGUILDTOOLSET_EMPTY)), GetString(SI_SAVE), function()
         self:SaveListing(guildId, d)
     end)
 end
@@ -761,12 +761,12 @@ function GI:AskToggle(guildId, rankId, permission, on)
     if #added > 1 then
         local names = {}
         for i = 2, #added do names[#names + 1] = PermName(added[i]) end
-        text = text .. GetString(FURYSGUILDTOOLSET_IT_NEEDS_THESE_SO_THEY_ARE) .. table.concat(names, ", ") .. "."
+        text = text .. string.format(GetString(FURYSGUILDTOOLSET_IT_NEEDS_THESE_SO_THEY_ARE_TURNED_ON), table.concat(names, ", "))
     end
     if permission == GUILD_PERMISSION_BANK_VIEW_GOLD then text = text .. GetString(FURYSGUILDTOOLSET_THE_BANK_HISTORY_PERMISSIONS_GO_WITH) end
     text = text .. GetString(FURYSGUILDTOOLSET_EVERYONE_AT_THIS_RANK_GETS_THE)
     GT.Theme.Confirm(on and (GetString(FURYSGUILDTOOLSET_TURN_PERMISSION_ON)) or GetString(FURYSGUILDTOOLSET_TURN_PERMISSION_OFF), text, on and (GetString(FURYSGUILDTOOLSET_TURN_ON)) or GetString(FURYSGUILDTOOLSET_TURN_OFF), function()
-        self:SaveRanks(guildId, ranks, string.format(GetString(FURYSGUILDTOOLSET_FOR), PermName(permission), on and (GetString(FURYSGUILDTOOLSET_ON_4)) or GetString(FURYSGUILDTOOLSET_OFF_2), target.name))
+        self:SaveRanks(guildId, ranks, string.format(GetString(on and FURYSGUILDTOOLSET_PERMISSION_ON_FOR_RANK or FURYSGUILDTOOLSET_PERMISSION_OFF_FOR_RANK), PermName(permission), target.name))
     end)
 end
 
@@ -802,14 +802,14 @@ function GI:RankEditEntries(guildId, rankId)
     if not r then return entries end
     local isGM = IsGuildRankGuildMaster(guildId, i)
     entries[#entries + 1] = { label = GetString(FURYSGUILDTOOLSET_RENAME), callback = function()
-        self:AskRankName(GetString(FURYSGUILDTOOLSET_RENAME_RANK), GetString(FURYSGUILDTOOLSET_A_NEW_NAME_FOR) .. r.name .. GetString(FURYSGUILDTOOLSET_IN_2) .. U.GuildName(guildId) .. ".", r.name, function(name)
+        self:AskRankName(GetString(FURYSGUILDTOOLSET_RENAME_RANK), string.format(GetString(FURYSGUILDTOOLSET_A_NEW_NAME_FOR_RANK_IN), r.name, U.GuildName(guildId)), r.name, function(name)
             local fresh = self:ReadRanks(guildId)
             local rank = FindRank(fresh, rankId)
             if not rank then return end
             local old = rank.name
             rank.custom = (name == GetDefaultGuildRankName(guildId, rank.index)) and "" or name
             GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_RENAME_RANK_2), string.format(GetString(FURYSGUILDTOOLSET_RENAME_TO_IN), old, name, U.GuildName(guildId)), GetString(FURYSGUILDTOOLSET_RENAME_2), function()
-                self:SaveRanks(guildId, fresh, old .. GetString(FURYSGUILDTOOLSET_IS_NOW) .. name .. ".")
+                self:SaveRanks(guildId, fresh, string.format(GetString(FURYSGUILDTOOLSET_RANK_IS_NOW_NAME), old, name))
             end)
         end)
     end }
@@ -839,7 +839,7 @@ function GI:IconEntries(guildId, rankId)
     for icon = 1, GetNumGuildRankIcons() do
         local used
         for _, other in ipairs(ranks) do if other.icon == icon and other.id ~= rankId then used = other.name end end
-        local label = string.format("|t28:28:%s|t  %s%s", GetGuildRankLargeIcon(icon), icon == r.icon and (GetString(FURYSGUILDTOOLSET_THIS_RANK_S_ICON)) or (GetString(FURYSGUILDTOOLSET_ICON_2) .. icon),
+        local label = string.format("|t28:28:%s|t  %s%s", GetGuildRankLargeIcon(icon), icon == r.icon and (GetString(FURYSGUILDTOOLSET_THIS_RANK_S_ICON)) or string.format(GetString(FURYSGUILDTOOLSET_ICON_N), icon),
             used and (" " .. DIM .. "(" .. used .. ")|r") or "")
         entries[#entries + 1] = { label = label, callback = function()
             if icon == r.icon then return end
@@ -848,7 +848,7 @@ function GI:IconEntries(guildId, rankId)
                 local rank = FindRank(fresh, rankId)
                 if not rank then return end
                 rank.icon = icon
-                self:SaveRanks(guildId, fresh, r.name .. GetString(FURYSGUILDTOOLSET_HAS_A_NEW_ICON))
+                self:SaveRanks(guildId, fresh, string.format(GetString(FURYSGUILDTOOLSET_RANK_HAS_A_NEW_ICON), r.name))
             end)
         end }
     end
@@ -900,8 +900,8 @@ function GI:AskAddRank(guildId, belowId)
         KeepNames(fresh)
         table.insert(fresh, bi + 1, { id = id, custom = name, name = name, icon = icon, perms = perms })
         GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_ADD_RANK_2), string.format(GetString(FURYSGUILDTOOLSET_ADD_THE_RANK_BELOW_IN), name, b.name, U.GuildName(guildId),
-            IsGuildRankGuildMaster(guildId, bi) and (GetString(FURYSGUILDTOOLSET_IT_STARTS_WITH_NO_PERMISSIONS)) or GetString(FURYSGUILDTOOLSET_IT_STARTS_WITH_THE_PERMISSIONS_OF) .. b.name .. "."), GetString(FURYSGUILDTOOLSET_ADD), function()
-            self:SaveRanks(guildId, fresh, name .. GetString(FURYSGUILDTOOLSET_ADDED))
+            IsGuildRankGuildMaster(guildId, bi) and (GetString(FURYSGUILDTOOLSET_IT_STARTS_WITH_NO_PERMISSIONS)) or string.format(GetString(FURYSGUILDTOOLSET_IT_STARTS_WITH_THE_PERMISSIONS_OF_RANK), b.name)), GetString(FURYSGUILDTOOLSET_ADD), function()
+            self:SaveRanks(guildId, fresh, string.format(GetString(FURYSGUILDTOOLSET_RANK_ADDED), name))
         end)
     end)
 end
@@ -911,8 +911,8 @@ function GI:AskDelete(guildId, rankId)
     local r, i = FindRank(ranks, rankId)
     if not r or IsGuildRankGuildMaster(guildId, i) then return end
     if r.members > 0 then
-        U.Print(GetString(FURYSGUILDTOOLSET_STILL_HAS_PROMOTE_OR_DEMOTE_THEM),
-            r.name, r.members, r.members == 1 and (GetString(FURYSGUILDTOOLSET_MEMBER_3)) or GetString(FURYSGUILDTOOLSET_MEMBERS))
+        U.Print(GetString(r.members == 1 and FURYSGUILDTOOLSET_STILL_HAS_PROMOTE_OR_DEMOTE_1_MEMBER or FURYSGUILDTOOLSET_STILL_HAS_PROMOTE_OR_DEMOTE_N_MEMBERS),
+            r.name, r.members)
         return
     end
     GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_DELETE_RANK), string.format(GetString(FURYSGUILDTOOLSET_DELETE_THE_RANK_IN_NOBODY_HOLDS), r.name, U.GuildName(guildId)), GetString(FURYSGUILDTOOLSET_DELETE_2), function()
@@ -921,7 +921,7 @@ function GI:AskDelete(guildId, rankId)
         if not fi or fresh[fi].members > 0 then return end
         KeepNames(fresh)
         table.remove(fresh, fi)
-        self:SaveRanks(guildId, fresh, r.name .. GetString(FURYSGUILDTOOLSET_DELETED))
+        self:SaveRanks(guildId, fresh, string.format(GetString(FURYSGUILDTOOLSET_RANK_DELETED), r.name))
     end)
 end
 
@@ -961,7 +961,7 @@ function GI:CanToggle(guildId, r, permission)
     if IsGuildRankGuildMaster(guildId, r.index) then return false, GetString(FURYSGUILDTOOLSET_THE_GUILD_MASTER_ALWAYS_HAS_EVERY) end
     if not CanEditGuildRankPermission(r.id, permission) then return false, GetString(FURYSGUILDTOOLSET_THE_GAME_DOESN_T_LET_THIS) end
     local blocker = r.perms[permission] and NeededBy(r, permission)
-    if blocker then return false, GetString(FURYSGUILDTOOLSET_NEEDED_BY) .. PermName(blocker) .. GetString(FURYSGUILDTOOLSET_TURN_THAT_OFF_FIRST) end
+    if blocker then return false, string.format(GetString(FURYSGUILDTOOLSET_NEEDED_BY_PERMISSION_TURN_THAT_OFF), PermName(blocker)) end
     return true
 end
 
@@ -984,14 +984,14 @@ function GI:RankRows()
                     if ok and not on and GetNumGuildPermissionDependencies(permission) > 0 then
                         local needs = {}
                         for i = 1, GetNumGuildPermissionDependencies(permission) do needs[#needs + 1] = PermName(GetGuildPermissionDependency(permission, i)) end
-                        note = GetString(FURYSGUILDTOOLSET_TURNS_ON) .. table.concat(needs, ", ") .. GetString(FURYSGUILDTOOLSET_TOO)
+                        note = string.format(GetString(FURYSGUILDTOOLSET_TURNS_ON_PERMISSIONS_TOO), table.concat(needs, ", "))
                     end
                     local box = ok and (on and BOX_ON or BOX_OFF) or (on and BOX_ON_LOCKED or BOX_OFF_LOCKED)
                     local row = { cells = { box, on and PermName(permission) or (DIM .. PermName(permission) .. "|r"), category.header, DIM .. note .. "|r" },
-                        tooltip = PermissionTip(permission) .. (ok and (GetString(FURYSGUILDTOOLSET_CLICK_TO_TURN_IT) .. (on and (GetString(FURYSGUILDTOOLSET_OFF_2)) or GetString(FURYSGUILDTOOLSET_ON_4)) .. GetString(FURYSGUILDTOOLSET_FOR_2) .. r.name .. GetString(FURYSGUILDTOOLSET_ASKS_FIRST_2)) or "") }
+                        tooltip = PermissionTip(permission) .. (ok and string.format(GetString(on and FURYSGUILDTOOLSET_CLICK_TO_TURN_IT_OFF_FOR_RANK or FURYSGUILDTOOLSET_CLICK_TO_TURN_IT_ON_FOR_RANK), r.name) or "") }
                     if ok then
                         row.OnClick = function() self:AskToggle(guildId, r.id, permission, not on) end
-                        GT.Report.AddMenu(row, { { label = (on and (GetString(FURYSGUILDTOOLSET_TURN_OFF_FOR)) or GetString(FURYSGUILDTOOLSET_TURN_ON_FOR)) .. r.name .. GetString(FURYSGUILDTOOLSET_ASKS_FIRST),
+                        GT.Report.AddMenu(row, { { label = string.format(GetString(on and FURYSGUILDTOOLSET_TURN_OFF_FOR_RANK_ASKS_FIRST or FURYSGUILDTOOLSET_TURN_ON_FOR_RANK_ASKS_FIRST), r.name),
                             fn = function() self:AskToggle(guildId, r.id, permission, not on) end } })
                     end
                     rows[#rows + 1] = row
@@ -1045,13 +1045,13 @@ function GI:RanksSummary(guildId)
     local r = self:PickedRank(guildId, ranks)
     local parts = {}
     if r then
-        parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_RANK_OF), GetGuildRankLargeIcon(r.icon), r.name, r.members,
-            r.members == 1 and (GetString(FURYSGUILDTOOLSET_MEMBER_3)) or GetString(FURYSGUILDTOOLSET_MEMBERS), r.index, #ranks)
+        parts[#parts + 1] = string.format(GetString(r.members == 1 and FURYSGUILDTOOLSET_RANK_OF_1_MEMBER or FURYSGUILDTOOLSET_RANK_OF_N_MEMBERS), GetGuildRankLargeIcon(r.icon), r.name, r.members,
+            r.index, #ranks)
     end
     if Can(guildId, GUILD_PERMISSION_PERMISSION_EDIT) then
         parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_CLICK_A_PERMISSION_TO_TURN_IT)
     else
-        parts[#parts + 1] = WARN .. GetString(FURYSGUILDTOOLSET_READ_ONLY_YOUR_RANK_IN_2) .. U.GuildName(guildId) .. GetString(FURYSGUILDTOOLSET_NEEDS_EDIT_GUILD_PERMISSIONS_TO_CHANGE)
+        parts[#parts + 1] = WARN .. string.format(GetString(FURYSGUILDTOOLSET_READ_ONLY_YOUR_RANK_NEEDS_EDIT_GUILD_PERMISSIONS), U.GuildName(guildId))
     end
     if self.rankSave then parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_SAVING) end
     return table.concat(parts, "  ")

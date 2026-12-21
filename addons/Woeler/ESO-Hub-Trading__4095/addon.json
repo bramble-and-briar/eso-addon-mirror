@@ -18,7 +18,7 @@
     "LibEsoHubPrices"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4095/",
-  "fingerprint": "9e15fd4f1d1ed10710195b97e148e8e11a2f32dbfc23de81c4953327bee470bd",
+  "fingerprint": "31cf2a6fe9fb1e6d2373c778dc66bcdc4e0d8906f9eefe3ba41c4452b90da43e",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw13963.png",
     "https://cdn-eso.mmoui.com/preview/pvw13964.png",
@@ -31,11 +31,11 @@
   "source_id": "4095",
   "source_url": "https://www.esoui.com/downloads/info4095-ESO-HubTrading.html",
   "stats": {
-    "downloads": 190659,
+    "downloads": 191695,
     "favorites": 31,
-    "monthly_downloads": 8479
+    "monthly_downloads": 7645
   },
   "title": "ESO-Hub Trading",
-  "updated_at": 1797216870000,
-  "version": "2026.12.14.02.54"
+  "updated_at": 1797821657000,
+  "version": "2026.12.21.02.54"
 }

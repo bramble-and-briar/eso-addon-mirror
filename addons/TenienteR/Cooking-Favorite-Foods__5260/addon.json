@@ -22,12 +22,15 @@
     "CookingFavoriteFoods"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5260/",
-  "fingerprint": "b58a13cf4b1412c1151fcd42b022fb0c3f819ba990f521f30d49d287f54c7821",
+  "fingerprint": "323e97795e658cd5d5a19a750f8374a11bab7cd9860bf62aeabae8ad3d5abee8",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw19525.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19526.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19527.png",
-    "https://cdn-eso.mmoui.com/preview/pvw19528.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19581.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19580.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19579.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19578.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19582.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19583.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19584.png"
   ],
   "platform": "pc",
   "published": true,
@@ -35,11 +38,11 @@
   "source_id": "5260",
   "source_url": "https://www.esoui.com/downloads/info5260-CookingFavoriteFoods.html",
   "stats": {
-    "downloads": 4,
+    "downloads": 14,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 10
   },
   "title": "Cooking Favorite Foods",
-  "updated_at": 1797743065000,
-  "version": "1.0.0"
+  "updated_at": 1797833272000,
+  "version": "1.0.1"
 }

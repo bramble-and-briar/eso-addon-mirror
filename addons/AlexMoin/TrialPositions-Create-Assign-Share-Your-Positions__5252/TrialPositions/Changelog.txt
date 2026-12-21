@@ -1,3 +1,85 @@
+[2.1] — Stable Release — 2026-12-21
+-----------------------------------
+
+ADDED
+
+- Added Lock/Unlock and Remove actions to the shared player context menu for
+  built-in and custom assignments. Group leaders also receive an explicit
+  Kick action for a selected group member.
+- Expanded Sunspire `Tombs(Healer)` to three positions: `T1` and `T2` require
+  Healers, while `T3` requires a DD. The separate `Tombs` mechanic remains.
+
+CHANGED
+
+- Split assignment state into `manual` and `locked`. Manual placements survive
+  normal refreshes; locked positions are protected from shuffle, move,
+  replacement and removal until explicitly unlocked. Unlocking releases the
+  manual placement so automatic assignment can take over again.
+- Limited roster, role, connection and death listeners to a visible panel with
+  one selected assignment. Roster/role changes share a one-shot 150 ms refresh;
+  connection changes update presentation only. A lightweight player-activation
+  listener remains active for automatic trial detection while the panel is
+  hidden or showing a passive overview (Idle Mode). 
+- Unified the player context menu and role-before-name presentation across
+  built-in and custom assignments. Theme status labels and text-selection
+  highlights now use contrast-aware, theme-derived colors; custom palette
+  fallbacks no longer share mutable color arrays with built-in themes.
+- Revised LICENSE.txt for improved clarity, simpler language, and better 
+  explanation of the intended meaning of its terms.
+
+FIXED
+
+- Fixed stale group/role snapshots when opening or changing an assignment,
+  including delayed account-name and unit-tag transitions. New role events now
+  supersede older pending fallbacks, including local-player role changes.
+- Prevented delayed group-refresh callbacks from affecting a rapidly closed,
+  reopened or retargeted panel; group subscriptions and pending refreshes are
+  cleaned up when the selected assignment is no longer active.
+- Reset the selected mechanic when entering another supported trial, avoiding
+  stale same-named selections across zones. Prevented incomplete custom-theme
+  edits from mutating the built-in `Midnight Slate` palette.
+- Hardened manual moves when duplicate player entries exist: a locked duplicate
+  blocks the move and unlocked duplicates are cleared only when the move can
+  safely proceed. Knot and HoF lock operations now report their actual result.
+- Corrected status-label contrast on medium-light custom backgrounds.
+
+COMPATIBILITY
+
+- Existing built-in and custom SavedVariables are migrated from the legacy
+  `override` flag to `manual` and `locked`; saved assignments, themes and custom
+  assignment definitions are retained.
+
+[2.0.1] — Stable Release — 2026-12-20
+-------------------------------------
+
+ADDED
+
+- Added `Tombs(Healer)` as a built-in Sunspire assignment directly after
+  `Tombs` and before `Portals`.
+
+CHANGED
+
+- Made text-selection highlights follow the active theme's background and
+  accent colors. Built-in light and dark themes receive a matching visible
+  highlight, and custom themes derive theirs from their saved palette.
+- Cached the resolved palette for the active custom theme instead of rebuilding
+  it on every UI refresh. Theme-editor changes invalidate the cache, so color
+  edits and preview updates remain current while repeated palette calculations
+  and temporary tables are avoided.
+- Updated scrolling, chat-draft cleanup and group-refresh handling to use the
+  documented ESO UI helpers for the supported client. Checks remain for UI
+  controls that can genuinely be absent during creation or teardown.
+
+FIXED
+
+- Removed redundant availability checks around ESO's documented
+  `IsUnitOnline` function in built-in and custom assignment status handling.
+  Calls are made only when a unit tag is available, avoiding unnecessary
+  global checks without passing a missing unit tag to the API.
+- Kept custom dialog titles in the plain TrialPositions font after a theme
+  refresh, preventing the unwanted ESO title shadow from returning in light
+  themes.
+
 [2.0.0] — Stable Release — 2026-12-20
 
 ADDED

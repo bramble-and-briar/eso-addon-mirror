@@ -19,7 +19,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Daily Quest Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Eldibabalo/Daily-Quest-Tracker__a84f8a0c-210f-481a-b8a7-6dc95bff7664) | Eldibabalo | Console | — |
 | [DailyAutoshare](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/sir_stroman/DailyAutoshare__1340) | sir_stroman | PC / Mac | 4.6.3 |
 | [DailyAutoShare - Solstice Update](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tdc-nl/DailyAutoShare---Solstice-Update__4224) | tdc-nl | PC / Mac | 4.6.1 |
-| [DailyTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/montedono/DailyTracker__5240) | montedono | PC / Mac | 1.0.0 |
+| [DailyTracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/montedono/DailyTracker__5240) | montedono | PC / Mac | 1.1.2 |
 | [DamageCrit - Floating Damage, DPS Meter, Resources, Debuffs & Healing](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/VintageCorpz/DamageCrit---Floating-Damage-DPS-Meter-Resources-Debuffs-Healing__5156) | VintageCorpz | PC / Mac | 0.2.1 |
 | [Dark Brotherhood Spree](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Chazwazer/Dark-Brotherhood-Spree__1926) | Chazwazer | PC / Mac | 1.1 |
 | [Dark Brotherhood Spree DE](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/tim99/Dark-Brotherhood-Spree-DE__3172) | tim99 | PC / Mac | 3 |
@@ -212,7 +212,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [DungeonFinderPlus](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/HustenSaft/DungeonFinderPlus__4298) | HustenSaft | PC / Mac | 1.4.4 |
 | [DungeonGear](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sirtith/DungeonGear__4514) | Sirtith | PC / Mac | 0.16.1 |
 | [DungeonHistory](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/oInsideOut/DungeonHistory__3872) | oInsideOut | PC / Mac | 1.1.2 |
-| [DungeonOrder - Alphabetical order for Dungeons!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KrykiZZ/DungeonOrder---Alphabetical-order-for-Dungeons__3701) | KrykiZZ | PC / Mac | 1.3.3 |
+| [DungeonOrder - Alphabetical order for Dungeons!](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KrykiZZ/DungeonOrder---Alphabetical-order-for-Dungeons__3701) | KrykiZZ | PC / Mac | 1.3.4 |
 | [DungeonSorter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Schrodi/DungeonSorter__5089) | Schrodi | PC / Mac | 1.0 |
 | [DungeonStrats](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Sirtith/DungeonStrats__4525) | Sirtith | PC / Mac | 0.2.1 |
 | [Dustman](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Garkin/Dustman__97) | Garkin | PC / Mac | 10.9.1 |

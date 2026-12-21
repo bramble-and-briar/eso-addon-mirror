@@ -312,7 +312,6 @@ local function TemplarCast(_,slot)
 end
 local function TemplarEffect(_,change,_,name,unitTag,start,finish,stacks,
   icon,buffType,effectType,abilityType,statusType,unitName,unitId,abilityId,sourceType)
-  if unitTag~='player' then return end
   if effectType==BUFF_EFFECT_TYPE_DEBUFF then return end
   if not (TemplarIs(name,'sacred') or TemplarIs(name,'shield') or
      TemplarIs(name,'bright') or TemplarIs(name,'brand')) then return end
@@ -356,7 +355,7 @@ end
 local function TemplarCombat(_,result,isError,abilityName,graphic,slotType,
   sourceName,sourceType,targetName,targetType,hitValue,powerType,damageType,
   log,sourceUnitId,targetUnitId,abilityId)
-  if isError or not TemplarOwnSource(sourceType) then return end
+  if isError then return end
   local now=TemplarNow()
   if TemplarIs(abilityName,'burning') and
      (result==ACTION_RESULT_DAMAGE or result==ACTION_RESULT_CRITICAL_DAMAGE) and
@@ -381,7 +380,6 @@ end
 local function TemplarUltimate(_,unitTag,_,powerType,powerValue,powerMax,powerEffectiveMax)
   -- EVENT_POWER_UPDATE can be dispatched with powerValue but previous
   -- values may be missing. Read current power and compare with snapshot.
-  if unitTag~='player' or powerType~=COMBAT_MECHANIC_FLAGS_ULTIMATE then return end
   local value=tonumber(powerValue)
   if value==nil then return end
   local last=templar.lastUlt

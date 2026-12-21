@@ -18,7 +18,7 @@ RowBuilder.COLORS = {
     STARTED_NOW   = { 0.72, 0.58, 0.12, 0.85 }, -- Yellow/Gold: started today
     STARTED_OLD   = { 0.56, 0.34, 0.48, 0.85 }, -- Mauve: started on an earlier day (e.g. banked pledge)
     MAX           = { 0.10, 0.54, 0.62, 0.85 }, -- Cyan: max level / class mastery unlocked
-    NIRNHONED     = { 0.22, 0.38, 0.48, 0.92 }, -- Darker slate-blue (eso!D6 #76A5AF): only Nirnhoned traits missing
+    ENOUGH        = { 0.22, 0.38, 0.48, 0.92 }, -- Darker slate-blue (eso!D6 #76A5AF): all required traits done (only optional remain)
     LOW_LEVEL     = { 0.56, 0.14, 0.56, 0.80 }, -- Magenta: below required level / skill line not maxed
     DO_THIS       = { 0.68, 0.28, 0.30, 0.85 }, -- Pink/Coral: manual "do this" priority highlight
     MAIL_WARN     = { 0.74, 0.62, 0.10, 0.90 }, -- Yellow: mail expiring <= 7 days
@@ -27,6 +27,7 @@ RowBuilder.COLORS = {
     NEUTRAL       = { 0.18, 0.19, 0.22, 0.75 }, -- Default cell background
     SECTION       = { 0.10, 0.14, 0.22, 0.95 }, -- Section header row
 }
+RowBuilder.COLORS.NIRNHONED = RowBuilder.COLORS.ENOUGH
 
 local TEXT_NORMAL = { 0.95, 0.95, 0.95, 1.0 }
 local TEXT_DIM    = { 0.58, 0.58, 0.62, 1.0 }
@@ -221,7 +222,7 @@ local function EvalStandardDailyTask(charRec, taskRec, rowId, todayKey, opts, to
         end
     elseif startedDay then
         cell.text = (startedDay == todayKey and todayStr) or DT.ResetTime.FormatDayKey(startedDay)
-        if isReady then
+        if isReady and opts.isAvailable ~= false then
             cell.bg = RowBuilder.COLORS.READY_TURN_IN
             cell.fg = TEXT_NORMAL
             cell.isReadyTurnIn = true
@@ -232,19 +233,20 @@ local function EvalStandardDailyTask(charRec, taskRec, rowId, todayKey, opts, to
         end
         cell.tooltipFunc = function()
             local questLabel = (taskRec and taskRec.questName) and ("\nQuest: " .. taskRec.questName) or ""
-            return string.format("%s\n%s%s", title, FormatActiveQuestStatus(startedDay, todayKey, isReady), questLabel)
+            local offSeasonNote = (opts.isAvailable == false) and "\nSeasonal event is not currently active" or ""
+            return string.format("%s\n%s%s%s", title, FormatActiveQuestStatus(startedDay, todayKey, isReady), questLabel, offSeasonNote)
         end
     elseif opts.isAvailable == false then
-        cell.text = "--"
-        cell.bg = RowBuilder.COLORS.NEUTRAL
-        cell.fg = TEXT_DIM
+        cell.text = "N/A"
+        cell.bg = RowBuilder.COLORS.NA
+        cell.fg = TEXT_NA
         cell.isUnavailable = true
         cell.tooltipFunc = function()
             if doneDay then
-                return string.format("%s\nSeasonal event (only available during active festival)\nLast completed: %s",
+                return string.format("%s\nSeasonal event (not currently active)\nLast completed: %s",
                     title, DT.ResetTime.FormatDayKey(doneDay))
             end
-            return string.format("%s\nSeasonal event (only available during active festival)", title)
+            return string.format("%s\nSeasonal event (not currently active)", title)
         end
     else
         cell.text = "AVAIL"
@@ -1070,11 +1072,15 @@ local function EvalCraftingLeveled(charRec, todayKey, hasJewelry)
     return ApplyManualOverrides(cell, charRec, "craft_leveled", todayKey)
 end
 
-local function ComputeCraftTraitSummary(c, now, collectActive)
+local function ComputeCraftTraitSummary(c, now, collectActive, optionalTraits)
+    optionalTraits = (type(optionalTraits) == "table") and optionalTraits or EMPTY_TABLE
     local stillActive = collectActive and {} or nil
     local latestFinish = nil
     local completedSinceSnap = 0
-    for _, finTs in ipairs(c.activeFinishes or EMPTY_TABLE) do
+    local completedRequiredSinceSnap = 0
+    local activeTraits = type(c.activeFinishTraits) == "table" and c.activeFinishTraits or nil
+
+    for idx, finTs in ipairs(c.activeFinishes or EMPTY_TABLE) do
         if type(finTs) == "number" then
             if finTs > now then
                 if stillActive then
@@ -1085,6 +1091,12 @@ local function ComputeCraftTraitSummary(c, now, collectActive)
                 end
             else
                 completedSinceSnap = completedSinceSnap + 1
+                if activeTraits then
+                    local tKey = activeTraits[idx]
+                    if not (type(tKey) == "string" and tKey ~= "" and optionalTraits[tKey] == true) then
+                        completedRequiredSinceSnap = completedRequiredSinceSnap + 1
+                    end
+                end
             end
         end
     end
@@ -1093,63 +1105,141 @@ local function ComputeCraftTraitSummary(c, now, collectActive)
     end
 
     local unstarted = c.unstarted or 0
-    local unstartedNonNirn = c.unstartedNonNirnhoned or 0
     local totalMissingSnap = c.totalMissing or 0
-    local nonNirnMissingSnap = c.nonNirnhonedMissing or 0
-    local nirnMissingSnap = math.max(0, totalMissingSnap - nonNirnMissingSnap)
-    local unstartedNirn = math.max(0, unstarted - unstartedNonNirn)
-    local activeNirnMax = math.max(0, nirnMissingSnap - unstartedNirn)
-    local minNonNirnCompleted = math.max(0, completedSinceSnap - activeNirnMax)
     local craftMissingNow = math.max(0, totalMissingSnap - completedSinceSnap)
-    local craftNonNirnNow = math.min(craftMissingNow, math.max(0, nonNirnMissingSnap - minNonNirnCompleted))
-    return craftMissingNow, craftNonNirnNow, unstarted, unstartedNonNirn, stillActive, latestFinish
+    local reqUnstarted
+    local craftReqMissingNow
+
+    if type(c.missingByTrait) == "table" and type(c.unstartedByTrait) == "table" then
+        local optMissingSnap = 0
+        local optUnstarted = 0
+        for traitKey, isOpt in pairs(optionalTraits) do
+            if isOpt == true then
+                optMissingSnap = optMissingSnap + (tonumber(c.missingByTrait[traitKey]) or 0)
+                optUnstarted = optUnstarted + (tonumber(c.unstartedByTrait[traitKey]) or 0)
+            end
+        end
+        local reqMissingSnap = math.max(0, totalMissingSnap - optMissingSnap)
+        reqUnstarted = math.max(0, unstarted - optUnstarted)
+        if activeTraits then
+            craftReqMissingNow = math.min(craftMissingNow, math.max(0, reqMissingSnap - completedRequiredSinceSnap))
+        else
+            local activeOptMax = math.max(0, optMissingSnap - optUnstarted)
+            local minReqCompleted = math.max(0, completedSinceSnap - activeOptMax)
+            craftReqMissingNow = math.min(craftMissingNow, math.max(0, reqMissingSnap - minReqCompleted))
+        end
+    else
+        -- Graceful fallback for pre-update snapshots (only nirnhoned counts were recorded)
+        if optionalTraits.nirnhoned == true then
+            local unstartedNonNirn = c.unstartedNonNirnhoned or 0
+            local nonNirnMissingSnap = c.nonNirnhonedMissing or 0
+            local nirnMissingSnap = math.max(0, totalMissingSnap - nonNirnMissingSnap)
+            local unstartedNirn = math.max(0, unstarted - unstartedNonNirn)
+            local activeNirnMax = math.max(0, nirnMissingSnap - unstartedNirn)
+            local minNonNirnCompleted = math.max(0, completedSinceSnap - activeNirnMax)
+            reqUnstarted = unstartedNonNirn
+            craftReqMissingNow = math.min(craftMissingNow, math.max(0, nonNirnMissingSnap - minNonNirnCompleted))
+        else
+            reqUnstarted = unstarted
+            craftReqMissingNow = craftMissingNow
+        end
+    end
+
+    return craftMissingNow, craftReqMissingNow, unstarted, reqUnstarted, stillActive, latestFinish
 end
 
-local function BuildTraitResearchTooltip(tr, now, jewelryAllowed, allAccessibleMaxed, onlyNirnhoned)
+local function FormatOptionalTraitsSummary(charRec, optionalTraits, isFirstPrimaryOrAlt)
+    local list = (DT.DataStore and DT.DataStore.RESEARCH_OPTIONAL_TRAITS) or EMPTY_TABLE
+    local names = {}
+    for _, spec in ipairs(list) do
+        if optionalTraits and optionalTraits[spec.key] == true then
+            table.insert(names, spec.shortLabel or spec.label)
+        end
+    end
+    local hasCustom = DT.DataStore and DT.DataStore.HasCustomResearchOptionalTraits
+        and DT.DataStore.HasCustomResearchOptionalTraits(charRec) == true
+    local sourceTag = hasCustom and " (custom)"
+        or (isFirstPrimaryOrAlt and " (col 1 default)" or " (default)")
+    if #names == 0 then
+        return "Optional traits: None (all required)" .. sourceTag
+    end
+    return "Optional traits: " .. table.concat(names, ", ") .. sourceTag
+end
+
+local function BuildTraitResearchTooltip(charRec, tr, now, jewelryAllowed, allAccessibleMaxed, onlyOptional, optionalTraits, isFirstPrimaryOrAlt)
     local tipLines = { "Trait Research:" }
+    local needsRescanForJewelry = false
+    local hasJewelryOptional = optionalTraits and (
+        optionalTraits.triune or optionalTraits.swift or optionalTraits.protective
+        or optionalTraits.bloodthirsty or optionalTraits.harmony or optionalTraits.infused
+    )
+
     for _, spec in ipairs(RESEARCH_STATION_ORDER) do
         local c = tr.crafts[spec.key]
         if spec.key == "jewelry" and not jewelryAllowed then
             table.insert(tipLines, "  Jewelry: |c888888Locked (requires Summerset / ESO+)|r")
         elseif type(c) == "table" then
+            if spec.key == "jewelry" and hasJewelryOptional and type(c.missingByTrait) ~= "table" then
+                needsRescanForJewelry = true
+            end
             local maxSlots = c.maxSlots or 1
-            local craftMissingNow, craftNonNirnNow, unstarted, unstartedNonNirn, stillActive = ComputeCraftTraitSummary(c, now, true)
-            local craftOnlyNirn = (unstarted > 0 and unstartedNonNirn == 0)
-                or (unstarted == 0 and craftMissingNow > 0 and craftNonNirnNow == 0)
-            local nirnSuffix = craftOnlyNirn and " |c76A5AF(Nirnhoned only)|r" or ""
+            local craftMissingNow, craftReqMissingNow, unstarted, reqUnstarted, stillActive =
+                ComputeCraftTraitSummary(c, now, true, optionalTraits)
+            local optMissingNow = math.max(0, craftMissingNow - craftReqMissingNow)
+            local optUnstarted = math.max(0, unstarted - reqUnstarted)
 
             if craftMissingNow == 0 then
                 table.insert(tipLines, string.format("  %s: |c66EEFFMAX|r", spec.label))
-            elseif unstarted > 0 and #stillActive < maxSlots then
-                if unstartedNonNirn > 0 then
-                    table.insert(tipLines, string.format("  %s: |cFFDD44OPEN SLOT (%d/%d active, %d remaining)|r",
-                        spec.label, #stillActive, maxSlots, unstarted))
+            elseif craftReqMissingNow == 0 then
+                if #stillActive > 0 then
+                    table.insert(tipLines, string.format("  %s: |c76A5AFENOUGH (%d/%d active, %d optional remaining, next %s)|r",
+                        spec.label, #stillActive, maxSlots, optMissingNow, DT.ResetTime.FormatDateTime(stillActive[1])))
                 else
-                    table.insert(tipLines, string.format("  %s: |c76A5AFOPEN SLOT (%d/%d active, %d remaining) (Nirnhoned only)|r",
-                        spec.label, #stillActive, maxSlots, unstarted))
+                    table.insert(tipLines, string.format("  %s: |c76A5AFENOUGH (%d optional remaining)|r",
+                        spec.label, optMissingNow))
                 end
-            elseif unstarted > 0 then
+            elseif reqUnstarted > 0 and #stillActive < maxSlots then
+                if optMissingNow > 0 then
+                    table.insert(tipLines, string.format("  %s: |cFFDD44OPEN SLOT (%d/%d active, %d req / %d opt remaining)|r",
+                        spec.label, #stillActive, maxSlots, reqUnstarted, optMissingNow))
+                else
+                    table.insert(tipLines, string.format("  %s: |cFFDD44OPEN SLOT (%d/%d active, %d remaining)|r",
+                        spec.label, #stillActive, maxSlots, reqUnstarted))
+                end
+            elseif reqUnstarted > 0 then
                 local nextFin = stillActive[1]
-                table.insert(tipLines, string.format("  %s: %d/%d active, next slot %s (%d unstarted)%s",
-                    spec.label, #stillActive, maxSlots, DT.ResetTime.FormatDateTime(nextFin), unstarted, nirnSuffix))
+                local optSuffix = (optUnstarted > 0) and string.format(", %d opt", optUnstarted) or ""
+                table.insert(tipLines, string.format("  %s: %d/%d active, next slot %s (%d req%s unstarted)",
+                    spec.label, #stillActive, maxSlots, DT.ResetTime.FormatDateTime(nextFin), reqUnstarted, optSuffix))
             else
                 local lastFin = stillActive[#stillActive]
-                table.insert(tipLines, string.format("  %s: Finishing last %d trait(s) (%s)%s",
-                    spec.label, #stillActive, DT.ResetTime.FormatDateTime(lastFin), nirnSuffix))
+                local optSuffix = (optMissingNow > 0) and string.format(" |c76A5AF(+%d opt)|r", optMissingNow) or ""
+                table.insert(tipLines, string.format("  %s: Finishing last required trait(s) (%s)%s",
+                    spec.label, DT.ResetTime.FormatDateTime(lastFin), optSuffix))
             end
         end
     end
     if allAccessibleMaxed then
         table.insert(tipLines, "All accessible traits are researched!")
-    elseif onlyNirnhoned then
-        table.insert(tipLines, "|c76A5AFOnly Nirnhoned traits remaining.|r")
+    elseif onlyOptional then
+        table.insert(tipLines, "|c76A5AFENOUGH: All required traits done (only optional traits remain).|r")
     end
+    table.insert(tipLines, "|cAAAAAA" .. FormatOptionalTraitsSummary(charRec, optionalTraits, isFirstPrimaryOrAlt) .. "|r")
+    if needsRescanForJewelry then
+        table.insert(tipLines, "|cAAAAAALog in on this character once to refresh per-trait Jewelry counts.|r")
+    end
+    table.insert(tipLines, (DT.IsGamepadMode and DT.IsGamepadMode())
+        and "|cAAAAAA(Use Actions to configure optional research traits)|r"
+        or "|cAAAAAA(Right-click to configure optional research traits)|r")
     return table.concat(tipLines, "\n")
 end
 
-local function EvalTraitResearch(charRec, todayKey, now, hasJewelry)
+local function EvalTraitResearch(charRec, todayKey, now, hasJewelry, isFirstPrimaryOrAlt)
     local tr = charRec.traitResearch
     local jewelryAllowed = (hasJewelry ~= false)
+    local optionalTraits = (DT.DataStore and DT.DataStore.GetEffectiveOptionalResearchTraits)
+        and DT.DataStore.GetEffectiveOptionalResearchTraits(charRec, isFirstPrimaryOrAlt)
+        or EMPTY_TABLE
     local cell = { text = "", bg = RowBuilder.COLORS.NEUTRAL, fg = TEXT_NORMAL }
 
     if not tr or type(tr.crafts) ~= "table" or next(tr.crafts) == nil then
@@ -1167,15 +1257,13 @@ local function EvalTraitResearch(charRec, todayKey, now, hasJewelry)
         return ApplyManualOverrides(cell, charRec, "trait_research", todayKey)
     end
 
-    local hasOpenSlot = false
+    local hasRequiredOpenSlot = false
     local segments = {}
-    local earliestNextNonNirnStart = nil
-    local earliestNextStart = nil
-    local latestActiveFinish = nil
-    local totalUnstartedNow = 0
-    local totalUnstartedNonNirn = 0
+    local earliestRequiredSlotOpen = nil
+    local earliestOptionalActiveFinish = nil
+    local latestRequiredFinish = nil
     local totalMissingNow = 0
-    local totalNonNirnMissingNow = 0
+    local totalReqMissingNow = 0
 
     for _, spec in ipairs(RESEARCH_STATION_ORDER) do
         local c = tr.crafts[spec.key]
@@ -1183,38 +1271,35 @@ local function EvalTraitResearch(charRec, todayKey, now, hasJewelry)
             table.insert(segments, { text = "", bg = RowBuilder.COLORS.NA, fg = TEXT_DIM })
         elseif type(c) == "table" then
             local maxSlots = c.maxSlots or 1
-            local craftMissingNow, craftNonNirnNow, unstarted, unstartedNonNirn, stillActive, craftLatest = ComputeCraftTraitSummary(c, now, true)
-            if craftLatest and (not latestActiveFinish or craftLatest > latestActiveFinish) then
-                latestActiveFinish = craftLatest
-            end
+            local craftMissingNow, craftReqMissingNow, unstarted, reqUnstarted, stillActive, craftLatest =
+                ComputeCraftTraitSummary(c, now, true, optionalTraits)
 
-            totalUnstartedNow = totalUnstartedNow + unstarted
-            totalUnstartedNonNirn = totalUnstartedNonNirn + unstartedNonNirn
             totalMissingNow = totalMissingNow + craftMissingNow
-            totalNonNirnMissingNow = totalNonNirnMissingNow + craftNonNirnNow
+            totalReqMissingNow = totalReqMissingNow + craftReqMissingNow
 
             if craftMissingNow == 0 then
                 table.insert(segments, { text = "", bg = RowBuilder.COLORS.MAX, fg = TEXT_NORMAL })
-            elseif unstarted > 0 and #stillActive < maxSlots then
-                hasOpenSlot = true
-                if unstartedNonNirn > 0 then
-                    table.insert(segments, { text = spec.short, bg = RowBuilder.COLORS.STARTED_NOW, fg = TEXT_NORMAL })
-                else
-                    table.insert(segments, { text = spec.short:lower(), bg = RowBuilder.COLORS.NIRNHONED, fg = TEXT_READY })
+            elseif craftReqMissingNow == 0 then
+                -- Only optional traits remain on this craft: slate-blue blank (no nagging open-slot letter)
+                if stillActive[1] and (not earliestOptionalActiveFinish or stillActive[1] < earliestOptionalActiveFinish) then
+                    earliestOptionalActiveFinish = stillActive[1]
                 end
-            elseif unstarted > 0 then
-                local nextFin = stillActive[1]
-                if nextFin then
-                    if not earliestNextStart or nextFin < earliestNextStart then
-                        earliestNextStart = nextFin
-                    end
-                    if unstartedNonNirn > 0 and (not earliestNextNonNirnStart or nextFin < earliestNextNonNirnStart) then
-                        earliestNextNonNirnStart = nextFin
-                    end
-                end
-                table.insert(segments, { text = spec.short, bg = RowBuilder.COLORS.DONE, fg = TEXT_NORMAL })
+                table.insert(segments, { text = "", bg = RowBuilder.COLORS.ENOUGH, fg = TEXT_NORMAL })
+            elseif reqUnstarted > 0 and #stillActive < maxSlots then
+                hasRequiredOpenSlot = true
+                table.insert(segments, { text = spec.short, bg = RowBuilder.COLORS.STARTED_NOW, fg = TEXT_NORMAL })
             else
-                table.insert(segments, { text = spec.short, bg = RowBuilder.COLORS.DONE, fg = TEXT_NORMAL })
+                -- Required traits remain and all slots on this craft are full (or last required traits finishing)
+                if reqUnstarted > 0 and stillActive[1] then
+                    if not earliestRequiredSlotOpen or stillActive[1] < earliestRequiredSlotOpen then
+                        earliestRequiredSlotOpen = stillActive[1]
+                    end
+                elseif craftLatest then
+                    if not latestRequiredFinish or craftLatest > latestRequiredFinish then
+                        latestRequiredFinish = craftLatest
+                    end
+                end
+                table.insert(segments, { text = "", bg = RowBuilder.COLORS.DONE, fg = TEXT_NORMAL })
             end
         else
             table.insert(segments, { text = "", bg = RowBuilder.COLORS.NA, fg = TEXT_DIM })
@@ -1226,63 +1311,70 @@ local function EvalTraitResearch(charRec, todayKey, now, hasJewelry)
         cell.bg = RowBuilder.COLORS.MAX
         cell.isMaxed = true
         cell.tooltipFunc = function()
-            return BuildTraitResearchTooltip(tr, now, jewelryAllowed, true, false)
+            return BuildTraitResearchTooltip(charRec, tr, now, jewelryAllowed, true, false, optionalTraits, isFirstPrimaryOrAlt)
         end
         return ApplyManualOverrides(cell, charRec, "trait_research", todayKey)
     end
 
-    local onlyNirnhoned = (totalUnstartedNow > 0 and totalUnstartedNonNirn == 0)
-        or (totalUnstartedNow == 0 and totalNonNirnMissingNow == 0)
+    local onlyOptional = (totalReqMissingNow == 0)
 
-    if hasOpenSlot then
+    if hasRequiredOpenSlot then
         cell.segments = segments
         cell.bg = RowBuilder.COLORS.NEUTRAL
         cell.text = ""
-    elseif (not onlyNirnhoned) and earliestNextNonNirnStart then
-        cell.text = DT.ResetTime.FormatCompactDateTime(earliestNextNonNirnStart)
-        cell.bg = RowBuilder.COLORS.DONE
-        cell.isDoneToday = true
-    elseif earliestNextStart then
-        cell.text = DT.ResetTime.FormatCompactDateTime(earliestNextStart)
-        cell.bg = onlyNirnhoned and RowBuilder.COLORS.NIRNHONED or RowBuilder.COLORS.DONE
-        cell.isDoneToday = true
-    elseif latestActiveFinish then
-        cell.text = "Fin " .. DT.ResetTime.FormatDateTime(latestActiveFinish):sub(1, 5)
-        cell.bg = onlyNirnhoned and RowBuilder.COLORS.NIRNHONED or RowBuilder.COLORS.DONE
-        cell.isDoneToday = true
+    elseif not onlyOptional then
+        if earliestRequiredSlotOpen then
+            cell.text = DT.ResetTime.FormatCompactDateTime(earliestRequiredSlotOpen)
+            cell.bg = RowBuilder.COLORS.DONE
+            cell.isDoneToday = true
+        elseif latestRequiredFinish then
+            cell.text = DT.ResetTime.FormatCompactDateTime(latestRequiredFinish)
+            cell.bg = RowBuilder.COLORS.DONE
+            cell.isDoneToday = true
+        else
+            cell.text = "READY"
+            cell.bg = RowBuilder.COLORS.NEUTRAL
+            cell.fg = TEXT_READY
+        end
     else
-        cell.text = "READY"
-        cell.bg = onlyNirnhoned and RowBuilder.COLORS.NIRNHONED or RowBuilder.COLORS.NEUTRAL
-        cell.fg = TEXT_READY
+        -- Only optional traits remain: show active optional timer or ENOUGH on slate-blue,
+        -- suppressed from DO THIS / TO DO via isDoneToday = true.
+        if earliestOptionalActiveFinish then
+            cell.text = DT.ResetTime.FormatCompactDateTime(earliestOptionalActiveFinish)
+        else
+            cell.text = "ENOUGH"
+        end
+        cell.bg = RowBuilder.COLORS.ENOUGH
+        cell.fg = TEXT_NORMAL
+        cell.isDoneToday = true
     end
 
     cell.tooltipFunc = function()
-        return BuildTraitResearchTooltip(tr, now, jewelryAllowed, false, onlyNirnhoned)
+        return BuildTraitResearchTooltip(charRec, tr, now, jewelryAllowed, false, onlyOptional, optionalTraits, isFirstPrimaryOrAlt)
     end
     return ApplyManualOverrides(cell, charRec, "trait_research", todayKey)
 end
 
-local function EvalResearchScroll(charRec, todayKey, now, hasJewelry)
+local function EvalResearchScroll(charRec, todayKey, now, hasJewelry, isFirstPrimaryOrAlt)
     local tr = charRec.traitResearch or EMPTY_TABLE
     local rs = charRec.researchScroll or EMPTY_TABLE
     local jewelryAllowed = (hasJewelry ~= false)
+    local optionalTraits = (DT.DataStore and DT.DataStore.GetEffectiveOptionalResearchTraits)
+        and DT.DataStore.GetEffectiveOptionalResearchTraits(charRec, isFirstPrimaryOrAlt)
+        or EMPTY_TABLE
     local cell = { text = "", bg = RowBuilder.COLORS.NEUTRAL, fg = TEXT_NORMAL }
 
     local hasSnapshot = (type(tr.crafts) == "table" and next(tr.crafts) ~= nil)
     local accMissing = 0
-    local accNonNirnMissing = 0
-    local accUnstarted = 0
-    local accUnstartedNonNirn = 0
+    local accReqMissing = 0
     if hasSnapshot then
         for _, spec in ipairs(RESEARCH_STATION_ORDER) do
             if spec.key ~= "jewelry" or jewelryAllowed then
                 local c = tr.crafts[spec.key]
                 if type(c) == "table" then
-                    local craftMissingNow, craftNonNirnNow, unstarted, unstartedNonNirn = ComputeCraftTraitSummary(c, now, false)
+                    local craftMissingNow, craftReqMissingNow = ComputeCraftTraitSummary(c, now, false, optionalTraits)
                     accMissing = accMissing + craftMissingNow
-                    accNonNirnMissing = accNonNirnMissing + craftNonNirnNow
-                    accUnstarted = accUnstarted + unstarted
-                    accUnstartedNonNirn = accUnstartedNonNirn + unstartedNonNirn
+                    accReqMissing = accReqMissing + craftReqMissingNow
                 end
             end
         end
@@ -1296,10 +1388,7 @@ local function EvalResearchScroll(charRec, todayKey, now, hasJewelry)
         return ApplyManualOverrides(cell, charRec, "research_scroll", todayKey)
     end
 
-    local onlyNirnhoned = hasSnapshot and (
-        (accUnstarted > 0 and accUnstartedNonNirn == 0)
-        or (accUnstarted == 0 and accNonNirnMissing == 0)
-    )
+    local onlyOptional = hasSnapshot and (accMissing > 0) and (accReqMissing == 0)
     local readyAt = (type(rs.allReadyAt) == "number") and rs.allReadyAt or (rs.readyAt or 0)
     if rs.byCraft then
         for _, spec in ipairs(RESEARCH_STATION_ORDER) do
@@ -1314,11 +1403,16 @@ local function EvalResearchScroll(charRec, todayKey, now, hasJewelry)
 
     if readyAt > now then
         cell.text = DT.ResetTime.FormatCompactDateTime(readyAt)
-        cell.bg = onlyNirnhoned and RowBuilder.COLORS.NIRNHONED or RowBuilder.COLORS.DONE
+        cell.bg = onlyOptional and RowBuilder.COLORS.ENOUGH or RowBuilder.COLORS.DONE
+        cell.isDoneToday = true
+    elseif onlyOptional then
+        cell.text = "ENOUGH"
+        cell.bg = RowBuilder.COLORS.ENOUGH
+        cell.fg = TEXT_NORMAL
         cell.isDoneToday = true
     else
         cell.text = "READY"
-        cell.bg = onlyNirnhoned and RowBuilder.COLORS.NIRNHONED or RowBuilder.COLORS.NEUTRAL
+        cell.bg = RowBuilder.COLORS.NEUTRAL
         cell.fg = TEXT_READY
     end
 
@@ -1327,6 +1421,8 @@ local function EvalResearchScroll(charRec, todayKey, now, hasJewelry)
         if readyAt > now then
             table.insert(tipLines, string.format("Next scroll ready: %s (%s)",
                 DT.ResetTime.FormatDateTime(readyAt), DT.ResetTime.FormatDetailedCountdown(readyAt - now)))
+        elseif onlyOptional then
+            table.insert(tipLines, "|c76A5AFENOUGH: All required traits done (only optional traits remain).|r")
         else
             table.insert(tipLines, "Ready to use a Research Scroll now.")
         end
@@ -1344,8 +1440,8 @@ local function EvalResearchScroll(charRec, todayKey, now, hasJewelry)
         if not jewelryAllowed then
             table.insert(tipLines, "  Jewelry: |c888888Locked (requires Summerset / ESO+)|r")
         end
-        if onlyNirnhoned then
-            table.insert(tipLines, "|c76A5AFOnly Nirnhoned traits remaining.|r")
+        if onlyOptional and readyAt > now then
+            table.insert(tipLines, "|c76A5AFAll required traits done (only optional traits remain).|r")
         end
         table.insert(tipLines, (DT.IsGamepadMode and DT.IsGamepadMode())
             and "|cAAAAAA(Auto-reads scrolls in bag/bank; use Actions to record manual scroll use)|r"

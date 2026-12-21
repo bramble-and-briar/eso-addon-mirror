@@ -23,7 +23,8 @@ SafeAddString(SI_JOGROUP_SHOWREGEN, "Zeige Re-/Degeneration Pfeile", 1)
 SafeAddString(SI_JOGROUP_SHOWBOTH, "Zeige immer Magicka- & Ausdauerleisten", 1)
 
 SafeAddString(SI_JOGROUP_FONTFAM, "Schriftart", 1)
-SafeAddString(SI_JOGROUP_FONTSIZE, "Schrifthöhe / Höhe Charakteranzeigen", 1)
+SafeAddString(SI_JOGROUP_FONTSIZE, "Schriftgröße", 1)
+SafeAddString(SI_JOGROUP_UNITHEIGHT, "Höhe der Charakteranzeigen (Lebensbalken)", 1)
 SafeAddString(SI_JOGROUP_UNITWIDTH, "Breite Charakteranzeigen", 1)
 
 SafeAddString(SI_JOGROUP_TANKCOLOUR, "Verteidiger Lebensleistenfarbe", 1)

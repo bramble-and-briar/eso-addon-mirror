@@ -2,6 +2,7 @@
     <StatusBar name="JHUI_AttributeFill" inherits="ZO_PlayerAttributeStatusBar" virtual="true">
         <OnInitialized>self.gloss = { SetMinMax = function() end, SetValue = function() end }</OnInitialized>
     </StatusBar>
+    <Texture name="JHUI_AttributeMitigationTexture" virtual="true" textureFile="/JHUI/textures/attribute_contour.dds" hidden="true" tier="MEDIUM" level="1"/>
     <Control name="JHUI_AttributeFrame" virtual="true">
         <Controls>
           <Control name="$(parent)Visual" inherits="ZO_PlayerAttributeContainer">

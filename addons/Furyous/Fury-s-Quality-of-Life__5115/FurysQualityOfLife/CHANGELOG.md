@@ -1,5 +1,103 @@
 # Fury's Quality of Life changelog
 
+## 2026.12.20.07
+- Group finder Listing tools: Repost and Fill in keep the trial or dungeon you picked (they fell back to "Any Trial"). The place is now kept by name too; post a listing once more so your last listing carries it.
+
+## 2026.12.20.06
+- Group finder Listing tools: Title color and Description color now open the color picker (they only clicked). They color what is typed in the game's form; with nothing typed yet, a note says to type the text first.
+
+## 2026.12.20.05
+- Group finder: Listing tools, a small strip left of the game's Create panel (Group finder window settings, on with the window). Pick your last listing or a saved one, then Fill in (puts it in the game's form) or Repost (posts it at once). Save keeps what is in the form under its title; Delete removes a saved one. Title color and Description color color the whole text; Clear colors takes them off.
+- Every listing you post or change is kept as your last listing. New key in Controls: repost your last listing.
+- Group finder window: the hover tip shows the full text of each achievement a group asks for.
+- Command Center (optional): a "Watched groups open" tile lights when the window shows a group for a watched place that still needs your role.
+
+## 2026.12.20.04
+- Group finder window: a soft shade behind the window, so the text reads over any background.
+- Group finder window: the top row's icons really take clicks now. Drag the window by the empty part of the top row (right of the groups-found number).
+- Run Scorecard: the game now hands over only damage combat events (one filter per damage result), instead of the addon checking every combat event.
+
+## 2026.12.20.03
+- Group finder window: the top row's icons (category, Normal/Veteran, role) can be clicked again; the drag area sat on top of them. The empty box next to the category icon is now the game's own drop-down arrow.
+
+## 2026.12.20.02
+- Smoother translations of sentences joined from older pieces (German, French, Spanish, Russian, Japanese, Chinese). English unchanged.
+
+## 2026.12.20.01
+- New: Group finder window (Groups and dungeons). A tiny window on your screen that lists group finder groups as they post, so you can join without opening the group finder. Idea from GroupFinder+ by @Atharti; our own code on the game's own search.
+  - Top row: the category (click for the list, A-Z, each with its icon), Normal or Veteran (click to flip), your role (click to change it), groups found, and the tank, healer and damage icons heading the count columns. Full roles are greyed.
+  - Rows: short code, title and role counts. Green = your group, yellow = applied, CP = your CP is too low. Today's pledge and Stickerbook marks in Dungeons. Optional violet blink on last boss groups.
+  - Double-click to apply (the game's own apply dialog; auto-accept groups join at once). Right-click: apply, whisper the leader (your own whisper text), achievement links, watch or stop watching the place, hide this group, hide all groups for the place, blacklist the leader. Your game ignore list is hidden too.
+  - Watch list: a new group for a watched place (or any last boss group, if picked) plays the Queue alert sound and shows a note under the window; click it to apply.
+  - Word filter (WTS, carry, selling by default), hide groups your CP is too low for, show groups for every role, Gear check after joining, grow away from the screen edge, most rows shown.
+  - Hidden while you host a listing, in battlegrounds, below level 10, and (if picked) inside dungeons and trials. The search pauses while the game's Group Finder is open.
+  - Keys: show or hide the window, next category, Normal or Veteran. /fgroupfinder.
+- Needs a full game restart (new file).
+
+## 2026.12.19.25
+- Fixed a game error when previewing a house ("Attempt to access a private function 'OpenMarket'"). The pop-up skips (Delete mail, Leave group, Large group, Wayshrine, Locked item) wrapped the game's own dialog function, which made protected game dialogs fail. They now watch it with a secure hook instead, so the game's dialogs run untouched. A skipped box opens and closes in the same frame, so you may hear its click.
+
+## 2026.12.19.24
+- Run Scorecard: a boss fight doesn't stop until everyone is dead. A new attempt starts only after a wipe (the whole group dead at once; offline members don't count). Some deaths, combat dropping, or the boss vanishing for a phase all stay in the same attempt. "Wipe" shows only on a real wipe.
+
+## 2026.12.19.23
+- Run Scorecard: a boss counts as killed only when the game reports its death (or its bar shows it dead). Bosses that vanish for a phase, like Varaine Pellingare during her bats, stay one attempt instead of a fake kill plus a second attempt.
+
+## 2026.12.19.22
+- Run Scorecard fixes from the first real run (Wayrest Sewers I):
+  - A boss fight where combat drops for a moment with nobody dead (a pull from range, a phase change) stays one attempt. Before, it showed a fake "wipe" plus a second attempt.
+  - A killed boss counted as a wipe with "0% left" when its last health update came after combat ended. Kill or wipe is now decided when the fight is put away.
+  - A boss already killed (its bar can stay up) no longer gets attached to the next trash fight as a fake extra attempt.
+  - Monsters killed counted 0: monsters die with a different combat result than the one it listened for. Now counts both.
+  - Shared damage and healing show as k with one decimal (5k, 16.8k). Other players' meters send whole thousands, so "5,000" and "1,000" looked exact when they weren't.
+- Runs already kept keep their old numbers; the fixes apply to new runs.
+
+## 2026.12.19.21
+- **Run Scorecard window is resizable**: drag any edge or corner. The two columns widen with the window, and its size and place are remembered.
+
+## 2026.12.19.20
+- /fqol lightsdebug can take part of a name (for example /fqol lightsdebug altar) to list only those furnishings.
+
+## 2026.12.19.19
+- **House lights:** Dueling Mats are recognized by their game id instead of the English name, so they work in every language.
+
+## 2026.12.19.18
+- **House lights:** Dueling Mats go to All Ranges when turned on and Inactive when turned off. Furnishings with other different stages, like Sacred Hourglass of Alkosh and Kynareth's Icon of Storm Control, go back to their first stage either way, so the house keeps its own time of day and weather. /fqol lightsdebug also shows each furnishing's id.
+
+## 2026.12.19.17
+- **House lights fix:** lights with one off state and several on stages of the same name (Null Arca, Replica: Inactive, Active, Active) now turn on and off. Furnishings whose stages differ, like weather (Kynareth's Icon of Storm Control), time of day (Sacred Hourglass of Alkosh) or Dueling Mat ranges, are left alone.
+
+## 2026.12.19.16
+- /fqol lightsdebug lists furnishings with three or more states first (all of them), so a light with several stages can be checked in a big house.
+
+## 2026.12.19.15
+- **House lights fix:** lights with several on stages and one Off (like Null Arca, Replica) turned off but not back on. Now any stage that isn't Off counts as on, and turning on picks the first on stage. A light already on at any stage is left as it is.
+
+## 2026.12.19.14
+- **House lights fix:** lights whose states are named something other than On and Off (Lit/Extinguished, Turned Up/Turned Down) were skipped, so the switch said 0 of 0. Any furnishing with two states now counts, with its first state as on, in every language.
+
+## 2026.12.19.13
+- **House lights** settings and guide now say that, with the Side panel turned on, a light switch button shows on it in houses where you can change the lights.
+
+## 2026.12.19.12
+- Run summary is now called **Run Scorecard** in all 7 languages: settings box, window title, key name, chat lines. The score card is written "scorecard" everywhere.
+- Manifest description shortened to stay under ESOUI's 301-byte line limit.
+
+## 2026.12.19.11
+- **New: Run summary.** At the end of a dungeon, trial, arena or other instance, a score card: completion time, fight time, kills, deaths for each person and where they died, damage and healing for each person with their share of the group (averaged over fight time), a section for every boss fight (each wipe its own attempt) with each person's boss damage, your share of the boss's health and the deaths in it, and your own numbers (damage done, biggest hit, critical hits, damage taken and hits blocked, time dead, experience). Trials add the score and vitality left. Groupmates' damage and healing come from LibGroupCombatStats (optional; they need an addon that shares through it); your own numbers always show. Settings box "Run summary" in Combat: switch, Show it (pop up when the run ends, or only when opened), Runs to keep (1 to 20). /fqol lastrun, a key in Controls, Copy (text with tabs for Ctrl+C). /fqol rundebug shows the run in progress.
+
+## 2026.12.19.10
+- **House lights button on the side panel.** In a house where you can change the lights, a light switch button shows between Emotes and Role. Lever up and bright: every light is on. Lever down and dim: some are off. Click it to turn them all on, or all off when they already are. Hover for how many are on. Elsewhere it hides and the other buttons close up.
+
+## 2026.12.19.09
+- **Texts cleaned up for translators.** Sentences that were built from several pieces are now one whole text each (with whole singular and plural versions), and names the game already has (gear slots, settings pages, qualities, weekdays and more) now come from the game itself, so every language shows the game's own word. Fewer texts to load. English reads exactly as before.
+
+## 2026.12.19.08
+- **New: House lights.** One press turns on every light and other on/off furnishing in the house you are in (or turns them all off). Settings box "House lights" in World and game, two keys in Controls, /fqol lights and /fqol lightsoff. Works in your own houses and where you are a decorator. Furnishings with other kinds of states (music boxes, colored banners) are left alone. /fqol lightsdebug lists every furnishing with states.
+
+## 2026.12.19.07
+- **Translations use the game's own words.** German, French, Spanish, Russian, Japanese and Chinese texts now use the exact terms the game's client shows for its menus, windows, items, stats and qualities (for example German "Fundbericht", Spanish "gremio"). English is unchanged.
+
 ## 2026.12.19.06
 - More German wording fixes (group leader and death recap names).
 

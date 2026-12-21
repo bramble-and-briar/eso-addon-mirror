@@ -174,6 +174,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Combat Coordination - 3D Effects, LaunchPad, Spaulder, Slayer, Arkasis, Raidlead Tools](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Duesentrieb/Combat-Coordination---3D-Effects-LaunchPad-Spaulder-Slayer-Arkasis-Raidlead-Tool__4449) | Duesentrieb | PC / Mac | 20260922-0012 |
 | [Combat Crosshair](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Turbo1/Combat-Crosshair__2760) | Turbo1 | PC / Mac | 1.5 |
 | [Combat FPS Booster](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Tetsurion/Combat-FPS-Booster__3daa21d2-07bf-4ab5-bd84-fc58fb9dbdc7) | Tetsurion | Console | — |
+| [Combat Guild Chat Hide](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Bucketmore/Combat-Guild-Chat-Hide__2f50dc7c-7337-4d98-879a-065b28f9fb73) | Bucketmore | Console | — |
 | [Combat Indicator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Crabby654/Combat-Indicator__1543) | Crabby654 | PC / Mac | 1.8.7 |
 | [Combat Intel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/m1lkst3ak/Combat-Intel__3cf277b0-912b-487a-8849-fed141b66e38) | m1lkst3ak | Console | — |
 | [Combat Mascot](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Bucketmore/Combat-Mascot__1496058e-eb41-4f99-bc99-591195752a8e) | Bucketmore | Console | — |
@@ -240,7 +241,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [CookeryWiz](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/kendaron/CookeryWiz__1034) | kendaron | PC / Mac | 1.0.71 |
 | [CookiesAutoFillMailer](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ragingpix3l/CookiesAutoFillMailer__2785) | ragingpix3l | PC / Mac | 0.02 |
 | [CookiesMailInfo](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/ragingpix3l/CookiesMailInfo__2756) | ragingpix3l | PC / Mac | 0.04 |
-| [Cooking Favorite Foods](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/Cooking-Favorite-Foods__5260) | TenienteR | PC / Mac | 1.0.0 |
+| [Cooking Favorite Foods](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/TenienteR/Cooking-Favorite-Foods__5260) | TenienteR | PC / Mac | 1.0.1 |
 | [Cooldown Tracker](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/clubwratt/Cooldown-Tracker__4700c5de-fb02-411e-b563-1f326352b4ed) | clubwratt | Console | — |
 | [Cooldowns](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/g4rr3t/Cooldowns__2164) | g4rr3t | PC / Mac | 1.6.1 |
 | [Cooldowns - HT Update Branch](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/hacktank/Cooldowns---HT-Update-Branch__2879) | hacktank | PC / Mac | 1.8.0 |

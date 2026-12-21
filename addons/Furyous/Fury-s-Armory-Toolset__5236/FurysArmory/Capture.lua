@@ -304,7 +304,7 @@ function A.Wake(c)
         end
     else
         c.zBad = c.z
-        A.Msg(GetString(FURYSARMORY_THE_SAVED_DATA_OF) .. (c.who or GetString(FURYSARMORY_THIS_CHARACTER)) .. GetString(FURYSARMORY_COULD_NOT_BE_READ_IT_IS))
+        A.Msg(zo_strformat(GetString(FURYSARMORY_THE_SAVED_DATA_OF_COULD_NOT_BE), tostring((c.who or GetString(FURYSARMORY_THIS_CHARACTER)))))
     end
     c.z = nil
 end
@@ -405,8 +405,7 @@ function A.ScriptNotes(s)
     if #needs == 0 then return nil end
     local out = {}
     for _, e in ipairs(needs) do out[#out + 1] = e.name .. " (" .. A.ScriptText(e.scripts) .. ")" end
-    return GetString(FURYSARMORY_SCRIBED_WITH_OTHER_SCRIPTS_THAN_SAVED) .. table.concat(out, "; ") .. "."
-        .. zo_strformat(GetString(FURYSARMORY_SCRIBE_AT_ALTAR), A.ScribeCost(needs))
+    return zo_strformat(GetString(FURYSARMORY_SCRIBED_WITH_OTHER_SCRIPTS_THAN_SAVED_2), table.concat(out, "; "), zo_strformat(GetString(FURYSARMORY_SCRIBE_AT_ALTAR), A.ScribeCost(needs)))
 end
 
 function A.Capture()
@@ -574,7 +573,7 @@ function A.SkillsMissing(target, live)
         local h = have[e.l .. ":" .. e.i]
         local ok = h and ((e.p and (h.k or 0) >= (e.k or 0)) or (not e.p and (h.k or 0) == (e.k or 0)))
         if not ok then
-            local why = not h and (GetString(FURYSARMORY_NOT_BOUGHT)) or (e.p and (GetString(FURYSARMORY_RANK) .. (h.k or 0) .. GetString(FURYSARMORY_OF) .. (e.k or 0)) or GetString(FURYSARMORY_OTHER_MORPH))
+            local why = not h and (GetString(FURYSARMORY_NOT_BOUGHT)) or (e.p and (zo_strformat(GetString(FURYSARMORY_RANK_OF), tostring((h.k or 0)), tostring((e.k or 0)))) or GetString(FURYSARMORY_OTHER_MORPH))
             out[#out + 1] = A.SkillLabel(e) .. " (" .. why .. ")"
         end
     end
@@ -650,10 +649,10 @@ end
 function A.Changes(old, new)
     local out = {}
     local function Add(text) out[#out + 1] = text end
-    if not A.SameBase(old, new) then Add(GetString(FURYSARMORY_BASE) .. A.BaseText(old) .. " -> " .. A.BaseText(new)) end
+    if not A.SameBase(old, new) then Add(zo_strformat(GetString(FURYSARMORY_BASE_5), tostring(A.BaseText(old)), tostring(A.BaseText(new)))) end
     if new.quick and A.QuickKey(old.quick) ~= A.QuickKey(new.quick) then Add(old.quick and (GetString(FURYSARMORY_QUICKSLOTS_CHANGED)) or GetString(FURYSARMORY_QUICKSLOTS_SAVED_NEW)) end
     if new.look and A.LookKey(old.look) ~= A.LookKey(new.look) then Add(old.look and (GetString(FURYSARMORY_LOOK_CHANGED)) or GetString(FURYSARMORY_LOOK_SAVED_NEW)) end
-    if new.role and old.role ~= new.role then Add(GetString(FURYSARMORY_ROLE) .. A.RoleName(old.role) .. " -> " .. A.RoleName(new.role)) end
+    if new.role and old.role ~= new.role then Add(zo_strformat(GetString(FURYSARMORY_ROLE_7), tostring(A.RoleName(old.role)), tostring(A.RoleName(new.role)))) end
     -- 2026.12.16.07 (Albert: Update said "already matches" and kept no scripts): scribing scripts count
     local function ScriptsKey(x)
         local parts = {}
@@ -672,9 +671,9 @@ function A.Changes(old, new)
         end
         for key, e in pairs(o) do if not n[key] then dropped[#dropped + 1] = A.SkillLabel(e) end end
         for _, list in ipairs({ bought, ranked, dropped }) do table.sort(list) end
-        if #bought > 0 then Add(GetString(FURYSARMORY_NEW_SKILLS) .. table.concat(bought, ", ")) end
-        if #ranked > 0 then Add(GetString(FURYSARMORY_RANK_OR_MORPH) .. table.concat(ranked, ", ")) end
-        if #dropped > 0 then Add(GetString(FURYSARMORY_SKILLS_NO_LONGER_BOUGHT) .. table.concat(dropped, ", ")) end
+        if #bought > 0 then Add(zo_strformat(GetString(FURYSARMORY_NEW_SKILLS_2), table.concat(bought, ", "))) end
+        if #ranked > 0 then Add(zo_strformat(GetString(FURYSARMORY_RANK_OR_MORPH_2), table.concat(ranked, ", "))) end
+        if #dropped > 0 then Add(zo_strformat(GetString(FURYSARMORY_SKILLS_NO_LONGER_BOUGHT_2), table.concat(dropped, ", "))) end
     else
         Add(GetString(FURYSARMORY_MADE_FROM_AN_ARMORY_BUILD_IT))
     end
@@ -688,13 +687,13 @@ function A.Changes(old, new)
         Add(GetString(FURYSARMORY_BARS_CHANGED))
     end
     if A.AttrKey(old) ~= A.AttrKey(new) then
-        local names = { GetString(FURYSARMORY_HEALTH), GetString(FURYSARMORY_MAGICKA), GetString(FURYSARMORY_STAMINA) }
+        local names = { GetString("SI_ATTRIBUTES", ATTRIBUTE_HEALTH), GetString("SI_ATTRIBUTES", ATTRIBUTE_MAGICKA), GetString("SI_ATTRIBUTES", ATTRIBUTE_STAMINA) }
         local parts = {}
         for i, n in ipairs(names) do
             local a, b = (old.attr or {})[i] or 0, (new.attr or {})[i] or 0
             if a ~= b then parts[#parts + 1] = zo_strformat("<<1>> <<2>> -> <<3>>", n, a, b) end
         end
-        Add(GetString(FURYSARMORY_ATTRIBUTES) .. table.concat(parts, ", "))
+        Add(zo_strformat(GetString(FURYSARMORY_ATTRIBUTES_4), table.concat(parts, ", ")))
     end
     if A.CpKey(old) ~= A.CpKey(new) then Add(GetString(FURYSARMORY_CHAMPION_BAR_CHANGED)) end
     if not A.Spent(old) and A.Spent(new) and #A.Spent(new) > 0 then
@@ -710,7 +709,7 @@ function A.Changes(old, new)
         for _, g in ipairs(new.gear or {}) do
             if worn[g.e] ~= g.u then parts[#parts + 1] = Clean(GetString("SI_EQUIPSLOT", g.e)) end
         end
-        Add(GetString(FURYSARMORY_GEAR) .. (#parts > 0 and table.concat(parts, ", ") or GetString(FURYSARMORY_A_SLOT_IS_EMPTY_NOW)))
+        Add(zo_strformat(GetString(FURYSARMORY_GEAR_5), tostring((#parts > 0 and table.concat(parts, ", ") or GetString(FURYSARMORY_A_SLOT_IS_EMPTY_NOW)))))
     end
     return out
 end
@@ -752,7 +751,7 @@ function A.SameBase(a, b)
     return a.curse == b.curse and A.MundusText(a.mundus) == A.MundusText(b.mundus)
 end
 
-local ATTR_NAMES = { GetString(FURYSARMORY_HEALTH), GetString(FURYSARMORY_MAGICKA), GetString(FURYSARMORY_STAMINA) }
+local ATTR_NAMES = { GetString("SI_ATTRIBUTES", ATTRIBUTE_HEALTH), GetString("SI_ATTRIBUTES", ATTRIBUTE_MAGICKA), GetString("SI_ATTRIBUTES", ATTRIBUTE_STAMINA) }
 
 -- A plain text summary of a snapshot, for the window's side panel.
 -- where (optional): a tag per equip slot saying where that piece is now (A.GearWhere).
@@ -761,7 +760,7 @@ local ATTR_NAMES = { GetString(FURYSARMORY_HEALTH), GetString(FURYSARMORY_MAGICK
 -- the lines under them. The third return: how many scribed skills are left out (only those on
 -- the bars are listed unless allScribed; Albert's C3 after Voracity's "it bloats the window").
 function A.Describe(s, where, icons, allScribed)
-    local lines = { GetString(FURYSARMORY_BASE) .. A.BaseText(s), GetString(FURYSARMORY_ROLE) .. A.RoleName(s.role) }
+    local lines = { zo_strformat(GetString(FURYSARMORY_BASE_4), tostring(A.BaseText(s))), zo_strformat(GetString(FURYSARMORY_ROLE_6), tostring(A.RoleName(s.role))) }
     if A.LookOn() or s.look then lines[#lines + 1] = A.LookText(s.look) end
     if A.QuickOn() or s.quick then lines[#lines + 1] = A.QuickText(s.quick) end
     local top
@@ -781,7 +780,7 @@ function A.Describe(s, where, icons, allScribed)
     if not icons then lines[#lines + 1] = "" end
     local attr = {}
     for i, n in ipairs(ATTR_NAMES) do attr[i] = n .. " " .. ((s.attr or {})[i] or 0) end
-    lines[#lines + 1] = GetString(FURYSARMORY_ATTRIBUTES) .. (s.noAttr and (GetString(FURYSARMORY_NOT_SAVED_YOURS_STAY_AS_THEY)) or table.concat(attr, ", "))
+    lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_ATTRIBUTES_4), tostring((s.noAttr and (GetString(FURYSARMORY_NOT_SAVED_YOURS_STAY_AS_THEY)) or table.concat(attr, ", "))))
     if not icons then
         lines[#lines + 1] = ""
         lines[#lines + 1] = GetString(FURYSARMORY_CHAMPION_BAR)
@@ -833,7 +832,7 @@ function A.Describe(s, where, icons, allScribed)
                 lines[#lines + 1] = "      |c" .. A.Theme.HEX.GOOD .. Clean(GetItemLinkName(row.item.link)) .. ", " .. (row.where or "") .. "|r"
             end
         end
-        if s.hubMundus then lines[#lines + 1] = "" lines[#lines + 1] = GetString(FURYSARMORY_ESO_HUB_S_MUNDUS) .. A.MundusText(s.hubMundus) end
+        if s.hubMundus then lines[#lines + 1] = "" lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_ESO_HUBS_MUNDUS), tostring(A.MundusText(s.hubMundus))) end
         lines[#lines + 1] = ""
         lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_SKILLS_BOUGHT), #A.Skills(s))
         if icons then return top, table.concat(lines, "\n"), 0 end

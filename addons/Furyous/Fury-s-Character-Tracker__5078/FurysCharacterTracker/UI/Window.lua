@@ -445,7 +445,7 @@ local Marked = T.Pick
 local function AccountChoices()
     local choices, current = {}, 1
     for i, entry in ipairs(CT.Accounts()) do
-        choices[i] = { id = i, label = CT.ViewLabel(entry), text = CT.ViewLabel(entry) .. (entry == CT.home and (GetString(FURYSCHARACTERTRACKER_YOU)) or ""), entry = entry }
+        choices[i] = { id = i, label = CT.ViewLabel(entry), text = entry == CT.home and string.format(GetString(FURYSCHARACTERTRACKER_ACCOUNT_YOU), CT.ViewLabel(entry)) or CT.ViewLabel(entry), entry = entry }
         if entry.world == CT.view.world and entry.account == CT.view.account then current = i end
     end
     return choices, current
@@ -510,9 +510,9 @@ RowMenu = function(e, unread)   -- 1.9.21: declared above CellClick
     local name = e and e.name or unread.name
     ClearMenu()
     if e then
-        AddMenuItem(GetString(FURYSCHARACTERTRACKER_DETAILS_FOR) .. name, function() CT.Details:Show(e.id) end)
+        AddMenuItem(string.format(GetString(FURYSCHARACTERTRACKER_DETAILS_FOR_NAME), name), function() CT.Details:Show(e.id) end)
         AddMenuItem(e.m.note and (GetString(FURYSCHARACTERTRACKER_EDIT_THE_NOTE)) or GetString(FURYSCHARACTERTRACKER_WRITE_A_NOTE), function() CT.TextWindow:ShowNote(e.id) end)
-        AddMenuItem(GetString(FURYSCHARACTERTRACKER_COPY) .. name .. GetString(FURYSCHARACTERTRACKER_FOR_DISCORD), function()
+        AddMenuItem(string.format(GetString(FURYSCHARACTERTRACKER_COPY_NAME_FOR_DISCORD), name), function()
             local entry = CT.Roster:Entry(e.id)
             if entry then CT.TextWindow:ShowCopy(CT.Pages.DiscordCharacter(entry)) end
         end)
@@ -521,7 +521,7 @@ RowMenu = function(e, unread)   -- 1.9.21: declared above CellClick
         AddMenuItem(GetString(FURYSCHARACTERTRACKER_MOVE_TO_THE_TOP), function() Move(e.id, "top") end)
         AddMenuItem(GetString(FURYSCHARACTERTRACKER_MOVE_TO_THE_BOTTOM), function() Move(e.id, "bottom") end)
     end
-    AddMenuItem(GetString(FURYSCHARACTERTRACKER_REMOVE) .. name .. GetString(FURYSCHARACTERTRACKER_FROM_THE_BOARD), function()
+    AddMenuItem(string.format(GetString(FURYSCHARACTERTRACKER_REMOVE_NAME_FROM_THE_BOARD), name), function()
         CT.Roster:Hide(e and e.id or unread.key)
         Win:Refresh()
         U.Print(GetString(FURYSCHARACTERTRACKER_TURNED_OFF_IT_LEFT_THE_BOARD), name)

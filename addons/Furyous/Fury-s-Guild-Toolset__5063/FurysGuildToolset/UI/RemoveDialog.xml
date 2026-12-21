@@ -42,7 +42,7 @@
                     <Dimensions x="200" y="30" />
                     <OnClicked>FurysGuildToolset.Actions.ToggleRemoveMail()</OnClicked>
                 </Button>
-                <Button name="$(parent)Cancel" inherits="ZO_DefaultButton" text="FURYSGUILDTOOLSET_CANCEL">
+                <Button name="$(parent)Cancel" inherits="ZO_DefaultButton" text="SI_CANCEL">
                     <Dimensions x="130" y="30" />
                     <OnClicked>FurysGuildToolset.Actions.CloseRemoveDialog()</OnClicked>
                 </Button>

@@ -2,7 +2,7 @@
 ## APIVersion: 101051
 ## Author: @DSofren
 ## Description: Utilize a bridge to Discord to enable voice chat with fellow users of the addon within the same zone and megaserver.
-## Version: 0.6
+## Version: 0.6.2
 ## SavedVariables: VoiceOfAurbis_SV
-## DependsOn: LibAddonMenu-2.0
+## DependsOn: LibAddonMenu-2.0>=43
 VoiceOfAurbis.lua

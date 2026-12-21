@@ -50,11 +50,35 @@ local function ensureAssignments(zoneId, mechKey, mechPositions)
     for i, pos in ipairs(mechPositions) do
         local section, chatPosition = getChatMetadata(i, pos)
         if type(mechObjects[i]) ~= "table" then
-            mechObjects[i] = { name = "@Missing", position = pos, override = false }
+            mechObjects[i] = { name = "@Missing", position = pos, manual = false, locked = false }
         else
             mechObjects[i].position = pos
             if not mechObjects[i].name then mechObjects[i].name = "@Missing" end
-            if mechObjects[i].override == nil then mechObjects[i].override = false end
+            -- Legacy `override` represented a manually retained assignment and
+            -- the old lock state. Preserve both meanings when migrating it.
+            local legacyOverride = mechObjects[i].override == true
+            if mechObjects[i].manual == nil then
+                mechObjects[i].manual = legacyOverride
+            elseif type(mechObjects[i].manual) ~= "boolean" then
+                mechObjects[i].manual = false
+            end
+            if mechObjects[i].locked == nil then
+                mechObjects[i].locked = legacyOverride
+            elseif type(mechObjects[i].locked) ~= "boolean" then
+                mechObjects[i].locked = false
+            end
+            -- RC.1 could persist a manual placement without its lock because
+            -- one compatibility path wrote manual=true/locked=false. Under the
+            -- unified manual-action contract, promote that saved state once so
+            -- existing player placements receive the lock after upgrading.
+            if mechObjects[i].manual == true and mechObjects[i].locked == false then
+                mechObjects[i].locked = true
+            end
+            if mechObjects[i].name == "@Missing" then
+                mechObjects[i].manual = false
+                mechObjects[i].locked = false
+            end
+            mechObjects[i].override = nil
         end
         mechObjects[i].section = section
         mechObjects[i].chatPosition = section and chatPosition or nil
@@ -248,29 +272,65 @@ local function saveKnotAssignments(mechKey, assignments)
 end
 
 -- Built-in Knot, HoF and custom assignments share the same manual swap rules.
--- Keep the mutation in one place so swaps, free slots and displaced players are
--- handled identically across assignment types.
+-- A manual move locks every occupied row whose player changes, so both sides of
+-- a swap are protected immediately and the lock indicator matches the behavior.
 function TP.ApplyManualAssignmentSwap(assignments, positionIndex, normalizedName)
     local target = assignments[positionIndex]
     if type(target) ~= "table" then return nil end
 
+    -- Collect every occurrence instead of stopping at the first one. Older or
+    -- damaged SavedVariables may contain duplicate player rows; a later locked
+    -- duplicate must not be bypassed by an earlier unlocked copy.
+    local matchingIndices = {}
     local oldIndex
     for index, assignment in ipairs(assignments) do
         if assignment.name == normalizedName then
-            oldIndex = index
-            break
+            matchingIndices[#matchingIndices + 1] = index
+            if index == positionIndex then oldIndex = index end
+        end
+    end
+    if not oldIndex then oldIndex = matchingIndices[1] end
+
+    -- A player lock protects every occupied copy of that player's assignment.
+    -- Explicit unlock is required before any duplicate can be moved or removed.
+    if target.locked == true then
+        TP.msg("Unlock this player before changing this assignment.")
+        return nil
+    end
+    for _, index in ipairs(matchingIndices) do
+        if index ~= positionIndex and assignments[index].locked == true then
+            TP.msg("Unlock this player before moving them.")
+            return nil
+        end
+    end
+
+    -- Repair unambiguous duplicate copies after the lock checks pass. This
+    -- prevents one player from remaining assigned to multiple positions after
+    -- a successful manual move in a previously inconsistent saved lineup.
+    for _, index in ipairs(matchingIndices) do
+        if index ~= oldIndex then
+            local duplicate = assignments[index]
+            duplicate.name = "@Missing"
+            duplicate.assignedRole = nil
+            duplicate.manual = false
+            duplicate.locked = false
+            duplicate.override = nil
         end
     end
 
     local displacedPlayerWillBeUnassigned = false
     if oldIndex == positionIndex then
-        target.override = true
+        -- A user-confirmed placement is both manually retained and locked.
+        target.manual = true
+        target.locked = true
     elseif oldIndex then
         local displacedName = target.name or "@Missing"
         assignments[oldIndex].name = displacedName
-        assignments[oldIndex].override = displacedName ~= "@Missing"
+        assignments[oldIndex].manual = displacedName ~= "@Missing"
+        assignments[oldIndex].locked = displacedName ~= "@Missing"
         target.name = normalizedName
-        target.override = true
+        target.manual = true
+        target.locked = true
     else
         local emptyIndex
         for index, assignment in ipairs(assignments) do
@@ -282,13 +342,15 @@ function TP.ApplyManualAssignmentSwap(assignments, positionIndex, normalizedName
 
         if emptyIndex and target.name ~= "@Missing" then
             assignments[emptyIndex].name = target.name
-            assignments[emptyIndex].override = true
+            assignments[emptyIndex].manual = true
+            assignments[emptyIndex].locked = true
         elseif target.name ~= "@Missing" then
             displacedPlayerWillBeUnassigned = true
         end
 
         target.name = normalizedName
-        target.override = true
+        target.manual = true
+        target.locked = true
     end
 
     return displacedPlayerWillBeUnassigned
@@ -303,6 +365,14 @@ local function assignRoleBasedMechanic(zoneId, mechKey, shuffle, keepOverrides, 
 
     local assignments = ensureAssignments(zoneId, mechKey, positions)
     if GetGroupSize() == 0 then
+        -- A hard shuffle releases locks and manual pins even when no roster is
+        -- available to reshuffle. Keep occupants visible as a reusable template.
+        if keepOverrides ~= true then
+            for _, assignment in ipairs(assignments) do
+                assignment.locked = false
+                assignment.manual = false
+            end
+        end
         TP.savedAssignments[zoneId][mechKey] = assignments
         if TP.SV then TP.SV.savedAssignments = TP.savedAssignments end
         return assignments
@@ -312,17 +382,17 @@ local function assignRoleBasedMechanic(zoneId, mechKey, shuffle, keepOverrides, 
     local members = groupSnapshot.byRole
     local memberByName = {}
 
-    -- Track all actual group roles so a deliberately manual cross-role override
-    -- can survive refreshes; only roles listed in roleOrder receive auto-filled slots.
+    -- Track all actual group roles. A manual assignment is retained during
+    -- automatic refreshes even across role mismatches; explicit locks additionally
+    -- survive a shuffle when keepOverrides is enabled.
     for _, role in ipairs({LFG_ROLE_TANK, LFG_ROLE_HEAL, LFG_ROLE_DPS}) do
         for _, member in ipairs(members[role] or {}) do
             memberByName[member.name] = role
         end
     end
 
-    -- Automatic assignments must match their slot role. A manual override is
-    -- an explicit exception: keep it across refreshes as long as that player
-    -- is still in the group and is not duplicated in another slot.
+    -- Automatic assignments must match their slot role. A manual placement or
+    -- explicit lock is the exception, provided the player remains grouped.
     local seen = {}
     for slotIndex, assignment in ipairs(assignments) do
         local name = assignment.name
@@ -330,14 +400,17 @@ local function assignRoleBasedMechanic(zoneId, mechKey, shuffle, keepOverrides, 
             local expectedRole = slotRole[slotIndex]
             local actualRole = memberByName[name]
             local isStillInGroup = groupSnapshot.byName[name] ~= nil
-            local allowManualRoleOverride = keepOverrides
-                and assignment.override == true and isStillInGroup
+            local keepManualPlacement = not shuffle and assignment.manual == true
+            local keepExplicitLock = keepOverrides and assignment.locked == true
+            local allowManualRoleOverride = (keepManualPlacement or keepExplicitLock)
+                and isStillInGroup
             if not isStillInGroup
                 or (actualRole ~= expectedRole and not allowManualRoleOverride)
                 or (not actualRole and not allowManualRoleOverride)
                 or seen[name] then
                 assignment.name = "@Missing"
-                assignment.override = false
+                assignment.manual = false
+                assignment.locked = false
             else
                 seen[name] = true
             end
@@ -345,23 +418,23 @@ local function assignRoleBasedMechanic(zoneId, mechKey, shuffle, keepOverrides, 
     end
 
     local reserved = {}
-    if keepOverrides then
-        for _, assignment in ipairs(assignments) do
-            if assignment.override and assignment.name ~= "@Missing" then
-                reserved[assignment.name] = true
-            end
+    for _, assignment in ipairs(assignments) do
+        local keepManualPlacement = not shuffle and assignment.manual == true
+        local keepExplicitLock = keepOverrides and assignment.locked == true
+        if assignment.name ~= "@Missing" and (keepManualPlacement or keepExplicitLock) then
+            reserved[assignment.name] = true
         end
-    else
-        for _, assignment in ipairs(assignments) do
-            assignment.override = false
-        end
+        if not keepOverrides then assignment.locked = false end
+        if shuffle and not keepExplicitLock then assignment.manual = false end
     end
 
     if avoidPrevious then
         local openSlots, previousNames, candidates = {}, {}, {}
         for slotIndex, assignment in ipairs(assignments) do
-            local isLocked = keepOverrides and assignment.override and assignment.name ~= "@Missing"
-            if not isLocked then
+            local isPinned = assignment.name ~= "@Missing"
+                and ((keepOverrides and assignment.locked == true)
+                    or (not shuffle and assignment.manual == true))
+            if not isPinned then
                 openSlots[#openSlots + 1] = slotIndex
                 previousNames[slotIndex] = assignment.name
             end
@@ -379,7 +452,8 @@ local function assignRoleBasedMechanic(zoneId, mechKey, shuffle, keepOverrides, 
             local assignment = assignments[slotIndex]
             local candidate = matched[slotIndex]
             assignment.name = candidate and candidate.name or "@Missing"
-            assignment.override = false
+            assignment.manual = false
+            assignment.locked = false
         end
     else
         for _, role in ipairs(roleOrder) do
@@ -395,10 +469,13 @@ local function assignRoleBasedMechanic(zoneId, mechKey, shuffle, keepOverrides, 
             local nextIndex = 1
             for _, slotIndex in ipairs(roleSlots[role]) do
                 local assignment = assignments[slotIndex]
-                local isLocked = keepOverrides and assignment.override and assignment.name ~= "@Missing"
-                if not isLocked then
+                local isPinned = assignment.name ~= "@Missing"
+                    and ((keepOverrides and assignment.locked == true)
+                        or (not shuffle and assignment.manual == true))
+                if not isPinned then
                     assignment.name = available[nextIndex] or "@Missing"
-                    assignment.override = false
+                    assignment.manual = false
+                    assignment.locked = false
                     nextIndex = nextIndex + 1
                 end
             end
@@ -483,19 +560,19 @@ function TP.OverrideKnotAssignment(mechKey, positionIndex, playerName, silent)
         or positionIndex ~= math.floor(positionIndex)
         or positionIndex > #(TP.GetMechanicPositions(KNOT_ZONE_ID, mechKey) or {}) or not playerName then
         TP.msg("Invalid Knot assignment selection.")
-        return
+        return false
     end
     local normalizedName = TP.NormalizeName(playerName)
     local unitTag = TP.GetUnitTagByName(normalizedName)
     if not normalizedName or not unitTag then
         TP.msg("That player is no longer in the group.")
-        return
+        return false
     end
     local assignments = ensureKnotAssignments(mechKey)
-    if not assignments then return end
+    if not assignments then return false end
     local displacedPlayerWillBeUnassigned = TP.ApplyManualAssignmentSwap(
         assignments, positionIndex, normalizedName)
-    if displacedPlayerWillBeUnassigned == nil then return end
+    if displacedPlayerWillBeUnassigned == nil then return false end
 
     saveKnotAssignments(mechKey, assignments)
     if displacedPlayerWillBeUnassigned then
@@ -504,6 +581,7 @@ function TP.OverrideKnotAssignment(mechKey, positionIndex, playerName, silent)
     TP.lastMechanicShown = mechKey
     if TP.UI and TP.UI.PopulateMechanicList then TP.UI:PopulateMechanicList() end
     if not silent then TP.PrintCurrentAssignments(KNOT_ZONE_ID, mechKey) end
+    return true
 end
 
 function TP.SetKnotPositionLocked(mechKey, positionIndex, locked)
@@ -515,10 +593,11 @@ function TP.SetKnotPositionLocked(mechKey, positionIndex, locked)
     local assignments = ensureKnotAssignments(mechKey)
     local assignment = assignments and assignments[positionIndex]
     if not assignment then return end
-    assignment.override = locked == true
+    if not TP.SetAssignmentLockState(assignment, locked) then return false end
     saveKnotAssignments(mechKey, assignments)
     TP.lastMechanicShown = mechKey
     if TP.UI and TP.UI.PopulateMechanicList then TP.UI:PopulateMechanicList() end
+    return true
 end
 
 function TP.ClearKnotAssignments(mechKey)
@@ -598,20 +677,20 @@ function TP.OverrideHoFAssignment(positionIndex, playerName, silent)
     if not expectedRole or type(positionIndex) ~= "number"
         or positionIndex ~= math.floor(positionIndex) or not playerName then
         TP.msg("Invalid HoF assignment selection.")
-        return
+        return false
     end
 
     local normalizedName = TP.NormalizeName(playerName)
     local unitTag = TP.GetUnitTagByName(normalizedName)
     if not normalizedName or not unitTag then
         TP.msg("That player is no longer in the group.")
-        return
+        return false
     end
     local assignments = ensureHoFAssignments()
-    if not assignments then return end
+    if not assignments then return false end
     local displacedPlayerWillBeUnassigned = TP.ApplyManualAssignmentSwap(
         assignments, positionIndex, normalizedName)
-    if displacedPlayerWillBeUnassigned == nil then return end
+    if displacedPlayerWillBeUnassigned == nil then return false end
 
     saveHoFAssignments(assignments)
     if displacedPlayerWillBeUnassigned then
@@ -622,6 +701,7 @@ function TP.OverrideHoFAssignment(positionIndex, playerName, silent)
         TP.UI:PopulateMechanicList()
     end
     if not silent then TP.PrintCurrentAssignments(HOF_ZONE_ID, HOF_MECH_KEY) end
+    return true
 end
 
 function TP.SetHoFPositionLocked(positionIndex, locked)
@@ -629,12 +709,13 @@ function TP.SetHoFPositionLocked(positionIndex, locked)
     local assignment = assignments and assignments[positionIndex]
     if not assignment then return end
 
-    assignment.override = locked == true
+    if not TP.SetAssignmentLockState(assignment, locked) then return false end
     saveHoFAssignments(assignments)
     TP.lastMechanicShown = HOF_MECH_KEY
     if TP.UI and TP.UI.PopulateMechanicList then
         TP.UI:PopulateMechanicList()
     end
+    return true
 end
 
 function TP.ClearHoFAssignments()
@@ -666,21 +747,22 @@ function TP.AssignToPositions(zoneId, mechKey, mechPositions)
     local assignedNames = {}
     local duplicateFound = false
 
-    -- Keep valid DPS assignments and explicit manual overrides from any role.
-    -- An override is retained while the player remains in the group, including
-    -- when the player is dead or the live role API is temporarily unavailable.
+    -- Keep valid DPS assignments and manually placed or explicitly locked
+    -- players from any role. Both remain while the player is in the group,
+    -- even if the role API is temporarily unavailable.
     for _, assignment in ipairs(mechObjects) do
         local name = assignment.name
         if name and name ~= "@Missing" then
-            local isManualOverride = assignment.override == true
+            local keepManualPlacement = assignment.manual == true or assignment.locked == true
             local isStillInGroup = groupSnapshot.byName[name] ~= nil
             local isValidDPS = dpsMap[name] ~= nil
-            if (isManualOverride and not isStillInGroup)
-                or (not isManualOverride and not isValidDPS)
+            if (keepManualPlacement and not isStillInGroup)
+                or (not keepManualPlacement and not isValidDPS)
                 or assignedNames[name] then
                 if assignedNames[name] then duplicateFound = true end
                 assignment.name = "@Missing"
-                assignment.override = false
+                assignment.manual = false
+                assignment.locked = false
             else
                 assignedNames[name] = true
             end
@@ -699,10 +781,11 @@ function TP.AssignToPositions(zoneId, mechKey, mechPositions)
     local nextUnassigned = 1
     for _, assignment in ipairs(mechObjects) do
         if (assignment.name == "@Missing" or assignment.name == nil)
-            and not assignment.override then
+            and not assignment.locked then
             local nextName = unassigned[nextUnassigned]
             if nextName then
                 assignment.name = nextName
+                assignment.manual = false
                 assignedNames[nextName] = true
                 nextUnassigned = nextUnassigned + 1
             end
@@ -725,8 +808,18 @@ function TP.ShuffleAllAssignments(zoneId, mechKey, mechPositions, keepOverrides,
     -- there are group members available to shuffle.
     local mechObjects = ensureAssignments(zoneId, mechKey, mechPositions)
     if GetGroupSize() == 0 then
+        -- Hard shuffle clears locks even while the group is disbanded. Saved
+        -- occupants remain as a template and can be reassigned on the next visit.
+        if keepOverrides ~= true then
+            for _, assignment in ipairs(mechObjects) do
+                assignment.locked = false
+                assignment.manual = false
+            end
+        end
+        TP.savedAssignments[zoneId] = TP.savedAssignments[zoneId] or {}
+        TP.savedAssignments[zoneId][mechKey] = mechObjects
         if TP.SV then TP.SV.savedAssignments = TP.savedAssignments end
-        return nil
+        return TP.FormatPositions(mechObjects)
     end
 
     local _, orderedDPSNames = getCurrentDPS()
@@ -734,20 +827,22 @@ function TP.ShuffleAllAssignments(zoneId, mechKey, mechPositions, keepOverrides,
     local reservedNames = {}
     local duplicateLockFound = false
 
-    -- Preserve explicit locks for any player who is still in the group,
-    -- including cross-role manual overrides. Keep only the first copy of a
+    -- Preserve explicit locks for any player who is still in the group. Manual
+    -- placements are intentionally eligible for an unlocked shuffle.
+    -- Keep only the first copy of a
     -- malformed duplicate lock so one player can never occupy two positions.
     if keepOverrides then
         for slotIndex, assignment in ipairs(mechObjects) do
             local name = assignment.name
-            if assignment.override and name and name ~= "@Missing" then
+            if assignment.locked and name and name ~= "@Missing" then
                 if TP.GetUnitTagByName(name) and not reservedNames[name] then
                     lockedSlots[slotIndex] = true
                     reservedNames[name] = true
                 else
                     if reservedNames[name] then duplicateLockFound = true end
                     assignment.name = "@Missing"
-                    assignment.override = false
+                    assignment.manual = false
+                    assignment.locked = false
                 end
             end
         end
@@ -774,7 +869,8 @@ function TP.ShuffleAllAssignments(zoneId, mechKey, mechPositions, keepOverrides,
             local assignment = mechObjects[slotIndex]
             local candidate = matched[slotIndex]
             assignment.name = candidate and candidate.name or "@Missing"
-            assignment.override = false
+            assignment.manual = false
+            assignment.locked = false
         end
     else
         -- Exclude locked players from the shuffle pool instead of generating
@@ -793,7 +889,8 @@ function TP.ShuffleAllAssignments(zoneId, mechKey, mechPositions, keepOverrides,
             assignment.position = position
             if not lockedSlots[slotIndex] then
                 assignment.name = shufflePool[nextPlayer] or "@Missing"
-                assignment.override = false
+                assignment.manual = false
+                assignment.locked = false
                 nextPlayer = nextPlayer + 1
             end
             mechObjects[slotIndex] = assignment
@@ -808,7 +905,8 @@ function TP.ShuffleAllAssignments(zoneId, mechKey, mechPositions, keepOverrides,
         if name and name ~= "@Missing" then
             if seenNames[name] then
                 assignment.name = "@Missing"
-                assignment.override = false
+                assignment.manual = false
+                assignment.locked = false
                 duplicateLockFound = true
             else
                 seenNames[name] = true
@@ -930,23 +1028,26 @@ function TP.OverrideAssignment(zoneId, mechKey, positionIndex, playerName, makeP
         end
     end
 
-    -- Drag-and-drop is stricter than the legacy manual override menu: both
-    -- players must fit the slots they will occupy, and neither endpoint may
-    -- already be locked. Ordinary manual override callers keep their old rules.
-    if lockDisplaced and not moveValidated then
-        local targetRow = type(storedRows) == "table" and storedRows[positionIndex] or nil
-        if targetRow and targetRow.override then
-            TP.msg("Unlock this position before moving a player here.")
+    -- Player locks protect both the destination occupant and the selected
+    -- player's current row for every manual action, including context-menu
+    -- Assign/Replace. Drag-and-drop adds role validation below.
+    local targetRow = type(storedRows) == "table" and storedRows[positionIndex] or nil
+    if targetRow and targetRow.locked == true then
+        TP.msg("Unlock this player before changing this assignment.")
+        return false
+    end
+    local sourceIndex = existingSlotByPlayer[selectedPlayer]
+    if sourceIndex and sourceIndex ~= positionIndex then
+        local sourceRow = type(storedRows) == "table" and storedRows[sourceIndex] or nil
+        if sourceRow and sourceRow.locked == true then
+            TP.msg("Unlock this player before moving them.")
             return false
         end
-        local sourceIndex = existingSlotByPlayer[selectedPlayer]
-        if sourceIndex and sourceIndex ~= positionIndex then
-            local sourceRow = type(storedRows) == "table" and storedRows[sourceIndex] or nil
-            if sourceRow and sourceRow.override then
-                TP.msg("Unlock this player before moving them.")
-                return false
-            end
-        end
+    end
+
+    -- Drag-and-drop adds role validation; lock validation is shared with
+    -- ordinary manual Assign/Replace actions above.
+    if lockDisplaced and not moveValidated then
         local snapshot = TP.GetGroupSnapshot()
         local selectedMember = snapshot.byName[selectedPlayer]
         if not selectedMember or selectedMember.roleId ~= TP.GetRequiredRoleForPosition(zoneId, mechKey, positionIndex) then
@@ -976,7 +1077,7 @@ function TP.OverrideAssignment(zoneId, mechKey, positionIndex, playerName, makeP
         end
         rowCopy.position = mechanicPositions[slotIndex]
         rowCopy.name = readPlayerName(rowCopy)
-        rowCopy.override = rowCopy.override == true
+        rowCopy.locked = rowCopy.locked == true
         workingRows[slotIndex] = rowCopy
     end
 
@@ -986,7 +1087,15 @@ function TP.OverrideAssignment(zoneId, mechKey, positionIndex, playerName, makeP
         local moveToIndex = selectedPlayerCurrentSlot or replacementSlotIndex
         if moveToIndex and moveToIndex ~= positionIndex then
             workingRows[moveToIndex].name = displacedPlayer
-            workingRows[moveToIndex].override = lockDisplaced and true or false
+            -- A manual replacement or drag swap locks every player whose slot
+            -- changed, including the displaced occupant moved into the source/free row.
+            local lockManualMove = makePersistent == true or lockDisplaced == true
+            local sourceHasPlayer = displacedPlayer ~= "@Missing"
+            workingRows[moveToIndex].manual = sourceHasPlayer and lockManualMove or false
+            workingRows[moveToIndex].locked = sourceHasPlayer and lockManualMove or false
+            if not sourceHasPlayer then
+                workingRows[moveToIndex].assignedRole = nil
+            end
         else
             -- A manual cross-role replacement may bring in someone who does
             -- not occupy any slot in this mechanic. If the lineup is full,
@@ -996,7 +1105,8 @@ function TP.OverrideAssignment(zoneId, mechKey, positionIndex, playerName, makeP
     end
 
     workingRows[positionIndex].name = selectedPlayer
-    workingRows[positionIndex].override = makePersistent and true or false
+    workingRows[positionIndex].manual = makePersistent == true or lockDisplaced == true
+    workingRows[positionIndex].locked = makePersistent == true or lockDisplaced == true
 
     -- The clicked destination has priority. Every other name is retained only
     -- once, making the final lineup deterministic even with damaged old data.
@@ -1007,7 +1117,8 @@ function TP.OverrideAssignment(zoneId, mechKey, positionIndex, playerName, makeP
             if occupant ~= "@Missing" then
                 if occupiedPlayers[occupant] then
                     row.name = "@Missing"
-                    row.override = false
+                    row.manual = false
+                    row.locked = false
                 else
                     occupiedPlayers[occupant] = true
                 end
@@ -1057,7 +1168,7 @@ function TP.MoveBuiltInAssignment(zoneId, mechKey, sourceIndex, targetIndex, pla
     local target = assignments and assignments[targetIndex]
     if not source or not target or source.name ~= playerName
         or not playerName or playerName == "@Missing"
-        or source.override or target.override then
+        or source.locked or target.locked then
         TP.msg("The assignment changed or is locked. The move was cancelled.")
         return false
     end
@@ -1085,13 +1196,106 @@ function TP.MoveBuiltInAssignment(zoneId, mechKey, sourceIndex, targetIndex, pla
     end
 
     if strategy == TP.ASSIGNMENT_STRATEGIES.KNOT then
-        TP.OverrideKnotAssignment(mechKey, targetIndex, playerName, true)
+        return TP.OverrideKnotAssignment(mechKey, targetIndex, playerName, true) == true
     elseif strategy == TP.ASSIGNMENT_STRATEGIES.HOF_LAST_BOSS then
-        TP.OverrideHoFAssignment(targetIndex, playerName, true)
+        return TP.OverrideHoFAssignment(targetIndex, playerName, true) == true
     else
         return TP.OverrideAssignment(zoneId, mechKey, targetIndex, playerName,
             true, true, true, true)
     end
+end
+
+-- Shared lock semantics for built-in and custom assignment rows. A manual
+-- placement is locked immediately; explicitly unlocking it also releases its
+-- manual pin so a later automatic refresh may place it according to role again.
+function TP.SetAssignmentLockState(assignment, locked)
+    if type(assignment) ~= "table" or not assignment.name or assignment.name == "@Missing" then
+        return false
+    end
+    local shouldLock = locked == true
+    assignment.locked = shouldLock
+    assignment.manual = shouldLock
+    assignment.override = nil
+    return true
+end
+
+-- Shared row removal semantics for built-in and custom assignments. A locked
+-- occupant must be explicitly unlocked before the slot can be cleared.
+function TP.ClearAssignmentRow(assignment)
+    if type(assignment) ~= "table" or type(assignment.name) ~= "string"
+        or assignment.name == "" or assignment.name == "@Missing" then
+        return false
+    end
+    if assignment.locked == true then
+        TP.msg("Unlock this player before removing the assignment.")
+        return false
+    end
+
+    assignment.name = "@Missing"
+    assignment.assignedRole = nil
+    assignment.manual = false
+    assignment.locked = false
+    assignment.override = nil
+    return true
+end
+
+function TP.SetAssignmentLocked(zoneId, mechKey, positionIndex, locked)
+    local positions = TP.GetMechanicPositions(zoneId, mechKey)
+    if not positions or type(positionIndex) ~= "number"
+        or positionIndex < 1 or positionIndex ~= math.floor(positionIndex)
+        or positionIndex > #positions then
+        return false
+    end
+
+    local strategy = TP.GetMechanicAssignmentStrategy(zoneId, mechKey)
+    if strategy == TP.ASSIGNMENT_STRATEGIES.KNOT then
+        return TP.SetKnotPositionLocked(mechKey, positionIndex, locked) == true
+    elseif strategy == TP.ASSIGNMENT_STRATEGIES.HOF_LAST_BOSS then
+        return TP.SetHoFPositionLocked(positionIndex, locked) == true
+    end
+
+    local assignments = ensureAssignments(zoneId, mechKey, positions)
+    if not TP.SetAssignmentLockState(assignments[positionIndex], locked) then return false end
+    TP.savedAssignments[zoneId][mechKey] = assignments
+    if TP.SV then TP.SV.savedAssignments = TP.savedAssignments end
+    TP.lastMechanicShown = mechKey
+    if TP.UI and TP.UI.PopulateMechanicList then TP.UI:PopulateMechanicList() end
+    return true
+end
+
+-- Remove one occupied built-in slot through the same normalized storage path
+-- used by assignment, refresh and lock operations. Special mechanics retain
+-- their strategy-specific save helpers but share identical row semantics.
+function TP.ClearBuiltInAssignment(zoneId, mechKey, positionIndex)
+    local positions = TP.GetMechanicPositions(zoneId, mechKey)
+    if not positions or type(positionIndex) ~= "number"
+        or positionIndex < 1 or positionIndex ~= math.floor(positionIndex)
+        or positionIndex > #positions then
+        return false
+    end
+
+    local strategy = TP.GetMechanicAssignmentStrategy(zoneId, mechKey)
+    local assignments
+    if strategy == TP.ASSIGNMENT_STRATEGIES.KNOT then
+        assignments = ensureKnotAssignments(mechKey)
+    elseif strategy == TP.ASSIGNMENT_STRATEGIES.HOF_LAST_BOSS then
+        assignments = ensureHoFAssignments()
+    else
+        assignments = ensureAssignments(zoneId, mechKey, positions)
+    end
+    local assignment = assignments and assignments[positionIndex]
+    if not TP.ClearAssignmentRow(assignment) then return false end
+    if strategy == TP.ASSIGNMENT_STRATEGIES.KNOT then
+        saveKnotAssignments(mechKey, assignments)
+    elseif strategy == TP.ASSIGNMENT_STRATEGIES.HOF_LAST_BOSS then
+        saveHoFAssignments(assignments)
+    else
+        TP.savedAssignments[zoneId] = TP.savedAssignments[zoneId] or {}
+        TP.savedAssignments[zoneId][mechKey] = assignments
+        if TP.SV then TP.SV.savedAssignments = TP.savedAssignments end
+    end
+    TP.lastMechanicShown = mechKey
+    if TP.UI and TP.UI.PopulateMechanicList then TP.UI:PopulateMechanicList() end
     return true
 end
 
@@ -1104,14 +1308,20 @@ function TP.ClearOverride(zoneId, mechKey, positionIndex)
     local mechObjects = ensureAssignments(zoneId, mechKey, mechPositions)
     local slot = mechObjects[positionIndex]
     if not slot then return end
-    slot.override = false
+    if not TP.SetAssignmentLockState(slot, false) then return false end
     if TP.SV then TP.SV.savedAssignments = TP.savedAssignments end
     if TP.UI and TP.UI.PopulateMechanicList then
         TP.UI:PopulateMechanicList()
     end
+    return true
 end
 
 function TP.AssignSpecificMechanic(zoneId, mechName, silent)
+    -- Passive overview mode has no group listeners. Refresh the shared roster
+    -- before this first calculation so a newly selected mechanic cannot use a
+    -- snapshot cached before a group or role change.
+    TP.InvalidateGroupSnapshot()
+
     -- Select and render the mechanic before touching the chat edit box. In ESO,
     -- StartChatInput can change UI focus/scene state; rendering afterwards made
     -- ordinary mechanics remain collapsed even though the button click fired.
@@ -1182,21 +1392,38 @@ function TP.ForceAssignPlayerToPosition(zoneId, mechKey, positionIndex, playerNa
 
     TP.savedAssignments = TP.savedAssignments or {}
     local mechObjects = ensureAssignments(zoneId, mechKey, mechPositions)
+    local target = mechObjects[positionIndex]
+    if target.locked then
+        TP.msg("Unlock this player before changing this assignment.")
+        return false
+    end
+    -- Validate every existing copy before mutating so a locked source can never
+    -- be silently cleared by this force-assignment path.
+    for index, assignment in ipairs(mechObjects) do
+        if index ~= positionIndex and assignment.name == normalizedName and assignment.locked then
+            TP.msg("Unlock this player before moving them.")
+            return false
+        end
+    end
     -- Keep this public helper from leaving the same player in two slots.
     for index, assignment in ipairs(mechObjects) do
         if index ~= positionIndex and assignment.name == normalizedName then
             assignment.name = "@Missing"
-            assignment.override = false
+            assignment.manual = false
+            assignment.locked = false
         end
     end
-
-    local target = mechObjects[positionIndex]
     target.name = normalizedName
-    target.override = true
+    -- This compatibility/public API is still a user-driven assignment path.
+    -- Keep it consistent with the UI picker and drag handlers: a manual
+    -- placement is visibly locked until the user explicitly unlocks it.
+    target.manual = true
+    target.locked = true
     TP.savedAssignments[zoneId][mechKey] = mechObjects
     if TP.SV then TP.SV.savedAssignments = TP.savedAssignments end
 
     local message = TP.FormatPositions({{name = normalizedName, position = mechPositions[positionIndex]}})
     TP.msg(message .. " (" .. mechKey .. ")")
     if TP.UI and TP.UI.PopulateMechanicList then TP.UI:PopulateMechanicList() end
+    return true
 end

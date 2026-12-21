@@ -47,7 +47,7 @@ end
 
 local function ResultText(result)
     local text = GetString("SI_GUILDMAILERRESULT", result)
-    if text == "" then text = GetString(FURYSGUILDTOOLSET_THE_GAME_SAID_NO) .. tostring(result) .. ")" end
+    if text == "" then text = string.format(GetString(FURYSGUILDTOOLSET_THE_GAME_SAID_NO_RESULT), tostring(result)) end
     return text
 end
 
@@ -64,7 +64,7 @@ function GM:GuildButton()
     local guilds = {}
     for _, id in ipairs(U.GetGuildIds()) do
         local name = U.GuildName(id)
-        guilds[#guilds + 1] = { id = id, label = name, text = CanMail(id) and name or ("|c" .. GT.Theme.HEX.MUTED .. name .. GetString(FURYSGUILDTOOLSET_NO_GUILD_MAIL_PERMISSION)) }
+        guilds[#guilds + 1] = { id = id, label = name, text = CanMail(id) and name or ("|c" .. GT.Theme.HEX.MUTED .. string.format(GetString(FURYSGUILDTOOLSET_GUILD_NO_GUILD_MAIL_PERMISSION), name)) }
     end
     table.sort(guilds, function(a, b) return zo_strlower(a.label) < zo_strlower(b.label) end)
     if #guilds == 0 then return nil end
@@ -119,7 +119,7 @@ function GM:ActiveRows()
         }
         if CanMail(guildId) then
             items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_DELETE_MAIL_ASKS_FIRST), divider = true,
-                tip = GetString(FURYSGUILDTOOLSET_DELETES_THIS_GUILD_MAIL_FOR_EVERYONE) .. U.GuildName(guildId) .. GetString(FURYSGUILDTOOLSET_LIKE_THE_GAME_S_GUILD_MAIL),
+                tip = string.format(GetString(FURYSGUILDTOOLSET_DELETES_THIS_GUILD_MAIL_FOR_EVERYONE_IN), U.GuildName(guildId)),
                 fn = function() self:AskDelete(guildId, mail) end }
         end
         local sender = mail.sender ~= "" and ZO_FormatUserFacingDisplayName(mail.sender) or "?"
@@ -177,9 +177,9 @@ function GM:AskDelete(guildId, mail)
         EVENT_MANAGER:RegisterForEvent(DELETE_EVENT, EVENT_DELETE_GUILD_MAIL_RESULT, function(_, result)
             if self.busy ~= job then return end
             if result == GUILD_MAIL_RESULT_SUCCESS then
-                self:Done(GetString(FURYSGUILDTOOLSET_GUILD_MAIL_DELETED_IN) .. U.GuildName(guildId) .. ".")
+                self:Done(string.format(GetString(FURYSGUILDTOOLSET_GUILD_MAIL_DELETED_IN_GUILD), U.GuildName(guildId)))
             else
-                self:Done(GetString(FURYSGUILDTOOLSET_THE_GUILD_MAIL_WASN_T_DELETED) .. ResultText(result))
+                self:Done(string.format(GetString(FURYSGUILDTOOLSET_THE_GUILD_MAIL_WASN_T_DELETED_REASON), ResultText(result)))
             end
         end)
         RequestDeleteGuildMail(mail.id)
@@ -353,7 +353,7 @@ function GM:BuildPanel(parent)
     ui.count = Label("$(parent)Count", root, "", T.FONT_SMALL, T.SUB)
     ui.count:SetAnchor(TOPRIGHT, root, TOPRIGHT, 0, 84)
     ui.bodyBack, ui.body = EditBox("$(parent)Body", root, true, BODY_BOX_CHARS,
-        GetString(FURYSGUILDTOOLSET_THE_TEXT_OF_THE_GUILD_MAIL) .. MAIL_MAX_BODY_CHARACTERS .. GetString(FURYSGUILDTOOLSET_CHARACTERS_3))
+        string.format(GetString(FURYSGUILDTOOLSET_THE_TEXT_OF_THE_GUILD_MAIL_HOLDS), MAIL_MAX_BODY_CHARACTERS))
     ui.bodyBack:SetAnchor(TOPLEFT, root, TOPLEFT, 0, 110)
     ui.bodyBack:SetAnchor(BOTTOMRIGHT, root, BOTTOMRIGHT, 0, -6)
     ui.body:SetHandler("OnTextChanged", function(control)

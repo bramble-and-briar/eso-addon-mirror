@@ -23,6 +23,7 @@ local AbilityIconsFramework = AbilityIconsFramework
 -- Localized API Cache: Faster lookups, less garbage collection
 -- -----------------------------------------------------------------------------
 local pairs                           = pairs
+local string_find                     = string.find
 local tonumber                        = tonumber
 local GetSlotBoundId                  = GetSlotBoundId
 local GetSlotType                     = GetSlotType
@@ -76,7 +77,7 @@ function AbilityIconsFramework.GetBaseAbilityId(slotIndex, hotbarCategory)
     if not progressionData then return abilityId end
 
     local skillData = progressionData:GetSkillData()
-    if not skillData.GetMorphData then return abilityId end
+    if not skillData or not skillData.GetMorphData then return abilityId end
 
     local baseMorphData = skillData:GetMorphData(MORPH_SLOT_BASE)
     return baseMorphData and baseMorphData:GetAbilityId() or abilityId
@@ -137,11 +138,13 @@ end
 --- Employs our delta-checked `RedirectTexture()` so toggling settings or switching zones
 --- only touches textures that actually changed.
 function AbilityIconsFramework.ReplaceMismatchedIcons()
-    local doReplace = AbilityIconsFramework.GetSettings().replaceMismatchedBaseIcons
+    local settings = AbilityIconsFramework.GetSettings()
+    if not settings then return end
+    local doReplace = settings.replaceMismatchedBaseIcons
 
     for key, value in pairs(AbilityIconsFramework.BASE_GAME_ICONS_TO_REPLACE) do
-        -- Skip scribing icons here (handled separately).
-        if AbilityIconsFramework.CUSTOM_ABILITY_ICONS[key] == nil then
+        -- Skip scribing base icons and synthetic Focus Script variant keys.
+        if AbilityIconsFramework.CUSTOM_ABILITY_ICONS[key] == nil and not string_find(key, "/ability_grimoire_", 1, true) then
             local target = doReplace and value or key
             AbilityIconsFramework.RedirectTexture(key, target)
         end
@@ -155,7 +158,7 @@ end
 --- Called when clearing or disabling active icon packs to clean up the UI
 --- without leaving phantom textures lingering in ESO's graphics memory.
 function AbilityIconsFramework.ResetAllTextureRedirects()
-    for key, _ in pairs(AbilityIconsFramework.BASE_GAME_ICONS_TO_REPLACE) do
+    for key in pairs(activeRedirects) do
         AbilityIconsFramework.RedirectTexture(key, key)
     end
 

@@ -292,7 +292,7 @@ local function Name(row)
     return ""
   end
   return Colours.Marked(Colours.Quality(ItemWords.Name(shown.item, row > 0 and level[row] or G.level[-row]),
-    Quality(Kind(row))), false, ShoppingList.Holds(shown.item))
+    Quality(Kind(row))), false, ShoppingList.Marked(shown.item))
 end
 
 -- The Fair Price of a row's own level and quality, from the item's figures as the reading saw them.
@@ -507,7 +507,7 @@ Views.Declare({
       about = "The item's picture." },
     { id = "name", kind = "name", header = "Item", cell = Name,
       about = "The item's name, in the colour of its quality, with its level for gear"
-        .. (ShoppingList.Present() and "; a purple asterisk before it means it is on your Shopping List" or "") .. "." },
+        .. (ShoppingList.Present() and "; a purple asterisk before it means it is on your Shopping List or one of its saved searches finds it" or "") .. "." },
     { id = "price", header = "Price", sorts = true, first = "up", cell = Price,
       about = "What it sold for, for one; the quantity sold in brackets where more than one; then after the slash the item's Fair Price at that level: what it usually sells for. For older sales kept as one sum a day, their average for one and the units sold that day." },
     { id = "against", header = "vs Fair", cell = Against,

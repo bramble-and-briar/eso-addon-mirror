@@ -646,14 +646,14 @@ local function Draw()
         if not base then return "" end
         local before = curName and base.cur and base.cur[curName] or (not curName and base[field])
         if not before then return "" end
-        return Signed(now - before) .. GetString(FURYSINVENTORYLEDGER_SINCE) .. SinceLabel(baseDay, Day(1), GetString(FURYSINVENTORYLEDGER_YESTERDAY)), now - before
+        return zo_strformat(GetString(FURYSINVENTORYLEDGER_CHANGE_SINCE), Signed(now - before), SinceLabel(baseDay, Day(1), GetString(FURYSINVENTORYLEDGER_YESTERDAY))), now - before
     end
     local itemsText, itemsDelta = vsYesterday(r.qty, "items")
     local goldText,  goldDelta  = vsYesterday(r.gold, nil, r.goldName)
     if LibFury:HidesGold() then goldText, goldDelta = "", nil end   -- 1.8.20: Stealth mode
     local valueText, valueDelta = vsYesterday(r.value, "value", nil, valueBase, vDay)
     tileCount = r.marketOn and 7 or 6
-    Tile(1, Num(r.qty),    GetString(FURYSINVENTORYLEDGER_ITEMS),           itemsText, itemsDelta)
+    Tile(1, Num(r.qty),    GetString(SI_INVENTORY_MODE_ITEMS),           itemsText, itemsDelta)
     Tile(2, Num(r.unique), GetString(FURYSINVENTORYLEDGER_DIFFERENT_ITEMS), "")
     Tile(3, Num(r.stacks), GetString(FURYSINVENTORYLEDGER_STACKS),          "")
     Tile(4, Gold(r.gold),  r.goldName,        goldText, goldDelta, T.GOLD)
@@ -686,7 +686,7 @@ local function Draw()
                 NewLabel(0, y, CONTENT_WIDTH, 20, old, small, T.WARN)
                 y = y + 22
             end
-            NewLabel(0, y, CONTENT_WIDTH, 20, GetString(FURYSINVENTORYLEDGER_MARKET_VALUE_3) .. P.HowText() .. GetString(FURYSINVENTORYLEDGER_ONLY_UNBOUND_ITEMS_THAT_ARE_NOT), small, T.MUTED)
+            NewLabel(0, y, CONTENT_WIDTH, 20, zo_strformat(GetString(FURYSINVENTORYLEDGER_MARKET_VALUE_SOURCE_ONLY_UNBOUND), P.HowText()), small, T.MUTED)
             y = y + 22
             if r.noPrice > 0 and not r.reading then
                 NewLabel(0, y, CONTENT_WIDTH, 20, zo_strformat(GetString(FURYSINVENTORYLEDGER_KINDS_OF_ITEM_HAVE_NO_PRICE), Num(r.noPrice)), small, T.WARN)
@@ -699,7 +699,7 @@ local function Draw()
     local todo = {}
     if #missingChars > 0 then
         todo[#todo + 1] = { cells = { zo_strformat(GetString(FURYSINVENTORYLEDGER_CHARACTERS), #missingChars),
-            GetString(FURYSINVENTORYLEDGER_LOG_IN_ONCE_ON_EACH) .. table.concat(missingChars, ", ") } }
+            string.format(GetString(FURYSINVENTORYLEDGER_LOG_IN_ONCE_ON_EACH_NAMES), table.concat(missingChars, ", ")) } }
     end
     local coffers = {}
     for _, bag in ipairs(FIL.HouseBankBags()) do
@@ -710,7 +710,7 @@ local function Draw()
     end
     if #coffers > 0 then
         todo[#todo + 1] = { cells = { zo_strformat(GetString(FURYSINVENTORYLEDGER_STORAGE_COFFERS), #coffers),
-            GetString(FURYSINVENTORYLEDGER_OPEN_EACH_ONE_ONCE_IN_YOUR) .. table.concat(coffers, ", ") } }
+            string.format(GetString(FURYSINVENTORYLEDGER_OPEN_EACH_ONE_ONCE_IN_YOUR_HOUSE_NAMES), table.concat(coffers, ", ")) } }
     end
     if not acct.shared.vault and GetBagSize(BAG_FURNITURE_VAULT) > 0 then
         todo[#todo + 1] = { cells = { GetString(FURYSINVENTORYLEDGER_FURNITURE_VAULT), GetString(FURYSINVENTORYLEDGER_OPEN_IT_ONCE_IN_ANY_HOUSE) } }
@@ -760,11 +760,11 @@ local function Draw()
     end
     local note = (yDay or wDay) and (GetString(FURYSINVENTORYLEDGER_CHANGE_NOW_MINUS_YOUR_SAVED_TOTAL))
         or GetString(FURYSINVENTORYLEDGER_CHANGE_COLUMNS_FILL_IN_FROM_TOMORROW)
-    Section(GetString(FURYSINVENTORYLEDGER_CURRENCIES), note)
+    Section(GetString(SI_INVENTORY_CURRENCIES), note)
     Table({
-        { GetString(FURYSINVENTORYLEDGER_CURRENCY), 260, LEFT }, { GetString(FURYSINVENTORYLEDGER_ON_CHARACTERS), 140, RIGHT }, { GetString(FURYSINVENTORYLEDGER_BANK), 160, RIGHT },
+        { GetString(SI_INVENTORY_MODE_CURRENCY), 260, LEFT }, { GetString(FURYSINVENTORYLEDGER_ON_CHARACTERS), 140, RIGHT }, { GetString(SI_BAG2), 160, RIGHT },
         { GetString(FURYSINVENTORYLEDGER_TOTAL), 140, RIGHT },
-        { GetString(FURYSINVENTORYLEDGER_VS) .. SinceLabel(yDay, Day(1), GetString(FURYSINVENTORYLEDGER_YESTERDAY)), 110, RIGHT }, { GetString(FURYSINVENTORYLEDGER_VS) .. SinceLabel(wDay, Day(7), GetString(FURYSINVENTORYLEDGER_N7_DAYS)), 110, RIGHT },
+        { zo_strformat(GetString(FURYSINVENTORYLEDGER_VS_DAY), SinceLabel(yDay, Day(1), GetString(FURYSINVENTORYLEDGER_YESTERDAY))), 110, RIGHT }, { zo_strformat(GetString(FURYSINVENTORYLEDGER_VS_DAY), SinceLabel(wDay, Day(7), GetString(FURYSINVENTORYLEDGER_N7_DAYS))), 110, RIGHT },
     }, curRows)
 
     GoldChart(history, r.goldName)
@@ -777,12 +777,12 @@ local function Draw()
     local function Cols(first)
         if r.marketOn then
             return {
-                { first, 250, LEFT }, { GetString(FURYSINVENTORYLEDGER_ITEMS), 120, RIGHT }, { GetString(FURYSINVENTORYLEDGER_STACKS), 110, RIGHT },
+                { first, 250, LEFT }, { GetString(SI_INVENTORY_MODE_ITEMS), 120, RIGHT }, { GetString(FURYSINVENTORYLEDGER_STACKS), 110, RIGHT },
                 { GetString(FURYSINVENTORYLEDGER_VENDOR_VALUE), 150, RIGHT }, { GetString(FURYSINVENTORYLEDGER_MARKET_VALUE), 160, RIGHT }, { GetString(FURYSINVENTORYLEDGER_SHARE_OF_ITEMS), 130, RIGHT },
             }
         end
         return {
-            { first, 300, LEFT }, { GetString(FURYSINVENTORYLEDGER_ITEMS), 150, RIGHT }, { GetString(FURYSINVENTORYLEDGER_STACKS), 150, RIGHT },
+            { first, 300, LEFT }, { GetString(SI_INVENTORY_MODE_ITEMS), 150, RIGHT }, { GetString(FURYSINVENTORYLEDGER_STACKS), 150, RIGHT },
             { GetString(FURYSINVENTORYLEDGER_VENDOR_VALUE), 170, RIGHT }, { GetString(FURYSINVENTORYLEDGER_SHARE_OF_ITEMS), 150, RIGHT },
         }
     end
@@ -802,7 +802,7 @@ local function Draw()
         end
     end
     Section(GetString(FURYSINVENTORYLEDGER_WHERE_IT_IS))
-    Table(Cols(GetString(FURYSINVENTORYLEDGER_LOCATION)), locRows)
+    Table(Cols(GetString(SI_HOUSING_LOCATION_HEADER)), locRows)
 
     -- Space left: the bank and storage here, each character's bag in the Characters table.
     local spaceRows = {}
@@ -814,7 +814,7 @@ local function Draw()
             }
         end
     end
-    addSpace(GetString(FURYSINVENTORYLEDGER_BANK), acct.shared.bank)
+    addSpace(GetString(SI_BAG2), acct.shared.bank)
     local cofferSpace = {}
     for key, cont in pairs(acct.shared) do
         if key:sub(1, 10) == "housebank_" then cofferSpace[#cofferSpace + 1] = cont end
@@ -908,7 +908,7 @@ local function Draw()
         if c.gone then
             -- Still counted in the totals until the player drops it.
             charRows[#charRows + 1] = { dim = true,
-                cells = { c.name, Num(c.carried), "", Num(c.equipped), Gold(c.gold), GetString(FURYSINVENTORYLEDGER_DELETED_FLEDGER_FORGET) .. c.name } }
+                cells = { c.name, Num(c.carried), "", Num(c.equipped), Gold(c.gold), string.format(GetString(FURYSINVENTORYLEDGER_DELETED_FLEDGER_FORGET_NAME), c.name) } }
         else
             charRows[#charRows + 1] = {
                 cells  = { c.name, Num(c.carried), FreeText(c.size, c.used), Num(c.equipped), Gold(c.gold), FIL.ShowTime(c.updated) },
@@ -919,9 +919,9 @@ local function Draw()
     for _, name in ipairs(missingChars) do
         charRows[#charRows + 1] = { dim = true, cells = { name, "", "", "", "", GetString(FURYSINVENTORYLEDGER_NOT_READ_YET_LOG_IN_ONCE) } }
     end
-    Section(GetString(FURYSINVENTORYLEDGER_CHARACTERS_2))
+    Section(GetString(FURYSINVENTORYLEDGER_CHARACTERS_HEADING))
     Table({
-        { GetString(FURYSINVENTORYLEDGER_CHARACTER), 230, LEFT }, { GetString(FURYSINVENTORYLEDGER_CARRIED), 90, RIGHT }, { GetString(FURYSINVENTORYLEDGER_BAG_SPACE), 150, RIGHT }, { GetString(FURYSINVENTORYLEDGER_EQUIPPED), 90, RIGHT },
+        { GetString(SI_CURRENCYLOCATION0), 230, LEFT }, { GetString(FURYSINVENTORYLEDGER_CARRIED), 90, RIGHT }, { GetString(FURYSINVENTORYLEDGER_BAG_SPACE), 150, RIGHT }, { GetString(SI_CHARACTER_EQUIP_TITLE), 90, RIGHT },
         { r.goldName, 140, RIGHT }, { GetString(FURYSINVENTORYLEDGER_LAST_READ), 220, RIGHT },
     }, charRows)
 

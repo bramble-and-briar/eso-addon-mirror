@@ -1,0 +1,21 @@
+## APIVersion: 101051
+## Title: LibTimsUtilities
+## Description: Shared utilities for ESO addons.
+## Author: @Tim-P
+## Version: 1.1.0
+## AddOnVersion: 10100
+## IsLibrary: true
+## SavedVariables: LibTimsUtilities_SavedVariables LibTimsUtilities_Diagnostics
+
+LibTimsUtilities.lua
+Messages.lua
+Formatting.lua
+Geometry.lua
+Timing.lua
+IconPickerCatalog.lua
+IconTextureBounds.lua
+IconPicker.xml
+IconPicker.lua
+LibTimsUtilities_UnitTests.lua
+LibTimsUtilities_ObservedTests.lua
+Bindings.xml

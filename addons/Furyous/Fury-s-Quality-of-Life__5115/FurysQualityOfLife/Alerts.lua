@@ -85,7 +85,7 @@ local function TryAccept()
     if name == "" then
         QOL.Msg(GetString(FURYSQUALITYOFLIFE_ACCEPTED_THE_READY_CHECK), "queue", "minor")
     else
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_ACCEPTED_THE_READY_CHECK_FOR) .. name .. ".", "queue", "minor")
+        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_ACCEPTED_THE_READY_CHECK_FOR_ACTIVITY), name), "queue", "minor")
     end
 end
 
@@ -95,7 +95,7 @@ local function OnReadyCheck()
     acceptAt = GetGameTimeMilliseconds() + delay * 1000
     combatSaid = false
     if delay > 0 then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_ACCEPTING_IT) .. delay .. GetString(FURYSQUALITYOFLIFE_SECONDS_DECLINE_IT_TO_STAY_OUT), "queue", "imp")
+        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_YOUR_QUEUE_IS_READY_ACCEPTING_IT_IN_SECONDS), tostring(delay)), "queue", "imp")
     end
     EVENT_MANAGER:RegisterForUpdate(ACCEPT_EVENT, 250, TryAccept)
     TryAccept()

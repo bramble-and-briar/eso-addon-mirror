@@ -224,7 +224,7 @@ local function NameOf(row)
 end
 
 function CELLS.name(row)
-  return Colours.Marked(Colours.Quality(NameOf(row), Quality(row)), false, ShoppingList.Holds(held.R.item[row]))
+  return Colours.Marked(Colours.Quality(NameOf(row), Quality(row)), false, ShoppingList.Marked(held.R.item[row]))
 end
 
 function CELLS.sold(row)
@@ -343,7 +343,7 @@ Views.Declare({
     { id = "name", kind = "name", header = "Item", sorts = "text", first = "up", cell = Cell("name"),
       text = function(item) return Slot(item) and NameOf(Slot(item)) or "" end,
       about = "The item's name, in the colour of its quality"
-        .. (ShoppingList.Present() and "; a purple asterisk before it means it is on your Shopping List" or "") .. "." },
+        .. (ShoppingList.Present() and "; a purple asterisk before it means it is on your Shopping List or one of its saved searches finds it" or "") .. "." },
     { id = "sold", header = "Sold", sorts = true, first = "down", cell = Cell("sold"),
       about = "How many sales of the item this guild's store made in the Period. For a guild that is not yours it is an estimate, marked \"~\": the listings that vanished between two scans, each counted by its chance of having sold." },
     { id = "gone", header = "Gone", sorts = true, first = "down", cell = Cell("gone"),

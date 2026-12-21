@@ -31,19 +31,48 @@
 --                                     fault in words, for Nav.Check: an action nobody declared, one with no
 --                                     button (it is run by its id alone, and sits in no place), or an entry of
 --                                     the Actions list (it goes in a place's menu)
---   Actions.Show(ids, place, rowOf)   puts the buttons of these actions on the strip and returns what takes
---                                     them off. rowOf() gives the row under the cursor, nil with none. A button
---                                     is in sight while its action's shows(row, place) is true
---   Actions.Refresh()                 the row under the cursor changed: every button asks shows and label again
+--   Actions.Show(ids, place, rowOf, seenOf)   puts the buttons of these actions on the strip and returns what
+--                                     takes them off. rowOf() gives the row under the cursor that a press acts on,
+--                                     nil with none. seenOf(), where given, gives the row drawn under the cursor,
+--                                     which may be one rowOf does not give yet (Held, below); left out, it is
+--                                     rowOf's. A button is in sight and named for the row drawn: while its
+--                                     action's shows(row, place) is true
+--   Actions.Refresh()                 the row under the cursor changed, or its facts: every button asks shows and
+--                                     label again, and a press held is settled at the next frame (Held)
+--   Actions.Press(label, applies, run)   a press of the place's own on the row under the cursor, for the place whose
+--                                     actions are on the strip (ui/Page.lua: the primary button, the row's Actions
+--                                     list), as a press of its actions: run(row) where rowOf gives a row that
+--                                     applies(row) holds true for, held where only the row drawn is (Held). False
+--                                     where nothing was done, or run returned false
+--   Actions.Rested()                  the cursor has come to rest on a row, its tooltip laid (ui/Page.lua): one
+--                                     `ui U30` line for each button whose state on the strip is at odds with its
+--                                     action's shows for that row (a press of it would be lost or refused)
 --   Actions.Offers(ids, place, row)   whether the row's Actions list would hold an entry (the strip's hint asks)
 --   Actions.Menu(ids, place, row)     opens the Actions list of the row: the entries of these ids that show for it,
 --                                     each by its label, in the side panel (ui/Panel.lua), the cursor on the first;
 --                                     A runs the one under the cursor once the panel has gone, B closes it. False
 --                                     where no entry shows or the panel cannot be shown
 --
+-- Held. A press of a button in sight for the row drawn under the cursor that rowOf does not give yet (the Market's
+-- kept list, put back at once and read again behind it: ui/Page.lua's Kept), an action's or the place's own
+-- (Actions.Press), is held, one at most, and acted on once rowOf gives that row: at the next frame after an
+-- Actions.Refresh (Page's at the landing), asked again whether it applies to the row as the fresh list has it, so
+-- nothing costs gold or changes his lists on a row the reading has not confirmed. Where the row is no longer under the
+-- cursor by then, or the press no longer applies to it, the press is let go and he is told why; a later press takes
+-- its place and he is told so, the same press by its other door or again is held once; the place left lets it go
+-- with no word. One `ui U28` line as a press is held, one as it is done or let go. His console lands the Market's
+-- kept list 1.1 to 2.2 s after his return (console.log 123154-126080, ui U20), the row's tooltip beside it all the
+-- while; with the buttons hidden until then, the game dropped a press before any of the add-on's code (James,
+-- 2026-12-20: "sometimes, with a highlighted row, I see the tooltip for it. It doesn't execute like when I hold Square
+-- to view the listings"; "I think the same issue happens with holding square or pressing X too"). A press that
+-- reaches a button whose action does not show for the row now does nothing and writes one `ui U29` line.
+--
 -- shows and run are entered from the game's strip through Guard (Input.Buttons guards each).
 local GM = GuildMarket
 local Guard = GM.Guard
+local Log = GM.Log
+local Alert = GM.Alert
+local Events = GM.Events
 local Input = GM.Input
 local Panel = GM.Panel
 
@@ -64,6 +93,8 @@ end
 
 local actions = {}
 local refresh = nil     -- refreshes the group on the strip now, nil with none
+local group = nil       -- the group on the strip now, for Actions.Rested and Press: { place, specs, ids, on, drawn, rowOf, seenOf }
+local held = nil        -- the press held for a row drawn but not confirmed (Held): { label, place, row, rowOf, seenOf, applies, run }
 
 function Actions.Declare(action)
   if type(action) ~= "table" or type(action.id) ~= "string" then
@@ -113,62 +144,131 @@ function Actions.Ids()
   return ids
 end
 
--- One button of the strip for one action at one place.
-local function Spec(action, place, rowOf)
-  local function Row()
-    local row = rowOf()
-    return row, row ~= nil or action.rowless == true
+local function Label(action, row, place)
+  if type(action.label) == "function" then
+    return action.label(row, place)
   end
+  return action.label
+end
+
+local function Shows(action, row, place)
+  return (row ~= nil or action.rowless == true) and (action.shows == nil or action.shows(row, place) == true)
+end
+
+local function Let(why)
+  local h = held
+  held = nil
+  Alert.Tell("ui U28", h.label .. " was not done: " .. why .. ".")
+end
+
+-- The press held, at the next frame after a refresh: done where rowOf gives its row now, waiting while that row is
+-- still drawn and not confirmed, else let go (Held).
+local settle, unsettle = Events.Timer("a press held for its row", function()
+  local h = held
+  local row = h and h.rowOf()
+  if not h or (row == nil and h.seenOf() == h.row) then
+    return
+  elseif row ~= h.row then
+    Let("the row it was held on is no longer under the cursor")
+  elseif not h.applies(row) then
+    Let("it no longer applies to that row")
+  else
+    held = nil
+    Log.Add("ui U28", "%s held at %s on the row %s: done, its list read again has landed", h.label,
+      tostring(h.place.name), tostring(row))
+    h.run(row)
+  end
+end)
+
+-- A press on the row under the cursor: run where rowOf gives a row it applies to, held where only the row drawn is
+-- one it applies to (Held). False where nothing was done, or run returned false.
+local function Take(place, rowOf, seenOf, label, applies, run)
+  local row, seen = rowOf(), seenOf()
+  if applies(row) then
+    return run(row) ~= false
+  elseif row ~= nil or seen == nil or not applies(seen) then
+    return false
+  elseif held and held.label == label and held.row == seen then
+    return true                 -- (the same press by its other door, or again: held once)
+  elseif held then
+    Let(label .. " was pressed after it")
+  end
+  held = { label = label, place = place, row = seen, rowOf = rowOf, seenOf = seenOf, applies = applies, run = run }
+  Log.Add("ui U28", "%s pressed at %s on the row %s before its list read again landed: held for it", label,
+    tostring(place.name), tostring(seen))
+  return true
+end
+
+-- One button of the strip for one action at one place.
+local function Spec(action, place, rowOf, seenOf)
+  local Seen = seenOf or rowOf
   return {
     button = action.button,
     name = function()
-      if type(action.label) == "function" then
-        return action.label(rowOf(), place)
-      end
-      return action.label
+      return Label(action, Seen(), place)
     end,
     shown = function()
-      local row, fits = Row()
-      return fits and (action.shows == nil or action.shows(row, place) == true)
+      return Shows(action, Seen(), place)
     end,
     run = function()
-      local row, fits = Row()
-      if fits and (action.shows == nil or action.shows(row, place) == true) then
-        action.run(row, place)
+      local seen = Seen()
+      if not Take(place, rowOf, Seen, Label(action, seen, place), function(r) return Shows(action, r, place) end,
+        function(r) action.run(r, place) end) then
+        Log.Add("ui U29", "%s pressed at %s on the row %s: it does not show for that row now, nothing done",
+          tostring(Label(action, seen, place)), tostring(place.name), tostring(seen))
       end
     end,
   }
 end
 
-function Actions.Show(ids, place, rowOf)
-  local specs = {}
+function Actions.Show(ids, place, rowOf, seenOf)
+  local specs, shown = {}, {}
   for i = 1, #(ids or {}) do
     local action = actions[ids[i]]
     if action then
-      specs[#specs + 1] = Spec(action, place, rowOf)
+      specs[#specs + 1] = Spec(action, place, rowOf, seenOf)
+      shown[#specs] = action.id
     end
   end
-  local undo, again = Input.Buttons("action", specs)
-  refresh = again
+  local undo, again, on, drawn = Input.Buttons("action", specs)
+  local mine = { place = place, specs = specs, ids = shown, on = on, drawn = drawn, rowOf = rowOf, seenOf = seenOf or rowOf }
+  refresh, group, held = again, mine, nil
   return function()
     if refresh == again then
-      refresh = nil
+      refresh, group, held = nil, nil, nil
+      unsettle()
     end
     undo()
   end
+end
+
+function Actions.Press(label, applies, run)
+  local g = group
+  return g ~= nil and Take(g.place, g.rowOf, g.seenOf, label, applies, run)
 end
 
 function Actions.Refresh()
   if refresh then
     refresh()
   end
+  if held then
+    settle(0)
+  end
 end
 
-local function Label(action, row, place)
-  if type(action.label) == "function" then
-    return action.label(row, place)
+function Actions.Rested(row)
+  local g = group
+  if not (g and g.on()) then
+    return
   end
-  return action.label
+  for i = 1, #g.specs do
+    local wants, drawn = g.specs[i].shown() == true, g.drawn(i) == true
+    if wants ~= drawn then
+      Log.Add("ui U30", "the cursor rests on the row %s at %s: the button %s (%s) is %s, but its action %s for the row",
+        tostring(row), tostring(g.place.name), g.specs[i].button, g.ids[i], drawn and "in sight" or "hidden",
+        wants and "shows" or "does not show")
+    end
+  end
 end
 
 -- Whether a row's Actions list would hold an entry: what the strip's hint for it asks (no table made).

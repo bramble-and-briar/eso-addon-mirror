@@ -1,0 +1,40 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/Furyous/Fury-s-Healer-Toolset__5265",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "Furyous",
+  "canonical_id": "esoui:5265",
+  "category_id": "150",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    }
+  ],
+  "content_id": "esoui:5265",
+  "deleted": false,
+  "directories": [
+    "FurysHealerToolset"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl5265/",
+  "fingerprint": "a2145e1eb5d578905bb2483650a4e59d426897afb1e3517523f2c6f5a66746be",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "5265",
+  "source_url": "https://www.esoui.com/downloads/info5265-FurysHealerToolset.html",
+  "stats": {
+    "downloads": 4,
+    "favorites": 1,
+    "monthly_downloads": 0
+  },
+  "title": "Fury's Healer Toolset",
+  "updated_at": 1797824979000,
+  "version": "2026.12.20.10"
+}

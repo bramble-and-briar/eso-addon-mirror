@@ -4,9 +4,9 @@
 -- the row is worded: the item's from Figures.Of, the listing's own from Figures.Listing where the facts still hold
 -- it standing; nothing is kept for a row.
 --
---   List.Read(rows, words, sort, order) -> n
---                                 hands the table the list's rows through its handle; with words, only the
---                                 listings whose item's name holds every word (Names.Match); in the order of the
+--   List.Read(rows, sort, order) -> n
+--                                 hands the table the list's rows through its handle, every one (no filter is
+--                                 applied, the words neither: the tick is alone, ui/Views.lua); in the order of the
 --                                 Market's column `sort` ("name": the names they show, MarketByName; another
 --                                 that has a figure: that figure, as the row's cell shows it, MarketByFigure),
 --                                 "up" or "down"; else the newest first
@@ -30,7 +30,6 @@
 local GM = GuildMarket
 local Clock = GM.Clock
 local Items = GM.Items
-local Names = GM.Names
 local Traders = GM.Traders
 local Sellers = GM.Sellers
 local BuyList = GM.BuyList
@@ -43,7 +42,6 @@ local Deal = GM.Deal
 local List = {}
 
 local held = {}                 -- by item: true where a row of the last Read is of it
-local matched, isMatch = {}, {} -- scratch of a Read with words
 local handed = {}               -- scratch of a Read: the rows, in the order they are handed
 local L = { row = 0, ms = -1, place = 0, item = 0, kind = 0, guild = 0, trader = 0, stack = 0, total = 0, each = 0,
   quality = 0, level = 0,
@@ -83,23 +81,14 @@ local SORTS = {               -- by the Market's column, the figure a row is ord
   seen = Standing(function(L) return L.seen end),
 }
 
-function List.Read(rows, words, sort, order)
+function List.Read(rows, sort, order)
   for item in pairs(held) do
     held[item] = nil
-  end
-  for item in pairs(isMatch) do
-    isMatch[item] = nil
-  end
-  local filtered = words ~= nil and words ~= ""
-  if filtered then
-    for i = 1, Names.Match(words, matched) do
-      isMatch[matched[i]] = true
-    end
   end
   local n = 0
   for place = 1, BuyList.Count() do
     local item = BuyList.Read(place)
-    if item and (not filtered or isMatch[item]) then
+    if item then
       held[item] = true
       n = n + 1
       handed[n] = -place

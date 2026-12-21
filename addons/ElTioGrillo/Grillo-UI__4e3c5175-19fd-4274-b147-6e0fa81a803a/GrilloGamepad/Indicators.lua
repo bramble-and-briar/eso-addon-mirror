@@ -1,3 +1,4 @@
+local L=GrilloGamepadRuntime.L or function(text) return text end
 -- Native player effects, equipment and target status use independent anchors.
 local runtime=GrilloGamepadRuntime
 local em=EVENT_MANAGER
@@ -20,7 +21,7 @@ end
 local function placeEffects()
     local c=ZO_BuffDebuffTopLevelSelfContainer or
         (ZO_BuffDebuffTopLevel and ZO_BuffDebuffTopLevel:GetNamedChild("SelfContainer"))
-    if (runtime.BuffTracker and runtime.BuffTracker.Enabled()) or not cfg.moveEffects or not center or not c then restore() return end
+    if not cfg.moveEffects or not center or not c then restore() return end
     if c~=container then
         restore()
         local anchors={}
@@ -84,6 +85,8 @@ end
 local colors={{.55,.55,.55},{1,.77,.14},{.3,1,.35},{.84,.48,1},{1,.25,.15}}
 local function paint(tile,x,y,size,icon,state,caption)
     local b=tile.box
+    local opacity=(tile.pill and cfg.setOpacity or cfg.balanceOpacity) or 100
+    if tile.opacity~=opacity then b:SetAlpha(opacity/100) tile.opacity=opacity end
     if tile.x~=x or tile.y~=y or tile.size~=size then
         b:ClearAnchors()
         b:SetAnchor(BOTTOM,center,TOP,x,y)
@@ -106,7 +109,7 @@ local function paint(tile,x,y,size,icon,state,caption)
         end
         tile.state=state
     end
-    if tile.value~=caption then tile.text:SetText(caption) tile.value=caption end
+    if tile.value~=caption then runtime.NumberText(tile.text,caption) tile.value=caption end
     if b:IsHidden() then b:SetHidden(false) end
 end
 local function seconds(s)
@@ -166,14 +169,14 @@ local function update()
     local now=GetFrameTimeMilliseconds()/1000
     if rebuild and cfg.showSets then S.Scan(now) rebuild=false end
     if hidden then clearLights() return end
-    local x,y,size=cfg.setX,cfg.setY,cfg.setSize
-    S.Draw(now,center,tiles,makeTile,paint)
+    local concealed=cfg.setsFollowWeapons and runtime.ResourceStance and not runtime.ResourceStance()
+    S.Draw(now,center,tiles,makeTile,paint,concealed)
     if cfg.showBalance and DoesUnitExist("reticleover") and not IsUnitDead("reticleover")
         and (not IsUnitAttackable or IsUnitAttackable("reticleover")) then
         local state,value=balance(now)
         targetTile=targetTile or makeTile()
+        paint(targetTile,cfg.balanceX,cfg.balanceY,cfg.balanceSize,"/esoui/art/icons/ability_debuff_offbalance.dds",state,value)
         runtime.Icon(targetTile.box,0)
-        paint(targetTile,x+size+8,y,math.floor(size*.8),"/esoui/art/icons/ability_debuff_offbalance.dds",state,value)
     elseif targetTile then targetTile.box:SetHidden(true) end
 end
 
@@ -216,7 +219,15 @@ function runtime.IndicatorAnchor(slot,offset)
 end
 function runtime.Indicators(saved,defaults,options)
     cfg=saved
-    cfg.hiddenSets=cfg.hiddenSets or {}
+    cfg.hiddenSets=nil
+    -- Seed once from the previous layout, before the two indicators can move independently.
+    defaults.balanceX=defaults.setX+defaults.setSize+8
+    defaults.balanceY=defaults.setY
+    defaults.balanceSize=math.floor(defaults.setSize*.8)
+    if cfg.balanceX==nil then cfg.balanceX=cfg.setX+cfg.setSize+8 end
+    if cfg.balanceY==nil then cfg.balanceY=cfg.setY end
+    if cfg.balanceSize==nil then cfg.balanceSize=math.floor(cfg.setSize*.8) end
+    cfg.setPositions=cfg.setPositions or {}
     S.cfg=cfg
     local toggleKey=ns.."Zone"
     em:RegisterForEvent(toggleKey,EVENT_PLAYER_DEAD,function() S.SetSpaulder(false) end)
@@ -236,49 +247,100 @@ function runtime.Indicators(saved,defaults,options)
             getFunc=function() return cfg[key] end,
             setFunc=function(v)
                 cfg[key]=v
-                if key=="setDetails" then runtime.Request("indicators") return end
+                if key~="showSets" and key~="showBalance" and key~="setGlow" then
+                    if key=="moveEffects" and not v then restore() end
+                    runtime.Request("indicators")
+                    return
+                end
                 if key=="setGlow" then
                     if not v then clearLights() end
                     runtime.Request("indicators")
                     return
                 end
-                if (runtime.BuffTracker and runtime.BuffTracker.Enabled()) or not cfg.moveEffects then restore() end
+                if not cfg.moveEffects then restore() end
                 if runtime.visible then hide() show() runtime.Request("indicators") end
             end}
     end
-    options[#options+1]={type="submenu",name="Efectos activos y conjuntos",controls={
-        field("moveEffects","Mover efectos del jugador debajo de las barras"),
-        field("effectsX","Efectos Â· posiciÃ³n horizontal",-800,800,5),
-        field("effectsY","Efectos Â· separaciÃ³n vertical",-200,300,2),
-        field("showSets","Mostrar conjuntos con seguimiento"),
-        field("setGlow","Borde animado de conjuntos"),
-        field("setDetails","Mostrar datos secundarios de los conjuntos"),
-        field("showBalance","Mostrar desequilibrio del objetivo"),
-        field("setX","Conjuntos Â· posiciÃ³n horizontal",-800,800,5),
-        field("setY","Conjuntos Â· posiciÃ³n vertical",-500,150,5),
-        field("setSize","TamaÃ±o de los iconos",36,80,2),
-    }}
-
-    local choices={}
-    local function toggle(id,title)
-        local key=tostring(id)
-        return {type="checkbox",name=title,default=true,
-            getFunc=function() return not cfg.hiddenSets[key] end,
+    local directions={L("Arriba"),L("Abajo"),L("Izquierda"),L("Derecha")}
+    options[#options+1]={type="submenu",name=L("Conjuntos y efectos nativos"),controls={
+        field("moveEffects",L("Mover efectos del jugador debajo de las barras")),
+        field("effectsX",L("Efectos · posición horizontal"),-800,800,5),
+        field("effectsY",L("Efectos · separación vertical"),-200,300,2),
+        field("showSets",L("Mostrar conjuntos con seguimiento")),
+        field("setGlow",L("Borde animado de conjuntos")),
+        field("setDetails",L("Mostrar datos secundarios de los conjuntos")),
+        field("setsFollowWeapons",L("Ocultar conjuntos al enfundar las armas")),
+        field("setX",L("Grupo automático · horizontal (X)"),-800,800,5),
+        field("setY",L("Grupo automático · vertical (Y)"),-500,150,5),
+        field("setSize",L("Tamaño de los iconos"),36,80,2),
+        field("setGap",L("Separación del grupo automático"),0,40,1),
+        field("setOpacity",L("Opacidad de los conjuntos (%)"),10,100,1),
+        {type="dropdown",name=L("Dirección de los conjuntos"),choices=directions,default=directions[1],
+            getFunc=function() return directions[cfg.setDirection or 1] end,
             setFunc=function(value)
-                cfg.hiddenSets[key]=not value or nil
-                dirty()
+                for k,title in ipairs(directions) do
+                    if title==value then cfg.setDirection=k runtime.Request("indicators") break end
+                end
+            end},
+    }}
+    local selected=1
+    local choices={}
+    for n=1,14 do choices[n]=L("Icono ")..n end
+    local function current() return S.list[selected] end
+    local function refresh()
+        runtime.Request("indicators")
+    end
+    local function axis(key,title,lo,hi)
+        return {type="slider",name=title,min=lo,max=hi,step=1,
+            disabled=function() return not current() end,
+            getFunc=function()
+                local t=current()
+                if not t then return 0 end
+                local x,y=S.Position(selected,t)
+                return key=="x" and x or y
+            end,
+            setFunc=function(value)
+                local t=current()
+                if not t then return end
+                local x,y=S.Position(selected,t)
+                local pos={x=x,y=y}
+                pos[key]=value
+                cfg.setPositions[tostring(t.id)]=pos
+                refresh()
             end}
     end
-    for id,rule in pairs(S.active) do
-        local name=type(GetItemSetName)=="function" and GetItemSetName(id)
-        choices[#choices+1]=toggle(id,name and name~="" and name or rule.name)
-    end
-    table.sort(choices,function(a,b) return a.name<b.name end)
-    -- Short top-level sections work in the console settings adapter as well.
-    for first=1,#choices,25 do
-        local group={}
-        for j=first,math.min(first+24,#choices) do group[#group+1]=choices[j] end
-        local range=first.." - "..(first+#group-1)
-        options[#options+1]={type="submenu",name="Conjuntos visibles ("..range..")",controls=group}
-    end
+    options[#options+1]={type="submenu",name=L("Posición individual de conjuntos"),controls={
+        {type="description",text=L("El icono 1 inicia la fila. Mover un icono lo separa del grupo y guarda su posición para ese conjunto.")},
+        {type="dropdown",name=L("Icono que quieres mover"),choices=choices,default=choices[1],
+            getFunc=function() return choices[selected] end,
+            setFunc=function(value)
+                for n,label in ipairs(choices) do
+                    if value==label then selected=n break end
+                end
+            end},
+        {type="description",text=function()
+            local t=current()
+            if not t then return L("No hay un conjunto en esta posición.") end
+            local name=GetItemSetName and GetItemSetName(t.id)
+            local mode=cfg.setPositions[tostring(t.id)] and L("Individual") or L("En grupo")
+            return (name and name~="" and name or t.rule.name).." · "..mode
+        end},
+        axis("x",L("Horizontal (X)"),-1600,1600),
+        axis("y",L("Vertical (Y)"),-1200,600),
+        {type="button",name=L("Volver a unir este icono al grupo"),func=function()
+            local t=current()
+            if t then cfg.setPositions[tostring(t.id)]=nil refresh() end
+        end},
+        {type="button",name=L("Volver a unir todos los iconos al grupo"),func=function()
+            cfg.setPositions={}
+            refresh()
+        end},
+    }}
+    options[#options+1]={type="submenu",name=L("Desequilibrio del objetivo"),controls={
+        field("showBalance",L("Mostrar desequilibrio del objetivo")),
+        field("balanceX",L("Horizontal (X)"),-1200,1200,1),
+        field("balanceY",L("Vertical (Y)"),-1000,500,1),
+        field("balanceSize",L("Tamaño del icono"),24,96,1),
+        field("balanceOpacity",L("Opacidad del desequilibrio (%)"),10,100,1),
+    }}
 end

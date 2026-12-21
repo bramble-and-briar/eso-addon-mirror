@@ -242,10 +242,10 @@ function AS.AddExtra(name)
     name = zo_strtrim(name or "")
     if name == "" then return false, GetString(FURYSACCOUNTSYNC_TYPE_THE_SAVED_DATA_NAME_FIRST) end
     local rule = AS.Rule(name)
-    if rule == "data" or rule == "own" then return false, name .. GetString(FURYSACCOUNTSYNC_ONLY_HOLDS_DATA_SO_IT_IS) end
-    if rule ~= nil then return false, name .. GetString(FURYSACCOUNTSYNC_IS_ALREADY_ON_THE_BUILT_IN) end
+    if rule == "data" or rule == "own" then return false, string.format(GetString(FURYSACCOUNTSYNC_SV_ONLY_HOLDS_DATA_SO_IT_IS_NEVER), name) end
+    if rule ~= nil then return false, string.format(GetString(FURYSACCOUNTSYNC_SV_IS_ALREADY_ON_THE_BUILT_IN_LIST), name) end
     if type(_G[name]) ~= "table" then
-        return false, GetString(FURYSACCOUNTSYNC_NO_ADDON_THAT_IS_RUNNING_HERE) .. name .. GetString(FURYSACCOUNTSYNC_CHECK_THE_SPELLING_CAPITALS_INCLUDED)
+        return false, string.format(GetString(FURYSACCOUNTSYNC_NO_ADDON_THAT_IS_RUNNING_HERE_SAVES), name)
     end
     AS.SV().extra[name] = true
     return true

@@ -145,9 +145,7 @@ local function ArcTrigger(reason,now)
   arc.lastTrigger=reason
   if arc.debug then ArcPrint('PROC '..reason..' +30% / 7s') end
 end
-local function OnCruxEffect(_,change,_,effectName,unitTag,beginTime,endTime,stackCount,
-                            _,_,_,_,_,_,_,abilityId)
-  if unitTag~='player' or abilityId~=CRUX_EFFECT_ID then return end
+local function OnCruxEffect(_,change,_,_,_,_,endTime,stackCount)
   if GetUnitClassId('player')~=117 then return end
   local now=LeadNow()
   local old=arc.lastStacks
@@ -234,9 +232,7 @@ local function RigorArmorCast(_,slot)
   if rigor.debug then RigorPrint(rigor.lastReason..' / '..duration..'s') end
 end
 local function RigorArmorEffect(_,change,_,_,unitTag,_,endTime,_,_,_,_,_,_,_,_,abilityId)
-  if unitTag~='player' then return end
   local duration=RIGOR_ARMOR_EFFECTS[abilityId]
-  if not duration then return end
   local now=LeadNow()
   if change==EFFECT_RESULT_FADED then
     -- A quick re-cast can cause a delayed FADED for the previous application;
@@ -251,7 +247,6 @@ local function RigorArmorEffect(_,change,_,_,unitTag,_,endTime,_,_,_,_,_,_,_,_,a
   end
 end
 local function RigorProcEffect(_,change,_,_,unitTag,_,endTime,_,_,_,_,_,_,_,_,abilityId)
-  if unitTag~='player' or not RIGOR_PROC_EFFECTS[abilityId] then return end
   if change==EFFECT_RESULT_FADED then return end
   local now=LeadNow()
   -- Own, confirmed, *recently triggered* proc only. Never let an unrelated
@@ -272,8 +267,7 @@ for _,result in ipairs({ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE,
 end
 local function RigorOnIncomingDamage(_,result,isError,_,_,_,_,_,_,targetType,
                                      hitValue,_,_,_,_,_,abilityId)
-  if isError or not RIGOR_DAMAGE_RESULTS[result] then return end
-  if targetType~=COMBAT_UNIT_TYPE_PLAYER then return end
+  if isError then return end
   if type(hitValue)~='number' or hitValue<=0 then return end
   local now=LeadNow()
   if rigor.armorUntil<=now or now<rigor.nextProcAt then return end
@@ -335,8 +329,7 @@ local function InkOnCombatState(_,inCombat)
 end
 local function InkOnHeal(_,result,isError,_,_,_,_,sourceType,_,_,hitValue,
                          _,_,_,_,_,_,overflow)
-  if isError or not INK_HEAL_RESULTS[result] then return end
-  if sourceType~=COMBAT_UNIT_TYPE_PLAYER then return end
+  if isError then return end
   if not IsUnitInCombat('player') then return end
   if not IsInkLearned() then return end
   local effective=math.max(0,tonumber(hitValue) or 0)
@@ -366,7 +359,6 @@ local function InkOnHeal(_,result,isError,_,_,_,_,sourceType,_,_,hitValue,
   end
 end
 local function InkProcEffect(_,change,_,_,unitTag,_,endTime,_,_,_,_,_,_,_,_,abilityId)
-  if unitTag~='player' or not INK_PROC_IDS[abilityId] then return end
   if change==EFFECT_RESULT_FADED or not IsInkLearned() then return end
   local now=LeadNow()
   -- These are ID candidates from ESO Logs, NOT sufficient evidence on their

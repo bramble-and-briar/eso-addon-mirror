@@ -18,7 +18,7 @@ This addon provides common functionality for flyingparchment's crafting addons.
 Install this addon if another addon says it's required; it provides no
 functionality by itself.
 
-## License
+## Licence
 
 Permission to use, copy, modify, and/or distribute this software for any
 purpose with or without fee is hereby granted.

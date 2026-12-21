@@ -100,7 +100,7 @@ function BankCapacity:SpaceText(guildId)
     local percent = math.floor(used * 100 / size)
     local full = percent >= self:AlertAt(guildId)
     return string.format(GetString(FURYSGUILDTOOLSET_OF_COUNTED),
-        full and string.format(GetString(FURYSGUILDTOOLSET_FULL_NEARLY_FULL), percent) or (percent .. GetString(FURYSGUILDTOOLSET_FULL)), used, size, U.FormatAgo(ts))
+        full and string.format(GetString(FURYSGUILDTOOLSET_FULL_NEARLY_FULL), percent) or string.format(GetString(FURYSGUILDTOOLSET_PERCENT_FULL), percent), used, size, U.FormatAgo(ts))
 end
 
 function BankCapacity:PrintStatus()

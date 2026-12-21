@@ -22,14 +22,15 @@
     "AlchemyFavoritePotions"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5046/",
-  "fingerprint": "74db519f1903d420a3bb1e3bec2a71ffa2d0d2242897a5d84e13bde66f641c99",
+  "fingerprint": "9ea692abd7ac58becd1c9885791c74ab70deb214c2bc93ad2d50aa8b4e56f625",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw18411.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18458.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18412.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18413.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18414.png",
-    "https://cdn-eso.mmoui.com/preview/pvw18415.png"
+    "https://cdn-eso.mmoui.com/preview/pvw19545.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19547.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19543.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19542.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19541.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19546.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19548.png"
   ],
   "platform": "pc",
   "published": true,
@@ -37,11 +38,11 @@
   "source_id": "5046",
   "source_url": "https://www.esoui.com/downloads/info5046-AlchemyFavoritePotions.html",
   "stats": {
-    "downloads": 29,
-    "favorites": 1,
-    "monthly_downloads": 21
+    "downloads": 124,
+    "favorites": 2,
+    "monthly_downloads": 57
   },
   "title": "Alchemy Favorite Potions",
-  "updated_at": 1794680330000,
-  "version": "1.2.0"
+  "updated_at": 1797822612000,
+  "version": "1.2.1"
 }

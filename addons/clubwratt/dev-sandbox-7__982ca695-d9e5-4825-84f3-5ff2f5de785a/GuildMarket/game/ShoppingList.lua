@@ -31,6 +31,15 @@
 --                             would walk it (a change, Forget, or an entry met by none while the facts have gained
 --                             items), so a page of rows drawn asks the library nothing per row. False where the
 --                             library is absent
+--   ShoppingList.Marked(item) whether a page draws the Shopping List's asterisk before the item: Holds, or a saved
+--                             search of the active list finds it, as the finder handed in says (Finds). False where
+--                             the library is absent
+--   ShoppingList.Version()    a number that moves at each change the library told of the active list, or of which
+--                             list is active, before CHANGED is told: what a holder of something read from the list
+--                             compares, whichever listener of CHANGED runs first
+--   ShoppingList.Finds(fn)    how the saved searches are held to an item, handed in once as the add-on loads (the
+--                             Market's rule, features/market, a layer above this one): fn(item) -> true where a
+--                             saved search of the active list finds the item
 --   ShoppingList.Forget()     the last walk is let go, so the next ask walks the list again: the facts folded an
 --                             item into another, and a link may find another item now
 --   ShoppingList.Add(link)    puts the link's item on the active list; where none is active, makes one first, named
@@ -89,6 +98,8 @@ end
 
 local present = Library() ~= nil
 local find, size = nil, nil  -- how an entry's link is known as an item, and how many items there are (Keyed)
+local finds = nil            -- whether a saved search of the active list finds an item (Finds)
+local version = 0            -- moved at each change told (Version)
 local count = nil            -- what Count answers; nil after a change, until the next ask works it out
 local unknown, known = 0, 0  -- at the last walk: the entries that met no item, and how many items the facts held
 local met = {}               -- the items the last walk met, a key each (Holds reads it)
@@ -142,6 +153,18 @@ function ShoppingList.Holds(item)
   end
   ShoppingList.Count(true)
   return met[item] == true
+end
+
+function ShoppingList.Marked(item)
+  return ShoppingList.Holds(item) or (present and finds ~= nil and finds(item) == true)
+end
+
+function ShoppingList.Version()
+  return version
+end
+
+function ShoppingList.Finds(fn)
+  finds = fn
 end
 
 function ShoppingList.Forget()
@@ -270,7 +293,7 @@ local function Changed(change, listId)
   if change ~= "active" and listId ~= lib.GetActiveListId() then
     return
   end
-  count = nil
+  count, version = nil, version + 1
   Log.Add("ui U05", "the Shopping List changed (%s on its list %s): %s items known here", change, tostring(listId),
     ShoppingList.Count())
   Signal.Emit(ShoppingList.CHANGED, change, listId)

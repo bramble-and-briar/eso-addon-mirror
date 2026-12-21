@@ -20,7 +20,7 @@ GT.DatePicker = DP
 
 local MONTHS = { GetString(FURYSGUILDTOOLSET_JANUARY), GetString(FURYSGUILDTOOLSET_FEBRUARY), GetString(FURYSGUILDTOOLSET_MARCH), GetString(FURYSGUILDTOOLSET_APRIL), GetString(FURYSGUILDTOOLSET_MAY), GetString(FURYSGUILDTOOLSET_JUNE), GetString(FURYSGUILDTOOLSET_JULY), GetString(FURYSGUILDTOOLSET_AUGUST), GetString(FURYSGUILDTOOLSET_SEPTEMBER), GetString(FURYSGUILDTOOLSET_OCTOBER), GetString(FURYSGUILDTOOLSET_NOVEMBER), GetString(FURYSGUILDTOOLSET_DECEMBER) }
 local WEEKDAYS = { GetString(FURYSGUILDTOOLSET_SU), GetString(FURYSGUILDTOOLSET_MO), GetString(FURYSGUILDTOOLSET_TU), GetString(FURYSGUILDTOOLSET_WE), GetString(FURYSGUILDTOOLSET_TH), GetString(FURYSGUILDTOOLSET_FR), GetString(FURYSGUILDTOOLSET_SA) }
-local WEEKDAY_NAMES = { GetString(FURYSGUILDTOOLSET_SUNDAY), GetString(FURYSGUILDTOOLSET_MONDAY), GetString(FURYSGUILDTOOLSET_TUESDAY), GetString(FURYSGUILDTOOLSET_WEDNESDAY), GetString(FURYSGUILDTOOLSET_THURSDAY), GetString(FURYSGUILDTOOLSET_FRIDAY), GetString(FURYSGUILDTOOLSET_SATURDAY) }
+local WEEKDAY_NAMES = { GetString(SI_GREGORIANCALENDARWEEKDAYS1), GetString(SI_GREGORIANCALENDARWEEKDAYS2), GetString(SI_GREGORIANCALENDARWEEKDAYS3), GetString(SI_GREGORIANCALENDARWEEKDAYS4), GetString(SI_GREGORIANCALENDARWEEKDAYS5), GetString(SI_GREGORIANCALENDARWEEKDAYS6), GetString(SI_GREGORIANCALENDARWEEKDAYS7) }
 local DAYS_IN = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
 local CELL_W, CELL_H, GAP = 44, 32, 4
 local LEFT_X = 20
@@ -42,7 +42,7 @@ end
 
 -- "Monday, December 1, 8:00 PM" (1.34.50: or 20:00, with the 24-hour clock picked in Fury's Command Center)
 local function LongDate(ts)
-    local text = os.date("%A, %B %d, ", ts):gsub(" 0(%d)", " %1")
+    local text = GT.Theme.OsDate("%A, %B %d, ", ts):gsub(" 0(%d)", " %1")
     return text .. GT.Theme.Time(ts)
 end
 
@@ -130,7 +130,7 @@ function DP:Build()
             control.hover = true
             self:PaintCell(control)
             local when = string.format("%s, %s %d", WEEKDAY_NAMES[Weekday(self.viewY, self.viewM, control.day)], MONTHS[self.viewM], control.day)
-            T.ShowTip(control, control.usable and (GetString(FURYSGUILDTOOLSET_PICK) .. when .. ".") or (when .. GetString(FURYSGUILDTOOLSET_CAN_T_BE_PICKED_IT_S)))
+            T.ShowTip(control, string.format(GetString(control.usable and FURYSGUILDTOOLSET_PICK_DATE or FURYSGUILDTOOLSET_DATE_CAN_T_BE_PICKED_IT_S), when))
         end)
         cell:SetHandler("OnMouseExit", function(control)
             control.hover = false
@@ -190,7 +190,7 @@ function DP:Build()
     local ok = Button("Ok", GetString(FURYSGUILDTOOLSET_SET), 170, "", function() self:Accept() end)
     ok:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, LEFT_X, -16)
     tip(ok, function() return self.opts and self.opts.okTip or GetString(FURYSGUILDTOOLSET_USES_THE_DATE_AND_TIME_YOU) end)
-    local cancel = Button("Cancel", GetString(FURYSGUILDTOOLSET_CANCEL), 130, GetString(FURYSGUILDTOOLSET_CLOSES_THE_CALENDAR_NOTHING_CHANGES), function() self:Close() end)
+    local cancel = Button("Cancel", GetString(SI_CANCEL), 130, GetString(FURYSGUILDTOOLSET_CLOSES_THE_CALENDAR_NOTHING_CHANGES), function() self:Close() end)
     cancel:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -LEFT_X, -16)
     self.okButton = ok
     return win
@@ -260,7 +260,7 @@ function DP:Refresh()
         T.Paint(self.summary, T.BAD)
     else
         local now = GetTimeStamp()
-        local when = ts >= now and (GetString(FURYSGUILDTOOLSET_IN) .. Span(ts - now)) or (Span(now - ts) .. GetString(FURYSGUILDTOOLSET_AGO))
+        local when = ts >= now and string.format(GetString(FURYSGUILDTOOLSET_IN_TIME), Span(ts - now)) or string.format(GetString(FURYSGUILDTOOLSET_TIME_AGO), Span(now - ts))
         self.summary:SetText(string.format(GetString(FURYSGUILDTOOLSET_YOUR_LOCAL_TIME), line, when))
         T.Paint(self.summary, T.TEXT)
     end

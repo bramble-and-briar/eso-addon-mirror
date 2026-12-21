@@ -311,8 +311,8 @@ local QUALITY_WORD = {
 local PLACE_CHOICES = {
     { name = GetString(FURYSINVENTORYLEDGER_BAGS), value = "bag" },
     { name = GetString(FURYSINVENTORYLEDGER_WORN), value = "worn" },
-    { name = GetString(FURYSINVENTORYLEDGER_COMPANIONS), value = "companion" },
-    { name = GetString(FURYSINVENTORYLEDGER_BANK), value = "bank" },
+    { name = GetString(SI_MAPFILTER14), value = "companion" },
+    { name = GetString(SI_BAG2), value = "bank" },
     { name = GetString(FURYSINVENTORYLEDGER_CRAFT_BAG), value = "craft" },
     { name = GetString(FURYSINVENTORYLEDGER_HOUSE_STORAGE), value = "storage" },
     { name = GetString(FURYSINVENTORYLEDGER_FURNITURE_VAULT), value = "vault" },
@@ -422,7 +422,7 @@ local function MakeTypeButtons()
         b:SetHandler("OnClicked", function() OnTypeClicked(cat) end)
         local name = GetString("SI_ITEMTYPEDISPLAYCATEGORY", cat)
         T.Tip(b, cat == ITEM_TYPE_DISPLAY_CATEGORY_ALL and (GetString(FURYSINVENTORYLEDGER_ALL_TYPES)) or
-            { title = name, text = GetString(FURYSINVENTORYLEDGER_CLICK_SHOW_ONLY) .. name .. GetString(FURYSINVENTORYLEDGER_CTRL_CLICK_ADD_IT_TO_THE) })
+            { title = name, text = zo_strformat(GetString(FURYSINVENTORYLEDGER_CLICK_SHOW_ONLY_TYPE), name) })
         typeButtons[cat] = b
         prev = b
     end
@@ -520,8 +520,7 @@ end
 function FIL.BrowserWorthTip(label)
     local P = FIL.Price
     FIL.Theme.ShowTip(label, { title = GetString(FURYSINVENTORYLEDGER_MARKET_VALUE),
-        text = P.HowText() .. GetString(FURYSINVENTORYLEDGER_ONLY_ITEMS_THAT_ARE_NOT_BOUND) ..
-               GetString(FURYSINVENTORYLEDGER_PRICES_ARE_LOOKED_UP_A_FEW) })
+        text = zo_strformat(GetString(FURYSINVENTORYLEDGER_PRICE_SOURCE_ONLY_ITEMS_NOT_BOUND), P.HowText()) })
 end
 
 -- 2026.12.13.11: the list no longer uses the game's scroll list. That one lays every item out in
@@ -658,9 +657,9 @@ local function ShowingText(f)
         local names = PickedNames(name)
         if #names > 0 then parts[#parts + 1] = table.concat(names, ", ") end
     end
-    if f.find then parts[#parts + 1] = (f.setOnly and (GetString(FURYSINVENTORYLEDGER_SET)) or "") .. "\"" .. f.find .. "\"" end
+    if f.find then parts[#parts + 1] = f.setOnly and string.format(GetString(FURYSINVENTORYLEDGER_SET_NAMED), f.find) or ("\"" .. f.find .. "\"") end
     if #parts == 0 then return GetString(FURYSINVENTORYLEDGER_SHOWING_EVERYTHING_YOU_OWN) end
-    return GetString(FURYSINVENTORYLEDGER_SHOWING) .. table.concat(parts, " \194\183 ")
+    return string.format(GetString(FURYSINVENTORYLEDGER_SHOWING_FILTERS), table.concat(parts, " \194\183 "))
 end
 
 local function SortRows(rows)
@@ -711,7 +710,7 @@ local function PaintSortHeads()
     local T = FIL.Theme
     local nameB, countB = win:GetNamedChild("SortName"), win:GetNamedChild("SortCount")
     -- 2026.12.11.01: the arrow every Fury list uses (down = Z to A, or most first)
-    nameB:SetText(T.HeadText(GetString(FURYSINVENTORYLEDGER_NAME), sortKey == "name", not sortUp))
+    nameB:SetText(T.HeadText(GetString(SI_ADDON_MANAGER_NAME), sortKey == "name", not sortUp))
     countB:SetText(T.HeadText(GetString(FURYSINVENTORYLEDGER_COUNT), sortKey == "count", sortUp))
     nameB:SetNormalFontColor((sortKey == "name" and T.VIOLET or T.BLUE):UnpackRGBA())
     countB:SetNormalFontColor((sortKey == "count" and T.VIOLET or T.BLUE):UnpackRGBA())
@@ -892,7 +891,7 @@ function FIL.RefreshBrowser()
         if reading then
             lines[1] = GetString(FURYSINVENTORYLEDGER_WORTH_READING_PRICES)
         else
-            lines[1] = GetString(FURYSINVENTORYLEDGER_WORTH_ABOUT) .. T.GOLD:Colorize(ZO_CommaDelimitNumber(total)) .. GetString(FURYSINVENTORYLEDGER_GOLD)
+            lines[1] = zo_strformat(GetString(FURYSINVENTORYLEDGER_WORTH_ABOUT_GOLD), T.GOLD:Colorize(ZO_CommaDelimitNumber(total)))
         end
         local old = P.OldText()
         if old then lines[#lines + 1] = T.WARN:Colorize(old) end
@@ -1034,7 +1033,7 @@ local function GoldTip()
     table.sort(keys, function(a, b) return perAccount[a] > perAccount[b] end)
     if #keys > 1 then
         lines[#lines + 1] = ""
-        lines[#lines + 1] = gold .. GetString(FURYSINVENTORYLEDGER_PER_ACCOUNT)
+        lines[#lines + 1] = zo_strformat(GetString(FURYSINVENTORYLEDGER_CURRENCY_PER_ACCOUNT), gold)
         for _, k in ipairs(keys) do
             lines[#lines + 1] = ShortAccount(k) .. ": " .. T.Secret(ZO_CommaDelimitNumber(perAccount[k]))
         end
@@ -1053,7 +1052,7 @@ local function SpaceTip()
             if cont.container == "Backpack" then
                 bags[#bags + 1] = { text = FIL.AccountPrefix(acctKey) .. cont.owner, free = free, size = cont.size }
             elseif cont.location == "Bank" then
-                banks[#banks + 1] = { text = ShortAccount(acctKey) .. GetString(FURYSINVENTORYLEDGER_BANK_2), free = free, size = cont.size }
+                banks[#banks + 1] = { text = zo_strformat(GetString(FURYSINVENTORYLEDGER_ACCOUNT_BANK), ShortAccount(acctKey)), free = free, size = cont.size }
             end
         end
     end, true)

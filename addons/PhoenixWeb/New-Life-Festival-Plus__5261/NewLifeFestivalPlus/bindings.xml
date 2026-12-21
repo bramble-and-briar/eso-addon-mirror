@@ -1,0 +1,22 @@
+<Bindings>
+	<Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+		<Category name="New Life Festival Plus">
+			<Action name="PHOENIXWEB_NLFP_KEYBIND_2">
+				<Down>
+					PhoenixWeb_NLFP_ToggleNewLifeMainWindow()
+				</Down>
+			</Action>			
+			<Action name="PHOENIXWEB_NLFP_KEYBIND_1">
+				<Down>
+					PhoenixWeb_NLFP_PortToSnowballHouse()
+				</Down>
+			</Action>
+			<Action name="PHOENIXWEB_NLFP_KEYBIND_3">
+				<Down>
+					FastTravelToNode(89)
+				</Down>
+			</Action>
+		</Category>
+	</Layer>
+</Bindings>
+				

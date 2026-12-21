@@ -237,7 +237,7 @@ local function ReadBids(guildId)
         for _, b in ipairs(list) do sorted[#sorted + 1] = b end
         table.sort(sorted, function(a, b) return a.a > b.a end)
         for _, b in ipairs(sorted) do plan[#plan + 1] = { n = b.name, a = b.a } end
-        U.Print(GetString(FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_SO_IT), U.GuildName(guildId), #sorted, #sorted == 1 and (GetString(FURYSGUILDTOOLSET_BID)) or GetString(FURYSGUILDTOOLSET_BIDS))
+        U.Print(GetString(#sorted == 1 and FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_1_BID or FURYSGUILDTOOLSET_YOUR_LIST_WAS_EMPTY_N_BIDS), U.GuildName(guildId), #sorted)
     end
 end
 
@@ -358,7 +358,7 @@ function TB:Compare(guildId)
         if row.placed then
             local other = placedAt[row.placed]
             if other and not row.note:find("same amount", 1, true) then
-                row.note = row.note .. GetString(FURYSGUILDTOOLSET_SAME_BID_AS) .. other.name
+                row.note = row.note .. string.format(GetString(FURYSGUILDTOOLSET_NOTE_SAME_BID_AS), other.name)
                 row.state = "warn"
             end
             placedAt[row.placed] = placedAt[row.placed] or row
@@ -373,7 +373,7 @@ end
 -- The line above the Bids list for one guild.
 function TB:StatusText(guildId)
     local deadline = self:Deadline()
-    local parts = { string.format(GetString(FURYSGUILDTOOLSET_BIDDING_CLOSES_IN), U.GuildName(guildId), os.date("%a %b %d %H:%M", deadline),
+    local parts = { string.format(GetString(FURYSGUILDTOOLSET_BIDDING_CLOSES_IN), U.GuildName(guildId), GT.Theme.OsDate("%a %b %d %H:%M", deadline),
         U.FormatDuration(deadline - GetTimeStamp())) }
     if not self.CanBid(guildId) then
         parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_YOUR_RANK_THERE_CAN_T_SEE)
@@ -385,7 +385,7 @@ function TB:StatusText(guildId)
     end
     local _, totals = self:Compare(guildId)
     if totals.planned > 0 then
-        parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_OF_PLANNED_IN), totals.placedPlanned, totals.planned, totals.planned == 1 and (GetString(FURYSGUILDTOOLSET_BID_IS)) or GetString(FURYSGUILDTOOLSET_BIDS_ARE))
+        parts[#parts + 1] = string.format(GetString(totals.planned == 1 and FURYSGUILDTOOLSET_N1_OF_N_PLANNED_BID_IS_IN or FURYSGUILDTOOLSET_N_OF_N_PLANNED_BIDS_ARE_IN), totals.placedPlanned, totals.planned)
     end
     local gold = TW().sv.bankGold[guildId]
     parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_BIDS_IN_HOLD), U.FormatGold(totals.inHold),
@@ -778,7 +778,7 @@ function TB:SayPlan(name)
                 end
                 U.Print(GetString(FURYSGUILDTOOLSET_IS_ON_YOUR_LIST), name, i, U.GuildName(guildId),
                     entry.a > 0 and U.FormatGold(entry.a) or GetString(FURYSGUILDTOOLSET_NO_PLANNED_AMOUNT_YET),
-                    placed and (GetString(FURYSGUILDTOOLSET_YOUR_BID_IN) .. U.FormatGold(placed) .. ".") or GetString(FURYSGUILDTOOLSET_NO_BID_IN_YET))
+                    placed and string.format(GetString(FURYSGUILDTOOLSET_YOUR_BID_IN_AMOUNT), U.FormatGold(placed)) or GetString(FURYSGUILDTOOLSET_NO_BID_IN_YET))
             end)
         end
     end

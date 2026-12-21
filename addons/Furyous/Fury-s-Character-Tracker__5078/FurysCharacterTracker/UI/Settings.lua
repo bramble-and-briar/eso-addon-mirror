@@ -22,7 +22,7 @@ end
 local function Checkbox(switch)
     local function Get() return CT.Pages.SwitchOn(switch) end
     local function Set(value) CT.SetSwitch(switch, value) end
-    return { type = "checkbox", name = switch.label, tooltip = GetString(FURYSCHARACTERTRACKER_TURNED_ON) .. switch.about, getFunc = Get, setFunc = Set }
+    return { type = "checkbox", name = switch.label, tooltip = string.format(GetString(FURYSCHARACTERTRACKER_TURNED_ON_ABOUT), switch.about), getFunc = Get, setFunc = Set }
 end
 
 -- Tabs to track and Characters to track (2026.12.11.03) ------------------------------------------
@@ -71,15 +71,14 @@ local function TabOptions()
     local list = {
         { type = "header", name = GetString(FURYSCHARACTERTRACKER_TABS_TO_TRACK), tip = GetString(FURYSCHARACTERTRACKER_PICK_THE_TABS_YOU_USE_A) },
         { type = "description",
-          text = GetString(FURYSCHARACTERTRACKER_EACH_TAB_READS_ITS_OWN_PART) ..
-                 GetString(FURYSCHARACTERTRACKER_NO_GAME_EVENTS_NO_TIMERS_WHAT) },
+          text = GetString(FURYSCHARACTERTRACKER_EACH_TAB_READS_ITS_OWN_PART_OF_YOUR) },
         { type = "button", name = GetString(FURYSCHARACTERTRACKER_TURN_ALL_ON), width = "half", tooltip = GetString(FURYSCHARACTERTRACKER_EVERY_TAB_ON_THE_BOARD_AND), func = function() SetAllTabs(true) end },
         { type = "button", name = GetString(FURYSCHARACTERTRACKER_TURN_ALL_OFF), width = "half", tooltip = GetString(FURYSCHARACTERTRACKER_EVERY_TAB_OFF_SO_YOU_CAN),
           func = function() SetAllTabs(false) end },
     }
     for _, view in ipairs(CT.VIEWS) do
         list[#list + 1] = { type = "checkbox", name = view.title,
-            tooltip = GetString(FURYSCHARACTERTRACKER_READS) .. (READS[view.id] or "") .. GetString(FURYSCHARACTERTRACKER_TURNED_OFF_THE_TAB_LEAVES_THE),
+            tooltip = string.format(GetString(FURYSCHARACTERTRACKER_READS_TURNED_OFF_THE_TAB_LEAVES_THE_BOARD), READS[view.id] or ""),
             getFunc = function() return CT.Trackers.TabOn(view) end,
             setFunc = function(on)
                 CT.sv.tabsOff = CT.sv.tabsOff or {}
@@ -115,16 +114,14 @@ local function CharacterOptions()
     local list = {
         { type = "header", name = GetString(FURYSCHARACTERTRACKER_CHARACTERS_TO_TRACK), tip = GetString(FURYSCHARACTERTRACKER_PICK_THE_CHARACTERS_ON_THE_BOARD) },
         { type = "description",
-          text = GetString(FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_EVERY_ACCOUNT_THAT) ..
-                 GetString(FURYSCHARACTERTRACKER_FROM_THE_NEXT_RELOAD_IF_YOU) ..
-                 GetString(FURYSCHARACTERTRACKER_ANOTHER_ACCOUNT_S_LIST_IS_THE) },
+          text = GetString(FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_EVERY_ACCOUNT_THAT_PLAYS) },
         { type = "button", name = GetString(FURYSCHARACTERTRACKER_TURN_ALL_ON), width = "half", tooltip = GetString(FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_EVERY_ACCOUNT_ON), func = function() SetAllCharacters(true) end },
         { type = "button", name = GetString(FURYSCHARACTERTRACKER_TURN_ALL_OFF), width = "half", tooltip = GetString(FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_EVERY_ACCOUNT_OFF),
           func = function() SetAllCharacters(false) end },
     }
     local current = GetCurrentCharacterId()
     for _, account in ipairs(AccountRosters()) do
-        list[#list + 1] = { type = "header", name = CT.ViewLabel(account.entry) .. (account.home and (GetString(FURYSCHARACTERTRACKER_THIS_ACCOUNT_2)) or ""), sub = true }
+        list[#list + 1] = { type = "header", name = account.home and string.format(GetString(FURYSCHARACTERTRACKER_ACCOUNT_THIS_ACCOUNT), CT.ViewLabel(account.entry)) or CT.ViewLabel(account.entry), sub = true }
         for _, info in ipairs(account.characters) do
             local data = account.data
             local here = (account.home and info.id == current) and (GetString(FURYSCHARACTERTRACKER_YOU_ARE_ON_THIS_CHARACTER_NOW)) or ""
@@ -169,8 +166,7 @@ function Settings:Build()
     }
     local options = {
         { type = "description",
-          text = GetString(FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_ONE_BOARD_FCT) ..
-                 GetString(FURYSCHARACTERTRACKER_EVERYTHING_BELOW_STARTS_TURNED_OFF_ON) },
+          text = GetString(FURYSCHARACTERTRACKER_EVERY_CHARACTER_ON_ONE_BOARD_FCT_OPENS_IT) },
         { type = "button", name = GetString(FURYSCHARACTERTRACKER_START_HERE), width = "half",
           tooltip = GetString(FURYSCHARACTERTRACKER_A_SHORT_GUIDE_THROUGH_THE_FIRST),
           func = function() CT.Walkthrough:Show() end },
@@ -201,24 +197,20 @@ function Settings:Build()
 
         { type = "header", name = GetString(FURYSCHARACTERTRACKER_WINDOWS_TOOLS), tip = GetString(FURYSCHARACTERTRACKER_THE_OFFLINE_VIEWER_AND_THE_EXPORT) },
         { type = "description",
-          text = GetString(FURYSCHARACTERTRACKER_THE_OFFLINE_VIEWER_AND_THE_EXCEL) ..
-                 GetString(FURYSCHARACTERTRACKER_THEY_RE_A_SEPARATE_FREE_ZIP) },
+          text = GetString(FURYSCHARACTERTRACKER_THE_OFFLINE_VIEWER_AND_THE_EXCEL_EXPORT_RUN) },
         { type = "button", name = GetString(FURYSCHARACTERTRACKER_GET_THE_WINDOWS_TOOLS),
           tooltip = GetString(FURYSCHARACTERTRACKER_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB),
           func = function() RequestOpenUnsafeURL(CT.toolsUrl) end },
 
         { type = "header", name = GetString(FURYSCHARACTERTRACKER_EXPORT_TO_EXCEL_WINDOWS), sub = true },
         { type = "description",
-          text = GetString(FURYSCHARACTERTRACKER_NEEDS_THE_WINDOWS_TOOLS_BUTTON_ABOVE) ..
-                 GetString(FURYSCHARACTERTRACKER_THE_OTHER_WAY_DOUBLE_CLICK_TURN) ..
-                 GetString(FURYSCHARACTERTRACKER_ESO_CHARACTERS_CSV_IN_DOCUMENTS_ELDER) },
+          text = GetString(FURYSCHARACTERTRACKER_NEEDS_THE_WINDOWS_TOOLS_THE_EASY_WAY) },
         { type = "button", name = GetString(FURYSCHARACTERTRACKER_EXPORT_TO_EXCEL_NOW), tooltip = GetString(FURYSCHARACTERTRACKER_SAVES_THE_BOARD_FOR_THE_WINDOWS),
           func = function() CT.ConfirmExport() end },
 
         { type = "header", name = GetString(FURYSCHARACTERTRACKER_OFFLINE_VIEWER_WINDOWS), sub = true },
         { type = "description",
-          text = GetString(FURYSCHARACTERTRACKER_OPEN_OFFLINE_VIEWER_CMD_IN_THE) ..
-                 GetString(FURYSCHARACTERTRACKER_IT_HAS_ITS_OWN_START_HERE) },
+          text = GetString(FURYSCHARACTERTRACKER_OPEN_OFFLINE_VIEWER_CMD_SHOWS_EVERYTHING_SAVED) },
     }
     for _, option in ipairs(rest) do options[#options + 1] = option end
     for _, option in ipairs(TabOptions()) do options[#options + 1] = option end

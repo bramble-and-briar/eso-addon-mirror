@@ -13,7 +13,7 @@ local DT = DailyTracker
 
 DT.name = "DailyTracker"
 DT.displayName = "DailyTracker"
-DT.version = "1.0.0"
+DT.version = "1.1.2"
 
 -- Keybind label
 ZO_CreateStringId("SI_BINDING_NAME_DAILYTRACKER_TOGGLE", "Toggle DailyTracker")
@@ -24,7 +24,7 @@ DT.charId = GetCurrentCharacterId()
 DT.charName = ""
 
 local function RefreshLiveCharName()
-    local liveName = zo_strformat("<<1>>", GetUnitName("player") or "")
+    local liveName = zo_strformat("<<1>>", GetUnitName("player"))
     if liveName ~= "" then
         DT.charName = liveName
     end
@@ -129,7 +129,7 @@ end
 
 local function OnPlayerDeactivated()
     if not initialized or not playerActivatedOnce then return end
-    if (GetUnitName("player") or "") == "" then return end
+    if GetUnitName("player") == "" then return end
 
     if not pendingSessionEnd then
         local charRec = DT.DataStore and DT.DataStore.GetCharacterRecord(DT.server, DT.account, DT.charId, false)
@@ -153,7 +153,6 @@ local function ClearPendingSessionEnd()
 end
 
 local function OnAddOnLoaded(eventCode, addonName)
-    if addonName ~= DT.name then return end
     EVENT_MANAGER:UnregisterForEvent(DT.name, EVENT_ADD_ON_LOADED)
 
     RefreshLiveCharName()
@@ -189,7 +188,7 @@ local function OnAddOnLoaded(eventCode, addonName)
     if DT.ResetTime and DT.ResetTime.RegisterResetCallback then
         DT.ResetTime.RegisterResetCallback(function()
             if not initialized then return end
-            if playerActivatedOnce and (GetUnitName("player") or "") ~= "" and DT.Trackers and DT.Trackers.SnapshotAll then
+            if playerActivatedOnce and GetUnitName("player") ~= "" and DT.Trackers and DT.Trackers.SnapshotAll then
                 pendingDailyReset = false
                 DT.Trackers.SnapshotAll("reset")
             else
@@ -294,3 +293,4 @@ function DT.ToggleUI()
 end
 
 EVENT_MANAGER:RegisterForEvent(DT.name, EVENT_ADD_ON_LOADED, OnAddOnLoaded)
+EVENT_MANAGER:AddFilterForEvent(DT.name, EVENT_ADD_ON_LOADED, REGISTER_FILTER_ADDON_NAME, DT.name)

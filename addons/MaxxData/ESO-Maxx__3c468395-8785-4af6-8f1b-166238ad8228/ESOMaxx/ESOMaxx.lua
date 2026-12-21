@@ -1,5 +1,5 @@
 local ADDON_NAME = "ESOMaxx"
-local VERSION = "0.14.0-poc"
+local VERSION = "0.18.0-poc"
 local UPDATE_MS = 16
 local CIRCLE_POINTS = 64
 local COLORS = {
@@ -17,6 +17,7 @@ local positionedPins = {}
 local decorations = {}
 local areaDecorations = {}
 local mapWaypointDecorations = {}
+local positionPinFlareDecorations = {}
 local visibleDecorations = {}
 local visibleCount = 0
 local cycleStart
@@ -28,6 +29,10 @@ local function EffectEnabled()
 	return settings.enabled and settings.questMarkersEnabled and (settings.rainbow or settings.alpha > 0)
 end
 
+local function IsFinite(value)
+	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
 local function FlarePhase(elapsed, duration, motion)
 	local progress = (elapsed % (duration * 1000)) / (duration * 1000)
 	if motion == "Static" then return 1, 1 end
@@ -35,7 +40,47 @@ local function FlarePhase(elapsed, duration, motion)
 	return fraction, math.min(1, (1 - progress) / 0.15)
 end
 
+local positionHeadingErrorReported = false
+local function PositionFlareHeading()
+	local _, _, _, shown, symbolic = GetMapPlayerPosition("player")
+	if not shown then return nil end
+	if symbolic then return 0, true end
+	local heading = type(GetPlayerCameraHeading) == "function" and GetPlayerCameraHeading() or nil
+	if not IsFinite(heading) then
+		if not positionHeadingErrorReported then
+			d("ESO Maxx: Position Pin Flare unavailable: camera heading is missing or invalid.")
+			positionHeadingErrorReported = true
+		end
+		return nil
+	end
+	return heading, false
+end
+
 local function ApplyPhase(decoration, elapsed)
+	if decoration.positionPinFlare then
+		local heading, symbolic = PositionFlareHeading()
+		if heading == nil then
+			decoration.control:SetHidden(true)
+			return
+		end
+		local duration = settings.positionPinFlareTime * 1000
+		local localElapsed = GetFrameTimeMilliseconds() - decoration.startTime
+		local progress = (localElapsed % duration) / duration
+		local traveling = settings.positionPinFlareMotion == "Traveling"
+		local distance = traveling and not symbolic and settings.positionPinFlareDistance * progress or 0
+		local size, opacity = settings.positionPinFlareSize, 1
+		if not traveling then
+			local fraction
+			fraction, opacity = FlarePhase(localElapsed, settings.positionPinFlareTime, settings.positionPinFlareMotion)
+			size = settings.positionPinFlareMin + (settings.positionPinFlareSize - settings.positionPinFlareMin) * fraction
+		end
+		decoration.control:ClearAnchors()
+		decoration.control:SetAnchor(CENTER, decoration.anchor, CENTER, -math.sin(heading) * distance, -math.cos(heading) * distance)
+		decoration.control:SetDimensions(size, size)
+		decoration.control:SetTextureRotation(heading, 0.5, 0.5)
+		decoration.control:SetColor(settings.positionPinFlareRed, settings.positionPinFlareGreen, settings.positionPinFlareBlue, settings.positionPinFlareAlpha * opacity)
+		return
+	end
 	if decoration.mapWaypoint then
 		local fraction, opacity = FlarePhase(elapsed, settings.mapFlareTime, settings.mapWaypointMotion)
 		local size = settings.mapFlareMin + (settings.mapFlareMax - settings.mapFlareMin) * fraction
@@ -76,10 +121,12 @@ local function SetAnimating(decoration, visible)
 	end
 
 	if visible then
+		local now = GetFrameTimeMilliseconds()
 		if visibleCount == 0 then
-			cycleStart = GetFrameTimeMilliseconds()
+			cycleStart = now
 			EVENT_MANAGER:RegisterForUpdate(ADDON_NAME, UPDATE_MS, UpdateRings)
 		end
+		if decoration.positionPinFlare then decoration.startTime = now end
 		visibleDecorations[decoration] = true
 		visibleCount = visibleCount + 1
 		ApplyPhase(decoration, CurrentElapsed())
@@ -121,6 +168,11 @@ end
 
 local function HideMapWaypoint(pin)
 	local decoration = mapWaypointDecorations[pin]
+	if decoration then decoration.control:SetHidden(true) end
+end
+
+local function HidePositionPinFlare(pin)
+	local decoration = positionPinFlareDecorations[pin]
 	if decoration then decoration.control:SetHidden(true) end
 end
 
@@ -256,14 +308,14 @@ end
 
 local mapWaypointErrorReported = false
 local function RefreshMapWaypoint(pin)
-	if not settings.enabled or not settings.experimentalEnabled or not settings.mapWaypointEnabled then
+	if not settings.enabled or not settings.mapWaypointEnabled then
 		HideMapWaypoint(pin)
 		return
 	end
 	if not CT_TEXTURE or not MAP_PIN_TYPE_PLAYER_WAYPOINT then
 		HideMapWaypoint(pin)
 		if not mapWaypointErrorReported then
-			d("ESO Maxx: world map waypoint highlight unavailable: required texture or pin type is missing.")
+			d("ESO Maxx: world map waypoint flare unavailable: required texture or pin type is missing.")
 			mapWaypointErrorReported = true
 		end
 		return
@@ -293,7 +345,7 @@ local function RefreshMapWaypoint(pin)
 	local level = icon:GetDrawLevel()
 	if level < 1 then
 		decoration.control:SetHidden(true)
-		Fail("native waypoint icon draw level leaves no room for highlight")
+		Fail("native waypoint icon draw level leaves no room for waypoint flare")
 	end
 	decoration.control:SetDrawTier(icon:GetDrawTier())
 	decoration.control:SetDrawLayer(icon:GetDrawLayer())
@@ -302,30 +354,147 @@ local function RefreshMapWaypoint(pin)
 	SetAnimating(decoration, not decoration.control:IsControlHidden())
 end
 
+local positionPinFlareErrorReported, positionPinFlareRotationErrorReported = false, false
+local function RefreshPositionPinFlare(pin)
+	if not settings.enabled or not settings.positionPinFlareEnabled or settings.positionPinFlareAlpha == 0 then
+		HidePositionPinFlare(pin)
+		return
+	end
+	if not CT_TEXTURE or not MAP_PIN_TYPE_PLAYER or type(GetMapPlayerPosition) ~= "function" then
+		HidePositionPinFlare(pin)
+		if not positionPinFlareErrorReported then
+			d("ESO Maxx: Position Pin Flare unavailable: required texture, player pin type, or position API is missing.")
+			positionPinFlareErrorReported = true
+		end
+		return
+	end
+	local pinType = pin:GetPinTypeAndTag()
+	if not positionedPins[pin] or not pin:IsLocationValid() or pinType ~= MAP_PIN_TYPE_PLAYER or not pin:ShouldShowPin() then
+		HidePositionPinFlare(pin)
+		return
+	end
+	local heading = PositionFlareHeading()
+	if heading == nil then
+		HidePositionPinFlare(pin)
+		return
+	end
+	local decoration = positionPinFlareDecorations[pin]
+	if not decoration then
+		local icon = pin:GetControl():GetNamedChild("Background")
+		if not icon then Fail("player position pin is missing its native Background control") end
+		local control = WINDOW_MANAGER:CreateControl(nil, icon, CT_TEXTURE)
+		control:SetHidden(true)
+		control:SetMouseEnabled(false)
+		control:SetKeyboardEnabled(false)
+		control:SetInheritAlpha(true)
+		control:SetInheritScale(true)
+		control:SetTexture("EsoUI/Art/MapPins/UI-WorldMapPlayerPip.dds")
+		control:SetDimensions(settings.positionPinFlareSize, settings.positionPinFlareSize)
+		decoration = { control = control, anchor = icon, positionPinFlare = true }
+		positionPinFlareDecorations[pin] = decoration
+		TrackVisibility(decoration)
+	end
+	if type(decoration.control.SetTextureRotation) ~= "function" then
+		HidePositionPinFlare(pin)
+		if not positionPinFlareRotationErrorReported then
+			d("ESO Maxx: Position Pin Flare unavailable: texture rotation is not supported by this UI control.")
+			positionPinFlareRotationErrorReported = true
+		end
+		return
+	end
+	local icon = decoration.anchor
+	local level = icon:GetDrawLevel()
+	if level < 1 then
+		decoration.control:SetHidden(true)
+		Fail("native player pin icon draw level leaves no room for Position Pin Flare")
+	end
+	decoration.control:SetDrawTier(icon:GetDrawTier())
+	decoration.control:SetDrawLayer(icon:GetDrawLayer())
+	decoration.control:SetDrawLevel(level - 1)
+	decoration.control:SetTexture(settings.positionPinFlareMarker)
+	decoration.control:SetHidden(false)
+	SetAnimating(decoration, not decoration.control:IsControlHidden())
+	if visibleDecorations[decoration] then ApplyPhase(decoration, CurrentElapsed()) end
+end
+
 local function RefreshPin(pin)
 	RefreshDecoration(pin)
 	RefreshArea(pin)
 	RefreshMapWaypoint(pin)
+	RefreshPositionPinFlare(pin)
 end
 
 local function SyncWaypoint()
-	if not settings.experimentalEnabled then waypointAttempted = false end
-	if settings.enabled and settings.experimentalEnabled and (settings.waypointEnabled or settings.waypointDistanceEnabled or settings.questDistanceEnabled or settings.questCompassEnabled) and not waypointAttempted and not updateWaypoint then
+	if settings.enabled and (settings.debuggingEnabled or settings.waypointEnabled or settings.waypointDistanceEnabled or settings.questDistanceEnabled or settings.questCompassEnabled) and not waypointAttempted and not updateWaypoint then
 		waypointAttempted = true
 		local waypointError
 		updateWaypoint, waypointError = ESOMaxxInitializeWaypoint(settings)
-		if not updateWaypoint then d("ESO Maxx waypoint unavailable: " .. waypointError .. ". Quest rings remain available.") end
+		if not updateWaypoint then d("ESO Maxx waypoint unavailable: " .. waypointError .. ". Quest flares remain available.") end
 	end
 	if updateWaypoint then updateWaypoint(settings) end
+end
+
+local magnifierZoom, magnifierOwned, magnifierWriting, magnifierWarned, magnifierConflict = nil, false, false, false, false
+
+local function SyncMagnifier(refresh)
+	local active = settings.enabled and settings.experimentalEnabled and settings.mapMagnifierEnabled and settings.mapMagnifierMaximum > 100
+	if not magnifierZoom and not active then return end
+	if not magnifierZoom then
+		local zoom = type(ZO_WorldMap_GetPanAndZoom) == "function" and ZO_WorldMap_GetPanAndZoom() or nil
+		if not zoom or type(zoom.SetMapZoomMinMax) ~= "function" or type(zoom.SetCustomZoomMinMax) ~= "function"
+			or type(zoom.ClearCustomZoomMinMax) ~= "function" or type(zoom.SetCurrentNormalizedZoom) ~= "function"
+			or type(zoom.CanInitializeMap) ~= "function" then
+			if not magnifierWarned then d("ESO Maxx: Map Magnifier unavailable: map zoom controls are missing.") magnifierWarned = true end
+			return
+		end
+		magnifierZoom = zoom
+		SecurePostHook(zoom, "SetMapZoomMinMax", function() SyncMagnifier(false) end)
+		SecurePostHook(zoom, "SetCustomZoomMinMax", function()
+			if not magnifierWriting then magnifierOwned = false end
+		end)
+		SecurePostHook(zoom, "ClearCustomZoomMinMax", function()
+			if not magnifierWriting then magnifierOwned = false end
+		end)
+	end
+	local zoom = magnifierZoom
+	local min, max = zoom.mapMin, zoom.mapMax
+	local valid = IsFinite(min) and IsFinite(max) and max > min and min > 0
+	if not active or not valid then
+		if magnifierOwned then
+			magnifierWriting = true
+			zoom:ClearCustomZoomMinMax()
+			magnifierWriting, magnifierOwned = false, false
+			if refresh and zoom:CanInitializeMap() and IsFinite(zoom.currentNormalizedZoom) then zoom:SetCurrentNormalizedZoom(zoom.currentNormalizedZoom) end
+		end
+		return
+	end
+	if not zoom:CanInitializeMap() then return end
+	if zoom.customMin ~= nil and not magnifierOwned then
+		if not magnifierConflict then d("ESO Maxx: Map Magnifier paused: another custom map zoom is active.") magnifierConflict = true end
+		return
+	end
+	magnifierConflict = false
+	local desired = max * settings.mapMagnifierMaximum / 100
+	if magnifierOwned and zoom.customMin == min and zoom.customMax == desired then return end
+	magnifierWriting = true
+	zoom:SetCustomZoomMinMax(min, desired)
+	magnifierWriting, magnifierOwned = false, true
+	if refresh and IsFinite(zoom.currentNormalizedZoom) then zoom:SetCurrentNormalizedZoom(zoom.currentNormalizedZoom) end
 end
 
 local function SettingsChanged(newSettings)
 	settings = newSettings
 	if not initialized then return end
-	if cycleStart then cycleStart = GetFrameTimeMilliseconds() end
+	if cycleStart then
+		cycleStart = GetFrameTimeMilliseconds()
+		for decoration in pairs(visibleDecorations) do
+			if decoration.positionPinFlare then decoration.startTime = cycleStart end
+		end
+	end
 	for pin in pairs(positionedPins) do RefreshPin(pin) end
 	for decoration in pairs(visibleDecorations) do ApplyPhase(decoration, CurrentElapsed()) end
 	SyncWaypoint()
+	SyncMagnifier(true)
 end
 
 local function Initialize()
@@ -374,6 +543,7 @@ local function Initialize()
 			HideDecoration(pin)
 			HideArea(pin)
 			HideMapWaypoint(pin)
+			HidePositionPinFlare(pin)
 		end
 	end)
 	initialized = true
@@ -383,6 +553,7 @@ local function Initialize()
 		RefreshPin(pin)
 	end
 	SyncWaypoint()
+	SyncMagnifier(true)
 	d("ESO Maxx " .. VERSION .. ": initialized on API " .. tostring(GetAPIVersion()))
 end
 

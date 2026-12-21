@@ -6,7 +6,7 @@ local A = FurysArmory
 
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
 
-local ATTR_NAMES = { GetString(FURYSARMORY_HEALTH), GetString(FURYSARMORY_MAGICKA), GetString(FURYSARMORY_STAMINA) }
+local ATTR_NAMES = { GetString("SI_ATTRIBUTES", ATTRIBUTE_HEALTH), GetString("SI_ATTRIBUTES", ATTRIBUTE_MAGICKA), GetString("SI_ATTRIBUTES", ATTRIBUTE_STAMINA) }
 
 local function AbilityText(id)
     if not id or id == 0 then return GetString(FURYSARMORY_EMPTY) end
@@ -95,7 +95,7 @@ function A.BackupText(backup)
         local stars = {}
         for _, e in ipairs(b.cp) do stars[#stars + 1] = e.n end
         lines[#lines + 1] = GetString(FURYSARMORY_CHAMPION_BAR_3) .. table.concat(stars, ", ")
-        lines[#lines + 1] = GetString(FURYSARMORY_OUTFIT) .. (b.outfit and Clean(GetOutfitName(GAMEPLAY_ACTOR_CATEGORY_PLAYER, b.outfit)) or GetString(FURYSARMORY_NONE))
+        lines[#lines + 1] = GetString(FURYSARMORY_OUTFIT) .. (b.outfit and Clean(GetOutfitName(GAMEPLAY_ACTOR_CATEGORY_PLAYER, b.outfit)) or GetString(FURYSARMORY_NONE_OUTFIT))
         for _, g in ipairs(b.gear) do
             lines[#lines + 1] = "   " .. Clean(GetString("SI_EQUIPSLOT", g.e)) .. ": " .. g.n
         end
@@ -235,7 +235,7 @@ function A.ArmoryToVariations()
         end
         if blank then blankDone = true end
     end
-    if kept > 0 then A.Msg(zo_strformat(GetString(FURYSARMORY_FULL_KEPT_AS_THEY_ARE_THEY), kept, kept == 1 and (GetString(FURYSARMORY_VARIATION)) or GetString(FURYSARMORY_VARIATIONS))) end
+    if kept > 0 then A.Msg(((kept == 1) and zo_strformat(GetString(FURYSARMORY_FULL_VARIATION_KEPT_AS_THEY_ARE_THEY), kept) or zo_strformat(GetString(FURYSARMORY_FULL_VARIATIONS_KEPT_AS_THEY_ARE_THEY), kept))) end
     local text = zo_strformat(GetString(FURYSARMORY_MADE_VARIATIONS_FROM_YOUR_ARMORY_BUILDS),
         made, updated > 0 and zo_strformat(GetString(FURYSARMORY_UPDATED), updated) or "")
     if unread > 0 then text = text .. zo_strformat(GetString(FURYSARMORY_BAR_SLOTS_SCRIBED_SKILLS_COULDN_T), unread) end

@@ -1,5 +1,16 @@
 Ramaladni — Changelog
 
+v1.0.5-Stable — 2026-12-21
+- Active player buffs, werewolf effects and cooldowns survive combat cleanup.
+- Off Balance follows the current target and keeps separate boss timers. Use /ramaladni offbalance to inspect the timer source.
+- Dragonknight: Wildfire Embers follows your effects on the current target.
+- Sorcerer: Sphere of Influence and Calculated Defense track their shield and secondary effect separately.
+- Necromancer: updated Nothing Wasted stacks, Malevolent Promise target tracking and overlapping Cycle Unending timers. Added healing and vulnerability indicators for Pound of Flesh and Veil's Forfeit.
+- Warden: updated all five mastery indicators. Wild Adaptation counts distinct statuses on your target. Green-Keeper's Hide tracks the last attacker. Glacial Obstinance uses the actual buff expiration.
+- Reduced duplicate event checks and reused player and target scans for name matching.
+
+Some values are estimates. Pound of Flesh and Veil's Forfeit still need additional live confirmation. Warden status counts can be incomplete if the client does not identify a target or expose all effects.
+
 v1.0.4-Stable — 2026-12-01
 - Dynamic Food & Drink Tracking: optional HUD (disabled by default), automatic discovery on consumption, learned Ability ID cache in SavedVariables, native effect icon and actual expiry. Hidden without a recognized active food/drink buff; gold warning at five minutes and red pulse at one minute. Unknown pre-existing effects require observed consumption; ambiguous candidates are not learned.
 - Werewolf Fury (0–1000): native resource display on the existing Rampage indicator; readiness and active Rampage timer. No extra indicator.

@@ -428,13 +428,12 @@ Flow.Step("open the market", function(_, context)
     why = "the Market did not open" .. (host and " inside the scene" or "")
     PutBack(why)
   end
+  -- (The card refuses an item the facts hold nothing of, and tells him so itself: features/item/Card.lua.)
   local card = Actions.Get("card")
-  if card then
-    card.run(link, { name = Lookup.PLACE, scene = scene, given = context.given })
-  end
-  Log.Add("ui U04", "lookup: pressed in %s: %s: %s", scene, why, card and "the item's card instead" or
+  local carded = card ~= nil and card.run(link, { name = Lookup.PLACE, scene = scene, given = context.given }) ~= false
+  Log.Add("ui U04", "lookup: pressed in %s: %s: %s", scene, why, carded and "the item's card instead" or
     "and no card to show")
-  return Flow.End(card and "card" or "nothing")
+  return Flow.End(carded and "card" or "nothing")
 end)
 
 Flow.Step("seek the held row", function(_, context, signal, place, rows)

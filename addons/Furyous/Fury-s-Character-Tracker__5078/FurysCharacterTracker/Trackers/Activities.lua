@@ -50,7 +50,7 @@ local function ChallengeText(data, now)
         local done, total, resetAt = tonumber(p[1]), tonumber(p[2]), tonumber(p[3]) or 0
         if total and total > 0 then
             if resetAt > 0 and resetAt <= now then
-                parts[#parts + 1] = GetString(KIND_TEXT[kind]) .. GetString(FURYSCHARACTERTRACKER_CHALLENGES_HAVE_RESET_SINCE_THE_LAST)
+                parts[#parts + 1] = string.format(GetString(FURYSCHARACTERTRACKER_CHALLENGES_HAVE_RESET_SINCE_THE_LAST_READ), GetString(KIND_TEXT[kind]))
             else
                 parts[#parts + 1] = string.format(GetString(FURYSCHARACTERTRACKER_CHALLENGES_OF_DONE), GetString(KIND_TEXT[kind]), done, total)
             end
@@ -71,7 +71,7 @@ local function RewardColumn(def)
                  local left = RewardIn(e.c, def.id)
                  if not left then return GetString(FURYSCHARACTERTRACKER_NOT_READ_YET_LOG_IN_ON_3) end
                  if left == 0 then
-                     return string.format(GetString(FURYSCHARACTERTRACKER_THE_DAILY_REWARD_IS_WAITING), def.what, def.bonus and (GetString(FURYSCHARACTERTRACKER_WITH_ITS_LARGE_XP_BONUS)) or "")
+                     return string.format(GetString(def.bonus and FURYSCHARACTERTRACKER_THE_DAILY_REWARD_IS_WAITING_WITH_XP_BONUS or FURYSCHARACTERTRACKER_THE_DAILY_REWARD_IS_WAITING_NAME), def.what)
                  end
                  return string.format(GetString(FURYSCHARACTERTRACKER_DAILY_REWARD_EARNED_THE_NEXT_ONE), def.what, U.Duration(left))
              end }
@@ -142,7 +142,7 @@ CT.Track({
         for _, def in ipairs(REWARDS) do
             local left = RewardIn(e.c, def.id, now)
             if left then
-                items[#items + 1] = { GetString(FURYSCHARACTERTRACKER_DAILY_2) .. def.what .. (def.bonus and (GetString(FURYSCHARACTERTRACKER_REWARD_AND_XP_BONUS)) or GetString(FURYSCHARACTERTRACKER_REWARD)),
+                items[#items + 1] = { string.format(GetString(def.bonus and FURYSCHARACTERTRACKER_DAILY_ACTIVITY_REWARD_AND_XP_BONUS or FURYSCHARACTERTRACKER_DAILY_ACTIVITY_REWARD), def.what),
                                       left == 0 and (GetString(FURYSCHARACTERTRACKER_READY_2)) or GetString(FURYSCHARACTERTRACKER_DONE), done = left > 0 }
             end
         end

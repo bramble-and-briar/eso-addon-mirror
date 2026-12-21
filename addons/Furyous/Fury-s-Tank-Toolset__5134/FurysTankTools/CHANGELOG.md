@@ -1,5 +1,18 @@
 # Fury's Tank Toolset changelog
 
+## 2026.12.20.02
+- **Synergies you give count on the Qualification Card.** A skill that offers a synergy counts like a buff or debuff: it is up for 20 seconds after each cast (each player can take a synergy once every 20 seconds), so a fresh one every 20 seconds is 100%. Cards you already have are unchanged.
+- **Synergies you gave in the fight details.** The Stuns and synergies section now also counts your casts of skills that offer a synergy.
+
+## 2026.12.20.01
+- **Smoother translations.** Sentences in German, French, Spanish, Russian, Japanese and Chinese that were joined from older pieces were reread and reworded so they read as one natural sentence (word order, agreement, counts, punctuation). English is unchanged.
+
+## 2026.12.19.06
+- **Texts cleaned up for translators.** Sentences that were built from several pieces are now one whole text each (with whole singular and plural versions), and names the game already has (gear slots, settings pages, qualities, weekdays and more) now come from the game itself, so every language shows the game's own word. Fewer texts to load. English reads exactly as before.
+
+## 2026.12.19.05
+- **Translations use the game's own words.** German, French, Spanish, Russian, Japanese and Chinese texts now use the exact terms the game's client shows for its menus, windows, items, stats and qualities (for example German "Fundbericht", Spanish "gremio"). English is unchanged.
+
 ## 2026.12.19.04
 - ESO theme: the Qualification Card's stat bars are the game's tan instead of solid white.
 

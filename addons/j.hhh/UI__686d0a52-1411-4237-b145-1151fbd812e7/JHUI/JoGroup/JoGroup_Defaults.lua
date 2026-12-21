@@ -30,7 +30,8 @@ Jo.defaults = {
 		customTankColour = {1, 1, 1, 1},
 		customHealerColour = {1, 1, 1, 1},
 		customDpsColour = {1, 1, 1, 1},
-		shield = {1, 0.49, 0.13, 0.88},
+        shield = {1, 0.49, 0.13, 0.88},
+        trauma = {0.8, 0.8, 0.8, 0.6},
 		warHorn = {0.2, 0.75, 0.15, 1},
 		crShade = {0.36, 0.13, 0.75, .8},
 	},
@@ -38,16 +39,14 @@ Jo.defaults = {
 		defaultFrames = false,
 		notifications = true,
 		healthValues = true,
-		fullNumberHealth = false,
 		foodBuffs = true,
 		regen = true,
-		acctName = true,
 		warHorn = true,
 		crShade = true,
 		diffIndicator = true,
 	},
 	frameWidth = 145,
-	compactMode = false,
+	barHeight = 0, -- migrate the old font-derived height on first load
 	
 }
 -- Native gradients where present, portable fallback colours otherwise.
@@ -66,8 +65,6 @@ Jo.capacity = math.max(12, tonumber(MAX_GROUP_SIZE_THRESHOLD) or 0,tonumber(GROU
 Jo.frameHeight = 60
 Jo.leaderIconSize = 28
 Jo.indicatorSize = 18
-Jo.classIconSize = 18
-Jo.champIconSize = 10
 Jo.deadIconSize = 48
 Jo.statusBarHeight = 20
 Jo.innerBarHeight = 16

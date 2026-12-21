@@ -222,6 +222,9 @@ function Settings.InitializeGamepad()
                 if DT.DataStore.SetDateFormat then
                     DT.DataStore.SetDateFormat(defaults.dateFormat)
                 end
+                if DT.DataStore.ResetDefaultOptionalJewelryTraits then
+                    DT.DataStore.ResetDefaultOptionalJewelryTraits()
+                end
                 if DT.DataStore.SetSetStationsFilterMode then
                     DT.DataStore.SetSetStationsFilterMode(defaults.setStationsFilter)
                 end
@@ -345,6 +348,32 @@ function Settings.InitializeGamepad()
             DT.Msg("Tab order reset to default.")
         end,
     })
+
+    -- Section: Default Optional Jewelry Traits
+    table.insert(controls, {
+        type = LHAS.ST_SECTION,
+        label = "Default Optional Jewelry Traits",
+        tooltip = "Specify which jewelry traits are optional by default for alts and Vanity characters (main col 1 on Primary/Alternate tabs still defaults to all required; B/C/W Nirnhoned stays optional; per-character overrides still take precedence).",
+    })
+    for _, spec in ipairs(DT.DataStore.RESEARCH_OPTIONAL_TRAITS or {}) do
+        if spec.group == "jewelry" then
+            local traitKey = spec.key
+            local traitLabel = spec.shortLabel or spec.label
+            table.insert(controls, {
+                type = LHAS.ST_CHECKBOX,
+                label = spec.label or ("Jewelry: " .. traitLabel),
+                tooltip = string.format("Treat Jewelry %s as optional by default for alts and Vanity characters.", traitLabel),
+                default = (defaults.defaultOptionalJewelryTraits and defaults.defaultOptionalJewelryTraits[traitKey] == true) or false,
+                getFunction = function()
+                    return DT.DataStore.GetDefaultOptionalJewelryTrait(traitKey)
+                end,
+                setFunction = function(val)
+                    DT.DataStore.SetDefaultOptionalJewelryTrait(traitKey, val == true)
+                    DT.RefreshUI()
+                end,
+            })
+        end
+    end
 
     -- Section 3: Mail Expiration & Alerts
     table.insert(controls, {

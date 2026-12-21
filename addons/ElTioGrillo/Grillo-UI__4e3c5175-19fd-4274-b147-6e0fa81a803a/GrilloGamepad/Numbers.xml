@@ -1,4 +1,4 @@
 <GuiXml>
     <String name="GRILLO_UI_RAJDHANI" value="GrilloGamepad/Rajdhani-Bold-OL.slug" />
-    <Font name="GrilloUIRajdhaniOutline" font="$(GRILLO_UI_RAJDHANI)|18|thick-outline" />
+    <Font name="GrilloUIRajdhaniOutline" font="$(GRILLO_UI_RAJDHANI)|18|thick-outline-shadow" />
 </GuiXml>

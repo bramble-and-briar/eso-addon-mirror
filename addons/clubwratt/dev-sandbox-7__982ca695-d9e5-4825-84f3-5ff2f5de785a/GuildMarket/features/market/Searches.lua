@@ -7,9 +7,9 @@
 -- each a span row (Views: span) of its words and what it narrows to (TradeSearch.Describe). A on a row sets the
 -- Market's filters to the search and shows the regular Market (Nav's market `kinds`: market/Panel.lua's
 -- applySearch), whose rows then open their Listings and Sales as any row does; its Actions list (D-pad Left)
--- changes or removes it. With words typed, only the searches whose line holds them (case aside).
+-- changes or removes it. Every search is shown, whatever words are typed (the tick is alone: ui/Views.lua).
 --
---   Searches.Read(rows, words) -> n   hands the table the heading and a row a search, after the items; n searches
+--   Searches.Read(rows) -> n          hands the table the heading and a row a search, after the items; n searches
 --   Searches.Heading(row)             the heading's words, nil for any other row
 --   Searches.Span(row) -> words, icon a search row's line and the search's mark; nil for any other row
 --   Searches.Get(row, name)           what a search row answers: what "search", search (its id on the list), name
@@ -31,11 +31,6 @@ local ABOUT = "A sets the Market's filters to it, so the Market shows the items 
 
 local held, lines, ids = {}, {}, {}   -- the last Read's searches; by row: its line and id
 
--- A text with its ASCII capitals made small, every other byte as it is (a line holds the game's bullet and dash).
-local function Lower(text)
-  return (string.gsub(text, "%u", string.lower))
-end
-
 -- The line a search is shown by: its words, then what it narrows to.
 local function Line(search)
   local words, rest = TradeSearch.Describe(search)
@@ -45,24 +40,18 @@ local function Line(search)
   return words or rest
 end
 
-function Searches.Read(rows, words)
+function Searches.Read(rows)
   for row in pairs(lines) do
     lines[row], ids[row] = nil, nil
   end
-  local count = ShoppingList.Searches(held)
-  local find = words ~= nil and words ~= "" and Lower(words) or nil
-  local n = 0
-  for i = 1, count do
-    local line = Line(held[i].search)
-    if not find or string.find(Lower(line), find, 1, true) then
-      if n == 0 then
-        rows:Add(HEADING)
-      end
-      n = n + 1
-      local row = "search " .. tostring(held[i].searchId)
-      lines[row], ids[row] = line, held[i].searchId
-      rows:Add(row)
+  local n = ShoppingList.Searches(held)
+  for i = 1, n do
+    if i == 1 then
+      rows:Add(HEADING)
     end
+    local row = "search " .. tostring(held[i].searchId)
+    lines[row], ids[row] = Line(held[i].search), held[i].searchId
+    rows:Add(row)
   end
   return n
 end

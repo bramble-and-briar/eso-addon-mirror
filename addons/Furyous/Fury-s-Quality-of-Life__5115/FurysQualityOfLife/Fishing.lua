@@ -87,24 +87,24 @@ local function ChooseBait(holeName)
     if not water then
         local index, name, count = BestBait(UNKNOWN_WATER)
         if not index then
-            TellOnce("hole:" .. holeName, GetString(FURYSQUALITYOFLIFE_I_DON_T_KNOW_WHICH_BAIT) .. zo_strformat("<<1>>", holeName) .. GetString(FURYSQUALITYOFLIFE_AND_YOU_HAVE_NO_SIMPLE_BAIT))
+            TellOnce("hole:" .. holeName, zo_strformat(GetString(FURYSQUALITYOFLIFE_I_DON_T_KNOW_WHICH_BAIT_FITS_NO_SIMPLE_BAIT), holeName))
         elseif GetFishingLure() ~= index then
             SetFishingLure(index)
-            QOL.Msg(GetString(FURYSQUALITYOFLIFE_I_DON_T_KNOW_THE_WATER) .. zo_strformat("<<1>>", holeName) .. GetString(FURYSQUALITYOFLIFE_BAIT_SET_TO) .. zo_strformat("<<1>>", name) .. GetString(FURYSQUALITYOFLIFE_WHICH_WORKS_IN_ANY_WATER) .. count .. GetString(FURYSQUALITYOFLIFE_LEFT), "fishing", "minor")
+            QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_I_DON_T_KNOW_THE_WATER_BAIT_SET_TO), holeName, name, tostring(count)), "fishing", "minor")
         end
         return
     end
     local index, name, count, isSimple = BestBait(water)
     if not index then
-        TellOnce("none:" .. water.id, GetString(FURYSQUALITYOFLIFE_NO_BAIT_FOR) .. QOL.Lower(water.name) .. GetString(FURYSQUALITYOFLIFE_WATER_IN_YOUR_BAG))
+        TellOnce("none:" .. water.id, zo_strformat(GetString(FURYSQUALITYOFLIFE_NO_BAIT_FOR_WATER_IN_YOUR_BAG), QOL.Lower(water.name)))
         return
     end
     if isSimple then
-        TellOnce("simple:" .. water.id, GetString(FURYSQUALITYOFLIFE_NO) .. QOL.Lower(water.name) .. GetString(FURYSQUALITYOFLIFE_BAIT_IN_YOUR_BAG_SO_SIMPLE))
+        TellOnce("simple:" .. water.id, zo_strformat(GetString(FURYSQUALITYOFLIFE_NO_WATER_BAIT_IN_YOUR_BAG_SO_SIMPLE_BAIT), QOL.Lower(water.name)))
     end
     if GetFishingLure() ~= index then
         SetFishingLure(index)
-        QOL.Msg(water.name .. GetString(FURYSQUALITYOFLIFE_WATER_BAIT_SET_TO) .. zo_strformat("<<1>>", name) .. " (" .. count .. GetString(FURYSQUALITYOFLIFE_LEFT), "fishing", "minor")
+        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_WATER_BAIT_SET_TO_N_LEFT), water.name, name, tostring(count)), "fishing", "minor")
     end
 end
 
@@ -174,7 +174,7 @@ local function Bite()
             elseif free == 1 then
                 QOL.Msg(GetString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_1), "fishing", "imp")
             else
-                QOL.Msg(GetString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_2) .. free .. GetString(FURYSQUALITYOFLIFE_SLOTS_LEFT), "fishing", "imp")
+                QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_YOUR_BAG_IS_NEARLY_FULL_N_SLOTS_LEFT), tostring(free)), "fishing", "imp")
             end
             PlaySound(SOUNDS.NEW_NOTIFICATION)
         end
@@ -184,8 +184,8 @@ end
 -- A rare fish landed in the backpack.
 local function RareFish(bag, slot)
     local name = zo_strformat("<<1>>", GetItemName(bag, slot))
-    QOL.Alert(GetString(FURYSQUALITYOFLIFE_RARE_FISH) .. name .. "!", QOL.SV().fishSound, 2500, "good")
-    QOL.Msg(GetString(FURYSQUALITYOFLIFE_RARE_FISH_CAUGHT) .. GetItemLink(bag, slot) .. ".", "fishing", "minor")
+    QOL.Alert(zo_strformat(GetString(FURYSQUALITYOFLIFE_RARE_FISH_NAME), name), QOL.SV().fishSound, 2500, "good")
+    QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_RARE_FISH_CAUGHT_LINK), GetItemLink(bag, slot)), "fishing", "minor")
 end
 
 -- Only the backpack and the craft bag, and only real item changes (the event filters below).

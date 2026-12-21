@@ -147,7 +147,7 @@ end
 
 local function BuildName(buildIndex)
     local name = GetArmoryBuildName(buildIndex)
-    if name == nil or name == "" then return GetString(FURYSARMORY_BUILD_2) .. buildIndex end
+    if name == nil or name == "" then return zo_strformat(GetString(FURYSARMORY_BUILD_3), tostring(buildIndex)) end
     return name
 end
 
@@ -203,25 +203,25 @@ local function IsWearing(buildIndex)
             local saved = GetArmoryBuildSlotBoundId(buildIndex, slot, bar)
             local now = GetSlotBoundId(slot, bar)
             if not SameSkill(saved, now) then
-                local where = (barNumber == 1 and (GetString(FURYSARMORY_FRONT)) or GetString(FURYSARMORY_BACK)) .. GetString(FURYSARMORY_BAR_SLOT) .. (slot - ACTION_BAR_FIRST_NORMAL_SLOT_INDEX)
-                if slot == ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 then where = (barNumber == 1 and (GetString(FURYSARMORY_FRONT)) or GetString(FURYSARMORY_BACK)) .. GetString(FURYSARMORY_BAR_ULTIMATE) end
-                return false, where .. GetString(FURYSARMORY_THE_BUILD_HAS) .. SkillWords(saved) .. GetString(FURYSARMORY_YOU_HAVE_2) .. SkillWords(now)
+                local where = ((barNumber == 1) and zo_strformat(GetString(FURYSARMORY_FRONT_BAR_SLOT), tostring((slot - ACTION_BAR_FIRST_NORMAL_SLOT_INDEX))) or zo_strformat(GetString(FURYSARMORY_BACK_BAR_SLOT), tostring((slot - ACTION_BAR_FIRST_NORMAL_SLOT_INDEX))))
+                if slot == ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 then where = ((barNumber == 1) and GetString(FURYSARMORY_FRONT_BAR_ULTIMATE) or GetString(FURYSARMORY_BACK_BAR_ULTIMATE)) end
+                return false, zo_strformat(GetString(FURYSARMORY_THE_BUILD_HAS_YOU_HAVE), tostring(where), tostring(SkillWords(saved)), tostring(SkillWords(now)))
             end
         end
     end
     for _, equipSlot in ipairs(MATCH_SLOTS) do
         local state, bagId, slotIndex = GetArmoryBuildEquipSlotInfo(buildIndex, equipSlot)
-        local slotWords = zo_strlower(GetString("SI_EQUIPSLOT", equipSlot))
+        local slotWords = zo_strformat("<<1>>", GetString("SI_EQUIPSLOT", equipSlot))   -- English lower-cases it in the text (<<z:1>>)
         if state == ARMORY_BUILD_EQUIP_SLOT_STATE_VALID then
             if bagId ~= BAG_WORN then
-                return false, slotWords .. GetString(FURYSARMORY_THE_BUILD_S_PIECE_IS_NOT)
+                return false, zo_strformat(GetString(FURYSARMORY_THE_BUILDS_PIECE_IS_NOT_WORN_IT), tostring(slotWords))
             elseif slotIndex ~= equipSlot and slotIndex ~= OTHER_RING[equipSlot] then
-                return false, slotWords .. GetString(FURYSARMORY_THE_BUILD_S_PIECE_IS_WORN)
+                return false, zo_strformat(GetString(FURYSARMORY_THE_BUILDS_PIECE_IS_WORN_IN_ANOTHER), tostring(slotWords))
             end
         elseif state == ARMORY_BUILD_EQUIP_SLOT_STATE_EMPTY then
-            if HasItemInSlot(BAG_WORN, equipSlot) then return false, slotWords .. GetString(FURYSARMORY_EMPTY_IN_THE_BUILD_YOU_WEAR) end
+            if HasItemInSlot(BAG_WORN, equipSlot) then return false, zo_strformat(GetString(FURYSARMORY_EMPTY_IN_THE_BUILD_YOU_WEAR_SOMETHING), tostring(slotWords)) end
         else
-            return false, slotWords .. GetString(FURYSARMORY_THE_BUILD_S_PIECE_IS_MISSING)
+            return false, zo_strformat(GetString(FURYSARMORY_THE_BUILDS_PIECE_IS_MISSING_OR_OUT), tostring(slotWords))
         end
     end
     return true
@@ -238,7 +238,7 @@ function A.StyleCheck()
     for buildIndex = 1, numBuilds do
         local ok, why = IsWearing(buildIndex)
         if ok then
-            A.Msg(BuildName(buildIndex) .. GetString(FURYSARMORY_MATCHES_WHAT_YOU_HAVE_ON))
+            A.Msg(zo_strformat(GetString(FURYSARMORY_MATCHES_WHAT_YOU_HAVE_ON_2), tostring(BuildName(buildIndex))))
         else
             A.Msg(BuildName(buildIndex) .. ": " .. why .. ".")
         end
@@ -344,7 +344,7 @@ local function OnSaved(_, result, buildIndex)
         styles = string.format(GetString(FURYSARMORY_SKILL_STYLE_3), k, k == 1 and "" or GetString(FURYSARMORY_PLURAL_S))
     end
     A.Theme.Chat(string.format(GetString(FURYSARMORY_SAVED_YOUR_LOOK_WITH_COLLECTIBLES), BuildName(buildIndex), n,
-        look.title and (look.title ~= "" and (GetString(FURYSARMORY_TITLE_2) .. look.title) or GetString(FURYSARMORY_NO_TITLE)) or "",
+        look.title and (look.title ~= "" and (zo_strformat(GetString(FURYSARMORY_TITLE_4), tostring(look.title))) or GetString(FURYSARMORY_NO_TITLE)) or "",
         look.role and (GetString(FURYSARMORY_GROUP_ROLE)) or "", styles), "style", "minor")
     if kept then
         A.Theme.Chat(string.format(GetString(FURYSARMORY_THE_GAME_HIDES_HERE_BUT_IT),
@@ -387,7 +387,7 @@ local function IsLocked(buildIndex)
 end
 
 local function LockedText(buildIndex)
-    return BuildName(buildIndex) .. GetString(FURYSARMORY_IS_LOCKED_SO_IT_CAN_T)
+    return zo_strformat(GetString(FURYSARMORY_IS_LOCKED_SO_IT_CANT_BE_SAVED), tostring(BuildName(buildIndex)))
 end
 
 -- What one build keeps, as { icon, tip } in the order of KINDS, plus the title text.
@@ -542,7 +542,7 @@ RefreshEntry = function(control)
     end
     -- the title isn't drawn (it would crowd the header); it is named in every icon's tip
     local head = GetString(FURYSARMORY_SAVED_WITH_THIS_BUILD)
-    if look.title and look.title ~= "" then head = GetString(FURYSARMORY_SAVED_WITH_THIS_BUILD_TITLE) .. look.title .. "):" end
+    if look.title and look.title ~= "" then head = zo_strformat(GetString(FURYSARMORY_SAVED_WITH_THIS_BUILD_TITLE_2), tostring(look.title)) end
     local list = LookIcons(look)
     if #list == 0 then
         p.none:SetText(GetString(FURYSARMORY_LOOK_SAVED_NOTHING_OUT))
@@ -849,6 +849,9 @@ end
 ------------------------------------------------------------------------------
 local NextStep
 
+-- 2026.12.20.05: true while the build's look is still going back on (see A.LookBusy)
+function A.StyleBusy() return current ~= nil or #queue > 0 end
+
 local function KindWords(kindType)
     for _, kind in ipairs(KINDS) do
         if kind.type == kindType then return kind.words end
@@ -876,7 +879,7 @@ local WATCH = A.name .. "ArmoryWatch"
 local function OnUseResult(_, result)
     if result == COLLECTIBLE_USAGE_BLOCK_REASON_NOT_BLOCKED then return end
     if lastDid then
-        A.Theme.Chat(GetString(FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED) .. lastDid .. ".", "style", "imp")
+        A.Theme.Chat(zo_strformat(GetString(FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_2), tostring(lastDid)), "style", "imp")
     else
         A.Theme.Chat(GetString(FURYSARMORY_ARMORY_STYLE_THE_GAME_REFUSED_A), "style", "imp")
     end
@@ -959,7 +962,7 @@ NextStep = function()
             Later(GAP_MS)
             return
         end
-        lastDid = GetString(FURYSARMORY_TAKING_OFF_THE_SKILL_STYLE) .. data:GetFormattedName()
+        lastDid = zo_strformat(GetString(FURYSARMORY_TAKING_OFF_THE_SKILL_STYLE_2), tostring(data:GetFormattedName()))
         data:Use(PLAYER)
     elseif step.id == 0 and (step.type == COLLECTIBLE_CATEGORY_TYPE_VANITY_PET or step.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT) then
         -- pets and mounts have no "default" to go back to: the game refuses that. A pet is put
@@ -969,10 +972,10 @@ NextStep = function()
             Later(GAP_MS)
             return
         end
-        lastDid = GetString(FURYSARMORY_PUTTING_AWAY_YOUR_PET) .. data:GetFormattedName()
+        lastDid = zo_strformat(GetString(FURYSARMORY_PUTTING_AWAY_YOUR_PET_2), tostring(data:GetFormattedName()))
         data:Use(PLAYER)
     elseif step.id == 0 then
-        lastDid = GetString(FURYSARMORY_TAKING_OFF_YOUR) .. KindWords(step.type)
+        lastDid = zo_strformat(GetString(FURYSARMORY_TAKING_OFF_YOUR_2), tostring(KindWords(step.type)))
         SetCollectibleCategoryTypeToDefault(step.type, PLAYER)
     else
         local data = Data(step.id)
@@ -996,7 +999,7 @@ NextStep = function()
             Later(GAP_MS)
             return
         end
-        lastDid = CollectibleWords(step.id) .. (step.style and (GetString(FURYSARMORY_SKILL_STYLE_2)) or "")
+        lastDid = ((step.style) and zo_strformat(GetString(FURYSARMORY_SKILL_STYLE_5), tostring(CollectibleWords(step.id))) or zo_strformat(GetString(FURYSARMORY_TEXT), tostring(CollectibleWords(step.id))))
         data:Use(PLAYER)
     end
     current = step
@@ -1022,7 +1025,7 @@ local function OnRestored(_, result, buildIndex)
     if not sv.armoryStyle then return end
     local look = Store()[buildIndex]
     if not look then
-        A.Theme.Chat(BuildName(buildIndex) .. GetString(FURYSARMORY_HAS_NO_SAVED_LOOK_YET_SAVE), "style", "minor")
+        A.Theme.Chat(zo_strformat(GetString(FURYSARMORY_HAS_NO_SAVED_LOOK_YET_SAVE_THE), tostring(BuildName(buildIndex))), "style", "minor")
         return
     end
     queue, pending = {}, {}
@@ -1078,8 +1081,8 @@ function A.ShowStyleLooks()
                     parts[#parts + 1] = KindWords(kind.type) .. " " .. ZO_CachedStrFormat(SI_COLLECTIBLE_NAME_FORMATTER, GetCollectibleName(id))
                 end
             end
-            if look.title and look.title ~= "" then parts[#parts + 1] = GetString(FURYSARMORY_TITLE) .. look.title end
-            if look.role then parts[#parts + 1] = GetString(FURYSARMORY_ROLE_4) .. GetString("SI_LFGROLE", look.role) end
+            if look.title and look.title ~= "" then parts[#parts + 1] = zo_strformat(GetString(FURYSARMORY_TITLE_3), tostring(look.title)) end
+            if look.role then parts[#parts + 1] = zo_strformat(GetString(FURYSARMORY_ROLE_5), GetString("SI_LFGROLE", look.role)) end
             if look.styles then
                 local k = 0
                 for _, id in pairs(look.styles) do
@@ -1231,7 +1234,7 @@ end
 function A.StyleImportedText()
     local at = A.SV().styleFrom
     if not at then return GetString(FURYSARMORY_NOT_BROUGHT_OVER_FROM_QUALITY_OF) end
-    return GetString(FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE_2) .. A.Theme.Date(at) .. "."
+    return zo_strformat(GetString(FURYSARMORY_BROUGHT_OVER_FROM_QUALITY_OF_LIFE_ON), tostring(A.Theme.Date(at)))
 end
 
 ------------------------------------------------------------------------------
@@ -1326,7 +1329,7 @@ function A.MoveLooks(quiet)
     end
     if moved == 0 then return nil end
     A.RefreshWindow()
-    local text = zo_strformat(GetString(FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS), moved, moved == 1 and (GetString(FURYSARMORY_ITS)) or GetString(FURYSARMORY_THEIR))
+    local text = ((moved == 1) and zo_strformat(GetString(FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1), moved) or zo_strformat(GetString(FURYSARMORY_LOOKS_NOW_GO_WITH_YOUR_VARIATIONS_1_2), moved))
     if roles > 0 then text = text .. zo_strformat(GetString(FURYSARMORY_ALSO_GOT_ITS_GROUP_FINDER_ROLE), roles) end
     if quiet then return text end
     A.Theme.Confirm(GetString(FURYSARMORY_LOOKS_MOVED_TO_YOUR_VARIATIONS), text, GetString(FURYSARMORY_GOT_IT), function() end, nil, "info")

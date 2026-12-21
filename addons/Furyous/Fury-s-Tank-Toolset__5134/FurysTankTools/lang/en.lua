@@ -36,7 +36,6 @@ ZO_CreateStringId("FURYSTANKTOOLS_ALL_CHARACTERS", "All characters") -- confirm 
 ZO_CreateStringId("FURYSTANKTOOLS_THIS_CHARACTER_GOES_BACK_TO_THE", "This character goes back to the settings all your characters share. Its own settings (places, switches and saved fights) are removed. To keep them for every character, cancel and use \"Copy to all characters\" first.\n\nThe UI reloads to switch.") -- confirm dialog text | long, wraps | per-character settings
 ZO_CreateStringId("FURYSTANKTOOLS_COPY_TO_ALL_CHARACTERS", "Copy to all characters") -- confirm dialog title and LAM button | ~30 chars, button text gets cut off | per-character settings
 ZO_CreateStringId("FURYSTANKTOOLS_YOUR_CHARACTERS_THAT_USE_THE_SHARED", "Your characters that use the shared settings get this character's settings (places, switches and saved fights) at their next login or reload. Their current shared settings are replaced. Characters with their own settings keep theirs, and this character keeps its own.") -- confirm dialog text | long, wraps | per-character settings
-ZO_CreateStringId("FURYSTANKTOOLS_COPY", "Copy") -- confirm dialog button | ~14 chars (guess) | per-character settings
 ZO_CreateStringId("FURYSTANKTOOLS_COPIED_YOUR_CHARACTERS_ON_THE_SHARED", "Copied. Your characters on the shared settings get these at their next login or reload.") -- chat line | no limit | per-character settings
 ZO_CreateStringId("FURYSTANKTOOLS_THE_CROSSHAIR_ICON_THE_METER_THE", "The crosshair icon, the meter, the Battle Box, the taunt list, the Timers box and the combat warning are back in their first places.") -- chat line | no limit | window positions reset
 ZO_CreateStringId("FURYSTANKTOOLS_PUT_THE_METER_AND_THE_BATTLE", "Put the meter and the Battle Box away until your next fight. Press the mouse-cursor key to click it, or use /ftank close or its key.") -- tooltip on small X close button | long, wraps | meter and Battle Box after combat
@@ -111,7 +110,7 @@ ZO_CreateStringId("FURYSTANKTOOLS_UNDER_CONTROLS_FURY_S_ADDONS_FURY", "Under Con
 ZO_CreateStringId("FURYSTANKTOOLS_SETTINGS_TURN_FEATURES_ON_AND_OFF", "Settings: turn features on and off (also /ftank settings)") -- tooltip on gear icon in window title bar | long, wraps | settings
 ZO_CreateStringId("FURYSTANKTOOLS_VIDEO_TUTORIAL", "Video tutorial") -- button: LAM half width and window button 170 px | tight, ~14 chars | help video
 ZO_CreateStringId("FURYSTANKTOOLS_OPENS_THE_VIDEO_TUTORIAL_ON_YOUTUBE", "Opens the video tutorial on YouTube in your web browser. The game asks first.") -- button tooltip | long, wraps | help video
-ZO_CreateStringId("FURYSTANKTOOLS_COMMANDS", " commands:") -- fragment: joined as title .. v .. version .. X in chat | short | slash command help
+ZO_CreateStringId("FURYSTANKTOOLS_TITLE_VERSION_COMMANDS", "%s v%s commands:") -- chat line before the slash command list, %s addon name, %s version | short | slash command help
 ZO_CreateStringId("FURYSTANKTOOLS_FTANK_OPEN_OR_CLOSE_THE_TANK", "/ftank  open or close the tank page") -- chat line in /ftank help list | no limit | slash commands
 ZO_CreateStringId("FURYSTANKTOOLS_FTANK_START_THE_START_HERE_GUIDE", "/ftank start  the Start here guide: the first setup, one step at a time") -- chat line in /ftank help list | no limit | slash commands
 ZO_CreateStringId("FURYSTANKTOOLS_FTANK_GUIDE_OPEN_OR_CLOSE_THE", "/ftank guide  open or close the page on what each feature does") -- chat line in /ftank help list | no limit | slash commands
@@ -150,27 +149,22 @@ ZO_CreateStringId("FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_RIGHT_NOW_WITH", "Your max
 ZO_CreateStringId("FURYSTANKTOOLS_YOUR_CRITICAL_RESISTANCE_IT_LOWERS_THE", "Your critical resistance: it lowers the extra damage you take from critical hits.") -- tooltip on a tank meter row | long, wraps | resistances and health
 ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_A_HIT_YOUR", "How much of a hit your block stops, as the game's advanced stats show it. The cap is 90%. White: under the cap. Green: at the cap. Red: over it, so those stats are wasted.") -- tooltip on a tank meter row | long, wraps | damage mitigation
 ZO_CreateStringId("FURYSTANKTOOLS_WHAT_ONE_BLOCKED_HIT_COSTS_YOU", "What one blocked hit costs you.") -- tooltip on a tank meter row | long, wraps | damage mitigation
-ZO_CreateStringId("FURYSTANKTOOLS_FIRST_NUMBER_NOT_BLOCKING_SECOND_BLOCKING", " First number: not blocking. Second: blocking. Counts resistance, block, Major/Minor Protection and your defensive champion stars, like the tank page (/ftank).") -- fragment: appended after the mitigation row tooltips (keep leading space) | wraps | mitigation
-ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_BLEED", "How much of a physical, bleed, poison or disease hit you don't take.") -- tooltip on a tank meter row | long, wraps | damage mitigation
-ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_A_FLAME_FROST", "How much of a flame, frost, shock or magic hit you don't take.") -- tooltip on a tank meter row | long, wraps | damage mitigation
-ZO_CreateStringId("FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100", "What is left of a 100,000 physical hit.") -- tooltip on a tank meter row | long, wraps | damage mitigation
-ZO_CreateStringId("FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_2", "What is left of a 100,000 spell hit.") -- tooltip on a tank meter row | long, wraps | damage mitigation
+ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_BLEED", "How much of a physical, bleed, poison or disease hit you don't take. First number: not blocking. Second: blocking. Counts resistance, block, Major/Minor Protection and your defensive champion stars, like the tank page (/ftank).") -- tooltip on a tank meter row, then how to read its two numbers | long, wraps | physical mitigation
+ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_A_FLAME_FROST", "How much of a flame, frost, shock or magic hit you don't take. First number: not blocking. Second: blocking. Counts resistance, block, Major/Minor Protection and your defensive champion stars, like the tank page (/ftank).") -- tooltip on a tank meter row, then how to read its two numbers | long, wraps | spell mitigation
+ZO_CreateStringId("FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100", "What is left of a 100,000 physical hit. First number: not blocking. Second: blocking. Counts resistance, block, Major/Minor Protection and your defensive champion stars, like the tank page (/ftank).") -- tooltip on a tank meter row, then how to read its two numbers | long, wraps | physical hit after mitigation
+ZO_CreateStringId("FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_2", "What is left of a 100,000 spell hit. First number: not blocking. Second: blocking. Counts resistance, block, Major/Minor Protection and your defensive champion stars, like the tank page (/ftank).") -- tooltip on a tank meter row, then how to read its two numbers | long, wraps | spell hit after mitigation
 ZO_CreateStringId("FURYSTANKTOOLS_YOUR_STAMINA_REGEN_IN_COMBAT_RED", "Your stamina regen in combat. Red and Stopped when it is 0, for example while you block with stamina.") -- tooltip on a tank meter row | long, wraps | resource regen
 ZO_CreateStringId("FURYSTANKTOOLS_YOUR_MAGICKA_REGEN_IN_COMBAT_RED", "Your magicka regen in combat. Red and Stopped when it is 0, for example while you block with a destruction staff and Tri Focus.") -- tooltip on a tank meter row | long, wraps | resource regen
 ZO_CreateStringId("FURYSTANKTOOLS_DEBUG_ON_REGEN_CHANGES_ARE_PRINTED", "Debug on: regen changes are printed to chat. Turn on Regen in the meter first. Type /ftank debug again to stop.") -- chat line | no limit | regen debug
 ZO_CreateStringId("FURYSTANKTOOLS_DEBUG_OFF", "Debug off.") -- chat line | no limit | regen debug
-ZO_CreateStringId("FURYSTANKTOOLS_GREEN_90_OR_MORE_YELLOW_70", " Green 90% or more, yellow 70% or more.") -- fragment: appended to Battle Box uptime tooltips (keep leading space) | long, wraps | uptime colors
 ZO_CreateStringId("FURYSTANKTOOLS_FIGHT", "Fight") -- Battle Box row label , also fallback name in Fight drop-down | tight, ~12 chars | fight duration
 ZO_CreateStringId("FURYSTANKTOOLS_HOW_LONG_THIS_FIGHT_HAS_GONE", "How long this fight has gone on. Grey once the fight is over; the numbers stay until the next fight starts.") -- tooltip on a Battle Box row | long, wraps | fight stats
 ZO_CreateStringId("FURYSTANKTOOLS_TAUNT_UP", "Taunt up") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats, taunt uptime
-ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_THE_TIME_THE", "How much of the time the mobs you taunted this fight were taunted by you, from your first taunt on each until it died. All of them together; the tank page lists them one by one.") -- tooltip on a Battle Box row | long, wraps | fight stats
+ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_THE_TIME_THE", "How much of the time the mobs you taunted this fight were taunted by you, from your first taunt on each until it died. All of them together; the tank page lists them one by one. Green 90% or more, yellow 70% or more.") -- Battle Box line tooltip (also in the settings), then its colour rule | long, wraps | taunt uptime
 ZO_CreateStringId("FURYSTANKTOOLS_BLOCK_UP", "Block up") -- row label in Battle Box | tight, ~14 chars (guess) | block uptime
 ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_YOU", "How much of the fight you held block (read every half second).") -- tooltip on a Battle Box row | long, wraps | fight stats
-ZO_CreateStringId("FURYSTANKTOOLS_HEALTH", "Health") -- row label in Battle Box | tight, ~14 chars (guess) | health
 ZO_CreateStringId("FURYSTANKTOOLS_YOUR_AVERAGE_HEALTH_THIS_FIGHT_AS", "Your average health this fight, as a share of your max, then how long it was under 25%. Green 60% or more, yellow 35% or more, red under that.") -- tooltip on a Battle Box row | long, wraps | fight stats
-ZO_CreateStringId("FURYSTANKTOOLS_STAMINA", "Stamina") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats, resources
 ZO_CreateStringId("FURYSTANKTOOLS_YOUR_AVERAGE_STAMINA_THIS_FIGHT_AS", "Your average stamina this fight, as a share of your max, then how long it was under 25%. A tank who runs out can't block or roll. Green 60% or more, yellow 35% or more, red under that.") -- tooltip on a Battle Box row | long, wraps | fight stats
-ZO_CreateStringId("FURYSTANKTOOLS_MAGICKA", "Magicka") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats, resources
 ZO_CreateStringId("FURYSTANKTOOLS_YOUR_AVERAGE_MAGICKA_THIS_FIGHT_AS", "Your average magicka this fight, as a share of your max, then how long it was under 25%. Green 60% or more, yellow 35% or more, red under that.") -- tooltip on a Battle Box row | long, wraps | fight stats
 ZO_CreateStringId("FURYSTANKTOOLS_DAMAGE_TAKEN", "Damage taken") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats
 ZO_CreateStringId("FURYSTANKTOOLS_ALL_THE_DAMAGE_YOU_TOOK_THIS", "All the damage you took this fight (after your resistances, block and shields), then how much per second over the last 5 seconds (once the fight is over: the average for the whole fight).") -- tooltip on a Battle Box row | long, wraps | fight stats
@@ -185,18 +179,18 @@ ZO_CreateStringId("FURYSTANKTOOLS_HOW_MANY_ENEMY_HITS_YOU_BLOCKED", "How many en
 ZO_CreateStringId("FURYSTANKTOOLS_BIGGEST_HIT", "Biggest hit") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats
 ZO_CreateStringId("FURYSTANKTOOLS_THE_MOST_DAMAGE_ONE_HIT_DID", "The most damage one hit did to you this fight (after your resistances, block and shields).") -- tooltip on a Battle Box row | long, wraps | fight stats
 ZO_CreateStringId("FURYSTANKTOOLS_MAJOR_BREACH", "Major Breach") -- Timers box row label and Battle Box line, ESO buff name | tight, ~20 chars | boss debuffs
-ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MAJOR", "How much of the fight Major Breach was on your target (the boss, or with no boss the enemy under your crosshair). From anyone in your group.") -- tooltip on a Battle Box row | long, wraps | fight stats and debuff uptime
+ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MAJOR", "How much of the fight Major Breach was on your target (the boss, or with no boss the enemy under your crosshair). From anyone in your group. Green 90% or more, yellow 70% or more.") -- Battle Box line tooltip (also in the settings), then its colour rule | long, wraps | Major Breach uptime
 ZO_CreateStringId("FURYSTANKTOOLS_MINOR_BREACH", "Minor Breach") -- row label in Battle Box | tight, ~14 chars (guess) | debuff uptime
-ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR", "How much of the fight Minor Breach was on your target. From anyone in your group.") -- tooltip on a Battle Box row | long, wraps | fight stats and debuff uptime
+ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR", "How much of the fight Minor Breach was on your target. From anyone in your group. Green 90% or more, yellow 70% or more.") -- Battle Box line tooltip (also in the settings), then its colour rule | long, wraps | Minor Breach uptime
 ZO_CreateStringId("FURYSTANKTOOLS_MINOR_VULN", "Minor Vuln") -- row label in Battle Box | tight, ~14 chars (guess) | debuff uptime
-ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR_2", "How much of the fight Minor Vulnerability was on your target. From anyone in your group.") -- tooltip on a Battle Box row | long, wraps | fight stats and debuff uptime
+ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_MINOR_2", "How much of the fight Minor Vulnerability was on your target. From anyone in your group. Green 90% or more, yellow 70% or more.") -- Battle Box line tooltip (also in the settings), then its colour rule | long, wraps | Minor Vulnerability uptime
 ZO_CreateStringId("FURYSTANKTOOLS_OFF_BALANCE", "Off Balance") -- row label in Battle Box | tight, ~14 chars (guess) | debuff uptime
-ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_OFF", "How much of the fight Off Balance was on your target. From anyone in your group.") -- tooltip on a Battle Box row | long, wraps | fight stats and debuff uptime
+ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_THE_FIGHT_OFF", "How much of the fight Off Balance was on your target. From anyone in your group. Green 90% or more, yellow 70% or more.") -- Battle Box line tooltip (also in the settings), then its colour rule | long, wraps | Off Balance uptime
 ZO_CreateStringId("FURYSTANKTOOLS_MISSED_BLOCKS", "Missed blocks") -- Battle Box row label and settings box title | ~20 chars | missed blocks
-ZO_CreateStringId("FURYSTANKTOOLS_LOW", ", low ") -- fragment: joined as average .. X .. duration in a Battle Box value | tight | time under 25% health/resources
-ZO_CreateStringId("FURYSTANKTOOLS_AVG", "avg ") -- fragment: prefix before per-second rate in Battle Box value | very tight, ~4 chars | damage and healing
+ZO_CreateStringId("FURYSTANKTOOLS_PCT_LOW_TIME", "<<1>>, low <<2>>") -- Battle Box value, <<1>> average percent, <<2>> time spent under 25% | tight | time under 25% health/resources
+ZO_CreateStringId("FURYSTANKTOOLS_TOTAL_AVG_PER_SECOND", "%s, avg %s/s") -- Battle Box value after the fight, %s total, %s average per second | tight | damage and healing
 ZO_CreateStringId("FURYSTANKTOOLS_SAVED", "%s, saved %d%%") -- Battle Box row value: damage, saved percent | tight, ~16 chars | active mitigation
-ZO_CreateStringId("FURYSTANKTOOLS_LATE_BLOCK", " (late block)") -- fragment: appended to an attack name in missed blocks tooltip | ~14 chars | missed blocks
+ZO_CreateStringId("FURYSTANKTOOLS_NAME_LATE_BLOCK", "%s (late block)") -- attack name in the missed blocks tooltip, %s attack name | ~30 chars | missed blocks
 ZO_CreateStringId("FURYSTANKTOOLS_LAST", "%d, last %s") -- Battle Box row value: count, last hit damage | tight, ~16 chars | missed blocks
 ZO_CreateStringId("FURYSTANKTOOLS_BIG_HITS_YOU_TOOK_WITHOUT_BLOCKING", "Big hits you took without blocking, this fight (it starts over when a fight starts). A hit counts as big when you took more than %d%% of your max health from it: %s this fight (set when the fight started). Change the %% under Missed blocks in the settings. The second number is the damage of the last one. Red for 2 seconds after a miss.") -- tooltip on Battle Box row | long, wraps | missed blocks
 ZO_CreateStringId("FURYSTANKTOOLS_LAST_MISSED", "Last missed:") -- heading line inside missed blocks tooltip | ~20 chars | missed blocks
@@ -214,9 +208,9 @@ ZO_CreateStringId("FURYSTANKTOOLS_THE_TARGET_TAKES_MORE_CRITICAL_DAMAGE", "The t
 ZO_CreateStringId("FURYSTANKTOOLS_YOUR_GROUP_HEALS_A_LITTLE_WHEN", "Your group heals a little when it hits the target.") -- tooltip on a buff or debuff name on the tank page | long, wraps | buffs and debuffs
 ZO_CreateStringId("FURYSTANKTOOLS_YOUR_GROUP_GETS_MAGICKA_BACK_WHEN", "Your group gets magicka back when it hits the target.") -- tooltip on a buff or debuff name on the tank page | long, wraps | buffs and debuffs
 ZO_CreateStringId("FURYSTANKTOOLS_LESS_RESISTANCE_ON_THE_TARGET_FROM", "Less resistance on the target, from the Crusher weapon enchantment.") -- tooltip on a buff or debuff name on the tank page | long, wraps | buffs and debuffs
-ZO_CreateStringId("FURYSTANKTOOLS_OVER_WASTED", " over (wasted)") -- fragment: joined as number .. X in tank page caps column | tight, ~20 chars | resistance and block caps
+ZO_CreateStringId("FURYSTANKTOOLS_N_OVER_WASTED", "%s over (wasted)") -- tank page caps column, %s number | tight, ~20 chars | resistance and block caps
 ZO_CreateStringId("FURYSTANKTOOLS_AT_THE_CAP", "at the cap") -- value in tank page caps column | tight, ~14 chars | resistance and block caps
-ZO_CreateStringId("FURYSTANKTOOLS_UNDER", " under") -- fragment: joined as number .. X in tank page caps column | tight, ~20 chars | resistance and block caps
+ZO_CreateStringId("FURYSTANKTOOLS_N_UNDER", "%s under") -- tank page caps column, %s number | tight, ~20 chars | resistance and block caps
 ZO_CreateStringId("FURYSTANKTOOLS_YOUR_NUMBERS_AND_THE_CAPS", "Your numbers and the caps") -- section heading on the tank page | one line, ~40 chars | stats and caps
 ZO_CreateStringId("FURYSTANKTOOLS_NOW", "Now") -- column header on the tank page | very tight, ~8 chars | stats and caps, gear compare
 ZO_CreateStringId("FURYSTANKTOOLS_CAP", "Cap") -- column header on the tank page | very tight, ~8 chars | stats and caps
@@ -235,20 +229,15 @@ ZO_CreateStringId("FURYSTANKTOOLS_WORKED_OUT_FROM_YOUR_RESISTANCE_YOUR", "Worked
 ZO_CreateStringId("FURYSTANKTOOLS_NOT_BLOCKING", "Not blocking") -- column header, tank page (/ftank) | tight, ~12 chars (110 px, size 19) | mitigation without blocking
 ZO_CreateStringId("FURYSTANKTOOLS_BLOCKING", "Blocking") -- column header, tank page (/ftank) | tight, ~12 chars (110 px, size 19) | mitigation while blocking
 ZO_CreateStringId("FURYSTANKTOOLS_PHYSICAL_DAMAGE_STOPPED", "Physical damage stopped") -- row label on the tank page (/ftank) | one line, ~33 chars (270 px), cut with ... | physical mitigation
-ZO_CreateStringId("FURYSTANKTOOLS_PHYSICAL_BLEED_POISON_AND_DISEASE_DAMAGE", "Physical, bleed, poison and disease damage.") -- fragment: end of row tip, after HOW_MUCH_OF_A .. physisch .. HIT_YOU_DON_T_TAKE | long, wraps | damage types
 ZO_CreateStringId("FURYSTANKTOOLS_SPELL_DAMAGE_STOPPED", "Spell damage stopped") -- row label on the tank page (/ftank) | one line, ~33 chars (270 px), cut with ... | spell mitigation
-ZO_CreateStringId("FURYSTANKTOOLS_FLAME_FROST_SHOCK_AND_MAGIC_DAMAGE", "Flame, frost, shock and magic damage.") -- fragment: end of row tip, after HOW_MUCH_OF_A .. magisch .. HIT_YOU_DON_T_TAKE | long, wraps | damage types
-ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_A", "How much of a ") -- fragment: X .. WORD_PHYSICAL/WORD_SPELL (physisch/magisch) .. HIT_YOU_DON_T_TAKE | tip, wraps | mitigation
-ZO_CreateStringId("FURYSTANKTOOLS_HIT_YOU_DON_T_TAKE", " hit you don't take. ") -- fragment: HOW_MUCH_OF_A .. physisch/magisch .. X .. damage type list | tip, wraps | mitigation
-ZO_CreateStringId("FURYSTANKTOOLS_HIT_BECOMES", " hit becomes") -- fragment: row label 4 spaces + 100,000 + physisch/magisch + X | ~33 chars total, cut with ... | mitigation
-ZO_CreateStringId("FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_3", "What is left of a 100,000 ") -- fragment: X .. physisch/magisch .. HIT_AFTER_YOUR_MITIGATION (100,000 may sit in either) | tip, wraps | mitigation
-ZO_CreateStringId("FURYSTANKTOOLS_HIT_AFTER_YOUR_MITIGATION", " hit after your mitigation.") -- fragment: WHAT_IS_LEFT_OF_A_100_3 .. physisch/magisch .. X | tip, wraps | mitigation
+ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_HIT_YOU_DON_T_TAKE", "How much of a physical hit you don't take. Physical, bleed, poison and disease damage.") -- row tip on the tank page (/ftank) | tip, wraps | physical mitigation
+ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_A_SPELL_HIT_YOU_DON_T_TAKE", "How much of a spell hit you don't take. Flame, frost, shock and magic damage.") -- row tip on the tank page (/ftank) | tip, wraps | spell mitigation
+ZO_CreateStringId("FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_PHYSICAL_HIT_AFTER", "What is left of a 100,000 physical hit after your mitigation.") -- row tip on the tank page (/ftank) | tip, wraps | mitigation
+ZO_CreateStringId("FURYSTANKTOOLS_WHAT_IS_LEFT_OF_A_100_000_SPELL_HIT_AFTER", "What is left of a 100,000 spell hit after your mitigation.") -- row tip on the tank page (/ftank) | tip, wraps | mitigation
 ZO_CreateStringId("FURYSTANKTOOLS_MAJOR_AND_MINOR", "Major and Minor") -- in a note: protection N% (X) | short | Major and Minor Protection buffs (kept English like buff names)
 ZO_CreateStringId("FURYSTANKTOOLS_MAJOR", "Major") -- in a note: protection N% (X) | short | Major Protection buff (kept English like buff names)
 ZO_CreateStringId("FURYSTANKTOOLS_MINOR", "Minor") -- in a note: protection N% (X) | short | Minor Protection buff (kept English like buff names)
-ZO_CreateStringId("FURYSTANKTOOLS_COUNTED_PROTECTION", "Counted: protection ") -- fragment: note start, X .. protection value .. CHAMPION_POINTS .. star list .. THE_100_000 | wraps | mitigation
-ZO_CreateStringId("FURYSTANKTOOLS_CHAMPION_POINTS", ", champion points ") -- fragment: after protection value, before CP star list | note, wraps | mitigation
-ZO_CreateStringId("FURYSTANKTOOLS_THE_100_000_HIT_IS_ONE", ". The 100,000 hit is one direct single-target hit from a mob. Class and armor passives and sets that cut damage some other way are not counted, so the real number can be a little better. Oblivion damage and mechanics that ignore mitigation are not covered.") -- fragment: note end, follows the CP star list | wraps, no limit | mitigation math limits
+ZO_CreateStringId("FURYSTANKTOOLS_COUNTED_PROTECTION_CHAMPION_POINTS", "Counted: protection %s, champion points %s. The 100,000 hit is one direct single-target hit from a mob. Class and armor passives and sets that cut damage some other way are not counted, so the real number can be a little better. Oblivion damage and mechanics that ignore mitigation are not covered.") -- note under the mitigation rows, %s protection value, %s list of counted champion stars | wraps, no limit | mitigation math limits
 ZO_CreateStringId("FURYSTANKTOOLS_EFFECTIVE_HEALTH", "Effective health") -- section title on the tank page (/ftank) | one line, ~45 chars (720 px, size 22) | effective health
 ZO_CreateStringId("FURYSTANKTOOLS_HOW_BIG_A_HIT_YOU_COULD", "How big a hit you could take from full health before you die.") -- hover tip on a section title | long, wraps | effective health
 ZO_CreateStringId("FURYSTANKTOOLS_AGAINST_PHYSICAL_DAMAGE", "Against physical damage") -- row label on the tank page (/ftank) | one line, ~33 chars (270 px), cut with ... | effective health
@@ -269,7 +258,7 @@ ZO_CreateStringId("FURYSTANKTOOLS_NOT_SLOTTED", "not slotted") -- value cell in 
 ZO_CreateStringId("FURYSTANKTOOLS_PASSIVE", "passive") -- value cell in a row | tight, ~13 chars (110 px, shrinks once) | passive CP star (no slot)
 ZO_CreateStringId("FURYSTANKTOOLS_NO_NOT_SLOTTED", "no (not slotted)") -- value cell (3rd column) | ~22 chars (200 px), one line | CP star not counted
 ZO_CreateStringId("FURYSTANKTOOLS_VALUE_NOT_READ", "value not read") -- value cell (3rd column) | ~22 chars (200 px), one line | CP star value could not be read
-ZO_CreateStringId("FURYSTANKTOOLS_YES", "yes, ") -- fragment: X .. percent, value cell (3rd column) | ~22 chars total | CP star counted
+ZO_CreateStringId("FURYSTANKTOOLS_YES_PCT", "yes, %s") -- value cell (3rd column), %s percent | ~22 chars | CP star counted
 ZO_CreateStringId("FURYSTANKTOOLS_NO", "no") -- value cell (yes/no) | tight, ~13 chars | CP star counted, big hit blocked
 ZO_CreateStringId("FURYSTANKTOOLS_BLOCK_SUSTAIN", "Block sustain") -- section title on the tank page (/ftank) | one line, ~45 chars (720 px, size 22) | block cost and sustain
 ZO_CreateStringId("FURYSTANKTOOLS_BLOCK_COST_PER_HIT", "Block cost (per hit)") -- row label on the tank page (/ftank) | one line, ~33 chars (270 px), cut with ... | block cost
@@ -287,24 +276,24 @@ ZO_CreateStringId("FURYSTANKTOOLS_YOUR_DEFENSIVE_BUFFS", "Your defensive buffs")
 ZO_CreateStringId("FURYSTANKTOOLS_THE_BUFFS_ON_YOU_WITH_TRACK", "The buffs on you. With \"Track fights for the page\" on: how much of the fight each one was up (green 90% or more, yellow 50% or more).") -- hover tip on a section title | long, wraps | defensive buff uptime
 ZO_CreateStringId("FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET", "Debuffs on your target") -- section title on the tank page (/ftank) | one line, ~45 chars (720 px, size 22) | debuffs on the boss
 ZO_CreateStringId("FURYSTANKTOOLS_UPTIME_HOW_MUCH_OF_THE_FIGHT", "Uptime: how much of the fight each debuff was on the boss (or, with no boss, on the enemy under your crosshair). Read every half second while you fight. Green 90% or more, yellow 50% or more.") -- hover tip on a section title | long, wraps | debuff uptime
+ZO_CreateStringId("FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_THE_FIGHT_DROP_DOWN", "Turn on \"Track fights for the page\" in the settings to see this. The Fight drop-down shows your saved fights.") -- note line on the tank page when fight tracking is off and fights are saved | wraps, no limit | fight tracking setting, fight picker
 ZO_CreateStringId("FURYSTANKTOOLS_TURN_ON_TRACK_FIGHTS_FOR_THE", "Turn on \"Track fights for the page\" in the settings to see this.") -- note line on the tank page (/ftank) | wraps, no limit | fight tracking setting
 ZO_CreateStringId("FURYSTANKTOOLS_NO_TARGET_YET_FIGHT_A_BOSS", "No target yet: fight a boss, or look at an enemy in a fight.") -- note line on the tank page (/ftank) | wraps, no limit | debuff uptime
 ZO_CreateStringId("FURYSTANKTOOLS_LAST_READ_UPTIME_IN_YOUR_FIGHT", "Last read: %s, %s. Uptime in your %s fight.") -- note line on the tank page (/ftank) | wraps, no limit | debuff uptime (target, when, last/current)
 ZO_CreateStringId("FURYSTANKTOOLS_NOW_2", "now") -- word inserted as %s: Last read: name, X | short | debuff uptime
-ZO_CreateStringId("FURYSTANKTOOLS_S_AGO", " s ago") -- fragment: number .. X (seconds ago) | short | debuff uptime
+ZO_CreateStringId("FURYSTANKTOOLS_N_S_AGO", "%d s ago") -- time word in the Last read note, %d seconds | short | debuff uptime
 ZO_CreateStringId("FURYSTANKTOOLS_TAUNT_UP_HOW_MUCH_OF_THE", "Taunt up: how much of the time from your first taunt on it until it died (or the fight ended) it was taunted by you. Not counted: time a boss was away (its health stood still for 15 seconds or more and it did not hit you), time another tank's taunt held it, and time you were dead. Dropped: how often your taunt ended while it was alive and nobody took it. Immune: how often it went taunt immune (that time is not counted either).") -- hover tip on the taunt list | long, wraps | taunt uptime
-ZO_CreateStringId("FURYSTANKTOOLS_LONG_CAST_ON", "%s, %s long, %d %s cast on %d %s.") -- note line under the taunt list | wraps | taunt summary (state, length, taunts, mobs)
+ZO_CreateStringId("FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_N_MOBS", "%s, %s long, %d taunts cast on %d mobs.") -- taunt summary note on the tank page, %s Going on/Over, %s length, %d taunts (2 or more taunts), %d mobs (2 or more mobs) | wraps | taunt summary
+ZO_CreateStringId("FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_N_MOBS", "%s, %s long, %d taunt cast on %d mobs.") -- taunt summary note on the tank page, %s Going on/Over, %s length, %d taunts (1 taunt), %d mobs (2 or more mobs) | wraps | taunt summary
+ZO_CreateStringId("FURYSTANKTOOLS_LONG_N_TAUNTS_CAST_ON_1_MOB", "%s, %s long, %d taunts cast on %d mob.") -- taunt summary note on the tank page, %s Going on/Over, %s length, %d taunts (2 or more taunts), %d mobs (1 mob) | wraps | taunt summary
+ZO_CreateStringId("FURYSTANKTOOLS_LONG_1_TAUNT_CAST_ON_1_MOB", "%s, %s long, %d taunt cast on %d mob.") -- taunt summary note on the tank page, %s Going on/Over, %s length, %d taunts (1 taunt), %d mobs (1 mob) | wraps | taunt summary
 ZO_CreateStringId("FURYSTANKTOOLS_GOING_ON", "Going on") -- word inserted as first %s of the taunt summary | short | fight still running
 ZO_CreateStringId("FURYSTANKTOOLS_OVER", "Over") -- word inserted as first %s of the taunt summary | short | fight ended
-ZO_CreateStringId("FURYSTANKTOOLS_TAUNT", "taunt") -- word after a count (1 X) in the taunt summary | short | taunts cast
-ZO_CreateStringId("FURYSTANKTOOLS_TAUNTS", "taunts") -- word after a count (N X) in the taunt summary | short | taunts cast
-ZO_CreateStringId("FURYSTANKTOOLS_MOB", "mob") -- word after a count (1 X) | short | enemies taunted
-ZO_CreateStringId("FURYSTANKTOOLS_MOBS", "mobs") -- word after a count (N X) | short | enemies taunted
 ZO_CreateStringId("FURYSTANKTOOLS_MORE_DID_NOT_LAND", " %d more did not land.") -- appended to the taunt summary | wraps | taunts that missed
 ZO_CreateStringId("FURYSTANKTOOLS_NOT_ENOUGH_OF_THE_FIGHT_FOR", "Not enough of the fight for a graph yet (a point every 2 seconds).") -- note line on the tank page (/ftank) | wraps, no limit | fight graph
 ZO_CreateStringId("FURYSTANKTOOLS_RED_YOUR_HEALTH_GREEN_STAMINA_BLUE", "Red: your health. Green: stamina. Blue: magicka. White: boss health. Orange bars: damage you took (highest %s/s).%s From 0:00 to %s.") -- note line on the tank page (/ftank) | wraps, no limit | fight graph legend
 ZO_CreateStringId("FURYSTANKTOOLS_STRIP_BELOW_YOUR_TAUNT_GREEN_WHILE", " Strip below: your taunt, green while up, red while it dropped (red lines mark each drop).") -- inserted into the fight graph legend | wraps | taunt strip on the graph
-ZO_CreateStringId("FURYSTANKTOOLS_BOSS", "Boss: ") -- fragment: note start, X .. boss result | wraps | fight details
+ZO_CreateStringId("FURYSTANKTOOLS_BOSS_RESULT", "Boss: %s.") -- note line in fight details, %s boss result | wraps | fight details
 ZO_CreateStringId("FURYSTANKTOOLS_FIGHT_GRAPH", "Fight graph") -- small violet heading on the tank page (/ftank) | one line, ~55 chars | fight graph
 ZO_CreateStringId("FURYSTANKTOOLS_YOUR_HEALTH_STAMINA_AND_MAGICKA_THE", "Your health, stamina and magicka, the boss's health, and the damage you took, over the fight.") -- hover tip on a section title | long, wraps | fight graph
 ZO_CreateStringId("FURYSTANKTOOLS_HITS_ON_YOU", "Hits on you") -- small violet heading on the tank page (/ftank) | one line, ~55 chars | damage taken by kind
@@ -355,9 +344,8 @@ ZO_CreateStringId("FURYSTANKTOOLS_DROPPED_AT", "Dropped at") -- column header, t
 ZO_CreateStringId("FURYSTANKTOOLS_DOWN_FOR", "Down for") -- column header, tank page (/ftank) | tight, ~12 chars (110 px, size 19) | how long taunt was down
 ZO_CreateStringId("FURYSTANKTOOLS_S_NEVER_BACK", "%.1f s (never back)") -- value cell in a row | tight, ~13 chars (110 px, shrinks once) | taunt down time, never retaunted
 ZO_CreateStringId("FURYSTANKTOOLS_S", "%.1f s") -- value cell in a row | tight, ~13 chars (110 px, shrinks once) | taunt down time
-ZO_CreateStringId("FURYSTANKTOOLS_S_DOWN_IN_ALL", "%d %s, %.1f s down in all.") -- note line on the tank page (/ftank) | wraps, no limit | taunt drops total (count, drop/drops, seconds)
-ZO_CreateStringId("FURYSTANKTOOLS_DROP", "drop") -- word after a count (1 X) | short | taunt drops
-ZO_CreateStringId("FURYSTANKTOOLS_DROPS", "drops") -- word after a count (N X) | short | taunt drops
+ZO_CreateStringId("FURYSTANKTOOLS_N1_DROP_S_DOWN_IN_ALL", "%d drop, %.1f s down in all.") -- note line on the tank page, %d count (1), %.1f seconds | wraps, no limit | taunt drops total
+ZO_CreateStringId("FURYSTANKTOOLS_N_DROPS_S_DOWN_IN_ALL", "%d drops, %.1f s down in all.") -- note line on the tank page, %d count (2 or more), %.1f seconds | wraps, no limit | taunt drops total
 ZO_CreateStringId("FURYSTANKTOOLS_TAUNTS_AND_SKILLS", "Taunts and skills") -- small violet heading on the tank page (/ftank) | one line, ~55 chars | taunts and skills cast
 ZO_CreateStringId("FURYSTANKTOOLS_HOW_OFTEN_YOU_TAUNTED_THE_SKILLS", "How often you taunted, the skills you cast, and your light attacks, heavy attacks, bashes and roll dodges (attacks and bashes counted from the hits that landed).") -- hover tip on a section title | long, wraps | taunts and skills cast
 ZO_CreateStringId("FURYSTANKTOOLS_TAUNTS_2", "Taunts") -- row label, also title of the taunt list window | ~25 chars | taunts cast
@@ -387,21 +375,21 @@ ZO_CreateStringId("FURYSTANKTOOLS_EACH_MAJOR_AND_MINOR_BUFF_YOUR", "Each Major a
 ZO_CreateStringId("FURYSTANKTOOLS_AVERAGE", "Average") -- column header, tank page (/ftank) | tight, ~12 chars (110 px, size 19) | average uptime
 ZO_CreateStringId("FURYSTANKTOOLS_LOWEST", "Lowest") -- column header, tank page (/ftank) | tight, ~12 chars (110 px, size 19) | lowest uptime
 ZO_CreateStringId("FURYSTANKTOOLS_WHO", "Who") -- column header (3rd), tank page (/ftank) | ~22 chars (200 px) | group member with lowest uptime
-ZO_CreateStringId("FURYSTANKTOOLS_LAST_MISSED_BLOCKS", "Last missed blocks: ") -- fragment: note start, X .. list of times | wraps | missed blocks
+ZO_CreateStringId("FURYSTANKTOOLS_LAST_MISSED_BLOCKS_LIST", "Last missed blocks: %s.") -- note line on the tank page, %s list of times | wraps | missed blocks
 ZO_CreateStringId("FURYSTANKTOOLS_BIGGEST_MISSED_BLOCK", "Biggest missed block: %s.") -- note line on the tank page (/ftank) | wraps, no limit | missed blocks
 ZO_CreateStringId("FURYSTANKTOOLS_DEBUFFS_ON_YOUR_TARGET_UPTIME_IN", "Debuffs on your target (uptime in this fight):") -- note line on the tank page (/ftank) | wraps, no limit | debuff uptime
 ZO_CreateStringId("FURYSTANKTOOLS_NO_TAUNTS_IN_THIS_FIGHT", "No taunts in this fight.") -- note line on the tank page (/ftank) | wraps, no limit | taunt list
 ZO_CreateStringId("FURYSTANKTOOLS_DROPPED", "Dropped") -- column header, tank page (/ftank) | tight, ~12 chars (110 px, size 19) | taunt drops per mob
 ZO_CreateStringId("FURYSTANKTOOLS_IMMUNE", "Immune") -- column header (3rd), tank page (/ftank) | ~22 chars (200 px) | taunt immune count
-ZO_CreateStringId("FURYSTANKTOOLS_DIED", "  (died)") -- appended to a mob name in a row label | short | mob died
+ZO_CreateStringId("FURYSTANKTOOLS_NAME_DIED", "%s  (died)") -- row label, %s mob name | short | mob died
 ZO_CreateStringId("FURYSTANKTOOLS_TAUNT_UP_2", "taunt up") -- chat post, label before a value | no limit | fight summary to chat
 ZO_CreateStringId("FURYSTANKTOOLS_BLOCK_UP_2", "block up") -- chat post, label before a value | no limit | fight summary to chat
 ZO_CreateStringId("FURYSTANKTOOLS_HITS_BLOCKED_2", "hits blocked") -- chat post, label before a value | no limit | fight summary to chat
 ZO_CreateStringId("FURYSTANKTOOLS_MISSED_BLOCKS_2", "missed blocks") -- chat post, label before a value | no limit | fight summary to chat
-ZO_CreateStringId("FURYSTANKTOOLS_DEATHS", "deaths ") -- chat post, X .. number | no limit | fight summary to chat
+ZO_CreateStringId("FURYSTANKTOOLS_DEATHS_N", "deaths %d") -- item in the fight summary chat post, %d count | no limit | fight summary to chat
 ZO_CreateStringId("FURYSTANKTOOLS_YOU_HAVE_SAVED_FIGHTS_THE_MOST", "You have %d saved fights, the most there can be. Delete one on the tank page first.") -- chat message | no limit | saved fights limit
 ZO_CreateStringId("FURYSTANKTOOLS_LAST_FIGHT_LIVE", "Last fight (live)") -- drop-down entry | ~30 chars (240 px) | fight picker
-ZO_CreateStringId("FURYSTANKTOOLS_LAST_BOSS_FIGHT", "Last boss fight: ") -- fragment: drop-down entry, X .. fight name | ~30 chars | fight picker
+ZO_CreateStringId("FURYSTANKTOOLS_LAST_BOSS_FIGHT_NAME", "Last boss fight: %s") -- drop-down entry, %s fight name | ~30 chars | fight picker
 ZO_CreateStringId("FURYSTANKTOOLS_SAVED_2", "Saved %d: %s") -- drop-down entry (number, fight name) | ~30 chars | fight picker
 ZO_CreateStringId("FURYSTANKTOOLS_RECENT", "Recent %d: %s") -- drop-down entry (number, fight name) | ~30 chars | fight picker
 ZO_CreateStringId("FURYSTANKTOOLS_FIGHT_2", "Fight: ") -- drop-down prefix before the chosen fight | short, ~8 chars | fight picker
@@ -416,13 +404,12 @@ ZO_CreateStringId("FURYSTANKTOOLS_ONE_OF_YOUR_LAST_FIGHTS_KEPT", "One of your la
 ZO_CreateStringId("FURYSTANKTOOLS_LONG", "%s%s, %s, %s long.") -- note line on the tank page (/ftank) | wraps, no limit | fight info (boss, zone, when, length)
 ZO_CreateStringId("FURYSTANKTOOLS_YOUR_LAST_FIGHT", "Your last fight") -- section title on the tank page (/ftank) | one line, ~45 chars (720 px, size 22) | last fight
 ZO_CreateStringId("FURYSTANKTOOLS_EVERY_NUMBER_ABOUT_YOUR_LAST_FIGHT", "Every number about your last fight (or this one, while it lasts), also the ones you turned off in the Battle Box and the meter. Hover a line for what it means. Save keeps it; the Fight drop-down shows your saved and held fights.") -- hover tip on a section title | long, wraps | last fight
-ZO_CreateStringId("FURYSTANKTOOLS_THE_FIGHT_DROP_DOWN_SHOWS_YOUR", " The Fight drop-down shows your saved fights.") -- appended to a note | wraps | fight picker
 ZO_CreateStringId("FURYSTANKTOOLS_MAX_STAMINA", "Max stamina") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats
 ZO_CreateStringId("FURYSTANKTOOLS_MAX_MAGICKA", "Max magicka") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats
 ZO_CreateStringId("FURYSTANKTOOLS_COMPARE_GEAR", "Compare gear") -- section title on the tank page (/ftank) | one line, ~45 chars (720 px, size 22) | gear compare
 ZO_CreateStringId("FURYSTANKTOOLS_SAVE_YOUR_NUMBERS_CHANGE_GEAR_OR", "Save your numbers, change gear (or champion points, or skills), and see what changed.") -- hover tip on a section title | long, wraps | gear compare
 ZO_CreateStringId("FURYSTANKTOOLS_NOTHING_SAVED_YET", "Nothing saved yet.") -- note line on the tank page (/ftank) | wraps, no limit | gear compare
-ZO_CreateStringId("FURYSTANKTOOLS_SAVED_3", "Saved ") -- fragment: note start, X .. date/time | wraps | gear compare
+ZO_CreateStringId("FURYSTANKTOOLS_SAVED_WHEN", "Saved %s.") -- note line, %s date/time | wraps | gear compare
 ZO_CreateStringId("FURYSTANKTOOLS_SAVED_4", "Saved") -- column header, tank page (/ftank) | tight, ~12 chars (110 px, size 19) | saved value
 ZO_CreateStringId("FURYSTANKTOOLS_CHANGE", "Change") -- column header (3rd), tank page (/ftank) | ~22 chars (200 px) | difference
 ZO_CreateStringId("FURYSTANKTOOLS_SAME", "same") -- value cell (3rd column) | ~22 chars (200 px), one line | no change in gear compare
@@ -436,7 +423,6 @@ ZO_CreateStringId("FURYSTANKTOOLS_SAVE_FOR_COMPARE", "Save for compare") -- butt
 ZO_CreateStringId("FURYSTANKTOOLS_SAVES_THE_NUMBERS_YOU_HAVE_NOW", "Saves the numbers you have now. Then change gear, and the page shows what got better or worse. Kept after a reload.") -- tooltip on the Save for compare button | long, wraps | gear comparison
 ZO_CreateStringId("FURYSTANKTOOLS_CLEAR", "Clear") -- button next to Save for compare | 110 px, ~13 chars | gear comparison
 ZO_CreateStringId("FURYSTANKTOOLS_FORGETS_THE_SAVED_NUMBERS", "Forgets the saved numbers.") -- tooltip on the Clear button | long, wraps | gear comparison
-ZO_CreateStringId("FURYSTANKTOOLS_SAVE", "Save") -- button in the saved fights bar of the tank page | 110 px, ~13 chars | fight tracking
 ZO_CreateStringId("FURYSTANKTOOLS_FIGHT_SAVED_FIND_IT_ON_THE", "Fight saved. Find it on the tank page in the Fight drop-down.") -- chat line after saving a fight | no limit | fight tracking
 ZO_CreateStringId("FURYSTANKTOOLS_SAVES_THE_FIGHT_SHOWN_HERE_FOR", "Saves the fight shown here for good (up to 50). Saved fights stay until you delete them; find them in the Fight drop-down.") -- tooltip on the Save fight button | long, wraps | fight tracking
 ZO_CreateStringId("FURYSTANKTOOLS_NAME", "Name") -- button in the saved fights bar (rename a fight) | 90 px, ~11 chars | fight tracking
@@ -445,7 +431,6 @@ ZO_CreateStringId("FURYSTANKTOOLS_POST", "Post") -- button in the saved fights b
 ZO_CreateStringId("FURYSTANKTOOLS_PUTS_A_SHORT_SUMMARY_OF_THIS", "Puts a short summary of this fight in your chat box (group chat when you are in a group). Nothing is sent until you press Enter.") -- tooltip on the Post button | long, wraps | fight tracking, chat
 ZO_CreateStringId("FURYSTANKTOOLS_NAME_THIS_FIGHT", "Name this fight") -- dialog title | one line, ~35 chars | fight tracking
 ZO_CreateStringId("FURYSTANKTOOLS_TYPE_A_NAME_FOR_THIS_SAVED", "Type a name for this saved fight. Leave it empty to remove the name.") -- dialog text above an edit box | wraps | fight tracking
-ZO_CreateStringId("FURYSTANKTOOLS_DELETE", "Delete") -- button in the saved fights bar, also confirm button | 110 px, ~13 chars | fight tracking
 ZO_CreateStringId("FURYSTANKTOOLS_DELETE_FIGHT", "Delete fight") -- confirm dialog title | one line, ~35 chars | fight tracking
 ZO_CreateStringId("FURYSTANKTOOLS_DELETE_THIS_FIGHT_THIS_CAN_T", "Delete this fight? This can't be undone.") -- confirm dialog text | wraps | fight tracking
 ZO_CreateStringId("FURYSTANKTOOLS_DELETES_THE_FIGHT_SHOWN_HERE_ASKS", "Deletes the fight shown here (asks first).") -- tooltip on the Delete button | long, wraps | fight tracking
@@ -458,25 +443,23 @@ ZO_CreateStringId("FURYSTANKTOOLS_YOU_LEFT_ASYLUM_SANCTORIUM", "You left Asylum 
 ZO_CreateStringId("FURYSTANKTOOLS_SOMEONE_JOINED_YOU_A_GROUP_MEMBER", "Someone joined you (a group member or a companion). The test is solo only.") -- fragment: fail reason, shown after Qualification test failed: in chat, alert and window | no limit | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_THE_ENCOUNTER_LOG_WAS_TURNED_OFF", "The encounter log was turned off.") -- fragment: fail reason, shown after Qualification test failed: in chat, alert and window | no limit | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_QUALIFICATION_TEST_THE_CLOCK_IS_RUNNING", "Qualification test: the clock is running") -- center screen alert when the test clock starts | one line, ~45 chars | Qualification test
-ZO_CreateStringId("FURYSTANKTOOLS_THE_CLOCK_STARTED_ON", "The clock started on ") -- fragment: joined as X .. boss name .. Y (next id) in chat | no limit | Qualification test
-ZO_CreateStringId("FURYSTANKTOOLS_HOLD_IT_FOR_10_00_WITH", ". Hold it for 10:00 with your taunt up and don't die.") -- fragment: follows The clock started on .. boss name | no limit | Qualification test
-ZO_CreateStringId("FURYSTANKTOOLS_LEFT_THE_FIGHT_AT", " left the fight at ") -- fragment: boss name .. X .. time (m:ss) .. period, fail reason | no limit | Qualification test
+ZO_CreateStringId("FURYSTANKTOOLS_THE_CLOCK_STARTED_ON_HOLD_IT_FOR_10_00", "The clock started on %s. Hold it for 10:00 with your taunt up and don't die.") -- chat line, %s boss name | no limit | Qualification test
+ZO_CreateStringId("FURYSTANKTOOLS_BOSS_LEFT_THE_FIGHT_AT", "%s left the fight at %s.") -- fail reason, %s boss name, %s time (m:ss) | no limit | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_YOUR_TAUNT_ON_WAS_DOWN_FOR", "Your taunt on %s was down for more than half a second at %s.") -- fail reason, %s = boss name, %s = time m:ss | no limit | Qualification test
-ZO_CreateStringId("FURYSTANKTOOLS_THE_FIGHT_ENDED_AT", "The fight ended at ") -- fragment: X .. time (m:ss) .. period, fail reason | no limit | Qualification test
-ZO_CreateStringId("FURYSTANKTOOLS_YOU_DIED_AT", "You died at ") -- fragment: X .. time (m:ss) .. period, fail reason | no limit | Qualification test
+ZO_CreateStringId("FURYSTANKTOOLS_THE_FIGHT_ENDED_AT_TIME", "The fight ended at %s.") -- fail reason, %s time (m:ss) | no limit | Qualification test
+ZO_CreateStringId("FURYSTANKTOOLS_YOU_DIED_AT_TIME", "You died at %s.") -- fail reason, %s time (m:ss) | no limit | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_YOU_DIED_BEFORE_THE_CLOCK_STARTED", "You died before the clock started.") -- fragment: fail reason, shown after Qualification test failed: in chat, alert and window | no limit | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_QUALIFICATION_TEST_STARTED_TAUNT_THE_BOSS", "Qualification test started. Taunt the boss: your first taunt on it starts the 10:00 clock.") -- chat line | no limit | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_STARTED_TAUNT_THE_BOSS_YOUR_FIRST", "Started. Taunt the boss: your first taunt on it starts the clock.") -- status line in the Qualification test window | wraps | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_QUALIFICATION_TEST_STOPPED", "Qualification test stopped.") -- chat line | no limit | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_STOPPED_NOTHING_WAS_RECORDED", "Stopped. Nothing was recorded.") -- status line in the Qualification test window | wraps | Qualification test
-ZO_CreateStringId("FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED", "Qualification test failed: ") -- fragment: chat prefix, followed by the fail reason | no limit | Qualification test
+ZO_CreateStringId("FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_WHY", "Qualification test failed: %s") -- chat line, %s fail reason | no limit | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_2", "Qualification test failed") -- center screen alert title, the reason shows below | one line, ~45 chars | Qualification test
-ZO_CreateStringId("FURYSTANKTOOLS_FAILED", "Failed: ") -- fragment: status line prefix in the test window, followed by the fail reason | wraps | Qualification test
+ZO_CreateStringId("FURYSTANKTOOLS_FAILED_WHY", "Failed: %s") -- status line in the test window, %s fail reason | wraps | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_THE_TEST_IS", "Qualification test passed: %s. The test is done, you can stop fighting (/ftank card opens the card again).") -- chat line, %s = tier name | no limit | Qualification test
-ZO_CreateStringId("FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED", "Qualification test passed: ") -- fragment: alert title, followed by the tier name | one line, ~45 chars | Qualification test
+ZO_CreateStringId("FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_TIER", "Qualification test passed: %s") -- alert title, %s tier name | one line, ~45 chars | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_THE_TEST_IS_DONE_YOU_CAN", "The test is done, you can stop fighting.") -- center screen alert subtext after passing | one line, ~50 chars | Qualification test
-ZO_CreateStringId("FURYSTANKTOOLS_PASSED", "Passed: ") -- fragment: status line prefix in the test window, followed by tier name and next id | wraps | Qualification test
-ZO_CreateStringId("FURYSTANKTOOLS_YOUR_CARD_IS_SAVED_FTANK_CARD", ". Your card is saved (/ftank card).") -- fragment: follows Passed: .. tier name in the test window status | wraps | Qualification test
+ZO_CreateStringId("FURYSTANKTOOLS_PASSED_TIER_YOUR_CARD_IS_SAVED", "Passed: %s. Your card is saved (/ftank card).") -- status line in the test window, %s tier name | wraps | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_STOP_THE_TEST", "Stop the test") -- Fury button on the test HUD box and the test window Start button while running | HUD ~16 chars (font shrinks to 13) | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_STOPS_THE_QUALIFICATION_TEST_NOTHING_IS", "Stops the Qualification test. Nothing is recorded. Drag this box to move it.") -- tooltip on the Stop the test button of the HUD | long, wraps | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_QUALIFICATION_10_00", "Qualification  %s / 10:00") -- HUD box line while the test runs, %s = elapsed time | 234 px, ~30 chars | Qualification test
@@ -489,10 +472,7 @@ ZO_CreateStringId("FURYSTANKTOOLS_ALONE_NO_GROUP_NO_COMPANION_OUT", "Alone: no g
 ZO_CreateStringId("FURYSTANKTOOLS_NOT_ALONE_LEAVE_YOUR_GROUP_AND", "Not alone: leave your group and put your companion away") -- check line in the Qualification test window, next to Yes/No | ~50 chars, wraps | test conditions
 ZO_CreateStringId("FURYSTANKTOOLS_ENCOUNTER_LOG_IS_ON", "Encounter log is on") -- check line in the Qualification test window, next to Yes/No | ~50 chars, wraps | test conditions
 ZO_CreateStringId("FURYSTANKTOOLS_ENCOUNTER_LOG_IS_OFF", "Encounter log is off") -- check line in the Qualification test window, next to Yes/No | ~50 chars, wraps | test conditions
-ZO_CreateStringId("FURYSTANKTOOLS_FOR_VETERAN_TRIALS_ONLY_HARD_MODES", "For veteran trials only. Hard modes and trifectas ask for much more than one boss and ten minutes can show, so no card speaks for them.\n\n") -- fragment: first part of the What it shows text in the test window, joined with the 3 tier lines | wraps | Qualification test
-ZO_CreateStringId("FURYSTANKTOOLS_BASIC_YOU_CAN_HOLD_A_HARD", "Basic: you can hold a hard boss alone and keep your taunt up without a slip. A fair sign you can tank most of the older veteran trials and some of the newer ones.\n") -- fragment: tier line in the What it shows text of the test window | wraps | Qualification test
-ZO_CreateStringId("FURYSTANKTOOLS_ADVANCED_YOU_HOLD_THE_BOSS_AND", "Advanced: you hold the boss and keep 3 of your buffs and debuffs up for the group while you do. A fair sign you can carry your part in most veteran trials.\n") -- fragment: tier line in the What it shows text of the test window | wraps | Qualification test
-ZO_CreateStringId("FURYSTANKTOOLS_EXPERT_YOU_HOLD_THE_BOSS_AND", "Expert: you hold the boss and keep 5 of them up nearly all the time. A good sign you are ready to start learning hard modes.") -- fragment: tier line in the What it shows text of the test window | wraps | Qualification test
+ZO_CreateStringId("FURYSTANKTOOLS_FOR_VETERAN_TRIALS_ONLY_HARD_MODES", "For veteran trials only. Hard modes and trifectas ask for much more than one boss and ten minutes can show, so no card speaks for them.\n\nBasic: you can hold a hard boss alone and keep your taunt up without a slip. A fair sign you can tank most of the older veteran trials and some of the newer ones.\nAdvanced: you hold the boss and keep 3 of your buffs and debuffs up for the group while you do. A fair sign you can carry your part in most veteran trials.\nExpert: you hold the boss and keep 5 of them up nearly all the time. A good sign you are ready to start learning hard modes.") -- What it shows text in the test window: what the card means, then one line per tier | wraps | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_QUALIFICATION_TEST", "Qualification test") -- guide step title and test window title | one line, ~30 chars | tank qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_HOLD_THE_BOSS_IN_VETERAN_ASYLUM", "Hold the boss in veteran Asylum Sanctorium for 10 minutes, alone, with your taunt up the whole time and without dying. Nothing is recorded until you press Start. Your first taunt on the boss starts the clock.") -- intro text at the top of the Qualification test window | wraps | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_WHAT_IT_SHOWS", "What it shows") -- section header in the Qualification test window | one line, ~35 chars | Qualification test
@@ -507,8 +487,8 @@ ZO_CreateStringId("FURYSTANKTOOLS_THE_LIST_OF_YOUR_QUALIFICATION_CARDS", "The li
 ZO_CreateStringId("FURYSTANKTOOLS_YES_3", "Yes") -- Yes mark in front of a check line | very tight, ~5 chars | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_NO_2", "No") -- No mark in front of a check line | very tight, ~5 chars | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_RUNNING", "Running.") -- status line in the test window | wraps | Qualification test
+ZO_CreateStringId("FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE_ZONE", "Start is off until every line above says Yes. (You are in zone %d.)") -- status line in the test window when you are not in the right zone, %d zone id | wraps | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE", "Start is off until every line above says Yes.") -- status line in the test window | wraps | Qualification test
-ZO_CreateStringId("FURYSTANKTOOLS_YOU_ARE_IN_ZONE", " (You are in zone %d.)") -- fragment: appended to the status line, %d = zone id | wraps | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_READY", "Ready.") -- status line in the test window | wraps | Qualification test
 ZO_CreateStringId("FURYSTANKTOOLS_N1_CARD", "1  Card") -- page tab button on the card | 90-110 px, ~11 chars (font shrinks to 13) | Qualification Card
 ZO_CreateStringId("FURYSTANKTOOLS_PAGE_1_THE_QUALIFICATION_CARD_THIS", "Page 1: the Qualification Card (this page).") -- tooltip on the 1 Card page tab | long, wraps | Qualification Card
@@ -522,22 +502,19 @@ ZO_CreateStringId("FURYSTANKTOOLS_QUALIFICATION_CARD", "QUALIFICATION CARD") -- 
 ZO_CreateStringId("FURYSTANKTOOLS_VERIFY_IN_GAME_FTANK_VERIFY_CODE", "Verify in game: /ftank verify CODE @account") -- footer line on the card, small font | one line, ~50 chars | card verification
 ZO_CreateStringId("FURYSTANKTOOLS_COPY_FOR_DISCORD", "Copy for Discord") -- Fury button on the card and stats page, also window title | 170 px, ~22 chars (font shrinks to 13) | Discord export
 ZO_CreateStringId("FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS", "Opens one Discord post that sums up the card and its stats page, selected: press Ctrl+C, paste it in Discord, and add a screenshot of this card to the same post: it is harder to fake than text.") -- tooltip on the Copy for Discord button of the card | long, wraps | Discord export
-ZO_CreateStringId("FURYSTANKTOOLS_CLOSE_BUTTON", "Close") -- Fury button on the Tank Stats page | ~12 chars (font shrinks to 13) | window
 ZO_CreateStringId("FURYSTANKTOOLS_CLOSES_THE_CARD_FTANK_CARD_OPENS", "Closes the card. /ftank card opens it again.") -- tooltip on the Close button | wraps | Qualification Card
-ZO_CreateStringId("FURYSTANKTOOLS_NOT_IT_NEEDS_BUFFS_AND_DEBUFFS", "Not %s: it needs %d buffs and debuffs at %s or more, you had %d.") -- line on the card why the next tier was missed, %s tier, %d count, %s percent, %d count | wraps | Qualification Card
-ZO_CreateStringId("FURYSTANKTOOLS_CLOSEST", " Closest: ") -- fragment: appended after the previous line, followed by effect names | wraps | Qualification Card
 ZO_CreateStringId("FURYSTANKTOOLS_CARD_NO_V", "CARD No. %04d  ·  v%s") -- card number top right, small | one line, ~25 chars | Qualification Card
 ZO_CreateStringId("FURYSTANKTOOLS_VETERAN_ASYLUM_SANCTORIUM", "Veteran Asylum Sanctorium  ·  %s  ·  %s  ·  %s") -- card line: zone, then %s boss, %s server, %s date | one line, ~70 chars | Qualification Card
 ZO_CreateStringId("FURYSTANKTOOLS_N10_00_NEEDED", "10:00 needed") -- small text under the HELD tile on the card | tile, ~20 chars | Qualification Card
 ZO_CreateStringId("FURYSTANKTOOLS_NO_GAP_OVER_HALF_A_SECOND", "no gap over half a second") -- small text under the TAUNT tile on the card | tile, ~22 chars, wraps (guess) | Qualification Card
 ZO_CreateStringId("FURYSTANKTOOLS_STOOD_THE_WHOLE_FIGHT", "stood the whole fight") -- small text under the DEATHS tile on the card | tile, ~22 chars, wraps (guess) | Qualification Card
 ZO_CreateStringId("FURYSTANKTOOLS_KEPT_UP_BY_YOU_AT_80", "Kept up by you  ·  %d at 80%% or more, %d at 50%% or more") -- header of the buffs and debuffs list on the card, %d counts | one line, ~60 chars | Qualification Card
+ZO_CreateStringId("FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT_A_WORN_SET", "Only effects you put up count: debuffs on the boss, and buffs on you that your skills or sets give the group. * A worn set lets it be up only part of the time (like 12 s of every 15 s): judged against that most.") -- note below the buffs list on the card when a set effect (marked *) is listed | wraps | Qualification Card
 ZO_CreateStringId("FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT", "Only effects you put up count: debuffs on the boss, and buffs on you that your skills or sets give the group.") -- note below the buffs list on the card | wraps | Qualification Card
-ZO_CreateStringId("FURYSTANKTOOLS_A_WORN_SET_LETS_IT_BE", " * A worn set lets it be up only part of the time (like 12 s of every 15 s): judged against that most.") -- fragment: appended to the previous note, starts with a space and * | wraps | Qualification Card
-ZO_CreateStringId("FURYSTANKTOOLS_NO_BUFFS_OR_DEBUFFS_OF_YOURS", "No buffs or debuffs of yours were seen in this fight. ") -- fragment: put before the note when no effects were seen, ends with a space | wraps | Qualification Card
-ZO_CreateStringId("FURYSTANKTOOLS_THIS_CARD", "  ·  THIS CARD") -- fragment: tier name .. X in the tier ladder on the card | ~20 chars | Qualification Card
-ZO_CreateStringId("FURYSTANKTOOLS_EARNED", "  ·  earned") -- fragment: tier name .. X in the tier ladder on the card | ~20 chars | Qualification Card
-ZO_CreateStringId("FURYSTANKTOOLS_NOT_EARNED", "  ·  not earned") -- fragment: tier name .. X in the tier ladder on the card | ~20 chars | Qualification Card
+ZO_CreateStringId("FURYSTANKTOOLS_NO_BUFFS_OR_DEBUFFS_ONLY_EFFECTS", "No buffs or debuffs of yours were seen in this fight. Only effects you put up count: debuffs on the boss, and buffs on you that your skills or sets give the group.") -- note below the buffs list on the card when no effects were seen | wraps | Qualification Card
+ZO_CreateStringId("FURYSTANKTOOLS_TIER_THIS_CARD", "%s  ·  THIS CARD") -- tier ladder line on the card, %s tier name | ~30 chars | Qualification Card
+ZO_CreateStringId("FURYSTANKTOOLS_TIER_EARNED", "%s  ·  earned") -- tier ladder line on the card, %s tier name | ~30 chars | Qualification Card
+ZO_CreateStringId("FURYSTANKTOOLS_TIER_NOT_EARNED", "%s  ·  not earned") -- tier ladder line on the card, %s tier name | ~30 chars | Qualification Card
 ZO_CreateStringId("FURYSTANKTOOLS_VETERAN_SOLO_NO_COMPANION_ENCOUNTER_LOG", "Veteran  ·  Solo, no companion  ·  Encounter log on") -- footer line on the card under the code, small font | one line, ~55 chars | Qualification Card
 ZO_CreateStringId("FURYSTANKTOOLS_KEPT_OF", "Kept  (%d of %d)") -- Keep button text when the card is kept, %d of %d | 186 px, ~22 chars (font shrinks to 13) | Qualification Cards
 ZO_CreateStringId("FURYSTANKTOOLS_MY_QUALIFICATION_CARDS", "My Qualification Cards") -- window title of the card list | one line, ~35 chars | Qualification Cards
@@ -551,18 +528,13 @@ ZO_CreateStringId("FURYSTANKTOOLS_NO_QUALIFICATION_CARD_YET_FTANK_TEST", "No Qua
 ZO_CreateStringId("FURYSTANKTOOLS_SELECT_ALL", "Select all") -- Fury button in the copy text window | 140 px, ~18 chars (font shrinks to 13) | Discord export
 ZO_CreateStringId("FURYSTANKTOOLS_SELECTS_ALL_THE_TEXT_THEN_PRESS", "Selects all the text. Then press Ctrl+C to copy it.") -- tooltip on the Select all button | long, wraps | Discord export
 ZO_CreateStringId("FURYSTANKTOOLS_TYPE_FTANK_VERIFY_CODE_ACCOUNT_WITH", "Type /ftank verify CODE @account, with the code and the @account from the card.") -- chat line, usage of /ftank verify | no limit | card verification
-ZO_CreateStringId("FURYSTANKTOOLS_THIS_CODE_DOES_NOT_MATCH", "This code does not match ") -- fragment: X .. @account .. next id, result of /ftank verify | no limit | card verification
-ZO_CreateStringId("FURYSTANKTOOLS_THE_CARD_WAS_CHANGED_OR_THE", ".\n\nThe card was changed, or the code or the @account was typed wrong. Check both and try again.") -- fragment: follows This code does not match .. @account | no limit | card verification
+ZO_CreateStringId("FURYSTANKTOOLS_THIS_CODE_DOES_NOT_MATCH_THE_CARD_WAS_CHANGED", "This code does not match %s.\n\nThe card was changed, or the code or the @account was typed wrong. Check both and try again.") -- result of /ftank verify, %s @account | no limit | card verification
 ZO_CreateStringId("FURYSTANKTOOLS_VERIFY_A_CARD", "Verify a card") -- title of the verify result window | one line, ~35 chars | card verification
 ZO_CreateStringId("FURYSTANKTOOLS_WHAT_THE_CODE_SAYS", "What the code says.") -- subtitle of the verify result window | one line | card verification
-ZO_CreateStringId("FURYSTANKTOOLS_THIS_CODE_MATCHES", "This code matches ") -- fragment: X .. @account .. It says: | no limit | card verification
-ZO_CreateStringId("FURYSTANKTOOLS_IT_SAYS", ". It says:") -- fragment: follows This code matches .. @account | no limit | card verification
+ZO_CreateStringId("FURYSTANKTOOLS_THIS_CODE_MATCHES_IT_SAYS", "This code matches %s. It says:") -- result of /ftank verify, first line, %s @account | no limit | card verification
 ZO_CreateStringId("FURYSTANKTOOLS_CARD_NO", "%s  ·  Card No. %04d") -- line in the verify result, %s = tier name, %04d = card number | no limit | card verification
-ZO_CreateStringId("FURYSTANKTOOLS_PASSED_2", "Passed ") -- fragment: X .. date and time .. (your clock) | no limit | card verification
-ZO_CreateStringId("FURYSTANKTOOLS_YOUR_CLOCK", " (your clock)") -- fragment: after a date and time, says it is in your local time | no limit | card verification
-ZO_CreateStringId("FURYSTANKTOOLS_TAUNT_UP_3", "Taunt up ") -- fragment: X .. taunt uptime percent .. held 10:00 line | no limit | card verification
-ZO_CreateStringId("FURYSTANKTOOLS_HELD_10_00_NO_DEATHS", "  ·  held 10:00  ·  no deaths") -- fragment: follows Taunt up .. percent | no limit | card verification
-ZO_CreateStringId("FURYSTANKTOOLS_OF_THEIR_BUFFS_AND_DEBUFFS_AT", "%d of their buffs and debuffs at %s or more") -- line in the verify result, their = the card owner, %d count, %s percent | no limit | card verification
+ZO_CreateStringId("FURYSTANKTOOLS_PASSED_TIME_YOUR_CLOCK", "Passed %s (your clock)") -- result of /ftank verify, %s date and time in your local time | no limit | card verification
+ZO_CreateStringId("FURYSTANKTOOLS_TAUNT_UP_HELD_10_00_NO_DEATHS", "Taunt up %s  ·  held 10:00  ·  no deaths") -- result of /ftank verify, %s taunt uptime percent | no limit | card verification
 ZO_CreateStringId("FURYSTANKTOOLS_IF_THE_CARD_YOU_WERE_SHOWN", "If the card you were shown says something else, it was changed.") -- line in the verify result | no limit | card verification
 ZO_CreateStringId("FURYSTANKTOOLS_A_CODE_CAN_ONLY_CATCH_AN", "A code can only catch an edited card. For proof beyond doubt, ask for the encounter log of that fight.") -- line in the verify result | no limit | card verification
 ZO_CreateStringId("FURYSTANKTOOLS_FRONT", "Front") -- label for the front bar weapons row in the gear table and in the Discord text | ~20 chars | weapon bars
@@ -580,64 +552,57 @@ ZO_CreateStringId("FURYSTANKTOOLS_NOT_BLOCKED", "not blocked") -- value cell nex
 ZO_CreateStringId("FURYSTANKTOOLS_STUNNED", "Stunned") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats, crowd control
 ZO_CreateStringId("FURYSTANKTOOLS_DEATHS_2", "Deaths") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats
 ZO_CreateStringId("FURYSTANKTOOLS_GAINED_SPENT_PER_SECOND", "Gained · spent per second") -- column header on the Tank Stats page | tight, ~12 chars | tank stats (two columns, joined by a dot)
-ZO_CreateStringId("FURYSTANKTOOLS_ULTIMATE", "Ultimate") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats, resources
 ZO_CreateStringId("FURYSTANKTOOLS_DEFENSE", "Defense") -- section header on the Tank Stats page | one line, ~30 chars | tank stats
 ZO_CreateStringId("FURYSTANKTOOLS_IN_FIGHT_MOST", "In fight · most") -- column header on the Tank Stats page | tight, ~12 chars | tank stats (average in fight, highest value)
-ZO_CreateStringId("FURYSTANKTOOLS_CAP_2", "  cap") -- fragment: appended after a resistance value when it is at the cap | very tight, ~5 chars | resistance
+ZO_CreateStringId("FURYSTANKTOOLS_VALUE_CAP", "%s  cap") -- resistance value at the cap, %s number | very tight, ~5 chars after the number | resistance
 ZO_CreateStringId("FURYSTANKTOOLS_CRITICAL_RESIST", "Critical resist") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats, resistance
 ZO_CreateStringId("FURYSTANKTOOLS_HEALTH_RECOVERY", "Health recovery") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats
 ZO_CreateStringId("FURYSTANKTOOLS_HIT_STOPPED", "Hit stopped") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats, damage reduction estimate
 ZO_CreateStringId("FURYSTANKTOOLS_CAP_AT_THE_50_RESIST_CAP", "\"cap\": at the 50% resist cap. Hit stopped: a physical hit, not blocking, est.") -- small note below the defense rows | wraps | resistance
 ZO_CreateStringId("FURYSTANKTOOLS_SETUP", "Setup") -- section header on the Tank Stats page | one line, ~30 chars | tank stats, class, race, CP, mundus, food
-ZO_CreateStringId("FURYSTANKTOOLS_CP", "CP ") -- fragment: CP .. number, value cell | 90 px, ~6 chars before the number | champion points
-ZO_CreateStringId("FURYSTANKTOOLS_ATTRIBUTES", "Attributes") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats
+ZO_CreateStringId("FURYSTANKTOOLS_CP_VALUE", "CP %s") -- value cell, %s champion points | 90 px | champion points
 ZO_CreateStringId("FURYSTANKTOOLS_HEALTH_MAGICKA_STAMINA", "Health %d · Magicka %d · Stamina %d") -- value cell, %d attribute points each | 230 px, ~32 chars | attributes
-ZO_CreateStringId("FURYSTANKTOOLS_MUNDUS", "Mundus") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats, mundus stone
-ZO_CreateStringId("FURYSTANKTOOLS_FOOD", "Food") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats, food buff
 ZO_CreateStringId("FURYSTANKTOOLS_POTION_SLOTTED", "Potion slotted") -- row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats, quickslot potion
 ZO_CreateStringId("FURYSTANKTOOLS_KEPT_UP_BY_YOU", "Kept up by you") -- section header on the Tank Stats page | one line, ~30 chars | tank stats, buffs and debuffs
 ZO_CreateStringId("FURYSTANKTOOLS_UPTIME", "Uptime") -- column header on the Tank Stats page | tight, ~12 chars | tank stats
 ZO_CreateStringId("FURYSTANKTOOLS_JUDGED_AGAINST_THE_MOST_ITS_SET", "* judged against the most its set allows") -- small note below the buffs list | wraps | buffs and debuffs
 ZO_CreateStringId("FURYSTANKTOOLS_FRONT_BAR", "Front bar") -- header over the front bar skills | half width, ~25 chars | skill bars
 ZO_CreateStringId("FURYSTANKTOOLS_BACK_BAR", "Back bar") -- header over the back bar skills | half width, ~25 chars | skill bars
-ZO_CreateStringId("FURYSTANKTOOLS_OF_THE_TIME_CASTS", " of the time · casts") -- fragment: percent .. X in the bar header column (time on that bar, then cast count) | ~20 chars | skill bars
-ZO_CreateStringId("FURYSTANKTOOLS_ULT", "Ult: ") -- fragment: Ult: .. skill name, the ultimate slot | short | skill bars
+ZO_CreateStringId("FURYSTANKTOOLS_PCT_OF_THE_TIME_CASTS", "%s of the time · casts") -- bar header column, %s percent of the time on that bar, then cast count heading | ~20 chars | skill bars
+ZO_CreateStringId("FURYSTANKTOOLS_ULT_SKILL", "Ult: %s") -- the ultimate slot, %s skill name | short | skill bars
 ZO_CreateStringId("FURYSTANKTOOLS_GEAR", "Gear") -- section header on the Tank Stats page | one line, ~30 chars | tank stats, gear
 ZO_CreateStringId("FURYSTANKTOOLS_SET", "Set") -- column header in the gear table of Tank Stats | tight, 170 px, ~20 chars | gear
 ZO_CreateStringId("FURYSTANKTOOLS_WEIGHT", "Weight") -- column header in the gear table of Tank Stats | tight, 70 px, ~8 chars | gear
-ZO_CreateStringId("FURYSTANKTOOLS_TRAIT", "Trait") -- column header in the gear table of Tank Stats | tight, 80 px, ~10 chars | gear
 ZO_CreateStringId("FURYSTANKTOOLS_ENCHANT", "Enchant") -- column header in the gear table of Tank Stats | tight, rest of row, ~15 chars | gear
 ZO_CreateStringId("FURYSTANKTOOLS_CHAMPION_STARS", "Champion stars") -- section header on the Tank Stats page | one line, ~30 chars | tank stats, champion points
 ZO_CreateStringId("FURYSTANKTOOLS_SLOTTED_2", "Slotted") -- column header on the Tank Stats page | tight, ~12 chars | tank stats, champion points
 ZO_CreateStringId("FURYSTANKTOOLS_CARD_NO_VETERAN_ASYLUM_SANCTORIUM_HELD", "%s  ·  Card No. %04d  ·  %s  ·  Veteran Asylum Sanctorium, %s  ·  held %s") -- line on the Qualification Card window, centered, under the title | card width, one line | tank qualification
 ZO_CreateStringId("FURYSTANKTOOLS_FURY_S_TANK_TOOLSET_QUALIFICATION_CARD", "## Fury's Tank Toolset · Qualification Card · %s") -- Discord post line (Markdown) title, %s = tier name | no limit | tank qualification
 ZO_CreateStringId("FURYSTANKTOOLS_CARD_NO_2", "Card No. %04d · %s") -- Discord post line (Markdown) subtitle: card number and @account | no limit | tank qualification
-ZO_CreateStringId("FURYSTANKTOOLS_CP_2", " · %s %s · CP %s") -- fragment appended to card subtitle: class, race, CP | no limit | tank qualification
+ZO_CreateStringId("FURYSTANKTOOLS_WHO_CLASS_RACE_CP", "%s · %s %s · CP %s") -- Discord post line (Markdown) subtitle: %s card no. and @account (and character), then class, race, CP | no limit | tank qualification
 ZO_CreateStringId("FURYSTANKTOOLS_VAS_SOLO_HELD_DEATHS_0", "vAS **%s** · solo · held **%s** · deaths **0**") -- Discord post line (Markdown): boss, solo, time held, deaths | no limit | tank qualification
-ZO_CreateStringId("FURYSTANKTOOLS_TAUNT_2", "**Taunt ") -- fragment: start of Taunt line, joined as X .. uptime .. ** | no limit | tank qualification, taunt uptime
-ZO_CreateStringId("FURYSTANKTOOLS_CASTS_2", " · **%d** casts") -- fragment appended to Taunt line, %d = number of taunt casts | no limit | tank qualification
+ZO_CreateStringId("FURYSTANKTOOLS_TAUNT_PCT", "**Taunt %s**") -- Discord post line (Markdown), %s taunt uptime | no limit | tank qualification, taunt uptime
+ZO_CreateStringId("FURYSTANKTOOLS_TAUNT_PCT_SKILLS_CASTS", "**Taunt %s**%s · **%d** casts") -- Discord post line (Markdown), %s taunt uptime, %s list of " · skill percent" (starts with " · "), %d number of taunt casts | no limit | tank qualification, taunt uptime
 ZO_CreateStringId("FURYSTANKTOOLS_HELD_THE_BOSS_2", "### Held the boss") -- Discord post line (Markdown) section heading | no limit | tank qualification, holding the boss
 ZO_CreateStringId("FURYSTANKTOOLS_DAMAGE_TAKEN_S_BLOCKED_HEALING_IN", "Damage taken **%s/s** · blocked **%s** · healing in **%s/s** · shielded **%s/s**") -- Discord post line (Markdown): damage, blocks, heals, shields per s | no limit | tank qualification
-ZO_CreateStringId("FURYSTANKTOOLS_STUNNED_2", "stunned **") -- fragment: joined as X .. stun count .. ** | no limit | tank qualification, times stunned
+ZO_CreateStringId("FURYSTANKTOOLS_STUNNED_N", "stunned **%d**") -- Discord post line end (Markdown), %d times stunned | no limit | tank qualification, times stunned
 ZO_CreateStringId("FURYSTANKTOOLS_BIGGEST_HIT_2", "Biggest hit **%s** %s (%s) · %s") -- Discord post line (Markdown): biggest hit, then stun count | no limit | tank qualification
 ZO_CreateStringId("FURYSTANKTOOLS_DEFENSE_2", "### Defense") -- Discord post line (Markdown) section heading | no limit | tank qualification, defensive stats
-ZO_CreateStringId("FURYSTANKTOOLS_CAP_3", " (cap)") -- fragment after a stat number when it is at the cap | no limit | resistance cap
+ZO_CreateStringId("FURYSTANKTOOLS_BOLD_VALUE_CAP", "**%s** (cap)") -- Discord post (Markdown), %s stat number at the cap | no limit | resistance cap
 ZO_CreateStringId("FURYSTANKTOOLS_HEALTH_PHYSICAL_SPELL_CRIT_RESIST_BLOCK", "Health **%s** · Physical %s · Spell %s · Crit resist **%s** · Block **%s**") -- Discord post line (Markdown): health, resists, block | no limit | tank qualification, defense
 ZO_CreateStringId("FURYSTANKTOOLS_KEPT_UP_BY_YOU_2", "### Kept up by you") -- Discord post line (Markdown) heading, buffs you kept up | no limit | tank qualification
 ZO_CreateStringId("FURYSTANKTOOLS_GEAR_2", "### Gear") -- Discord post line (Markdown) section heading | no limit | tank qualification, worn gear
 ZO_CreateStringId("FURYSTANKTOOLS_SKILLS_AND_STARS", "### Skills and stars") -- Discord post line (Markdown) section heading | no limit | skills, CP stars
-ZO_CreateStringId("FURYSTANKTOOLS_STARS", "**Stars** ") -- fragment: start of a line, followed by the slotted CP star names | no limit | champion points
+ZO_CreateStringId("FURYSTANKTOOLS_STARS_LIST", "**Stars** %s") -- Discord post line (Markdown), %s slotted CP star names | no limit | champion points
 ZO_CreateStringId("FURYSTANKTOOLS_MUNDUS_FOOD_ATTRIBUTES", "**Mundus** %s · **Food** %s · **Attributes** %d / %d / %d") -- Discord post line (Markdown): mundus, food, attributes | no limit | tank qualification
-ZO_CreateStringId("FURYSTANKTOOLS_VS_THE_MOST_ITS_SET_ALLOWS", "* vs. the most its set allows · ") -- fragment: footnote start, followed by Verify part | no limit | tank qualification, set uptime
-ZO_CreateStringId("FURYSTANKTOOLS_VERIFY_FTANK_VERIFY", "Verify: `/ftank verify ") -- fragment: joined as X .. code @account` (opens a code span) | no limit | tank qualification, verify command
+ZO_CreateStringId("FURYSTANKTOOLS_VS_THE_MOST_ITS_SET_ALLOWS_VERIFY", "* vs. the most its set allows · Verify: `/ftank verify %s %s`") -- Discord post footnote (Markdown) when a set effect is listed, %s code, %s @account | no limit | tank qualification, verify command
+ZO_CreateStringId("FURYSTANKTOOLS_VERIFY_FTANK_VERIFY_CODE", "Verify: `/ftank verify %s %s`") -- Discord post footnote (Markdown), %s code, %s @account | no limit | tank qualification, verify command
 ZO_CreateStringId("FURYSTANKTOOLS_PRESS_CTRL_C_THEN_PASTE_IT", "Press Ctrl+C, then paste it in Discord as one post. Add a screenshot of the card to the same post: it is harder to fake than text.") -- instruction text in the Copy for Discord popup | long, wraps | tank qualification
-ZO_CreateStringId("FURYSTANKTOOLS_LINE", " line") -- fragment: checkbox label suffix, joined as label .. X | ~40 chars total | tank meter lines
+ZO_CreateStringId("FURYSTANKTOOLS_LABEL_LINE", "%s line") -- checkbox label, %s line name | ~40 chars | tank meter lines
 ZO_CreateStringId("FURYSTANKTOOLS_CHARACTERS", "Characters") -- settings box (submenu) title, also used in code to keep it first | one line, ~40 chars | per-character settings
-ZO_CreateStringId("FURYSTANKTOOLS_CLICK_TO_SHOW_OR_HIDE_THE", "Click to show or hide the ") -- fragment: submenu tooltip, joined as X .. box name .. settings. .. tip | long, wraps | settings boxes
-ZO_CreateStringId("FURYSTANKTOOLS_SETTINGS", " settings. ") -- fragment: submenu tooltip, joined as Click to show or hide the .. name .. X | long, wraps | settings boxes
-ZO_CreateStringId("FURYSTANKTOOLS_SHOWS_THE", "Shows the ") -- fragment: tooltip, joined as X .. line name .. line on the meter... | long, wraps | tank meter lines
-ZO_CreateStringId("FURYSTANKTOOLS_LINE_ON_THE_METER_GREYED_OUT", " line on the meter. Greyed out while its part above is off.") -- fragment: tooltip, joined as Shows the .. line name .. X | long, wraps | tank meter lines
-ZO_CreateStringId("FURYSTANKTOOLS_SHOWS_THIS_LINE", "Shows this line. ") -- tooltip start, followed by the line's own tip | long, wraps | Battle Box lines
+ZO_CreateStringId("FURYSTANKTOOLS_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS", "Click to show or hide the %s settings. %s") -- settings box tooltip, %s box name, %s what the box is for | long, wraps | settings boxes
+ZO_CreateStringId("FURYSTANKTOOLS_SHOWS_THE_LINE_ON_THE_METER", "Shows the %s line on the meter. Greyed out while its part above is off.") -- tooltip, %s line name | long, wraps | tank meter lines
+ZO_CreateStringId("FURYSTANKTOOLS_SHOWS_THIS_LINE_TIP", "Shows this line. %s") -- settings tooltip, %s the line's own tip | long, wraps | Battle Box lines
 ZO_CreateStringId("FURYSTANKTOOLS_SHOWS_THIS_LINE_2", "Shows this line.") -- settings tooltip | long, wraps | Battle Box lines
 ZO_CreateStringId("FURYSTANKTOOLS_THE_PARTS_OF_THE_METER_EACH", "The parts of the meter. Each part has its lines right under it, so you can turn single lines off.") -- tooltip of a sub-heading in a settings box (guess) | long, wraps | tank meter parts
 ZO_CreateStringId("FURYSTANKTOOLS_SHOW_THE_TANK_METER", "Show the Tank meter") -- settings checkbox label, main switch | ~40-45 chars, wraps | tank meter
@@ -646,7 +611,6 @@ ZO_CreateStringId("FURYSTANKTOOLS_RESISTANCES", "Resistances") -- settings check
 ZO_CreateStringId("FURYSTANKTOOLS_PHYSICAL_AND_SPELL_RESISTANCE_THE_CAP", "Physical and spell resistance. The cap is 33,100 (50% less damage): white under the cap, green at it, yellow over it, red far over it (wasted stats). Starts turned off.") -- settings tooltip | long, wraps | resistance cap, tank meter
 ZO_CreateStringId("FURYSTANKTOOLS_HEALTH_AND_CRIT_RESISTANCE", "Health and crit resistance") -- settings checkbox label, meter part | ~40-45 chars, wraps | tank meter, health and crit resistance
 ZO_CreateStringId("FURYSTANKTOOLS_YOUR_MAXIMUM_HEALTH_AND_YOUR_CRITICAL", "Your maximum health and your critical resistance. Starts turned off.") -- settings tooltip | long, wraps | tank meter, max health and crit resistance
-ZO_CreateStringId("FURYSTANKTOOLS_BLOCK", "Block") -- settings checkbox label, meter part | ~40-45 chars, wraps | tank meter, blocking
 ZO_CreateStringId("FURYSTANKTOOLS_BLOCK_MITIGATION_HOW_MUCH_OF_A", "Block mitigation (how much of a hit your block stops; green at the 90% cap, red past it) and block cost. Starts turned off.") -- settings tooltip | long, wraps | block mitigation and block cost
 ZO_CreateStringId("FURYSTANKTOOLS_MITIGATION", "Mitigation") -- settings checkbox label, meter part | ~40-45 chars, wraps | tank meter, damage mitigation
 ZO_CreateStringId("FURYSTANKTOOLS_HOW_MUCH_OF_A_PHYSICAL_AND", "How much of a physical and of a spell hit you stop, and what a 100k hit becomes: not blocking / blocking. The same numbers as the tank page. Starts turned off.") -- settings tooltip | long, wraps | damage mitigation, tank meter
@@ -661,9 +625,7 @@ ZO_CreateStringId("FURYSTANKTOOLS_MISSED_BLOCKS_IN_THE_BATTLE_BOX", "Missed bloc
 ZO_CreateStringId("FURYSTANKTOOLS_ADDS_THE_MISSED_BLOCKS_LINE_TO", "Adds the missed-blocks line to the Battle Box: the big hits you took without blocking in this fight. What counts as big is set in Tank Toolset settings > Missed blocks. Starts turned off.") -- settings tooltip | long, wraps | Battle Box, missed blocks
 ZO_CreateStringId("FURYSTANKTOOLS_DEBUFF_UPTIME_IN_THE_BATTLE_BOX", "Debuff uptime in the Battle Box") -- settings checkbox label | ~40-45 chars, wraps | Battle Box, debuff uptime on the boss
 ZO_CreateStringId("FURYSTANKTOOLS_ADDS_HOW_MUCH_OF_THE_FIGHT", "Adds how much of the fight Major Breach, Minor Breach, Minor Vulnerability and Off Balance were on your target (the boss, or the enemy under your crosshair), from anyone in your group. Starts turned off.") -- settings tooltip | long, wraps | debuff uptime on the target
-ZO_CreateStringId("FURYSTANKTOOLS_TOOLS_FOR_TANKS_FTANK_OPENS_THE", "Tools for tanks. /ftank opens the tank page. Everything starts turned off: turn on what you want below. ") -- settings intro description, part 1 of 3 joined | long, wraps | Tank Toolset overview
-ZO_CreateStringId("FURYSTANKTOOLS_EACH_FEATURE_HAS_ITS_OWN_BOX_2", "Each feature has its own box: click its name to open it. ") -- settings intro description, part 2 of 3 joined | long, wraps | settings boxes
-ZO_CreateStringId("FURYSTANKTOOLS_NEW_HERE_START_HERE_WALKS_YOU", "New here? Start here walks you through the first setup, one step at a time.") -- settings intro description, part 3 of 3 joined | long, wraps | Start here guide
+ZO_CreateStringId("FURYSTANKTOOLS_TOOLS_FOR_TANKS_FTANK_OPENS_THE", "Tools for tanks. /ftank opens the tank page. Everything starts turned off: turn on what you want below. Each feature has its own box: click its name to open it. New here? Start here walks you through the first setup, one step at a time.") -- settings intro description | long, wraps | Tank Toolset overview, settings boxes, Start here guide
 ZO_CreateStringId("FURYSTANKTOOLS_START_HERE", "Start here") -- Start here window title (font 26) and settings button, half width | tight, ~14 chars | step-by-step guide
 ZO_CreateStringId("FURYSTANKTOOLS_A_STEP_BY_STEP_GUIDE_THROUGH", "A step-by-step guide through every part of Tank Toolset, with the real switches in it.\n(also /ftank start)") -- tooltip of the Start here button | long, wraps | step-by-step guide
 ZO_CreateStringId("FURYSTANKTOOLS_OPEN_THE_TANK_PAGE", "Open the tank page") -- LAM button, half width | tight, ~16 chars, cut off | tank page
@@ -688,7 +650,6 @@ ZO_CreateStringId("FURYSTANKTOOLS_SHAPE", "Shape") -- settings dropdown label | 
 ZO_CreateStringId("FURYSTANKTOOLS_WHAT_THE_WARNING_LOOKS_LIKE", "What the warning looks like.") -- settings dropdown tooltip | long, wraps | crosshair warning icon
 ZO_CreateStringId("FURYSTANKTOOLS_SIZE", "Size") -- settings slider label | ~40 chars | crosshair warning icon size
 ZO_CreateStringId("FURYSTANKTOOLS_HOW_BIG_THE_WARNING_ICON_IS", "How big the warning icon is.") -- settings slider tooltip | long, wraps | crosshair warning icon size
-ZO_CreateStringId("FURYSTANKTOOLS_COLOR", "Color") -- settings color picker label | ~40 chars | crosshair warning icon
 ZO_CreateStringId("FURYSTANKTOOLS_THE_COLOR_OF_THE_WARNING_ICON", "The color of the warning icon.") -- settings color picker tooltip | long, wraps | crosshair warning icon
 ZO_CreateStringId("FURYSTANKTOOLS_PLACE_ON_SCREEN", "Place on screen") -- settings box (submenu) title | one line, ~40 chars | moving addon windows; also quoted in tooltips
 ZO_CreateStringId("FURYSTANKTOOLS_MOVE_THE_CROSSHAIR_ICON_THE_METER", "Move the crosshair icon, the meter, the Battle Box, the taunt list, the Timers box and the combat warning.") -- settings box tooltip, joined after the Click to show.. fragments | long, wraps | moving addon windows
@@ -749,8 +710,8 @@ ZO_CreateStringId("FURYSTANKTOOLS_HOW_BIG_THE_TIMERS_BOX_IS", "How big the Timer
 ZO_CreateStringId("FURYSTANKTOOLS_CLOSES_THE_SETTINGS_AND_UNLOCKS_YOUR", "Closes the settings and unlocks your Tank Toolset windows (this box too) so you can drag them. Click Done or press Esc when you are done. Also /ftank move.") -- tooltip of the Move my windows button | long, wraps | moving addon windows
 ZO_CreateStringId("FURYSTANKTOOLS_COMBAT_WARNING", "Combat warning") -- guide step title and settings box name | one line, ~30 chars | block dodge interrupt warning
 ZO_CreateStringId("FURYSTANKTOOLS_A_BIG_BLOCK_DODGE_OR_INTERRUPT", "A big Block, Dodge or Interrupt word when the game gives that combat tip.") -- settings box tooltip, joined after the Click to show.. fragments | long, wraps | combat warning (block, dodge)
+ZO_CreateStringId("FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE_TIPS_OFF", "A big word in the middle of the screen (Block, Dodge, Interrupt and the like) whenever the game gives that combat tip. While it is on, the game's own small tip is not shown, so you see only this one. The game sends tips only with its own setting on: Settings > Combat > Active Combat Tips (Always is best).\n|cFF6B86The game's Active Combat Tips setting is Off right now, so no warning can show.|r") -- settings description text while the game's Active Combat Tips are Off; last line red | long, wraps | combat warning, game combat tips
 ZO_CreateStringId("FURYSTANKTOOLS_A_BIG_WORD_IN_THE_MIDDLE", "A big word in the middle of the screen (Block, Dodge, Interrupt and the like) whenever the game gives that combat tip. While it is on, the game's own small tip is not shown, so you see only this one. The game sends tips only with its own setting on: Settings > Combat > Active Combat Tips (Always is best).") -- settings description text | long, wraps | combat warning, game combat tips
-ZO_CreateStringId("FURYSTANKTOOLS_THE_GAME_S_ACTIVE_COMBAT_TIPS", "\n|cFF6B86The game's Active Combat Tips setting is Off right now, so no warning can show.|r") -- fragment appended to a settings description, red text | long, wraps | game combat tips setting
 ZO_CreateStringId("FURYSTANKTOOLS_SHOW_THE_COMBAT_WARNING", "Show the combat warning") -- settings checkbox label | ~40-45 chars, wraps | combat warning
 ZO_CreateStringId("FURYSTANKTOOLS_SHOWS_A_BIG_WORD_WHEN_THE", "Shows a big word when the game gives a combat tip, in place of the game's own small tip. Needs the game's Active Combat Tips setting (Settings > Combat) on. Starts turned off.") -- settings tooltip | long, wraps | combat warning
 ZO_CreateStringId("FURYSTANKTOOLS_HOW_BIG_THE_WARNING_IS_AND", "How big the warning is, and where.") -- tooltip of a sub-heading in a settings box (guess) | long, wraps | combat warning appearance
@@ -856,7 +817,7 @@ ZO_CreateStringId("FURYSTANKTOOLS_TAKEN", "Taken") -- taunt list window row text
 ZO_CreateStringId("FURYSTANKTOOLS_TAUNTS_READY_FOR_AREA_TAUNT", "Taunts   %d ready for area taunt") -- taunt list window title, %d = mob count | one line, ~35 chars | area taunts
 ZO_CreateStringId("FURYSTANKTOOLS_ON", "on") -- Timers box row value: debuff active, no timer | very tight, ~6 chars | boss debuffs
 ZO_CreateStringId("FURYSTANKTOOLS_OFF", "off") -- Timers box row value, red: debuff dropped | very tight, ~6 chars | boss debuffs
-ZO_CreateStringId("FURYSTANKTOOLS_IMMUNE_2", ": immune") -- fragment: joined as Off Balance .. X in Timers box row | ~10 chars | off balance immunity
+ZO_CreateStringId("FURYSTANKTOOLS_EFFECT_IMMUNE", "%s: immune") -- Timers box row, %s effect name (Off Balance) | ~22 chars | off balance immunity
 ZO_CreateStringId("FURYSTANKTOOLS_READY_2", "ready") -- Timers box row value, green: set proc ready | very tight, ~8 chars | proc sets
 ZO_CreateStringId("FURYSTANKTOOLS_OFF_BALANCE_IMMUNE", "Off Balance: immune") -- Timers box row label | tight, ~22 chars | boss debuffs and set procs (move preview, ESO status name)
 ZO_CreateStringId("FURYSTANKTOOLS_EXAMPLE_SET", "Example set") -- Timers box row label | tight, ~22 chars | boss debuffs and set procs (move preview)
@@ -944,5 +905,15 @@ ZO_CreateStringId("FURYSTANKTOOLS_A_TEST_OF_THE_COMBAT_WARNING", "A test of the 
 ZO_CreateStringId("FURYSTANKTOOLS_WARN_BLOCK", "Block") -- big center screen warning word | short, one word, large font | combat tip Block
 
 -- Tank page, Damage you take: the kind of hit inside "How much of a ... hit you don't take." and "100,000 ... hit becomes"
-ZO_CreateStringId("FURYSTANKTOOLS_WORD_PHYSICAL", "physical") -- short word for physical damage, used in the damage taken section text | short, one word | damage types
-ZO_CreateStringId("FURYSTANKTOOLS_WORD_SPELL", "spell") -- short word for spell (magic) damage, used in the damage taken section text | short, one word | damage types
+ZO_CreateStringId("FURYSTANKTOOLS_N100_000_PHYSICAL_HIT_BECOMES", "100,000 physical hit becomes") -- row label on the tank page, shown pushed in under Physical damage stopped | ~29 chars, cut with ... | mitigation
+ZO_CreateStringId("FURYSTANKTOOLS_N100_000_SPELL_HIT_BECOMES", "100,000 spell hit becomes") -- row label on the tank page, shown pushed in under Spell damage stopped | ~29 chars, cut with ... | mitigation
+-- 2026.12.20.02: synergies you give count on the Qualification Card
+ZO_CreateStringId("FURYSTANKTOOLS_SYNERGIES_COUNT_TOO", "Synergies you give count too, like buffs and debuffs: a synergy is up for 20 seconds after each cast of the skill that offers it, because each player can take a synergy once every 20 seconds. A fresh one every 20 seconds is 100%.") -- Start here guide line and Qualification test window note | long, wraps | synergies on the card
+ZO_CreateStringId("FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS_CLOSEST", "Not %s: it needs %d buffs, debuffs or synergies at %s or more, you had %d. Closest: %s.") -- line on the card why the next tier was missed, %s tier, %d count, %s percent, %d count, %s list | wraps | Qualification Card
+ZO_CreateStringId("FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS", "Not %s: it needs %d buffs, debuffs or synergies at %s or more, you had %d.") -- line on the card why the next tier was missed, %s tier, %d count, %s percent, %d count | wraps | Qualification Card
+ZO_CreateStringId("FURYSTANKTOOLS_ONLY_EFFECTS_SYN", "Only effects you put up count: debuffs on the boss, buffs on you that your skills or sets give the group, and synergies you give (up 20 s after each cast).") -- note below the buffs list on the card | wraps | Qualification Card
+ZO_CreateStringId("FURYSTANKTOOLS_ONLY_EFFECTS_SYN_WORN_SET", "Only effects you put up count: debuffs on the boss, buffs on you that your skills or sets give the group, and synergies you give (up 20 s after each cast). * A worn set lets it be up only part of the time (like 12 s of every 15 s): judged against that most.") -- note below the buffs list on the card | wraps | Qualification Card
+ZO_CreateStringId("FURYSTANKTOOLS_NO_EFFECTS_SYN", "No buffs, debuffs or synergies of yours were seen in this fight. Only effects you put up count: debuffs on the boss, buffs on you that your skills or sets give the group, and synergies you give.") -- note below the buffs list on the card | wraps | Qualification Card
+ZO_CreateStringId("FURYSTANKTOOLS_OF_THEIR_EFFECTS_AT", "%d of their buffs, debuffs or synergies at %s or more") -- line in the verify result, their = the card owner, %d count, %s percent | no limit | card verification
+ZO_CreateStringId("FURYSTANKTOOLS_SYNERGIES_YOU_GAVE", "Synergies you gave") -- row label in fight details, Stuns and synergies | ~30 chars | synergies
+ZO_CreateStringId("FURYSTANKTOOLS_SYNERGIES_YOU_GAVE_TIP", "Your casts of skills that offer a synergy. The game doesn't tell addons who took them.") -- hover tip on the Synergies you gave row | wraps | synergies

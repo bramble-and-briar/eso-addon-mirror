@@ -14,7 +14,8 @@
 --                 (Shell.Open's options.host), or with none named as the add-on's own scene pushed over the menu on
 --                 show; there only with no interaction under way (a scene shown would end it) and room for the push
 --                 (PUSH_MB). Where the page cannot open, the item's card, by the action `card` (from handed on: its
---                 `given` words the card's Here line); where the facts hold nothing of the item, neither. Returns
+--                 `given` words the card's Here line); where the facts hold nothing of the item, neither, and the
+--                 card's refusal tells him so. Returns
 --                 true where the page opened; else one `ui U22` line says why, from where (from.name). So Square held
 --                 is View Listings by one rule wherever the add-on meets an item, its own rows by viewListings
 -- (The card is the action `card`, in features/item/Card.lua.)
@@ -64,12 +65,11 @@ local function ListingsOf(link, from)
     end
     why = "the screen did not open" .. (from.host and " inside " .. from.host or "")
   end
-  local card = item and Actions.Get("card")
-  if card then
-    card.run(link, from)
-  end
+  -- (The card refuses an item the facts hold nothing of, and tells him so itself: features/item/Card.lua.)
+  local card = Actions.Get("card")
+  local carded = card ~= nil and card.run(link, from) ~= false
   Log.Add("ui U22", "View Listings from %s: %s: %s", tostring(from.name), why,
-    card and "the item's card instead" or "and no card to show")
+    carded and "the item's card instead" or "and no card to show")
   return false
 end
 

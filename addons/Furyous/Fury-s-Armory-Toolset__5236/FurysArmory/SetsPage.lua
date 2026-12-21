@@ -220,11 +220,11 @@ function A.SetRowEnter(row)
     if data.mode == "groups" then
         lines[#lines + 1] = GetString(FURYSARMORY_SETS_2) .. (#data.names > 0 and table.concat(data.names, ", ") or GetString(FURYSARMORY_NONE))
     else
-        lines[#lines + 1] = GetString(FURYSARMORY_TYPE) .. data.locText
+        lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_TYPE_3), tostring(data.locText))
         lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_PIECES_3), data.pieces)
         for _, line in ipairs(A.SetPieceLines(A.Sets()[data.id])) do lines[#lines + 1] = "   " .. line end
     end
-    lines[#lines + 1] = GetString(FURYSARMORY_TAGS) .. A.TagText(data)
+    lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_TAGS_3), tostring(A.TagText(data)))
     if data.on then lines[#lines + 1] = GetString(FURYSARMORY_ALL_OF_IT_IS_ON_NOW) end
     lines[#lines + 1] = GetString(FURYSARMORY_DOUBLE_CLICK_TO_WEAR_IT)
     T().ShowTip(row, { title = data.name, text = table.concat(lines, "\n") })
@@ -280,7 +280,7 @@ local function Delete()
     if mode == "groups" then
         local group = id and A.Groups()[id]
         if not group then return end
-        T().Confirm(GetString(FURYSARMORY_DELETE), GetString(FURYSARMORY_DELETE_THE_GROUP) .. group.name .. GetString(FURYSARMORY_ITS_GEAR_SETS_STAY_THIS_CAN), GetString(FURYSARMORY_DELETE), function()
+        T().Confirm(GetString(FURYSARMORY_DELETE), zo_strformat(GetString(FURYSARMORY_DELETE_THE_GROUP_ITS_GEAR_SETS_STAY), tostring(group.name)), GetString(FURYSARMORY_DELETE), function()
             A.Groups()[id] = nil
             A.Msg(GetString(FURYSARMORY_DELETED_THE_GROUP) .. group.name .. ".")
             pickedId.groups = nil
@@ -308,8 +308,8 @@ local function Delete()
         if Holds(var.sets) then users[#users + 1] = var.name end
     end
     table.sort(users)
-    local text = GetString(FURYSARMORY_DELETE_THE_GEAR_SET) .. set.name .. GetString(FURYSARMORY_FOR_ALL_YOUR_CHARACTERS_ITS_PIECES)
-    if #users > 0 then text = text .. GetString(FURYSARMORY_IT_LEAVES) .. table.concat(users, ", ") .. GetString(FURYSARMORY_VARIATIONS_ON_YOUR_OTHER_CHARACTERS_DROP) end
+    local text = zo_strformat(GetString(FURYSARMORY_DELETE_THE_GEAR_SET_FOR_ALL_YOUR), tostring(set.name))
+    if #users > 0 then text = zo_strformat(GetString(FURYSARMORY_IT_LEAVES_VARIATIONS_ON_YOUR_OTHER_CHARACTERS), tostring(text), table.concat(users, ", ")) end
     T().Confirm(GetString(FURYSARMORY_DELETE), text, GetString(FURYSARMORY_DELETE), function()
         local function Drop(list)
             for i = #(list or {}), 1, -1 do
@@ -371,6 +371,10 @@ function ShowPage(which)
     T().HideTip()
     A.HideSetWindows()
     if sets then
+        -- 2026.12.19.32: build the set and group editors now, a piece per frame, so the first
+        -- New/Edit click opens them at once
+        A.PrebuildSetEdit()
+        A.PrebuildGroupEdit()
         A.RoleOff()   -- the role pick belongs to the Variations page
         search.edit:SetText("")
         A.RefreshSets(true)
@@ -459,6 +463,7 @@ function A.BuildSetsPage(window)
     ZO_ScrollList_AddDataType(list, ROW_TYPE, "FurysArmorySetRow", ROW_H, SetupRow)
     ZO_ScrollList_AddDataType(list, GROUP_TYPE, "FurysArmoryGroup", GROUP_H, SetupGroup)
     ZO_ScrollList_EnableHighlight(list, "ZO_ThinListHighlight")
+    ZO_ScrollList_AddCommitOnHeightChange(list)   -- 2026.12.20.04: the window can be resized
 
     local prev
     for _, def in ipairs(BUTTONS) do

@@ -17,20 +17,6 @@ KRT.KSPI = {
 }
 
 -- =========================================================
--- SavedVariables Accessor
--- =========================================================
-
--- Retrieves the SavedVariables table for KSPI.
-function KRT.KSPI:SV()
-    return KRT.GetModuleSV(self.id, self.defaults)
-end
-
--- Convenient local accessor shorthand for KRT.KSPI:SV()
-local function SV()
-    return KRT.KSPI:SV()
-end
-
--- =========================================================
 -- Engine CVar Handlers (Directly modifies UserSettings.txt)
 -- =========================================================
 
@@ -51,8 +37,13 @@ end
 -- Synchronizes the active engine CVar state with the user's saved preference.
 -- Defaults to true (skip intro) if the saved variable is not explicitly false.
 function KRT.KSPI:SyncCVar()
-    local sv = SV()
-    local skip = (sv and sv.skipIntro ~= nil) and sv.skipIntro or DEFAULTS.kspi.skipIntro
+    local sv = self:SV()
+    local skip
+    if sv and sv.skipIntro ~= nil then
+        skip = sv.skipIntro
+    else
+        skip = DEFAULTS.kspi.skipIntro
+    end
     ApplyCVar(skip)
 end
 
@@ -84,8 +75,8 @@ end
 --   * On first load (sv.skipIntro == nil), reads the current engine CVar state
 --     via IsIntroSkipped() so it preserves existing user settings from UserSettings.txt.
 --   * Calls SyncCVar() to ensure UserSettings.txt matches the addon's saved setting.
-function KRT.KSPI:Initialize()
-    local sv = self:SV()
+function KRT.KSPI:OnInitialize(sv)
+    sv = sv or self:SV()
     if not sv then return end
 
     if sv.skipIntro == nil then
@@ -117,14 +108,14 @@ function KRT.KSPI:GetLAMSubmenu()
                 name = "Skip Pregame Intro",
                 tooltip = "When ON, skips startup logo videos directly to the login screen. When OFF, restores standard intro videos.",
                 getFunc = function()
-                    local sv = SV()
+                    local sv = self:SV()
                     if sv and sv.skipIntro ~= nil then
                         return sv.skipIntro
                     end
                     return DEFAULTS.kspi.skipIntro
                 end,
                 setFunc = function(val)
-                    local sv = SV()
+                    local sv = self:SV()
                     if sv then
                         sv.skipIntro = val
                     end
@@ -162,4 +153,4 @@ end
 -- =========================================================
 
 -- Registers the module with KRT's core lifecycle and settings orchestrator.
-KRT:RegisterModule(KRT.KSPI)
+KRT:DefineModule(KRT.KSPI)

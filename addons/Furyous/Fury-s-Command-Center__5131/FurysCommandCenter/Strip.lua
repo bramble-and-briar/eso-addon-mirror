@@ -76,12 +76,12 @@ end
 
 local function AddonMenu(control, entry)
     ClearMenu()
-    Item(GetString(FURYSCOMMANDCENTER_OPEN_2) .. entry.name, entry.open)
+    Item(zo_strformat(GetString(FURYSCOMMANDCENTER_OPEN_ADDON), entry.name), entry.open)
     -- 1.0.28: the addon's own choices (entry.menu, e.g. a switch for the whole addon)
     if entry.menu then
         for _, item in ipairs(entry.menu()) do Item(item[1], item[2]) end
     end
-    if entry.settings then Item(entry.name .. GetString(FURYSCOMMANDCENTER_SETTINGS), entry.settings) end
+    if entry.settings then Item(zo_strformat(GetString(FURYSCOMMANDCENTER_ADDON_SETTINGS), entry.name), entry.settings) end
     Item(GetString(FURYSCOMMANDCENTER_TAKE_THIS_BUTTON_OFF_THE_STRIP), function() CC.SetLauncherOn(entry, false) end)
     StripItems()
     ShowMenu(control)
@@ -90,7 +90,7 @@ end
 local function TileMenu(control, tile)
     local entry = CC.addons[tile.addon]
     ClearMenu()
-    Item(GetString(FURYSCOMMANDCENTER_OPEN_3) .. tile.name, function() CC.OpenTile(tile) end)
+    Item(zo_strformat(GetString(FURYSCOMMANDCENTER_OPEN_TILE), tile.name), function() CC.OpenTile(tile) end)
     -- the tile's own extra choices, e.g. one per guild
     if tile.menu then
         for _, item in ipairs(tile.menu()) do Item(item[1], item[2]) end
@@ -98,7 +98,7 @@ local function TileMenu(control, tile)
     if entry and entry.menu and entry.menu ~= tile.menu then
         for _, item in ipairs(entry.menu()) do Item(item[1], item[2]) end
     end
-    if entry and entry.settings then Item(entry.name .. GetString(FURYSCOMMANDCENTER_SETTINGS), entry.settings) end
+    if entry and entry.settings then Item(zo_strformat(GetString(FURYSCOMMANDCENTER_ADDON_SETTINGS), entry.name), entry.settings) end
     Item(GetString(FURYSCOMMANDCENTER_TAKE_THIS_TILE_OFF_THE_STRIP), function() CC.SetTileOn(tile, false) end)
     StripItems()
     ShowMenu(control)
@@ -196,7 +196,7 @@ local function HomeButton()
         end
         local n = CC.UnreadCount()
         if n > 0 then
-            lines[#lines + 1] = string.format(GetString(FURYSCOMMANDCENTER_UNREAD_IN_THE_INBOX_CLICK_TO), n, n == 1 and (GetString(FURYSCOMMANDCENTER_MESSAGE)) or GetString(FURYSCOMMANDCENTER_MESSAGES))
+            lines[#lines + 1] = string.format(n == 1 and GetString(FURYSCOMMANDCENTER_N_UNREAD_MESSAGE_IN_THE_INBOX) or GetString(FURYSCOMMANDCENTER_N_UNREAD_MESSAGES_IN_THE_INBOX), n)
             local shown = 0
             for _, item in ipairs(CC.InboxList()) do
                 if item.unread then
@@ -501,7 +501,7 @@ end
 local function FlyButtonEntered(self)
     local tile = self:GetParent().furyTile
     local tip = tile.action and tile.action.tip or CC.TileTip(tile)
-    T.ShowTipAt(self, (tip and tip ~= "") and tip or (GetString(FURYSCOMMANDCENTER_OPENS) .. tile.name .. "."), LEFT, self, RIGHT, 8, 0)
+    T.ShowTipAt(self, (tip and tip ~= "") and tip or zo_strformat(GetString(FURYSCOMMANDCENTER_OPENS_NAME), tile.name), LEFT, self, RIGHT, 8, 0)
 end
 
 local function FlyRow(i)
@@ -566,7 +566,7 @@ local function FillFlyout(entry)
     local needs, worst = GroupCount(entry)
     fly.furyName:SetText(entry.name)
     if needs > 0 then
-        fly.furyState:SetText(needs == 1 and (GetString(FURYSCOMMANDCENTER_N1_NEEDS_YOU)) or (needs .. GetString(FURYSCOMMANDCENTER_NEED_YOU)))
+        fly.furyState:SetText(needs == 1 and (GetString(FURYSCOMMANDCENTER_N1_NEEDS_YOU)) or zo_strformat(GetString(FURYSCOMMANDCENTER_N_NEED_YOU), tostring(needs)))
         T.Paint(fly.furyState, LEVEL_COLOR[worst] or T.WARN)
     else
         fly.furyState:SetText(#CC.CardTiles(entry) > 0 and (GetString(FURYSCOMMANDCENTER_ALL_CLEAR)) or "")
@@ -591,7 +591,7 @@ local function FillFlyout(entry)
         end
     end
     local hint = ClickHint(entry)
-    if #lines > shown then hint = GetString(FURYSCOMMANDCENTER_AND_2) .. (#lines - shown) .. GetString(FURYSCOMMANDCENTER_MORE_IN_THE_COMMAND_CENTER_WINDOW) .. hint end
+    if #lines > shown then hint = zo_strformat(GetString(FURYSCOMMANDCENTER_AND_N_MORE_IN_THE_COMMAND_CENTER_WINDOW), tostring(#lines - shown), hint) end
     fly.furyFoot:SetText(hint)
     fly:SetHeight(40 + shown * FLY_ROW + 10 + fly.furyFoot:GetTextHeight() + 8)
 end

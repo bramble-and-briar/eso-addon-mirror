@@ -22,7 +22,7 @@
     "LFDeconstructor"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5230/",
-  "fingerprint": "c6d841a594265f21b242ebbac7b64304ef20f34bcd5c907237ecf553da17b8ea",
+  "fingerprint": "753a8d6d7d637a70cffd72c0be3d589aecb4ad730e284db91956174cc4531a2f",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19378.jpg",
     "https://cdn-eso.mmoui.com/preview/pvw19379.jpg"
@@ -33,11 +33,11 @@
   "source_id": "5230",
   "source_url": "https://www.esoui.com/downloads/info5230-LFDeconstructor.html",
   "stats": {
-    "downloads": 13,
+    "downloads": 40,
     "favorites": 0,
-    "monthly_downloads": 8
+    "monthly_downloads": 39
   },
   "title": "LFDeconstructor",
-  "updated_at": 1797231734000,
-  "version": "0.1.0"
+  "updated_at": 1797775964000,
+  "version": "0.2.0"
 }

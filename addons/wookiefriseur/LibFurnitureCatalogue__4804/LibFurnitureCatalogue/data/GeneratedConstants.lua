@@ -2,49 +2,8 @@
 
 LFCGeneratedConstants={
   ["containerKinds"]={"books","folio"},
-  ["currencyDefaults"]={
-    [0]=1, -- default
-    [2]=2, -- pvp_vendor
-    [3]=4, -- writ_vendor
-    [7]=6, -- crown_crate
-    [8]=5, -- crown_store
-  },
-  ["format"]=1,
+  ["format"]=2,
   ["ids"]={
-    ["book_containers"]={
-      ["NOTHING_EYES"]=1,
-      ["REPRINT_ALIKR"]=2,
-      ["REPRINT_AURIDON"]=3,
-      ["REPRINT_BANGKORAI"]=4,
-      ["REPRINT_BIOGRAPHIES"]=5,
-      ["REPRINT_COLDHARBOUR"]=6,
-      ["REPRINT_DAEDRIC_PRINCES"]=7,
-      ["REPRINT_DESHAAN"]=8,
-      ["REPRINT_DIVINES"]=9,
-      ["REPRINT_DUNGEON_LORE"]=10,
-      ["REPRINT_DWEMER"]=11,
-      ["REPRINT_EASTMARCH"]=12,
-      ["REPRINT_EYEVEA"]=13,
-      ["REPRINT_GLENUMBRA"]=14,
-      ["REPRINT_GRAHTWOOD"]=15,
-      ["REPRINT_GREENSHADE"]=16,
-      ["REPRINT_LEGENDS_OF_NIRN"]=17,
-      ["REPRINT_LITERATURE"]=18,
-      ["REPRINT_MAGIC_MAGICKA"]=19,
-      ["REPRINT_MALABAL_TOR"]=20,
-      ["REPRINT_MYTHS_MUNDUS"]=21,
-      ["REPRINT_OBLIVION_LORE"]=22,
-      ["REPRINT_POETRY_SONG"]=23,
-      ["REPRINT_REAPERS_MARCH"]=24,
-      ["REPRINT_RIFT"]=25,
-      ["REPRINT_RIVENSPIRE"]=26,
-      ["REPRINT_SHADOWFEN"]=27,
-      ["REPRINT_STONEFALLS"]=28,
-      ["REPRINT_STORMHAVEN"]=29,
-      ["REPRINT_TAMRIEL_HISTORY"]=30,
-      ["TEMPLE_DOCTRINE"]=31,
-      ["TRUTH_IN_SEQUENCE"]=32,
-    },
     ["bundles"]={
       ["BITTERMERCY"]=7, -- Spear of Bitter Mercy Style
       ["CHRYSAMERE"]=8, -- Chrysamere Style
@@ -57,40 +16,8 @@ LFCGeneratedConstants={
       ["RAZOR"]=5, -- Mehrunes' Razor
       ["STABLE"]=6, -- Steadfast Stablemaster Bundle
     },
-    ["companions"]={["AZANDAR"]=1,["EMBER"]=2,["ISOBEL"]=3,["SHARP_AS_NIGHT"]=4,["TANLORIN"]=5,["ZERITH_VAR"]=6},
-    ["containers"]={
-      ["ASHLANDER_COFFER"]=1,
-      ["BLACKWOOD_FOLIO"]=2,
-      ["BOONBOX"]=3,
-      ["CRAFTER_FOLIO"]=4,
-      ["DARKELF_FOLIO"]=5,
-      ["DEADLANDS_FOLIO"]=6,
-      ["DRAGONHOLD_FOLIO"]=7,
-      ["EBONHEART_FOLIO"]=8,
-      ["ELSWEYRCOFFER"]=9,
-      ["ELSWEYR_FOLIO"]=10,
-      ["GALEN_FOLIO"]=11,
-      ["HIGHISLE_FOLIO"]=12,
-      ["JESTERBOX"]=13,
-      ["JUBILEEBOX"]=14,
-      ["LEGIONZEROBOX"]=15,
-      ["MARKARTH_FOLIO"]=16,
-      ["MORROWIND_FOLIO"]=17,
-      ["NECROM_FOLIO"]=18,
-      ["NEWLIFEBOX"]=19,
-      ["PLUNDERSKULL"]=20,
-      ["POUCH"]=21,
-      ["SKYRIM_FOLIO"]=22,
-      ["SOLSTICE_FOLIO"]=23,
-      ["SUMMERSET_FOLIO"]=24,
-      ["TOMEHOLD_FOLIO"]=25,
-      ["TRIBAL_TREASURE_CRATE"]=26,
-      ["UNDAUNTEDBOX"]=27,
-      ["WEALD2_FOLIO"]=28,
-      ["WEALD_FOLIO"]=29,
-      ["ZENITHARPARCEL"]=30,
-    },
     ["crates"]={
+      ["AETHERIUS"]=41, -- Aetherius
       ["AKA_ALDU"]=7, -- Akatosh vs. Alduin
       ["ALLMAKER"]=12, -- All-Maker
       ["ANU_PAD"]=3, -- Anu vs. Padomay
@@ -132,35 +59,6 @@ LFCGeneratedConstants={
       ["WRAITH"]=17, -- Wraithtide
       ["XANMEER"]=32, -- Xanmeer
     },
-    ["crown_store_subtypes"]={["housing_editor"]=1},
-    ["currencies"]={
-      ["AP"]=2,
-      ["ARCHIVAL_FORTUNES"]=9,
-      ["CROWNS"]=5,
-      ["CROWN_GEMS"]=6,
-      ["GOLD"]=1,
-      ["SEALS"]=7,
-      ["TEL_VAR"]=3,
-      ["TRADE_BARS"]=10,
-      ["UNDAUNTED_KEYS"]=8,
-      ["WRIT_VOUCHERS"]=4,
-    },
-    ["drop_subtypes"]={
-      ["cabinet"]=13,
-      ["chest"]=1,
-      ["dark_brotherhood"]=10,
-      ["fish"]=3,
-      ["harvest"]=6,
-      ["lorebook"]=11,
-      ["mob"]=7,
-      ["pickpocket"]=5,
-      ["safebox"]=2,
-      ["scryable"]=8,
-      ["steal"]=4,
-      ["tales_of_tribute"]=9,
-      ["wardrobe"]=12,
-    },
-    ["dungeon_drop_subtypes"]={["chest"]=1},
     ["events"]={
       ["ANNIVERSARY"]=1, -- Anniversary Jubilee
       ["BLACKWOOD"]=2, -- Bounties of Blackwood
@@ -179,41 +77,6 @@ LFCGeneratedConstants={
       ["WITCHES"]=14, -- Witches Festival
       ["WRITHING"]=15, -- Writhing Wall
       ["ZENITHAR"]=16, -- Zeal of Zenithar
-    },
-    ["item_sources"]={
-      ["ACHIEVEMENT"]=33,
-      ["ANTIQUITY"]=24,
-      ["BAZAAR"]=19,
-      ["CHEST"]=27,
-      ["COLL_MERCH"]=22,
-      ["CRAFTING"]=3,
-      ["CRAFTING_KNOWN"]=4,
-      ["CRAFTING_UNKNOWN"]=5,
-      ["CROWN"]=9,
-      ["DROP"]=14,
-      ["DUNGEON"]=25,
-      ["EDITOR"]=23,
-      ["FAVE"]=2,
-      ["FESTIVAL_DROP"]=18,
-      ["FISHING"]=16,
-      ["GUILDSTORE"]=17,
-      ["HARVEST"]=26,
-      ["HOME_GOODS"]=32,
-      ["IGNORED"]=31,
-      ["JUSTICE"]=15,
-      ["LUXURY"]=11,
-      ["NONE"]=1,
-      ["OTHER"]=12,
-      ["PICKPOCKET"]=29,
-      ["PVP"]=7,
-      ["QUEST"]=28,
-      ["ROLIS"]=13,
-      ["RUMOUR"]=10,
-      ["STEAL_CONTAINER"]=30,
-      ["TELVAR"]=21,
-      ["TOMES"]=20,
-      ["VENDOR"]=6,
-      ["WRIT_VENDOR"]=8,
     },
     ["locations"]={
       ["ALIKR"]=1,
@@ -276,54 +139,6 @@ LFCGeneratedConstants={
       ["WEALD"]=56,
       ["WROTHGAR"]=57,
       ["WSKYRIM"]=58,
-    },
-    ["npc_classes"]={
-      ["CLASS_ALCHEMIST"]=1,
-      ["CLASS_ARTISAN"]=2,
-      ["CLASS_ASSASSIN"]=3,
-      ["CLASS_BARD"]=4,
-      ["CLASS_BEGGAR"]=5,
-      ["CLASS_CHEF"]=6,
-      ["CLASS_CIVIL_SERVANT"]=7,
-      ["CLASS_CLOTHIER"]=8,
-      ["CLASS_COMMONER"]=9,
-      ["CLASS_CRAFTER"]=10,
-      ["CLASS_CULTIST"]=11,
-      ["CLASS_DAEDRA"]=12,
-      ["CLASS_DRUNKARD"]=13,
-      ["CLASS_FARMER"]=14,
-      ["CLASS_FIGHTER"]=15,
-      ["CLASS_FISHER"]=16,
-      ["CLASS_GATHERER"]=17,
-      ["CLASS_GHOST"]=18,
-      ["CLASS_GUARD"]=19,
-      ["CLASS_HEALER"]=20,
-      ["CLASS_HUNTER"]=21,
-      ["CLASS_LABORER"]=22,
-      ["CLASS_MAGE"]=23,
-      ["CLASS_MERCHANT"]=24,
-      ["CLASS_NOBLE"]=25,
-      ["CLASS_NUDE"]=26,
-      ["CLASS_ORDINATOR"]=27,
-      ["CLASS_OUTLAW"]=28,
-      ["CLASS_PILGRIM"]=29,
-      ["CLASS_PRIEST"]=30,
-      ["CLASS_PRISONER"]=31,
-      ["CLASS_PROVISIONER"]=32,
-      ["CLASS_SAILOR"]=33,
-      ["CLASS_SCHOLAR"]=34,
-      ["CLASS_SERVANT"]=35,
-      ["CLASS_SKELETON"]=36,
-      ["CLASS_SLAVE"]=37,
-      ["CLASS_SMITH"]=38,
-      ["CLASS_SOLDIER"]=39,
-      ["CLASS_STUDENT"]=40,
-      ["CLASS_THIEF"]=41,
-      ["CLASS_VAMPIRE"]=42,
-      ["CLASS_WARRIOR"]=43,
-      ["CLASS_WATCHMEN"]=44,
-      ["CLASS_WEREWOLF"]=45,
-      ["CLASS_WOODWORKER"]=46,
     },
     ["npc_groups"]={
       ["ENEMY_RND"]=1, -- random mobs
@@ -414,37 +229,13 @@ LFCGeneratedConstants={
       ["VVARDENFELL_VIVEC_SDI"]=23, -- Saint Delyn Inn
       ["WSKYRIM_SOLI_DH"]=24, -- Solitude, Dragon's Hearth
     },
-    ["quest_reward_subtypes"]={["daily"]=1},
-    ["rarities"]={["common"]=1,["extremely_rare"]=3,["rare"]=2},
     ["skill_lines"]={["FIGHTERS"]=1,["LEGERDEMAIN"]=2,["MAGES"]=3,["PSIJIC"]=4,["UNDAUNTED"]=5},
-    ["source_types"]={
-      ["companion"]=14,
-      ["container"]=17,
-      ["crown_crate"]=7,
-      ["crown_store"]=8,
-      ["drop"]=10,
-      ["dungeon_drop"]=12,
-      ["event_drop"]=5,
-      ["event_vendor"]=6,
-      ["guild_gift"]=15,
-      ["housing"]=13,
-      ["ignored"]=19,
-      ["luxury"]=4,
-      ["pvp_vendor"]=2,
-      ["quest_reward"]=11,
-      ["recipe"]=9,
-      ["rumour"]=18,
-      ["tome_pack"]=16,
-      ["vendor"]=1,
-      ["writ_vendor"]=3,
-    },
     ["tome_packs"]={
       ["ARMOR"]=1, -- Armor Principles
       ["DAWN"]=2, -- Dawn and Dusk
       ["LOGIC"]=3, -- Study of Wisdom and Logic
       ["UNDERCROFT"]=4, -- Undercroft Bundle
     },
-    ["vendor_subtypes"]={["achievement"]=1,["home_goods"]=2,["other"]=3},
     ["vendors"]={
       ["AF"]=1, -- Achievement Furnisher
       ["ALCHEMISTS"]=2, -- alchemists
@@ -515,40 +306,6 @@ LFCGeneratedConstants={
     },
   },
   ["metadata"]={
-    ["book_containers"]={
-      [1]={["item"]=145596}, -- NOTHING_EYES
-      [2]={["item"]=120381}, -- REPRINT_ALIKR
-      [3]={["item"]=120401}, -- REPRINT_AURIDON
-      [4]={["item"]=120380}, -- REPRINT_BANGKORAI
-      [5]={["item"]=120385}, -- REPRINT_BIOGRAPHIES
-      [6]={["item"]=120405}, -- REPRINT_COLDHARBOUR
-      [7]={["item"]=120384}, -- REPRINT_DAEDRIC_PRINCES
-      [8]={["item"]=120399}, -- REPRINT_DESHAAN
-      [9]={["item"]=120386}, -- REPRINT_DIVINES
-      [10]={["item"]=120387}, -- REPRINT_DUNGEON_LORE
-      [11]={["item"]=120388}, -- REPRINT_DWEMER
-      [12]={["item"]=120398}, -- REPRINT_EASTMARCH
-      [13]={["item"]=120383}, -- REPRINT_EYEVEA
-      [14]={["item"]=120377}, -- REPRINT_GLENUMBRA
-      [15]={["item"]=120402}, -- REPRINT_GRAHTWOOD
-      [16]={["item"]=120403}, -- REPRINT_GREENSHADE
-      [17]={["item"]=120389}, -- REPRINT_LEGENDS_OF_NIRN
-      [18]={["item"]=120390}, -- REPRINT_LITERATURE
-      [19]={["item"]=120391}, -- REPRINT_MAGIC_MAGICKA
-      [20]={["item"]=120397}, -- REPRINT_MALABAL_TOR
-      [21]={["item"]=120392}, -- REPRINT_MYTHS_MUNDUS
-      [22]={["item"]=120393}, -- REPRINT_OBLIVION_LORE
-      [23]={["item"]=120394}, -- REPRINT_POETRY_SONG
-      [24]={["item"]=120404}, -- REPRINT_REAPERS_MARCH
-      [25]={["item"]=120400}, -- REPRINT_RIFT
-      [26]={["item"]=120379}, -- REPRINT_RIVENSPIRE
-      [27]={["item"]=120382}, -- REPRINT_SHADOWFEN
-      [28]={["item"]=120396}, -- REPRINT_STONEFALLS
-      [29]={["item"]=120378}, -- REPRINT_STORMHAVEN
-      [30]={["item"]=120395}, -- REPRINT_TAMRIEL_HISTORY
-      [31]={["item"]=126792}, -- TEMPLE_DOCTRINE
-      [32]={["item"]=134547}, -- TRUTH_IN_SEQUENCE
-    },
     ["bundles"]={
       [1]={["si"]="SI_FURC_ITEMPACK_DWEMER"}, -- DWEMER - Dwemer
       [2]={["si"]="SI_FURC_ITEMPACK_EBONY"}, -- EBONY - Ebony Blade Style
@@ -561,7 +318,6 @@ LFCGeneratedConstants={
       [9]={["si"]="SI_FURC_ITEMPACK_FEARSTRUCK"}, -- FEARSTRUCK - Fearstruck Style
       [10]={["si"]="SI_FURC_ITEMPACK_DAWNBREAKER"}, -- DAWNBREAKER - Dawnbreaker Style
     },
-    ["companions"]={},
     ["containers"]={
       [1]={["item"]=126030}, -- ASHLANDER_COFFER
       [2]={["item"]=190121}, -- BLACKWOOD_FOLIO
@@ -635,11 +391,8 @@ LFCGeneratedConstants={
       [38]={["crate"]=4}, -- DWEMER - Dwarven
       [39]={["crate"]=2}, -- WILD_HUNT - Wild Hunt
       [40]={["crate"]=68}, -- HARBINGERS - Harbingers of the Divine
+      [41]={["crate"]=71}, -- AETHERIUS - Aetherius
     },
-    ["crown_store_subtypes"]={},
-    ["currencies"]={},
-    ["drop_subtypes"]={},
-    ["dungeon_drop_subtypes"]={},
     ["events"]={
       [1]={["si"]="SI_FURC_EVENT_ANNIVERSARY"}, -- ANNIVERSARY - Anniversary Jubilee
       [2]={["si"]="SI_FURC_EVENT_BLACKWOOD"}, -- BLACKWOOD - Bounties of Blackwood
@@ -659,7 +412,6 @@ LFCGeneratedConstants={
       [16]={["si"]="SI_FURC_EVENT_ZENITHAR"}, -- ZENITHAR - Zeal of Zenithar
       [17]={["si"]="SI_FURC_EVENT_HIGHSEAS"}, -- HIGHSEAS - High Seas of Tamriel
     },
-    ["item_sources"]={},
     ["locations"]={
       [1]={["zone"]=104}, -- ALIKR
       [2]={["zone"]=1413}, -- APOCRYPHA
@@ -859,8 +611,6 @@ LFCGeneratedConstants={
       [24]={["si"]="SI_FURC_LOC_WSKYRIM_SOLI_DH"}, -- WSKYRIM_SOLI_DH - Solitude, Dragon's Hearth
       [25]={["si"]="SI_FURC_LOC_GRAHTWOOD_REDFUR"}, -- GRAHTWOOD_REDFUR - Redfur Trading Post
     },
-    ["quest_reward_subtypes"]={},
-    ["rarities"]={},
     ["skill_lines"]={
       [1]={["skill_line"]=45}, -- FIGHTERS
       [2]={["skill_line"]=111}, -- LEGERDEMAIN
@@ -868,14 +618,12 @@ LFCGeneratedConstants={
       [4]={["skill_line"]=130}, -- PSIJIC
       [5]={["skill_line"]=55}, -- UNDAUNTED
     },
-    ["source_types"]={},
     ["tome_packs"]={
       [1]={["si"]="SI_FURC_TOMESPACK_ARMOR"}, -- ARMOR - Armor Principles
       [2]={["si"]="SI_FURC_TOMESPACK_DAWN"}, -- DAWN - Dawn and Dusk
       [3]={["si"]="SI_FURC_TOMESPACK_LOGIC"}, -- LOGIC - Study of Wisdom and Logic
       [4]={["si"]="SI_FURC_TOMESPACK_UNDERCROFT"}, -- UNDERCROFT - Undercroft Bundle
     },
-    ["vendor_subtypes"]={},
     ["vendors"]={
       [1]={["si"]="SI_FURC_TRADERS_AF"}, -- AF - Achievement Furnisher
       [2]={["si"]="SI_FURC_TRADERS_ALCHEMISTS"}, -- ALCHEMISTS - alchemists
@@ -902,7 +650,6 @@ LFCGeneratedConstants={
       [23]={["si"]="SI_FURC_GUILD_THIEVES_MERCH"}, -- THIEVES_MERCH - Outlaw Refuge, Merchant
       [24]={["si"]="SI_FURC_GUILD_UNDAUNTED_QM"}, -- UNDAUNTED_QM - Quartermaster
     },
-    ["versions"]={},
   },
   ["recordFields"]={"type","version","cost","last_seen","rarity","container","blueprint"},
   ["rowFields"]={"sources","version","blueprint"},
@@ -930,37 +677,6 @@ LFCGeneratedConstants={
     "companion",
     "tome",
   },
-  ["sourcePriority"]={
-    31, -- IGNORED
-    3, -- CRAFTING
-    32, -- HOME_GOODS
-    6, -- VENDOR
-    33, -- ACHIEVEMENT
-    8, -- WRIT_VENDOR
-    13, -- ROLIS
-    20, -- TOMES
-    7, -- PVP
-    21, -- TELVAR
-    22, -- COLL_MERCH
-    25, -- DUNGEON
-    26, -- HARVEST
-    27, -- CHEST
-    28, -- QUEST
-    29, -- PICKPOCKET
-    30, -- STEAL_CONTAINER
-    14, -- DROP
-    15, -- JUSTICE
-    16, -- FISHING
-    24, -- ANTIQUITY
-    11, -- LUXURY
-    18, -- FESTIVAL_DROP
-    23, -- EDITOR
-    19, -- BAZAAR
-    9, -- CROWN
-    12, -- OTHER
-    17, -- GUILDSTORE
-    10, -- RUMOUR
-  },
   ["sourceVocabularies"]={
     ["bundle"]="bundles",
     ["companion"]="companions",
@@ -975,127 +691,7 @@ LFCGeneratedConstants={
     ["vendor"]="vendors",
   },
   ["symbols"]={
-    ["book_containers"]={
-      [1]="NOTHING_EYES",
-      [2]="REPRINT_ALIKR",
-      [3]="REPRINT_AURIDON",
-      [4]="REPRINT_BANGKORAI",
-      [5]="REPRINT_BIOGRAPHIES",
-      [6]="REPRINT_COLDHARBOUR",
-      [7]="REPRINT_DAEDRIC_PRINCES",
-      [8]="REPRINT_DESHAAN",
-      [9]="REPRINT_DIVINES",
-      [10]="REPRINT_DUNGEON_LORE",
-      [11]="REPRINT_DWEMER",
-      [12]="REPRINT_EASTMARCH",
-      [13]="REPRINT_EYEVEA",
-      [14]="REPRINT_GLENUMBRA",
-      [15]="REPRINT_GRAHTWOOD",
-      [16]="REPRINT_GREENSHADE",
-      [17]="REPRINT_LEGENDS_OF_NIRN",
-      [18]="REPRINT_LITERATURE",
-      [19]="REPRINT_MAGIC_MAGICKA",
-      [20]="REPRINT_MALABAL_TOR",
-      [21]="REPRINT_MYTHS_MUNDUS",
-      [22]="REPRINT_OBLIVION_LORE",
-      [23]="REPRINT_POETRY_SONG",
-      [24]="REPRINT_REAPERS_MARCH",
-      [25]="REPRINT_RIFT",
-      [26]="REPRINT_RIVENSPIRE",
-      [27]="REPRINT_SHADOWFEN",
-      [28]="REPRINT_STONEFALLS",
-      [29]="REPRINT_STORMHAVEN",
-      [30]="REPRINT_TAMRIEL_HISTORY",
-      [31]="TEMPLE_DOCTRINE",
-      [32]="TRUTH_IN_SEQUENCE",
-    },
-    ["bundles"]={
-      [1]="DWEMER", -- Dwemer
-      [2]="EBONY", -- Ebony Blade Style
-      [3]="FIRSTBLADE", -- Firstblade Style
-      [4]="JYGGALAG", -- Sword of Jyggalag Style
-      [5]="RAZOR", -- Mehrunes' Razor
-      [6]="STABLE", -- Steadfast Stablemaster Bundle
-      [7]="BITTERMERCY", -- Spear of Bitter Mercy Style
-      [8]="CHRYSAMERE", -- Chrysamere Style
-      [9]="FEARSTRUCK", -- Fearstruck Style
-      [10]="DAWNBREAKER", -- Dawnbreaker Style
-    },
     ["companions"]={[1]="AZANDAR",[2]="EMBER",[3]="ISOBEL",[4]="SHARP_AS_NIGHT",[5]="TANLORIN",[6]="ZERITH_VAR"},
-    ["containers"]={
-      [1]="ASHLANDER_COFFER",
-      [2]="BLACKWOOD_FOLIO",
-      [3]="BOONBOX",
-      [4]="CRAFTER_FOLIO",
-      [5]="DARKELF_FOLIO",
-      [6]="DEADLANDS_FOLIO",
-      [7]="DRAGONHOLD_FOLIO",
-      [8]="EBONHEART_FOLIO",
-      [9]="ELSWEYRCOFFER",
-      [10]="ELSWEYR_FOLIO",
-      [11]="GALEN_FOLIO",
-      [12]="HIGHISLE_FOLIO",
-      [13]="JESTERBOX",
-      [14]="JUBILEEBOX",
-      [15]="LEGIONZEROBOX",
-      [16]="MARKARTH_FOLIO",
-      [17]="MORROWIND_FOLIO",
-      [18]="NECROM_FOLIO",
-      [19]="NEWLIFEBOX",
-      [20]="PLUNDERSKULL",
-      [21]="POUCH",
-      [22]="SKYRIM_FOLIO",
-      [23]="SOLSTICE_FOLIO",
-      [24]="SUMMERSET_FOLIO",
-      [25]="TOMEHOLD_FOLIO",
-      [26]="TRIBAL_TREASURE_CRATE",
-      [27]="UNDAUNTEDBOX",
-      [28]="WEALD2_FOLIO",
-      [29]="WEALD_FOLIO",
-      [30]="ZENITHARPARCEL",
-    },
-    ["crates"]={
-      [1]="UNKNOWN",
-      [2]="KINDRED", -- Hidden Kindred
-      [3]="ANU_PAD", -- Anu vs. Padomay
-      [4]="DB", -- Dark Brotherhood
-      [5]="MIRROR", -- Mirrormoor
-      [6]="WAVE", -- Warrior Wave
-      [7]="AKA_ALDU", -- Akatosh vs. Alduin
-      [8]="CARNAVAL", -- Carnaval
-      [9]="ORSINIUM", -- Moons Over Orsinium
-      [10]="DIAMOND", -- Diamond Anniversary
-      [11]="LAMP", -- Order of the Lamp
-      [12]="ALLMAKER", -- All-Maker
-      [13]="ARMIGER", -- Buoyant Armiger
-      [14]="FEATHER", -- Unfeathered
-      [15]="RAGE", -- Ragebound
-      [16]="STONELORE", -- Stonelore
-      [17]="WRAITH", -- Wraithtide
-      [18]="DARK", -- Dark Chivalry
-      [19]="SUNKEN", -- Sunken Trove
-      [20]="CELESTIAL", -- Celestial
-      [21]="HARLEQUIN", -- Grim Harlequin
-      [22]="IRON_ATRO", -- Iron Atronach
-      [23]="AYLEID", -- Ayleid
-      [24]="POTENTATE", -- Akaviri Potentate
-      [25]="SOVNGARDE", -- Sovngarde
-      [26]="NIGHTFALL", -- Nightfall
-      [27]="GLOOMSPORE", -- Gloomspore
-      [28]="FROST_ATRO", -- Frost Atronach
-      [29]="NEWMOON", -- New Moon
-      [30]="BAANDARI", -- Baandari Pedlar
-      [31]="DRAGONSCALE", -- Dragonscale
-      [32]="XANMEER", -- Xanmeer
-      [33]="HOLLOWJACK", -- Hollowjack
-      [34]="PSIJIC", -- Psijic Vault
-      [35]="SCALECALLER", -- Scalecaller
-      [36]="FIRE_ATRO", -- Flame Atronach
-      [37]="REAPER", -- Reaper's Harvest
-      [38]="DWEMER", -- Dwarven
-      [39]="WILD_HUNT", -- Wild Hunt
-      [40]="HARBINGERS", -- Harbingers of the Divine
-    },
     ["crown_store_subtypes"]={[1]="housing_editor"},
     ["currencies"]={
       [1]="GOLD",
@@ -1125,262 +721,13 @@ LFCGeneratedConstants={
       [13]="cabinet",
     },
     ["dungeon_drop_subtypes"]={[1]="chest"},
-    ["events"]={
-      [1]="ANNIVERSARY", -- Anniversary Jubilee
-      [2]="BLACKWOOD", -- Bounties of Blackwood
-      [3]="CRIME", -- Crime Wave
-      [4]="ELSWEYR", -- Season of the Dragon
-      [5]="HEARTS", -- Hearts Week
-      [6]="HOLLOWJACK", -- Sinister Hollowjack
-      [7]="IC", -- Imperial City Celebration 2020
-      [8]="JESTER", -- Jester's Festival
-      [9]="MAYHEM", -- Whitestrake's Mayhem
-      [10]="NEWLIFE", -- New Life Festival
-      [11]="NIGHTMARKET", -- Night Market
-      [12]="ORSINIUM", -- Orsinium Celebration 2019
-      [13]="UNDAUNTED", -- Undaunted Celebration
-      [14]="WITCHES", -- Witches Festival
-      [15]="WRITHING", -- Writhing Wall
-      [16]="ZENITHAR", -- Zeal of Zenithar
-      [17]="HIGHSEAS", -- High Seas of Tamriel
-    },
-    ["item_sources"]={
-      [1]="NONE",
-      [2]="FAVE",
-      [3]="CRAFTING",
-      [4]="CRAFTING_KNOWN",
-      [5]="CRAFTING_UNKNOWN",
-      [6]="VENDOR",
-      [7]="PVP",
-      [8]="WRIT_VENDOR",
-      [9]="CROWN",
-      [10]="RUMOUR",
-      [11]="LUXURY",
-      [12]="OTHER",
-      [13]="ROLIS",
-      [14]="DROP",
-      [15]="JUSTICE",
-      [16]="FISHING",
-      [17]="GUILDSTORE",
-      [18]="FESTIVAL_DROP",
-      [19]="BAZAAR",
-      [20]="TOMES",
-      [21]="TELVAR",
-      [22]="COLL_MERCH",
-      [23]="EDITOR",
-      [24]="ANTIQUITY",
-      [25]="DUNGEON",
-      [26]="HARVEST",
-      [27]="CHEST",
-      [28]="QUEST",
-      [29]="PICKPOCKET",
-      [30]="STEAL_CONTAINER",
-      [31]="IGNORED",
-      [32]="HOME_GOODS",
-      [33]="ACHIEVEMENT",
-    },
-    ["locations"]={
-      [1]="ALIKR",
-      [2]="APOCRYPHA",
-      [3]="ARTAEUM",
-      [4]="AURIDON",
-      [5]="BALFOYEN",
-      [6]="BANG",
-      [7]="BETNIKH",
-      [8]="BLACKREACH_GMC",
-      [9]="BLACKWOOD",
-      [10]="BLEAK",
-      [11]="COLDH",
-      [12]="CRAGLORN",
-      [13]="CWC",
-      [14]="CYRO",
-      [15]="DEADLANDS",
-      [16]="DESHAAN",
-      [17]="DUNG_DOM",
-      [18]="DUNG_FL",
-      [19]="DUNG_FV",
-      [20]="DUNG_IA",
-      [21]="DUNG_MHK",
-      [22]="DUNG_MOS",
-      [23]="DUNG_NYMIC",
-      [24]="DUNG_SCP",
-      [25]="DUNG_SCRIV",
-      [26]="EASTMARCH",
-      [27]="FARGRAVE",
-      [28]="GALEN",
-      [29]="GLENUMBRA",
-      [30]="GOLDCOAST",
-      [31]="GRAHTWOOD",
-      [32]="GREENSHADE",
-      [33]="HEWSBANE",
-      [34]="HIGHISLE",
-      [35]="IMPCITY",
-      [36]="KHENARTHI",
-      [37]="MALABAL",
-      [38]="MURKMIRE",
-      [39]="NELSWEYR",
-      [40]="NMARKET",
-      [41]="PDUNG_VVARDENFELL_FW",
-      [42]="REACH",
-      [43]="REAPER",
-      [44]="RIFT",
-      [45]="RIVENSPIRE",
-      [46]="SCHOLAR",
-      [47]="SELSWEYR",
-      [48]="SHADOWFEN",
-      [49]="SOLSTICE",
-      [50]="STONEFALLS",
-      [51]="STORMHAVEN",
-      [52]="STROSMKAI",
-      [53]="SUMMERSET",
-      [54]="TELVANNI",
-      [55]="VVARDENFELL",
-      [56]="WEALD",
-      [57]="WROTHGAR",
-      [58]="WSKYRIM",
-      [59]="VOYAGE_ON_THE_ABECEAN_SEA",
-      [60]="NOWHERE",
-    },
-    ["npc_classes"]={
-      [1]="CLASS_ALCHEMIST",
-      [2]="CLASS_ARTISAN",
-      [3]="CLASS_ASSASSIN",
-      [4]="CLASS_BARD",
-      [5]="CLASS_BEGGAR",
-      [6]="CLASS_CHEF",
-      [7]="CLASS_CIVIL_SERVANT",
-      [8]="CLASS_CLOTHIER",
-      [9]="CLASS_COMMONER",
-      [10]="CLASS_CRAFTER",
-      [11]="CLASS_CULTIST",
-      [12]="CLASS_DAEDRA",
-      [13]="CLASS_DRUNKARD",
-      [14]="CLASS_FARMER",
-      [15]="CLASS_FIGHTER",
-      [16]="CLASS_FISHER",
-      [17]="CLASS_GATHERER",
-      [18]="CLASS_GHOST",
-      [19]="CLASS_GUARD",
-      [20]="CLASS_HEALER",
-      [21]="CLASS_HUNTER",
-      [22]="CLASS_LABORER",
-      [23]="CLASS_MAGE",
-      [24]="CLASS_MERCHANT",
-      [25]="CLASS_NOBLE",
-      [26]="CLASS_NUDE",
-      [27]="CLASS_ORDINATOR",
-      [28]="CLASS_OUTLAW",
-      [29]="CLASS_PILGRIM",
-      [30]="CLASS_PRIEST",
-      [31]="CLASS_PRISONER",
-      [32]="CLASS_PROVISIONER",
-      [33]="CLASS_SAILOR",
-      [34]="CLASS_SCHOLAR",
-      [35]="CLASS_SERVANT",
-      [36]="CLASS_SKELETON",
-      [37]="CLASS_SLAVE",
-      [38]="CLASS_SMITH",
-      [39]="CLASS_SOLDIER",
-      [40]="CLASS_STUDENT",
-      [41]="CLASS_THIEF",
-      [42]="CLASS_VAMPIRE",
-      [43]="CLASS_WARRIOR",
-      [44]="CLASS_WATCHMEN",
-      [45]="CLASS_WEREWOLF",
-      [46]="CLASS_WOODWORKER",
-    },
-    ["npc_groups"]={
-      [1]="ENEMY_RND", -- random mobs
-    },
-    ["packs"]={
-      [1]="ALCHEMIST", -- Furnishing Pack: Mad Alchemist
-      [2]="AMBITIONS", -- Furnishing Pack: Daedric Ambitions
-      [3]="AQUATIC", -- Furnishing Pack: Aquatic Splendor
-      [4]="ASTULA", -- Furnishing Pack: Shad Astula Scholars
-      [5]="AYLEID", -- Furniture Pack: Ayleid
-      [6]="AZURA", -- Furnishing Pack: Azura
-      [7]="COLDHARBOUR", -- Furnishing Pack: Coldharbour Arcanaeum
-      [8]="COMBAT", -- Furnishing Pack: Combat Training
-      [9]="COVEN", -- Furnishing Pack: Witches' Coven
-      [10]="CRAGBED", -- Craglorn Multicultural Bedroom Pack
-      [11]="CRAGKITCHEN", -- Craglorn Multicultural Kitchen Pack
-      [12]="CRAGKNICKS", -- Craglorn Multicultural Knick-Knacks Pack
-      [13]="CRAGPARLOUR", -- Craglorn Multicultural Parlor Pack
-      [14]="CURIO", -- Furnishing Pack: Apocryphal Curiosities
-      [15]="DARIEN", -- Furnishing Pack: Darien's Delights
-      [16]="DEEPMIRE", -- Furnishing Pack: Deepmire Expedition
-      [17]="DIBELLA", -- Furnishing Pack: Dibella's Garden
-      [18]="DRUIDIC", -- Furnishing Pack: Druidic Gatherings
-      [19]="DWARVEN", -- Furnishing Pack: Dwarven Training Dummies
-      [20]="FARGRAVE", -- Furnishing Pack: Fargrave Bazaar
-      [21]="FORGE", -- Furnishing Pack: Forge-Lord's Great Works
-      [22]="HAUNTED", -- Furnishing Pack: Haunted Housewares
-      [23]="HEART", -- Furnishing Pack: Heart's Day Retreat
-      [24]="HOLLOWJACK", -- Furnishing Pack: Sinister Hollowjack Items
-      [25]="HUBTREASURE", -- Furnishing Pack: Hubalajad's Final Treasure
-      [26]="JESTER", -- Furnishing Pack: Jester's Festival Stagecraft
-      [27]="KHAJIIT", -- Furnishing Pack: Khajiiti Life
-      [28]="LOOM", -- Furnishing Pack: Heart of the Loom
-      [29]="MALACATH", -- Furnishing Pack: Malacath's Chosen
-      [30]="MAORMER", -- Furnishing Pack: Maormer Boarding Party
-      [31]="MEPHALA", -- Furnishing Pack: Trappings of Mephala Worship
-      [32]="MERMAID", -- Furnishing Pack: Steam Bath Serenity
-      [33]="MOLAG", -- Furnishing Pack: Molag Bal
-      [34]="MOONBISHOP", -- Furnishing Pack: Moon-Bishop's Sanctuary
-      [35]="MOONPATH", -- Furnishing Pack: Moonlit Pathways
-      [36]="NECROM", -- Furnishing Pack: Necrom Garden
-      [37]="NEREID", -- Furnishing Pack: Water Dancer Nereid
-      [38]="NEWLIFE2018", -- Furnishing Pack: New Life Festival
-      [39]="NOBLEBATH", -- Summerset Noble's Bathing Pack
-      [40]="NOBLEKIT", -- Summerset Noble's Kitchen Pack
-      [41]="NOBLEPARLOUR", -- Summerset Noble's Parlor Pack
-      [42]="OASIS", -- Furnishing Pack: Moons-Blessed Oasis
-      [43]="PIPES", -- Furnishing Pack: Dwarven Pipes
-      [44]="SANGUINE", -- Furnishing Pack: Sanguine's Festival
-      [45]="SOTHA", -- Furnishing Pack: The Clockwork God's Domain
-      [46]="SWAMP", -- Furnishing Pack: Shadow and Stone
-      [47]="THEATER", -- Furnishing Pack: Community Theater
-      [48]="TOYMAKER", -- Furnishing Pack: Toymaker's Trove
-      [49]="TREES", -- Trees of Tamriel Garden Pack
-      [50]="TYRANTS", -- Furnishing Pack: Tyrants of the Merethic Era
-      [51]="VAMPIRE", -- Furnishing Pack: Vampiric Libations
-      [52]="VIVEC", -- Furnishing Pack: Lord Vivec
-      [53]="WINDOWS", -- Furnishing Pack: Windows of the Divines
-      [54]="WINTER", -- Furnishing Pack: Winter's Feast
-      [55]="WRITHING", -- Furnishing Pack: Writhing Fortress
-      [56]="ZENI", -- Furnishing Pack: Chapel of Zenithar
-      [57]="SHEOGORATH", -- Sheogorath Shenanigans
-    },
-    ["places"]={
-      [1]="ANY", -- anywhere
-      [2]="ANY_CAPITAL", -- any capital city
-      [3]="ANY_CITY", -- any city
-      [4]="GUILD_FIGHTERS", -- the Fighters' guild
-      [5]="GUILD_MAGES", -- the Mages' guild
-      [6]="LILANDRIL", -- Lilandril
-      [7]="MURKMIRE_LIL", -- Lilmoth
-      [8]="PLACE_ORSINIUM", -- Orsinium
-      [9]="REACH_MARKARTH_MM", -- Markarth Mercantile
-      [10]="SELSWEYR_DHA", -- Dragonhold Armoury
-      [11]="SELSWEYR_SENCHAL_MARKET", -- Senchal, Marketplace
-      [12]="SHADOWFEN_CORIMONT", -- Alten Corimont
-      [13]="STONEFALLS_EBONHEART", -- Ebonheart
-      [14]="STORMHAVEN_WAY_MERCH", -- Stormhaven, Wayrest, Merchant district
-      [15]="SUMMERSET_ALINOR", -- Alinor
-      [16]="SUMMERSET_ALINOR_RIVERSIDE", -- Riverside Market
-      [17]="TELVANNI_NECROM_FRF", -- Necrom, Final Rest Furnishings
-      [18]="UNDAUNTED", -- Undaunted Enclaves
-      [19]="VVARDENFELL_ALDRUHN", -- Ald'ruhn
-      [20]="VVARDENFELL_SURAN", -- Suran
-      [21]="VVARDENFELL_VIVEC", -- Vivec City
-      [22]="VVARDENFELL_VIVEC_GQ", -- Gladiator's Quarters
-      [23]="VVARDENFELL_VIVEC_SDI", -- Saint Delyn Inn
-      [24]="WSKYRIM_SOLI_DH", -- Solitude, Dragon's Hearth
-      [25]="GRAHTWOOD_REDFUR", -- Redfur Trading Post
+    ["note_strings"]={
+      [1]="SI_FURC_NOTE_NO_LONGER_SOLD", -- No longer sold
+      [2]="SI_FURC_NOTE_BLUEPRINT_HAS_BEEN_REMOVED", -- Blueprint has been removed
+      [3]="SI_FURC_NOTE_ANTIQUITY_DURING_HIGH_SEAS_OF_TAMRIEL", -- Antiquity during High Seas of Tamriel
     },
     ["quest_reward_subtypes"]={[1]="daily"},
     ["rarities"]={[1]="common",[2]="rare",[3]="extremely_rare"},
-    ["skill_lines"]={[1]="FIGHTERS",[2]="LEGERDEMAIN",[3]="MAGES",[4]="PSIJIC",[5]="UNDAUNTED"},
     ["source_types"]={
       [1]="vendor",
       [2]="pvp_vendor",
@@ -1402,81 +749,7 @@ LFCGeneratedConstants={
       [18]="rumour",
       [19]="ignored",
     },
-    ["tome_packs"]={
-      [1]="ARMOR", -- Armor Principles
-      [2]="DAWN", -- Dawn and Dusk
-      [3]="LOGIC", -- Study of Wisdom and Logic
-      [4]="UNDERCROFT", -- Undercroft Bundle
-    },
     ["vendor_subtypes"]={[1]="achievement",[2]="home_goods",[3]="other"},
-    ["vendors"]={
-      [1]="AF", -- Achievement Furnisher
-      [2]="ALCHEMISTS", -- alchemists
-      [3]="BGF", -- Battlegrounds Furnishers
-      [4]="BLACKSMITHS", -- blacksmiths
-      [5]="CAF", -- Capital Achievement Furnisher
-      [6]="CARPENTERS", -- carpenters
-      [7]="CLOTHIERS", -- clothiers
-      [8]="COLL_MERCH", -- Collectibles Merchant
-      [9]="COOKS", -- cooks
-      [10]="ENCHANTERS", -- enchanters
-      [11]="ENEMY_AUTOMATON", -- automaton
-      [12]="ENEMY_ECHATERE", -- Echatere
-      [13]="EVENT", -- Impresario
-      [14]="FAUSTINA", -- Faustina Curio
-      [15]="FIGHTERS_STEWARD", -- Hall Steward
-      [16]="HGF", -- Home Goods Furnisher
-      [17]="HOLIDAY", -- Holiday Furnisher
-      [18]="LUXF", -- Luxury Furnisher
-      [19]="MAGES_MYSTIC", -- Mystic
-      [20]="NM", -- Night Market Vendors
-      [21]="PSIJIC_NALIRSEWEN", -- Nalirsewen
-      [22]="ROLIS", -- Rolis Hlaalu
-      [23]="THIEVES_MERCH", -- Outlaw Refuge, Merchant
-      [24]="UNDAUNTED_QM", -- Quartermaster
-    },
-    ["versions"]={
-      [1]="NONE", -- (no patch)
-      [2]="HOMESTEAD", -- Homestead U13
-      [3]="MORROWIND", -- Morrowind U14
-      [4]="REACH", -- Horns of the Reach U15
-      [5]="CLOCKWORK", -- Clockwork City U16
-      [6]="DRAGONS", -- Dragon Bones U17
-      [7]="ALTMER", -- Summerset U18
-      [8]="MURKM", -- Murkmire U19
-      [9]="WEREWOLF", -- Wolfhunter U20
-      [10]="WOTL", -- Wrathstone U21
-      [11]="KITTY", -- Elsweyr U22
-      [12]="SCALES", -- Scalebreaker U23
-      [13]="DRAGON2", -- Dragonhold U24
-      [14]="HARROW", -- Harrowstorm U25
-      [15]="SKYRIM", -- Greymoor U26
-      [16]="STONET", -- Stonethorn U27
-      [17]="MARKAT", -- Markarth U28
-      [18]="FLAMES", -- Flames of Ambition U29
-      [19]="BLACKW", -- Blackwood U30
-      [20]="WAKE", -- Waking Flame U31
-      [21]="DEADL", -- Deadlands U32
-      [22]="TIDES", -- Ascending Tide U33
-      [23]="BRETON", -- High Isle U34
-      [24]="DEPTHS", -- Lost Depths U35
-      [25]="DRUID", -- Firesong U36
-      [26]="SCRIBE", -- Scribes of Fate U37
-      [27]="NECROM", -- Necrom U38
-      [28]="BASED", -- Base Game Patch U39
-      [29]="ENDLESS", -- Secrets of the Telvanni U40
-      [30]="SCIONS", -- Scions of Ithelia U41
-      [31]="WEALD", -- Gold Road U42
-      [32]="BASE43", -- Home Tours U43
-      [33]="BASE44", -- Golden Pursuits U44
-      [34]="FALLBAN", -- Fallen Banners (U45)
-      [35]="WORMS", -- Seasons of the Worm Cult (U46)
-      [36]="SHADOWS", -- Feast of Shadows (U47)
-      [37]="WORMS2", -- Seasons of the Worm Cult Part 2 (U48)
-      [38]="ZERO", -- Season Zero (U49)
-      [39]="THIEVES", -- Season One (U50)
-      [40]="ECHOES", -- Season Two (U51)
-    },
   },
   ["vendorLocations"]={
     [14]={ -- FAUSTINA - Faustina Curio
@@ -1490,5 +763,5 @@ LFCGeneratedConstants={
       {nil,2},
     },
   },
-  ["vocabulary"]="e301a650449128e724cdcfefa6148ed2c396224be594b4bc65c01e98d7e9e1e7",
+  ["vocabulary"]="14605118d70a8b6bce44c85e8d377ca003d65a751f159f361ed1e63ebc1d16a2",
 }

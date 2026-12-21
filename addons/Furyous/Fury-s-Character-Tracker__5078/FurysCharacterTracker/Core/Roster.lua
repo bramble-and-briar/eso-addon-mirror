@@ -370,7 +370,9 @@ function Roster:PrintToDo(days)
     end
     if #never == 0 and #due == 0 then
         if #old > 0 then return end
-        U.Print(GetString(FURYSCHARACTERTRACKER_ALL_ON_THIS_ACCOUNT_WERE_READ), U.Count(#self:AccountRoster(), GetString(FURYSCHARACTERTRACKER_CHARACTER), GetString(FURYSCHARACTERTRACKER_CHARACTERS)), days)
+        local total = #self:AccountRoster()
+        if total == 1 then U.Print(GetString(FURYSCHARACTERTRACKER_ALL_1_CHARACTER_ON_THIS_ACCOUNT_WERE_READ), days)
+        else U.Print(GetString(FURYSCHARACTERTRACKER_ALL_N_CHARACTERS_ON_THIS_ACCOUNT_WERE_READ), total, days) end
         return
     end
     if #never > 0 then

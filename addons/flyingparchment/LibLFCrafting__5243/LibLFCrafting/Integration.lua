@@ -55,7 +55,7 @@ local function RegisterDialog()
     local edit = wm:CreateControlFromVirtual("$(parent)Edit", box, "ZO_ErrorFrameTextEdit_Keyboard_Template")
     edit:SetSelectAllOnFocus(true)
 
-    -- ZO_CustomDialogButton scans every sibling during initialization.
+    -- ZO_CustomDialogButton scans every sibling during initialisation.
     -- GetChild can return nil there on PTS. Place the standard buttons
     -- directly in the footer reserved by ZO_CustomDialogBase.
     local dismiss = wm:CreateControlFromVirtual("$(parent)Keep", dialog, "ZO_DialogButton")

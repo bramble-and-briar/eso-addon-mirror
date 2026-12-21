@@ -22,7 +22,7 @@
 --                              (each returns true where something changed), else nothing.
 --                              False where it cannot be shown: a panel is up already, no screen with the
 --                              game's button strip is on show, or the strip's buttons are set aside by another now
---                              (Input.Layers: one "ui:" line)
+--                              (Input.Layers); one ui U27 line says which, with the panel's title
 --   Panel.Relist(options)      the panel up now shows these title, text, lines, values, dim, at, left and right in
 --                              place of its own (its buttons and closed stay), the cursor on `at` (else the first),
 --                              and its buttons ask their names again: one panel goes from a list to another with
@@ -43,6 +43,7 @@
 -- "panel", runs from the panel's showing to its hiding and holds what it took (Flow.Took): the layer, the
 -- buttons, the pad. It ends at the fragment's hiding, however that comes about, and gives everything back.
 local GM = GuildMarket
+local Log = GM.Log
 local Guard = GM.Guard
 local Signal = GM.Signal
 local Flow = GM.Flow
@@ -200,10 +201,10 @@ local function OnFragment(state)
 end
 
 function Panel.Open(options)
-  if asked or not Input.Shown() then
-    return false
-  end
-  if Input.Layers() > 0 then
+  local refused = asked and "a panel is up already" or not Input.Shown() and "no screen with the button strip is on show"
+    or Input.Layers() > 0 and ("the strip's buttons are set aside by another (" .. Input.Layers() .. " layers)") or nil
+  if refused then
+    Log.Add("ui U27", "the panel \"%s\" was not shown: %s", tostring(options.title), refused)
     return false
   end
   asked, at, why = options, places[options.side and "side" or "box"], nil

@@ -8,7 +8,15 @@ local A = FurysArmory
 local function T() return A.Theme end
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
 
+-- 2026.12.20.04: the pane is as wide as the side panel's text (the full window can be resized);
+-- the gear and champion columns are each half of it.
 local PANE_W = 330
+local COL = 166
+function A.SetIconsWidth(w)
+    PANE_W = w
+    COL = zo_floor(w / 2)
+    if pane then pane:SetWidth(w) end
+end
 local SKILL = 44          -- a skill icon
 local SKILL_GAP = 6
 local STAR = 22           -- a champion star
@@ -35,6 +43,7 @@ local function Label(font, color)
     label:SetFont(font or T().FONT_SMALL)
     label:SetColor((color or T().TEXT):UnpackRGBA())
     label:SetDimensionConstraints(0, 0, 0, 0)
+    label:SetMaxLineCount(0)
     label:SetHidden(false)
     label:ClearAnchors()
     return label
@@ -196,14 +205,14 @@ local function DrawChampion(s, y)
         y = y + 20
         for n, c in ipairs(trees[d]) do
             local col, row = (n - 1) % 2, zo_floor((n - 1) / 2)
-            local x, top = col * 166, y + row * (STAR + 4)
+            local x, top = col * COL, y + row * (STAR + 4)
             local cell = Cell(STAR)
             cell:SetCenterColor(0, 0, 0, 0)
             cell:SetEdgeColor(0, 0, 0, 0)
             cell:SetAnchor(TOPLEFT, pane, TOPLEFT, x, top)
             local label = Label(T().FONT_SMALL, c.id ~= 0 and T().TEXT or T().MUTED)
             label:SetAnchor(LEFT, cell, RIGHT, 6, 0)
-            label:SetWidth(166 - STAR - 10)
+            label:SetWidth(COL - STAR - 10)
             if c.id ~= 0 then
                 cell.icon:SetTexture(textures and textures.slotted or "")
                 cell.tip = { kind = "champion", value = c.id }
@@ -231,10 +240,14 @@ local function DrawPiece(slot, g, where, x, y)
     cell:SetAnchor(TOPLEFT, pane, TOPLEFT, x, y)
     local top = Label(T().FONT_SMALL, T().TEXT)
     top:SetAnchor(TOPLEFT, cell, TOPRIGHT, 6, -1)
-    top:SetWidth(166 - PIECE - 10)
+    top:SetWidth(COL - PIECE - 10)
     local under = Label(T().FONT_SMALL, T().MUTED)
     under:SetAnchor(TOPLEFT, top, BOTTOMLEFT, 0, -3)
-    under:SetWidth(166 - PIECE - 10)
+    under:SetWidth(COL - PIECE - 10)
+    -- 2026.12.20.02 (Voracity: "not found" sat on the set name): one line each, so a long set name
+    -- ends in "..." instead of wrapping onto the line under it (the tooltip has the whole name)
+    top:SetMaxLineCount(1)
+    under:SetMaxLineCount(1)
     local slotName = Clean(GetString("SI_EQUIPSLOT", slot))
     if not g then
         cell.icon:SetTexture(ZO_Character_GetEmptyEquipSlotTexture(slot) or "")
@@ -282,7 +295,7 @@ local function DrawGear(s, where, y)
     for _, g in ipairs(s.gear or {}) do bySlot[g.e] = g end
     for n = 1, #LEFT_SLOTS do
         DrawPiece(LEFT_SLOTS[n], bySlot[LEFT_SLOTS[n]], where, 0, y + (n - 1) * PIECE_ROW)
-        DrawPiece(RIGHT_SLOTS[n], bySlot[RIGHT_SLOTS[n]], where, 166, y + (n - 1) * PIECE_ROW)
+        DrawPiece(RIGHT_SLOTS[n], bySlot[RIGHT_SLOTS[n]], where, COL, y + (n - 1) * PIECE_ROW)
     end
     y = y + #LEFT_SLOTS * PIECE_ROW + 6
     local counts = SetCounts(s.gear or {})
@@ -291,7 +304,7 @@ local function DrawGear(s, where, y)
         for _, e in ipairs(counts) do
             local name = Label(T().FONT_SMALL, T().TEXT)
             name:SetAnchor(TOPLEFT, pane, TOPLEFT, 0, y)
-            name:SetWidth(200)
+            name:SetWidth(PANE_W - 130)
             name:SetText(e.name)
             local count = Label(T().FONT_SMALL, T().SUB)
             count:SetAnchor(TOPRIGHT, pane, TOPLEFT, PANE_W, y)

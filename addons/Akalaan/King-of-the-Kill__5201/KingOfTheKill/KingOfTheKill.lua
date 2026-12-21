@@ -1,4 +1,8 @@
-function KOTK_FormatNumber(n)
+KingOfTheKill = KingOfTheKill or {}
+local KOTK = KingOfTheKill
+local INTERNAL = {}
+local takeCount = 0; function KOTK._TakeInternal() takeCount = takeCount + 1; if takeCount >= 2 then KOTK._TakeInternal = nil end; return INTERNAL end
+function KOTK.FormatNumber(n)
     n = math.floor(tonumber(n) or 0)
     if n >= 1000000 then
         return string.format("%.2fM", n / 1000000)
@@ -11,13 +15,13 @@ end
     King of the Kill (PvP Announcer) - PUBLIC COMPETITIVE EDITION v18.0
     Copyright (c) 2026 @Akalaan. All Rights Reserved.
 ]]
-local KingOfTheKill = {}
+KingOfTheKill._farmLog = KingOfTheKill._farmLog or {}
 
 local SV
-function KOTK_GetActiveSV() return SV end
+INTERNAL.GetActiveSV = function() return SV end
 local RenderKillBanner, ShowMultiPreview, ShowStreakPreview
 local multiKillCount, lastKillTime, killStreak = 0, 0, 0
-local firstBloodDone, nukeAnnounced, heraldAnnounced = false, false, false
+local firstBloodDone, nukeAnnounced, heraldAnnounced, heraldSequenceUntil = false, false, false, 0
 local animStartTime, currentAnimStyle, currentBannerDuration = 0, 1, 4200
 local selectedSlot, savedUiVol, lastSoundTime, rotResetDone = 1, nil, 0, true
 
@@ -166,9 +170,210 @@ local ANIM_CHOICES={"1 - Elastic Impact (Zoom)","2 - Shockwave & Shake","3 - Cel
     iconStreak50 = 127, animStreak50 = 5, soundStreak50 = 12,
     iconStreak70 = 89, animStreak70 = 2, soundStreak70 = 3, soundStreak30Mid = 4, soundStreak50Mid = 2, soundStreak70Mid = 6,
 }
-local audioBusyUntil=0; local function PlayChosenSound(index,isNuke,forcePlay) if not index then return end; local now=GetGameTimeMilliseconds(); if not forcePlay and not isNuke and now<audioBusyUntil then return end; local entry=SOUND_LIST[index] or SOUND_LIST[1]; if not entry or not entry.id then return end; local targetVol=isNuke and (SV and SV.volNuke or 100) or (SV and SV.volGeneral or 85); if targetVol<=0 then return end; audioBusyUntil=now+(isNuke and 4000 or 2200); local curVol=tonumber(GetSetting(SETTING_TYPE_AUDIO,AUDIO_SETTING_UI_VOLUME)) or 100; if savedUiVol==nil then savedUiVol=curVol end; SetSetting(SETTING_TYPE_AUDIO,AUDIO_SETTING_UI_VOLUME,tostring(math.floor((savedUiVol*targetVol)/100))); zo_callLater(function() PlaySound(entry.id) end,30); EVENT_MANAGER:UnregisterForUpdate("SmiteRestoreVol"); EVENT_MANAGER:RegisterForUpdate("SmiteRestoreVol",3500,function() EVENT_MANAGER:UnregisterForUpdate("SmiteRestoreVol"); if savedUiVol~=nil then SetSetting(SETTING_TYPE_AUDIO,AUDIO_SETTING_UI_VOLUME,tostring(savedUiVol)); savedUiVol=nil end end) end; local function GetChosenIcon(index) local e=ICON_LIST[index] or ICON_LIST[#ICON_LIST]; return e and e.path or "EsoUI/Art/AvA/AvA_rankIcon_50.dds" end; function KOTK_GetTierTitle(k) return L(k) end; function KOTK_GetTierIcon(k) return GetChosenIcon((SV and SV[k]) or (defaults and defaults[k]) or 1) end; local function UpdateBannerAnim() local elapsed=GetGameTimeMilliseconds()-animStartTime; local baseX=SV and SV.posX or 0; local baseY=SV and SV.posY or -280; if elapsed>=currentBannerDuration then EVENT_MANAGER:UnregisterForUpdate("SmiteBannerAnim"); SmiteAnnouncerUI:SetHidden(true); if not rotResetDone then SmiteAnnouncerUIIcon:SetTextureRotation(0); rotResetDone=true end; return end; local style=currentAnimStyle or 1; local fadeStart=currentBannerDuration-700; local fade=(elapsed>fadeStart) and math.max(0,1-((elapsed-fadeStart)/700)) or 1; if style==2 then local sx=(elapsed<380) and (math.sin(elapsed*0.09)*14*(1-elapsed/380)) or 0; SmiteAnnouncerUI:ClearAnchors(); SmiteAnnouncerUI:SetAnchor(CENTER,GuiRoot,CENTER,baseX+sx,baseY); SmiteAnnouncerUIIcon:SetScale(elapsed<200 and (0.5+elapsed/400) or 1.0); SmiteAnnouncerUI:SetAlpha(elapsed<150 and (elapsed/150) or fade) elseif style==3 then local dy=(elapsed<350) and ((baseY-100)+(100*(elapsed/350))) or baseY; SmiteAnnouncerUI:ClearAnchors(); SmiteAnnouncerUI:SetAnchor(CENTER,GuiRoot,CENTER,baseX,dy); SmiteAnnouncerUIIcon:SetScale((elapsed<350) and (1.3-0.3*(elapsed/350)) or 1.0); SmiteAnnouncerUI:SetAlpha(elapsed<200 and (elapsed/200) or fade) elseif style==4 then local p=1.0+math.sin(elapsed*0.008)*0.12; SmiteAnnouncerUIIcon:SetScale(p); SmiteAnnouncerUI:SetAlpha(elapsed<250 and (elapsed/250) or fade) elseif style==5 then if elapsed<420 then local t=elapsed/420; rotResetDone=false; SmiteAnnouncerUIIcon:SetTextureRotation((1-t)*6.28318, 0.5, 0.5); SmiteAnnouncerUIIcon:SetScale(0.3+0.85*t); SmiteAnnouncerUI:SetAlpha(t) else if not rotResetDone then SmiteAnnouncerUIIcon:SetTextureRotation(0); rotResetDone=true end; SmiteAnnouncerUIIcon:SetScale(1.0); SmiteAnnouncerUI:SetAlpha(fade) end elseif style==6 then local f=(elapsed<180) and 1.3 or ((elapsed<360) and (0.85+0.45*((elapsed-180)/180)) or 1.0); SmiteAnnouncerUIIcon:SetScale(f); SmiteAnnouncerUI:SetAlpha(elapsed<120 and (elapsed/120) or fade) elseif style==7 then local ry=(elapsed<350) and ((baseY+80)-(80*(elapsed/350))) or baseY; SmiteAnnouncerUI:ClearAnchors(); SmiteAnnouncerUI:SetAnchor(CENTER,GuiRoot,CENTER,baseX,ry); SmiteAnnouncerUIIcon:SetScale(1.0); SmiteAnnouncerUI:SetAlpha(elapsed<200 and (elapsed/200) or fade) else if elapsed<250 then local t=elapsed/250; SmiteAnnouncerUIIcon:SetScale(0.4+0.9*t); SmiteAnnouncerUI:SetAlpha(t) elseif elapsed<450 then local t=(elapsed-250)/200; SmiteAnnouncerUIIcon:SetScale(1.3-0.3*t); SmiteAnnouncerUI:SetAlpha(1) else SmiteAnnouncerUIIcon:SetScale(1.0); SmiteAnnouncerUI:SetAlpha(fade) end end end; local function ShowBanner(title,subtitle,r,g,b,soundIndex,iconIndex,animIndex,isNuke) if SV and not SV.enabled then return end; currentBannerDuration=isNuke and 6200 or 4200; currentAnimStyle=animIndex or 1; if not rotResetDone then SmiteAnnouncerUIIcon:SetTextureRotation(0); rotResetDone=true end; SmiteAnnouncerUIIcon:SetTexture(GetChosenIcon(iconIndex)); SmiteAnnouncerUIGlow:SetColor(r,g,b,0.8); SmiteAnnouncerUIMainText:SetText(title); SmiteAnnouncerUIMainText:SetColor(r,g,b,1); SmiteAnnouncerUISubText:SetText(subtitle); animStartTime=GetGameTimeMilliseconds(); SmiteAnnouncerUI:ClearAnchors(); SmiteAnnouncerUI:SetAnchor(CENTER,GuiRoot,CENTER,SV and SV.posX or 0,SV and SV.posY or -280); SmiteAnnouncerUI:SetAlpha(0); SmiteAnnouncerUI:SetHidden(false); PlayChosenSound(soundIndex,isNuke,true); EVENT_MANAGER:UnregisterForUpdate("SmiteBannerAnim"); EVENT_MANAGER:RegisterForUpdate("SmiteBannerAnim",40,UpdateBannerAnim) end
-local STREAK_CFG={}; for n=5,29 do STREAK_CFG[n]={key="S_"..n,ik="iconStreak"..n,ak="animStreak"..n,sk="soundStreak"..n} end; STREAK_CFG[30]={key="S_30",ik="iconStreak30",ak="animStreak30",sk="soundStreak30"}; STREAK_CFG[50]={key="S_50",ik="iconStreak50",ak="animStreak50",sk="soundStreak50"}; STREAK_CFG[70]={key="S_70",ik="iconStreak70",ak="animStreak70",sk="soundStreak70"}; local MULTI_CFG={[2]={key="T_2X",col={1,0.84,0},ik="iconDouble",ak="animDouble",sk="soundDouble"},[3]={key="T_3X",col={1,0.65,0},ik="iconTriple",ak="animTriple",sk="soundTriple"},[4]={key="T_4X",col={1,0.45,0},ik="iconQuadra",ak="animQuadra",sk="soundQuadra"},[5]={key="T_5X",col={1,0.25,0.1},ik="iconPenta",ak="animPenta",sk="soundPenta"},[6]={key="T_6X",col={0.9,0.15,0.4},ik="iconSuper",ak="animSuper",sk="soundSuper"},[7]={key="T_7X",col={0.85,0.1,0.7},ik="iconMega",ak="animMega",sk="soundMega"}}; local pendingVictim,pendingWasFirstBlood="",false; local borderAnimStart=0; local function TriggerKillBorderAura() if not SV or not SV.enabled or SV.killBorder==false or not KOTKKillBorder then return end; local r,g,b=0.15,0.93,0.12; if IsActiveWorldBattleground() then local a=GetUnitBattlegroundAlliance("player"); if a==1 then r,g,b=0.95,0.45,0.05 elseif a==3 then r,g,b=0.65,0.25,0.95 end end; if KOTKKillBorderOverlay then KOTKKillBorderOverlay:SetEdgeColor(r,g,b) end; borderAnimStart=GetGameTimeMilliseconds(); KOTKKillBorder:SetAlpha(0); EVENT_MANAGER:UnregisterForUpdate("KOTKBorderAnim"); EVENT_MANAGER:RegisterForUpdate("KOTKBorderAnim",30,function() local el=GetGameTimeMilliseconds()-borderAnimStart; if el>=1500 then EVENT_MANAGER:UnregisterForUpdate("KOTKBorderAnim"); KOTKKillBorder:SetAlpha(0); return end; KOTKKillBorder:SetAlpha(math.max(0,(el<250) and ((el/250)*0.65) or (0.65*(1-((el-250)/1250))))) end) end; local function FlushKillAnnouncement() if KOTK_BroadcastSquadMilestone then KOTK_BroadcastSquadMilestone(multiKillCount, killStreak) end; EVENT_MANAGER:UnregisterForUpdate("SmiteKillBatch"); if not SV or not SV.enabled then return end; TriggerKillBorderAura(); if KOTK_RecordPersonalKill then local mk=(multiKillCount>=8 and "T_8X") or (multiKillCount==7 and "T_7X") or (multiKillCount==6 and "T_6X") or (multiKillCount==5 and "T_5X") or (multiKillCount==4 and "T_4X") or (multiKillCount==3 and "T_3X") or (multiKillCount==2 and "T_2X") or (not firstBloodDone and "T_FB") or nil; KOTK_RecordPersonalKill(mk,killStreak) end; local victim=pendingVictim~="" and pendingVictim or L("FOE"); local isFB=pendingWasFirstBlood; pendingWasFirstBlood=false; local sCfg=STREAK_CFG[killStreak]; local multiTag=(multiKillCount>=2) and ("\nMulti: "..multiKillCount.."x") or ""; local streakTag=sCfg and string.format(L("SER_TAG"),L(sCfg.key),killStreak) or string.format(L("UNBROKEN"),killStreak); if killStreak>=70 then local c70=STREAK_CFG[70]; heraldAnnounced=true; local sub70=(killStreak==70) and L("SUB_70_EXACT") or string.format(L("SUB_70_PLUS"),killStreak); if killStreak==70 then local p2Ic=SV[c70.ik]; zo_callLater(function() if killStreak>=70 then ShowBanner(L("HERALD_P2_TITLE"),L("HERALD_P2_SUB"),1,0.84,0,9,p2Ic,7,false) end end,4500); zo_callLater(function() if killStreak>=70 and KOTKUltimateUnlockUI then KOTKUltimateUnlockUITitle:SetText(L("HERALD_P3_TITLE")); KOTKUltimateUnlockUISub:SetText(L("HERALD_P3_SUB")); KOTKUltimateUnlockUI:SetAlpha(0); KOTKUltimateUnlockUI:SetScale(0.65); KOTKUltimateUnlockUI:SetHidden(false); PlayChosenSound(10,true,true); TriggerKillBorderAura(); local stMs=GetGameTimeMilliseconds(); EVENT_MANAGER:UnregisterForUpdate("KOTKUltimateAnim"); EVENT_MANAGER:RegisterForUpdate("KOTKUltimateAnim",25,function() local el=GetGameTimeMilliseconds()-stMs; if el<350 then local p=el/350; KOTKUltimateUnlockUI:SetAlpha(p); KOTKUltimateUnlockUI:SetScale(0.65+0.42*p) elseif el<550 then local p=(el-350)/200; KOTKUltimateUnlockUI:SetAlpha(1); KOTKUltimateUnlockUI:SetScale(1.07-0.07*p) elseif el<3800 then KOTKUltimateUnlockUI:SetAlpha(1); KOTKUltimateUnlockUI:SetScale(1.0) elseif el<4600 then KOTKUltimateUnlockUI:SetAlpha(1-(el-3800)/800) else EVENT_MANAGER:UnregisterForUpdate("KOTKUltimateAnim"); KOTKUltimateUnlockUI:SetHidden(true) end end) end end,9000) end; ShowBanner(L("S_70"),(sub70..multiTag),1,0.1,0.1,(killStreak==70) and SV[c70.sk] or (SV.soundStreak70Mid or 6),SV[c70.ik],(killStreak==70) and SV[c70.ak] or 4,(killStreak==70)); return elseif killStreak>=50 then local c50=STREAK_CFG[50]; local sub50=(killStreak==50) and string.format(L("ELIM_STREAK"),50) or string.format(L("SUB_TO_70"),killStreak,70-killStreak); ShowBanner(L("S_50"),(sub50..multiTag),1,0.1,0.1,(killStreak==50) and SV[c50.sk] or (SV.soundStreak50Mid or 14),SV[c50.ik],(killStreak==50) and SV[c50.ak] or 4,(killStreak==50)); return elseif killStreak>=30 then local c30=STREAK_CFG[30]; local sub30=(killStreak==30) and string.format(L("ELIM_STREAK"),30) or string.format(L("SUB_TO_50"),killStreak,50-killStreak); ShowBanner(L("S_30"),(sub30..multiTag),1,0.1,0.1,(killStreak==30) and SV[c30.sk] or (SV.soundStreak30Mid or 13),SV[c30.ik],(killStreak==30) and SV[c30.ak] or 4,(killStreak==30)); return elseif killStreak>=15 then local titleText=(killStreak==15) and L("S_15") or L("S_"..killStreak); if killStreak==15 then nukeAnnounced=true end; local subKey=(killStreak==15) and "ELIM_NUKE" or "ELIM_STREAK"; ShowBanner(titleText,(string.format(L(subKey),killStreak)..multiTag),1,0.1,0.1,SV[sCfg.sk],SV[sCfg.ik],SV[sCfg.ak],(killStreak==15)); return end; if isFB then ShowBanner(L("T_FB"),string.format(L("FB_SUB_1"),victim),0.95,0.15,0.15,SV.soundFirstBlood,SV.iconFirstBlood,SV.animFirstBlood,false); return end; if multiKillCount>=8 then ShowBanner(L("T_8X"),string.format(L("ELIM_MULTI"),multiKillCount,streakTag),1,0.1,0.1,SV.soundChain,SV.iconChain,SV.animChain,false); return elseif multiKillCount>=2 then local mCfg=MULTI_CFG[multiKillCount]; ShowBanner(L(mCfg.key),(multiKillCount<=3) and (sCfg and string.format(L("SER_TAG"),L(sCfg.key),killStreak):gsub("^\\n", "") or "") or string.format(L("ELIM_MULTI"),multiKillCount,streakTag),mCfg.col[1],mCfg.col[2],mCfg.col[3],SV[mCfg.sk],SV[mCfg.ik],SV[mCfg.ak],false); return end; if sCfg then ShowBanner(L(sCfg.key),string.format(L("ELIM_STREAK"),killStreak),1,0.84,0,SV[sCfg.sk],SV[sCfg.ik],SV[sCfg.ak],false); return end; ShowBanner(L("T_SINGLE"),"",0.9,0.85,0.75,SV.soundSingle,SV.iconSingle,SV.animSingle,false) end
-local lastVictimName,lastVictimTime="",0; local function OnKillingBlow(_,res,isErr,abName,_,_,srcName,srcType,tgtName,tgtType) if not SV or not SV.enabled or isErr or res~=ACTION_RESULT_KILLING_BLOW or srcType~=COMBAT_UNIT_TYPE_PLAYER or not abName or abName=="" then return end; if not srcName or zo_strformat(SI_UNIT_NAME,srcName)~=GetUnitName("player") or tgtType~=COMBAT_UNIT_TYPE_OTHER or not tgtName or tgtName==""  or zo_strformat(SI_UNIT_NAME,tgtName)==GetUnitName("player") then return end; if not IsActiveWorldBattleground() and not IsPlayerInAvAWorld() then return end; local now=GetGameTimeMilliseconds(); if tgtName==lastVictimName and (now-lastVictimTime)<50 then return end; lastVictimName=tgtName; lastVictimTime=now; if not IsActiveWorldBattleground() then KingOfTheKill._farmLog=KingOfTheKill._farmLog or {}; local fKey=zo_strformat(SI_UNIT_NAME,tgtName); local rec=KingOfTheKill._farmLog[fKey]; if not rec or (now-rec.first)>45000 then KingOfTheKill._farmLog[fKey]={count=1,first=now} else rec.count=rec.count+1; if rec.count>3 then return end end end; local winMs=(multiKillCount>=5) and 15000 or ((multiKillCount>=3) and 17000 or 20000); multiKillCount=((now-lastKillTime)<=winMs) and (multiKillCount+1) or 1; lastKillTime=now; killStreak=killStreak+1; local fmt=zo_strformat(SI_UNIT_NAME,tgtName); if fmt~="" then pendingVictim=fmt end; if not firstBloodDone and IsActiveWorldBattleground() then firstBloodDone=true; pendingWasFirstBlood=true end; EVENT_MANAGER:UnregisterForUpdate("SmiteKillBatch"); EVENT_MANAGER:RegisterForUpdate("SmiteKillBatch",120,FlushKillAnnouncement) end; 
+local audioBusyUntil=0; local function PlayChosenSound(index,isNuke,forcePlay) if not index then return end; local now=GetGameTimeMilliseconds(); if not forcePlay and not isNuke and now<audioBusyUntil then return end; local entry=SOUND_LIST[index] or SOUND_LIST[1]; if not entry or not entry.id then return end; local targetVol=isNuke and (SV and SV.volNuke or 100) or (SV and SV.volGeneral or 85); if targetVol<=0 then return end; audioBusyUntil=now+(isNuke and 4000 or 2200); local curVol=tonumber(GetSetting(SETTING_TYPE_AUDIO,AUDIO_SETTING_UI_VOLUME)) or 100; local baseVol=savedUiVol or curVol; local targetStr=tostring(math.floor((baseVol*targetVol)/100)); if tostring(curVol)~=targetStr then if savedUiVol==nil then savedUiVol=curVol; if SV then SV._savedUiVol=curVol end end; SetSetting(SETTING_TYPE_AUDIO,AUDIO_SETTING_UI_VOLUME,targetStr); EVENT_MANAGER:UnregisterForUpdate("SmiteRestoreVol"); EVENT_MANAGER:RegisterForUpdate("SmiteRestoreVol",3500,function() EVENT_MANAGER:UnregisterForUpdate("SmiteRestoreVol"); if savedUiVol~=nil then SetSetting(SETTING_TYPE_AUDIO,AUDIO_SETTING_UI_VOLUME,tostring(savedUiVol)); savedUiVol=nil; if SV then SV._savedUiVol=nil end end end) end; zo_callLater(function() PlaySound(entry.id) end,30) end; local function GetChosenIcon(index) local e=ICON_LIST[index] or ICON_LIST[#ICON_LIST]; return e and e.path or "EsoUI/Art/AvA/AvA_rankIcon_50.dds" end; INTERNAL.GetTierTitle = function(k) return L(k) end; INTERNAL.GetTierIcon = function(k) return GetChosenIcon((SV and SV[k]) or (defaults and defaults[k]) or 1) end; local function UpdateBannerAnim() local elapsed=GetGameTimeMilliseconds()-animStartTime; local baseX=SV and SV.posX or 0; local baseY=SV and SV.posY or -280; if elapsed>=currentBannerDuration then EVENT_MANAGER:UnregisterForUpdate("SmiteBannerAnim"); SmiteAnnouncerUI:SetHidden(true); if not rotResetDone then SmiteAnnouncerUIIcon:SetTextureRotation(0); rotResetDone=true end; return end; local style=currentAnimStyle or 1; local fadeStart=currentBannerDuration-700; local fade=(elapsed>fadeStart) and math.max(0,1-((elapsed-fadeStart)/700)) or 1; if style==2 then local sx=(elapsed<380) and (math.sin(elapsed*0.09)*14*(1-elapsed/380)) or 0; SmiteAnnouncerUI:ClearAnchors(); SmiteAnnouncerUI:SetAnchor(CENTER,GuiRoot,CENTER,baseX+sx,baseY); SmiteAnnouncerUIIcon:SetScale(elapsed<200 and (0.5+elapsed/400) or 1.0); SmiteAnnouncerUI:SetAlpha(elapsed<150 and (elapsed/150) or fade) elseif style==3 then local dy=(elapsed<350) and ((baseY-100)+(100*(elapsed/350))) or baseY; SmiteAnnouncerUI:ClearAnchors(); SmiteAnnouncerUI:SetAnchor(CENTER,GuiRoot,CENTER,baseX,dy); SmiteAnnouncerUIIcon:SetScale((elapsed<350) and (1.3-0.3*(elapsed/350)) or 1.0); SmiteAnnouncerUI:SetAlpha(elapsed<200 and (elapsed/200) or fade) elseif style==4 then local p=1.0+math.sin(elapsed*0.008)*0.12; SmiteAnnouncerUIIcon:SetScale(p); SmiteAnnouncerUI:SetAlpha(elapsed<250 and (elapsed/250) or fade) elseif style==5 then if elapsed<420 then local t=elapsed/420; rotResetDone=false; SmiteAnnouncerUIIcon:SetTextureRotation((1-t)*6.28318, 0.5, 0.5); SmiteAnnouncerUIIcon:SetScale(0.3+0.85*t); SmiteAnnouncerUI:SetAlpha(t) else if not rotResetDone then SmiteAnnouncerUIIcon:SetTextureRotation(0); rotResetDone=true end; SmiteAnnouncerUIIcon:SetScale(1.0); SmiteAnnouncerUI:SetAlpha(fade) end elseif style==6 then local f=(elapsed<180) and 1.3 or ((elapsed<360) and (0.85+0.45*((elapsed-180)/180)) or 1.0); SmiteAnnouncerUIIcon:SetScale(f); SmiteAnnouncerUI:SetAlpha(elapsed<120 and (elapsed/120) or fade) elseif style==7 then local ry=(elapsed<350) and ((baseY+80)-(80*(elapsed/350))) or baseY; SmiteAnnouncerUI:ClearAnchors(); SmiteAnnouncerUI:SetAnchor(CENTER,GuiRoot,CENTER,baseX,ry); SmiteAnnouncerUIIcon:SetScale(1.0); SmiteAnnouncerUI:SetAlpha(elapsed<200 and (elapsed/200) or fade) else if elapsed<250 then local t=elapsed/250; SmiteAnnouncerUIIcon:SetScale(0.4+0.9*t); SmiteAnnouncerUI:SetAlpha(t) elseif elapsed<450 then local t=(elapsed-250)/200; SmiteAnnouncerUIIcon:SetScale(1.3-0.3*t); SmiteAnnouncerUI:SetAlpha(1) else SmiteAnnouncerUIIcon:SetScale(1.0); SmiteAnnouncerUI:SetAlpha(fade) end end end; local function ShowBanner(title,subtitle,r,g,b,soundIndex,iconIndex,animIndex,isNuke) if SV and not SV.enabled then return end; currentBannerDuration=isNuke and 6200 or 4200; currentAnimStyle=animIndex or 1; if not rotResetDone then SmiteAnnouncerUIIcon:SetTextureRotation(0); rotResetDone=true end; SmiteAnnouncerUIIcon:SetTexture(GetChosenIcon(iconIndex)); SmiteAnnouncerUIGlow:SetColor(r,g,b,0.8); SmiteAnnouncerUIMainText:SetText(title); SmiteAnnouncerUIMainText:SetColor(r,g,b,1); SmiteAnnouncerUISubText:SetText(subtitle); animStartTime=GetGameTimeMilliseconds(); SmiteAnnouncerUI:ClearAnchors(); SmiteAnnouncerUI:SetAnchor(CENTER,GuiRoot,CENTER,SV and SV.posX or 0,SV and SV.posY or -280); SmiteAnnouncerUI:SetAlpha(0); SmiteAnnouncerUI:SetHidden(false); PlayChosenSound(soundIndex,isNuke,true); EVENT_MANAGER:UnregisterForUpdate("SmiteBannerAnim"); EVENT_MANAGER:RegisterForUpdate("SmiteBannerAnim",40,UpdateBannerAnim) end
+local STREAK_CFG={}; for n=5,29 do STREAK_CFG[n]={key="S_"..n,ik="iconStreak"..n,ak="animStreak"..n,sk="soundStreak"..n} end; STREAK_CFG[30]={key="S_30",ik="iconStreak30",ak="animStreak30",sk="soundStreak30"}; STREAK_CFG[50]={key="S_50",ik="iconStreak50",ak="animStreak50",sk="soundStreak50"}; STREAK_CFG[70]={key="S_70",ik="iconStreak70",ak="animStreak70",sk="soundStreak70"}; local MULTI_CFG={[2]={key="T_2X",col={1,0.84,0},ik="iconDouble",ak="animDouble",sk="soundDouble"},[3]={key="T_3X",col={1,0.65,0},ik="iconTriple",ak="animTriple",sk="soundTriple"},[4]={key="T_4X",col={1,0.45,0},ik="iconQuadra",ak="animQuadra",sk="soundQuadra"},[5]={key="T_5X",col={1,0.25,0.1},ik="iconPenta",ak="animPenta",sk="soundPenta"},[6]={key="T_6X",col={0.9,0.15,0.4},ik="iconSuper",ak="animSuper",sk="soundSuper"},[7]={key="T_7X",col={0.85,0.1,0.7},ik="iconMega",ak="animMega",sk="soundMega"}}; local pendingVictim,pendingWasFirstBlood="",false; local borderAnimStart=0; local KOTK_PRISM_STOPS = {
+    { 0.20, 0.78, 0.96 }, -- Cyan doux
+    { 0.22, 0.88, 0.45 }, -- Emeraude doux
+    { 0.98, 0.78, 0.25 }, -- Or doux
+    { 0.68, 0.34, 0.94 }, -- Violet doux
+    { 0.20, 0.78, 0.96 }, -- Boucle fluide vers Cyan doux
+}
+
+local function EnsureOrganicBoostLayer()
+    if not KOTKKillBorder or KOTKKillBorder._boost then return KOTKKillBorder and KOTKKillBorder._boost end
+    local boost = WINDOW_MANAGER:CreateControl("KOTKKillBorderOverlayBoost", KOTKKillBorder, CT_BACKDROP)
+    boost:SetAnchorFill()
+    boost:SetCenterTexture("EsoUI/Art/HUD/UITelvarOverlayCenter.dds")
+    boost:SetEdgeTexture("EsoUI/Art/HUD/UITelvarOverlayEdge.dds", 2048, 256)
+    boost:SetInsets(256, 256, -256, -256)
+    KOTKKillBorder._boost = boost
+    return boost
+end
+
+local function KOTK_ApplyBorderColor(r, g, b)
+    if KOTKKillBorder and KOTKKillBorder._rim then
+        KOTKKillBorder._rim:SetHidden(true)
+    end
+    if KOTKKillBorderOverlay then
+        KOTKKillBorderOverlay:SetEdgeColor(r, g, b, 1)
+    end
+    local boost = EnsureOrganicBoostLayer()
+    if boost then
+        boost:SetEdgeColor(r, g, b, 1)
+    end
+end
+
+local function SampleSmoothPrism(progress)
+    local segs = #KOTK_PRISM_STOPS - 1
+    local scaled = math.max(0, math.min(0.9999, progress)) * segs
+    local idx = math.floor(scaled) + 1
+    local t = scaled - (idx - 1)
+    local s = t * t * (3 - 2 * t)
+    local a = KOTK_PRISM_STOPS[idx]
+    local b = KOTK_PRISM_STOPS[idx + 1]
+    return a[1] + (b[1] - a[1]) * s,
+           a[2] + (b[2] - a[2]) * s,
+           a[3] + (b[3] - a[3]) * s
+end
+
+local function TriggerKillBorderAura(mk, cs, forceRgb)
+    if not SV or not SV.enabled or SV.killBorder == false or not KOTKKillBorder then return end
+    if not forceRgb and GetGameTimeMilliseconds() < (heraldSequenceUntil or 0) then return end
+    mk = mk or 0
+    cs = cs or 0
+    local mode = SV.killBorderMode or "tier"
+    local r, g, b = 1.00, 0.24, 0.16
+    local prism = false
+    local peakAlpha = 1.00
+    local durMs = 1750
+
+    if forceRgb then
+        prism = true
+        peakAlpha, durMs = 0.85, 2600
+    elseif mode == "team" then
+        if IsActiveWorldBattleground() then
+            local a = GetUnitBattlegroundAlliance("player")
+            if a == 1 then r, g, b = 1.00, 0.24, 0.16 elseif a == 3 then r, g, b = 0.65, 0.25, 0.95 end
+        end
+    else
+        if cs >= 30 then
+            prism = true
+            peakAlpha, durMs = (cs >= 50) and 0.85 or 0.78, 2600
+        elseif cs >= 15 or mk >= 5 then
+            r, g, b = 0.65, 0.25, 0.95
+            local prog = math.max(math.max(0, math.min(1, (cs - 15) / 14)), math.max(0, math.min(1, (mk - 5) / 3)))
+            peakAlpha = 0.91 + 0.06 * prog
+            durMs = math.floor(1900 + 150 * prog)
+        elseif cs >= 5 then
+            r, g, b = 0.15, 0.78, 1.0
+            local prog = math.max(0, math.min(1, (cs - 5) / 9))
+            peakAlpha = 0.84 + 0.07 * prog
+            durMs = math.floor(1750 + 130 * prog)
+        elseif mk >= 2 then
+            r, g, b = 0.15, 0.93, 0.12
+            local prog = math.max(0, math.min(1, (mk - 2) / 2))
+            peakAlpha = 0.78 + 0.06 * prog
+            durMs = math.floor(1600 + 120 * prog)
+        end
+    end
+
+    if prism then
+        KOTK_ApplyBorderColor(SampleSmoothPrism(0))
+    else
+        KOTK_ApplyBorderColor(r, g, b)
+    end
+    borderAnimStart = GetGameTimeMilliseconds()
+    KOTKKillBorder:SetAlpha(0)
+    EVENT_MANAGER:UnregisterForUpdate("KOTKBorderAnim")
+    EVENT_MANAGER:RegisterForUpdate("KOTKBorderAnim", 30, function()
+        local el = GetGameTimeMilliseconds() - borderAnimStart
+        if el >= durMs then
+            EVENT_MANAGER:UnregisterForUpdate("KOTKBorderAnim")
+            KOTKKillBorder:SetAlpha(0)
+            return
+        end
+        if prism then
+            KOTK_ApplyBorderColor(SampleSmoothPrism(el / durMs))
+        end
+        local fadeMs = durMs - 250
+        local baseA = (el < 250) and ((el / 250) * peakAlpha) or (peakAlpha * (1 - ((el - 250) / fadeMs)))
+        local wantsPulse = (cs >= 20 and cs <= 29) or cs >= 50 or mk >= 5 or forceRgb
+        local alphaOut = baseA
+        if wantsPulse and el < 840 then
+            local u = el / 840
+            local env = math.sin(u * math.pi)
+            env = env * env
+            local wave = 0.5 - 0.5 * math.cos((el / 420) * 6.283185)
+            local blend = u * u * (3 - 2 * u)
+            local targetEnd = peakAlpha * (1 - ((840 - 250) / fadeMs))
+            local center = peakAlpha * (1 - blend) + targetEnd * blend
+            local fi = math.min(1, el / 220)
+            local fadeIn = fi * fi * (3 - 2 * fi)
+            alphaOut = fadeIn * center * (1 - 0.50 * env * (1 - wave))
+        end
+        KOTKKillBorder:SetAlpha(math.max(0, math.min(1, alphaOut)))
+    end)
+end
+KOTK.TriggerKillBorderAura = TriggerKillBorderAura;
+local function GetCurrentPvPTheater()
+    if IsActiveWorldBattleground and IsActiveWorldBattleground() then
+        return "bg"
+    end
+    local zoneId = (GetZoneId and GetUnitZoneIndex) and GetZoneId(GetUnitZoneIndex("player")) or 0
+    local zLower = string.lower(zo_strformat("<<1>>", (GetUnitZone and GetUnitZone("player")) or ""))
+    if (IsInImperialCity and IsInImperialCity())
+        or zoneId == 584 or zoneId == 643
+        or string.find(zLower, "imperial city", 1, true)
+        or string.find(zLower, "imperial sewers", 1, true)
+        or string.find(zLower, "alliance base", 1, true)
+        or string.find(zLower, "cit\195\169 imp\195\169riale", 1, true)
+        or string.find(zLower, "\195\169gouts imp\195\169riaux", 1, true)
+        or string.find(zLower, "base de l'alliance", 1, true)
+        or string.find(zLower, "base du pacte", 1, true)
+        or string.find(zLower, "base du domaine", 1, true) then
+        return "ic"
+    end
+    if IsPlayerInAvAWorld and IsPlayerInAvAWorld() then
+        return "cyro"
+    end
+    return "none"
+end
+
+local function NewEmptySessionTable()
+    return {
+        kills = 0, deaths = 0, assists = 0,
+        done = 0, heal = 0, taken = 0,
+        apGained = 0, telvarGained = 0,
+        impactPts = 0
+    }
+end
+
+local function GetCurrentZoneNumericId()
+    return (GetZoneId and GetUnitZoneIndex) and (GetZoneId(GetUnitZoneIndex("player")) or 0) or 0
+end
+
+function KOTK.BindTheaterSession(theater, forceReset)
+    if not SV then return end
+    SV._activeSessionByChar = SV._activeSessionByChar or {}
+    local cid = (GetCurrentCharacterId and GetCurrentCharacterId()) or "default"
+    local zId = GetCurrentZoneNumericId()
+    if theater == "cyro" or theater == "ic" or theater == "bg" then
+        local cur = SV._activeSessionByChar[cid]
+        local diffBgMap = (theater == "bg") and cur and (cur.theater == "bg") and ((cur.zoneId or 0) > 0) and (zId > 0) and (cur.zoneId ~= zId)
+        if forceReset or not cur or cur.theater ~= theater or diffBgMap or type(cur.data) ~= "table" then
+            cur = { theater = theater, zoneId = zId, data = NewEmptySessionTable() }
+            SV._activeSessionByChar[cid] = cur
+        elseif theater == "bg" and zId > 0 and (cur.zoneId or 0) == 0 then
+            cur.zoneId = zId
+        end
+        KOTK.SessionData = cur.data
+    elseif forceReset then
+        SV._activeSessionByChar[cid] = nil
+        KOTK.SessionData = NewEmptySessionTable()
+    else
+        local cur = SV._activeSessionByChar[cid]
+        KOTK.SessionData = (cur and type(cur.data) == "table") and cur.data or NewEmptySessionTable()
+    end
+end
+KOTK.GetCurrentPvPTheater = GetCurrentPvPTheater
+local function SaveActiveTheaterStreak(theater)
+    if not SV then return end
+    SV._activeStreakByChar = SV._activeStreakByChar or {}
+    local cid = (GetCurrentCharacterId and GetCurrentCharacterId()) or "default"
+    if theater ~= "none" and killStreak > 0 then
+        SV._activeStreakByChar[cid] = {
+            theater = theater,
+            streak  = killStreak,
+            nuke    = nukeAnnounced == true,
+            herald  = heraldAnnounced == true,
+        }
+    else
+        SV._activeStreakByChar[cid] = nil
+    end
+end
+local function FlushKillAnnouncement()
+    SaveActiveTheaterStreak(GetCurrentPvPTheater()) if KOTK.BroadcastSquadMilestone then KOTK.BroadcastSquadMilestone(multiKillCount, killStreak) end; EVENT_MANAGER:UnregisterForUpdate("SmiteKillBatch"); if not SV or not SV.enabled then return end; TriggerKillBorderAura(multiKillCount, killStreak); if INTERNAL.RecordPersonalKill then local mk=(multiKillCount>=8 and "T_8X") or (multiKillCount==7 and "T_7X") or (multiKillCount==6 and "T_6X") or (multiKillCount==5 and "T_5X") or (multiKillCount==4 and "T_4X") or (multiKillCount==3 and "T_3X") or (multiKillCount==2 and "T_2X") or (not firstBloodDone and "T_FB") or nil; INTERNAL.RecordPersonalKill(mk,killStreak) end; local victim=pendingVictim~="" and pendingVictim or L("FOE"); local isFB=pendingWasFirstBlood; pendingWasFirstBlood=false; local sCfg=STREAK_CFG[killStreak]; local multiTag=(multiKillCount>=2) and ("\nMulti: "..multiKillCount.."x") or ""; local streakTag=sCfg and string.format(L("SER_TAG"),L(sCfg.key),killStreak) or string.format(L("UNBROKEN"),killStreak); if killStreak>=70 then local c70=STREAK_CFG[70]; heraldAnnounced=true; local sub70=(killStreak==70) and L("SUB_70_EXACT") or string.format(L("SUB_70_PLUS"),killStreak); if killStreak==70 then heraldSequenceUntil = GetGameTimeMilliseconds() + 13600; local p2Ic=SV[c70.ik]; zo_callLater(function() if killStreak>=70 then ShowBanner(L("HERALD_P2_TITLE"),L("HERALD_P2_SUB"),1,0.84,0,9,p2Ic,7,false) end end,4500); zo_callLater(function() if killStreak>=70 and KOTKUltimateUnlockUI then KOTKUltimateUnlockUITitle:SetText(L("HERALD_P3_TITLE")); KOTKUltimateUnlockUISub:SetText(L("HERALD_P3_SUB")); KOTKUltimateUnlockUI:SetAlpha(0); KOTKUltimateUnlockUI:SetScale(0.65); KOTKUltimateUnlockUI:SetHidden(false); PlayChosenSound(10,true,true); TriggerKillBorderAura(multiKillCount, 70); local stMs=GetGameTimeMilliseconds(); EVENT_MANAGER:UnregisterForUpdate("KOTKUltimateAnim"); EVENT_MANAGER:RegisterForUpdate("KOTKUltimateAnim",25,function() local el=GetGameTimeMilliseconds()-stMs; if el<350 then local p=el/350; KOTKUltimateUnlockUI:SetAlpha(p); KOTKUltimateUnlockUI:SetScale(0.65+0.42*p) elseif el<550 then local p=(el-350)/200; KOTKUltimateUnlockUI:SetAlpha(1); KOTKUltimateUnlockUI:SetScale(1.07-0.07*p) elseif el<3800 then KOTKUltimateUnlockUI:SetAlpha(1); KOTKUltimateUnlockUI:SetScale(1.0) elseif el<4600 then KOTKUltimateUnlockUI:SetAlpha(1-(el-3800)/800) else EVENT_MANAGER:UnregisterForUpdate("KOTKUltimateAnim"); KOTKUltimateUnlockUI:SetHidden(true) end end) end end,9000) end; if killStreak==70 or GetGameTimeMilliseconds() >= heraldSequenceUntil then ShowBanner(L("S_70"),(sub70..multiTag),1,0.1,0.1,(killStreak==70) and SV[c70.sk] or (SV.soundStreak70Mid or 6),SV[c70.ik],(killStreak==70) and SV[c70.ak] or 4,(killStreak==70)) end; return elseif killStreak>=50 then local c50=STREAK_CFG[50]; local sub50=(killStreak==50) and string.format(L("ELIM_STREAK"),50) or string.format(L("SUB_TO_70"),killStreak,70-killStreak); ShowBanner(L("S_50"),(sub50..multiTag),1,0.1,0.1,(killStreak==50) and SV[c50.sk] or (SV.soundStreak50Mid or 14),SV[c50.ik],(killStreak==50) and SV[c50.ak] or 4,(killStreak==50)); return elseif killStreak>=30 then local c30=STREAK_CFG[30]; local sub30=(killStreak==30) and string.format(L("ELIM_STREAK"),30) or string.format(L("SUB_TO_50"),killStreak,50-killStreak); ShowBanner(L("S_30"),(sub30..multiTag),1,0.1,0.1,(killStreak==30) and SV[c30.sk] or (SV.soundStreak30Mid or 13),SV[c30.ik],(killStreak==30) and SV[c30.ak] or 4,(killStreak==30)); return elseif killStreak>=15 then local titleText=(killStreak==15) and L("S_15") or L("S_"..killStreak); if killStreak==15 then nukeAnnounced=true end; local subKey=(killStreak==15) and "ELIM_NUKE" or "ELIM_STREAK"; ShowBanner(titleText,(string.format(L(subKey),killStreak)..multiTag),1,0.1,0.1,SV[sCfg.sk],SV[sCfg.ik],SV[sCfg.ak],(killStreak==15)); return end; if isFB and multiKillCount < 2 then ShowBanner(L("T_FB"),string.format(L("FB_SUB_1"),victim),0.95,0.15,0.15,SV.soundFirstBlood,SV.iconFirstBlood,SV.animFirstBlood,false); return end; if multiKillCount>=8 then ShowBanner(L("T_8X"),string.format(L("ELIM_MULTI"),multiKillCount,streakTag),1,0.1,0.1,SV.soundChain,SV.iconChain,SV.animChain,false); return elseif multiKillCount>=2 then local mCfg=MULTI_CFG[multiKillCount]; ShowBanner(L(mCfg.key),(multiKillCount<=3) and (sCfg and string.format(L("SER_TAG"),L(sCfg.key),killStreak):gsub("^\n", "") or "") or string.format(L("ELIM_MULTI"),multiKillCount,streakTag),mCfg.col[1],mCfg.col[2],mCfg.col[3],SV[mCfg.sk],SV[mCfg.ik],SV[mCfg.ak],false); return end; if sCfg then ShowBanner(L(sCfg.key),string.format(L("ELIM_STREAK"),killStreak),1,0.84,0,SV[sCfg.sk],SV[sCfg.ik],SV[sCfg.ak],false); return end; ShowBanner(L("T_SINGLE"),"",0.9,0.85,0.75,SV.soundSingle,SV.iconSingle,SV.animSingle,false) end
+KOTK.FlushKillAnnouncement = FlushKillAnnouncement; local cachedPlayerNameClean = nil; local function GetCleanPlayerName() if not cachedPlayerNameClean then cachedPlayerNameClean = zo_strformat(SI_UNIT_NAME, GetUnitName("player") or "") end; return cachedPlayerNameClean end; local lastVictimName,lastVictimTime="",0; local function OnKillingBlow(_,res,isErr,abName,_,_,srcName,srcType,tgtName,tgtType) if not SV or not SV.enabled or isErr or res~=ACTION_RESULT_KILLING_BLOW or srcType~=COMBAT_UNIT_TYPE_PLAYER or not abName or abName=="" then return end; if not srcName or zo_strformat(SI_UNIT_NAME,srcName)~=GetCleanPlayerName() or tgtType~=COMBAT_UNIT_TYPE_OTHER or not tgtName or tgtName==""  or zo_strformat(SI_UNIT_NAME,tgtName)==GetCleanPlayerName() then return end; if not IsActiveWorldBattleground() and not IsPlayerInAvAWorld() then return end; local now=GetGameTimeMilliseconds(); if tgtName==lastVictimName and (now-lastVictimTime)<50 then return end; lastVictimName=tgtName; lastVictimTime=now; if not IsActiveWorldBattleground() then KingOfTheKill._farmLog=KingOfTheKill._farmLog or {}; local fKey=zo_strformat(SI_UNIT_NAME,tgtName); local rec=KingOfTheKill._farmLog[fKey]; if not rec or (now-rec.first)>45000 then KingOfTheKill._farmLog[fKey]={count=1,first=now} else rec.count=rec.count+1; if rec.count>3 then return end end end; if INTERNAL.RecordNemesisKill then INTERNAL.RecordNemesisKill(tgtName, IsActiveWorldBattleground() and "BG" or (IsInImperialCity() and "IC" or "Cyro")) end; local winMs=(multiKillCount>=5) and 15000 or ((multiKillCount>=3) and 17000 or 20000); multiKillCount=((now-lastKillTime)<=winMs) and (multiKillCount+1) or 1; lastKillTime=now; killStreak=killStreak+1; local fmt=zo_strformat(SI_UNIT_NAME,tgtName); if fmt~="" then pendingVictim=fmt end; if not firstBloodDone and IsActiveWorldBattleground() then firstBloodDone=true; pendingWasFirstBlood=true end; EVENT_MANAGER:UnregisterForUpdate("SmiteKillBatch"); EVENT_MANAGER:RegisterForUpdate("SmiteKillBatch",120,FlushKillAnnouncement) end; 
 local function OpenMailTo(recipient, subject)
     SCENE_MANAGER:Show("mailSend")
     zo_callLater(function()
@@ -181,9 +386,9 @@ end
 local function BuildPublicMenu()
     local LAM = LibAddonMenu2
     if not LAM then return end
-    LAM:RegisterAddonPanel("KingOfTheKillPublicOptions", { type="panel", name="King of the Kill", displayName="|cFFD700King of the Kill (PvP Announcer)|r", author="@Akalaan", version = "19.0", registerForRefresh = true, requiresReload = true, registerForDefaults=true })
+    LAM:RegisterAddonPanel("KingOfTheKillPublicOptions", { type="panel", name="King of the Kill", displayName="|cFFD700King of the Kill (PvP Announcer)|r", author="@Akalaan", version = "19.10", registerForRefresh = true, requiresReload = true, registerForDefaults=true })
     local controls = {
-        { type="dropdown", name=function() return L("LANG_LABEL") end, choices={"English","Français"}, choicesValues={"en","fr"}, requiresReload = true, getFunc=function() return SV.language or "en" end, setFunc=function(v) SV.language=v; if KOTK_UpdateHudDisplay then KOTK_UpdateHudDisplay() end end, default="en" },
+        { type="dropdown", name=function() return L("LANG_LABEL") end, choices={"English","Français"}, choicesValues={"en","fr"}, requiresReload = true, getFunc=function() return SV.language or "en" end, setFunc=function(v) SV.language=v; if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay() end end, default="en" },
         { type="description", text=function() return L("CREATED_BY") end },
         { type="button", name=function() return L("DONATE_BTN") end, tooltip=function() return L("DONATE_TIP") end, func=function() OpenMailTo("@Akalaan","Donation - King of the Kill") end, width="half" },
         { type="button", name=function() return L("BUG_BTN") end, tooltip=function() return L("BUG_TIP") end, func=function() OpenMailTo("@Akalaan","Bug Report / Suggestion - King of the Kill") end, width="half" },
@@ -195,14 +400,14 @@ local function BuildPublicMenu()
         { type="slider", name=function() return L("POS_Y") end, min=-450, max=250, step=10, getFunc=function() return SV.posY or -280 end, setFunc=function(v) SV.posY=v; ShowBanner("POSITION Y : "..v,L("POS_Y_SUB"),1,0.84,0,nil,SV.iconPenta,1,false) end, default=-280 },
         { type="slider", name=function() return (SV and SV.language=="fr") and "Position horizontale (Position X)" or "Horizontal Position (Position X)" end, min=-600, max=600, step=10, getFunc=function() return SV.posX or 0 end, setFunc=function(v) SV.posX=v; ShowBanner("POSITION X : "..v, (SV and SV.language=="fr") and "Aperçu largeur" or "Width preview",1,0.84,0,nil,SV.iconPenta,1,false) end, default=0 },
                 { type="header", name=function() return (SV and SV.language=="fr") and "|c55CCFFAperçu & Test Audio (Sans impact sur les stats)|r" or "|c55CCFFAudio & Visual Preview (Does not affect stats)|r" end },
-        { type="button", name="TEST", func=function() ShowBanner(L("T_3X"), L("PREV_ANIM"), 1, 0.65, 0, SV.soundTriple, SV.iconTriple, SV.animTriple, false) end, width="third" },
-        { type="button", name="TEST", func=function() ShowBanner(L("S_5"), L("PREV_ANIM"), 1, 0.84, 0, SV.soundStreak5, SV.iconStreak5, SV.animStreak5, false) end, width="third" },
-        { type="button", name="TEST", func=function() ShowBanner(L("S_10"), L("PREV_ANIM"), 1, 0.84, 0, SV.soundStreak10, SV.iconStreak10, SV.animStreak10, false) end, width="third" },
+        { type="button", name="TEST", func=function() ShowBanner(L("T_3X"), L("PREV_ANIM"), 1, 0.65, 0, SV.soundTriple, SV.iconTriple, SV.animTriple, false); TriggerKillBorderAura(3, 3) end, width="third" },
+        { type="button", name="TEST", func=function() ShowBanner(L("S_5"), L("PREV_ANIM"), 1, 0.84, 0, SV.soundStreak5, SV.iconStreak5, SV.animStreak5, false); TriggerKillBorderAura(1, 5) end, width="third" },
+        { type="button", name="TEST", func=function() ShowBanner(L("S_10"), L("PREV_ANIM"), 1, 0.84, 0, SV.soundStreak10, SV.iconStreak10, SV.animStreak10, false); TriggerKillBorderAura(1, 10) end, width="third" },
 { type="header", name=function() return (SV and SV.language=="fr") and "|c00FF88Compteur Live (HUD) & Tableau de Groupe|r" or "|c00FF88Live Kill HUD & Group Scoreboard|r" end },
-        { type="checkbox", name=function() return (SV and SV.language=="fr") and "Afficher le compteur PvP (HUD)" or "Show Live PvP Kill Counter (HUD)" end, getFunc=function() return SV.hudEnabled~=false end, setFunc=function(v) SV.hudEnabled=v; if KOTK_UpdateHudDisplay then KOTK_UpdateHudDisplay() end end, default=true },
-        { type="checkbox", name=function() return (SV and SV.language=="fr") and "Verrouiller position HUD" or "Lock HUD Position" end, getFunc=function() return SV.hudLocked==true end, setFunc=function(v) SV.hudLocked=v; if KOTK_UpdateHudDisplay then KOTK_UpdateHudDisplay() end end, default=false },
-        { type="slider", name=function() return (SV and SV.language=="fr") and "Taille HUD (%)" or "HUD Scale (%)" end, min=70, max=150, step=5, getFunc=function() return SV.hudScale or 100 end, setFunc=function(v) SV.hudScale=v; if KOTK_UpdateHudDisplay then KOTK_UpdateHudDisplay() end end, default=100 },
-        { type="slider", name=function() return (SV and SV.language=="fr") and "Opacité HUD (%)" or "HUD Opacity (%)" end, min=0, max=100, step=5, getFunc=function() return SV.hudAlpha or 90 end, setFunc=function(v) SV.hudAlpha=v; if KOTK_UpdateHudDisplay then KOTK_UpdateHudDisplay() end end, default=90 },
+        { type="checkbox", name=function() return (SV and SV.language=="fr") and "Afficher le compteur PvP (HUD)" or "Show Live PvP Kill Counter (HUD)" end, getFunc=function() return SV.hudEnabled~=false end, setFunc=function(v) SV.hudEnabled=v; if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay() end end, default=true },
+        { type="checkbox", name=function() return (SV and SV.language=="fr") and "Verrouiller position HUD" or "Lock HUD Position" end, getFunc=function() return SV.hudLocked==true end, setFunc=function(v) SV.hudLocked=v; if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay() end end, default=false },
+        { type="slider", name=function() return (SV and SV.language=="fr") and "Taille HUD (%)" or "HUD Scale (%)" end, min=70, max=150, step=5, getFunc=function() return SV.hudScale or 100 end, setFunc=function(v) SV.hudScale=v; if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay() end end, default=100 },
+        { type="slider", name=function() return (SV and SV.language=="fr") and "Opacité HUD (%)" or "HUD Opacity (%)" end, min=0, max=100, step=5, getFunc=function() return SV.hudAlpha or 90 end, setFunc=function(v) SV.hudAlpha=v; if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay() end end, default=90 },
         { type="button", name=function() return (SV and SV.language=="fr") and "|cFFD700Ouvrir Tableau de Groupe & Stats (/kotk)|r" or "|cFFD700Open Group Scoreboard & Stats (/kotk)|r" end, func=function() if SLASH_COMMANDS["/kotk"] then SLASH_COMMANDS["/kotk"]() end end },
     }
     LAM:RegisterOptionControls("KingOfTheKillPublicOptions", controls)
@@ -211,7 +416,7 @@ end
 EVENT_MANAGER:RegisterForEvent("KingOfTheKillLoaded", EVENT_ADD_ON_LOADED, function(_, name)
     if name ~= "KingOfTheKill" then return end
     EVENT_MANAGER:UnregisterForEvent("KingOfTheKillLoaded", EVENT_ADD_ON_LOADED)
-    SV = ZO_SavedVars:NewAccountWide("KingOfTheKillPublicSV", 80, nil, defaults)
+    SV = ZO_SavedVars:NewAccountWide("KingOfTheKillPublicSV", 80, nil, defaults); if SV and SV._savedUiVol ~= nil then SetSetting(SETTING_TYPE_AUDIO, AUDIO_SETTING_UI_VOLUME, tostring(SV._savedUiVol)); SV._savedUiVol = nil end; if KOTK.BindTheaterSession then KOTK.BindTheaterSession(GetCurrentPvPTheater(), false) end
 local SV_Backup = ZO_SavedVars:NewAccountWide("KingOfTheKillVars", 80, nil, {})
 if SV_Backup and not SV_Backup._migratedAllTimeV2 then
     SV.allTimeStats = SV.allTimeStats or { totalKills=0, bestStreak=0, mvpCount=0, medals={} }
@@ -262,8 +467,48 @@ end
         end
     end
     BuildPublicMenu(); SetupAntiOverlap()
+    EVENT_MANAGER:RegisterForEvent("KingOfTheKillDuelFinished", EVENT_DUEL_FINISHED, function(_, duelResult, wasLocalPlayersResult, opponentCharacterName, opponentDisplayName)
+        if not INTERNAL.RecordDuelResult then return end
+        if duelResult == DUEL_RESULT_WON then
+            INTERNAL.RecordDuelResult(wasLocalPlayersResult == true, opponentCharacterName, opponentDisplayName)
+        elseif duelResult == DUEL_RESULT_FORFEIT then
+            INTERNAL.RecordDuelResult(wasLocalPlayersResult ~= true, opponentCharacterName, opponentDisplayName)
+        end
+    end)
     EVENT_MANAGER:RegisterForEvent("KingOfTheKillCombat", EVENT_COMBAT_EVENT, OnKillingBlow)
     EVENT_MANAGER:AddFilterForEvent("KingOfTheKillCombat", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_KILLING_BLOW)
-    function KOTK_ResetInternalStreaks() killStreak=0; multiKillCount=0; firstBloodDone=false; nukeAnnounced=false; heraldAnnounced=false end; EVENT_MANAGER:RegisterForEvent("KingOfTheKillDead", EVENT_PLAYER_DEAD, function() KOTK_ResetInternalStreaks(); if KOTK_UpdateHudDisplay then KOTK_UpdateHudDisplay(0) end end)
-    EVENT_MANAGER:RegisterForEvent("KingOfTheKillZone", EVENT_PLAYER_ACTIVATED, function() killStreak=0; multiKillCount=0; firstBloodDone=false; nukeAnnounced=false; heraldAnnounced=false; if KOTK_UpdateHudDisplay then KOTK_UpdateHudDisplay(0) end end)
+    function KOTK.ResetInternalStreaks() killStreak=0; multiKillCount=0; firstBloodDone=false; nukeAnnounced=false; heraldAnnounced=false; heraldSequenceUntil=0; if SV and SV._activeStreakByChar then SV._activeStreakByChar[(GetCurrentCharacterId and GetCurrentCharacterId()) or "default"] = nil end end; EVENT_MANAGER:RegisterForEvent("KingOfTheKillDead", EVENT_PLAYER_DEAD, function() KOTK.ResetInternalStreaks(); if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay(0) end end)
+    local lastStreakTheater = "none"
+EVENT_MANAGER:RegisterForEvent("KingOfTheKillZone", EVENT_PLAYER_ACTIVATED, function()
+    local theater = GetCurrentPvPTheater()
+    local cid = (GetCurrentCharacterId and GetCurrentCharacterId()) or "default"
+    local saved = (SV and SV._activeStreakByChar) and SV._activeStreakByChar[cid] or nil
+    local savedSess = (SV and SV._activeSessionByChar) and SV._activeSessionByChar[cid] or nil
+    local zId = GetCurrentZoneNumericId()
+    if theater == "none" and savedSess and (savedSess.theater == "bg" or savedSess.theater == "cyro" or savedSess.theater == "ic") and savedSess.zoneId and savedSess.zoneId ~= 0 and zId == savedSess.zoneId then
+        theater = savedSess.theater
+    end
+    local sameTheater = (theater ~= "none") and (theater == lastStreakTheater or (saved and saved.theater == theater) or (savedSess and savedSess.theater == theater))
+    if sameTheater and theater == "bg" and savedSess and savedSess.theater == "bg" and savedSess.zoneId and savedSess.zoneId ~= 0 and zId ~= 0 and savedSess.zoneId ~= zId then
+        sameTheater = false
+    end
+    if sameTheater then
+        if killStreak == 0 and saved and saved.theater == theater and (saved.streak or 0) > 0 then
+            killStreak      = saved.streak
+            nukeAnnounced   = (saved.nuke == true)
+            heraldAnnounced = (saved.herald == true)
+        end
+        multiKillCount       = 0
+        heraldSequenceUntil  = 0
+        pendingVictim        = ""
+        pendingWasFirstBlood = false
+        if KOTK.BindTheaterSession then KOTK.BindTheaterSession(theater, false) end; SaveActiveTheaterStreak(theater)
+        if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay(killStreak) end
+    else
+        KOTK.ResetInternalStreaks()
+        if KOTK.BindTheaterSession then KOTK.BindTheaterSession(theater, true) end; SaveActiveTheaterStreak(theater)
+        if KOTK.UpdateHudDisplay then KOTK.UpdateHudDisplay(0) end
+    end
+    lastStreakTheater = theater
+end)
 end)

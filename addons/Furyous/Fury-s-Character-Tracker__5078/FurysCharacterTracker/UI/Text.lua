@@ -65,7 +65,7 @@ end
 function Window:ShowNote(id)
     local e = CT.Roster:Entry(id)
     if not e then return end
-    self:Open(GetString(FURYSCHARACTERTRACKER_NOTE_FOR) .. e.name, string.format(GetString(FURYSCHARACTERTRACKER_ANYTHING_YOU_WANT_TO_REMEMBER_ABOUT), MAX_NOTE_CHARS),
+    self:Open(string.format(GetString(FURYSCHARACTERTRACKER_NOTE_FOR_NAME), e.name), string.format(GetString(FURYSCHARACTERTRACKER_ANYTHING_YOU_WANT_TO_REMEMBER_ABOUT), MAX_NOTE_CHARS),
               e.m.note or "", MAX_NOTE_CHARS, true)
     self.noteFor = id
 end

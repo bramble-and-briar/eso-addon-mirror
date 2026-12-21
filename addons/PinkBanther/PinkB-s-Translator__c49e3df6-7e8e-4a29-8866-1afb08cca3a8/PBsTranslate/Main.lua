@@ -287,9 +287,12 @@ function addon:TranslateLine(text)
 		return self:TranslateJaLine(text)
 	end
 	local domain
-	if addon.ContainsJapanese(text) then
+	-- Player links can contain Japanese even in an English message.
+	local visibleText = text
+	if addon.ContainsJapanese(text) then visibleText = T.PlayerNames.Chat(text) end
+	if addon.ContainsJapanese(visibleText) then
 		-- Localized item names are opaque parts of ESO links, not chat prose.
-		local visible = text:gsub("|H%d+:item:[^|]*|h[^|]*|h", ""):gsub("|H%d+:guild:[^|]*|h[^|]*|h", "")
+		local visible = visibleText:gsub("|H%d+:item:[^|]*|h[^|]*|h", ""):gsub("|H%d+:guild:[^|]*|h[^|]*|h", "")
 		visible = visible:gsub("|[cC]%x%x%x%x%x%x", ""):gsub("|r", "")
 		if addon.ContainsJapanese(visible) or not visible:find("[A-Za-z]") then return nil, "contains Japanese" end
 		domain = "linked"
@@ -469,6 +472,7 @@ function addon:OnFormattedChatMessage(formattedText, category, _, fromDisplayNam
 		return
 	end
 	self.diag.withText = self.diag.withText + 1
+	if not SKIPPED_CATEGORIES[category] then T.PlayerNames.Remember(fromDisplayName) end
 	local handled = self.formattedDecision
 	if handled and handled.formatted == formattedText and handled.raw == rawMessageText then
 		self.formattedDecision = nil
@@ -528,6 +532,7 @@ end
 function addon:ReplaceFormattedMessage(formatted, raw, category, sender, narration)
 	if not self.sv or not self.sv.translationOnly or not formatted or type(raw) ~= "string" then return end
 	if self:SkipReason(category, sender) then return end
+	T.PlayerNames.Remember(sender)
 	-- Don't alter an unfamiliar formatter layout: the callback can still add a second line.
 	if not ReplaceBody(formatted, raw, "") then return end
 	self:SyncLiveContext(category)
@@ -1054,6 +1059,28 @@ local function OnAddOnLoaded(_, name)
 	addon:MigrateKnownThreshold()
 	Step("slash commands", function()
 		addon:InitSlashCommands()
+	end)
+	Step("player names", function()
+		local names = T.PlayerNames
+		names.Refresh()
+		local function watch(event, fn)
+			if event then em:RegisterForEvent(addon.name .. "Names", event, fn) end
+		end
+		watch(EVENT_PLAYER_ACTIVATED, names.Refresh)
+		watch(EVENT_GROUP_UPDATE, names.Refresh)
+		watch(EVENT_GROUP_MEMBER_JOINED, names.Refresh)
+		watch(EVENT_GROUP_MEMBER_LEFT, names.Refresh)
+		watch(EVENT_RETICLE_TARGET_CHANGED, names.ObserveTarget)
+		watch(EVENT_CHAT_MESSAGE_CHANNEL, function(_, channel, character, _, _, display)
+			if type(ZO_ChatSystem_GetEventCategoryMappings) ~= "function" then return end
+			local mappings = ZO_ChatSystem_GetEventCategoryMappings()
+			local channels = mappings and mappings[EVENT_CHAT_MESSAGE_CHANNEL]
+			local category = channels and channels[channel]
+			if category and not SKIPPED_CATEGORIES[category] then
+				names.Remember(character)
+				names.Remember(display)
+			end
+		end)
 	end)
 	Step("chat listener", function()
 		if not addon:InstallListener() then

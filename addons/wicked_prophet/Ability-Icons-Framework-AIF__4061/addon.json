@@ -22,7 +22,7 @@
     "AbilityIconsFramework"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4061/",
-  "fingerprint": "0e4c4d398be790088f5b2fe29a014cdbe2bac030b7f17676a73eaf88e861ade8",
+  "fingerprint": "23effa16fa59dfa76144ccaaf9ba413fff685705e44f517da253df28b438e9d2",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw18393.png",
     "https://cdn-eso.mmoui.com/preview/pvw13831.jpg",
@@ -39,11 +39,11 @@
   "source_id": "4061",
   "source_url": "https://www.esoui.com/downloads/info4061-AbilityIconsFrameworkAIF.html",
   "stats": {
-    "downloads": 26990,
+    "downloads": 28272,
     "favorites": 29,
-    "monthly_downloads": 618
+    "monthly_downloads": 1336
   },
   "title": "Ability Icons Framework (AIF)",
-  "updated_at": 1795958892000,
-  "version": "2.1.0"
+  "updated_at": 1797800767000,
+  "version": "2.1.5"
 }

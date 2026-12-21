@@ -446,7 +446,7 @@ function FlexRect:__init(parent, name, onMouseEnter, onMouseExit)
     self.parent = parent
 
     self.surfaceManager = SurfaceManager(control)
-    self.surfaces = setmetatable({}, {__mode='k'})
+    self.surfaces = {}
 
     if onMouseEnter then
         -- df('Mouse over enabled')

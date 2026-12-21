@@ -202,7 +202,7 @@ function DataStore.ResetCharacterOrder(server, accountName)
         and (DataStore.NormalizeAccountName(accountName) == GetCurrentAccountKey())
 
     if isCurrentAcct and GetNumCharacters and GetCharacterInfo then
-        local numChars = GetNumCharacters() or 0
+        local numChars = GetNumCharacters()
         if numChars > 0 then
             local ids = {}
             for i = 1, numChars do
@@ -762,6 +762,23 @@ local BUILTIN_ROW_LABELS = {
     evt_witches_hollowjack = "Event: Hollowjack",
     evt_old_life = "Event: Old Life",
     evt_new_life = "Event: New Life",
+    evt_nl_castle_charm = "Breda: Castle Charm",
+    evt_nl_fish_boon = "Breda: Fish Boon Feast",
+    evt_nl_five_clawed = "Breda: Five-Clawed Guile",
+    evt_nl_lava_foot = "Breda: Lava Foot Stomp",
+    evt_nl_mud_ball = "Breda: Mud Ball Merriment",
+    evt_nl_signal_fire = "Breda: Signal Fire Sprint",
+    evt_nl_snow_bear = "Breda: Snow Bear Plunge",
+    evt_nl_stonetooth = "Breda: Stonetooth Bash",
+    evt_nl_war_orphan = "Breda: War Orphan's Sojourn",
+    evt_nl_betnikh = "Anicus: Betnikh's Boon",
+    evt_nl_cold_war = "Anicus: Cold War",
+    evt_nl_desert_sea = "Anicus: Desert and the Sea",
+    evt_nl_dragons_hoard = "Anicus: Dragon's Hoard",
+    evt_nl_food = "Anicus: Food for New Life",
+    evt_nl_dakoi = "Anicus: Hunt for Dakoi",
+    evt_nl_garth = "Anicus: Judgment of Garth",
+    evt_nl_mudman = "Anicus: The Mudman",
     evt_jesters = "Event: Jester's Festival",
     evt_jubilee = "Event: Anniversary Jubilee",
     evt_zenithar = "Event: Zeal of Zenithar",

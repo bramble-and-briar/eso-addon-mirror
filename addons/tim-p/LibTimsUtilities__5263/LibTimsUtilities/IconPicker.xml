@@ -1,0 +1,98 @@
+<GuiXml>
+    <Controls>
+        <Button name="LibTimsUtilities_EditorActionButton" inherits="ZO_DefaultTextButton" font="ZoFontGameBold" virtual="true">
+            <Controls>
+                <Texture name="$(parent)FlatBG" layer="BACKGROUND" color="333333" alpha="0.65"><AnchorFill /></Texture>
+                <Texture name="$(parent)FlatFill" layer="BACKGROUND" level="1" color="FFFFFF" alpha="0.08"><AnchorFill /></Texture>
+            </Controls>
+        </Button>
+        <Button name="LibTimsUtilities_IconPickerIconButton_Template" virtual="true" mouseEnabled="true">
+            <Dimensions x="48" y="48" />
+            <Controls>
+                <Texture name="$(parent)Icon">
+                    <Dimensions x="40" y="40" />
+                    <Anchor point="CENTER" />
+                </Texture>
+                <Texture name="$(parent)Selection" textureFile="EsoUI/Art/Miscellaneous/listItemBackground.dds" alpha="0.5" hidden="true">
+                    <AnchorFill />
+                </Texture>
+            </Controls>
+        </Button>
+
+        <Button name="LibTimsUtilities_IconPickerCategoryButton_Template" virtual="true" inherits="LibTimsUtilities_EditorActionButton" font="ZoFontGameSmall" mouseEnabled="true">
+            <Dimensions x="184" y="32" />
+            <Controls>
+                <Texture name="$(parent)Selection" textureFile="EsoUI/Art/Miscellaneous/listItemBackground.dds" layer="BACKGROUND" level="2" alpha="0.5" hidden="true">
+                    <AnchorFill />
+                </Texture>
+            </Controls>
+        </Button>
+        <Label name="LibTimsUtilities_IconPickerHeading_Template" virtual="true" font="ZoFontGameBold" />
+
+        <TopLevelControl name="LibTimsUtilities_IconPickerCursorLock" mouseEnabled="false" hidden="true" />
+        <TopLevelControl name="LibTimsUtilities_IconPickerWindow" clampedToScreen="true" mouseEnabled="true" movable="true" hidden="true">
+            <Dimensions x="860" y="800" />
+            <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" />
+            <Controls>
+                <Texture name="$(parent)OpaqueBG" layer="BACKGROUND" level="-2" color="141414">
+                    <AnchorFill />
+                </Texture>
+                <Backdrop name="$(parent)BG" inherits="ZO_DefaultBackdrop" />
+                <Label name="$(parent)Title" font="ZoFontHeader3" text="Select Group Icon">
+                    <Dimensions x="360" y="32" />
+                    <Anchor point="TOPLEFT" offsetX="18" offsetY="14" />
+                </Label>
+                <Button name="$(parent)BtnCancel" inherits="ZO_CloseButton">
+                    <Anchor point="TOPRIGHT" offsetX="-12" offsetY="12" />
+                </Button>
+                <Label name="$(parent)Instructions" font="ZoFontGame" text="Choose an icon and color. The preview shows the icon at panel size.">
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Title" relativePoint="BOTTOMLEFT" offsetY="4" />
+                </Label>
+                <Control name="$(parent)Categories">
+                    <Dimensions x="184" y="570" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Instructions" relativePoint="BOTTOMLEFT" offsetY="12" />
+                </Control>
+                <Control name="$(parent)ScrollContainer" inherits="ZO_ScrollContainer">
+                    <Dimensions x="430" y="570" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)Categories" relativePoint="TOPRIGHT" offsetX="10" />
+                </Control>
+                <Label name="$(parent)PreviewLabel" font="ZoFontGameBold" text="Panel-size preview">
+                    <Dimensions x="150" y="24" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)ScrollContainer" relativePoint="TOPRIGHT" offsetX="12" />
+                </Label>
+                <Backdrop name="$(parent)PreviewBox" inherits="ZO_DefaultBackdrop" layer="BACKGROUND" level="1" alpha="0.55">
+                    <Dimensions x="48" y="48" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)PreviewLabel" relativePoint="BOTTOMLEFT" offsetY="6" />
+                </Backdrop>
+                <Texture name="$(parent)PreviewIcon" layer="CONTROLS" level="2">
+                    <Dimensions x="20" y="20" />
+                    <Anchor point="CENTER" relativeTo="$(parent)PreviewBox" relativePoint="CENTER" />
+                </Texture>
+                <Label name="$(parent)PreviewText" font="ZoFontGame" wrapMode="ELLIPSE">
+                    <Dimensions x="150" y="58" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)PreviewBox" relativePoint="BOTTOMLEFT" offsetY="8" />
+                </Label>
+                <Button name="$(parent)BtnColor" inherits="LibTimsUtilities_EditorActionButton" text="Choose Color">
+                    <Dimensions x="118" y="28" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)PreviewText" relativePoint="BOTTOMLEFT" offsetY="10" />
+                </Button>
+                <Texture name="$(parent)ColorSwatch" textureFile="EsoUI/Art/Miscellaneous/white.dds" layer="CONTROLS" level="2">
+                    <Dimensions x="24" y="24" />
+                    <Anchor point="LEFT" relativeTo="$(parent)BtnColor" relativePoint="RIGHT" offsetX="8" />
+                </Texture>
+                <Button name="$(parent)BtnResetColor" inherits="LibTimsUtilities_EditorActionButton" text="Reset Color">
+                    <Dimensions x="118" y="28" />
+                    <Anchor point="TOPLEFT" relativeTo="$(parent)BtnColor" relativePoint="BOTTOMLEFT" offsetY="8" />
+                </Button>
+                <Button name="$(parent)BtnConfirm" inherits="LibTimsUtilities_EditorActionButton" text="Select">
+                    <Dimensions x="90" y="28" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-18" offsetY="-16" />
+                </Button>
+                <Button name="$(parent)BtnCancelBottom" inherits="LibTimsUtilities_EditorActionButton" text="Cancel">
+                    <Dimensions x="90" y="28" />
+                    <Anchor point="RIGHT" relativeTo="$(parent)BtnConfirm" relativePoint="LEFT" offsetX="-8" />
+                </Button>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

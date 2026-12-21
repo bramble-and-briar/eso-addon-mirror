@@ -8,9 +8,10 @@ local WALLETS = { ["Wallet"] = true, ["Bank Wallet"] = true, ["Account Wallet"] 
 -- The saved place names stay in English in the saved data and the exports (they are keys);
 -- this gives the player's language for the screen. Names it doesn't know (houses, coffers) pass through.
 local PLACE_IDS = {
-    ["Character"] = FURYSINVENTORYLEDGER_LOC_CHARACTER, ["Companion"] = FURYSINVENTORYLEDGER_LOC_COMPANION,
-    ["Bank"] = FURYSINVENTORYLEDGER_LOC_BANK, ["Craft Bag"] = FURYSINVENTORYLEDGER_LOC_CRAFT_BAG,
-    ["House Storage"] = FURYSINVENTORYLEDGER_LOC_HOUSE_STORAGE, ["Furniture Vault"] = FURYSINVENTORYLEDGER_LOC_FURNITURE_VAULT,
+    -- 2026.12.20: the game's own words where it has them (SI_...)
+    ["Character"] = SI_CURRENCYLOCATION0, ["Companion"] = SI_COMPANION_MENU_ROOT_TITLE,
+    ["Bank"] = SI_BAG2, ["Craft Bag"] = SI_GAMEPAD_INVENTORY_CRAFT_BAG_HEADER,
+    ["House Storage"] = SI_HOUSINGFURNITURELOCATIONFILTER8, ["Furniture Vault"] = FURYSINVENTORYLEDGER_LOC_FURNITURE_VAULT,
     ["Placed in House"] = FURYSINVENTORYLEDGER_LOC_PLACED_IN_HOUSE,
 }
 function FIL.PlaceText(name)
@@ -22,15 +23,15 @@ end
 -- Short name for the place a container is: "Bank", "Vexating", "Vexating (worn)", a coffer or house name.
 local function PlaceLabel(cont)
     if cont.owner == FIL.ACCOUNT_OWNER then
-        if cont.location == "Guild Bank" then return cont.container .. GetString(FURYSINVENTORYLEDGER_GUILD_BANK) end
+        if cont.location == "Guild Bank" then return string.format(GetString(FURYSINVENTORYLEDGER_GUILD_BANK_NAMED), cont.container) end
         if cont.location == "Placed in House" then
             -- 2026.12.08.08: the game's own house name only; the saved "Nickname (House)" is too long to read
-            return (cont.container:match("%(([^()]+)%)$") or cont.container) .. GetString(FURYSINVENTORYLEDGER_PLACED)
+            return string.format(GetString(FURYSINVENTORYLEDGER_HOUSE_PLACED), cont.container:match("%(([^()]+)%)$") or cont.container)
         end
         return FIL.PlaceText(cont.container)
     end
     if cont.container == "Backpack" or cont.container == "Wallet" then return cont.owner end
-    if cont.container == "Equipped" then return cont.owner .. GetString(FURYSINVENTORYLEDGER_WORN_2) end
+    if cont.container == "Equipped" then return string.format(GetString(FURYSINVENTORYLEDGER_CHARACTER_WORN), cont.owner) end
     return cont.owner .. ": " .. cont.container
 end
 FIL.PlaceLabel = PlaceLabel
@@ -358,7 +359,7 @@ local function AddOwnedLine(tooltip, link)
         if entry.qty > 0 then
             tooltip:AddLine(zo_strformat(GetString(FURYSINVENTORYLEDGER_YOU_OWN), ZO_CommaDelimitNumber(entry.qty), PlacesText(entry, 6)), TIP_FONT, r, g, b)
         else
-            tooltip:AddLine(GetString(FURYSINVENTORYLEDGER_IN_GUILD_BANKS) .. PlacesText(entry, 6), TIP_FONT, r, g, b)
+            tooltip:AddLine(string.format(GetString(FURYSINVENTORYLEDGER_IN_GUILD_BANKS_PLACES), PlacesText(entry, 6)), TIP_FONT, r, g, b)
         end
         return
     end

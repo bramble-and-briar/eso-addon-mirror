@@ -39,8 +39,8 @@ QOL.LOG_PLACES = {
     { "logEndless", GetString(FURYSQUALITYOFLIFE_THE_ENDLESS_ARCHIVE) },
     { "logHouses", GetString(FURYSQUALITYOFLIFE_HOUSES_TARGET_DUMMIES) },
     { "logBGs", GetString(FURYSQUALITYOFLIFE_BATTLEGROUNDS) },
-    { "logCyrodiil", GetString(FURYSQUALITYOFLIFE_CYRODIIL) },
-    { "logIC", GetString(FURYSQUALITYOFLIFE_IMPERIAL_CITY) },
+    { "logCyrodiil", zo_strformat("<<C:1>>", GetZoneNameById(181)) },
+    { "logIC", zo_strformat("<<C:1>>", GetZoneNameById(584)) },
 }
 
 -- Places with a normal and a veteran mode: the saved choice "both", "vet" or "normal".
@@ -184,7 +184,7 @@ local function OnPlayerActivated()
         if IsEncounterLogEnabled() then
             RefreshMarker()
         elseif sv.logAsk then
-            QOL.Theme.Confirm(GetString(FURYSQUALITYOFLIFE_COMBAT_LOG), GetString(FURYSQUALITYOFLIFE_START_THE_COMBAT_LOG_IN) .. PlaceWords(switch) .. "?", GetString(FURYSQUALITYOFLIFE_START_IT),
+            QOL.Theme.Confirm(GetString(FURYSQUALITYOFLIFE_COMBAT_LOG), zo_strformat(GetString(FURYSQUALITYOFLIFE_START_THE_COMBAT_LOG_IN_PLACE), PlaceWords(switch)), GetString(FURYSQUALITYOFLIFE_START_IT),
                 function() SetLog(true, true) end, nil)
         else
             SetLog(true, true)

@@ -299,8 +299,7 @@ function History:MaybeFinishBackfill()
     GT.sv.historyBackfillOld = nil
     local log = GT:GetModule("log")
     local added = #log.entries - (self.logCountBefore or #log.entries)
-    GT.Util.Print(GetString(FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_THE_ADDON_HAD), added,
-        added == 1 and (GetString(FURYSGUILDTOOLSET_EVENT)) or GetString(FURYSGUILDTOOLSET_EVENTS), added == 1 and (GetString(FURYSGUILDTOOLSET_IS)) or GetString(FURYSGUILDTOOLSET_ARE))
+    GT.Util.Print(GetString(added == 1 and FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_1_EVENT or FURYSGUILDTOOLSET_HISTORY_CHECK_DONE_N_EVENTS), added)
     GT:Rescan()
 end
 

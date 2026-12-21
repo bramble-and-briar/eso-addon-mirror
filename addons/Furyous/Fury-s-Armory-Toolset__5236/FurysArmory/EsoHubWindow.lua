@@ -56,9 +56,9 @@ local function Lines(b)
     local actives, passives = 0, 0
     for _, e in ipairs(A.Skills(s)) do if e.p then passives = passives + 1 else actives = actives + 1 end end
     local skipped = #b.skipped
-    Add(GetString(FURYSARMORY_SKILLS_3), Count(actives, GetString(FURYSARMORY_SKILL), GetString(FURYSARMORY_SKILLS_2)) .. GetString(FURYSARMORY_AND) .. Count(passives, GetString(FURYSARMORY_PASSIVE), GetString(FURYSARMORY_PASSIVES)),
+    Add(GetString(SI_CHARACTER_MENU_SKILLS), zo_strformat(GetString(FURYSARMORY_AND_2), tostring(Count(actives, GetString(FURYSARMORY_SKILL), GetString(FURYSARMORY_SKILLS_2))), tostring(Count(passives, GetString(FURYSARMORY_PASSIVE), GetString(FURYSARMORY_PASSIVES)))),
         skipped == 0 and (GetString(FURYSARMORY_ALL_ON_YOUR_LINES)) or (Count(skipped, GetString(FURYSARMORY_LEFT_OUT), GetString(FURYSARMORY_LEFT_OUT))), skipped == 0 and T().GOOD or T().ORANGE,
-        skipped > 0 and (GetString(FURYSARMORY_LEFT_OUT_NEVER_GUESSED) .. table.concat(b.skipped, ", ") .. ".") or nil)
+        skipped > 0 and (zo_strformat(GetString(FURYSARMORY_LEFT_OUT_NEVER_GUESSED_2), table.concat(b.skipped, ", "))) or nil)
     -- bars
     for _, cat in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
         local names = b.barNames[cat] or {}
@@ -76,13 +76,13 @@ local function Lines(b)
     local have = 0
     for _, attr in ipairs(A.ATTRS) do have = have + GetAttributeSpentPoints(attr) end
     have = have + GetAttributeUnspentPoints()
-    Add(GetString(FURYSARMORY_ATTRIBUTES_3), zo_strformat(GetString(FURYSARMORY_MAGICKA_STAMINA_HEALTH), at[2] or 0, at[3] or 0, at[1] or 0),
+    Add(GetString(SI_STATS_ATTRIBUTES), zo_strformat(GetString(FURYSARMORY_MAGICKA_STAMINA_HEALTH), at[2] or 0, at[3] or 0, at[1] or 0),
         total <= have and (GetString(FURYSARMORY_FITS)) or zo_strformat(GetString(FURYSARMORY_YOU_HAVE_POINTS), have), total <= have and T().GOOD or T().ORANGE)
     -- champion
     local earned = 0
     if IsChampionSystemUnlocked() then earned = GetPlayerChampionPointsEarned() end
     Add(GetString(FURYSARMORY_CHAMPION), zo_strformat(GetString(FURYSARMORY_POINTS_2), Count(b.slotted, GetString(FURYSARMORY_SLOTTED_STAR), GetString(FURYSARMORY_SLOTTED_STARS)), ZO_CommaDelimitNumber(b.need)),
-        b.need <= earned and (GetString(FURYSARMORY_FITS)) or (GetString(FURYSARMORY_YOU_HAVE) .. ZO_CommaDelimitNumber(earned)), b.need <= earned and T().GOOD or T().ORANGE)
+        b.need <= earned and (GetString(FURYSARMORY_FITS)) or (zo_strformat(GetString(FURYSARMORY_YOU_HAVE_4), tostring(ZO_CommaDelimitNumber(earned)))), b.need <= earned and T().GOOD or T().ORANGE)
     -- gear
     local _, matches = A.HubMatch(s.hubGear)
     local found, close, missing = 0, 0, 0
@@ -92,15 +92,15 @@ local function Lines(b)
     local gearStatus = zo_strformat(GetString(FURYSARMORY_FOUND), found)
     if close > 0 then gearStatus = gearStatus .. zo_strformat(GetString(FURYSARMORY_CLOSE_2), close) end
     if missing > 0 then gearStatus = gearStatus .. zo_strformat(GetString(FURYSARMORY_MISSING_2), missing) end
-    Add(GetString(FURYSARMORY_GEAR_4), Count(#s.hubGear, GetString(FURYSARMORY_PIECE), GetString(FURYSARMORY_PIECES_4)) .. GetString(FURYSARMORY_MATCHED_BY_DESCRIPTION), gearStatus,
+    Add(GetString(FURYSARMORY_GEAR_4), zo_strformat(GetString(FURYSARMORY_MATCHED_BY_DESCRIPTION_2), tostring(Count(#s.hubGear, GetString(FURYSARMORY_PIECE), GetString(FURYSARMORY_PIECES_4)))), gearStatus,
         (close + missing) == 0 and T().GOOD or T().ORANGE, GetString(FURYSARMORY_PRESS_SHOW_GEAR_TO_SEE_EACH))
     -- mundus
     if s.hubMundus then
         local same = A.MundusText(s.hubMundus) == A.MundusText(live.mundus)
-        Add(GetString(FURYSARMORY_MUNDUS_2), A.MundusText(s.hubMundus), same and (GetString(FURYSARMORY_SAME_AS_YOUR_BASE)) or GetString(FURYSARMORY_NOT_YOUR_BASE), same and T().GOOD or T().ORANGE,
-            same and nil or (GetString(FURYSARMORY_THE_VARIATION_IS_SAVED_ON_THE) .. A.BaseText(live) .. GetString(FURYSARMORY_LOADING_IT_REMINDS_YOU_TO_VISIT) .. A.MundusText(s.hubMundus) .. "."))
+        Add(GetString(SI_STATS_MUNDUS_TITLE), A.MundusText(s.hubMundus), same and (GetString(FURYSARMORY_SAME_AS_YOUR_BASE)) or GetString(FURYSARMORY_NOT_YOUR_BASE), same and T().GOOD or T().ORANGE,
+            same and nil or (zo_strformat(GetString(FURYSARMORY_THE_VARIATION_IS_SAVED_ON_THE_BASE), tostring(A.BaseText(live)), tostring(A.MundusText(s.hubMundus)))))
     else
-        Add(GetString(FURYSARMORY_MUNDUS_2), GetString(FURYSARMORY_NONE_IN_THE_BUILD), GetString(FURYSARMORY_YOUR_BASE_KEPT), T().MUTED)
+        Add(GetString(SI_STATS_MUNDUS_TITLE), GetString(FURYSARMORY_NONE_IN_THE_BUILD), GetString(FURYSARMORY_YOUR_BASE_KEPT), T().MUTED)
     end
     Add(GetString(FURYSARMORY_NOT_USED), GetString(FURYSARMORY_FOOD_POTIONS_CURSE), GetString(FURYSARMORY_LEFT_OUT_2), T().MUTED, GetString(FURYSARMORY_ARMORY_DOESN_T_KEEP_FOOD_OR))
     return out, earned
@@ -185,7 +185,7 @@ local function Save()
     if name == "" then name = A.HubName(current) end
     for _, var in pairs(A.Char().vars) do
         if zo_strlower(var.name) == zo_strlower(name) then
-            A.Msg(GetString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED) .. name .. GetString(FURYSARMORY_TYPE_ANOTHER_NAME))
+            A.Msg(zo_strformat(GetString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_TYPE), tostring(name)))
             return
         end
     end
@@ -261,7 +261,7 @@ local function Build()
     end, GetString(FURYSARMORY_SHOWS_EACH_PIECE_OF_THE_BUILD))
     gearBtn:SetDimensions(140, 30)
     gearBtn:SetAnchor(LEFT, saveBtn, RIGHT, 8, 0)
-    local cancel = T().Button("FurysArmoryHubCancel", win, GetString(FURYSARMORY_CANCEL), function() A.HideHubImport() end, GetString(FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_IS_SAVED))
+    local cancel = T().Button("FurysArmoryHubCancel", win, GetString(SI_CANCEL), function() A.HideHubImport() end, GetString(FURYSARMORY_CLOSES_THIS_WINDOW_NOTHING_IS_SAVED))
     cancel:SetDimensions(110, 30)
     cancel:SetAnchor(LEFT, gearBtn, RIGHT, 8, 0)
     T().SkinAll(win)

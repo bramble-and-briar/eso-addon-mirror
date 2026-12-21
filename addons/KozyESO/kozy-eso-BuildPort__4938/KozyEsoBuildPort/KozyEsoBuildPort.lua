@@ -3,7 +3,7 @@
 -- Payload format is documented in src/lib/addon-import.ts. Everything is wrapped in pcall so one
 -- API mismatch only drops that field and is reported by "/export debug".
 local ADDON = "KozyEsoBuildPort"
-local VERSION = "0.10.2"
+local VERSION = "0.11.8"
 -- Single global namespace (Passives.lua creates it first); SavedVariables is the only other global.
 KozyEsoBuildPort = KozyEsoBuildPort or {}
 local KEBP = KozyEsoBuildPort
@@ -85,6 +85,26 @@ local function enchantCode(desc, key, weaponType)
   return ""
 end
 
+-- Glyph types of the game (ENCHANTMENT_SEARCH_CATEGORY_TYPE numbers, the same in every language) and the
+-- short codes of ENCHANT_CODE in src/lib/addon-import.ts. Without them the code is read from the English
+-- description, which fails on any other language.
+local GLYPH_CODE = {
+  armor   = { [11] = "h", [13] = "m", [17] = "s", [36] = "p" },
+  jewelry = { [31] = "ip", [32] = "im", [33] = "dp", [34] = "ds", [12] = "rh", [14] = "rm", [18] = "rs", [37] = "rp" },
+  weapon  = { [1] = "wfo", [2] = "wwd", [3] = "wsh", [4] = "wcr", [6] = "wfl", [9] = "wfr", [10] = "wha", [16] = "wpo",
+              [19] = "wwk", [20] = "whe", [22] = "wst", [23] = "wma", [24] = "wob", [35] = "wpr" },
+}
+local rawSlots = {}
+local function glyphType(link)
+  local getId, getCategory = _G.GetItemLinkFinalEnchantId, _G.GetEnchantSearchCategoryType
+  if not (getId and getCategory) then return nil, "API missing" end
+  local ok, enchantId = pcall(getId, link)
+  if not ok or not enchantId or enchantId == 0 then return nil, "no enchant id" end
+  local ok2, category = pcall(getCategory, enchantId)
+  if not ok2 then return nil, tostring(category) end
+  return category
+end
+
 local function gearLine(slot, key)
   local link = GetItemLink(BAG_WORN, slot)
   if not link or link == "" then return nil end
@@ -94,7 +114,10 @@ local function gearLine(slot, key)
   if traitType and traitType ~= ITEM_TRAIT_TYPE_NONE then trait = GetString("SI_ITEMTRAITTYPE", traitType) end
   local _, _, enchantDesc = GetItemLinkEnchantInfo(link)
   local weaponType = GetItemLinkWeaponType(link) or 0
-  local code = enchantCode(enchantDesc, key, weaponType)
+  local kind = JEWELRY[key] and "jewelry" or (key:sub(1, 1) == "b" and weaponType ~= WEAPONTYPE_SHIELD) and "weapon" or "armor"
+  local category, why = glyphType(link)
+  rawSlots[#rawSlots + 1] = string.format("glyph %s: type %s%s", key, tostring(category), why and (" (" .. why .. ")") or "")
+  local code = category and GLYPH_CODE[kind][category] or enchantCode(enchantDesc, key, weaponType)
   local quality = GetItemLinkDisplayQuality and GetItemLinkDisplayQuality(link) or GetItemLinkQuality(link)
   return table.concat({
     "G", key, clean(setName), clean(trait), code, tostring(quality or 0),
@@ -122,7 +145,6 @@ end
 
 -- A scribed skill on the bar is its own action type: the "bound id" is then the crafted ability id,
 -- not an ability id (GetAbilityName returns nothing for it).
-local rawSlots = {}
 local function slotValue(slot, hotbar)
   local id = try("GetSlotBoundId", GetSlotBoundId, slot, hotbar)
   if not id or id <= 0 then return "" end
@@ -149,14 +171,19 @@ local function barLine(bar, hotbar)
   return table.concat(f, "_")
 end
 
--- Names (cleaned, lowercase) of the purchased passive abilities of the character.
+-- Purchased passive abilities of the character, by cleaned lowercase name (English client) and by the
+-- game's ability id (any language: the id keys are numbers, the name keys are strings).
 local function ownedAbilities()
   local owned = {}
   for st = 1, GetNumSkillTypes() do
     for sl = 1, GetNumSkillLines(st) do
       for ab = 1, GetNumSkillAbilities(st, sl) do
         local name, _, _, passive, _, purchased = GetSkillAbilityInfo(st, sl, ab)
-        if passive and purchased then owned[clean(name):lower()] = true end
+        if passive and purchased then
+          owned[clean(name):lower()] = true
+          local ok, id = pcall(GetSkillAbilityId, st, sl, ab, false)
+          if ok and id then owned[id] = true end
+        end
       end
     end
   end
@@ -165,10 +192,14 @@ end
 
 -- Bitmask over KEBP.PASSIVES (Passives.lua, same order as passiveOrder() on the site).
 local function passiveMask(owned)
-  local list, hex = KEBP.PASSIVES or {}, {}
+  local list, ids, hex = KEBP.PASSIVES or {}, KEBP.PASSIVE_IDS or {}, {}
   for n = 1, #list, 4 do
     local v = 0
-    for b = 0, 3 do v = v * 2 + ((list[n + b] and owned[list[n + b]]) and 1 or 0) end
+    for b = 0, 3 do
+      local i = n + b
+      local has = list[i] and (owned[list[i]] or (ids[i] and ids[i] ~= 0 and owned[ids[i]]))
+      v = v * 2 + (has and 1 or 0)
+    end
     hex[#hex + 1] = string.format("%x", v)
   end
   return #list .. "_" .. table.concat(hex)
@@ -178,8 +209,9 @@ end
 -- game says per class skill line so this can be corrected if they live elsewhere.
 local function masteryLine(owned)
   local found = {}
-  for _, name in ipairs(KEBP.MASTERIES or {}) do
-    if owned[name] then found[#found + 1] = name end
+  for i, name in ipairs(KEBP.MASTERIES or {}) do
+    local id = (KEBP.MASTERY_IDS or {})[i]
+    if owned[name] or (id and id ~= 0 and owned[id]) then found[#found + 1] = name end
   end
   for sl = 1, (GetNumSkillLines(SKILL_TYPE_CLASS) or 0) do
     local lineId = try("GetSkillLineId", GetSkillLineId, SKILL_TYPE_CLASS, sl)
@@ -287,9 +319,254 @@ local function dumpCatalog()
       out.crafted[#out.crafted + 1] = entry
     end
   end
+  -- Which Focus / Signature / Affix combinations the game accepts for each grimoire, and what the other
+  -- scribing functions answer for the first accepted combination. 0 means "no script in that slot".
+  -- A triple is stored as focus * 10000 + signature * 100 + affix.
+  local combo = IsScribableScriptCombinationForCraftedAbility
+  out.addonVersion = VERSION
+  out.apiNames = {}
+  for name, v in (zo_insecurePairs or pairs)(_G) do
+    if type(name) == "string" and type(v) == "function"
+      and (name:find("CraftedAbility", 1, true) or name:find("Scrib", 1, true)) then
+      out.apiNames[#out.apiNames + 1] = name
+    end
+  end
+  table.sort(out.apiNames)
+  local probeNames = {}
+  for _, name in ipairs(out.apiNames) do
+    if name:find("^GetCraftedAbility") and (name:find("Id", 1, true) or name:find("Name", 1, true) or name:find("Override", 1, true) or name:find("Icon", 1, true)) then
+      probeNames[#probeNames + 1] = name
+    end
+  end
+  for _, entry in ipairs(out.crafted) do
+    local lists = { { 0 }, { 0 }, { 0 } }
+    for slot = 1, 3 do
+      for _, item in ipairs(entry.slots[slot] or {}) do lists[slot][#lists[slot] + 1] = item.id end
+    end
+    local allowed, total, failures, firstError, firstTriple = {}, 0, 0, nil, nil
+    if combo then
+      for _, f in ipairs(lists[1]) do
+        for _, sg in ipairs(lists[2]) do
+          for _, af in ipairs(lists[3]) do
+            total = total + 1
+            local ok, res = pcall(combo, entry.id, f, sg, af)
+            if ok then
+              if res then
+                allowed[#allowed + 1] = f * 10000 + sg * 100 + af
+                if not firstTriple and f > 0 and sg > 0 and af > 0 then firstTriple = { f, sg, af } end
+              end
+            else
+              failures = failures + 1
+              firstError = firstError or tostring(res)
+            end
+          end
+        end
+      end
+    else
+      firstError = "IsScribableScriptCombinationForCraftedAbility is not available"
+    end
+    entry.combos, entry.comboTotal, entry.comboFailures, entry.comboError = allowed, total, failures, firstError
+    -- The skill a combination turns into: its representative ability id and name. Recorded for the first
+    -- accepted combination that holds each Focus (preferring one without the class Signature, script 31, which
+    -- renames the skill after your class), each Signature and each Affix, to see which slot drives the name.
+    entry.repByFocus, entry.repBySignature, entry.repByAffix = {}, {}, {}
+    local repFn = GetCraftedAbilityRepresentativeAbilityId
+    local function record(into, key, f, sg, af)
+      if into[key] ~= nil then return end
+      -- The scribing window previews a result through the selection override, so set it, read, and clear it.
+      local setOverride, resetOverride = SetCraftedAbilityScriptSelectionOverride, ResetCraftedAbilityScriptSelectionOverride
+      local viaArgs = select(2, pcall(repFn, entry.id, f, sg, af))
+      local viaOverride, overrideError
+      if setOverride then
+        local okSet, errSet = pcall(setOverride, entry.id, f, sg, af)
+        if okSet then
+          local okRep, id = pcall(repFn, entry.id)
+          viaOverride = okRep and id or nil
+        else
+          overrideError = tostring(errSet)
+        end
+        if resetOverride then pcall(resetOverride) end
+      end
+      local abilityId = viaOverride or viaArgs
+      local okName, name = pcall(GetAbilityName, abilityId)
+      into[key] = { abilityId = abilityId, viaArgs = viaArgs, viaOverride = viaOverride, overrideError = overrideError,
+        name = okName and name or "", triple = { f, sg, af } }
+    end
+    if repFn then
+      for pass = 1, 2 do
+        for _, triple in ipairs(allowed) do
+          local f, sg, af = math.floor(triple / 10000), math.floor(triple / 100) % 100, triple % 100
+          if f > 0 and sg > 0 and af > 0 then
+            if pass == 1 and sg ~= 31 then record(entry.repByFocus, f, f, sg, af) end
+            if pass == 2 then record(entry.repByFocus, f, f, sg, af) end
+            if pass == 2 then
+              record(entry.repBySignature, sg, f, sg, af)
+              record(entry.repByAffix, af, f, sg, af)
+            end
+          end
+        end
+      end
+    end
+    -- The skill id of every accepted full combination, as triple * 1000000 + ability id.
+    entry.tripleIds = {}
+    if repFn and SetCraftedAbilityScriptSelectionOverride then
+      for _, triple in ipairs(allowed) do
+        local f, sg, af = math.floor(triple / 10000), math.floor(triple / 100) % 100, triple % 100
+        if f > 0 and sg > 0 and af > 0 then
+          local okSet = pcall(SetCraftedAbilityScriptSelectionOverride, entry.id, f, sg, af)
+          if okSet then
+            local okRep, id = pcall(repFn, entry.id)
+            if okRep and id then entry.tripleIds[#entry.tripleIds + 1] = triple * 1000000 + id end
+          end
+        end
+      end
+      if ResetCraftedAbilityScriptSelectionOverride then pcall(ResetCraftedAbilityScriptSelectionOverride) end
+    end
+    -- What the other functions say: with only the grimoire, then with the first accepted full combination.
+    entry.probe = {}
+    for _, name in ipairs(probeNames) do
+      local fn = _G[name]
+      local function show(...)
+        local parts = {}
+        for i = 1, select("#", ...) do parts[#parts + 1] = tostring((select(i, ...))) end
+        return table.concat(parts, ",")
+      end
+      local ok1, r1 = pcall(function() return show(fn(entry.id)) end)
+      local row = { name = name, grimoire = ok1 and r1 or ("error: " .. tostring(r1)) }
+      if firstTriple then
+        local ok2, r2 = pcall(function() return show(fn(entry.id, firstTriple[1], firstTriple[2], firstTriple[3])) end)
+        row.combination = ok2 and r2 or ("error: " .. tostring(r2))
+      end
+      entry.probe[#entry.probe + 1] = row
+    end
+  end
   for st = 1, GetNumSkillTypes() do
     for sl = 1, GetNumSkillLines(st) do
       out.lines[#out.lines + 1] = { skillType = st, index = sl, name = t("line", GetSkillLineInfo, st, sl), id = t("line id", GetSkillLineId, st, sl) }
+    end
+  end
+  return out
+end
+
+-- /export ids: writes the game's own id, name and description of every skill, morph and passive, the item sets
+-- with their bonuses, and the trait, glyph, Mundus, race, class, Champion star and consumable names, to SavedVariables. Ids do not change with the client language, so one run per
+-- language gives the official translation of each name. Results are kept per language.
+local function dumpIds()
+  local out = { api = GetAPIVersion(), addonVersion = VERSION, skills = {}, sets = {}, errors = {} }
+  local failed = {}
+  -- One error line per call name: a missing function would otherwise repeat for every skill.
+  local function t(label, ...)
+    local fn = _G[label]
+    local ok, a
+    if fn then ok, a = pcall(fn, ...) else ok, a = false, "no such function" end
+    if ok then return a end
+    if not failed[label] then
+      failed[label] = true
+      out.errors[#out.errors + 1] = label .. ": " .. tostring(a)
+    end
+  end
+  local function text(s)
+    if not s or s == "" then return nil end
+    -- SavedVariables cannot hold strings of 2000 characters or more.
+    return (zo_strformat("<<1>>", s)):sub(1, 1900)
+  end
+  for st = 1, GetNumSkillTypes() do
+    for sl = 1, GetNumSkillLines(st) do
+      local line = text(t("GetSkillLineInfo", st, sl))
+      local lineId = t("GetSkillLineId", st, sl)
+      for ab = 1, GetNumSkillAbilities(st, sl) do
+        local name, _, _, passive, ultimate = GetSkillAbilityInfo(st, sl, ab)
+        local function add(id, morph)
+          if not id or id == 0 then return end
+          out.skills[#out.skills + 1] = {
+            id = id, morph = morph, name = text(t("GetAbilityName", id)) or text(name),
+            description = text(t("GetAbilityDescription", id)),
+            line = line, lineId = lineId, skillType = st, passive = passive, ultimate = ultimate,
+          }
+        end
+        local progression = not passive and t("GetProgressionSkillProgressionId", st, sl, ab)
+        if progression and progression > 0 then
+          -- 0 is the base skill, 1 and 2 are its morphs.
+          for morph = 0, 2 do add(t("GetProgressionSkillMorphSlotAbilityId", progression, morph), morph) end
+        else
+          add(t("GetSkillAbilityId", st, sl, ab, false))
+        end
+      end
+    end
+  end
+  -- Bonus lines are read from any item link of the set.
+  local bonuses = {}
+  local function addBonuses(link)
+    local ok, hasSet, _, count, _, _, setId = pcall(GetItemLinkSetInfo, link, false)
+    if not ok or not hasSet or bonuses[setId] then return end
+    local list = {}
+    for i = 1, count do
+      local ok2, required, description = pcall(GetItemLinkSetBonusInfo, link, false, i)
+      if ok2 then list[#list + 1] = { required = required, description = text(description) } end
+    end
+    bonuses[setId] = list
+  end
+  -- Worn and stored items cover the sets that have no collection (crafted sets), and give food and potion names.
+  out.items = {}
+  local wanted = {
+    [ITEMTYPE_FOOD] = true, [ITEMTYPE_DRINK] = true, [ITEMTYPE_POTION] = true, [ITEMTYPE_POISON] = true,
+    [ITEMTYPE_REAGENT] = true,
+  }
+  local seen = {}
+  for _, bag in ipairs({ BAG_WORN, BAG_BACKPACK, BAG_BANK, BAG_SUBSCRIBER_BANK, BAG_VIRTUAL }) do
+    local slots = {}
+    if bag == BAG_VIRTUAL then
+      local slot = GetNextVirtualBagSlotId(nil)
+      while slot do
+        slots[#slots + 1] = slot
+        slot = GetNextVirtualBagSlotId(slot)
+      end
+    else
+      for slot = 0, GetBagSize(bag) do slots[#slots + 1] = slot end
+    end
+    for _, slot in ipairs(slots) do
+      local link = GetItemLink(bag, slot)
+      if link and link ~= "" then
+        addBonuses(link)
+        local id = GetItemLinkItemId(link)
+        if wanted[GetItemLinkItemType(link)] and not seen[id] then
+          seen[id] = true
+          out.items[#out.items + 1] = { id = id, name = text(GetItemLinkName(link)) }
+        end
+      end
+    end
+  end
+  -- Set ids are sparse; 2000 leaves room above the highest one in use.
+  for id = 1, 2000 do
+    local name = text(t("GetItemSetName", id))
+    if name then
+      local pieces = t("GetNumItemSetCollectionPieces", id)
+      if pieces and pieces > 0 then
+        local pieceId = t("GetItemSetCollectionPieceInfo", id, 1)
+        local link = pieceId and t("GetItemSetCollectionPieceItemLink", pieceId, LINK_STYLE_DEFAULT, ITEM_TRAIT_TYPE_NONE)
+        if link then addBonuses(link) end
+      end
+      out.sets[#out.sets + 1] = { id = id, name = name, bonuses = bonuses[id] }
+    end
+  end
+  -- Names used on build pages that are neither skills nor sets.
+  out.traits, out.glyphs, out.boons, out.races, out.classes, out.stars = {}, {}, {}, {}, {}, {}
+  local function push(list, id, name, description)
+    if name then list[#list + 1] = { id = id, name = name, description = description } end
+  end
+  for i = 1, 60 do push(out.traits, i, text(GetString("SI_ITEMTRAITTYPE", i))) end
+  for i = 1, 60 do push(out.glyphs, i, text(GetString("SI_ENCHANTMENTSEARCHCATEGORYTYPE", i))) end
+  -- The Mundus boons are abilities in this id range; the generator keeps the ones named like a stone.
+  for id = 13940, 13990 do push(out.boons, id, text(t("GetAbilityName", id))) end
+  for i = 1, 12 do push(out.races, i, text(t("GetRaceName", GENDER_MALE, i))) end
+  for i = 1, GetNumClasses() do
+    local classId = GetClassInfo(i)
+    push(out.classes, classId, text(t("GetClassName", GENDER_MALE, classId)))
+  end
+  for d = 1, t("GetNumChampionDisciplines") or 0 do
+    for i = 1, t("GetNumChampionDisciplineSkills", d) or 0 do
+      local id = t("GetChampionSkillId", d, i)
+      if id then push(out.stars, id, text(t("GetChampionSkillName", id)), text(t("GetChampionSkillDescription", id))) end
     end
   end
   return out
@@ -402,7 +679,20 @@ local function onCommand(arg)
     local catalog = dumpCatalog()
     sv().catalog = catalog
     say(#catalog.crafted .. " scribing grimoires, " .. #catalog.lines .. " skill lines saved, " .. #catalog.errors .. " errors. Type /reloadui to write the file.")
+    for _, e in ipairs(catalog.crafted) do
+      say(string.format("%s: %d of %d combinations allowed, %d skills recorded%s", tostring(e.name), #(e.combos or {}), e.comboTotal or 0, #(e.tripleIds or {}),
+        (e.comboFailures or 0) > 0 and (", " .. e.comboFailures .. " failed: " .. tostring(e.comboError)) or ""))
+    end
     for _, e in ipairs(catalog.errors) do say("error " .. e) end
+    return
+  end
+  if arg == "ids" then
+    local ids = dumpIds()
+    local lang = GetCVar("language.2")
+    sv().ids = sv().ids or {}
+    sv().ids[lang] = ids
+    say(#ids.skills .. " skills and passives, " .. #ids.sets .. " sets saved (" .. lang .. "), " .. #ids.errors .. " errors. Type /reloadui to write the file.")
+    for _, e in ipairs(ids.errors) do say("error " .. e) end
     return
   end
   local payload = build()

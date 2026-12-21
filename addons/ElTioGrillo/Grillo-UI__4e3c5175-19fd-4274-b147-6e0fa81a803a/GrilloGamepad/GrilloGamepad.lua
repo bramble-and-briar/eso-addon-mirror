@@ -1,3 +1,4 @@
+local L=GrilloGamepadRuntime.L or function(text) return text end
 local addon = "GrilloGamepad"
 local events = EVENT_MANAGER
 local saved
@@ -49,12 +50,12 @@ local function message(text)
 end
 
 local function status()
-    if not saved.enabled then return "Desactivado." end
+    if not saved.enabled then return L("Desactivado.") end
     if FancyActionBar then
-        return "En pausa. Desactiva FancyActionBar+ y Grillo HUD Plus+ para probar esta barra."
+        return L("En pausa. Desactiva FancyActionBar+ y Grillo HUD Plus+ para probar esta barra.")
     end
-    if IsInGamepadPreferredMode() or active then return "Interfaz de combate activa." end
-    return "Esperando la barra de habilidades de ESO."
+    if IsInGamepadPreferredMode() or active then return L("Interfaz de combate activa.") end
+    return L("Esperando la barra de habilidades de ESO.")
 end
 
 local gamepadTemplate = "ZO_ActionButton_Gamepad_Template"
@@ -133,8 +134,9 @@ end
 local initialX,initialY = 1.3430175781,-170.3992919922
 local defaults = {enabled=true, second=true, size=85, opacity=49, gap=4, timers=true,
     moveEffects=true, effectsX=0, effectsY=8, showSets=true, setGlow=true,
-    showBalance=true, setX=-265, setY=-20, setSize=58,
-    readyWave=true, expiryFlash=true, durationFill=true, castFlash=true, pressSink=true, setFlash=true, hiddenSets={},
+    showBalance=true, setGap=9,setDirection=1,setOpacity=100,balanceOpacity=100,
+    setsFollowWeapons=true, setX=-265, setY=-20, setSize=58,
+    readyWave=true, expiryFlash=true, durationFill=true, castFlash=true, pressSink=true, setFlash=true,
     setActive={r=.22,g=.94,b=.36},setCooldown={r=.77,g=.44,b=1},
     setReady={r=1,g=.77,b=.15},setResource={r=.26,g=.83,b=1},
     setInactive={r=.63,g=.65,b=.69},setDetails=true,
@@ -204,7 +206,7 @@ local function createMover()
     background:SetMouseEnabled(false)
     local title=wm:CreateControl(nil,mover,CT_LABEL)
     GrilloGamepadRuntime.NumberFont(title,"Univers 67",18)
-    title:SetText("Arrastra las barras")
+    title:SetText(L("Arrastra las barras"))
     title:SetAnchor(CENTER,mover,CENTER)
     title:SetMouseEnabled(false)
     mover:SetHandler("OnMoveStart",function(self)
@@ -444,7 +446,7 @@ local function settingsMenu()
     local id=addon.."Panel"
     menu:RegisterAddonPanel(id,{
         type="panel", name="Grillo UI", displayName="Grillo UI", author="@ElTioGrillo",
-        version="0.6.2", registerForRefresh=true, registerForDefaults=true,
+        version="0.7.5", registerForRefresh=true, registerForDefaults=true,
     })
     local function option(key,title,lo,hi,reload)
         return {
@@ -487,34 +489,43 @@ local function settingsMenu()
             getFunc=function() return saved[key] end,
             setFunc=function(value) saved[key]=value end}
     end
+    local languages={L("Automático (ESO)"),"Español","English"}
     local options={
-        option("enabled","Activar Grillo UI",nil,nil,true),
+        {type="dropdown",name=L("Idioma de Grillo UI"),choices=languages,
+         default=languages[1],requiresReload=true,
+         tooltip=L("Recarga la interfaz para aplicar el idioma."),
+         getFunc=function() return languages[saved.language=="es" and 2 or saved.language=="en" and 3 or 1] end,
+         setFunc=function(v) saved.language=v==languages[2] and "es" or v==languages[3] and "en" or "auto" end},
+        option("enabled",L("Activar Grillo UI"),nil,nil,true),
         {type="description",text=function() return status() end},
-        {type="header",name="Barra secundaria"},
-        option("second","Mostrar las cinco habilidades de la otra barra"),
-        {type="description",text="La barra activa permanece arriba. La fila inferior se oculta cuando el cambio de armas está bloqueado, por ejemplo con Oakensoul."},
-        option("size","Tamaño de la fila inferior (%)",55,100),
-        option("opacity","Opacidad de iconos (%)",20,100),
-        option("gap","Separación entre filas",0,45),
-        option("timers","Mostrar duración de efectos en segundos"),
-        option("timerOpacity","Opacidad del contador inferior (%)",20,100),
-        {type="submenu",name="Efectos de habilidades",controls={
-            {type="description",text="El borde aparece cuando termina el efecto de una habilidad usada y vuelve a estar disponible. El aviso dura 2 segundos, aparece una vez por ciclo y se desvanece al final."},
-            fxOption("durationFill","Relleno de duración activa en habilidades y conjuntos"),
-            fxOption("castFlash","Onda al lanzar una habilidad"),
-            fxOption("pressSink","Comprimir el icono al pulsar"),
-            fxOption("setFlash","Destello al activar un conjunto"),
-            fxOption("readyWave","Onda al terminar el efecto"),
-            fxOption("expiryFlash","Borde animado de habilidades"),
-            waveSlider("waveExpansion","Expansión de la onda (%)",0,150,5),
-            waveSlider("waveIntensity","Intensidad de la onda (%)",5,100,5),
-            waveSlider("waveDuration","Duración de la onda (ms)",200,1500,50),
-            numberColor("fxColor","Color de la onda expansiva"),
-            numberColor("beamColor","Tinte del borde dorado"),
+        {type="header",name=L("Barra secundaria")},
+        option("second",L("Mostrar las cinco habilidades de la otra barra")),
+        {type="description",text=L("La barra activa permanece arriba. La fila inferior se oculta cuando el cambio de armas está bloqueado, por ejemplo con Oakensoul.")},
+        option("size",L("Tamaño de la fila inferior (%)"),55,100),
+        option("opacity",L("Opacidad de iconos (%)"),20,100),
+        option("gap",L("Separación entre filas"),0,45),
+        option("timers",L("Mostrar duración de efectos en segundos")),
+        option("timerOpacity",L("Opacidad del contador inferior (%)"),20,100),
+        {type="submenu",name=L("Efectos de habilidades"),controls={
+            {type="description",text=L("El borde aparece cuando termina el efecto de una habilidad usada y vuelve a estar disponible. El aviso dura 2 segundos, aparece una vez por ciclo y se desvanece al final.")},
+            fxOption("durationFill",L("Relleno de duración activa en habilidades y conjuntos")),
+            fxOption("castFlash",L("Onda al lanzar una habilidad")),
+            fxOption("pressSink",L("Comprimir el icono al pulsar")),
+            fxOption("setFlash",L("Destello al activar un conjunto")),
+            fxOption("readyWave",L("Onda al terminar el efecto")),
+            fxOption("expiryFlash",L("Borde animado de habilidades")),
+            waveSlider("waveExpansion",L("Expansión de la onda (%)"),0,150,5),
+            waveSlider("waveIntensity",L("Intensidad de la onda (%)"),5,100,5),
+            waveSlider("waveDuration",L("Duración de la onda (ms)"),200,1500,50),
+            numberColor("fxColor",L("Color de la onda expansiva")),
+            numberColor("beamColor",L("Tinte del borde dorado")),
         }},
-        {type="header",name="Números de ambas barras"},
-        {type="description",text="Rajdhani Bold 30 px en ambas barras. Blanco, dorado hasta 3 s y rojo hasta 1 s."},
-        numberColor("stackColor","Color de las acumulaciones"),
+        {type="header",name=L("Números de ambas barras")},
+        {type="dropdown",name=L("Fuente de Grillo UI"),choices=fontNames,default=fontNames[1],
+            getFunc=function() return saved.font end,
+            setFunc=function(v) saved.font=v end,requiresReload=true,
+            tooltip=L("Se aplica a todos los números al recargar la interfaz.")},
+        numberColor("stackColor",L("Color de las acumulaciones")),
     }
     local function lockBars()
         unlocked,dragging=false,false
@@ -524,15 +535,15 @@ local function settingsMenu()
             mover.attached=nil
         end
     end
-    table.insert(options,{type="header",name="Posición de las barras de habilidades"})
+    table.insert(options,{type="header",name=L("Posición de las barras de habilidades")})
     local function axis(key,title,base,lo,hi)
         table.insert(options,{type="slider",name=title,min=lo,max=hi,step=2,default=base,
             getFunc=function() return saved[key] or base end,
             setFunc=function(v) saved[key]=v updateRow() end})
     end
-    axis("barX","Horizontal (X)",0,-800,800)
-    axis("barY","Vertical (Y)",-170,-800,0)
-    table.insert(options,{type="slider",name="Tamaño de los botones",min=20,max=40,step=2,default=32,
+    axis("barX",L("Horizontal (X)"),0,-800,800)
+    axis("barY",L("Vertical (Y)"),-170,-800,0)
+    table.insert(options,{type="slider",name=L("Tamaño de los botones"),min=20,max=40,step=2,default=32,
         getFunc=function() return saved.padSize end,
         setFunc=function(v)
             saved.padSize=v
@@ -541,14 +552,14 @@ local function settingsMenu()
             updateRow()
         end})
     if IsKeyboardUISupported() then
-    table.insert(options,{type="description",text="Desbloquea las barras, vuelve al juego y activa el cursor para arrastrar el marco verde. La posición se guarda al soltarlo. Vuelve aquí para bloquearlas."})
-    table.insert(options,{type="button",name="Desbloquear posición",width="half",
+    table.insert(options,{type="description",text=L("Desbloquea las barras, vuelve al juego y activa el cursor para arrastrar el marco verde. La posición se guarda al soltarlo. Vuelve aquí para bloquearlas.")})
+    table.insert(options,{type="button",name=L("Desbloquear posición"),width="half",
         disabled=function() return not saved.enabled or FancyActionBar~=nil end,
         func=function() unlocked=true updateRow() end})
-    table.insert(options,{type="button",name="Bloquear posición",width="half",
+    table.insert(options,{type="button",name=L("Bloquear posición"),width="half",
         func=lockBars})
     end
-    table.insert(options,{type="button",name="Restaurar posición de las barras",
+    table.insert(options,{type="button",name=L("Restaurar posición de las barras"),
         func=function()
             lockBars()
             saved.barX,saved.barY=initialX,initialY
@@ -556,18 +567,17 @@ local function settingsMenu()
         end})
     if saved.enabled and not FancyActionBar and not GrilloHUDResourceArcsSolidHUD then
         runtime.Indicators(saved,defaults,options)
-        runtime.BuffTracker.Initialize(saved,options)
-        options[#options+1]={type="submenu",name="Colores de conjuntos",controls={
-            numberColor("setActive","Activo",true),
-            numberColor("setCooldown","En enfriamiento",true),
-            numberColor("setReady","Disponible",true),
-            numberColor("setResource","Recursos",true),
-            numberColor("setInactive","Barra inactiva",true),
+        options[#options+1]={type="submenu",name=L("Colores de conjuntos"),controls={
+            numberColor("setActive",L("Activo"),true),
+            numberColor("setCooldown",L("En enfriamiento"),true),
+            numberColor("setReady",L("Disponible"),true),
+            numberColor("setResource",L("Recursos"),true),
+            numberColor("setInactive",L("Barra inactiva"),true),
         }}
         local hudOptions=GrilloGamepadHUD.Initialize()
         for _,item in ipairs(hudOptions) do table.insert(options,item) end
     end
-    table.insert(options,{type="button",name="Recargar interfaz",func=function() ReloadUI() end})
+    table.insert(options,{type="button",name=L("Recargar interfaz"),func=function() ReloadUI() end})
     menu:RegisterOptionControls(id,options)
 end
 
@@ -579,7 +589,21 @@ events:RegisterForEvent(addon, EVENT_ADD_ON_LOADED, function(_, name)
     local account = accounts and accounts[GetDisplayName()]
     local fresh = not (account and account["$AccountWide"])
     saved = ZO_SavedVars:NewAccountWide("GrilloGamepadSV", 1, nil, defaults)
+    runtime.SetLanguage(saved.language)
     runtime.MigrateNumbers(saved)
+    saved.hiddenSets=nil
+    saved.buffTracker=nil
+    saved.hudLayout=nil
+    -- Restore pre-editor geometry once, then respect all manual changes.
+    if not saved.classicLayout072 then
+        saved.barX,saved.barY=initialX,initialY
+        saved.size,saved.gap,saved.opacity=defaults.size,defaults.gap,defaults.opacity
+        saved.setX,saved.setY,saved.setSize=defaults.setX,defaults.setY,defaults.setSize
+        saved.effectsX,saved.effectsY=defaults.effectsX,defaults.effectsY
+        saved.moveEffects=defaults.moveEffects
+        saved.classicLayout072=true
+    end
+    runtime.font=saved.font or fontNames[1]
     for _,key in ipairs({"beamColor","fxColor","activeColor","stackColor","inactiveColor",
         "setActive","setCooldown","setReady","setResource","setInactive"}) do
         saved[key]=normalizeColor(key,saved[key])

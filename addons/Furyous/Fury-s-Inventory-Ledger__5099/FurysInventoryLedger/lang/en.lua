@@ -23,41 +23,35 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_TRAIT_ONLY_TRAITS_YOU_OWN_ARE", "Trait. 
 ZO_CreateStringId("FURYSINVENTORYLEDGER_PICKED", "%d picked") -- filter drop-down text when several are ticked, %d = count | very tight, ~12 chars | filter picks
 ZO_CreateStringId("FURYSINVENTORYLEDGER_BAGS", "Bags") -- place filter choice | tight, ~18 chars | character inventory (backpack)
 ZO_CreateStringId("FURYSINVENTORYLEDGER_WORN", "Worn") -- place filter choice | tight, ~18 chars | equipped gear
-ZO_CreateStringId("FURYSINVENTORYLEDGER_COMPANIONS", "Companions") -- place filter choice | tight, ~18 chars | companion gear
-ZO_CreateStringId("FURYSINVENTORYLEDGER_BANK", "Bank") -- place filter choice and currency table column header (160 px) | tight, ~12 chars | account bank
 ZO_CreateStringId("FURYSINVENTORYLEDGER_CRAFT_BAG", "Craft bag") -- place filter choice | tight, ~18 chars | craft bag (ESO Plus)
 ZO_CreateStringId("FURYSINVENTORYLEDGER_HOUSE_STORAGE", "House storage") -- place filter choice | tight, ~18 chars | house storage coffers
 ZO_CreateStringId("FURYSINVENTORYLEDGER_FURNITURE_VAULT", "Furniture Vault") -- place filter choice and a row label in the summary Still to read list | ~20 chars | furniture vault
 ZO_CreateStringId("FURYSINVENTORYLEDGER_PLACED_IN_HOUSES", "Placed in houses") -- place filter choice | tight, ~20 chars | furniture placed in houses
 ZO_CreateStringId("FURYSINVENTORYLEDGER_GUILD_BANKS", "Guild banks") -- place filter choice | tight, ~18 chars | guild banks
 ZO_CreateStringId("FURYSINVENTORYLEDGER_ALL_TYPES", "All types") -- tooltip on the All item type button | short | item type filter
-ZO_CreateStringId("FURYSINVENTORYLEDGER_CLICK_SHOW_ONLY", "Click: show only ") -- tooltip fragment: X .. item type name .. CTRL_CLICK piece | long, wraps | item type filter buttons
-ZO_CreateStringId("FURYSINVENTORYLEDGER_CTRL_CLICK_ADD_IT_TO_THE", ".\nCtrl+click: add it to the types already picked, or take it away.") -- tooltip fragment after X .. item type name, starts with a period and newline | long, wraps | item type filter
+ZO_CreateStringId("FURYSINVENTORYLEDGER_CLICK_SHOW_ONLY_TYPE", "Click: show only <<1>>.\nCtrl+click: add it to the types already picked, or take it away.") -- tooltip on an item type filter button, <<1>> = item type name; two lines | long, wraps | item type filter buttons
 ZO_CreateStringId("FURYSINVENTORYLEDGER_CLICK_ONE_TYPE_CTRL_CLICK_ADD", "Click: one type\nCtrl+click: add more") -- hint label right of the item type buttons, two lines, font 14 | tight, ~20 chars per line | item type filter
 ZO_CreateStringId("FURYSINVENTORYLEDGER_MORE", "+<<1>> more") -- fragment at the end of a list of places, <<1>> = count | short | item locations
 ZO_CreateStringId("FURYSINVENTORYLEDGER_NO_PRICE", "no price") -- cell in the Worth column of a list row | very tight, ~10 chars | trader prices
 ZO_CreateStringId("FURYSINVENTORYLEDGER_MARKET_VALUE", "Market value") -- tooltip title, summary tile caption, settings header | ~20 chars | market value from price addons
-ZO_CreateStringId("FURYSINVENTORYLEDGER_ONLY_ITEMS_THAT_ARE_NOT_BOUND", ".\nOnly items that are not bound or stolen count, and guild bank items never do. ") -- tooltip fragment joined after the price source text, starts with period and newline | long, wraps | market value
-ZO_CreateStringId("FURYSINVENTORYLEDGER_PRICES_ARE_LOOKED_UP_A_FEW", "Prices are looked up a few at a time when the window shows. Change it in Inventory Ledger settings > Market value.") -- tooltip fragment, last part of the market value tooltip | long, wraps | market value settings
-ZO_CreateStringId("FURYSINVENTORYLEDGER_SET", "set ") -- fragment: X .. quoted search text, shown in the filter summary line | short | item sets
+ZO_CreateStringId("FURYSINVENTORYLEDGER_PRICE_SOURCE_ONLY_ITEMS_NOT_BOUND", "<<1>>.\nOnly items that are not bound or stolen count, and guild bank items never do. Prices are looked up a few at a time when the window shows. Change it in Inventory Ledger settings > Market value.") -- Market value tooltip text in the inventory window, <<1>> = how the price is worked out (price source text, may be empty); line break after the first sentence | long, wraps | market value
+ZO_CreateStringId("FURYSINVENTORYLEDGER_SET_NAMED", "set \"%s\"") -- part of the filter summary line: the set search text in quotes, %s = typed search text | short | item sets
 ZO_CreateStringId("FURYSINVENTORYLEDGER_SHOWING_EVERYTHING_YOU_OWN", "Showing everything you own") -- filter summary line above the list when no filter is on | ~50 chars | inventory window
-ZO_CreateStringId("FURYSINVENTORYLEDGER_SHOWING", "Showing: ") -- fragment: X .. list of active filters, filter summary line | ~50 chars, one line | inventory window
-ZO_CreateStringId("FURYSINVENTORYLEDGER_NAME", "Name") -- sortable column header | tight, ~10 chars | item name
+ZO_CreateStringId("FURYSINVENTORYLEDGER_SHOWING_FILTERS", "Showing: %s") -- filter summary line above the list, %s = active filters joined with dots | ~50 chars, one line | inventory window
 ZO_CreateStringId("FURYSINVENTORYLEDGER_COUNT", "Count") -- sortable column header (also summary table column, 80 px) | very tight, ~8 chars | item count
 ZO_CreateStringId("FURYSINVENTORYLEDGER_WORTH", "Worth") -- sortable column header | very tight, ~8 chars | item market value
 ZO_CreateStringId("FURYSINVENTORYLEDGER_WORTH_READING_PRICES", "Worth: reading prices...") -- total line under the list while prices load | ~40 chars | market value
-ZO_CreateStringId("FURYSINVENTORYLEDGER_WORTH_ABOUT", "Worth about ") -- fragment: X .. gold amount .. GOLD | ~40 chars | market value total
-ZO_CreateStringId("FURYSINVENTORYLEDGER_GOLD", " gold") -- fragment: number .. X (leading space) | short | currency gold
+ZO_CreateStringId("FURYSINVENTORYLEDGER_WORTH_ABOUT_GOLD", "Worth about <<1>> gold") -- total line under the list, <<1>> = gold amount (colored) | ~40 chars | market value total
 ZO_CreateStringId("FURYSINVENTORYLEDGER_ITEMS_HAVE_NO_PRICE_AND_ARE", "<<1>> items have no price and are not in the total.") -- warning line under the list, <<1>> = count | ~60 chars, wraps | items without trader price
 ZO_CreateStringId("FURYSINVENTORYLEDGER_ITEMS_PIECES_DOUBLE_CLICK_LINK_IN", "<<1>> items, <<2>> pieces.  Double-click: link in chat.  Right-click: more.") -- footer status line of the window | ~80 chars, one line | inventory window controls
 ZO_CreateStringId("FURYSINVENTORYLEDGER_LINK_IN_CHAT", "Link in chat") -- right-click menu item | ~25 chars | link item in chat
 ZO_CreateStringId("FURYSINVENTORYLEDGER_SHOW_ONLY_THIS_ITEM", "Show only this item") -- right-click menu item | ~25 chars | filter by this item
 ZO_CreateStringId("FURYSINVENTORYLEDGER_SHOW_THIS_SET", "Show this set") -- right-click menu item | ~25 chars | filter by this item set
-ZO_CreateStringId("FURYSINVENTORYLEDGER_PER_ACCOUNT", " per account:") -- tooltip fragment: currency name .. X, a heading before per-account lines | short | currencies
+ZO_CreateStringId("FURYSINVENTORYLEDGER_CURRENCY_PER_ACCOUNT", "<<1>> per account:") -- tooltip heading before per-account lines, <<1>> = currency name (gold) | short | currencies
 ZO_CreateStringId("FURYSINVENTORYLEDGER_CURRENCIES_ALL_ACCOUNTS", "Currencies, all accounts") -- tooltip title | ~30 chars | currencies across accounts
 ZO_CreateStringId("FURYSINVENTORYLEDGER_NO_CURRENCIES_READ_YET", "No currencies read yet.") -- tooltip text when empty | long, wraps | currencies
 ZO_CreateStringId("FURYSINVENTORYLEDGER_CHARACTERS_BANK_AND_ACCOUNT_WIDE_TOGETHER", "\nCharacters, bank and account-wide together.") -- tooltip last line, starts with newline | long, wraps | currencies
-ZO_CreateStringId("FURYSINVENTORYLEDGER_BANK_2", " bank") -- fragment: account name .. X (leading space), then free of line | short | account bank space
+ZO_CreateStringId("FURYSINVENTORYLEDGER_ACCOUNT_BANK", "<<1>> bank") -- row name in the bag space tooltip, <<1>> = @account | short | account bank space
 ZO_CreateStringId("FURYSINVENTORYLEDGER_AND_MORE_CHARACTERS", "and <<1>> more characters") -- tooltip line, <<1>> = count of characters not shown | long | bag space
 ZO_CreateStringId("FURYSINVENTORYLEDGER_FREE_OF", "<<1>>: <<2>> free of <<3>>") -- tooltip line: <<1>> = character or bank, <<2>> free slots, <<3>> total | long | bag space
 ZO_CreateStringId("FURYSINVENTORYLEDGER_BAG_SPACE_FULLEST_FIRST", "Bag space, fullest first") -- tooltip title | ~30 chars | bag and bank space
@@ -71,24 +65,23 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_SPACE_LOW_BAG_FREE_BANK_FREE", "Space lo
 ZO_CreateStringId("FURYSINVENTORYLEDGER_THIS_CHARACTER_S_BAG_AND_YOUR", "This character's bag and your bank, when either has %d free slots or fewer (change the number in Inventory Ledger settings > Fury's Command Center). Click to open the summary.") -- Command Center tile tooltip, %d = slot limit | long, wraps | bag and bank space
 ZO_CreateStringId("FURYSINVENTORYLEDGER_MATERIALS_RUNNING_LOW", "Materials running low") -- Command Center tile name | ~30 chars | crafting materials stock
 ZO_CreateStringId("FURYSINVENTORYLEDGER_NO_MATERIALS_ON_YOUR_WATCH_LIST", "No materials on your watch list yet") -- Command Center tile status line | ~50 chars | crafting materials watch list
-ZO_CreateStringId("FURYSINVENTORYLEDGER_ALL_WATCHED_STOCKED", "All %d watched %s stocked") -- Command Center tile status line, %d = count, %s = MATERIAL or MATERIALS | ~50 chars | crafting materials
-ZO_CreateStringId("FURYSINVENTORYLEDGER_MATERIAL", "material") -- word put into a %s, singular after a number | short | crafting materials
-ZO_CreateStringId("FURYSINVENTORYLEDGER_MATERIALS", "materials") -- word put into a %s, plural after a number | short | crafting materials
-ZO_CreateStringId("FURYSINVENTORYLEDGER_OF_WATCHED_RUNNING_LOW", "%d of %d watched %s running low") -- Command Center tile status line, %d low, %d watched, %s = material(s) | ~50 chars | crafting materials
+ZO_CreateStringId("FURYSINVENTORYLEDGER_ALL_WATCHED_MATERIAL_STOCKED", "All %d watched material stocked") -- Command Center tile status line when exactly 1 material is watched, %d = 1 | ~50 chars | crafting materials
+ZO_CreateStringId("FURYSINVENTORYLEDGER_ALL_WATCHED_MATERIALS_STOCKED", "All %d watched materials stocked") -- Command Center tile status line, %d = count of watched materials (2 or more) | ~50 chars | crafting materials
+ZO_CreateStringId("FURYSINVENTORYLEDGER_OF_WATCHED_MATERIAL_RUNNING_LOW", "%d of %d watched material running low") -- Command Center tile status line when exactly 1 material is watched, %d low, %d watched (1) | ~50 chars | crafting materials
+ZO_CreateStringId("FURYSINVENTORYLEDGER_OF_WATCHED_MATERIALS_RUNNING_LOW", "%d of %d watched materials running low") -- Command Center tile status line, %d low, %d watched (2 or more) | ~50 chars | crafting materials
 ZO_CreateStringId("FURYSINVENTORYLEDGER_CRAFT_BAG_MATERIALS_YOU_WANT_TO", "Craft bag materials you want to keep stocked. Add them in Inventory Ledger settings > Fury's Command Center, one per line, like: Dreugh Wax = 20") -- Command Center tile tooltip | long, wraps | crafting materials watch list setup
 ZO_CreateStringId("FURYSINVENTORYLEDGER_EVERY_MATERIAL_ON_YOUR_WATCH_LIST", "Every material on your watch list is at or above its amount.") -- Command Center tile tooltip | long, wraps | crafting materials
 ZO_CreateStringId("FURYSINVENTORYLEDGER_BELOW_THE_AMOUNT_ON_YOUR_WATCH", "Below the amount on your watch list (bag, bank and craft bag together):") -- Command Center tile tooltip heading line | long, wraps | crafting materials
 ZO_CreateStringId("FURYSINVENTORYLEDGER_AND_MORE", "...and %d more") -- tooltip last line, %d = rows not shown | long | lists
 ZO_CreateStringId("FURYSINVENTORYLEDGER_GOLD_ON_ALL_CHARACTERS", "Gold on all characters") -- Command Center tile name | ~30 chars | gold across characters
-ZO_CreateStringId("FURYSINVENTORYLEDGER_GOLD_ON_ALL_CHARACTERS_AND_IN", "Gold on all characters and in the bank: ") -- Command Center tile status line: X .. gold amount | ~50 chars | gold
+ZO_CreateStringId("FURYSINVENTORYLEDGER_GOLD_ON_ALL_CHARACTERS_AND_IN_THE_BANK", "Gold on all characters and in the bank: <<1>>") -- Command Center tile status line, <<1>> = gold amount | ~50 chars | gold
 ZO_CreateStringId("FURYSINVENTORYLEDGER_GOLD_ON_EVERY_CHARACTER_OF_EACH", "Gold on every character of each account this addon has read, plus the bank:") -- Command Center tile tooltip heading | long, wraps | gold across accounts
 ZO_CreateStringId("FURYSINVENTORYLEDGER_A_CHARACTER_S_GOLD_UPDATES_WHEN", "A character's gold updates when you log in on it. Click to open the summary.") -- Command Center tile tooltip last line | long, wraps | gold
 ZO_CreateStringId("FURYSINVENTORYLEDGER_LISTINGS_ENDING_SOON", "Listings ending soon") -- Command Center tile name | ~30 chars | guild store listings expiring
 ZO_CreateStringId("FURYSINVENTORYLEDGER_LISTINGS_NOT_READ_YET_LOOK_AT", "Listings not read yet: look at them at a guild trader") -- Command Center tile status line | ~50 chars | guild trader listings
 ZO_CreateStringId("FURYSINVENTORYLEDGER_NO_LISTINGS_ENDING_TODAY", "No listings ending today") -- Command Center tile status line | ~50 chars | guild trader listings
-ZO_CreateStringId("FURYSINVENTORYLEDGER_ENDING_TODAY_RAN_OUT", "%d %s ending today, %d ran out") -- Command Center tile status line, %d %s = count and LISTING(S), %d expired | ~50 chars | guild store listings
-ZO_CreateStringId("FURYSINVENTORYLEDGER_LISTING", "listing") -- word put into a %s, singular after a number | short | guild store listings
-ZO_CreateStringId("FURYSINVENTORYLEDGER_LISTINGS", "listings") -- word put into a %s, plural after a number | short | guild store listings
+ZO_CreateStringId("FURYSINVENTORYLEDGER_LISTING_ENDING_TODAY_RAN_OUT", "%d listing ending today, %d ran out") -- Command Center tile status line when exactly 1 listing ends today, %d = 1, %d = expired listings | ~50 chars | guild store listings
+ZO_CreateStringId("FURYSINVENTORYLEDGER_LISTINGS_ENDING_TODAY_RAN_OUT", "%d listings ending today, %d ran out") -- Command Center tile status line, %d = listings ending today (not 1), %d = expired listings | ~50 chars | guild store listings
 ZO_CreateStringId("FURYSINVENTORYLEDGER_YOUR_GUILD_STORE_LISTINGS_WITH_LESS", "Your guild store listings with less than a day left, and ones that ran out. The game only shows your listings at a guild trader, so open the Listings tab there once.") -- Command Center tile tooltip | long, wraps | guild store listings
 ZO_CreateStringId("FURYSINVENTORYLEDGER_X_LEFT", "%s x%d (%s): %s left") -- tooltip line: item, xcount, guild, time left | long | guild store listings
 ZO_CreateStringId("FURYSINVENTORYLEDGER_X_RAN_OUT_UNLESS_IT_SOLD", "%s x%d (%s): ran out, unless it sold. Unsold items come back by mail.") -- tooltip line: item, xcount, guild | long | expired guild store listings
@@ -101,16 +94,16 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_SPACE_IS_LOW_AT_THIS_MANY", "Space is lo
 ZO_CreateStringId("FURYSINVENTORYLEDGER_THE_BAG_OR_BANK_SPACE_TILE", "The bag or bank space tile lights up when this character's bag or your bank has this many free slots or fewer.") -- settings slider tooltip | long, wraps | bag and bank space
 ZO_CreateStringId("FURYSINVENTORYLEDGER_MATERIALS_TO_KEEP_STOCKED", "Materials to keep stocked") -- settings editbox label | ~40 chars, wraps | crafting materials watch list
 ZO_CreateStringId("FURYSINVENTORYLEDGER_ONE_MATERIAL_PER_LINE_ITS_NAME", "One material per line, its name as the game writes it, then = and the amount to keep, like:\nDreugh Wax = 20\nRosin = 10\nThe materials tile lights up for each one you have less of (bag, bank and craft bag together).") -- settings editbox tooltip; material names must match the game client | long, wraps | crafting materials
-ZO_CreateStringId("FURYSINVENTORYLEDGER_GUILD_BANK", " (guild bank)") -- fragment: guild name .. X (leading space) | short | guild bank location
-ZO_CreateStringId("FURYSINVENTORYLEDGER_PLACED", " (placed)") -- fragment: house name .. X (leading space) | short | furniture placed in a house
-ZO_CreateStringId("FURYSINVENTORYLEDGER_WORN_2", " (worn)") -- fragment: character name .. X (leading space) | short | equipped gear
+ZO_CreateStringId("FURYSINVENTORYLEDGER_GUILD_BANK_NAMED", "%s (guild bank)") -- place name in item tooltips and lists, %s = guild name | short | guild bank location
+ZO_CreateStringId("FURYSINVENTORYLEDGER_HOUSE_PLACED", "%s (placed)") -- place name in item tooltips and lists, %s = house name | short | furniture placed in a house
+ZO_CreateStringId("FURYSINVENTORYLEDGER_CHARACTER_WORN", "%s (worn)") -- place name in item tooltips and lists, %s = character name | short | equipped gear
 ZO_CreateStringId("FURYSINVENTORYLEDGER_USAGE_FLEDGER_FIND_PART_OF_AN", "Usage: /fledger find <part of an item or set name>") -- chat line | no limit | slash command usage
 ZO_CreateStringId("FURYSINVENTORYLEDGER_NOTHING_YOU_OWN_MATCHES_PLACES_NOT", "Nothing you own matches <<1>>. Places not read yet are listed under Still to read on the summary.") -- chat line, <<1>> = search text | no limit | item search
 ZO_CreateStringId("FURYSINVENTORYLEDGER_MATCHES_ITEMS_FOR", "<<1>> matches, <<2>> items for <<3>>:") -- chat line, <<1>> matches, <<2>> total count, <<3>> search text | no limit | item search
 ZO_CreateStringId("FURYSINVENTORYLEDGER_AND_MORE_THE_FIND_BOX_ON", "  and <<1>> more. The Find box on the summary (/fledger) shows them all.") -- chat line, <<1>> = rows not shown | no limit | item search
 ZO_CreateStringId("FURYSINVENTORYLEDGER_X", "  <<1>> x<<2>>: <<3>>") -- chat line: <<1>> item name, <<2>> count, <<3>> places | no limit | item search results
 ZO_CreateStringId("FURYSINVENTORYLEDGER_YOU_OWN", "You own <<1>>: <<2>>") -- item tooltip line: <<1>> = count, <<2>> = places | one tooltip line, wraps | owned item count
-ZO_CreateStringId("FURYSINVENTORYLEDGER_IN_GUILD_BANKS", "In guild banks: ") -- item tooltip line prefix: X .. places | wraps | guild bank items
+ZO_CreateStringId("FURYSINVENTORYLEDGER_IN_GUILD_BANKS_PLACES", "In guild banks: %s") -- item tooltip line, %s = guild bank places with counts | wraps | guild bank items
 ZO_CreateStringId("FURYSINVENTORYLEDGER_YOU_OWN_ON_ACCOUNTS", "You own <<1>> on <<2>> accounts") -- item tooltip heading: <<1>> = count, <<2>> = accounts | ~40 chars | owned item count
 ZO_CreateStringId("FURYSINVENTORYLEDGER_YOU_OWN_2", "You own <<1>>") -- item tooltip heading: <<1>> = count | ~30 chars | owned item count
 ZO_CreateStringId("FURYSINVENTORYLEDGER_IN_GUILD_BANKS_2", "In guild banks") -- item tooltip heading | ~30 chars | guild bank items
@@ -131,8 +124,7 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_WHICH_ITEM_TYPES_TO_LIST_ONLY", "Which i
 ZO_CreateStringId("FURYSINVENTORYLEDGER_LIST", "List: ") -- drop-down prefix: X .. choice (min 200 px) | tight, ~8 chars | Excel export source
 ZO_CreateStringId("FURYSINVENTORYLEDGER_WHOSE_ITEMS_TO_LIST_EVERYTHING_THIS", "Whose items to list: everything, this account, one character or one place.") -- tooltip on that drop-down | long, wraps | Excel export source
 ZO_CreateStringId("FURYSINVENTORYLEDGER_NONE_INSTALLED", "None installed") -- drop-down choice when no price addon exists | ~25 chars | price addons
-ZO_CreateStringId("FURYSINVENTORYLEDGER_EVERY_ITEM_YOU_OWN_IN_ONE", "Every item you own in one list. /fledger opens the summary. New here? Start here walks you through the first setup. ") -- settings description, first part | long, wraps | addon intro
-ZO_CreateStringId("FURYSINVENTORYLEDGER_EVERYTHING_STARTS_TURNED_OFF_EACH_FEATURE", "Everything starts turned off. Each feature below sits in its own box: click a box to open it.") -- settings description, second part | long, wraps | addon intro
+ZO_CreateStringId("FURYSINVENTORYLEDGER_EVERY_ITEM_YOU_OWN_IN_ONE_LIST_OPENS", "Every item you own in one list. /fledger opens the summary. New here? Start here walks you through the first setup. Everything starts turned off. Each feature below sits in its own box: click a box to open it.") -- settings description at the top of the addon settings | long, wraps | addon intro
 ZO_CreateStringId("FURYSINVENTORYLEDGER_START_HERE", "Start here") -- window title label (font 26) and LAM button width half | ~14 chars | first setup guide
 ZO_CreateStringId("FURYSINVENTORYLEDGER_A_SHORT_GUIDE_THROUGH_THE_FIRST", "A short guide through the first setup: item tooltips, filling the list and getting it into Excel.\n(also /fledger start)") -- settings button tooltip | long, wraps | first-setup guide
 ZO_CreateStringId("FURYSINVENTORYLEDGER_OPEN_THE_SUMMARY", "Open the summary") -- settings button (half width), also full button and guide step title | very tight, ~14 chars | summary window
@@ -153,9 +145,7 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_ONE_LINE_PER_PLACE", "One line per place
 ZO_CreateStringId("FURYSINVENTORYLEDGER_INSTEAD_OF_ONE_LINE_THE_TOOLTIP", "Instead of one line, the tooltip lists each place on its own line, with a small icon for the kind of place (bag, worn, bank, craft bag, house) and its account. Up to 10 places. Starts turned off.") -- settings checkbox tooltip | long, wraps | item tooltips
 ZO_CreateStringId("FURYSINVENTORYLEDGER_INVENTORY_WINDOW", "Inventory window") -- settings header | one line, ~40 chars | inventory window
 ZO_CreateStringId("FURYSINVENTORYLEDGER_EVERY_ITEM_ON_EVERY_ACCOUNT_BESIDE", "Every item on every account, beside the bag, with filters.") -- tooltip on that header | long, wraps | inventory window
-ZO_CreateStringId("FURYSINVENTORYLEDGER_A_WINDOW_WITH_EVERY_ITEM_YOU", "A window with every item you own on every account read so far. Filter by account, place, item type, slot, weight, quality and trait. ") -- settings description, first part | long, wraps | inventory window filters
-ZO_CreateStringId("FURYSINVENTORYLEDGER_EACH_FILTER_TAKES_SEVERAL_PICKS_AT", "Each filter takes several picks at once: Head and Shoulders, Heavy, Legendary shows heavy helms and shoulders of gold quality. ") -- settings description, middle part | long, wraps | inventory window filters
-ZO_CreateStringId("FURYSINVENTORYLEDGER_HOVER_A_ROW_FOR_THE_ITEM", "Hover a row for the item, double-click to link it in chat, right-click for more. /fledger window opens it on its own, or bind a key under Controls > Fury's Addons.") -- settings description, last part | long, wraps | inventory window controls
+ZO_CreateStringId("FURYSINVENTORYLEDGER_A_WINDOW_WITH_EVERY_ITEM_YOU_OWN_FILTER", "A window with every item you own on every account read so far. Filter by account, place, item type, slot, weight, quality and trait. Each filter takes several picks at once: Head and Shoulders, Heavy, Legendary shows heavy helms and shoulders of gold quality. Hover a row for the item, double-click to link it in chat, right-click for more. /fledger window opens it on its own, or bind a key under Controls > Fury's Addons.") -- settings description, Inventory window box | long, wraps | inventory window filters and controls
 ZO_CreateStringId("FURYSINVENTORYLEDGER_SHOW_BESIDE_THE_BAG", "Show beside the bag") -- settings checkbox label | ~45 chars, wraps | inventory window docking
 ZO_CreateStringId("FURYSINVENTORYLEDGER_THE_WINDOW_OPENS_ON_THE_LEFT", "The window opens on the left of your inventory. Starts turned off.") -- settings checkbox tooltip | long, wraps | inventory window docking
 ZO_CreateStringId("FURYSINVENTORYLEDGER_SHOW_BESIDE_THE_BANK", "Show beside the bank") -- settings checkbox label | ~45 chars, wraps | inventory window docking
@@ -171,14 +161,11 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_OPENS_THE_WINDOW_ON_ITS_OWN", "Opens the
 ZO_CreateStringId("FURYSINVENTORYLEDGER_RESET_PLACE_AND_SIZE", "Reset place and size") -- settings button (full width) | ~30 chars, text gets cut | window position
 ZO_CreateStringId("FURYSINVENTORYLEDGER_DRAG_THE_WINDOW_BY_ITS_TITLE", "Drag the window by its title to move it, and by its edges or corners to resize it, beside the bag and on its own alike. This puts it back beside the bag panel, and in the middle of the screen when open on its own, at the first size.") -- settings button tooltip | long, wraps | window position
 ZO_CreateStringId("FURYSINVENTORYLEDGER_WHAT_YOUR_ITEMS_WOULD_SELL_FOR", "What your items would sell for to other players.") -- tooltip on the Market value settings header | long, wraps | market value
-ZO_CreateStringId("FURYSINVENTORYLEDGER_ADDS_WHAT_YOUR_ITEMS_WOULD_SELL", "Adds what your items would sell for to other players: a Market value tile and column on the summary, and a Worth column and total in the inventory window. ") -- settings description, first part | long, wraps | market value
-ZO_CreateStringId("FURYSINVENTORYLEDGER_ONLY_ITEMS_THAT_ARE_NOT_BOUND_2", "Only items that are not bound or stolen count. When Tamriel Trade Centre prices are more than 2 days old, the summary and the inventory window say so. ") -- settings description, middle part | long, wraps | market value
-ZO_CreateStringId("FURYSINVENTORYLEDGER_ITEMS_WITH_NO_PRICE_SHOW_NO", "Items with no price show \"no price\" and are left out of the totals.") -- settings description, last part | long, wraps | market value
+ZO_CreateStringId("FURYSINVENTORYLEDGER_ADDS_WHAT_YOUR_ITEMS_WOULD_SELL_FOR_TILE", "Adds what your items would sell for to other players: a Market value tile and column on the summary, and a Worth column and total in the inventory window. Only items that are not bound or stolen count. When Tamriel Trade Centre prices are more than 2 days old, the summary and the inventory window say so. Items with no price show \"no price\" and are left out of the totals.") -- settings description, Market value box | long, wraps | market value
 ZO_CreateStringId("FURYSINVENTORYLEDGER_SHOW_MARKET_VALUE", "Show market value") -- settings checkbox label | ~45 chars, wraps | market value
 ZO_CreateStringId("FURYSINVENTORYLEDGER_TURNS_ON_THE_MARKET_VALUE_TILE", "Turns on the Market value tile and column on the summary and the Worth column in the inventory window. Needs Tamriel Trade Centre, or LibPrice with Master Merchant or Arkadius' Trade Tools. Starts turned off.") -- settings checkbox tooltip | long, wraps | market value price addons
 ZO_CreateStringId("FURYSINVENTORYLEDGER_PRICES_FROM", "Prices from") -- settings dropdown label | ~40 chars | price addon source
-ZO_CreateStringId("FURYSINVENTORYLEDGER_WHICH_PRICE_ADD_ON_THE_PRICES", "Which price add-on the prices come from. Only the ones you have turned on are listed. With LibPrice you can pick Tamriel Trade Centre, Master Merchant or Arkadius' Trade Tools; without it, Tamriel Trade Centre works on its own. ") -- settings dropdown tooltip, first part | long, wraps | price addon source
-ZO_CreateStringId("FURYSINVENTORYLEDGER_TAMRIEL_TRADE_CENTRE_GIVES_ITS_SALE", "Tamriel Trade Centre gives its sale average, or its suggested price for items with no recent sales. The other two give their average sale price.") -- settings dropdown tooltip, second part | long, wraps | price addon source
+ZO_CreateStringId("FURYSINVENTORYLEDGER_WHICH_PRICE_ADD_ON_THE_PRICES_COME_FROM", "Which price add-on the prices come from. Only the ones you have turned on are listed. With LibPrice you can pick Tamriel Trade Centre, Master Merchant or Arkadius' Trade Tools; without it, Tamriel Trade Centre works on its own. Tamriel Trade Centre gives its sale average, or its suggested price for items with no recent sales. The other two give their average sale price.") -- settings dropdown tooltip, Prices from | long, wraps | price addon source
 ZO_CreateStringId("FURYSINVENTORYLEDGER_WORTH_COLUMN_IN_THE_INVENTORY_WINDOW", "Worth column in the inventory window") -- settings checkbox label | ~45 chars, wraps | market value column
 ZO_CreateStringId("FURYSINVENTORYLEDGER_SHOWS_WHAT_EACH_ROW_IS_WORTH", "Shows what each row is worth, a Worth heading to sort by, and the total of what the window shows.") -- settings checkbox tooltip | long, wraps | market value column
 ZO_CreateStringId("FURYSINVENTORYLEDGER_SCANNING", "Scanning") -- settings header | one line, ~40 chars | inventory scan
@@ -186,12 +173,10 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_READING_THIS_CHARACTER_AND_YOUR_STORAGE"
 ZO_CreateStringId("FURYSINVENTORYLEDGER_RESCAN_NOW", "Rescan now") -- settings button (full width) | ~30 chars | inventory scan
 ZO_CreateStringId("FURYSINVENTORYLEDGER_READS_THIS_CHARACTER_THE_BANK_THE", "Reads this character, the bank, the craft bag and any house storage that can be read right now.") -- settings button tooltip | long, wraps | inventory scan
 ZO_CreateStringId("FURYSINVENTORYLEDGER_RESCANNED_THIS_CHARACTER_BANK_CRAFT_BAG", "Rescanned this character, bank, craft bag and readable storage.") -- chat line | no limit | inventory scan
-ZO_CreateStringId("FURYSINVENTORYLEDGER_THE_ADDON_READS_THE_CHARACTER_YOU", "The addon reads the character you are on. Log in once on each character to add it. Open each storage coffer and the Furniture Vault once, and visit each house you own. ") -- settings description, first part | long, wraps | inventory scan
-ZO_CreateStringId("FURYSINVENTORYLEDGER_THE_SUMMARY_LISTS_WHAT_IS_STILL", "The summary lists what is still to read. /fledger forget <name> drops a deleted character.") -- settings description, last part | long, wraps | inventory scan
+ZO_CreateStringId("FURYSINVENTORYLEDGER_THE_ADDON_READS_THE_CHARACTER_YOU_ARE_ON", "The addon reads the character you are on. Log in once on each character to add it. Open each storage coffer and the Furniture Vault once, and visit each house you own. The summary lists what is still to read. /fledger forget <name> drops a deleted character.") -- settings description, Scanning box | long, wraps | inventory scan
 ZO_CreateStringId("FURYSINVENTORYLEDGER_WINDOWS_TOOLS", "Windows tools") -- settings header | one line, ~40 chars | Excel export tools
 ZO_CreateStringId("FURYSINVENTORYLEDGER_ONE_SPREADSHEET_FILE_WITH_EVERY_ITEM", "One spreadsheet file with every item, made with the separate Windows tools.") -- tooltip on that header | long, wraps | Excel export tools
-ZO_CreateStringId("FURYSINVENTORYLEDGER_FOR_ONE_SPREADSHEET_FILE_WITH_EVERY", "For one spreadsheet file with every item: click Prepare the Excel file each time you want a fresh file, then run ExportToExcel.cmd from the Windows tools. ") -- settings description, first part | long, wraps | Excel export tools
-ZO_CreateStringId("FURYSINVENTORYLEDGER_THE_TOOLS_RUN_OUTSIDE_THE_GAME", "The tools run outside the game, so ESOUI's rules keep them out of the addon download: they're a separate free zip. Unzip it into any folder.") -- settings description, last part | long, wraps | Excel export tools
+ZO_CreateStringId("FURYSINVENTORYLEDGER_FOR_ONE_SPREADSHEET_FILE_WITH_EVERY_ITEM_CLICK", "For one spreadsheet file with every item: click Prepare the Excel file each time you want a fresh file, then run ExportToExcel.cmd from the Windows tools. The tools run outside the game, so ESOUI's rules keep them out of the addon download: they're a separate free zip. Unzip it into any folder.") -- settings description, Windows tools box | long, wraps | Excel export tools
 ZO_CreateStringId("FURYSINVENTORYLEDGER_PREPARE_THE_EXCEL_FILE", "Prepare the Excel file") -- button in Export window (250 px, no shrink) and LAM full-width button | ~30 chars | spreadsheet export
 ZO_CreateStringId("FURYSINVENTORYLEDGER_BUILDS_THE_FULL_LIST_FOR_THE", "Builds the full list for the Windows tools, then asks before it reloads the interface so the game writes it to your PC. Click it each time you want a fresh file. The list leaves the saved file again a day later.") -- settings button tooltip | long, wraps | Excel export
 ZO_CreateStringId("FURYSINVENTORYLEDGER_GET_THE_WINDOWS_TOOLS", "Get the Windows tools") -- settings button (full, and half width in the guide) | ~20 chars | Excel export tools download
@@ -219,7 +204,7 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_FOR_THE_FULL_FILE_USE_PREPARE", "For the
 ZO_CreateStringId("FURYSINVENTORYLEDGER_N5_SETTINGS", "5. Settings") -- How the ledger works page: numbered section title | one line, ~40 chars | inventory ledger overview
 ZO_CreateStringId("FURYSINVENTORYLEDGER_THE_GEAR_AT_THE_TOP_RIGHT", "The gear at the top right opens the settings. Everything that can be turned off starts turned off, such as the line on item tooltips and the window beside the bag.") -- How the ledger works page: bullet line | wraps, no limit | inventory ledger overview
 ZO_CreateStringId("FURYSINVENTORYLEDGER_TYPE_FLEDGER_HELP_ANY_TIME_FOR", "Type /fledger help any time for every command.") -- How the ledger works page: bullet line | wraps, no limit | inventory ledger overview
-ZO_CreateStringId("FURYSINVENTORYLEDGER_EVERY_ITEM_YOU_OWN_IN_ONE_2", ": every item you own in one list, on every character and account.") -- fragment: joined as addon title .. v .. version .. X, page subtitle | one line, wraps | inventory ledger overview
+ZO_CreateStringId("FURYSINVENTORYLEDGER_ADDON_VERSION_EVERY_ITEM_YOU_OWN", "<<1>> v<<2>>: every item you own in one list, on every character and account.") -- How the ledger works page subtitle, <<1>> = addon name, <<2>> = version | one line, wraps | inventory ledger overview
 ZO_CreateStringId("FURYSINVENTORYLEDGER_HOW_THE_LEDGER_WORKS", "How the ledger works") -- title of How the ledger works page AND LAM half-width button | button ~14 chars, cut off | inventory ledger help
 ZO_CreateStringId("FURYSINVENTORYLEDGER_THIS_GUIDE_TAKES_ABOUT_TWO_MINUTES", "This guide takes about two minutes. You can go Back, Next or Skip at any time. Every switch here is the real one, and every one is also in Inventory Ledger settings.") -- Start here guide: note line on the first step | wraps, no limit | first setup guide
 ZO_CreateStringId("FURYSINVENTORYLEDGER_HALFWAY_THERE_EVERYTHING_FROM_HERE_ON", "Halfway there. Everything from here on is extra: the ledger already works.") -- Start here guide: note line on the middle step | wraps, no limit | first setup guide
@@ -275,9 +260,8 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_THE_LEDGER_CAN_ALSO_REMEMBER_WHAT", "The
 ZO_CreateStringId("FURYSINVENTORYLEDGER_ADDS_GUILD_BANKS_TO_THE_INVENTORY", "Adds Guild banks to the inventory window's Place list. A guild bank is read each time you open it, so open each guild's bank once.") -- LAM checkbox tooltip | wraps, no limit | guild bank contents
 ZO_CreateStringId("FURYSINVENTORYLEDGER_AFTER_YOU_TURN_IT_ON_OPEN", "After you turn it on, open each guild's bank once. Then pick Guild banks in the window's Place list.") -- LAM description in the guide | wraps, no limit | guild bank contents
 ZO_CreateStringId("FURYSINVENTORYLEDGER_WHAT_IS_IT_ALL_WORTH_OPTIONAL", "What is it all worth? (optional)") -- Start here guide: step title | one line, ~40 chars | first setup guide
-ZO_CreateStringId("FURYSINVENTORYLEDGER_THE_LEDGER_CAN_SHOW_WHAT_YOUR", "The ledger can show what your items would sell for to other players. For that it needs a price addon you already use, like Tamriel Trade Centre. ") -- fragment: step intro, joined as X .. Y (next sentence follows) | wraps | market value, price addons
-ZO_CreateStringId("FURYSINVENTORYLEDGER_YOU_DON_T_HAVE_ONE_TURNED", "You don't have one turned on right now, so this switch can wait.") -- fragment: second sentence after the price addon intro | wraps | market value, price addons
-ZO_CreateStringId("FURYSINVENTORYLEDGER_YOU_HAVE_ONE_SO_YOU_CAN", "You have one, so you can try it now.") -- fragment: second sentence after the price addon intro | wraps | market value, price addons
+ZO_CreateStringId("FURYSINVENTORYLEDGER_THE_LEDGER_CAN_SHOW_WHAT_YOUR_ITEMS_NONE_ON", "The ledger can show what your items would sell for to other players. For that it needs a price addon you already use, like Tamriel Trade Centre. You don't have one turned on right now, so this switch can wait.") -- Start here guide: step intro when no price addon is turned on | wraps | market value, price addons
+ZO_CreateStringId("FURYSINVENTORYLEDGER_THE_LEDGER_CAN_SHOW_WHAT_YOUR_ITEMS_HAVE_ONE", "The ledger can show what your items would sell for to other players. For that it needs a price addon you already use, like Tamriel Trade Centre. You have one, so you can try it now.") -- Start here guide: step intro when a price addon is turned on | wraps | market value, price addons
 ZO_CreateStringId("FURYSINVENTORYLEDGER_A_MARKET_VALUE_TILE_AND_COLUMN", "A Market value tile and column on the summary, and a Worth column in the inventory window. Only items that are not bound or stolen count.") -- LAM checkbox tooltip | wraps, no limit | market value of items
 ZO_CreateStringId("FURYSINVENTORYLEDGER_WHICH_PRICE_ADDON_THE_PRICES_COME", "Which price addon the prices come from. Only the ones you have turned on are listed.") -- LAM dropdown tooltip | wraps, no limit | price source addon
 ZO_CreateStringId("FURYSINVENTORYLEDGER_ITEMS_WITH_NO_PRICE_SAY_NO", "Items with no price say \"no price\" and are left out of the total.") -- LAM description in the guide | wraps, no limit | market value, missing prices
@@ -296,8 +280,7 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_WINDOW_BESIDE_HOUSE_STORAGE", "window be
 ZO_CreateStringId("FURYSINVENTORYLEDGER_GUILD_BANKS_2", "guild banks") -- list item: joined with commas after You turned on | short, inline | features turned on in the guide
 ZO_CreateStringId("FURYSINVENTORYLEDGER_MARKET_VALUE_2", "market value") -- list item: joined with commas after You turned on | short, inline | features turned on in the guide
 ZO_CreateStringId("FURYSINVENTORYLEDGER_YOU_TURNED_NO_EXTRAS_ON_AND", "You turned no extras on, and that's fine: the summary works without them. Click Back to try one.") -- Start here guide: last step text | wraps, no limit | features turned on
-ZO_CreateStringId("FURYSINVENTORYLEDGER_YOU_TURNED_ON", "You turned on: ") -- fragment: joined as X .. list of features .. Y | wraps | features turned on
-ZO_CreateStringId("FURYSINVENTORYLEDGER_NOTHING_HERE_NEEDS_A_RELOAD", ". Nothing here needs a reload.") -- fragment: joined as X .. list of features .. Y (starts with a period) | wraps | features turned on
+ZO_CreateStringId("FURYSINVENTORYLEDGER_YOU_TURNED_ON_NOTHING_NEEDS_A_RELOAD", "You turned on: <<1>>. Nothing here needs a reload.") -- Start here guide: last step text, <<1>> = features turned on, joined with commas | wraps | features turned on
 ZO_CreateStringId("FURYSINVENTORYLEDGER_NEXT_LOG_IN_ON_EACH_CHARACTER", "Next: log in on each character once, and open your house storage once. Then type /fledger.") -- LAM description in the last guide step | wraps, no limit | first setup guide
 ZO_CreateStringId("FURYSINVENTORYLEDGER_OPENS_THE_SUMMARY_OF_EVERYTHING_YOU_2", "Opens the summary of everything you own.\n(also /fledger, or a key you bind)") -- LAM button tooltip, Open the summary | wraps, no limit | inventory summary
 ZO_CreateStringId("FURYSINVENTORYLEDGER_OPEN_SETTINGS", "Open settings") -- LAM button, width half | ~14 chars, cut off | open addon settings
@@ -308,7 +291,7 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_FURY_S_INVENTORY_LEDGER_START_HERE", "Fu
 ZO_CreateStringId("FURYSINVENTORYLEDGER_COUNTED_PLACED_FURNITURE_IN", "Counted <<1>> placed furniture in <<2>>.") -- chat line | no limit | <<1>> = count, <<2>> = house name, placed furniture
 ZO_CreateStringId("FURYSINVENTORYLEDGER_IN_GAME_COPY_WILL_USE_SEPARATORS", "In-game copy will use <<1>> separators.") -- chat line | no limit | <<1>> = tab or comma, copy separator
 ZO_CreateStringId("FURYSINVENTORYLEDGER_USAGE_FLEDGER_SEP_TAB_OR_FLEDGER", "Usage: /fledger sep tab   or   /fledger sep comma") -- chat line | no limit | slash command usage, copy separator
-ZO_CreateStringId("FURYSINVENTORYLEDGER_COMMANDS", " commands:") -- fragment: joined as addon title .. v .. version .. X | chat help header | slash commands
+ZO_CreateStringId("FURYSINVENTORYLEDGER_ADDON_VERSION_COMMANDS", "<<1>> v<<2>> commands:") -- chat help header, <<1>> = addon name, <<2>> = version | no limit | slash commands
 ZO_CreateStringId("FURYSINVENTORYLEDGER_FLEDGER_OPEN_THE_SUMMARY", "/fledger  open the summary") -- chat help line: command, two spaces, description | no limit | slash commands
 ZO_CreateStringId("FURYSINVENTORYLEDGER_FLEDGER_START_THE_START_HERE_GUIDE", "/fledger start  the Start here guide: the first setup, one step at a time") -- chat help line: command, two spaces, description | no limit | slash commands
 ZO_CreateStringId("FURYSINVENTORYLEDGER_FLEDGER_GUIDE_HOW_THE_LEDGER_WORKS", "/fledger guide  how the ledger works, in one page") -- chat help line: command, two spaces, description | no limit | slash commands
@@ -322,10 +305,11 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_FLEDGER_FORGET_NAME_DROP_A_DELETED", "/f
 ZO_CreateStringId("FURYSINVENTORYLEDGER_FLEDGER_SEP_TAB_FLEDGER_SEP_COMMA", "/fledger sep tab, /fledger sep comma  separator for the copy window") -- chat help line: command, two spaces, description | no limit | slash commands
 ZO_CreateStringId("FURYSINVENTORYLEDGER_FLEDGER_SETTINGS_OPEN_THE_SETTINGS_OR", "/fledger settings  open the settings (or the gear on either window)") -- chat help line: command, two spaces, description | no limit | slash commands
 ZO_CreateStringId("FURYSINVENTORYLEDGER_FLEDGER_TOOLS_GET_THE_WINDOWS_TOOLS", "/fledger tools  get the Windows tools (Excel export) from GitHub") -- chat help line: command, two spaces, description | no limit | slash commands
+ZO_CreateStringId("FURYSINVENTORYLEDGER_ADDON_EXPORT_COPY_TITLE", "<<1>> - Export / Copy") -- copy window title, <<1>> = addon name | ~45 chars | export window
 ZO_CreateStringId("FURYSINVENTORYLEDGER_EXPORT_COPY", " - Export / Copy") -- fragment: window title suffix after addon name, also Copy button 170 px no shrink | ~20 chars | export window
 ZO_CreateStringId("FURYSINVENTORYLEDGER_NEW_HERE_A_SHORT_GUIDE_THROUGH", "New here? A short guide through the first setup: item tooltips, filling the list and getting it into Excel.\n(also /fledger start)") -- LAM button tooltip, Start here | wraps, no limit | first setup guide
 ZO_CreateStringId("FURYSINVENTORYLEDGER_TAMRIEL_TRADE_CENTRE_SALE_AVERAGE_OR", "Tamriel Trade Centre sale average, or its suggested price for items with no recent sales") -- summary note after Market value: | wraps, one line ideal | price source Tamriel Trade Centre
-ZO_CreateStringId("FURYSINVENTORYLEDGER_AVERAGE_SALE_PRICE", " average sale price") -- fragment: joined as price addon name .. X | short, inline | price source
+ZO_CreateStringId("FURYSINVENTORYLEDGER_SOURCE_AVERAGE_SALE_PRICE", "<<1>> average sale price") -- how the price is worked out, <<1>> = price addon name (Master Merchant, Arkadius' Trade Tools) | short, inline | price source
 ZO_CreateStringId("FURYSINVENTORYLEDGER_MARKET_VALUE_NEEDS_TAMRIEL_TRADE_CENTRE", "Market value needs Tamriel Trade Centre, or LibPrice with Master Merchant or Arkadius' Trade Tools.") -- note text when no price addon is on | wraps, no limit | market value, price addons
 ZO_CreateStringId("FURYSINVENTORYLEDGER_PRICES_ARE_OUT_OF_DATE_TAMRIEL", "Prices are out of date: Tamriel Trade Centre prices were downloaded <<1>> days ago. Run the TTC Client to update them.") -- warning line on the summary | wraps, one line ideal | outdated TTC prices
 ZO_CreateStringId("FURYSINVENTORYLEDGER_OTHER", "Other") -- item type name in summary tables | short, ~15 chars | items with no type
@@ -344,9 +328,8 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_SAVED_DAYS_TO", "<<1>> saved days, <<2>>
 ZO_CreateStringId("FURYSINVENTORYLEDGER_THE_CHART_STARTS_ON_YOUR_SECOND", "The chart starts on your second day with the addon. One total is saved per day you play.") -- summary label | one line | gold history chart
 ZO_CreateStringId("FURYSINVENTORYLEDGER_EACH_BAR_IS_ONE_SAVED_DAY", "Each bar is one saved day, oldest on the left; today is gold. Bars run from your lowest to your highest total.") -- chart caption, font 16, 18 px high | one line, plot width | gold history chart
 ZO_CreateStringId("FURYSINVENTORYLEDGER_OF_CHARACTERS_READ", "<<1>>  -  <<2>> of <<3>> characters read") -- summary window subtitle | one line | <<1>> = account, characters read
-ZO_CreateStringId("FURYSINVENTORYLEDGER_SINCE", " since ") -- fragment: joined as +N .. X .. yesterday or date | tile subtext, short | change since yesterday
+ZO_CreateStringId("FURYSINVENTORYLEDGER_CHANGE_SINCE", "<<1>> since <<2>>") -- summary tile subtext, <<1>> = signed change (+12), <<2>> = yesterday or a month-day date | short | change since yesterday
 ZO_CreateStringId("FURYSINVENTORYLEDGER_YESTERDAY", "yesterday") -- word: after since / vs in tiles and column headers | very short | change since yesterday
-ZO_CreateStringId("FURYSINVENTORYLEDGER_ITEMS", "Items") -- summary tile label and column header 120 px | ~14 chars | item totals
 ZO_CreateStringId("FURYSINVENTORYLEDGER_DIFFERENT_ITEMS", "Different items") -- summary tile label | tight, ~18 chars | unique items count
 ZO_CreateStringId("FURYSINVENTORYLEDGER_STACKS", "Stacks") -- summary tile label and column header 110 px | ~12 chars | item stacks
 ZO_CreateStringId("FURYSINVENTORYLEDGER_VENDOR_VALUE", "Vendor value") -- summary tile label and column header 150 px | ~18 chars | vendor sell value
@@ -355,13 +338,12 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_DAYS_OLD", "<<1>> days old") -- summary 
 ZO_CreateStringId("FURYSINVENTORYLEDGER_CHARACTERS_READ", "Characters read") -- summary tile label | tight, ~18 chars | characters scanned
 ZO_CreateStringId("FURYSINVENTORYLEDGER_LOG_IN_ON_THE_REST", "log in on the rest") -- summary tile subtext | short, ~20 chars | characters not scanned
 ZO_CreateStringId("FURYSINVENTORYLEDGER_ALL_READ", "all read") -- summary tile subtext | short, ~20 chars | characters scanned
-ZO_CreateStringId("FURYSINVENTORYLEDGER_MARKET_VALUE_3", "Market value: ") -- fragment: joined as X .. price source text .. Y | one line, small font | market value
-ZO_CreateStringId("FURYSINVENTORYLEDGER_ONLY_UNBOUND_ITEMS_THAT_ARE_NOT", ". Only unbound items that are not stolen count.") -- fragment: joined as X .. price source text .. Y (starts with a period) | one line | market value
+ZO_CreateStringId("FURYSINVENTORYLEDGER_MARKET_VALUE_SOURCE_ONLY_UNBOUND", "Market value: <<1>>. Only unbound items that are not stolen count.") -- summary note line, <<1>> = how the price is worked out (price source text) | one line, small font | market value
 ZO_CreateStringId("FURYSINVENTORYLEDGER_KINDS_OF_ITEM_HAVE_NO_PRICE", "<<1>> kinds of item have no price and are left out of the total. The inventory window shows them as \"no price\".") -- summary warning label, small font | one line, wraps | market value, missing prices
 ZO_CreateStringId("FURYSINVENTORYLEDGER_CHARACTERS", "<<1>> characters") -- table cell, What column 220 px | ~25 chars | Still to read list
-ZO_CreateStringId("FURYSINVENTORYLEDGER_LOG_IN_ONCE_ON_EACH", "Log in once on each: ") -- fragment: joined as X .. character names | 700 px cell | Still to read list
+ZO_CreateStringId("FURYSINVENTORYLEDGER_LOG_IN_ONCE_ON_EACH_NAMES", "Log in once on each: %s") -- table cell in Still to read, %s = character names joined with commas | 700 px cell | Still to read list
 ZO_CreateStringId("FURYSINVENTORYLEDGER_STORAGE_COFFERS", "<<1>> storage coffers") -- table cell, What column 220 px | ~25 chars | Still to read list, house storage
-ZO_CreateStringId("FURYSINVENTORYLEDGER_OPEN_EACH_ONE_ONCE_IN_YOUR", "Open each one once in your house: ") -- fragment: joined as X .. coffer names | 700 px cell | Still to read list, house storage
+ZO_CreateStringId("FURYSINVENTORYLEDGER_OPEN_EACH_ONE_ONCE_IN_YOUR_HOUSE_NAMES", "Open each one once in your house: %s") -- table cell in Still to read, %s = storage coffer names joined with commas | 700 px cell | Still to read list, house storage
 ZO_CreateStringId("FURYSINVENTORYLEDGER_OPEN_IT_ONCE_IN_ANY_HOUSE", "Open it once in any house you own.") -- table cell, How to add it column 700 px | roomy | Still to read list, Furniture Vault
 ZO_CreateStringId("FURYSINVENTORYLEDGER_PLACED_FURNITURE", "Placed furniture") -- table cell, What column 220 px | ~25 chars | Still to read list, house furniture
 ZO_CreateStringId("FURYSINVENTORYLEDGER_OF_YOUR_HOUSES_READ_VISIT_THE", "<<1>> of your <<2>> houses read. Visit the others once to count their furniture.") -- table cell, How to add it column 700 px | roomy | Still to read list, house furniture
@@ -371,15 +353,12 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_WHAT", "What") -- column header, 220 px 
 ZO_CreateStringId("FURYSINVENTORYLEDGER_HOW_TO_ADD_IT", "How to add it") -- column header, 700 px | roomy | Still to read list
 ZO_CreateStringId("FURYSINVENTORYLEDGER_CHANGE_NOW_MINUS_YOUR_SAVED_TOTAL", "Change = now minus your saved total from that day") -- summary section note next to a heading | one line | currency change
 ZO_CreateStringId("FURYSINVENTORYLEDGER_CHANGE_COLUMNS_FILL_IN_FROM_TOMORROW", "Change columns fill in from tomorrow") -- summary section note next to a heading | one line | currency change
-ZO_CreateStringId("FURYSINVENTORYLEDGER_CURRENCIES", "Currencies") -- summary section heading | one line | currencies
-ZO_CreateStringId("FURYSINVENTORYLEDGER_CURRENCY", "Currency") -- column header, 260 px | ~30 chars | currencies
 ZO_CreateStringId("FURYSINVENTORYLEDGER_ON_CHARACTERS", "On characters") -- column header, 140 px | ~16 chars | currencies
 ZO_CreateStringId("FURYSINVENTORYLEDGER_TOTAL", "Total") -- column header, 90-140 px | ~11 chars | totals
-ZO_CreateStringId("FURYSINVENTORYLEDGER_VS", "vs ") -- fragment: column header joined as X .. yesterday / 7 days / date, 110 px | very tight | currency change
+ZO_CreateStringId("FURYSINVENTORYLEDGER_VS_DAY", "vs <<1>>") -- currency table column header, <<1>> = yesterday, 7 days or a month-day date | 110 px, very tight | currency change
 ZO_CreateStringId("FURYSINVENTORYLEDGER_N7_DAYS", "7 days") -- word: after vs in a column header, 110 px | very tight | currency change
 ZO_CreateStringId("FURYSINVENTORYLEDGER_SHARE_OF_ITEMS", "Share of items") -- column header, 130-150 px | tight, ~15 chars | share of all items
 ZO_CreateStringId("FURYSINVENTORYLEDGER_WHERE_IT_IS", "Where it is") -- summary section heading | one line | item location
-ZO_CreateStringId("FURYSINVENTORYLEDGER_LOCATION", "Location") -- first column header, 250 px | ~28 chars | item location
 ZO_CreateStringId("FURYSINVENTORYLEDGER_SPACE_LEFT", "Space left") -- summary section heading | one line | bank and storage space
 ZO_CreateStringId("FURYSINVENTORYLEDGER_COFFERS_AND_THE_FURNITURE_VAULT_UPDATE", "Coffers and the Furniture Vault update when opened") -- summary section note next to a heading | one line | bank and storage space
 ZO_CreateStringId("FURYSINVENTORYLEDGER_FILLS_IN_THE_NEXT_TIME_EACH", "Fills in the next time each place is read: log in, and open each coffer once.") -- summary label | one line | bank and storage space
@@ -407,13 +386,10 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_NO_SET_PIECES_READ_YET", "No set pieces 
 ZO_CreateStringId("FURYSINVENTORYLEDGER_SET_2", "Set") -- column header, set name | 300 px | gear sets
 ZO_CreateStringId("FURYSINVENTORYLEDGER_PIECES", "Pieces") -- column header, piece count | 90 px right aligned, ~11 chars | gear sets
 ZO_CreateStringId("FURYSINVENTORYLEDGER_WHO_HOLDS_THEM", "Who holds them") -- column header, characters or storage holding the pieces | 530 px | gear sets
-ZO_CreateStringId("FURYSINVENTORYLEDGER_DELETED_FLEDGER_FORGET", "Deleted? /fledger forget ") -- fragment: table cell, joined as X .. character name (keep trailing space) | 220 px column | deleted characters
+ZO_CreateStringId("FURYSINVENTORYLEDGER_DELETED_FLEDGER_FORGET_NAME", "Deleted? /fledger forget %s") -- table cell in the Last read column, %s = character name | 220 px column | deleted characters
 ZO_CreateStringId("FURYSINVENTORYLEDGER_NOT_READ_YET_LOG_IN_ONCE", "Not read yet - log in once") -- table cell in the Last read column | 220 px, ~27 chars | characters not scanned yet
-ZO_CreateStringId("FURYSINVENTORYLEDGER_CHARACTERS_2", "Characters") -- section title in Summary window | one line, wide | account characters
-ZO_CreateStringId("FURYSINVENTORYLEDGER_CHARACTER", "Character") -- column header, character name | 230 px | account characters
 ZO_CreateStringId("FURYSINVENTORYLEDGER_CARRIED", "Carried") -- column header, items in the bag | 90 px right aligned, ~11 chars | inventory counts
 ZO_CreateStringId("FURYSINVENTORYLEDGER_BAG_SPACE", "Bag space") -- column header, used/max bag slots | 150 px right aligned | inventory counts
-ZO_CreateStringId("FURYSINVENTORYLEDGER_EQUIPPED", "Equipped") -- column header, items worn | narrow column, ~11 chars (guess) | inventory counts
 ZO_CreateStringId("FURYSINVENTORYLEDGER_LAST_READ", "Last read") -- column header, time the character was last scanned | 220 px right aligned | account characters
 ZO_CreateStringId("FURYSINVENTORYLEDGER_OTHER_CHARACTERS_SHOW_WHAT_THEY_HELD", "Other characters show what they held at their last logout. Coffers and the Furniture Vault update when opened, placed furniture when you visit the house.") -- muted note under the Characters table | one line, wide window, may run long | data freshness, housing storage
 
@@ -422,16 +398,11 @@ ZO_CreateStringId("FURYSINVENTORYLEDGER_PREV", "< Prev") -- button in the copy w
 ZO_CreateStringId("FURYSINVENTORYLEDGER_NEXT", "Next >") -- button in the copy window, 120 px | tight, ~14 chars | page navigation
 ZO_CreateStringId("FURYSINVENTORYLEDGER_SELECT_ALL", "Select All") -- button in the copy window, 160 px | tight, ~18 chars | copy text to Excel
 ZO_CreateStringId("FURYSINVENTORYLEDGER_SUMMARY", "Summary") -- button in the copy window, 140 px, also Controls > key name | tight, ~16 chars | inventory summary
-ZO_CreateStringId("FURYSINVENTORYLEDGER_REFRESH", "Refresh") -- button in Summary window | 140 px, no shrink, ~17 chars | refresh data
 ZO_CreateStringId("FURYSINVENTORYLEDGER_CLEAR", "Clear") -- button, 80 px wide | very tight, ~9 chars | clears all filters
 ZO_CreateStringId("FURYSINVENTORYLEDGER_SET_NAMES_ONLY", "Set names only") -- checkbox label right of the Find box, font 16 | ~18 chars | item search, sets only
 
 -- Place names on screen (the saved data and the exports keep the English names)
-ZO_CreateStringId("FURYSINVENTORYLEDGER_LOC_CHARACTER", "Character") -- place name in item tooltips and lists | short | storage place type
-ZO_CreateStringId("FURYSINVENTORYLEDGER_LOC_COMPANION", "Companion") -- place name in item tooltips and lists | short | storage place type
-ZO_CreateStringId("FURYSINVENTORYLEDGER_LOC_BANK", "Bank") -- place name in item tooltips and lists | short | storage place type
-ZO_CreateStringId("FURYSINVENTORYLEDGER_LOC_CRAFT_BAG", "Craft Bag") -- place name in item tooltips and lists | short | storage place type
-ZO_CreateStringId("FURYSINVENTORYLEDGER_LOC_HOUSE_STORAGE", "House Storage") -- place name in item tooltips and lists | short | storage place type
 ZO_CreateStringId("FURYSINVENTORYLEDGER_LOC_FURNITURE_VAULT", "Furniture Vault") -- place name in item tooltips and lists | short | storage place type
 ZO_CreateStringId("FURYSINVENTORYLEDGER_LOC_PLACED_IN_HOUSE", "Placed in House") -- place name in item tooltips and lists | short | storage place type
 ZO_CreateStringId("FURYSINVENTORYLEDGER_COMMA_SEPARATED", "comma-separated") -- short name of the copy separator, used in a copy window note | short, inline | Excel export
+ZO_CreateStringId("FURYSINVENTORYLEDGER_CHARACTERS_HEADING", "Characters") -- section heading on the summary page | short | characters

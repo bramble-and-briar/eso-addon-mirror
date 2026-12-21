@@ -51,8 +51,10 @@
 -- and the window where he left them (Table:Return), and reads it again behind it: the fresh list lands whole in its
 -- place, the cursor on its row ("kept"). Only where it is still the list he asked for: the same place, opened with
 -- the same, the same sort, filters and words; else the place is read as at any opening. Until the fresh list lands
--- no press acts on a row (Page.Row is nil, the row's buttons not on the strip, as before any list lands), so nothing
--- costs gold or changes his lists on a row the reading has not confirmed. Any other leaving lets the list go.
+-- no press acts on a row (Page.Row is nil, as before any list lands), so nothing costs gold or changes his lists on
+-- a row the reading has not confirmed: the primary button, the row's Actions list and the place's actions stand on
+-- the strip for the row drawn under the cursor, beside its tooltip, and a press of one is held and acted on that row
+-- once the fresh list lands (ui/Actions.lua: Held). Any other leaving lets the list go.
 -- (James, 2026-12-13: "Yes build the instant market".)
 --
 -- The sort is kept in Choices under the place's name as "sort" and "order"; a tick or a choice as "filter <id>".
@@ -100,6 +102,9 @@ local passing = false      -- the place is left for another (Page.Passing): the 
 local follow, unfollow = nil, nil   -- the place asked again once the reading under way has landed (Page.Again)
 local kept = { place = nil, given = nil, asked = nil, ms = 0 }   -- the list the table keeps (Kept, below): its ask
 local unsure = false       -- the list on show is the one kept, its reading again not landed: no row is pressed
+
+-- The row drawn under the cursor, confirmed or not (Kept, above); nil with none, or off the table's band.
+local function Seen() return now and band == "table" and tbl:Row() or nil end
 
 local function Column(view, id)
   for i = 1, #view.columns do
@@ -206,6 +211,16 @@ local function Press(row)
   return Nav.Press(now.place, row, now.view)
 end
 
+local function PrimaryName()
+  if band == "filters" then
+    return "Select"
+  elseif tbl:Header() then
+    return "Sort"
+  end
+  local press = Press(Seen())
+  return press and press.label or "Open"
+end
+
 local function Primary()
   if band == "filters" then
     filters:Press()
@@ -216,27 +231,14 @@ local function Primary()
     Sort(header)
     return
   end
-  local row = Page.Row()
-  if row ~= nil and Press(row) then
-    now.pressed(row)
-  end
-end
-
-local function PrimaryName()
-  if band == "filters" then
-    return "Select"
-  elseif tbl:Header() then
-    return "Sort"
-  end
-  local press = Press(Page.Row())
-  return press and press.label or "Open"
+  Actions.Press(PrimaryName(), function(row) return row ~= nil and Press(row) ~= nil end, now.pressed)   -- (Kept, above)
 end
 
 local function PrimaryShown()
   if band == "filters" then
     return filters:Count() > 0
   end
-  local row = Page.Row()
+  local row = Seen()
   return tbl:Header() ~= nil or (row ~= nil and Press(row) ~= nil)
 end
 
@@ -259,18 +261,15 @@ end
 -- hotkey down there"): a button of the strip on D-pad Left, as the game's own zone story screen has one. The press
 -- has two doors, the strip's button and the pad's step left (Page.Side: the pad hears the left stick's push too),
 -- and whichever the console hands it by, or both, the list opens once (Actions.Menu).
-local function MenuRow()
-  return now ~= nil and now.place.menu ~= nil and Page.Row() or nil
-end
-
 local function MenuShown()
-  local row = MenuRow()
+  local row = now ~= nil and now.place.menu ~= nil and Seen() or nil   -- the row drawn (Kept, above)
   return row ~= nil and Actions.Offers(now.place.menu, now.entry, row)
 end
 
 local function OpenMenu()
-  local row = MenuRow()
-  return row ~= nil and Actions.Menu(now.place.menu, now.entry, row)
+  local menu, entry = now and now.place.menu, now and now.entry
+  return menu ~= nil and Actions.Press(Actions.MENU, function(row) return row ~= nil and Actions.Offers(menu, entry, row) end,
+    function(row) return Actions.Menu(menu, entry, row) end)
 end
 
 local SPECS = {
@@ -357,6 +356,7 @@ local function Lay(row, header)
   end
   laid, laidRow, laidHeader = true, row, header
   Laying(row, header)
+  if row ~= FILTER and header == nil then Actions.Rested(row) end   -- (a button at odds with the row: one line)
 end
 
 local Moved, StopRest = Tooltips.Rest("the table's cursor", Lay)
@@ -608,9 +608,7 @@ local function Status()
   end
 end
 
-function Page.Passing()
-  passing = true
-end
+function Page.Passing() passing = true end
 
 function Page.Start(screen)
   tbl = Table.New({ screen = screen, rows = ROWS })
@@ -674,11 +672,11 @@ function Page.Enter(place, entry, take, pressed)
   -- never asked about a row of another view. Where the place kept its list for this return, that list is on show
   -- at once and read again behind it (Kept, above).
   Ask(Return(place, entry) and "kept" or "row")
-  take(Actions.Show(place.actions, entry, Page.Row))
+  take(Actions.Show(place.actions, entry, Page.Row, Seen))
 end
 
 function Page.Row()
-  return now and band == "table" and not unsure and tbl:Row() or nil
+  return not unsure and Seen() or nil
 end
 
 function Page.Under()

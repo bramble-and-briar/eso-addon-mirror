@@ -45,6 +45,12 @@ Milestones.defaults = {
     waiting = {},           -- ["guildId:@name:days"] = { guildId =, name =, days =, at = }
 }
 
+-- 2026.12.20.06 (Albert): each guild has its own days, yearly and message (Guild rules page).
+-- A guild starts from the values above, so what you had before carries over to every guild.
+Milestones.guildKeys = { "days", "yearly", "text" }
+
+function Milestones:G(guildId) return GT:GuildSettings(self, guildId) end
+
 function Milestones:Initialize(sv)
     self.sv = sv
     self.lastChat = 0
@@ -131,10 +137,10 @@ function Milestones:Prune()
     end
 end
 
--- "30, 90, 365" -> { 30, 90, 365 }
-function Milestones:DayList()
+-- "30, 90, 365" -> { 30, 90, 365 } (that guild's own list)
+function Milestones:DayList(guildId)
     local list, seen = {}, {}
-    for word in tostring(self.sv.days or ""):gmatch("%d+") do
+    for word in tostring(self:G(guildId).days or ""):gmatch("%d+") do
         local n = tonumber(word)
         if n and n > 0 and not seen[n] then
             seen[n] = true
@@ -166,7 +172,8 @@ local function Key(guildId, name, days)
 end
 
 function Milestones:Fill(w)
-    local text = self.sv.text ~= "" and self.sv.text or TEXT
+    local own = self:G(w.guildId).text
+    local text = (own and own ~= "") and own or TEXT
     text = text:gsub("{guild}", function() return U.GuildName(w.guildId) end)
     text = text:gsub("{member}", function() return w.name end)
     text = text:gsub("{time}", function() return TimeText(w.days) end)
@@ -185,16 +192,17 @@ function Milestones:Check()
     if not self.sv.enabled then return end
     local members = GT:GetModule("members")
     local now = GetTimeStamp()
-    local dayList = self:DayList()
     local me = GetDisplayName()
     for _, guildId in ipairs(U.GetGuildIds()) do
         local info = GT:IsAlertGuild(guildId) and members.sv.rankInfo[guildId]
+        local g = info and self:G(guildId)
+        local dayList = info and self:DayList(guildId)
         for name, rec in pairs(info or {}) do
             if rec.joined and name ~= me and U.IsMember(guildId, name) then
                 local age = now - rec.joined
                 local marks = {}
                 for _, d in ipairs(dayList) do marks[#marks + 1] = d end
-                if self.sv.yearly then
+                if g.yearly then
                     local years = math.floor(age / (YEAR_DAYS * DAY))
                     if years >= 1 then marks[#marks + 1] = years * YEAR_DAYS end
                 end
@@ -431,14 +439,6 @@ function Milestones:BuildSettings(options)
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_TURN_ON_MEMBER_ANNIVERSARIES), requiresReload = true,
           tooltip = GetString(FURYSGUILDTOOLSET_LOOKS_FOR_MILESTONES_AT_LOGIN_AND),
           getFunc = function() return sv.enabled end, setFunc = function(v) sv.enabled = v end, default = d.enabled },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MILESTONES_DAYS),
-          tooltip = GetString(FURYSGUILDTOOLSET_DAYS_IN_THE_GUILD_SEPARATED_BY),
-          getFunc = function() return sv.days end, setFunc = function(v) sv.days = v end, default = d.days,
-          disabled = function() return not sv.enabled end },
-        { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_EVERY_YEAR_AFTER_THAT_TOO),
-          tooltip = GetString(FURYSGUILDTOOLSET_ALSO_2_YEARS_3_YEARS_AND),
-          getFunc = function() return sv.yearly end, setFunc = function(v) sv.yearly = v end, default = d.yearly,
-          disabled = function() return not sv.enabled end },
         { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_ONLY_WHILE_THEY_RE_ONLINE),
           tooltip = GetString(FURYSGUILDTOOLSET_WAITS_UNTIL_THE_MEMBER_IS_ONLINE),
           getFunc = function() return sv.onlyOnline end, setFunc = function(v) sv.onlyOnline = v end, default = d.onlyOnline,
@@ -451,10 +451,25 @@ function Milestones:BuildSettings(options)
           tooltip = GetString(FURYSGUILDTOOLSET_PLAYS_A_SHORT_SOUND_WITH_EACH),
           getFunc = function() return sv.ding end, setFunc = function(v) sv.ding = v end, default = d.ding,
           disabled = function() return not sv.enabled end },
-        { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MESSAGE), isMultiline = true, isExtraWide = true,
-          tooltip = GetString(FURYSGUILDTOOLSET_MEMBER_THEIR_NAME_GUILD_THE_GUILD),
-          getFunc = function() return sv.text end, setFunc = function(v) sv.text = v end, default = d.text,
-          disabled = function() return not sv.enabled end },
+        GT.Settings:RulesButton(GetString(FURYSGUILDTOOLSET_OPENS_THE_GUILD_RULES_PAGE_WHERE_6)),
     }
     options[#options + 1] = { type = "submenu", name = GetString(FURYSGUILDTOOLSET_MEMBER_ANNIVERSARIES), state = function() return sv.enabled end, controls = controls }
+end
+
+-- 2026.12.20.06 (Albert): one guild's days, yearly and message, inside that guild's box on the
+-- Guild rules page ("Copy rules from another guild" copies them too).
+function Milestones:BuildGuildSettings(controls, guildId)
+    local sv, d = self.sv, self.defaults
+    local g = self:G(guildId)
+    local off = function() return not sv.enabled end
+    controls[#controls + 1] = { type = "header", name = "Member anniversaries" }
+    controls[#controls + 1] = { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MILESTONES_DAYS),
+        tooltip = GetString(FURYSGUILDTOOLSET_DAYS_IN_THE_GUILD_SEPARATED_BY),
+        getFunc = function() return g.days end, setFunc = function(v) g.days = v end, default = d.days, disabled = off }
+    controls[#controls + 1] = { type = "checkbox", name = GetString(FURYSGUILDTOOLSET_EVERY_YEAR_AFTER_THAT_TOO),
+        tooltip = GetString(FURYSGUILDTOOLSET_ALSO_2_YEARS_3_YEARS_AND),
+        getFunc = function() return g.yearly end, setFunc = function(v) g.yearly = v end, default = d.yearly, disabled = off }
+    controls[#controls + 1] = { type = "editbox", name = GetString(FURYSGUILDTOOLSET_MESSAGE), isMultiline = true, isExtraWide = true,
+        tooltip = GetString(FURYSGUILDTOOLSET_MEMBER_THEIR_NAME_GUILD_THE_GUILD),
+        getFunc = function() return g.text end, setFunc = function(v) g.text = v end, default = d.text, disabled = off }
 end

@@ -29,7 +29,7 @@ local REMIND_EVENT = "FurysGuildToolset_EventsMailRemind"
 local REMIND_LOGIN_EVENT = "FurysGuildToolset_EventsMailRemindLogin"
 
 local DAY_SHORT = { GetString(FURYSGUILDTOOLSET_SUN), GetString(FURYSGUILDTOOLSET_MON), GetString(FURYSGUILDTOOLSET_TUE), GetString(FURYSGUILDTOOLSET_WED), GetString(FURYSGUILDTOOLSET_THU), GetString(FURYSGUILDTOOLSET_FRI), GetString(FURYSGUILDTOOLSET_SAT) }
-local DAY_LONG = { GetString(FURYSGUILDTOOLSET_SUNDAY), GetString(FURYSGUILDTOOLSET_MONDAY), GetString(FURYSGUILDTOOLSET_TUESDAY), GetString(FURYSGUILDTOOLSET_WEDNESDAY), GetString(FURYSGUILDTOOLSET_THURSDAY), GetString(FURYSGUILDTOOLSET_FRIDAY), GetString(FURYSGUILDTOOLSET_SATURDAY) }
+local DAY_LONG = { GetString(SI_GREGORIANCALENDARWEEKDAYS1), GetString(SI_GREGORIANCALENDARWEEKDAYS2), GetString(SI_GREGORIANCALENDARWEEKDAYS3), GetString(SI_GREGORIANCALENDARWEEKDAYS4), GetString(SI_GREGORIANCALENDARWEEKDAYS5), GetString(SI_GREGORIANCALENDARWEEKDAYS6), GetString(SI_GREGORIANCALENDARWEEKDAYS7) }
 local MONTH_SHORT = { GetString(FURYSGUILDTOOLSET_JAN), GetString(FURYSGUILDTOOLSET_FEB), GetString(FURYSGUILDTOOLSET_MAR), GetString(FURYSGUILDTOOLSET_APR), GetString(FURYSGUILDTOOLSET_MAY), GetString(FURYSGUILDTOOLSET_JUN), GetString(FURYSGUILDTOOLSET_JUL), GetString(FURYSGUILDTOOLSET_AUG), GetString(FURYSGUILDTOOLSET_SEP), GetString(FURYSGUILDTOOLSET_OCT), GetString(FURYSGUILDTOOLSET_NOV), GetString(FURYSGUILDTOOLSET_DEC) }
 
 local DEFAULT_TEMPLATE = {
@@ -63,7 +63,7 @@ local PALETTE = {
 local MAIL_ICONS = {
     { id = "calendar", label = GetString(FURYSGUILDTOOLSET_CALENDAR), path = "EsoUI/Art/Icons/MapKey/mapkey_events.dds" },
     { id = "guilds", label = GetString(FURYSGUILDTOOLSET_GUILDS), path = "EsoUI/Art/MainMenu/menuBar_guilds_up.dds" },
-    { id = "heraldry", label = GetString(FURYSGUILDTOOLSET_HERALDRY), path = "EsoUI/Art/Guild/tabIcon_heraldry_up.dds" },
+    { id = "heraldry", label = GetString(SI_WINDOW_TITLE_GUILD_HERALDRY), path = "EsoUI/Art/Guild/tabIcon_heraldry_up.dds" },
     { id = "achievement", label = GetString(FURYSGUILDTOOLSET_ACHIEVEMENT), path = "EsoUI/Art/Journal/journal_tabIcon_achievements_up.dds" },
     { id = "champion", label = GetString(FURYSGUILDTOOLSET_CHAMPION_STAR), path = "EsoUI/Art/Champion/champion_icon.dds" },
     { id = "mail", label = GetString(FURYSGUILDTOOLSET_MAIL), path = "EsoUI/Art/MainMenu/menuBar_mail_up.dds" },
@@ -381,7 +381,7 @@ function Events.MailText(events, tpl, today, weekOnly, notes, guildName, pastedF
     -- The last lines, dimmed. By day the time zone is said once here instead of on each time.
     local invite = Trim(tpl.invite)
     local foot = {}
-    if byDay and zone ~= "" and #kept > 0 then foot[1] = GetString(FURYSGUILDTOOLSET_TIMES_ARE) .. zone .. "." end
+    if byDay and zone ~= "" and #kept > 0 then foot[1] = string.format(GetString(FURYSGUILDTOOLSET_TIMES_ARE_ZONE), zone) end
     for line in (tostring(tpl.foot or "") .. "\n"):gmatch("([^\n]*)\n") do
         if not (line:find("{invite}", 1, true) and invite == "") then
             foot[#foot + 1] = (line:gsub("{invite}", function() return invite end))
@@ -543,7 +543,7 @@ end
 
 local function ResultText(result)
     local text = GetString("SI_GUILDMAILERRESULT", result)
-    if text == "" then text = GetString(FURYSGUILDTOOLSET_THE_GAME_SAID_NO) .. tostring(result) .. ")" end
+    if text == "" then text = string.format(GetString(FURYSGUILDTOOLSET_THE_GAME_SAID_NO_RESULT), tostring(result)) end
     return text
 end
 
@@ -574,7 +574,7 @@ function Events:AskSendMail()
     local sent = m.sent[tostring(guildId)]
     local text = string.format(GetString(FURYSGUILDTOOLSET_TO_SUBJECT), U.GuildName(guildId), rankNames, subject, body)
     if old and sent then
-        text = text .. string.format(GetString(FURYSGUILDTOOLSET_THE_LAST_WEEKLY_MAIL_SENT_IS), os.date("%b %d", sent.at):gsub(" 0", " "))
+        text = text .. string.format(GetString(FURYSGUILDTOOLSET_THE_LAST_WEEKLY_MAIL_SENT_IS), GT.Theme.OsDate("%b %d", sent.at):gsub(" 0", " "))
     elseif GetNumActiveGuildMailsForGuild(guildId) >= MAX_GUILD_MAIL_PER_GUILD then
         U.Print(GetString(FURYSGUILDTOOLSET_ALREADY_HAS_GUILD_MAILS_THE_MOST), U.GuildName(guildId), MAX_GUILD_MAIL_PER_GUILD)
         return
@@ -648,7 +648,7 @@ function Events:MailFooter()
     local guilds = {}
     for _, id in ipairs(U.GetGuildIds()) do
         local name = U.GuildName(id)
-        guilds[#guilds + 1] = { id = id, label = name, text = CanMail(id) and name or ("|c" .. GT.Theme.HEX.MUTED .. name .. GetString(FURYSGUILDTOOLSET_NO_GUILD_MAIL_PERMISSION)) }
+        guilds[#guilds + 1] = { id = id, label = name, text = CanMail(id) and name or ("|c" .. GT.Theme.HEX.MUTED .. string.format(GetString(FURYSGUILDTOOLSET_GUILD_NO_GUILD_MAIL_PERMISSION), name)) }
     end
     table.sort(guilds, function(a, b) return zo_strlower(a.label) < zo_strlower(b.label) end)
     local footer = {}
@@ -680,7 +680,7 @@ function Events:MailSummary()
     end
     local sent = m.sent[tostring(guildId)]
     if sent and self:OldMail(guildId) then
-        parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_LAST_WEEK_S_MAIL_SENT_IS), (os.date("%b %d", sent.at):gsub(" 0", " ")))
+        parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_LAST_WEEK_S_MAIL_SENT_IS), (GT.Theme.OsDate("%b %d", sent.at):gsub(" 0", " ")))
     end
     parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_GUILD_MAILS_OF), GetNumActiveGuildMailsForGuild(guildId), MAX_GUILD_MAIL_PER_GUILD)
     if self.mailBusy then parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_SENDING) end
@@ -844,7 +844,7 @@ function Events:BuildMailPanel(parent)
     ui.subjectBack:SetAnchor(TOPRIGHT, root, TOPRIGHT, 0, ui.mailHead:GetTextHeight() + 6)
     ui.subject:SetHandler("OnTextChanged", function(control) self:MailSV().subject = control:GetText() end)
     ui.bodyBack, ui.body = EditBox("$(parent)Body", root, true, BODY_BOX_CHARS,
-        GetString(FURYSGUILDTOOLSET_THE_MAIL_AS_IT_WILL_GO) .. MAIL_MAX_BODY_CHARACTERS .. GetString(FURYSGUILDTOOLSET_CHARACTERS_3))
+        string.format(GetString(FURYSGUILDTOOLSET_THE_MAIL_AS_IT_WILL_GO_OUT_HOLDS), MAIL_MAX_BODY_CHARACTERS))
     ui.bodyBack:SetAnchor(TOPLEFT, ui.subjectBack, BOTTOMLEFT, 0, 8)
     ui.bodyBack:SetAnchor(BOTTOMRIGHT, root, BOTTOMRIGHT, 0, -40)
     ui.body:SetHandler("OnTextChanged", function(control)
@@ -1021,11 +1021,11 @@ function Events:MailTemplateWindow()
     local hint = Label("$(parent)Hint", win, GetString(FURYSGUILDTOOLSET_DATES_THE_WEEK_S_DATES_GUILD), T.FONT_SMALL, T.MUTED)
     hint:SetWidth(W - 2 * X)
     hint:SetAnchor(TOPLEFT, iconLabel, BOTTOMLEFT, 0, 18)
-    ui.save = T.Button("$(parent)Save", win, GetString(FURYSGUILDTOOLSET_SAVE), function() self:SaveMailTemplate() end,
+    ui.save = T.Button("$(parent)Save", win, GetString(SI_SAVE), function() self:SaveMailTemplate() end,
         GetString(FURYSGUILDTOOLSET_SAVES_THE_TEMPLATE_FOR_THIS_GUILD), "main")
     ui.save:SetDimensions(130, 28)
     ui.save:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -X, -14)
-    local cancel = T.Button("$(parent)Cancel", win, GetString(FURYSGUILDTOOLSET_CANCEL), function() SCENE_MANAGER:HideTopLevel(win) end, GetString(FURYSGUILDTOOLSET_CLOSE_WITHOUT_SAVING))
+    local cancel = T.Button("$(parent)Cancel", win, GetString(SI_CANCEL), function() SCENE_MANAGER:HideTopLevel(win) end, GetString(FURYSGUILDTOOLSET_CLOSE_WITHOUT_SAVING))
     cancel:SetDimensions(120, 28)
     cancel:SetAnchor(RIGHT, ui.save, LEFT, -10, 0)
     self.tplUI = ui
@@ -1211,8 +1211,11 @@ function Events:ShowMailReminder(guildId, r)
         self.remindUI = ui
     end
     ui.guildId = guildId
-    local when = r.rep == "month" and (GetString(FURYSGUILDTOOLSET_THE_EVENTS_MAIL_IS_DUE)) or (GetString(FURYSGUILDTOOLSET_IT_S) .. DAY_LONG[(r.wday or 0) + 1])
-    ui.text:SetText(string.format(GetString(FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL_TIME_TO_SEND), when, U.GuildName(guildId)))
+    if r.rep == "month" then
+        ui.text:SetText(string.format(GetString(FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL_THE_EVENTS_MAIL_IS_DUE), U.GuildName(guildId)))
+    else
+        ui.text:SetText(string.format(GetString(FURYSGUILDTOOLSET_WEEKLY_EVENTS_MAIL_IT_S_DAY), DAY_LONG[(r.wday or 0) + 1], U.GuildName(guildId)))
+    end
     U.ShowOnTop(ui.win)
 end
 

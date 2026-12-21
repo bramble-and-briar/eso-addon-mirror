@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2
+
+- Fixed the glyph and rune icons being covered by the blue highlight when hovering a row.
+
+## 1.0.1
+
+- The favorites tab heart icon has a new look that matches the game's tab icons, and is larger and better aligned with them.
+
 ## 1.0.0
 
 - Initial release.

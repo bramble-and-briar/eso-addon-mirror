@@ -18,12 +18,18 @@ local AbilityIconsFramework = AbilityIconsFramework
 -- -----------------------------------------------------------------------------
 -- Localized API Cache: Squeezing every microsecond out of the Lua VM
 -- -----------------------------------------------------------------------------
-local pairs                             = pairs
-local tonumber                          = tonumber
-local tostring                          = tostring
-local zo_strformat                      = zo_strformat
+local pairs                              = pairs
+local tonumber                           = tonumber
+local tostring                           = tostring
+local type                               = type
+local math_floor                         = math.floor
+local string_lower                       = string.lower
+local table_insert                       = table.insert
+local zo_strformat                       = zo_strformat
 local GetString                         = GetString
 local GetActiveHotbarCategory           = GetActiveHotbarCategory
+local GetSlotType                        = GetSlotType
+local GetAbilityIdForCraftedAbilityId    = GetAbilityIdForCraftedAbilityId
 local GetCraftedAbilityActiveScriptIds   = GetCraftedAbilityActiveScriptIds
 local GetCraftedAbilityScriptDisplayName = GetCraftedAbilityScriptDisplayName
 local GetCraftedAbilityLink             = GetCraftedAbilityLink
@@ -60,9 +66,14 @@ end
 --- @return number skillIndex The validated slot index (defaults to 3).
 --- @return number hotbarCategory The resolved HOTBAR_CATEGORY_PRIMARY or HOTBAR_CATEGORY_BACKUP.
 local function ParseSlotAndHotbar(slotParam, inactiveParam)
-    local skillIndex = tonumber(slotParam) or 3
-    local inactive = inactiveParam or "0"
+    local skillIndex = tonumber(slotParam)
+    if not skillIndex then
+        skillIndex = 3
+    elseif skillIndex ~= math_floor(skillIndex) or skillIndex < AbilityIconsFramework.MIN_INDEX or skillIndex > AbilityIconsFramework.MAX_INDEX then
+        return nil, nil
+    end
 
+    local inactive = inactiveParam or "0"
     local hotbarCategory = GetActiveHotbarCategory()
     if inactive == "1" then
         hotbarCategory = (hotbarCategory == HOTBAR_CATEGORY_PRIMARY) and HOTBAR_CATEGORY_BACKUP or HOTBAR_CATEGORY_PRIMARY
@@ -78,7 +89,7 @@ end
 --- @param option string|nil The chat argument string.
 --- @return boolean|nil parsedValue True, false, or nil if invalid input.
 local function ParseBooleanOption(option)
-    local opt = string.lower(option or "")
+    local opt = string_lower(option or "")
     if opt == "false" or opt == "0" or opt == "off" then
         return false
     elseif opt == "true" or opt == "1" or opt == "on" then
@@ -106,21 +117,34 @@ end
 --- @param inactiveParam string|nil "1" for backbar, "0" for frontbar.
 function AbilityIconsFramework.PrintAbilityDetails(slotParam, inactiveParam)
     local skillIndex, hotbarCategory = ParseSlotAndHotbar(slotParam, inactiveParam)
+    if not skillIndex then
+        PrintMsg("Slot must be an integer between " .. tostring(AbilityIconsFramework.MIN_INDEX) .. " and " .. tostring(AbilityIconsFramework.MAX_INDEX) .. ".")
+        return
+    end
 
     local baseAbilityId = AbilityIconsFramework.GetBaseAbilityId(skillIndex, hotbarCategory)
     PrintMsg("Base Ability ID: " .. tostring(baseAbilityId or -1))
-    local abilityId = AbilityIconsFramework.GetAbilityId(skillIndex, hotbarCategory)
-    PrintMsg("Ability ID: " .. tostring(abilityId or -1))
+    local rawId = AbilityIconsFramework.GetAbilityId(skillIndex, hotbarCategory)
+    local slotType = GetSlotType(skillIndex, hotbarCategory)
+    local isCrafted = (slotType == ACTION_TYPE_CRAFTED_ABILITY)
+    local ordinaryAbilityId = (isCrafted and rawId and rawId > 0) and GetAbilityIdForCraftedAbilityId(rawId) or rawId
+    PrintMsg("Ability ID: " .. tostring(ordinaryAbilityId or -1))
 
-    if abilityId and abilityId > 0 then
-        local primaryScriptId, secondaryScriptId, tertiaryScriptId = GetCraftedAbilityActiveScriptIds(abilityId)
+    if isCrafted and rawId and rawId > 0 then
+        PrintMsg("Crafted Ability ID: " .. tostring(rawId))
+        local primaryScriptId, secondaryScriptId, tertiaryScriptId = GetCraftedAbilityActiveScriptIds(rawId)
         if primaryScriptId ~= 0 or secondaryScriptId ~= 0 or tertiaryScriptId ~= 0 then
-            PrintMsg("Focus Script: " .. GetCraftedAbilityScriptDisplayName(primaryScriptId) .. " (" .. primaryScriptId .. ")")
-            PrintMsg("Signature Script: " .. GetCraftedAbilityScriptDisplayName(secondaryScriptId) .. " (" .. secondaryScriptId .. ")")
-            PrintMsg("Affix Script: " .. GetCraftedAbilityScriptDisplayName(tertiaryScriptId) .. " (" .. tertiaryScriptId .. ")")
+            local primaryName = primaryScriptId ~= 0 and GetCraftedAbilityScriptDisplayName(primaryScriptId) or "None"
+            local secondaryName = secondaryScriptId ~= 0 and GetCraftedAbilityScriptDisplayName(secondaryScriptId) or "None"
+            local tertiaryName = tertiaryScriptId ~= 0 and GetCraftedAbilityScriptDisplayName(tertiaryScriptId) or "None"
+            PrintMsg("Focus Script: " .. primaryName .. " (" .. primaryScriptId .. ")")
+            PrintMsg("Signature Script: " .. secondaryName .. " (" .. secondaryScriptId .. ")")
+            PrintMsg("Affix Script: " .. tertiaryName .. " (" .. tertiaryScriptId .. ")")
             if primaryScriptId ~= 0 and secondaryScriptId ~= 0 and tertiaryScriptId ~= 0 then
-                local scriptLink = ZO_LinkHandler_CreateChatLink(GetCraftedAbilityLink, abilityId, primaryScriptId, secondaryScriptId, tertiaryScriptId)
-                PrintMsg("Scribed Skill Link: " .. scriptLink)
+                local scriptLink = ZO_LinkHandler_CreateChatLink(GetCraftedAbilityLink, rawId, primaryScriptId, secondaryScriptId, tertiaryScriptId)
+                if scriptLink and scriptLink ~= "" then
+                    PrintMsg("Scribed Skill Link: " .. scriptLink)
+                end
             end
         end
     end
@@ -138,21 +162,27 @@ end
 --- @param inactiveParam string|nil "1" for backbar, "0" for frontbar.
 function AbilityIconsFramework.PrintIcons(slotParam, inactiveParam)
     local skillIndex, hotbarCategory = ParseSlotAndHotbar(slotParam, inactiveParam)
+    if not skillIndex then
+        PrintMsg("Slot must be an integer between " .. tostring(AbilityIconsFramework.MIN_INDEX) .. " and " .. tostring(AbilityIconsFramework.MAX_INDEX) .. ".")
+        return
+    end
 
-    local abilityId = AbilityIconsFramework.GetAbilityId(skillIndex, hotbarCategory)
-    if not abilityId or abilityId <= 0 then
+    local rawId = AbilityIconsFramework.GetAbilityId(skillIndex, hotbarCategory)
+    if not rawId or rawId <= 0 then
         PrintMsg(zo_strformat(GetString(SI_AIF_SLOT_EMPTY), skillIndex, hotbarCategory))
         return
     end
 
+    local isCrafted = (GetSlotType(skillIndex, hotbarCategory) == ACTION_TYPE_CRAFTED_ABILITY)
+    local abilityId = isCrafted and GetAbilityIdForCraftedAbilityId(rawId) or rawId
     local abilityName = GetAbilityName(abilityId)
     local baseTexture = GetAbilityIcon(abilityId)
     PrintMsg("Slot " .. tostring(skillIndex) .. ": " .. tostring(abilityName) .. " (" .. tostring(abilityId) .. ")")
     PrintMsg("  Base Texture: " .. tostring(baseTexture))
 
-    local redirectedTexture = AbilityIconsFramework.BASE_GAME_ICONS_TO_REPLACE[baseTexture]
-    if redirectedTexture then
-        PrintMsg("  Redirected to: " .. tostring(redirectedTexture))
+    local redirectedTexture = AbilityIconsFramework.activeRedirects and AbilityIconsFramework.activeRedirects[baseTexture]
+    if redirectedTexture and redirectedTexture ~= baseTexture then
+        PrintMsg("  AIF last redirect request: " .. tostring(redirectedTexture))
     else
         PrintMsg(GetString(SI_AIF_SLOT_REDIRECT_NONE))
     end
@@ -219,10 +249,10 @@ function AbilityIconsFramework.CreateSlashCommands()
     SLASH_COMMANDS["/aif"] = function(strInput)
         local params = {}
         for word in (strInput or ""):gmatch("%S+") do
-            table.insert(params, word)
+            table_insert(params, word)
         end
 
-        local subCmd = string.lower(params[1] or "")
+        local subCmd = string_lower(params[1] or "")
         if subCmd == "details" then
             AbilityIconsFramework.PrintAbilityDetails(params[2], params[3])
         elseif subCmd == "icons" then
@@ -257,13 +287,14 @@ function AbilityIconsFramework.CreateSlashCommands()
             ReloadUI("ingame")
         else
             PrintMsg(GetString(SI_AIF_COMMANDS_HEADER))
-            PrintMsg("/aif details [slot] [inactive]")
-            PrintMsg("/aif icons [slot] [inactive]")
-            PrintMsg("/aif vars")
-            PrintMsg("/aif global [on|off]")
-            PrintMsg("/aif scribing [on|off]")
-            PrintMsg("/aif mismatched [on|off]")
-            PrintMsg("/aif reload | rl")
+            PrintMsg(GetString(SI_AIF_COMMAND_DETAILS))
+            PrintMsg(GetString(SI_AIF_COMMAND_ICONS))
+            PrintMsg(GetString(SI_AIF_COMMAND_VARS))
+            PrintMsg(GetString(SI_AIF_COMMAND_SETTINGS))
+            PrintMsg("  /aif global [on|off]")
+            PrintMsg("  /aif scribing [on|off]")
+            PrintMsg("  /aif mismatched [on|off]")
+            PrintMsg("  /aif reload | rl")
         end
     end
 end

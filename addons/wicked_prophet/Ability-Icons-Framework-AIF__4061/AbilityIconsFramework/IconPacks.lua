@@ -18,6 +18,9 @@ local AbilityIconsFramework = AbilityIconsFramework
 local pairs         = pairs
 local ipairs        = ipairs
 local tostring      = tostring
+local type          = type
+local table_insert  = table.insert
+local table_sort    = table.sort
 local ZO_ClearTable = ZO_ClearTable
 
 --------------------------------------------------------------------------------
@@ -37,11 +40,7 @@ AbilityIconsFramework.packSortOrderEntries = AbilityIconsFramework.packSortOrder
 --- @param packDir string The root directory of the icon pack.
 --- @return string displayName Clean folder name for settings display.
 local function GetPackDisplayName(packDir)
-    local packName = packDir:match("/(.*)/")
-    if packName then
-        return packName:match("(.*)/") or packName
-    end
-    return packDir
+    return packDir:match("^/?([^/]+)") or packDir
 end
 
 --------------------------------------------------------------------------------
@@ -81,10 +80,10 @@ local function EnsurePackMetadata(settings, packDir, packIcons)
         if packData.packDisplayName == nil or packData.packDisplayName == "" then
             packData.packDisplayName = packName
         end
-        if packData.packExampleTexture == nil or packData.packExampleTexture == "" then
+        if exampleTexture ~= nil then
             packData.packExampleTexture = exampleTexture
         end
-        if not packData.loadOrder then
+        if type(packData.loadOrder) ~= "number" then
             packData.loadOrder = AbilityIconsFramework.GetHighestIconPackOrder() + 1
         end
         return packData
@@ -115,19 +114,37 @@ end
 --- @param PackDirectory string Root folder path to the icon pack assets.
 --- @param PackIcons table Array of relative filenames inside the pack directory.
 function AbilityIconsFramework.AddCustomIconPack(PackDirectory, PackIcons)
-    if PackDirectory == nil or PackIcons == nil or #PackIcons == 0 then
+    if type(PackDirectory) ~= "string" or PackDirectory == "" or type(PackIcons) ~= "table" or #PackIcons == 0 then
+        return
+    end
+
+    if PackDirectory:sub(1, 1) ~= "/" then
+        PackDirectory = "/" .. PackDirectory
+    end
+    if PackDirectory:sub(-1) ~= "/" then
+        PackDirectory = PackDirectory .. "/"
+    end
+
+    local validIcons = {}
+    for i = 1, #PackIcons do
+        local iconName = PackIcons[i]
+        if type(iconName) == "string" and iconName ~= "" then
+            validIcons[#validIcons + 1] = iconName
+        end
+    end
+    if #validIcons == 0 then
         return
     end
 
     -- Always mark pack as active in memory
-    AbilityIconsFramework.ENABLED_ICON_PACKS[PackDirectory] = PackIcons
+    AbilityIconsFramework.ENABLED_ICON_PACKS[PackDirectory] = validIcons
 
     local settings = AbilityIconsFramework.GetSettings()
     if not (settings and settings.iconPacksData) then
         return
     end
 
-    EnsurePackMetadata(settings, PackDirectory, PackIcons)
+    EnsurePackMetadata(settings, PackDirectory, validIcons)
 
     if AbilityIconsFramework.isInitialized then
         AbilityIconsFramework.InitializeSortOrderEntries()
@@ -164,10 +181,10 @@ function AbilityIconsFramework.InitializeSortOrderEntries()
         local missingPacks = {}
         for packDir in pairs(AbilityIconsFramework.ENABLED_ICON_PACKS) do
             if settings.iconPacksData[packDir] == nil then
-                table.insert(missingPacks, packDir)
+                table_insert(missingPacks, packDir)
             end
         end
-        table.sort(missingPacks)
+        table_sort(missingPacks)
         for _, packDir in ipairs(missingPacks) do
             EnsurePackMetadata(settings, packDir, AbilityIconsFramework.ENABLED_ICON_PACKS[packDir])
         end
@@ -176,11 +193,11 @@ function AbilityIconsFramework.InitializeSortOrderEntries()
     local keys = {}
     for k in pairs(settings.iconPacksData) do
         if AbilityIconsFramework.ENABLED_ICON_PACKS[k] ~= nil then
-            table.insert(keys, k)
+            table_insert(keys, k)
         end
     end
 
-    table.sort(keys, function(a, b)
+    table_sort(keys, function(a, b)
         return packSortFuncAsc(settings.iconPacksData, a, b)
     end)
 
@@ -272,7 +289,7 @@ function AbilityIconsFramework.packPairs()
         end
     end
 
-    table.sort(keys, function(a, b) return packSortFunc(settings.iconPacksData, a, b) end)
+    table_sort(keys, function(a, b) return packSortFunc(settings.iconPacksData, a, b) end)
 
     local i = 0
     return function()
@@ -309,11 +326,49 @@ function AbilityIconsFramework.GenerateReplacementLists()
     end
 end
 
---- Flushes all redirects and re-applies textures whenever the user reorders packs.
+--- Diffs old and new replacement maps so only removed/changed redirects are sent
+--- to the engine, preserving delta suppression in Util.lua.
 function AbilityIconsFramework.ApplyPackLoadOrderChanges()
-    AbilityIconsFramework.ResetAllTextureRedirects()
+    local previousKeys = {}
+    for key in pairs(AbilityIconsFramework.BASE_GAME_ICONS_TO_REPLACE) do
+        previousKeys[key] = true
+    end
+
+    local previousRedirects = {}
+    for key, target in pairs(AbilityIconsFramework.activeRedirects or {}) do
+        previousRedirects[key] = target
+    end
+
     AbilityIconsFramework.GenerateReplacementLists()
+
+    -- Restore only keys that are no longer part of the generated replacement map
+    local currentMap = AbilityIconsFramework.BASE_GAME_ICONS_TO_REPLACE
+    for key in pairs(previousKeys) do
+        if currentMap[key] == nil then
+            AbilityIconsFramework.RedirectTexture(key, key)
+        end
+    end
+
     AbilityIconsFramework.ReplaceMismatchedIcons()
     AbilityIconsFramework.UpdateDefaultScribingIcons()
-    AbilityIconsFramework.UpdateAllSlots()
+
+    local changed = false
+    for key, target in pairs(AbilityIconsFramework.activeRedirects or {}) do
+        if previousRedirects[key] ~= target then
+            changed = true
+            break
+        end
+    end
+    if not changed then
+        for key in pairs(previousRedirects) do
+            if (AbilityIconsFramework.activeRedirects or {})[key] == nil then
+                changed = true
+                break
+            end
+        end
+    end
+
+    if changed then
+        AbilityIconsFramework.UpdateAllSlots()
+    end
 end

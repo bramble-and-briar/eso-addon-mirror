@@ -2,7 +2,7 @@
 MasterWritsCompanion = {
   name = "MasterWritsCompanion",
   -- Shown in both window titles; keep in step with Version in the manifest.
-  VERSION = "0.5.4b",
+  VERSION = "0.5.5b",
   -- Dev build: keeps the log. The release zip is built with this set to false.
   DEV = false,
   -- Free bag slots kept for rewards: left when withdrawing, and needed to start writ quests or hand writs in

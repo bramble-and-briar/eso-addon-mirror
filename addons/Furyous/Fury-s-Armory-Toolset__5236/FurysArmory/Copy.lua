@@ -14,21 +14,21 @@ local function Clean(text) return zo_strformat("<<1>>", text or "") end
 function A.BackupTable(backup, only)
     local rows = {}
     local function Add(part, value) rows[#rows + 1] = part .. ":\t" .. value end
-    local attrNames = { GetString(FURYSARMORY_HEALTH), GetString(FURYSARMORY_MAGICKA), GetString(FURYSARMORY_STAMINA) }
+    local attrNames = { GetString("SI_ATTRIBUTES", ATTRIBUTE_HEALTH), GetString("SI_ATTRIBUTES", ATTRIBUTE_MAGICKA), GetString("SI_ATTRIBUTES", ATTRIBUTE_STAMINA) }
     local b = backup.builds[only or 1]
     if not b then return "" end
     Add(GetString(FURYSARMORY_BUILD), zo_strformat("<<1>>. <<2>>", b.index, b.name ~= "" and b.name or GetString(FURYSARMORY_NO_NAME)))
-    Add(GetString(FURYSARMORY_CURSE_2), A.CurseName(b.curse))
-    Add(GetString(FURYSARMORY_MUNDUS_2), #b.mundus > 0 and table.concat(b.mundus, " + ") or GetString(FURYSARMORY_NONE))
+    Add(GetString(SI_GAMEPAD_ARMORY_CURSE_HEADER), A.CurseName(b.curse))
+    Add(GetString(SI_STATS_MUNDUS_TITLE), #b.mundus > 0 and table.concat(b.mundus, " + ") or GetString(FURYSARMORY_NONE))
     for i, n in ipairs(attrNames) do Add(n, tostring(b.attr[i] or 0)) end
     Add(GetString(FURYSARMORY_SKILL_POINTS_3), tostring(b.skillPoints or 0))
-    for _, d in ipairs(b.cpPoints) do Add(d.name .. GetString(FURYSARMORY_POINTS), tostring(d.points)) end
+    for _, d in ipairs(b.cpPoints) do Add(zo_strformat(GetString(FURYSARMORY_POINTS_3), tostring(d.name)), tostring(d.points)) end
     for _, cat in ipairs(A.BARS) do
         for i, e in ipairs(b.bars[cat] or {}) do Add(A.BAR_NAMES[cat] .. " " .. i, e.n) end
     end
-    for i, e in ipairs(b.cp) do Add(GetString(FURYSARMORY_CHAMPION_BAR_4) .. i, e.n) end
+    for i, e in ipairs(b.cp) do Add(zo_strformat(GetString(FURYSARMORY_CHAMPION_BAR_5), tostring(i)), e.n) end
     local outfit = b.outfit and Clean(GetOutfitName(GAMEPLAY_ACTOR_CATEGORY_PLAYER, b.outfit)) or ""
-    Add(GetString(FURYSARMORY_OUTFIT_2), outfit ~= "" and outfit or GetString(FURYSARMORY_NONE))
+    Add(GetString(SI_OUTFIT_SELECTOR_TITLE), outfit ~= "" and outfit or GetString(FURYSARMORY_NONE_OUTFIT))
     for _, g in ipairs(b.gear) do Add(Clean(GetString("SI_EQUIPSLOT", g.e)), g.n) end
     return table.concat(rows, "\n")
 end

@@ -18,7 +18,7 @@
     "GarageSale"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5232/",
-  "fingerprint": "0f9899c4486e57dd97a96d24d1dd875dacf2ebe0a0de6535c6bf86e2b81053cf",
+  "fingerprint": "fda7c17183b70fc280ad6411ab11f426b2dbd03f8f27fc6262400863fe5ea88c",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19395.png",
     "https://cdn-eso.mmoui.com/preview/pvw19398.png",
@@ -31,11 +31,11 @@
   "source_id": "5232",
   "source_url": "https://www.esoui.com/downloads/info5232-GarageSale.html",
   "stats": {
-    "downloads": 12,
+    "downloads": 29,
     "favorites": 1,
-    "monthly_downloads": 11
+    "monthly_downloads": 29
   },
   "title": "Garage Sale",
-  "updated_at": 1797353518000,
-  "version": "0.6.2"
+  "updated_at": 1797826262000,
+  "version": "0.6.3"
 }

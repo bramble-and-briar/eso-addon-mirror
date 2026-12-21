@@ -12,7 +12,6 @@ local LOW_SPACE = 10          -- free slots at or below this count as low (a set
 local ENDING_SOON = DAY       -- a listing with less than this left is "ending soon"
 local ENDED_KEEP = 3 * DAY    -- listings that ran out stay on the card this long
 
-local function Plural(n, one, many) return n == 1 and one or many end
 local function Num(n) return ZO_CommaDelimitNumber(n) end
 
 local function Settings() return FIL.GetSettings() end
@@ -29,7 +28,7 @@ local function Space()
         - GetNumBagUsedSlots(BAG_BANK) - GetNumBagUsedSlots(BAG_SUBSCRIBER_BANK)
     local low, limit = {}, LowLimit()
     if bagFree <= limit then low[#low + 1] = { GetString(FURYSINVENTORYLEDGER_BAG), bagFree } end
-    if bankFree <= limit then low[#low + 1] = { GetString(FURYSINVENTORYLEDGER_BANK), bankFree } end
+    if bankFree <= limit then low[#low + 1] = { GetString(SI_BAG2), bankFree } end
     return low, bagFree, bankFree
 end
 
@@ -111,8 +110,10 @@ CC:RegisterTile({
     line = function()
         local low, watched = LowMaterials()
         if watched == 0 then return GetString(FURYSINVENTORYLEDGER_NO_MATERIALS_ON_YOUR_WATCH_LIST) end
-        if #low == 0 then return string.format(GetString(FURYSINVENTORYLEDGER_ALL_WATCHED_STOCKED), watched, Plural(watched, GetString(FURYSINVENTORYLEDGER_MATERIAL), GetString(FURYSINVENTORYLEDGER_MATERIALS))) end
-        return string.format(GetString(FURYSINVENTORYLEDGER_OF_WATCHED_RUNNING_LOW), #low, watched, Plural(watched, GetString(FURYSINVENTORYLEDGER_MATERIAL), GetString(FURYSINVENTORYLEDGER_MATERIALS)))
+        if #low == 0 then
+            return string.format(GetString(watched == 1 and FURYSINVENTORYLEDGER_ALL_WATCHED_MATERIAL_STOCKED or FURYSINVENTORYLEDGER_ALL_WATCHED_MATERIALS_STOCKED), watched)
+        end
+        return string.format(GetString(watched == 1 and FURYSINVENTORYLEDGER_OF_WATCHED_MATERIAL_RUNNING_LOW or FURYSINVENTORYLEDGER_OF_WATCHED_MATERIALS_RUNNING_LOW), #low, watched)
     end,
     tip = function()
         local low, watched = LowMaterials()
@@ -152,7 +153,7 @@ CC:RegisterTile({
     glyph = "EsoUI/Art/Currency/currency_gold.dds",
     order = 30,
     count = function() return 0 end,
-    line = function() return GetString(FURYSINVENTORYLEDGER_GOLD_ON_ALL_CHARACTERS_AND_IN) .. FIL.Theme.Secret(Num(GoldOf(FIL.GetAccount()))) end,
+    line = function() return zo_strformat(GetString(FURYSINVENTORYLEDGER_GOLD_ON_ALL_CHARACTERS_AND_IN_THE_BANK), FIL.Theme.Secret(Num(GoldOf(FIL.GetAccount())))) end,
     tip = function()
         local lines = { GetString(FURYSINVENTORYLEDGER_GOLD_ON_EVERY_CHARACTER_OF_EACH) }
         local keys = {}
@@ -242,7 +243,7 @@ CC:RegisterTile({
         local soon, ended, any = Listings()
         if not any then return GetString(FURYSINVENTORYLEDGER_LISTINGS_NOT_READ_YET_LOOK_AT) end
         if #soon + #ended == 0 then return GetString(FURYSINVENTORYLEDGER_NO_LISTINGS_ENDING_TODAY) end
-        return string.format(GetString(FURYSINVENTORYLEDGER_ENDING_TODAY_RAN_OUT), #soon, Plural(#soon, GetString(FURYSINVENTORYLEDGER_LISTING), GetString(FURYSINVENTORYLEDGER_LISTINGS)), #ended)
+        return string.format(GetString(#soon == 1 and FURYSINVENTORYLEDGER_LISTING_ENDING_TODAY_RAN_OUT or FURYSINVENTORYLEDGER_LISTINGS_ENDING_TODAY_RAN_OUT), #soon, #ended)
     end,
     tip = function()
         local soon, ended, any = Listings()

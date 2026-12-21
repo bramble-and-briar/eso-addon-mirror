@@ -154,6 +154,19 @@ function Jo.CreateSettingsWindow()
 		},
 		{
 			type = "slider",
+			name = GetString(SI_JOGROUP_UNITHEIGHT),
+			min = 12,
+			max = 48,
+			step = 1,
+			default = 21,
+			getFunc = function() return Jo.GetBarHeight() end,
+			setFunc = function(newValue)
+				Jo.savedVars.barHeight = zo_round(newValue)
+				Jo.CustomizeUnits()
+			end,
+		},
+		{
+			type = "slider",
 			name = GetString(SI_JOGROUP_UNITWIDTH),
 			min = 125,
 			max = 250,
@@ -165,16 +178,20 @@ function Jo.CreateSettingsWindow()
 				Jo.CustomizeUnits()
 			end,
 		},
-		{
-			type = "colorpicker",
-			name = "Shield colour",
-			default = function() return unpack(Jo.defaults.colours.shield) end,
-			getFunc = function() return unpack(Jo.savedVars.colours.shield) end,
-			setFunc = function(r, g, b, a)
-				Jo.savedVars.colours.shield = {r, g, b, a}
-				Jo.CustomizeUnits()
-			end,
-		},
+        {
+            type = "colorpicker",
+            name = "Shield colour",
+            default = function() return unpack(Jo.defaults.colours.shield) end,
+            getFunc = function() return unpack(Jo.savedVars.colours.shield) end,
+            setFunc = function(r,g,b,a) Jo.savedVars.colours.shield={r,g,b,a};Jo.CustomizeUnits() end,
+        },
+        {
+            type = "colorpicker",
+            name = "Heal absorb colour",
+            default = function() return unpack(Jo.defaults.colours.trauma) end,
+            getFunc = function() return unpack(Jo.savedVars.colours.trauma) end,
+            setFunc = function(r,g,b,a) Jo.savedVars.colours.trauma={r,g,b,a};Jo.CustomizeUnits() end,
+        },
 		{
 			type = "colorpicker",
 			name = "War Horn colour",
@@ -296,28 +313,9 @@ function Jo.CreateSettingsWindow()
 			end,
 		},
 		{
-			type = "checkbox",
-			name = "Compact Mode",
-			default = Jo.defaults.compactMode,
-			getFunc = function() return Jo.savedVars.compactMode end,
-			setFunc = function(newValue)
-				Jo.savedVars.compactMode = newValue
-				Jo.CustomizeUnits()
-			end,
-		},
-		{
 			type = "header",
 			name = GetString(SI_JOGROUP_SHOWHIDE)
 		},		
-		{
-			type = "checkbox",
-			name = GetString(SI_JOGROUP_SHOWACCTNAME),
-			default = Jo.defaults.show.acctName,
-			getFunc = function() return Jo.savedVars.show.acctName end,
-			setFunc = function(newValue)
-				Jo.savedVars.show.acctName = newValue
-			end,
-		},
 		{
 			type = "checkbox",
 			name = GetString(SI_JOGROUP_SHOWVRCROWN),			
@@ -354,18 +352,6 @@ function Jo.CreateSettingsWindow()
 			getFunc = function() return Jo.savedVars.show.healthValues end,
 			setFunc = function(newValue)
 				Jo.savedVars.show.healthValues = newValue
-				Jo.CustomizeUnits()
-			end,
-		},
-		{
-			type = "checkbox",
-			name = GetString(SI_JOGROUP_SHOWFULLHEALTHNUMBER),			
-			tooltip = GetString(SI_JOGROUP_SHOWFULLHEALTHNUMBERTIP),
-			disabled = function() return not Jo.savedVars.show.healthValues end,
-			default = Jo.defaults.show.fullNumberHealth,
-			getFunc = function() return Jo.savedVars.show.fullNumberHealth end,
-			setFunc = function(newValue)
-				Jo.savedVars.show.fullNumberHealth = newValue
 				Jo.CustomizeUnits()
 			end,
 		},

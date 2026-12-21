@@ -50,7 +50,7 @@ columns[#columns + 1] = {
     tip = function(e)
         local list = CT.Data().history[e.id]
         if not list or #list == 0 then return GetString(FURYSCHARACTERTRACKER_TRACKING_STARTS_THE_NEXT_TIME_YOU) end
-        return U.Count(#list, GetString(FURYSCHARACTERTRACKER_DAY), GetString(FURYSCHARACTERTRACKER_PLURAL_DAYS)) .. GetString(FURYSCHARACTERTRACKER_SAVED_ONE_FOR_EVERY_DAY_YOU)
+        return (#list == 1 and GetString(FURYSCHARACTERTRACKER_N1_DAY_SAVED_ONE_FOR_EVERY_DAY) or string.format(GetString(FURYSCHARACTERTRACKER_N_DAYS_SAVED_ONE_FOR_EVERY_DAY), #list))
     end }
 
 CT.Track({

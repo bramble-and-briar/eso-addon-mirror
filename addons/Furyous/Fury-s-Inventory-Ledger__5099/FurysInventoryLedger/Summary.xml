@@ -50,7 +50,7 @@
                     <Anchor point="BOTTOMRIGHT" offsetX="-16" offsetY="-60" />
                 </Control>
 
-                <Button name="$(parent)Refresh" inherits="ZO_DefaultButton" text="FURYSINVENTORYLEDGER_REFRESH">
+                <Button name="$(parent)Refresh" inherits="ZO_DefaultButton" text="SI_DIRECT_PURCHASE_REFRESH_KEYBIND_TEXT">
                     <Dimensions x="140" y="30" />
                     <Anchor point="BOTTOMLEFT" offsetX="20" offsetY="-16" />
                     <OnClicked>FurysInventoryLedger.RefreshSummary()</OnClicked>

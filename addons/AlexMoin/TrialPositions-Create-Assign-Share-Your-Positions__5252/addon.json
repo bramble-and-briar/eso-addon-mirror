@@ -18,7 +18,7 @@
     "TrialPositions"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5252/",
-  "fingerprint": "7e4e82d83e71321ed2cea0f73293788455b3d388c33b4f6c86e437fac4b27e5f",
+  "fingerprint": "45ca10939ff6d072f50e8e41f64c5dc651524ef50b0fcdf4c6260e51d70b207e",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19524.png",
     "https://cdn-eso.mmoui.com/preview/pvw19523.png",
@@ -36,11 +36,11 @@
   "source_id": "5252",
   "source_url": "https://www.esoui.com/downloads/info5252-TrialPositionsCreateAssignShareYourPositions.html",
   "stats": {
-    "downloads": 37,
+    "downloads": 51,
     "favorites": 2,
-    "monthly_downloads": 32
+    "monthly_downloads": 46
   },
   "title": "TrialPositions \u2013 Create, Assign & Share Your Positions",
-  "updated_at": 1797738216000,
-  "version": "2.0"
+  "updated_at": 1797851068000,
+  "version": "2.1"
 }

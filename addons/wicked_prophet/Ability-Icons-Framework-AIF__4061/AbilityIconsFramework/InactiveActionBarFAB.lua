@@ -10,9 +10,11 @@
 AbilityIconsFramework = AbilityIconsFramework or {}
 local AbilityIconsFramework = AbilityIconsFramework
 
-local tonumber       = tonumber
-local GetSlotBoundId = GetSlotBoundId
-local GetAbilityIcon = GetAbilityIcon
+local math_floor                      = math.floor
+local tonumber                        = tonumber
+local GetAbilityIcon                  = GetAbilityIcon
+local GetSlotType                     = GetSlotType
+local GetAbilityIdForCraftedAbilityId = GetAbilityIdForCraftedAbilityId
 
 --------------------------------------------------------------------------------
 -- Button Resolver
@@ -30,17 +32,26 @@ local GetAbilityIcon = GetAbilityIcon
 function AbilityIconsFramework.GetInactiveBarButtonFAB(slotIndex)
     if not FancyActionBar then return nil end
 
-    local physicalIndex = type(slotIndex) == "number" and slotIndex or (tonumber(slotIndex) or 0)
-    if physicalIndex >= AbilityIconsFramework.MIN_INDEX and physicalIndex <= AbilityIconsFramework.MAX_INDEX then
-        physicalIndex = physicalIndex + AbilityIconsFramework.SLOT_INDEX_OFFSET
+    local numericIndex = tonumber(slotIndex)
+    if not numericIndex or numericIndex ~= math_floor(numericIndex) then
+        return nil
     end
 
-    -- FancyActionBar+ exposes GetActionButton(physicalIndex)
+    local minIdx = AbilityIconsFramework.MIN_INDEX
+    local maxIdx = AbilityIconsFramework.MAX_INDEX
+    local offset = AbilityIconsFramework.SLOT_INDEX_OFFSET
+    local physicalIndex
+    if numericIndex >= minIdx and numericIndex <= maxIdx then
+        physicalIndex = numericIndex + offset
+    elseif numericIndex >= (minIdx + offset) and numericIndex <= (maxIdx + offset) then
+        physicalIndex = numericIndex
+    else
+        return nil
+    end
+
+    -- Both classic FancyActionBar and FancyActionBar+ expose GetActionButton(physicalIndex)
     if FancyActionBar.GetActionButton then
         return FancyActionBar.GetActionButton(physicalIndex)
-    -- Classic FancyActionBar stores backbar button controls in FancyActionBar.buttons
-    elseif FancyActionBar.buttons then
-        return FancyActionBar.buttons[physicalIndex]
     end
 
     return nil
@@ -81,8 +92,12 @@ function AbilityIconsFramework.UpdateInactiveBarButtonFAB(slotIndex, inactiveHot
             boundId = FancyActionBar.GetSlotTrueBoundId(slotIndex, inactiveHotbarCategory)
         elseif FancyActionBar.GetSlotBoundAbilityId then
             boundId = FancyActionBar.GetSlotBoundAbilityId(slotIndex, inactiveHotbarCategory)
-        else
-            boundId = GetSlotBoundId(slotIndex, inactiveHotbarCategory)
+            if boundId and boundId > 0 and GetSlotType(slotIndex, inactiveHotbarCategory) == ACTION_TYPE_CRAFTED_ABILITY then
+                local resolvedId = GetAbilityIdForCraftedAbilityId(boundId)
+                if resolvedId and resolvedId > 0 then
+                    boundId = resolvedId
+                end
+            end
         end
         if boundId and boundId > 0 then
             local icon = GetAbilityIcon(boundId)

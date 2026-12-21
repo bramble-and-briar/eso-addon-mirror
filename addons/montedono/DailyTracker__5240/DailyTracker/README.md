@@ -1,6 +1,6 @@
 # DailyTracker
 
-By: `@Montedono` | Version: `1.0.0` | ESO API: `101051 101052` (PC Keyboard, PC Gamepad & Console PS5 / Xbox)
+By: `@Montedono` | Version: `1.1.2` | ESO API: `101051 101052` (PC Keyboard, PC Gamepad & Console PS5 / Xbox)
 
 ## License
 
@@ -19,7 +19,7 @@ A low-overhead, spreadsheet-style multi-account and multi-server (NA / EU / PTS)
 - **Multi-Account & NA/EU/PTS Tiers**: Shared `DailyTrackerData` across all accounts on the same machine with per-server UTC daily resets (10:00 UTC NA/PTS, 03:00 UTC EU), dedicated Primary & Alternate tabs (with one-time login auto-assign), and combined Vanity tabs with grouped reordering.
 - **Native Gamepad & Console UI**: Dedicated `dailyTrackerGamepad` scene registered under *Journal → DailyTracker* in `MAIN_MENU_GAMEPAD`, with 2D D-Pad & Left Stick navigation, active-character auto-focus, sticky row/column anchoring, live `GAMEPAD_RIGHT_TOOLTIP` details, contextual Actions dialog, and native `KEYBIND_STRIP` shortcuts.
 - **Auto-Hiding `TO DO` Section**: Surfaces any row with an active **`DO THIS`** flag or **`TURN IN`** quest at the top of character pages (even when home sections are collapsed), with off-screen `<N` / `>M` indicators and `Hide from TO DO`.
-- **Crafting & Riding**: 7-segment `BCWJAEP` Daily Crafting Writs (rotation-cycle-aware banked writs) & `Leveled` mastery, 4-segment `BCWJ` `Trait Research` (`[Nirnhoned]` slate-blue `#5C94A8`), 20h `Research Scroll` tracker (`+20h` override), and `Riding` (`AVAIL` / `MM/DD` with `NN/NN/NN` speed/stam/carry or `MAX`).
+- **Crafting & Riding**: 7-segment `BCWJAEP` Daily Crafting Writs (rotation-cycle-aware banked writs) & `Leveled` mastery, 4-segment `BCWJ` `Trait Research` (`[ENOUGH]` slate-blue `#5C94A8` when all required traits are researched and only optional traits remain; configurable per character, defaulting to all traits on col 1 of Primary/Alt tabs and Nirnhoned + Triune/Swift/Protective optional on other characters), 20h `Research Scroll` tracker (`+20h` override), and `Riding` (`AVAIL` / `MM/DD` with `NN/NN/NN` speed/stam/carry or `MAX`).
 - **Daily, Event & Zone Dailies**: Shadowy Supplier, Dragonguard, Dragonguard Supply Chest (per-character 30-quest eligibility, account-wide daily completion, auto-hides once looted), Tales of Tribute, Undaunted Pledges, Infinite Archive, LFG transmutables, dynamic Holiday/Cyrodiil/IC events, and 17 DLC/Chapter zones split by Delve / World Boss / World Event.
 - **Skills & Mastery**: `Character Level`, `Companions` (all 8), Class/Subclass Mastery, Antiquities, Legerdemain, Guilds & Undaunted Delve—auto-hiding maxed rows unless pinned.
 - **Account Rows**: `Daily Login`, `Clear Email` (live scan + daily-reset hireling expiry inference), `Comp Buffs` (8 keepsakes), and `Set Stations` summary, plus a top all-accounts alert strip.
@@ -52,5 +52,5 @@ All subcommands work with both `/dt` (if unclaimed) and `/dailytracker`:
 
 - **Install**: Extract into `Documents\Elder Scrolls Online\live\AddOns\DailyTracker` (Windows) or `~/Documents/Elder Scrolls Online/live/AddOns/DailyTracker` (macOS), or install on Console via ESO's Add-Ons browser.
 - **Keybind / Menu**: *Controls → Keybindings → General → DailyTracker → Toggle DailyTracker* (PC), or *Main Menu → Journal → DailyTracker* (Gamepad / Console).
-- **PC Mouse**: Right-click cells (`Do This`, `N/A`, `Done Today`, `Research Scroll +20h`), row labels (`Flag Entire Row 'Do This'`, `Clear 'Do This' on Entire Row`, `Pin Row`, `Hide Row` / `Hide from TO DO`), section headers (collapse/reorder), tabs & columns (reorder/hide/filter); drag tabs or columns to reorder; restore via **`Hidden (N)`**.
-- **Gamepad / Console**: Navigate cells with **D-Pad** or **Left Stick**, switch tabs with **LB / RB**, toggle `Do This` or cycle meta-tab filters with **X / Square**, expand/collapse sections or open **Actions** with **A / Cross** or **Y / Triangle**, and close with **B / Circle**.
+- **PC Mouse**: Right-click cells (`Do This`, `N/A`, `Done Today`, `Research Optional Traits`, `Research Scroll +20h`), row labels (`Flag Entire Row 'Do This'`, `Clear 'Do This' on Entire Row`, `Pin Row`, `Hide Row` / `Hide from TO DO`), section headers (collapse/reorder), tabs & columns (reorder/hide/filter); drag tabs or columns to reorder; restore via **`Hidden (N)`**.
+- **Gamepad / Console**: Navigate cells with **D-Pad** or **Left Stick**, switch tabs with **LB / RB**, toggle `Do This` or cycle meta-tab filters with **X / Square**, expand/collapse sections or open **Actions** (overrides, `Research Optional Traits`, reorder, hide/restore, settings, refresh) with **A / Cross** or **Y / Triangle**, and close with **B / Circle**.

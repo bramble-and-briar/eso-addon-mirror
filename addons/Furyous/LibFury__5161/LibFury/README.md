@@ -6,9 +6,9 @@ The shared library of Fury's addons. It holds what they all have in common, once
 
 Download: [ESOUI](https://www.esoui.com/downloads/info5161-LibFury.html), or in Minion search for **LibFury**.
 
-You don't use it on its own. Install it because a Fury addon needs it: in Minion, search for LibFury (Minion 3 does not install libraries for you). On its own it adds nothing to your screen until you turn on Stealth mode.
+You don't use it on its own. Install it because a Fury addon needs it: in Minion, search for LibFury. On its own it adds nothing to your screen until you turn on Stealth mode.
 
-**Requires:** [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 or newer), a library by votan, Sharlikran and Dack. It spreads background work over frames, as much each frame as your computer has time for. In Minion, search for LibAsync (Minion 3 does not install libraries for you). Without it, LibFury and every Fury addon will not load.
+**Requires:** [LibAsync](https://www.esoui.com/downloads/info2125-LibAsync.html) (3.1.6 or newer), a library by votan, Sharlikran and Dack. It spreads background work over frames, as much each frame as your computer has time for. In Minion, search for LibAsync. Without it, LibFury and every Fury addon will not load.
 
 ## Stealth mode
 

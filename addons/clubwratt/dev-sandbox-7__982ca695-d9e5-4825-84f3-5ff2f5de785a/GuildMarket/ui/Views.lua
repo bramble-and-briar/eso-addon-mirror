@@ -105,9 +105,11 @@
 --
 -- A TICK may declare short words for the row (short = "Fast" for the label "Fast Sellers"): the row draws them, and
 -- the log and the view's own sentences keep the label. A tick declared alone = true chooses the rows by itself (the
--- Market's Buy List and Shopping List: a list of the player's): while it is on, the reading applies none of the
--- other filters but the words, and the row draws them dimmed, their values kept as they were, so turning it off
--- gives back the page as it was; two such ticks are one choice of rows, so one turned on turns the other off.
+-- Market's Buy List and Shopping List: a list of the player's, James 2026-12-20: "The shopping list should be kind of
+-- like a toggle that kind of ignores all the filters"): while it is on, the reading applies none of the other
+-- filters, the words neither, and the row draws them dimmed, the search box too, their values kept as they were, so
+-- turning it off gives back the page as it was; words typed while it is on turn it off, the search they ask for
+-- shown; two such ticks are one choice of rows, so one turned on turns the other off.
 -- A view may name one tick of its own as its STICK: the left stick's click (L3) toggles it from anywhere on the
 -- page, its label on the strip, as a press on it in the row does.
 -- A CHOICE declared with no label is drawn as its option alone ("All Categories"); with a label as "Seen: 1d".

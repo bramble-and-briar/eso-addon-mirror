@@ -4,6 +4,7 @@ local strings = {
     SI_AIF_PANEL_DESC             = "アビリティアイコンと戦闘UIをカスタマイズするためのフレームワーク。",
     SI_AIF_SETTINGS_HEADER        = "設定",
     SI_AIF_GLOBAL_SETTINGS        = "すべてのキャラクターで同じ設定を使用する",
+    SI_AIF_GLOBAL_SETTINGS_WARN   = "切り替えると、現在の書記・基本アイコン・解像度の設定が切り替え先のプロファイルにコピーされます。",
     SI_AIF_SCRIBING_ICONS         = "カスタム書記アイコンを使用する",
     SI_AIF_BASE_GAME_ICONS        = "基本ゲームのアイコンを置き換える",
     SI_AIF_RESOLUTION             = "基本ゲームアイコンの解像度",

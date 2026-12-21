@@ -56,7 +56,7 @@ end
 -- "187,654  #42" for the account, or "-".
 local function ScoreText(board)
     if not board or board.over or board.score == 0 then return "-" end
-    return U.Comma(board.score) .. (board.place > 0 and ("  #" .. board.place) or GetString(FURYSCHARACTERTRACKER_NO_PLACE))
+    return board.place > 0 and (U.Comma(board.score) .. "  #" .. board.place) or string.format(GetString(FURYSCHARACTERTRACKER_SCORE_NO_PLACE), U.Comma(board.score))
 end
 
 local function StateText(board, def)
@@ -77,20 +77,20 @@ local function BoardTip(c, def)
         elseif mine.over then
             lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_THIS_CHARACTER_NOT_READ_SINCE_THE)
         else
-            lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_THIS_CHARACTER) .. (mine.state == COMPLETED and (GetString(FURYSCHARACTERTRACKER_COMPLETED_IT_THIS_WEEK)) or (mine.state == STARTED and (GetString(FURYSCHARACTERTRACKER_STARTED_IT_THIS_WEEK_NOT_COMPLETED)) or GetString(FURYSCHARACTERTRACKER_NOT_RUN_THIS_WEEK)))
+            lines[#lines + 1] = GetString(mine.state == COMPLETED and FURYSCHARACTERTRACKER_THIS_CHARACTER_COMPLETED_IT_THIS_WEEK or (mine.state == STARTED and FURYSCHARACTERTRACKER_THIS_CHARACTER_STARTED_IT_THIS_WEEK_NOT or FURYSCHARACTERTRACKER_THIS_CHARACTER_NOT_RUN_THIS_WEEK))
         end
     end
     if not live or live.score == 0 then
         lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_THIS_ACCOUNT_NO_SCORE_THIS_WEEK)
     else
-        lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_THIS_ACCOUNT_BEST_SCORE), U.Comma(live.score), live.place > 0 and (GetString(FURYSCHARACTERTRACKER_PLACE) .. live.place) or GetString(FURYSCHARACTERTRACKER_NO_PLACE_ON_THE_LEADERBOARD))
+        lines[#lines + 1] = live.place > 0 and string.format(GetString(FURYSCHARACTERTRACKER_THIS_ACCOUNT_BEST_SCORE_PLACE), U.Comma(live.score), live.place) or string.format(GetString(FURYSCHARACTERTRACKER_THIS_ACCOUNT_BEST_SCORE_NO_PLACE), U.Comma(live.score))
         if NeedsBetterRun(live) then
             lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_THE_LEADERBOARD_REWARDS_GO_TO_THE), REWARD_PLACES)
         else
             lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_INSIDE_THE_TOP_WHERE_THE_LEADERBOARD), REWARD_PLACES)
         end
     end
-    if live then lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_THE_WEEK_ENDS_IN) .. U.Duration(live.endsAt - GetTimeStamp()) .. "." end
+    if live then lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_THE_WEEK_ENDS_IN_TIME), U.Duration(live.endsAt - GetTimeStamp())) end
     lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_A_LEADERBOARD_KEEPS_ONE_ENTRY_PER)
     return table.concat(lines, "\n")
 end
@@ -126,9 +126,9 @@ function CT.WeeklySummary(now)
         end
     end
     if not soonest then return GetString(FURYSCHARACTERTRACKER_NOTHING_READ_FOR_THIS_WEEK_YET) end
-    parts[#parts + 1] = GetString(FURYSCHARACTERTRACKER_THE_WEEK_ENDS_IN_2) .. U.Duration(soonest - now)
+    parts[#parts + 1] = string.format(GetString(FURYSCHARACTERTRACKER_SUMMARY_THE_WEEK_ENDS_IN_TIME), U.Duration(soonest - now))
     parts[#parts + 1] = GetString(FURYSCHARACTERTRACKER_BOTTOM_ROW_THIS_ACCOUNT_S_BEST)
-    if #redo > 0 then parts[#parts + 1] = AMBER() .. GetString(FURYSCHARACTERTRACKER_NEEDS_A_BETTER_RUN_FOR_THE) .. table.concat(redo, ", ") .. "|r" end
+    if #redo > 0 then parts[#parts + 1] = AMBER() .. string.format(GetString(FURYSCHARACTERTRACKER_NEEDS_A_BETTER_RUN_FOR_THE_REWARDS), table.concat(redo, ", ")) .. "|r" end
     return table.concat(parts, "  ·  ")
 end
 
@@ -288,17 +288,17 @@ columns[#columns + 1] = {
         local campaign = Campaign(e.c)
         return (campaign and not campaign.over) and campaign.tier or 0
     end,
-    display = function(v) return v > 0 and (GetString(FURYSCHARACTERTRACKER_TIER) .. v) or "-" end,
+    display = function(v) return v > 0 and string.format(GetString(FURYSCHARACTERTRACKER_TIER_N), v) or "-" end,
     dim = function(v) return v == 0 end,
     tip = function(e)
         local campaign = Campaign(e.c)
         if not campaign then return GetString(FURYSCHARACTERTRACKER_NO_HOME_CAMPAIGN_OR_NOT_READ) end
         if campaign.over then return GetString(FURYSCHARACTERTRACKER_THE_CAMPAIGN_HAS_ENDED_SINCE_THIS) end
-        local lines = { GetString(FURYSCHARACTERTRACKER_HOME_CAMPAIGN) .. campaign.name, campaign.tier > 0 and (GetString(FURYSCHARACTERTRACKER_REWARD_TIER_EARNED) .. campaign.tier) or GetString(FURYSCHARACTERTRACKER_NO_REWARD_TIER_EARNED_YET) }
+        local lines = { string.format(GetString(FURYSCHARACTERTRACKER_HOME_CAMPAIGN_NAME), campaign.name), campaign.tier > 0 and string.format(GetString(FURYSCHARACTERTRACKER_REWARD_TIER_EARNED_N), campaign.tier) or GetString(FURYSCHARACTERTRACKER_NO_REWARD_TIER_EARNED_YET) }
         if campaign.needed > 0 then
             lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_NEXT_TIER_OF_ALLIANCE_POINTS), U.Comma(campaign.progress), U.Comma(campaign.needed))
         end
-        lines[#lines + 1] = GetString(FURYSCHARACTERTRACKER_THE_CAMPAIGN_ENDS_IN) .. U.Duration(campaign.endsAt - GetTimeStamp()) .. "."
+        lines[#lines + 1] = string.format(GetString(FURYSCHARACTERTRACKER_THE_CAMPAIGN_ENDS_IN_TIME), U.Duration(campaign.endsAt - GetTimeStamp()))
         return table.concat(lines, "\n")
     end }
 
@@ -321,7 +321,7 @@ CT.Track({
             end
         end
         local campaign = Campaign(e.c, now)
-        if campaign and not campaign.over and campaign.tier > 0 then items[#items + 1] = { GetString(FURYSCHARACTERTRACKER_CYRODIIL_2) .. campaign.name, GetString(FURYSCHARACTERTRACKER_TIER) .. campaign.tier } end
+        if campaign and not campaign.over and campaign.tier > 0 then items[#items + 1] = { string.format(GetString(FURYSCHARACTERTRACKER_CYRODIIL_CAMPAIGN), campaign.name), string.format(GetString(FURYSCHARACTERTRACKER_TIER_N), campaign.tier) } end
         if #items == 0 then return nil end
         return { { id = "weekly", title = GetString(FURYSCHARACTERTRACKER_THIS_WEEK), items = items } }
     end,

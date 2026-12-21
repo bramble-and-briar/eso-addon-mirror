@@ -6,10 +6,13 @@
 --
 --   Search.Of(values) -> search  the search the filter values stand for: one table kept and filled again. Its
 --                                category is the tree's one where one stands for it, else the whole store
---   Search.Spec(values, spec) -> narrows   fills a Market reading's spec with the tree (spec.filed, the trader's
---                                filings shown; spec.categories, what an item not yet filed goes by) and the
---                                search's own filters (spec.takes); nil each where none is set. True where the
---                                tree narrows the Market (its items not yet filed are worth asking about)
+--   Search.Spec(values, spec [, holder]) -> narrows   fills a Market reading's spec with the tree (spec.filed, the
+--                                trader's filings shown; spec.categories, what an item not yet filed goes by) and
+--                                the search's own filters (spec.takes); nil each where none is set. True where the
+--                                tree narrows the Market (its items not yet filed are worth asking about). The
+--                                tables the spec is handed are the holder's: the Market's own where none is given
+--   Search.Holder() -> holder    a holder of its own for Spec, for a spec that stands beside the Market's (a saved
+--                                search's, held to the items a page marks)
 --   Search.Saved(values) -> search or nil, why   the search Save Search keeps: a copy of Of's, with the tree's value
 --                                under MarketTree.KEY where no one category stands for it (the trader runs it as a
 --                                search of the whole store: James, "if there's a negation, just do an all search").
@@ -39,10 +42,17 @@ local Search = {}
 
 Search.ASKS_A_SESSION = 2000
 
-local search = { NameSearch = "", Quality = 1, PriceRange = {} }
-local ok, cats = {}, {}
-local held = {}                 -- what Takes holds a row to, read from the search as a spec is filled
-local passed, signature, asked = {}, nil, 0   -- by kind id: its filters' verdict, for the search of that signature
+-- A holder of what a spec holds its rows to: the search read from the values, the tree's filings and categories
+-- (spec.filed, spec.categories), what Takes holds a row to (held), and by kind id its filters' verdict for the
+-- search of that signature. The Market's one (live), and one each for what another asks (Search.Holder).
+local function Holder()
+  local S = { search = { NameSearch = "", Quality = 1, PriceRange = {} }, ok = {}, cats = {}, held = {}, passed = {},
+    signature = nil }
+  return S
+end
+
+local live = Holder()
+local asked = 0                 -- links asked this session whether they pass a category's own filters
 
 local function Clear(t)
   for key in pairs(t) do
@@ -50,13 +60,18 @@ local function Clear(t)
   end
 end
 
-function Search.Of(values)
+local function Of(values, S)
+  local search = S.search
   Clear(search)
   search.NameSearch, search.Quality, search.PriceRange = values.words or "", 1, {}
   local key, sub = Tree.Search(values.category)
   TradeSearch.Place(search, key or nil, sub or nil)
   TradeSearch.Unpack(values.search, search)
   return search
+end
+
+function Search.Of(values)
+  return Of(values, live)
 end
 
 -- A gear kind's level as the Market ranks it: the level under 50, else 1,000 and the champion points; 0 for none.
@@ -77,23 +92,24 @@ local function Within(value, least, most)
 end
 
 -- The kind's verdict on the category's own filters: kept by id, asked once a session; past the most asked, true.
-local function Passes(item, kind)
+local function Passes(S, item, kind)
   local id = Items.Kind(kind)
-  local kept = passed[id]
+  local kept = S.passed[id]
   if kept == nil and asked >= Search.ASKS_A_SESSION then
     Log.Once("market: filters asked", "ui U25", "market: %s links asked this session whether they pass a category's own "
       .. "filters, the most: rows are no longer held to them", asked)
     return true
   elseif kept == nil then
     asked = asked + 1
-    local ran, takes = pcall(TradeSearch.Filters, search, Items.Link(item, kind))
+    local ran, takes = pcall(TradeSearch.Filters, S.search, Items.Link(item, kind))
     kept = ran and takes == true
-    passed[id] = kept
+    S.passed[id] = kept
   end
   return kept
 end
 
-local function Takes(item, F)
+local function Takes(S, item, F)
+  local held = S.held
   if not Within(F.repTotal, held.priceLeast, held.priceMost) then
     return false
   end
@@ -101,7 +117,7 @@ local function Takes(item, F)
   local known = kind >= 1 and kind <= Items.Kinds(item)
   if held.quality and not (known and select(4, Items.Kind(kind)) == held.quality) then
     return false
-  elseif held.filtered and known and not Passes(item, kind) then
+  elseif held.filtered and known and not Passes(S, item, kind) then
     return false
   end
   local rank = held.levelLeast and known and Rank(item, kind) or 0
@@ -115,24 +131,30 @@ local function Takes(item, F)
   return true
 end
 
-function Search.Spec(values, spec)
-  local narrows = Tree.Present() and Tree.Filed(values.category, ok, cats)
-  spec.filed, spec.categories = narrows and ok or nil, narrows and cats or nil
+function Search.Spec(values, spec, S)
+  S = S or live
+  local narrows = Tree.Present() and Tree.Filed(values.category, S.ok, S.cats)
+  spec.filed, spec.categories = narrows and S.ok or nil, narrows and S.cats or nil
   spec.takes = nil
   if not TradeSearch.Present() or (values.search or "") == "" then
     return narrows
   end
-  Search.Of(values)
+  local search, held = Of(values, S), S.held
   held.quality, held.filtered = TradeSearch.Quality(search), TradeSearch.Filtered(search)
   held.levelLeast, held.levelMost, held.champion = TradeSearch.Levels(search)
   held.priceLeast, held.priceMost = TradeSearch.Prices(search)
   local sign = tostring(values.category) .. "|" .. values.search
-  if held.filtered and sign ~= signature then
-    signature = sign
-    Clear(passed)
+  if held.filtered and sign ~= S.signature then
+    S.signature = sign
+    Clear(S.passed)
   end
-  spec.takes = Takes
+  S.takes = S.takes or function(item, F) return Takes(S, item, F) end
+  spec.takes = S.takes
   return narrows
+end
+
+function Search.Holder()
+  return Holder()
 end
 
 function Search.Saved(values)

@@ -18,6 +18,7 @@ UI._internal = internal
 local GAMEPAD_SCENE_NAME = "dailyTrackerGamepad"
 local GAMEPAD_ACTIONS_DIALOG = "DAILYTRACKER_GAMEPAD_ACTIONS"
 local GAMEPAD_RESTORE_HIDDEN_DIALOG = "DAILYTRACKER_GAMEPAD_RESTORE_HIDDEN"
+local GAMEPAD_OPTIONAL_TRAITS_DIALOG = "DAILYTRACKER_GAMEPAD_OPTIONAL_TRAITS"
 
 local INPUT_DEADZONE = 0.5
 local INPUT_INITIAL_REPEAT_DELAY = 0.35
@@ -48,6 +49,9 @@ local lastInputDirY = 0
 local nextRepeatTime = 0
 
 local pendingOpenRestoreHiddenDialog = false
+local pendingOpenOptionalTraitsDialog = false
+local pendingOptionalTraitsCharRec = nil
+local pendingOptionalTraitsServer = nil
 local pendingOpenSettings = false
 local verticalFocus = nil
 local horizontalFocus = nil
@@ -707,6 +711,7 @@ local function UnhideAllItems(tab)
 end
 
 local OpenRestoreHiddenDialog
+local OpenOptionalTraitsDialog
 
 local function OpenGamepadSettings()
     UI.GamepadHide()
@@ -760,6 +765,17 @@ local function BuildActionsDialogEntries()
             AddDialogEntry(entries, "Clear All Overrides on Cell", function()
                 DT.DataStore.ClearOverride(targetRec, effectiveRowDef.id)
                 UI.Refresh(false)
+            end)
+        end
+
+        if effectiveRowDef.id == "trait_research" and effectiveRowDef.scope ~= "account"
+            and DT.DataStore.RESEARCH_OPTIONAL_TRAITS
+            and DT.DataStore.GetEffectiveOptionalResearchTraits
+        then
+            AddDialogEntry(entries, "Research Optional Traits...", function()
+                pendingOpenOptionalTraitsDialog = true
+                pendingOptionalTraitsCharRec = targetRec
+                pendingOptionalTraitsServer = server
             end)
         end
 
@@ -1048,15 +1064,77 @@ local function BuildRestoreHiddenDialogEntries()
     return entries
 end
 
+local function BuildOptionalTraitsDialogEntries()
+    local entries = {}
+    local charRec = pendingOptionalTraitsCharRec
+    local server = pendingOptionalTraitsServer
+    if not charRec then
+        local _, tab, rowDef, colRec, cellCtrl = GetFocusedContext()
+        local resolvedRec, effectiveRowDef = ResolveOverrideTarget(tab, rowDef, cellCtrl, colRec)
+        if resolvedRec and effectiveRowDef and effectiveRowDef.scope ~= "account" then
+            charRec = resolvedRec
+            server = (tab and tab.server) or DT.server
+        end
+    end
+
+    if not charRec or not DT.DataStore or not DT.DataStore.RESEARCH_OPTIONAL_TRAITS
+        or not DT.DataStore.GetEffectiveOptionalResearchTraits
+    then
+        AddDialogEntry(entries, "No character selected", function() end)
+        return entries
+    end
+
+    local isFirstPrimaryOrAlt = DT.DataStore.IsFirstPrimaryOrAltChar
+        and DT.DataStore.IsFirstPrimaryOrAltChar(charRec, server) == true
+        or false
+    local effective = DT.DataStore.GetEffectiveOptionalResearchTraits(charRec, isFirstPrimaryOrAlt)
+    local hasCustom = DT.DataStore.HasCustomResearchOptionalTraits
+        and DT.DataStore.HasCustomResearchOptionalTraits(charRec) == true
+        or false
+
+    AddDialogEntry(entries, "Require All Traits (None Optional)", function()
+        DT.DataStore.SetResearchOptionalPreset(charRec, "all_required")
+        UI.Refresh(false)
+    end)
+
+    AddDialogEntry(entries, (DT.DataStore.FormatDefaultOptionalTraitsLabel and DT.DataStore.FormatDefaultOptionalTraitsLabel()) or "Default Optional", function()
+        DT.DataStore.SetResearchOptionalPreset(charRec, "default_optional")
+        UI.Refresh(false)
+    end)
+
+    if hasCustom then
+        AddDialogEntry(entries, "Reset to Column Default", function()
+            DT.DataStore.SetResearchOptionalPreset(charRec, "reset")
+            UI.Refresh(false)
+        end)
+    end
+
+    for _, spec in ipairs(DT.DataStore.RESEARCH_OPTIONAL_TRAITS) do
+        local traitKey = spec.key
+        local isOpt = (effective[traitKey] == true)
+        AddDialogEntry(entries, (isOpt and "[x] " or "[ ] ") .. spec.label, function()
+            DT.DataStore.SetResearchOptionalTrait(charRec, traitKey, not isOpt, isFirstPrimaryOrAlt)
+            UI.Refresh(false)
+        end)
+    end
+
+    return entries
+end
+
 local function ReleaseGamepadDialogs()
     pendingOpenRestoreHiddenDialog = false
+    pendingOpenOptionalTraitsDialog = false
+    pendingOptionalTraitsCharRec = nil
+    pendingOptionalTraitsServer = nil
     pendingOpenSettings = false
     if ZO_Dialogs_ReleaseAllDialogsOfName then
         ZO_Dialogs_ReleaseAllDialogsOfName(GAMEPAD_ACTIONS_DIALOG)
         ZO_Dialogs_ReleaseAllDialogsOfName(GAMEPAD_RESTORE_HIDDEN_DIALOG)
+        ZO_Dialogs_ReleaseAllDialogsOfName(GAMEPAD_OPTIONAL_TRAITS_DIALOG)
     elseif ZO_Dialogs_ReleaseDialogOnButtonPress then
         ZO_Dialogs_ReleaseDialogOnButtonPress(GAMEPAD_ACTIONS_DIALOG)
         ZO_Dialogs_ReleaseDialogOnButtonPress(GAMEPAD_RESTORE_HIDDEN_DIALOG)
+        ZO_Dialogs_ReleaseDialogOnButtonPress(GAMEPAD_OPTIONAL_TRAITS_DIALOG)
     end
 end
 internal.ReleaseGamepadDialogs = ReleaseGamepadDialogs
@@ -1077,10 +1155,31 @@ local function RegisterParametricDialog(dialogName, titleText, buildEntriesFn)
             end
         end,
         finishedCallback = function()
+            if dialogName == GAMEPAD_OPTIONAL_TRAITS_DIALOG then
+                pendingOptionalTraitsCharRec = nil
+                pendingOptionalTraitsServer = nil
+            end
             if dialogName == GAMEPAD_ACTIONS_DIALOG and pendingOpenSettings then
                 pendingOpenSettings = false
                 OpenGamepadSettings()
                 return
+            end
+            if dialogName == GAMEPAD_ACTIONS_DIALOG and pendingOpenOptionalTraitsDialog then
+                pendingOpenOptionalTraitsDialog = false
+                if isSceneActive and OpenOptionalTraitsDialog then
+                    if ZO_Dialogs_IsShowingDialog and ZO_Dialogs_IsShowingDialog() and zo_callLater then
+                        zo_callLater(function()
+                            if isSceneActive and OpenOptionalTraitsDialog then
+                                OpenOptionalTraitsDialog()
+                            end
+                        end, 0)
+                    else
+                        OpenOptionalTraitsDialog()
+                    end
+                    return
+                end
+                pendingOptionalTraitsCharRec = nil
+                pendingOptionalTraitsServer = nil
             end
             if dialogName == GAMEPAD_ACTIONS_DIALOG and pendingOpenRestoreHiddenDialog then
                 pendingOpenRestoreHiddenDialog = false
@@ -1135,9 +1234,21 @@ local function EnsureActionsDialogRegistered()
 
     RegisterParametricDialog(GAMEPAD_ACTIONS_DIALOG, "DailyTracker Actions", BuildActionsDialogEntries)
     RegisterParametricDialog(GAMEPAD_RESTORE_HIDDEN_DIALOG, "Restore Hidden Item", BuildRestoreHiddenDialogEntries)
+    RegisterParametricDialog(GAMEPAD_OPTIONAL_TRAITS_DIALOG, "Research Optional Traits", BuildOptionalTraitsDialogEntries)
 
     isDialogRegistered = true
     return true
+end
+
+OpenOptionalTraitsDialog = function()
+    if not isSceneActive then return end
+    if not EnsureActionsDialogRegistered() then return end
+    if DailyTrackerGamepadFocus then
+        DailyTrackerGamepadFocus:SetHidden(true)
+    end
+    if ZO_Dialogs_ShowGamepadDialog then
+        ZO_Dialogs_ShowGamepadDialog(GAMEPAD_OPTIONAL_TRAITS_DIALOG)
+    end
 end
 
 OpenRestoreHiddenDialog = function()
@@ -1155,6 +1266,9 @@ local function OpenActionsDialog()
     if not isSceneActive then return end
     if not EnsureActionsDialogRegistered() then return end
     pendingOpenRestoreHiddenDialog = false
+    pendingOpenOptionalTraitsDialog = false
+    pendingOptionalTraitsCharRec = nil
+    pendingOptionalTraitsServer = nil
     pendingOpenSettings = false
     if DailyTrackerGamepadFocus then
         DailyTrackerGamepadFocus:SetHidden(true)
@@ -1318,8 +1432,8 @@ function directionalInputObj:UpdateDirectionalInput()
         x = DIRECTIONAL_INPUT:GetX(ZO_DI_LEFT_STICK) or 0
         y = DIRECTIONAL_INPUT:GetY(ZO_DI_LEFT_STICK) or 0
     elseif GetGamepadLeftStickX and GetGamepadLeftStickY then
-        x = GetGamepadLeftStickX() or 0
-        y = GetGamepadLeftStickY() or 0
+        x = GetGamepadLeftStickX()
+        y = GetGamepadLeftStickY()
     end
 
     local dirX = 0
@@ -1345,7 +1459,7 @@ function directionalInputObj:UpdateDirectionalInput()
         return
     end
 
-    local nowSec = GetFrameTimeSeconds and GetFrameTimeSeconds() or (GetGameTimeMilliseconds() / 1000)
+    local nowSec = GetFrameTimeSeconds()
     if dirX ~= lastInputDirX or dirY ~= lastInputDirY then
         lastInputDirX = dirX
         lastInputDirY = dirY
@@ -1451,7 +1565,7 @@ keybindStripDescriptor = {
         end,
     },
     {
-        name = SI_GAMEPAD_BACK_OPTION and GetString(SI_GAMEPAD_BACK_OPTION) or "Close",
+        name = GetString(SI_GAMEPAD_BACK_OPTION),
         keybind = "UI_SHORTCUT_NEGATIVE",
         callback = function()
             UI.GamepadHide()

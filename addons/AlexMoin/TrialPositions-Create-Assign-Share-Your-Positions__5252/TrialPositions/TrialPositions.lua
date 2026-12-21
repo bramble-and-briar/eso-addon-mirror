@@ -5,7 +5,7 @@ local TP = TrialPositions
 -- Single source for the runtime release identity. The canonical SemVer value
 -- determines the shorter project display label and the feedback build channel.
 -- Keep the manifest's ## Version and ## AddOnVersion mapped to this release.
-local RELEASE_VERSION = "2.0.0"
+local RELEASE_VERSION = "2.1"
 local DISPLAY_VERSION = RELEASE_VERSION:gsub("^(%d+%.%d+)%.0(%-.*)$", "%1%2")
 DISPLAY_VERSION = DISPLAY_VERSION:gsub("^(%d+%.%d+)%.0$", "%1")
 local BUILD_CHANNEL = "Stable"
@@ -39,40 +39,159 @@ end
 
 local onGroupChanged
 local updateGroupEventSubscriptions
+local scheduleGroupRefresh
+
+local function isGroupRefreshPanelVisible()
+    local ui = TP.UI
+    return ui and ui.panelEnabled == true and ui.window ~= nil and not ui.window:IsHidden()
+end
+
+-- Group/role tracking is needed only for the assignment the user is currently
+-- viewing. The built-in tab can show many saved assignments at once when no
+-- mechanic is selected, but that overview is intentionally passive.
+local function getActiveAssignmentTarget()
+    local ui = TP.UI
+    if not ui or ui.activeTab ~= "builtIn" then return nil end
+
+    local customMechanicId = ui.customLastMechanicId
+    if customMechanicId then
+        local trialKey = ui.myAssignmentsTrialKey
+        local savedTrial = TP.SV and TP.SV.customAssignments
+            and TP.SV.customAssignments[trialKey]
+        if type(savedTrial) == "table" and type(savedTrial[customMechanicId]) == "table" then
+            return "custom", trialKey, customMechanicId
+        end
+        return nil
+    end
+
+    local zoneId = ui.GetSelectedZoneId and ui:GetSelectedZoneId()
+    local mechanicName = TP.lastMechanicShown
+    local savedZone = zoneId and TP.savedAssignments and TP.savedAssignments[zoneId]
+    if mechanicName and type(savedZone) == "table" and type(savedZone[mechanicName]) == "table" then
+        return "builtIn", zoneId, mechanicName
+    end
+    return nil
+end
+
+local function getActiveAssignmentTargetKey()
+    local kind, id, name = getActiveAssignmentTarget()
+    if not kind then return nil end
+    return tostring(kind) .. "\31" .. tostring(id) .. "\31" .. tostring(name)
+end
+
+local function isGroupRefreshPanelActive()
+    return isGroupRefreshPanelVisible() and getActiveAssignmentTarget() ~= nil
+end
 
 local function onPlayerActivated()
-    if TP.InvalidateGroupSnapshot then TP.InvalidateGroupSnapshot() end
+    -- This listener is active only while a selected assignment is visible.
+    -- Without a target, the panel remains a passive overview.
+    TP.SetPreferredPlayerRole(GetSelectedLFGRole())
     if TP.UI and TP.UI.RegisterFragment then
         TP.UI:RegisterFragment()
     end
     if TP.UI and TP.UI.HandlePlayerActivated then
-        TP.UI:HandlePlayerActivated()
+        -- Update zone selection now, then re-evaluate whether that trial still
+        -- has an explicitly selected assignment target.
+        TP.UI:HandlePlayerActivated(true)
     end
     if updateGroupEventSubscriptions then updateGroupEventSubscriptions() end
-
+    if isGroupRefreshPanelActive() and onGroupChanged then
+        onGroupChanged()
+    elseif TP.InvalidateGroupSnapshot then
+        TP.InvalidateGroupSnapshot()
+    end
 end
 
 local function triggerGroupRefresh()
-    if onGroupChanged then onGroupChanged() end
+    -- Group listeners exist only while one assignment is selected in the
+    -- visible main panel.
+    if isGroupRefreshPanelActive() and onGroupChanged then
+        onGroupChanged()
+    elseif TP.InvalidateGroupSnapshot then
+        TP.InvalidateGroupSnapshot()
+    end
 end
 
 -- Keep event callbacks separate. ESO events can have different argument
 -- signatures, even though each of these events requests the same refresh.
-local function onGroupMemberJoined(eventCode, characterName)
+local function onGroupMemberJoined(eventCode, characterName, displayName, isLocalPlayer)
+    -- A returning member may reuse a previous account/character identity.
+    -- Drop only that member's event override; the next role event can set it again.
+    TP.ClearGroupMemberRoleOverride(displayName, characterName)
+    TP.ClearUnresolvedGroupRoleOverrides()
+    if isLocalPlayer then
+        TP.SetPreferredPlayerRole(GetSelectedLFGRole())
+    end
     triggerGroupRefresh()
 end
 
-local function onGroupMemberLeft(eventCode, characterName, leaveReason)
-    -- LeaveReason also covers removals initiated by a group kick.
+local function onGroupMemberLeft(eventCode, characterName, leaveReason, isLocalPlayer,
+    isLeader, displayName)
+    -- Remove cached role data for the departing member so a later roster slot
+    -- cannot inherit it. When the local player leaves, no remote overrides remain relevant.
+    TP.ClearUnresolvedGroupRoleOverrides()
+    if isLocalPlayer then
+        TP.ClearGroupRoleOverrides()
+        TP.SetPreferredPlayerRole(GetSelectedLFGRole())
+    else
+        TP.ClearGroupMemberRoleOverride(displayName, characterName)
+    end
     triggerGroupRefresh()
 end
 
-local function onGroupRoleChanged(eventCode, unitTag)
+local function onGroupRoleChanged(eventCode, unitTag, newRole)
+    -- The event normally supplies a unit tag and its new role. Cache that value
+    -- before scheduling the refresh so a temporarily stale role query cannot
+    -- undo the change in the next group snapshot.
+    local changed = TP.SetGroupMemberRoleOverride(unitTag, newRole)
+    if changed ~= false then
+        -- Some client/event transitions have been observed without a usable
+        -- unit tag. The event is still a valid signal that role state changed:
+        -- invalidate and rebuild from the roster instead of silently ignoring it.
+        triggerGroupRefresh()
+    end
+end
+
+local function onGroupMemberAccountNameUpdated(eventCode, unitTag, accountName)
+    -- This event resolves the stable account identity for a group unit after
+    -- zone/roster initialization. Promote any pending role event from the
+    -- temporary unit tag before the next snapshot is built. Even without a
+    -- pending override, the roster identity itself has changed and the visible
+    -- list should be rebuilt once for the complete account-name event burst.
+    TP.ResolveGroupMemberRoleOverride(unitTag, accountName)
     triggerGroupRefresh()
+end
+
+local function onGroupUpdate(eventCode)
+    -- ZOS fires GROUP_UPDATE when the group data is fully rebuilt. Treat it as
+    -- a roster synchronization boundary and coalesce it with role/member events.
+    triggerGroupRefresh()
+end
+
+local function onGroupUnitLifecycle(eventCode, unitTag)
+    -- A newly created group unit tag can make a pending role override resolvable.
+    -- A destroyed tag must never promote identity data: it is leaving the roster.
+    if eventCode == EVENT_UNIT_CREATED then
+        TP.ResolveGroupMemberRoleOverride(unitTag, GetUnitDisplayName(unitTag))
+    end
+    triggerGroupRefresh()
+end
+
+local function onPlayerPreferredRoleChanged()
+    -- ZOS fires this after UpdateSelectedLFGRole has committed the local role.
+    -- Refresh only when the effective local role actually changed; a matching
+    -- group-role event may already have populated the same value and scheduled
+    -- the shared refresh.
+    local changed = TP.SetPreferredPlayerRole(GetSelectedLFGRole())
+    if changed and isGroupRefreshPanelActive() then triggerGroupRefresh() end
 end
 
 local function onGroupConnectionChanged(eventCode, unitTag, isOnline)
-    triggerGroupRefresh()
+    -- Connection state changes affect row presentation, not role eligibility.
+    -- Share the same pending timer with role/roster changes so an event burst
+    -- can never schedule a second independent UI rebuild.
+    if scheduleGroupRefresh then scheduleGroupRefresh(false) end
 end
 
 local function onTrackedUnitDeathStateChanged(eventCode, unitTag, isDead)
@@ -86,30 +205,77 @@ end
 
 local GROUP_EVENT_REGISTRATIONS = {
     {id = "TrialPositions_GroupJoined", event = EVENT_GROUP_MEMBER_JOINED,
-        callback = onGroupMemberJoined, neededWithoutGroup = true},
+        callback = onGroupMemberJoined},
     {id = "TrialPositions_GroupLeft", event = EVENT_GROUP_MEMBER_LEFT,
         callback = onGroupMemberLeft},
     {id = "TrialPositions_RoleChanged", event = EVENT_GROUP_MEMBER_ROLE_CHANGED,
         callback = onGroupRoleChanged},
+    {id = "TrialPositions_GroupUpdated", event = EVENT_GROUP_UPDATE,
+        callback = onGroupUpdate},
+    {id = "TrialPositions_GroupUnitCreated", event = EVENT_UNIT_CREATED,
+        callback = onGroupUnitLifecycle,
+        filterType = REGISTER_FILTER_UNIT_TAG_PREFIX, filterValue = "group"},
+    {id = "TrialPositions_GroupUnitDestroyed", event = EVENT_UNIT_DESTROYED,
+        callback = onGroupUnitLifecycle,
+        filterType = REGISTER_FILTER_UNIT_TAG_PREFIX, filterValue = "group"},
+    {id = "TrialPositions_AccountNameUpdated", event = EVENT_GROUP_MEMBER_ACCOUNT_NAME_UPDATED,
+        callback = onGroupMemberAccountNameUpdated},
     {id = "TrialPositions_GroupConnectionChanged", event = EVENT_GROUP_MEMBER_CONNECTED_STATUS,
         callback = onGroupConnectionChanged},
     {id = "TrialPositions_GroupDeathStateChanged", event = EVENT_UNIT_DEATH_STATE_CHANGED,
         callback = onTrackedUnitDeathStateChanged, filterType = REGISTER_FILTER_UNIT_TAG_PREFIX,
         filterValue = "group"},
     {id = "TrialPositions_PlayerDeathStateChanged", event = EVENT_UNIT_DEATH_STATE_CHANGED,
-        callback = onTrackedUnitDeathStateChanged, neededWithoutGroup = true,
-        filterType = REGISTER_FILTER_UNIT_TAG, filterValue = "player"},
+        callback = onTrackedUnitDeathStateChanged, filterType = REGISTER_FILTER_UNIT_TAG,
+        filterValue = "player"},
 }
 local registeredGroupEvents = {}
+local preferredRoleCallbackRegistered = false
+local groupRuntimeActive = false
+local groupRuntimeTargetKey = nil
+local groupRefreshScheduled = false
+local groupRefreshGeneration = 0
+local pendingAssignmentRefresh = false
+local pendingPresentationRefresh = false
+local GROUP_REFRESH_UPDATE_ID = "TrialPositions_GroupRefresh"
+
+local function cancelPendingGroupRefresh()
+    -- Invalidate callbacks already queued by the client before clearing state.
+    -- Unregistering prevents future calls; the generation check also makes a
+    -- late callback harmless after a quick close/reopen transition.
+    groupRefreshGeneration = groupRefreshGeneration + 1
+    EVENT_MANAGER:UnregisterForUpdate(GROUP_REFRESH_UPDATE_ID)
+    groupRefreshScheduled = false
+    pendingAssignmentRefresh = false
+    pendingPresentationRefresh = false
+end
 
 updateGroupEventSubscriptions = function()
-    local ui = TP.UI
-    local panelActive = ui and ui.panelEnabled == true and ui.window ~= nil
-        and not ui.window:IsHidden()
-    local grouped = type(GetGroupSize) == "function" and GetGroupSize() > 0
+    local targetKey = isGroupRefreshPanelVisible() and getActiveAssignmentTargetKey() or nil
+    local panelActive = targetKey ~= nil
+    local targetChanged = targetKey ~= groupRuntimeTargetKey
+
+    if targetChanged then
+        local wasActive = groupRuntimeActive
+        groupRuntimeTargetKey = targetKey
+        groupRuntimeActive = panelActive
+        if panelActive and not wasActive then
+            -- Entering assignment-tracking mode starts with live ESO role data.
+            if TP.ClearGroupRoleOverrides then TP.ClearGroupRoleOverrides() end
+            if TP.SetPreferredPlayerRole then
+                TP.SetPreferredPlayerRole(GetSelectedLFGRole())
+            end
+        elseif not panelActive and wasActive then
+            cancelPendingGroupRefresh()
+        end
+    end
 
     for _, registration in ipairs(GROUP_EVENT_REGISTRATIONS) do
-        local shouldRegister = panelActive and (grouped or registration.neededWithoutGroup)
+        -- Group, role, connection and death listeners are kept only while a
+        -- specific assignment is selected in the visible panel. The separate
+        -- lightweight PLAYER_ACTIVATED listener remains active so automatic
+        -- trial detection continues while the panel is hidden or passive.
+        local shouldRegister = panelActive
         local isRegistered = registeredGroupEvents[registration.id] == true
         if shouldRegister and not isRegistered and registration.event then
             EVENT_MANAGER:RegisterForEvent(registration.id, registration.event, registration.callback)
@@ -125,105 +291,112 @@ updateGroupEventSubscriptions = function()
             registeredGroupEvents[registration.id] = nil
         end
     end
+
+    if panelActive and not preferredRoleCallbackRegistered then
+        PREFERRED_ROLES:RegisterCallback("LFGRoleChanged", onPlayerPreferredRoleChanged)
+        preferredRoleCallbackRegistered = true
+    elseif not panelActive and preferredRoleCallbackRegistered then
+        PREFERRED_ROLES:UnregisterCallback("LFGRoleChanged", onPlayerPreferredRoleChanged)
+        preferredRoleCallbackRegistered = false
+    end
+
+    if targetChanged and panelActive and onGroupChanged then
+        -- A newly selected assignment gets one fresh snapshot. Re-rendering
+        -- that same assignment must not schedule another refresh.
+        onGroupChanged()
+    end
 end
 
 TP.UpdateGroupEventSubscriptions = function()
     if updateGroupEventSubscriptions then updateGroupEventSubscriptions() end
 end
 TP.ScheduleGroupRefresh = function()
-    if onGroupChanged then onGroupChanged() end
+    -- A window open without a selected assignment is a passive overview.
+    if isGroupRefreshPanelActive() and onGroupChanged then onGroupChanged() end
 end
 
 local function refreshGroupAssignments()
-    if updateGroupEventSubscriptions then updateGroupEventSubscriptions() end
-    -- One debounced refresh handles roster changes, role changes and online
-    -- state changes. Invalidate once, then let all assignment modules reuse
-    -- the same snapshot until the next event burst.
+    -- One coalesced refresh updates only the explicitly selected assignment.
+    -- The unselected overview and all other saved mechanics remain untouched.
     if TP.InvalidateGroupSnapshot then TP.InvalidateGroupSnapshot() end
 
-    if TP.RefreshActiveCustomAssignments then
-        TP.RefreshActiveCustomAssignments(true)
-    end
-
-    if not TP.UI or not TP.UI.window or TP.UI.window:IsHidden() then
-        return
-    end
+    if not isGroupRefreshPanelActive() then return end
+    local targetKind, targetId, targetName = getActiveAssignmentTarget()
+    if not targetKind then return end
 
     if GetGroupSize() == 0 then
-        -- Keep the panel available in the overworld and preserve saved
-        -- assignments when the group disbands.
+        -- Keep the selected assignment visible and preserve its saved players
+        -- when the group disbands; no role-based reassignment is possible.
         TP.UI:PopulateMechanicList()
         return
     end
 
-    local currentZoneId = TP.UI:GetSelectedZoneId()
-    local trialData = TP.GetTrialData(currentZoneId)
-    if not trialData then
-        TP.UI:PopulateMechanicList()
-        return
-    end
-
-    local savedZone = TP.savedAssignments and TP.savedAssignments[currentZoneId]
-    if not savedZone then
-        TP.UI:PopulateMechanicList()
-        return
-    end
-
-    local currentMechKey = TP.lastMechanicShown
-    if not currentMechKey or not savedZone[currentMechKey] then
-        for _, mechanicName in ipairs(TP.GetMechanicOrder(currentZoneId) or {}) do
-            if savedZone[mechanicName] then
-                currentMechKey = mechanicName
-                break
-            end
+    if targetKind == "custom" then
+        if TP.RefreshActiveCustomAssignments then
+            TP.RefreshActiveCustomAssignments(true, targetName)
         end
-    end
+    else
+        local zoneId, mechanicName = targetId, targetName
+        if not TP.GetTrialData(zoneId) then return end
+        local savedZone = TP.savedAssignments and TP.savedAssignments[zoneId]
+        if type(savedZone) ~= "table" or type(savedZone[mechanicName]) ~= "table" then return end
 
-    -- Preserve the existing interaction model: only refresh the mechanic that
-    -- is currently selected (or the first previously saved mechanic). The data
-    -- refresh is silent and the UI is rebuilt once after the assignment update.
-    if currentMechKey then
-        local strategy = TP.GetMechanicAssignmentStrategy(currentZoneId, currentMechKey)
+        local strategy = TP.GetMechanicAssignmentStrategy(zoneId, mechanicName)
         if strategy == TP.ASSIGNMENT_STRATEGIES.KNOT then
-            TP.AssignKnotAssignments(currentMechKey, true, true)
+            TP.AssignKnotAssignments(mechanicName, true, true)
         elseif strategy == TP.ASSIGNMENT_STRATEGIES.HOF_LAST_BOSS then
             TP.AssignHoFAssignments(true, true)
-        elseif TP.GetMechanicAssignment(currentZoneId, currentMechKey) then
-            TP.AssignRoleAssignedMechanic(currentZoneId, currentMechKey, true, true)
+        elseif TP.GetMechanicAssignment(zoneId, mechanicName) then
+            TP.AssignRoleAssignedMechanic(zoneId, mechanicName, true, true)
         else
-            local mechPositions = TP.GetMechanicPositions(currentZoneId, currentMechKey)
-            if mechPositions then
-                TP.AssignToPositions(currentZoneId, currentMechKey, mechPositions)
-            end
+            local mechPositions = TP.GetMechanicPositions(zoneId, mechanicName)
+            if mechPositions then TP.AssignToPositions(zoneId, mechanicName, mechPositions) end
         end
     end
 
-    -- Custom assignments and the selected built-in mechanic share the same
-    -- one-per-burst UI rebuild.
+    -- Both assignment types share one UI rebuild after their targeted pass.
     TP.UI:PopulateMechanicList()
-    if updateGroupEventSubscriptions then updateGroupEventSubscriptions() end
 end
 
-local groupRefreshScheduled = false
-onGroupChanged = function()
-    if TP.InvalidateGroupSnapshot then TP.InvalidateGroupSnapshot() end
-    if updateGroupEventSubscriptions then updateGroupEventSubscriptions() end
+scheduleGroupRefresh = function(refreshAssignments)
+    if refreshAssignments then
+        pendingAssignmentRefresh = true
+    else
+        pendingPresentationRefresh = true
+    end
     if groupRefreshScheduled then return end
 
     groupRefreshScheduled = true
-    local function runRefresh()
+    local scheduledGeneration = groupRefreshGeneration
+    EVENT_MANAGER:RegisterForUpdate(GROUP_REFRESH_UPDATE_ID, 150, function()
+        -- Ignore callbacks from a previous activation if ESO had already queued
+        -- one while the panel was being hidden or its target was changing.
+        if scheduledGeneration ~= groupRefreshGeneration then return end
+        -- Make the scheduled callback one-shot; this is never a polling loop.
+        EVENT_MANAGER:UnregisterForUpdate(GROUP_REFRESH_UPDATE_ID)
         groupRefreshScheduled = false
-        refreshGroupAssignments()
-    end
+        local shouldRefreshAssignments = pendingAssignmentRefresh
+        local shouldRefreshPresentation = pendingPresentationRefresh
+        pendingAssignmentRefresh = false
+        pendingPresentationRefresh = false
 
-    -- Group membership changes may emit several related events in the same
-    -- frame. A short coalescing window avoids duplicate roster scans and UI
-    -- rebuilds; the fallback remains synchronous on clients without helper.
-    if type(zo_callLater) == "function" then
-        zo_callLater(runRefresh, 100)
-    else
-        runRefresh()
-    end
+        if not isGroupRefreshPanelActive() then return end
+        if shouldRefreshAssignments then
+            refreshGroupAssignments()
+        elseif shouldRefreshPresentation then
+            TP.UI:PopulateMechanicList()
+        end
+    end)
+end
+
+onGroupChanged = function()
+    if not isGroupRefreshPanelActive() then return end
+    if TP.InvalidateGroupSnapshot then TP.InvalidateGroupSnapshot() end
+
+    -- Keep one timer pending for the full event burst. Role events are cached
+    -- immediately, so the callback can use the newest role even if more events
+    -- arrive before the timer fires. Presentation-only events share this timer.
+    scheduleGroupRefresh(true)
 end
 
 local function onAddonLoaded(event, addonName)
@@ -340,11 +513,18 @@ local function onAddonLoaded(event, addonName)
     registerKeybinds()
     registerSlashCommands()
 
-    EVENT_MANAGER:RegisterForEvent("TrialPositions_PlayerActivated", EVENT_PLAYER_ACTIVATED, onPlayerActivated)
+    -- Initialize the local role before the first panel activation. The
+    -- PREFERRED_ROLES callback is subscribed only for a visible selected assignment.
+    TP.SetPreferredPlayerRole(GetSelectedLFGRole())
 
-    -- Listeners are active only while the panel is shown. The join event and
-    -- the player's own death-state event remain enabled while solo; group-only
-    -- roster/death listeners are added only while grouped.
+    -- Keep only this lightweight lifecycle event active at all times. It tracks
+    -- zone changes and selected-role initialization without maintaining group
+    -- roster listeners or running periodic work while the panel is unused.
+    EVENT_MANAGER:RegisterForEvent("TrialPositions_PlayerActivated", EVENT_PLAYER_ACTIVATED,
+        onPlayerActivated)
+
+    -- Group/role/connection/death listeners are registered only for a visible
+    -- selected assignment. The first activation reads live group state.
     if updateGroupEventSubscriptions then updateGroupEventSubscriptions() end
 
     EVENT_MANAGER:UnregisterForEvent("TrialPositions", EVENT_ADD_ON_LOADED)

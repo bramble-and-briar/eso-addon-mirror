@@ -200,7 +200,7 @@ function Setup:SettingsPageForTab(tabId)
     local feature = FeatureForTab(tabId)
     if not feature then return GetString(FURYSGUILDTOOLSET_THE_MAIN_SETTINGS_PAGE) end
     local page = RULES_TABS[feature.tab] and PAGE_NAMES.rules or PAGE_NAMES[feature.tab]
-    if page then return GetString(FURYSGUILDTOOLSET_THE) .. page .. GetString(FURYSGUILDTOOLSET_SETTINGS_PAGE) end
+    if page then return string.format(GetString(FURYSGUILDTOOLSET_THE_PAGE_SETTINGS_PAGE), page) end
     return GetString(FURYSGUILDTOOLSET_THE_MAIN_SETTINGS_PAGE)
 end
 
@@ -284,7 +284,7 @@ function Setup:AskReload()
     if key == self.askedKey then return end
     self.askedKey = key
     GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_RELOAD_TO_APPLY),
-        GetString(FURYSGUILDTOOLSET_THESE_START_OR_STOP_AFTER_A) .. self:WaitingNames() .. GetString(FURYSGUILDTOOLSET_RELOAD_THE_UI_NOW_A_FEW_2),
+        string.format(GetString(FURYSGUILDTOOLSET_THESE_START_OR_STOP_AFTER_A_RELOAD), self:WaitingNames()),
         function() ReloadUI("ingame") end)
 end
 
@@ -583,13 +583,13 @@ function Setup:StepDone()
             if guilds == 0 and on == 0 then
                 text = GetString(FURYSGUILDTOOLSET_NOTHING_IS_ON_YET_SO_THE)
             elseif on == 0 then
-                text = string.format(GetString(FURYSGUILDTOOLSET_ALERTS_FROM_BUT_NO_FEATURE_IS), guilds, guilds == 1 and (GetString(FURYSGUILDTOOLSET_GUILD_4)) or GetString(FURYSGUILDTOOLSET_GUILDS_2))
+                text = string.format(GetString(guilds == 1 and FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_BUT_NO_FEATURE or FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_BUT_NO_FEATURE), guilds)
             else
-                text = string.format(GetString(FURYSGUILDTOOLSET_ALERTS_FROM_OF_FEATURES_ON), guilds, guilds == 1 and (GetString(FURYSGUILDTOOLSET_GUILD_4)) or GetString(FURYSGUILDTOOLSET_GUILDS_2), on, total, table.concat(names, ", "))
+                text = string.format(GetString(guilds == 1 and FURYSGUILDTOOLSET_ALERTS_FROM_1_GUILD_FEATURES_ON or FURYSGUILDTOOLSET_ALERTS_FROM_N_GUILDS_FEATURES_ON), guilds, on, total, table.concat(names, ", "))
                 if guilds == 0 then text = text .. GetString(FURYSGUILDTOOLSET_NO_GUILD_IS_TICKED_SO_THE) end
             end
             if self:NeedsReload() then
-                return text .. GetString(FURYSGUILDTOOLSET_WAITING_FOR_A_RELOAD) .. self:WaitingNames() .. ".|r"
+                return text .. string.format(GetString(FURYSGUILDTOOLSET_WAITING_FOR_A_RELOAD_NAMES), self:WaitingNames())
             end
             return text .. GetString(FURYSGUILDTOOLSET_NOTHING_IS_WAITING_FOR_A_RELOAD)
           end },

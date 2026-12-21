@@ -15,11 +15,6 @@ function HideMOTD.SuppressMOTD()
     if handlers[EVENT_GUILD_DATA_LOADED] then
         handlers[EVENT_GUILD_DATA_LOADED] = function() return true end
     end
-
-    -- Suppress ZeniMax System MOTDs
-    if handlers[EVENT_SYSTEM_MOTD_CHANGED] then
-        handlers[EVENT_SYSTEM_MOTD_CHANGED] = function() return true end
-    end
 end
 
 local allowedTypes = {}
@@ -47,9 +42,10 @@ ZO_PreHook(NOTIFICATIONS, "AddData", function(self, data)
     end
 end)
 
-function HideMOTD.OnAddOnsLoaded()
-    EVENT_MANAGER:UnregisterForEvent(HideMOTD.name, EVENT_ADDONS_LOADED)
+function HideMOTD.OnAddOnLoaded(_, addonName)
+    if addonName ~= HideMOTD.name then return end
+    EVENT_MANAGER:UnregisterForEvent(HideMOTD.name, EVENT_ADD_ON_LOADED)
     HideMOTD.SuppressMOTD()
 end
 
-EVENT_MANAGER:RegisterForEvent(HideMOTD.name, EVENT_ADDONS_LOADED, HideMOTD.OnAddOnsLoaded)
+EVENT_MANAGER:RegisterForEvent(HideMOTD.name, EVENT_ADD_ON_LOADED, HideMOTD.OnAddOnLoaded)

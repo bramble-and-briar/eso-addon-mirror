@@ -1,0 +1,44 @@
+{
+  "archive_format": "zip",
+  "archive_path": "addons/tmp/LibMapThemer-Updated-U52__4689",
+  "archive_repository": "the-jolly-green-bryant/eso-addon-mirror",
+  "archived": true,
+  "author": "tmp",
+  "canonical_id": "esoui:4689",
+  "category_id": "33",
+  "compatibility": [
+    {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
+      "name": "Season One",
+      "version": "12.1.0"
+    },
+    {
+      "name": "Season Zero Pt.2",
+      "version": "12.0.0"
+    }
+  ],
+  "content_id": "esoui:4689",
+  "deleted": false,
+  "directories": [
+    "LibMapThemer"
+  ],
+  "download_url": "https://www.esoui.com/downloads/dl4689/",
+  "fingerprint": "49ae2e15d402e7a530e528274ebe9a8eb591b44afc4c7154cd45da3bce7fb503",
+  "images": [],
+  "platform": "pc",
+  "published": true,
+  "source": "esoui",
+  "source_id": "4689",
+  "source_url": "https://www.esoui.com/downloads/info4689-LibMapThemerUpdatedU52.html",
+  "stats": {
+    "downloads": 2314,
+    "favorites": 2,
+    "monthly_downloads": 255
+  },
+  "title": "LibMapThemer Updated (U52)",
+  "updated_at": 1797827011000,
+  "version": "1.2.0"
+}

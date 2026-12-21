@@ -78,7 +78,24 @@ local CANONICAL_EVENT_ROWS = {
     { id = "evt_witches_crow",       label = "Event: Crowborne Horror" },
     { id = "evt_witches_hollowjack", label = "Event: Hollowjack" },
     { id = "evt_old_life",           label = "Event: Old Life" },
-    { id = "evt_new_life",           label = "Event: New Life" },
+    -- New Life Festival: Breda (9) + Anicus Novius (8)
+    { id = "evt_nl_castle_charm",    label = "Breda: Castle Charm" },
+    { id = "evt_nl_fish_boon",       label = "Breda: Fish Boon Feast" },
+    { id = "evt_nl_five_clawed",     label = "Breda: Five-Clawed Guile" },
+    { id = "evt_nl_lava_foot",       label = "Breda: Lava Foot Stomp" },
+    { id = "evt_nl_mud_ball",        label = "Breda: Mud Ball Merriment" },
+    { id = "evt_nl_signal_fire",     label = "Breda: Signal Fire Sprint" },
+    { id = "evt_nl_snow_bear",       label = "Breda: Snow Bear Plunge" },
+    { id = "evt_nl_stonetooth",      label = "Breda: Stonetooth Bash" },
+    { id = "evt_nl_war_orphan",      label = "Breda: War Orphan's Sojourn" },
+    { id = "evt_nl_betnikh",         label = "Anicus: Betnikh's Boon" },
+    { id = "evt_nl_cold_war",        label = "Anicus: Cold War" },
+    { id = "evt_nl_desert_sea",      label = "Anicus: Desert and the Sea" },
+    { id = "evt_nl_dragons_hoard",   label = "Anicus: Dragon's Hoard" },
+    { id = "evt_nl_food",            label = "Anicus: Food for New Life" },
+    { id = "evt_nl_dakoi",           label = "Anicus: Hunt for Dakoi" },
+    { id = "evt_nl_garth",           label = "Anicus: Judgment of Garth" },
+    { id = "evt_nl_mudman",          label = "Anicus: The Mudman" },
     { id = "evt_jesters",            label = "Event: Jester's Festival" },
     { id = "evt_jubilee",            label = "Event: Anniversary Jubilee" },
     { id = "evt_zenithar",           label = "Event: Zeal of Zenithar" },
@@ -90,14 +107,48 @@ local SEASONAL_HOLIDAY_EVENTS = {
     evt_witches_hollowjack = true,
     evt_old_life           = true,
     evt_new_life           = true,
+    evt_nl_castle_charm    = true,
+    evt_nl_fish_boon       = true,
+    evt_nl_five_clawed     = true,
+    evt_nl_lava_foot       = true,
+    evt_nl_mud_ball        = true,
+    evt_nl_signal_fire     = true,
+    evt_nl_snow_bear       = true,
+    evt_nl_stonetooth      = true,
+    evt_nl_war_orphan      = true,
+    evt_nl_betnikh         = true,
+    evt_nl_cold_war        = true,
+    evt_nl_desert_sea      = true,
+    evt_nl_dragons_hoard   = true,
+    evt_nl_food            = true,
+    evt_nl_dakoi           = true,
+    evt_nl_garth           = true,
+    evt_nl_mudman          = true,
     evt_jesters            = true,
     evt_jubilee            = true,
     evt_zenithar           = true,
+    evt_whitestrake        = true,
+    evt_undaunted_event    = true,
+    evt_pan_tamriel        = true,
 }
 
 local function IsSeasonalHolidayEvent(evtKey)
     if SEASONAL_HOLIDAY_EVENTS[evtKey] then return true end
-    return type(evtKey) == "string" and evtKey:sub(1, 12) == "evt_holiday_"
+    if type(evtKey) ~= "string" then return false end
+    return evtKey:sub(1, 12) == "evt_holiday_" or evtKey:sub(1, 7) == "evt_nl_"
+end
+
+-- Maps multi-row seasonal events to their shared festival family so completing/accepting
+-- any quest in a festival marks the whole festival as currently active on that server.
+local function GetSeasonalFestivalGroup(evtKey)
+    if evtKey == "evt_new_life" or evtKey == "evt_old_life"
+        or (type(evtKey) == "string" and evtKey:sub(1, 7) == "evt_nl_")
+    then
+        return "new_life"
+    elseif evtKey == "evt_witches_crow" or evtKey == "evt_witches_hollowjack" then
+        return "witches"
+    end
+    return evtKey
 end
 
 local function GetServersTable()
@@ -202,11 +253,20 @@ end
 
 local function IsEventRecRecentlyActive(evtRec, todayKey, lookbackDays)
     if type(evtRec) ~= "table" then return false end
-    if HasActiveQuestEntry(evtRec) and evtRec.startedDay then
-        return true
+    -- Require a live quest pickup (acceptedDay) or completion (doneDay) within a tight window
+    -- so pre-existing banked journal quests cannot mark an off-season festival as active.
+    local activeWindow = math.min(math.max(tonumber(lookbackDays) or 14, 0), 2)
+    if type(evtRec.acceptedDay) == "number" then
+        local age = DT.ResetTime.DaysBetweenKeys(todayKey, evtRec.acceptedDay)
+        if age >= 0 and age <= activeWindow then
+            return true
+        end
     end
-    if type(evtRec.doneDay) == "number" and DT.ResetTime.DaysBetweenKeys(todayKey, evtRec.doneDay) <= lookbackDays then
-        return true
+    if type(evtRec.doneDay) == "number" then
+        local age = DT.ResetTime.DaysBetweenKeys(todayKey, evtRec.doneDay)
+        if age >= 0 and age <= activeWindow then
+            return true
+        end
     end
     return false
 end
@@ -456,12 +516,30 @@ function RowBuilder.BuildRowsForTab(tab, characters, numVisibleCols, uiState)
         return cached
     end
 
+    local firstPrimaryOrAltCache = {}
+    local function IsFirstPrimaryOrAltForChar(charRec)
+        if not charRec or not charRec.charId then return false end
+        if tab.isCombinedVanity or (tab.tier ~= "primary" and tab.tier ~= "alternate") then
+            return false
+        end
+        local cached = firstPrimaryOrAltCache[charRec.charId]
+        if cached == nil then
+            if DT.DataStore and DT.DataStore.IsFirstPrimaryOrAltChar then
+                cached = DT.DataStore.IsFirstPrimaryOrAltChar(charRec, server) == true
+            else
+                cached = (realChars[1] == charRec)
+            end
+            firstPrimaryOrAltCache[charRec.charId] = cached
+        end
+        return cached
+    end
+
     -- 1. CRAFTING & RIDING SECTION
     local craftingRows = FilterMaxedRows({
         { id = "crafting", label = "Crafting", eval = function(c) return EvalCrafting(c, todayKey, HasJewelryAccessForChar(c), todayStr) end },
         { id = "craft_leveled", label = "Leveled", autoHideIfAllMax = true, eval = function(c) return EvalCraftingLeveled(c, todayKey, HasJewelryAccessForChar(c)) end },
-        { id = "trait_research", label = "Trait Research", autoHideIfAllMax = true, eval = function(c) return EvalTraitResearch(c, todayKey, now, HasJewelryAccessForChar(c)) end },
-        { id = "research_scroll", label = "Research Scroll", autoHideIfAllMax = true, eval = function(c) return EvalResearchScroll(c, todayKey, now, HasJewelryAccessForChar(c)) end },
+        { id = "trait_research", label = "Trait Research", autoHideIfAllMax = true, eval = function(c) return EvalTraitResearch(c, todayKey, now, HasJewelryAccessForChar(c), IsFirstPrimaryOrAltForChar(c)) end },
+        { id = "research_scroll", label = "Research Scroll", autoHideIfAllMax = true, eval = function(c) return EvalResearchScroll(c, todayKey, now, HasJewelryAccessForChar(c), IsFirstPrimaryOrAltForChar(c)) end },
         { id = "riding", label = "Riding", autoHideIfAllMax = true, eval = function(c) return EvalRiding(c, todayKey, now, server, todayStr, secsUntilReset) end },
     })
     BuildStandardSection("_sec_crafting", "CRAFTING & RIDING", craftingRows)
@@ -548,6 +626,7 @@ function RowBuilder.BuildRowsForTab(tab, characters, numVisibleCols, uiState)
         local field = opts.charField
         local checkSeasonal = (opts.checkSeasonal == true)
         local catalog = {}
+        local activeFestivalGroups = {}
 
         for _, charRec in ipairs(realChars) do
             for key, rec in pairs(charRec[field] or EMPTY_TABLE) do
@@ -559,8 +638,9 @@ function RowBuilder.BuildRowsForTab(tab, characters, numVisibleCols, uiState)
                         catalog[key] = info
                     end
                     info.byChar[charRec.charId] = rec
-                    if checkSeasonal and not info.recentlyActive and IsEventRecRecentlyActive(rec, todayKey, lookbackDays) then
+                    if checkSeasonal and IsEventRecRecentlyActive(rec, todayKey, lookbackDays) then
                         info.recentlyActive = true
+                        activeFestivalGroups[GetSeasonalFestivalGroup(key)] = true
                     end
                 end
             end
@@ -573,7 +653,7 @@ function RowBuilder.BuildRowsForTab(tab, characters, numVisibleCols, uiState)
         end
 
         local canonicalLabels = nil
-        local needServerScan = showAllRows
+        local needServerScan = showAllRows or (checkSeasonal and opts.canonicalRows ~= nil)
         local function SeedRow(rowId)
             if type(rowId) ~= "string" or rowId:sub(1, prefixLen) ~= prefix or catalog[rowId] then return end
             local lbl = DT.DataStore.GetPinnedRowLabel and DT.DataStore.GetPinnedRowLabel(rowId) or nil
@@ -616,7 +696,7 @@ function RowBuilder.BuildRowsForTab(tab, characters, numVisibleCols, uiState)
         end
         if checkSeasonal and not needServerScan then
             for key, info in pairs(catalog) do
-                if IsSeasonalHolidayEvent(key) and not info.recentlyActive then
+                if IsSeasonalHolidayEvent(key) and not info.recentlyActive and not activeFestivalGroups[GetSeasonalFestivalGroup(key)] then
                     needServerScan = true
                     break
                 end
@@ -641,8 +721,9 @@ function RowBuilder.BuildRowsForTab(tab, characters, numVisibleCols, uiState)
                                             info.label = rec.label
                                             info.needsLabel = false
                                         end
-                                        if checkSeasonal and info and not info.recentlyActive and IsEventRecRecentlyActive(rec, todayKey, lookbackDays) then
-                                            info.recentlyActive = true
+                                        if checkSeasonal and IsEventRecRecentlyActive(rec, todayKey, lookbackDays) then
+                                            if info then info.recentlyActive = true end
+                                            activeFestivalGroups[GetSeasonalFestivalGroup(key)] = true
                                         end
                                     end
                                 end
@@ -690,10 +771,29 @@ function RowBuilder.BuildRowsForTab(tab, characters, numVisibleCols, uiState)
             end
         end
 
+        -- When a multi-quest seasonal festival (e.g. New Life, Witches) is active on this server,
+        -- automatically surface all canonical quests belonging to that festival so players can
+        -- track every remaining quest without having to accept each one first.
+        if checkSeasonal and opts.canonicalRows and next(activeFestivalGroups) ~= nil then
+            for _, entry in ipairs(opts.canonicalRows) do
+                if activeFestivalGroups[GetSeasonalFestivalGroup(entry.id)] == true then
+                    local info = catalog[entry.id]
+                    if not info then
+                        info = { label = entry.label, byChar = {}, recentlyActive = true, activeFestival = true }
+                        catalog[entry.id] = info
+                    else
+                        info.activeFestival = true
+                    end
+                end
+            end
+        end
+
         local visibleEntries = {}
         for key, info in pairs(catalog) do
-            if showAllRows or (ShouldShowDynamicRow(info.byChar, charsById, todayKey, lookbackDays, key) and not DT.DataStore.IsRowHidden(key)) then
-                local isAvailable = (not checkSeasonal) or (not IsSeasonalHolidayEvent(key)) or (info.recentlyActive == true)
+            local isActiveFestivalRow = checkSeasonal and (info.activeFestival == true)
+            if showAllRows or ((isActiveFestivalRow or ShouldShowDynamicRow(info.byChar, charsById, todayKey, lookbackDays, key)) and not DT.DataStore.IsRowHidden(key)) then
+                local isAvailable = (not checkSeasonal) or (not IsSeasonalHolidayEvent(key))
+                    or (info.recentlyActive == true) or (activeFestivalGroups[GetSeasonalFestivalGroup(key)] == true)
                 table.insert(visibleEntries, { id = key, label = info.label, isAvailable = isAvailable })
             end
         end

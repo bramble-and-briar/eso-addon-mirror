@@ -6,7 +6,8 @@
 -- (Readings.Market) as the row comes into sight. With the Buy List tick on, the rows are the Buy List's listings
 -- instead (MarketList); with the Shopping List tick on, the Shopping List's items, listed now or not
 -- (ShoppingRows: each worded from the item's own figures as the reading's rows are), then its saved searches under a
--- heading of their own, each one line across the row (MarketSearches), A on one its editor. The view answers every name of a row any action may ask (get: what, item, kind, link,
+-- heading of their own, each one line across the row (MarketSearches); either list whole, whatever the filters and
+-- the words say (Views: alone). The view answers every name of a row any action may ask (get: what, item, kind, link,
 -- name, trader, guild, guildName, stack, total, each, ends, seller, level, quality) for the listing that stands
 -- for the item, with `what` "item"; for a Buy List row, the list's entry, with `what` "entry" and `entry` its place
 -- on the list (an entry is the
@@ -28,8 +29,12 @@
 -- the table is brought to its order: a row that moved moves, a new one comes in at its place, one that no longer
 -- passes goes, under a steady cursor. The rows on screen keep the figures they showed until then. So a scan is
 -- followed at one reading every few seconds, and nothing is read again at its end. A reading that met items never
--- made or stale is read again WEAVE_MS on, and so is the place at "index settled", so the rows of the session's
--- first Market come in as the index prices every item behind them.
+-- made or marked (R.unmade: no numbers to order them by) is read again WEAVE_MS on, so the rows of the session's
+-- first Market come in as the index prices every item behind them. One that met only items whose numbers are hints
+-- (R.hinted: kept from before the UI load, or made under a setting since moved), or met the index's sweep under way,
+-- stands in the order those numbers give and is read again once, at "index settled": every 2 s while the sweep ran
+-- it was read some 20 times after a UI load (console.log 126045-126115, 0.8-1.6 s of work each) for an order the
+-- hints already held nearly whole.
 --
 -- Categories. The Category filter is the trader's own categories (market/Tree.lua), set in the Filters panel
 -- (market/Panel.lua) with the trader search's own filters (market/Search.lua: what the reading holds a row to). An
@@ -142,9 +147,9 @@ local function Spec(S, ask)
 end
 
 local function Line(S, R, how)
-  Log.Add("reading R01", "the market at %s, %s by %s %s: %s rows of %s matched; first rows %s ms after the ask, the last %s ms; %s passes, %s items unmade",
+  Log.Add("reading R01", "the market at %s, %s by %s %s: %s rows of %s matched; first rows %s ms after the ask, the last %s ms; %s passes, %s items unmade, %s by numbers made before",
     S.name, how, S.spec.sort, S.spec.down and "down" or "up", R.n, R.matched,
-    R.firstMs > 0 and R.firstMs - R.askedMs or "none", R.doneMs - R.askedMs, R.passes, R.unmade)
+    R.firstMs > 0 and R.firstMs - R.askedMs or "none", R.doneMs - R.askedMs, R.passes, R.unmade, R.hinted)
 end
 
 -- A reading of the whole ask is the index's need: the session's first prices every item, a later one begins the
@@ -161,12 +166,14 @@ local function Soon(S)
   end
 end
 
--- What follows every reading of the whole ask: whether it left items unmade or met the index's sweep under way is
--- remembered and the ask is read again WEAVE_MS on while so (the index being priced: rows come in as they are
--- priced, and an item met before its codes were made is met again with them), the items it met with no
--- category are asked about where a category is chosen, and a touch that came meanwhile is woven in.
+-- What follows every reading of the whole ask: where it left items unmade the ask is read again WEAVE_MS on (the
+-- index being priced: rows come in as they are priced, and an item met before its codes were made is met again
+-- with them); where it met hints or the index's sweep under way, it is read again once the index settles; the
+-- items it met with no category are asked about where a category is chosen, and a touch that came meanwhile is
+-- woven in.
 local function After(S, R)
-  S.unmade = R.unmade > 0 or Index.Sweeping()
+  S.unmade = R.unmade > 0
+  S.settling = S.unmade or R.hinted > 0 or Index.Sweeping()
   if S.unmade then
     S.dirty, S.whole = true, true
   end
@@ -314,6 +321,7 @@ local function Read(ask, rows)
   local S = State(ask.place.name)
   Stop(S)
   S.rows, S.ask, S.fails, S.failed, S.refused, S.named, S.dirty, S.unmade = rows, ask, 0, false, false, nil, false, false
+  S.settling = false
   for i = 1, S.touchedCount do
     S.isTouched[S.touched[i]], S.touched[i] = nil, nil
   end
@@ -324,9 +332,8 @@ local function Read(ask, rows)
   Join.Reset(S.J)
   live = S
   if S.list or S.shop then
-    local n = S.list and List.Read(rows, ask.words, ask.sort, ask.order)
-      or Shopping.Read(rows, ask.words, ask.sort, ask.order)
-    n = n + (S.shop and Searches.Read(rows, ask.words) or 0)
+    local n = S.list and List.Read(rows, ask.sort, ask.order) or Shopping.Read(rows, ask.sort, ask.order)
+    n = n + (S.shop and Searches.Read(rows) or 0)
     Counted(S)                  -- (after the list's rows: the Shopping List's count is the walk they made)
     rows:Final()
     Signal.Emit(MarketView.READ, S.name, n)
@@ -355,10 +362,10 @@ local function Empty(ask)
     return Words.FAILED
   elseif Traders.Count() == 0 then
     return Words.NO_SCAN
-  elseif S and S.shop and ask.words == "" then
+  elseif S and S.shop then
     return Words.EMPTY_SHOPPING
-  elseif S and (S.list or S.shop) then
-    return Words.NoMatch(ask.words, "", nil)
+  elseif S and S.list then
+    return Words.EMPTY_LIST
   end
   return Words.NoMatch(ask.words, Words.On(ask.filters), S and S.named)
 end
@@ -399,7 +406,7 @@ end)
 
 Signal.On("index settled", function()
   local S = live
-  if S and S.rows and S.unmade then
+  if S and S.rows and S.settling then
     Note(S, nil, true)
   end
 end)
@@ -446,14 +453,14 @@ local function NameCell(row, place)
     if L.held == 1 then
       quality, level = KindWords(L.item, L.kind)
     end
-    return Words.Name(List.Name(row), level, quality, true, ShoppingList.Holds(L.item))
+    return Words.Name(List.Name(row), level, quality, true, ShoppingList.Marked(L.item))
   end
   local R, slot = At(row, place)
   if not R then
     return ""
   end
   local quality, level = KindWords(row, R.kind[slot])
-  return Words.Name(Items.Name(row), level, quality, BuyList.OfItem(row, 1) ~= nil, ShoppingList.Holds(row))
+  return Words.Name(Items.Name(row), level, quality, BuyList.OfItem(row, 1) ~= nil, ShoppingList.Marked(row))
 end
 
 -- The icon of the kind the row's name is worded for: the listing that stands for the item.
@@ -678,7 +685,7 @@ Views.Declare({
       about = "The item's picture." },
     Column("name", NameCell, "up",
       "The item's name, in the colour of its quality; a star before it means it is on your Buy List"
-        .. (ShoppingList.Present() and ", a purple asterisk that it is on your Shopping List" or "")
+        .. (ShoppingList.Present() and ", a purple asterisk that it is on your Shopping List or one of its saved searches finds it" or "")
         .. ", and gear shows its level in brackets."),
     Column("conf", ConfCell, "down",
       "How sure the Fair Price is, from 0 to 100: the more sales and listings agree, the higher. Green from 40, blue from 70, purple from 90; a grey dash means no Fair Price yet."),

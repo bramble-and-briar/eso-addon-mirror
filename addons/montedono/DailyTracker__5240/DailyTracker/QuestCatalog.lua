@@ -322,23 +322,57 @@ local CYRODIIL_TOWN_NPCS = {
     ["mael"]                 = { key = CYRO_EVT_CHORROL.key, label = CYRO_EVT_CHORROL.label, exact = true },
 }
 
+-- Verified New Life Festival individual daily quest IDs (Breda: 9, Anicus Novius: 8).
+-- Matched before HOLIDAY_EVENT_GROUPS so each quest tracks in its own row regardless of client locale.
+local NEW_LIFE_QUEST_IDS = {
+    -- Breda (9 quests)
+    [5845] = { key = "evt_nl_castle_charm",  label = "Breda: Castle Charm" },         -- Castle Charm Challenge
+    [5855] = { key = "evt_nl_fish_boon",     label = "Breda: Fish Boon Feast" },      -- Fish Boon Feast
+    [5837] = { key = "evt_nl_lava_foot",     label = "Breda: Lava Foot Stomp" },      -- Lava Foot Stomp
+    [5838] = { key = "evt_nl_mud_ball",      label = "Breda: Mud Ball Merriment" },   -- Mud Ball Merriment
+    [5839] = { key = "evt_nl_signal_fire",   label = "Breda: Signal Fire Sprint" },   -- Signal Fire Sprint
+    [5811] = { key = "evt_nl_snow_bear",     label = "Breda: Snow Bear Plunge" },     -- Snow Bear Plunge
+    [5856] = { key = "evt_nl_stonetooth",    label = "Breda: Stonetooth Bash" },      -- Stonetooth Bash
+    [5834] = { key = "evt_nl_five_clawed",   label = "Breda: Five-Clawed Guile" },    -- The Trial of Five-Clawed Guile
+    [5852] = { key = "evt_nl_war_orphan",    label = "Breda: War Orphan's Sojourn" }, -- War Orphan's Sojourn
+    -- Anicus Novius (8 quests; Quest 7364 is spelled "Betnihk's Boon" in ESO)
+    [7364] = { key = "evt_nl_betnikh",       label = "Anicus: Betnikh's Boon" },      -- Betnihk's Boon
+    [7334] = { key = "evt_nl_cold_war",      label = "Anicus: Cold War" },            -- Cold War
+    [7346] = { key = "evt_nl_food",          label = "Anicus: Food for New Life" },   -- Food for New Life
+    [7366] = { key = "evt_nl_desert_sea",    label = "Anicus: Desert and the Sea" },  -- The Desert and the Sea
+    [7355] = { key = "evt_nl_dragons_hoard", label = "Anicus: Dragon's Hoard" },      -- The Dragon's Hoard
+    [7361] = { key = "evt_nl_dakoi",         label = "Anicus: Hunt for Dakoi" },      -- The Hunt for Dakoi
+    [7365] = { key = "evt_nl_garth",         label = "Anicus: Judgment of Garth" },   -- The Judgment of Garth
+    [7362] = { key = "evt_nl_mudman",        label = "Anicus: The Mudman" },          -- The Mudman
+}
+
 local HOLIDAY_EVENT_GROUPS = {
     -- Witches Festival (repeatable dailies only; one-time intro "The Witchmother's Bargain" excluded)
-    { key = "evt_witches_crow",       label = "Event: Crowborne Horror",    patterns = { "plucking the crow" } },
-    { key = "evt_witches_hollowjack", label = "Event: Hollowjack",          patterns = { "the lord of fear", "hollowjack" } },
-    -- New Life / Old Life Festival (Breda + Petronius Galenus + Anicus Novius)
-    { key = "evt_old_life",           label = "Event: Old Life",            patterns = { "old life" } },
-    {
-        key = "evt_new_life",
-        label = "Event: New Life",
-        patterns = {
-            "new life", "castle charm", "fish boon", "lava foot", "mud ball",
-            "signal fire", "snow bear", "stonetooth", "trial of five", "war orphan",
-            -- Anicus Novius New Life expansion dailies (Quest 7364 is spelled "Betnihk's Boon" in ESO)
-            "betnihk's boon", "betnikh's boon", "cold war", "the desert and the sea",
-            "the dragon's hoard", "the hunt for dakoi", "the judgment of garth", "the mudman",
-        },
-    },
+    { key = "evt_witches_crow",       label = "Event: Crowborne Horror",     patterns = { "plucking the crow" } },
+    { key = "evt_witches_hollowjack", label = "Event: Hollowjack",           patterns = { "the lord of fear", "hollowjack" } },
+    -- Old Life Festival (Petronius Galenus)
+    { key = "evt_old_life",           label = "Event: Old Life",             patterns = { "old life" } },
+    -- New Life Festival: Breda's 9 individual dailies
+    { key = "evt_nl_castle_charm",    label = "Breda: Castle Charm",         patterns = { "castle charm" } },
+    { key = "evt_nl_fish_boon",       label = "Breda: Fish Boon Feast",      patterns = { "fish boon" } },
+    { key = "evt_nl_lava_foot",       label = "Breda: Lava Foot Stomp",      patterns = { "lava foot" } },
+    { key = "evt_nl_mud_ball",        label = "Breda: Mud Ball Merriment",   patterns = { "mud ball" } },
+    { key = "evt_nl_signal_fire",     label = "Breda: Signal Fire Sprint",   patterns = { "signal fire" } },
+    { key = "evt_nl_snow_bear",       label = "Breda: Snow Bear Plunge",     patterns = { "snow bear" } },
+    { key = "evt_nl_stonetooth",      label = "Breda: Stonetooth Bash",      patterns = { "stonetooth" } },
+    { key = "evt_nl_five_clawed",     label = "Breda: Five-Clawed Guile",    patterns = { "trial of five" } },
+    { key = "evt_nl_war_orphan",      label = "Breda: War Orphan's Sojourn", patterns = { "war orphan" } },
+    -- New Life Festival: Anicus Novius's 8 individual dailies (Quest 7364 is spelled "Betnihk's Boon" in ESO)
+    { key = "evt_nl_betnikh",         label = "Anicus: Betnikh's Boon",      patterns = { "betnihk's boon", "betnikh's boon" } },
+    { key = "evt_nl_cold_war",        label = "Anicus: Cold War",            patterns = { "cold war" } },
+    { key = "evt_nl_food",            label = "Anicus: Food for New Life",   patterns = { "food for new life" } },
+    { key = "evt_nl_desert_sea",      label = "Anicus: Desert and the Sea",  patterns = { "the desert and the sea" } },
+    { key = "evt_nl_dragons_hoard",   label = "Anicus: Dragon's Hoard",      patterns = { "the dragon's hoard" } },
+    { key = "evt_nl_dakoi",           label = "Anicus: Hunt for Dakoi",      patterns = { "the hunt for dakoi" } },
+    { key = "evt_nl_garth",           label = "Anicus: Judgment of Garth",   patterns = { "the judgment of garth" } },
+    { key = "evt_nl_mudman",          label = "Anicus: The Mudman",          patterns = { "the mudman" } },
+    -- Generic New Life fallback (must come after individual quests such as "Food for New Life")
+    { key = "evt_new_life",           label = "Event: New Life",             patterns = { "new life" } },
     -- Jester's Festival
     {
         key = "evt_jesters",
@@ -399,11 +433,9 @@ local function GetLqdClientLang()
             return lqd.client_lang
         end
     end
-    if GetCVar then
-        local ok, lang = pcall(GetCVar, "Language.2")
-        if ok and type(lang) == "string" and lang ~= "" then
-            return lang
-        end
+    local lang = GetCVar("Language.2")
+    if type(lang) == "string" and lang ~= "" then
+        return lang
     end
     return "en"
 end
@@ -945,6 +977,9 @@ GetNativeCatalogQuestIdByName = function(questName)
             for qid in pairs(CYRODIIL_TOWN_QUEST_IDS) do
                 AddCatalogQuestIdToIndex(idx, qid)
             end
+            for qid in pairs(NEW_LIFE_QUEST_IDS) do
+                AddCatalogQuestIdToIndex(idx, qid)
+            end
             for qid in pairs(ZONE_DAILY_QUEST_ID_TO_CATEGORY) do
                 AddCatalogQuestIdToIndex(idx, qid)
             end
@@ -1299,8 +1334,12 @@ function QuestCatalog.ClassifyQuest(info)
         return { kind = "event", key = "evt_imperial_city", label = "Event: Imperial City" }
     end
 
-    -- 3. Known Repeatable Holiday Quest Patterns (repeatable only; excludes intros & non-repeatable holiday writs)
+    -- 3. Known Repeatable Holiday Quest IDs & Patterns (repeatable only; excludes intros & non-repeatable holiday writs)
     if isRepeatable and not info.isMasterWrit then
+        if questId > 0 and NEW_LIFE_QUEST_IDS[questId] then
+            local nl = NEW_LIFE_QUEST_IDS[questId]
+            return { kind = "event", key = nl.key, label = nl.label }
+        end
         for _, group in ipairs(HOLIDAY_EVENT_GROUPS) do
             for _, pattern in ipairs(group.patterns) do
                 if MatchAnyTitle(lowerName, enLowerName, pattern, true) then

@@ -286,6 +286,32 @@ function Settings.Initialize()
         registerForDefaults = true,
     }
 
+    local optionalJewelrySubmenuControls = {
+        {
+            type = "description",
+            text = "Main character (col 1) on Primary and Alternate tabs still defaults to all traits required. B/C/W Nirnhoned remains optional by default for alts and Vanity accounts. Per-character right-click overrides on Trait Research cells always take precedence.",
+        },
+    }
+    for _, spec in ipairs(DT.DataStore.RESEARCH_OPTIONAL_TRAITS or {}) do
+        if spec.group == "jewelry" then
+            local traitKey = spec.key
+            local traitLabel = spec.shortLabel or spec.label
+            table.insert(optionalJewelrySubmenuControls, {
+                type = "checkbox",
+                name = traitLabel,
+                tooltip = string.format("Treat Jewelry %s as optional by default for alts and Vanity characters.", traitLabel),
+                getFunc = function()
+                    return DT.DataStore.GetDefaultOptionalJewelryTrait(traitKey)
+                end,
+                setFunc = function(val)
+                    DT.DataStore.SetDefaultOptionalJewelryTrait(traitKey, val == true)
+                    DT.RefreshUI()
+                end,
+                default = (defaults.defaultOptionalJewelryTraits and defaults.defaultOptionalJewelryTraits[traitKey] == true) or false,
+            })
+        end
+    end
+
     local options = {
         {
             type = "header",
@@ -399,6 +425,12 @@ function Settings.Initialize()
                 DT.RefreshUI()
             end,
             default = defaults.dateFormat,
+        },
+        {
+            type = "submenu",
+            name = "Default Optional Jewelry Traits",
+            tooltip = "Specify which jewelry traits are optional by default for all characters other than the first (main) character on Primary and Alternate accounts, unless overridden per character.",
+            controls = optionalJewelrySubmenuControls,
         },
         {
             type = "button",

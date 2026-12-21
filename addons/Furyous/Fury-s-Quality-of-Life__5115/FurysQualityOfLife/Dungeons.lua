@@ -77,7 +77,7 @@ local function WrapRows()
             changed = true
         end
         if sv.dungeonDaily and data.GetZoneId and QOL.IsTodaysPledge(data) then
-            text = text .. " " .. DAILY .. GetString(FURYSQUALITYOFLIFE_DAILY)
+            text = text .. " " .. DAILY .. GetString(FURYSQUALITYOFLIFE_DAILY) .. "|r"
             changed = true
         end
         if changed then control.text:SetText(text) end

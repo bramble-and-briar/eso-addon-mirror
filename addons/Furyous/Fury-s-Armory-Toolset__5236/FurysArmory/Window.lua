@@ -12,6 +12,7 @@ local ROW_TYPE, ROW_H = 1, 28
 local GROUP_TYPE, GROUP_H = 2, 30
 local built, open = false, false
 local win, list, fragment, search, nameBox, sideLabel
+local resize, sideW   -- 2026.12.20.04: the window can be resized (Voracity)
 -- 2026.12.19.14: the icon view (Icons.lua) sits under sideLabel, the rest of the text under it,
 -- then the "Show all scribed skills" link (C3)
 local sideRest, scribedLink, viewDrop
@@ -100,10 +101,7 @@ local function SetupRow(row, data)
     -- 2026.12.14.09: a game icon, not "●" (the font has no such letter: it showed as a box)
     -- 2026.12.16.02 (SB1, SB3): shared builds carry a violet Shared mark, their variations sit indented under them
     -- (indented, no line-drawing letter: the game's book font may not have one)
-    nameLabel:SetText((data.kid and "      " or "")
-        .. (data.same and "|t18:18:EsoUI/Art/Inventory/inventory_icon_equipped.dds|t " or "") .. var.name
-        .. (data.shared and not data.kid and (GetString(FURYSARMORY_SHARED)) or "")
-        .. (data.changed and (GetString(FURYSARMORY_CHANGED)) or ""))
+    nameLabel:SetText(zo_strformat(GetString(FURYSARMORY_TEXT_2), tostring((data.kid and "      " or "")), tostring((data.same and "|t18:18:EsoUI/Art/Inventory/inventory_icon_equipped.dds|t " or "")), tostring(var.name), tostring((data.shared and not data.kid and (GetString(FURYSARMORY_SHARED)) or "")), tostring((data.changed and (GetString(FURYSARMORY_CHANGED)) or ""))))
     local dim = not data.sameBase or data.otherClass
     local fav = var.fav == true
     nameLabel:SetColor((fav and FAV or (dim and T().MUTED or T().TEXT)):UnpackRGBA())
@@ -159,7 +157,7 @@ local function ShowKeep(var, show)
             local v = A.Var(id)
             if not v then return end
             A.SetKeepBag(id, where == "bag")
-            A.Msg(v.name .. GetString(FURYSARMORY_GEAR_STAYS_IN_YOUR) .. (where == "bag" and (GetString(FURYSARMORY_BAG_3)) or GetString(FURYSARMORY_BANK_2)) .. GetString(FURYSARMORY_WHEN_YOU_LOAD_ANOTHER_VARIATION))
+            A.Msg(((where == "bag") and zo_strformat(GetString(FURYSARMORY_GEAR_STAYS_IN_YOUR_BAG_WHEN_YOU), tostring(v.name)) or zo_strformat(GetString(FURYSARMORY_GEAR_STAYS_IN_YOUR_BANK_WHEN_YOU), tostring(v.name))))
             if picked == id then A.SidePicked() end
         end })
 end
@@ -200,7 +198,7 @@ local function ShowRole(var)
             local v = A.Var(id)
             if not v then return end
             v.snap.role = role ~= "none" and role or nil
-            A.Msg(v.name .. GetString(FURYSARMORY_ROLE_2) .. A.RoleName(v.snap.role) .. ".")
+            A.Msg(zo_strformat(GetString(FURYSARMORY_ROLE_8), tostring(v.name), tostring(A.RoleName(v.snap.role))))
             if picked == id then A.SidePicked() end
         end })
 end
@@ -239,15 +237,15 @@ local function ShowPicked()
         local warn = ""
         local now = live or A.Capture()
         if not OnItsBase(var.snap, now) then
-            warn = GetString(FURYSARMORY_NOT_YOUR_BASE_NOW_YOU_ARE) .. A.BaseText(now) .. ". " .. A.BaseHint(var.snap) .. "|r\n\n"
+            warn = zo_strformat(GetString(FURYSARMORY_NOT_YOUR_BASE_NOW_YOU_ARE_ON), tostring(A.BaseText(now)), tostring(A.BaseHint(var.snap)))
         end
         -- 2026.12.15.35: with Gear storage on, each piece says where it is now
         -- 2026.12.16.02: who a shared build is for, and what it was based on
         local head = ""
         if var.snap.anyBase then
-            head = GetString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON) .. A.ClassName(A.VarClass(var)) .. (var.who and (" (" .. var.who .. ")") or "") .. ".|r\n"
+            head = zo_strformat(GetString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_4), tostring(A.ClassName(A.VarClass(var))), tostring((var.who and (" (" .. var.who .. ")") or "")))
             local parent = var.parent and A.Var("s" .. var.parent)
-            if parent then head = head .. GetString(FURYSARMORY_BASED_ON) .. parent.name .. ".\n" end
+            if parent then head = zo_strformat(GetString(FURYSARMORY_BASED_ON_2), tostring(head), tostring(parent.name)) end
             head = head .. "\n"
         end
         -- 2026.12.18.18: the variation's gear sets, then everything with their pieces on top
@@ -381,10 +379,9 @@ function A.RefreshWindow()
     end
     ZO_ScrollList_Commit(list)
     PaintHeads()
-    win:GetNamedChild("Base"):SetText(GetString(FURYSARMORY_YOUR_BASE_NOW) .. A.BaseText(live))
+    win:GetNamedChild("Base"):SetText(zo_strformat(GetString(FURYSARMORY_YOUR_BASE_NOW_4), tostring(A.BaseText(live))))
     local count = NonContiguousCount(Vars())
-    win:GetNamedChild("Footer"):SetText(zo_strformat(GetString(FURYSARMORY_ON_THIS_CHARACTER_CLICK_A_ROW),
-        count, count == 1 and (GetString(FURYSARMORY_VARIATION)) or GetString(FURYSARMORY_VARIATIONS)))
+    win:GetNamedChild("Footer"):SetText(((count == 1) and zo_strformat(GetString(FURYSARMORY_VARIATION_ON_THIS_CHARACTER_CLICK_A_ROW), count) or zo_strformat(GetString(FURYSARMORY_VARIATIONS_ON_THIS_CHARACTER_CLICK_A_ROW), count)))
     UpdateButtons()
 end
 
@@ -395,13 +392,13 @@ function A.RowEnter(row)
     ZO_ScrollList_MouseEnter(list, row)
     local data = row.data
     if not data then return end
-    local lines = { GetString(FURYSARMORY_BASE) .. (AnyBase(data.var.snap) and (GetString(FURYSARMORY_ANY_BASE_IT_GOES_ON_THE)) or A.BaseText(data.var.snap)), GetString(FURYSARMORY_SAVED_2) .. T().DateTime(data.var.at) }
-    if data.shared then lines[#lines + 1] = GetString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_2) .. A.ClassName(A.VarClass(data.var)) .. "." end
+    local lines = { zo_strformat(GetString(FURYSARMORY_BASE_4), tostring((AnyBase(data.var.snap) and (GetString(FURYSARMORY_ANY_BASE_IT_GOES_ON_THE)) or A.BaseText(data.var.snap)))), zo_strformat(GetString(FURYSARMORY_SAVED_4), tostring(T().DateTime(data.var.at))) }
+    if data.shared then lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_SHARED_WITH_ALL_CHARACTERS_MADE_ON_3), tostring(A.ClassName(A.VarClass(data.var)))) end
     if data.otherClass then lines[#lines + 1] = GetString(FURYSARMORY_ANOTHER_CLASS_IT_STILL_LOADS_CLASS) end
     if data.same then lines[#lines + 1] = GetString(FURYSARMORY_YOU_HAVE_THIS_ON_NOW) end
     if data.changed then lines[#lines + 1] = GetString(FURYSARMORY_LOADED_LAST_AND_YOU_CHANGED_SOMETHING) end
     if not data.sameBase then
-        lines[#lines + 1] = GetString(FURYSARMORY_SAVED_ON_ANOTHER_BASE_LOADING_IT) .. A.BaseHint(data.var.snap)
+        lines[#lines + 1] = zo_strformat(GetString(FURYSARMORY_SAVED_ON_ANOTHER_BASE_LOADING_IT_CHANGES), tostring(A.BaseHint(data.var.snap)))
     end
     lines[#lines + 1] = GetString(FURYSARMORY_DOUBLE_CLICK_TO_LOAD_IT_RIGHT)
     lines[#lines + 1] = data.var.fav and (GetString(FURYSARMORY_FAVORITE_CLICK_THE_STAR_TO_TAKE)) or GetString(FURYSARMORY_CLICK_THE_STAR_IN_FRONT_TO)
@@ -476,7 +473,7 @@ local function SaveNew()
     local name = TypedName()
     if name == "" then name = c.lastArmory or zo_strformat(GetString(FURYSARMORY_VARIATION_3), c.nextId) end
     if FindByName(name) then
-        A.Msg(GetString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED) .. name .. GetString(FURYSARMORY_PICK_IT_AND_PRESS_UPDATE_OR))
+        A.Msg(zo_strformat(GetString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_PICK), tostring(name)))
         return
     end
     local id = c.nextId
@@ -487,7 +484,7 @@ local function SaveNew()
     c.current = id
     picked = id
     nameBox.edit:SetText("")
-    A.Msg(GetString(FURYSARMORY_SAVED_3) .. name .. " (" .. A.BaseText(c.vars[id].snap) .. ").")
+    A.Msg(zo_strformat(GetString(FURYSARMORY_SAVED_5), tostring(name), tostring(A.BaseText(c.vars[id].snap))))
     A.LockSaved(true)
     A.RefreshMarks()
     ShowPicked()
@@ -606,13 +603,13 @@ local function SaveOver()
     if A.LookOn() then now.look = A.LookCapture() else now.look = var.snap.look end
     if A.QuickOn() then now.quick = A.QuickCapture() else now.quick = var.snap.quick end
     local changes = A.Changes(var.snap, now)
-    if #changes == 0 then A.Msg(var.name .. GetString(FURYSARMORY_ALREADY_MATCHES_WHAT_YOU_HAVE_ON)) return end
+    if #changes == 0 then A.Msg(zo_strformat(GetString(FURYSARMORY_ALREADY_MATCHES_WHAT_YOU_HAVE_ON_2), tostring(var.name))) return end
     local added = A.NewPoints(var.snap, now)
-    local text = GetString(FURYSARMORY_UPDATE) .. var.name .. GetString(FURYSARMORY_WITH_WHAT_YOU_HAVE_ON_NOW) .. table.concat(changes, "\n")
+    local text = zo_strformat(GetString(FURYSARMORY_UPDATE_WITH_WHAT_YOU_HAVE_ON_NOW), tostring(var.name), table.concat(changes, "\n"))
     T().Confirm(GetString(FURYSARMORY_UPDATE_2), text, GetString(FURYSARMORY_UPDATE_2), function()
         var.snap, var.at = now, os.time()
         A.Char().current = id
-        A.Msg(GetString(FURYSARMORY_UPDATED_2) .. var.name .. ": " .. table.concat(changes, "; ") .. ".")
+        A.Msg(zo_strformat(GetString(FURYSARMORY_UPDATED_3), tostring(var.name), table.concat(changes, "; ")))
         A.LockSaved(true)
         A.RefreshMarks()
         ShowPicked()
@@ -626,7 +623,7 @@ local function SaveOver()
             zo_callLater(function() T().Confirm(GetString(FURYSARMORY_YOUR_OTHER_VARIATIONS), zo_strformat(GetString(FURYSARMORY_ADD_THESE_TO_YOUR_OTHER_VARIATIONS),
                 table.concat(lines, "\n")), GetString(FURYSARMORY_ADD_THEM), function()
                 local done = AddToOthers(plan)
-                A.Msg(zo_strformat(GetString(FURYSARMORY_ADDED_TO_OTHER), done, done == 1 and (GetString(FURYSARMORY_VARIATION)) or GetString(FURYSARMORY_VARIATIONS)))
+                A.Msg(((done == 1) and zo_strformat(GetString(FURYSARMORY_ADDED_TO_OTHER_VARIATION), done) or zo_strformat(GetString(FURYSARMORY_ADDED_TO_OTHER_VARIATIONS), done)))
                 A.RefreshWindow()
             end) end, 200)
         end
@@ -643,8 +640,8 @@ local function Rename()
         return
     end
     local other = FindByName(name)
-    if other and other ~= picked then A.Msg(GetString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED) .. name .. ".") return end
-    A.Msg(GetString(FURYSARMORY_RENAMED) .. var.name .. GetString(FURYSARMORY_TO) .. name .. ".")
+    if other and other ~= picked then A.Msg(zo_strformat(GetString(FURYSARMORY_THERE_IS_ALREADY_A_VARIATION_CALLED_2), tostring(name))) return end
+    A.Msg(zo_strformat(GetString(FURYSARMORY_RENAMED_TO), tostring(var.name), tostring(name)))
     var.name = name
     nameBox.edit:SetText("")
     ShowPicked()
@@ -662,10 +659,10 @@ local function Delete()
     end
     local var = picked and Vars()[picked]
     if not var then return end
-    T().Confirm(GetString(FURYSARMORY_DELETE), GetString(FURYSARMORY_DELETE_2) .. var.name .. GetString(FURYSARMORY_THIS_CAN_T_BE_UNDONE), GetString(FURYSARMORY_DELETE), function()
+    T().Confirm(GetString(FURYSARMORY_DELETE), zo_strformat(GetString(FURYSARMORY_DELETE_THIS_CANT_BE_UNDONE), tostring(var.name)), GetString(FURYSARMORY_DELETE), function()
         Vars()[picked] = nil
         if A.Char().current == picked then A.Char().current = nil end
-        A.Msg(GetString(FURYSARMORY_DELETED) .. var.name .. ".")
+        A.Msg(zo_strformat(GetString(FURYSARMORY_DELETED_2), tostring(var.name)))
         picked = nil
         ShowPicked()
         A.RefreshWindow()
@@ -823,6 +820,7 @@ end
 local function Shown()
     open = true
     Place()
+    resize:Fit()
     A.RefreshWindow()
     if pendingText then
         sideLabel:SetText(pendingText)
@@ -957,6 +955,27 @@ local function Build()
     MakeButtons()
     A.BuildSetsPage(win)   -- 2026.12.15.36: the Gear sets tab
     T().SkinAll(win)
+    -- 2026.12.20.04 (Voracity: "Option to resize full window will be welcomed, because it will be
+    -- easier to read build details"): any edge or corner drags it bigger, like the small window.
+    -- The lists keep their width and get taller; the side panel (build details) takes the extra
+    -- width. Today's size is the smallest. The size is kept.
+    ZO_ScrollList_AddCommitOnHeightChange(list)
+    resize = T().Resizable(win, {
+        minW = 1010, minH = 640,
+        get = function() return A.SV().winSize end,
+        save = function(w, h) A.SV().winSize = { w = w, h = h } end,
+        moved = function() A.WindowMoved() end,
+        onSize = function()
+            local w = zo_floor(win:GetNamedChild("Side"):GetWidth()) - 36
+            if w == sideW then return end
+            sideW = w
+            sideLabel:SetWidth(w)
+            sideRest:SetWidth(w)
+            scribedLink:SetWidth(w)
+            A.SetIconsWidth(w)
+            if open and sideIsPicked and not A.SetsPageOn() then ShowPicked() end
+        end,
+    })
 
     fragment = ZO_SimpleSceneFragment:New(win)
     fragment:RegisterCallback("StateChange", function(_, newState)

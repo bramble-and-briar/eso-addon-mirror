@@ -1,4 +1,4 @@
--- Garage Sale v0.6.1 (prototype)
+-- Garage Sale v0.6.2 (prototype)
 -- Right-click a backpack item -> "Mark for Garage Sale". This marks the ITEM
 -- (same item id and quality), not just that stack, so every current and future
 -- stack of it counts until you unmark it. Marks persist across sessions.
@@ -17,7 +17,7 @@ GarageSale = GarageSale or {}
 local GS = GarageSale
 
 GS.name = "GarageSale"
-GS.VERSION = "0.6.1"
+GS.VERSION = "0.6.3"
 GS.SV_NAME = "GarageSale_SavedVars"
 GS.SV_VERSION = 1   -- ZO_SavedVars wipes data if this changes; use sv.schema instead
 
@@ -109,20 +109,13 @@ end
 -- internal level from the link).
 -------------------------------------------------------------------------------
 function GS.ItemQuality(itemLink)
-    local qualityFn = GetItemLinkDisplayQuality or GetItemLinkQuality
-    return qualityFn and qualityFn(itemLink) or 0
+    return GetItemLinkDisplayQuality(itemLink)
 end
 
 local function ItemKey(itemLink)
     if not itemLink or itemLink == "" then return nil end
-    local id
-    if GetItemLinkItemId then
-        id = GetItemLinkItemId(itemLink)
-    end
-    if not id or id == 0 then
-        id = tonumber(string.match(itemLink, "|H[^:]*:item:(%d+)"))
-    end
-    if not id then return nil end
+    local id = GetItemLinkItemId(itemLink)
+    if not id or id == 0 then return nil end
     return string.format("%d:%d", id, GS.ItemQuality(itemLink))
 end
 
@@ -200,6 +193,30 @@ end
 -- schema 2 -> 3: adds sv.rules with the global and per-type listing sizes
 -- schema 3 -> 4: master writs default to Single; inventory button default moved
 -------------------------------------------------------------------------------
+local function DeepCopy(value)
+    if type(value) ~= "table" then return value end
+    local copy = {}
+    for k, v in pairs(value) do copy[k] = DeepCopy(v) end
+    return copy
+end
+
+-- Before 0.6.2 everything lived in one table shared by every server. Settings
+-- are now kept per server (NA, EU, ...), so on first load copy the old table
+-- into this server's table, once, if this server's table is still empty.
+local function ImportLegacySavedVars(sv)
+    if sv.legacyImported then return end
+    sv.legacyImported = true
+    if next(sv.marked) ~= nil then return end
+
+    local legacy = ZO_SavedVars:NewAccountWide(GS.SV_NAME, GS.SV_VERSION, nil, {})
+    if next(legacy.marked or {}) == nil then return end
+    for _, field in ipairs({ "marked", "rules", "logLevel", "invButtonX", "invButtonY", "schema" }) do
+        if legacy[field] ~= nil then
+            sv[field] = DeepCopy(legacy[field])
+        end
+    end
+end
+
 local function MigrateSavedVars(sv)
     local schema = sv.schema or 1
     if schema < 2 then
@@ -277,8 +294,10 @@ function GS.Unmark(key)
 end
 
 local function RegisterContextMenu()
-    local getBagAndIndex = ZO_Inventory_GetBagAndIndex or ZO_InventorySlot_GetBagAndIndex
+    local getBagAndIndex = ZO_Inventory_GetBagAndIndex
     LibCustomMenu:RegisterContextMenu(function(inventorySlot, slotActions)
+        -- pcall: this runs while the right-click menu is being built, so a bug here
+        -- must not break the menu for every other addon.
         local ok, err = pcall(function()
             local bag, slot = getBagAndIndex(inventorySlot)
             Debug("menu hook fired: bag=%s slot=%s", tostring(bag), tostring(slot))
@@ -531,7 +550,7 @@ end
 
 local function OnInventorySlotUpdate(_, bagId, slotId)
     local wait = GS.splitWaiting
-    if not wait or bagId ~= BAG_BACKPACK or slotId ~= wait.dest then return end
+    if not wait or slotId ~= wait.dest then return end
     local _, stack = GetItemInfo(BAG_BACKPACK, slotId)
     if not stack or stack < wait.size then return end
     GS.splitWaiting = nil
@@ -720,12 +739,16 @@ local function OnAddOnLoaded(_, addonName)
     if addonName ~= GS.name then return end
     EVENT_MANAGER:UnregisterForEvent(GS.name, EVENT_ADD_ON_LOADED)
 
-    -- Account-wide, so marks and rules are shared by all your characters.
-    GS.sv = ZO_SavedVars:NewAccountWide(GS.SV_NAME, GS.SV_VERSION, nil, GS.defaults)
+    -- Account-wide (shared by all your characters), but kept separately per
+    -- server, since the same @name can be a different person on NA and EU.
+    GS.sv = ZO_SavedVars:NewAccountWide(GS.SV_NAME, GS.SV_VERSION, nil, GS.defaults, GetWorldName())
     GS.sv.marked = GS.sv.marked or {}
+    ImportLegacySavedVars(GS.sv)
     MigrateSavedVars(GS.sv)
     GS.logLevel = LEVELS[GS.sv.logLevel] and GS.sv.logLevel or "info"
 
+    -- The pcalls below keep one failing piece from stopping the rest of the addon
+    -- from loading; problems are reported at login.
     if LibCustomMenu then
         local ok, err = pcall(RegisterContextMenu)
         if not ok then
@@ -772,6 +795,8 @@ local function OnAddOnLoaded(_, addonName)
     end)
     EVENT_MANAGER:RegisterForEvent(GS.name .. "_resp", EVENT_TRADING_HOUSE_RESPONSE_RECEIVED, OnTradingHouseResponse)
     EVENT_MANAGER:RegisterForEvent(GS.name .. "_inv", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, OnInventorySlotUpdate)
+    EVENT_MANAGER:AddFilterForEvent(GS.name .. "_inv", EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+        REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
 end
 
 EVENT_MANAGER:RegisterForEvent(GS.name, EVENT_ADD_ON_LOADED, OnAddOnLoaded)

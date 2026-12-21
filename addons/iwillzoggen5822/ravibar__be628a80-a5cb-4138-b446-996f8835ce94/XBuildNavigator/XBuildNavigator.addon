@@ -1,0 +1,30 @@
+## Title: XBuild Navigator
+## Description: Build-Planung, Fundort-Navigation und eigenständige Fantasy-HUDs.
+## Author: Mike / XBuild Navigator
+## Version: 8.2.0
+## AddOnVersion: 8200
+## APIVersion: 101051 101052
+## SavedVariables: XBuildNavigatorSaved
+## OptionalDependsOn: LibSets LibHarvensAddonSettings LibVotans
+
+Core.lua
+Planner.lua
+Map.lua
+HUD.lua
+Extras.lua
+Modern.lua
+Advanced.lua
+Overhaul.lua
+Dungeon.lua
+Vanguard.lua
+Scenes.lua
+Preview.lua
+Native.lua
+Graphics.lua
+QuestPins.lua
+ChronikPlus.lua
+Feedback.lua
+Maintenance.lua
+Settings.lua
+Bindings.xml
+Main.lua

@@ -11,40 +11,36 @@ ZO_CreateStringId("FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR", "\nLeft
 ZO_CreateStringId("FURYSCOMMANDCENTER_FURY_OPENS_THE_COMMAND_CENTER_ON", "/fury opens the Command Center on the tab you last used (/fury bridge, /fury addons), /fury strip shows or hides the strip, /fury inbox opens the inbox, /fury stealth turns Stealth mode on or off, /fury start opens the Start here guide, /fury settings opens its page in Settings > Addons. The first two and Stealth mode have a key in Controls > Fury's Addons.") -- chat help text for /fury | no limit | slash commands and keybinds
 ZO_CreateStringId("FURYSCOMMANDCENTER_WELCOME_TO_FURY_S_COMMAND_CENTER", "Welcome to Fury's Command Center. The strip shows your Fury addons and what needs you; left-click an icon to open, right-click for that addon's settings, Shift+click for more. ") -- chat welcome line, help text follows | no limit | first start
 ZO_CreateStringId("FURYSCOMMANDCENTER_NOW", "now") -- time in an Inbox row | tight, ~8 chars | message age
-ZO_CreateStringId("FURYSCOMMANDCENTER_M_AGO", "m ago") -- fragment: number .. X (minutes ago, Inbox row) | tight, ~10 chars | message age
-ZO_CreateStringId("FURYSCOMMANDCENTER_H_AGO", "h ago") -- fragment: number .. X (hours ago, Inbox row) | tight, ~10 chars | message age
+ZO_CreateStringId("FURYSCOMMANDCENTER_MINUTES_AGO", "<<1>>m ago") -- time in an Inbox row, <<1>> = minutes | tight, ~10 chars | message age
+ZO_CreateStringId("FURYSCOMMANDCENTER_HOURS_AGO", "<<1>>h ago") -- time in an Inbox row, <<1>> = hours | tight, ~10 chars | message age
 ZO_CreateStringId("FURYSCOMMANDCENTER_BAG_ALMOST_FULL", "Bag almost full") -- built in tile name (Bridge row, strip tooltip, Tile: checkbox) | ~30 chars | inventory space
 ZO_CreateStringId("FURYSCOMMANDCENTER_OF_BAG_SLOTS_FREE", "%d of %d bag slots free") -- tile status line, two numbers | ~45 chars | inventory space
 ZO_CreateStringId("FURYSCOMMANDCENTER_LIGHTS_UP_AT_FREE_BAG_SLOTS", "Lights up at %d free bag slots or fewer. Now: %d free. Click to open your inventory.") -- tile tooltip | long, wraps | inventory space
 ZO_CreateStringId("FURYSCOMMANDCENTER_GEAR_NEEDS_REPAIR", "Gear needs repair") -- built in tile name (Bridge row, strip tooltip, Tile: checkbox) | ~30 chars | gear durability, repair
 ZO_CreateStringId("FURYSCOMMANDCENTER_GEAR_IN_GOOD_REPAIR", "Gear in good repair") -- tile status line | ~45 chars | gear durability
-ZO_CreateStringId("FURYSCOMMANDCENTER_AT_OR_LESS", "%d %s at %d%% or less") -- tile status line: count, piece/pieces, percent | ~45 chars | gear durability
-ZO_CreateStringId("FURYSCOMMANDCENTER_PIECE", "piece") -- word inserted into the status line, one item | short | gear durability
-ZO_CreateStringId("FURYSCOMMANDCENTER_PIECES", "pieces") -- word inserted into the status line, several items | short | gear durability
+ZO_CreateStringId("FURYSCOMMANDCENTER_N_PIECE_AT_OR_LESS", "%d piece at %d%% or less") -- tile status line, one item: %d count (1), %d percent | ~45 chars | gear durability
+ZO_CreateStringId("FURYSCOMMANDCENTER_N_PIECES_AT_OR_LESS", "%d pieces at %d%% or less") -- tile status line, several items: %d count, %d percent | ~45 chars | gear durability
 ZO_CreateStringId("FURYSCOMMANDCENTER_WORN_ARMOR_AT_CONDITION_OR_LESS", "Worn armor at %d%% condition or less. None right now.") -- tile tooltip | long, wraps | armor durability
 ZO_CreateStringId("FURYSCOMMANDCENTER_NEEDS_REPAIR", "Needs repair:") -- first line of a tile tooltip, item list follows | ~40 chars | gear repair
 ZO_CreateStringId("FURYSCOMMANDCENTER_WEAPON_CHARGE_LOW", "Weapon charge low") -- built in tile name (Bridge row, strip tooltip, Tile: checkbox) | ~30 chars | weapon enchantment charge
 ZO_CreateStringId("FURYSCOMMANDCENTER_WEAPONS_CHARGED", "Weapons charged") -- tile status line | ~45 chars | weapon enchantment charge
-ZO_CreateStringId("FURYSCOMMANDCENTER_AT_CHARGE_OR_LESS", "%d %s at %d%% charge or less") -- tile status line: count, weapon/weapons, percent | ~45 chars | weapon enchantment charge
-ZO_CreateStringId("FURYSCOMMANDCENTER_WEAPON", "weapon") -- word inserted into the status line, one item | short | weapon charge
-ZO_CreateStringId("FURYSCOMMANDCENTER_WEAPONS", "weapons") -- word inserted into the status line, several items | short | weapon charge
+ZO_CreateStringId("FURYSCOMMANDCENTER_N_WEAPON_AT_CHARGE_OR_LESS", "%d weapon at %d%% charge or less") -- tile status line, one weapon: %d count (1), %d percent | ~45 chars | weapon enchantment charge
+ZO_CreateStringId("FURYSCOMMANDCENTER_N_WEAPONS_AT_CHARGE_OR_LESS", "%d weapons at %d%% charge or less") -- tile status line, several weapons: %d count, %d percent | ~45 chars | weapon enchantment charge
 ZO_CreateStringId("FURYSCOMMANDCENTER_WEAPON_ENCHANTMENTS_AT_CHARGE_OR_LESS", "Weapon enchantments at %d%% charge or less, on both bars. None right now.") -- tile tooltip | long, wraps | weapon enchantment charge, front and back bar
 ZO_CreateStringId("FURYSCOMMANDCENTER_CHARGE_LOW", "Charge low:") -- first line of a tile tooltip, item list follows | ~40 chars | weapon charge
 ZO_CreateStringId("FURYSCOMMANDCENTER_RECHARGE_WITH_A_SOUL_GEM_FROM", "Recharge with a soul gem from your inventory.") -- last line of a tile tooltip | long, wraps | soul gems, recharging weapons
 ZO_CreateStringId("FURYSCOMMANDCENTER_UNREAD_MAIL", "Unread mail") -- built in tile name (Bridge row, strip tooltip, Tile: checkbox) | ~30 chars | in game mail
 ZO_CreateStringId("FURYSCOMMANDCENTER_NO_UNREAD_MAIL", "No unread mail") -- tile status line | ~45 chars | in game mail
-ZO_CreateStringId("FURYSCOMMANDCENTER_UNREAD", "%d unread %s") -- tile status line: count, mail/mails | ~45 chars | in game mail
-ZO_CreateStringId("FURYSCOMMANDCENTER_MAIL", "mail") -- word inserted into the status line, one item | short | in game mail
-ZO_CreateStringId("FURYSCOMMANDCENTER_MAILS", "mails") -- word inserted into the status line, several items | short | in game mail
+ZO_CreateStringId("FURYSCOMMANDCENTER_N_UNREAD_MAIL", "%d unread mail") -- tile status line, one mail: %d count (1) | ~45 chars | in game mail
+ZO_CreateStringId("FURYSCOMMANDCENTER_N_UNREAD_MAILS", "%d unread mails") -- tile status line, several mails: %d count | ~45 chars | in game mail
 ZO_CreateStringId("FURYSCOMMANDCENTER_MAIL_YOU_HAVEN_T_OPENED_YET", "Mail you haven't opened yet. Click to open your mail.") -- tile tooltip | long, wraps | in game mail
 ZO_CreateStringId("FURYSCOMMANDCENTER_RIDING_LESSON_READY", "Riding lesson ready") -- tile name and Bridge timeline row | ~30 chars, also after Tile: in a checkbox | riding skill training
 ZO_CreateStringId("FURYSCOMMANDCENTER_NO_RIDING_LESSON_YET", "No riding lesson yet") -- tile status line | ~45 chars | riding skill training
 ZO_CreateStringId("FURYSCOMMANDCENTER_THIS_CHARACTER_CAN_TAKE_ITS_NEXT", "This character can take its next riding lesson at a stablemaster.") -- tile tooltip | long, wraps | riding skill training at a stablemaster
 ZO_CreateStringId("FURYSCOMMANDCENTER_SKILL_POINTS_TO_SPEND", "Skill points to spend") -- built in tile name (Bridge row, strip tooltip, Tile: checkbox) | ~30 chars | unspent skill points
 ZO_CreateStringId("FURYSCOMMANDCENTER_EVERY_SKILL_POINT_SPENT", "Every skill point spent") -- tile status line | ~45 chars | skill points
-ZO_CreateStringId("FURYSCOMMANDCENTER_SKILL_TO_SPEND", "%d skill %s to spend") -- tile status line: count, point/points | ~45 chars | skill points
-ZO_CreateStringId("FURYSCOMMANDCENTER_POINT", "point") -- word inserted into the status line, one item | short | skill points
-ZO_CreateStringId("FURYSCOMMANDCENTER_POINTS", "points") -- word inserted into the status line, several items | short | skill points
+ZO_CreateStringId("FURYSCOMMANDCENTER_N_SKILL_POINT_TO_SPEND", "%d skill point to spend") -- tile status line, one point: %d count (1) | ~45 chars | skill points
+ZO_CreateStringId("FURYSCOMMANDCENTER_N_SKILL_POINTS_TO_SPEND", "%d skill points to spend") -- tile status line, several points: %d count | ~45 chars | skill points
 ZO_CreateStringId("FURYSCOMMANDCENTER_SKILL_POINTS_THIS_CHARACTER_HASN_T", "Skill points this character hasn't spent yet. Click to open Skills.") -- tile tooltip | long, wraps | skill points
 ZO_CreateStringId("FURYSCOMMANDCENTER_BUILT_IN_TILES_THAT_NEED_NO", "Built-in tiles that need no other addon. Pick them in Settings > Addons > Fury's Command Center.") -- about text on the Command Center card (Addons tab) | long, wraps | built in tiles
 ZO_CreateStringId("FURYSCOMMANDCENTER_URGENT", "Urgent") -- level badge word in Bridge rows | tight, ~10 chars | priority of an item that needs you
@@ -53,14 +49,11 @@ ZO_CreateStringId("FURYSCOMMANDCENTER_TO_DO", "To do") -- level badge word in Br
 ZO_CreateStringId("FURYSCOMMANDCENTER_TO_DO_YOURS_TO_DO_WHEN", "To do: yours to do when you get to it.") -- tooltip on the To do badge | long, wraps | priority levels
 ZO_CreateStringId("FURYSCOMMANDCENTER_GOOD_TO_KNOW_NOTHING_IS_WRONG", "Good to know: nothing is wrong and nothing is waiting.") -- tooltip on the info icon of low priority rows | long, wraps | priority levels
 ZO_CreateStringId("FURYSCOMMANDCENTER_UNDER_1M", "under 1m") -- time span value in Bridge | tight, ~10 chars | countdown shorter than a minute
-ZO_CreateStringId("FURYSCOMMANDCENTER_IN", "in ") -- fragment: in .. 3h 12m (countdown) | tight, keep short | Bridge timeline times
-ZO_CreateStringId("FURYSCOMMANDCENTER_GOLD", "Gold") -- stat label in the Bridge top row | tight, ~10 chars | gold carried plus banked
-ZO_CreateStringId("FURYSCOMMANDCENTER_GOLD_ON_THIS_CHARACTER", "Gold on this character (") -- fragment: X .. carried gold .. Y .. banked gold .. ). (tooltip) | long, wraps | gold
-ZO_CreateStringId("FURYSCOMMANDCENTER_AND_IN_YOUR_BANK", ") and in your bank (") -- fragment: middle piece of the gold tooltip, between carried and banked gold | long, wraps | gold
+ZO_CreateStringId("FURYSCOMMANDCENTER_IN_TIME", "in <<1>>") -- countdown in a Bridge timeline row, <<1>> = time span like 3h 12m | tight, keep short | Bridge timeline times
+ZO_CreateStringId("FURYSCOMMANDCENTER_GOLD_ON_THIS_CHARACTER_AND_IN_YOUR_BANK", "Gold on this character (<<1>>) and in your bank (<<2>>).") -- tooltip on the Gold stat, <<1>> carried gold, <<2>> banked gold | long, wraps | gold
 ZO_CreateStringId("FURYSCOMMANDCENTER_BAG", "Bag") -- stat label in the Bridge top row | tight, ~10 chars | inventory slots
-ZO_CreateStringId("FURYSCOMMANDCENTER_OF", " of ") -- fragment: used .. of .. size (e.g. 120 of 180) | tight, keep short | bag and bank slots
+ZO_CreateStringId("FURYSCOMMANDCENTER_N_OF_N", "<<1>> of <<2>>") -- Bag and Bank stat value, <<1>> used slots, <<2>> all slots (e.g. 120 of 180) | tight, keep short | bag and bank slots
 ZO_CreateStringId("FURYSCOMMANDCENTER_BAG_SLOTS_USED_ON_THIS_CHARACTER", "Bag slots used on this character.") -- tooltip on the Bag stat | long, wraps | inventory slots
-ZO_CreateStringId("FURYSCOMMANDCENTER_BANK", "Bank") -- stat label in the Bridge top row | tight, ~10 chars | bank slots
 ZO_CreateStringId("FURYSCOMMANDCENTER_BANK_SLOTS_USED_ON_THIS_ACCOUNT", "Bank slots used on this account.") -- tooltip on the Bank stat | long, wraps | bank slots (account wide)
 ZO_CreateStringId("FURYSCOMMANDCENTER_DAILY_RESET_IN", "Daily reset in") -- stat label in the Bridge top row, a time follows | ~20 chars | daily server reset
 ZO_CreateStringId("FURYSCOMMANDCENTER_TIME_UNTIL_WRITS_DAILY_QUESTS_AND", "Time until writs, daily quests and daily endeavors start over.") -- tooltip on the daily reset stat | long, wraps | crafting writs, daily quests, endeavors
@@ -68,24 +61,22 @@ ZO_CreateStringId("FURYSCOMMANDCENTER_WEEKLY_RESET_IN", "Weekly reset in") -- st
 ZO_CreateStringId("FURYSCOMMANDCENTER_TIME_UNTIL_THE_WEEKLY_ENDEAVORS_START", "Time until the weekly endeavors start over.") -- tooltip on the weekly reset stat | long, wraps | weekly endeavors
 ZO_CreateStringId("FURYSCOMMANDCENTER_TRADER_CHANGE_IN", "Trader change in") -- stat label in the Bridge top row, a time follows | ~20 chars | guild trader (kiosk) bids week
 ZO_CreateStringId("FURYSCOMMANDCENTER_TIME_UNTIL_THE_GUILD_TRADERS_CHANGE", "Time until the guild traders change hands.") -- tooltip on the trader change stat | long, wraps | guild traders (kiosks) change owners
-ZO_CreateStringId("FURYSCOMMANDCENTER_OPEN", "Open") -- text link on an addon card (48 px) and default tile action button | tight, ~6 chars | opening an addon
-ZO_CreateStringId("FURYSCOMMANDCENTER_RESEARCH_DONE", "Research done: ") -- fragment: X .. trait name (Coming up timeline row) | ~40 chars | crafting trait research
+ZO_CreateStringId("FURYSCOMMANDCENTER_RESEARCH_DONE_LINE", "Research done: <<C:1>>") -- Coming up timeline row title, <<C:1>> = research line (e.g. Axe) | ~40 chars | crafting trait research
 ZO_CreateStringId("FURYSCOMMANDCENTER_DAILY_RESET", "Daily reset") -- Coming up timeline row title | ~30 chars | daily server reset
 ZO_CreateStringId("FURYSCOMMANDCENTER_WRITS_DAILY_QUESTS_DAILY_ENDEAVORS", "Writs, daily quests, daily endeavors") -- Coming up timeline row subtitle | ~45 chars, small font | crafting writs, dailies, endeavors
 ZO_CreateStringId("FURYSCOMMANDCENTER_WEEKLY_RESET", "Weekly reset") -- Coming up timeline row title | ~30 chars | weekly reset
 ZO_CreateStringId("FURYSCOMMANDCENTER_WEEKLY_ENDEAVORS", "Weekly endeavors") -- Coming up timeline row subtitle | ~45 chars, small font | weekly endeavors
 ZO_CreateStringId("FURYSCOMMANDCENTER_GUILD_TRADERS_CHANGE", "Guild traders change") -- Coming up timeline row title | ~30 chars | guild trader (kiosk) change
 ZO_CreateStringId("FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_THE_ADDONS", "/fury opens this window. The Addons tab has a card for each of your Fury addons.") -- one line text at the top of the Bridge tab | long, wraps | first use hint
-ZO_CreateStringId("FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED", "Since you last looked (") -- fragment: X .. 3h ago .. ):  then the rest of the sentence | long, wraps | inbox summary
-ZO_CreateStringId("FURYSCOMMANDCENTER_TURN_ON_THE_INBOX_IN_SETTINGS", "turn on the inbox in Settings > Addons > Fury's Command Center > Inbox to see here what happened while you were away.") -- fragment: after Since you last looked (..): | long, wraps | inbox summary, settings path
-ZO_CreateStringId("FURYSCOMMANDCENTER_NOTHING_NEW", "nothing new.") -- fragment: after Since you last looked (..): | long, wraps | inbox summary
-ZO_CreateStringId("FURYSCOMMANDCENTER_NEW_MESSAGE", " new message") -- fragment: number .. X (one message) | long, wraps | inbox summary
-ZO_CreateStringId("FURYSCOMMANDCENTER_NEW_MESSAGES", " new messages") -- fragment: number .. X (several messages) | long, wraps | inbox summary
-ZO_CreateStringId("FURYSCOMMANDCENTER_URGENT_2", " urgent") -- fragment: , number .. X (how many of them are urgent) | long, wraps | inbox summary
-ZO_CreateStringId("FURYSCOMMANDCENTER_THEY_ARE_ON_THE_INBOX_TAB", ". They are on the Inbox tab.") -- fragment: ends the inbox summary sentence | long, wraps | inbox summary
+ZO_CreateStringId("FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_TURN_ON_THE_INBOX", "Since you last looked (<<1>>): turn on the inbox in Settings > Addons > Fury's Command Center > Inbox to see here what happened while you were away.") -- one line at the top of the Bridge tab, inbox off; <<1>> = time ago (e.g. 3h ago) | long, wraps | inbox summary, settings path
+ZO_CreateStringId("FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_NOTHING_NEW", "Since you last looked (<<1>>): nothing new.") -- one line at the top of the Bridge tab, no new messages; <<1>> = time ago | long, wraps | inbox summary
+ZO_CreateStringId("FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE", "Since you last looked (<<1>>): 1 new message. They are on the Inbox tab.") -- one line at the top of the Bridge tab, one new message; <<1>> = time ago | long, wraps | inbox summary
+ZO_CreateStringId("FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_1_NEW_MESSAGE_1_URGENT", "Since you last looked (<<1>>): 1 new message, 1 urgent. They are on the Inbox tab.") -- one line at the top of the Bridge tab, one new message and it is urgent; <<1>> = time ago | long, wraps | inbox summary
+ZO_CreateStringId("FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES", "Since you last looked (<<1>>): <<2>> new messages. They are on the Inbox tab.") -- one line at the top of the Bridge tab; <<1>> = time ago, <<2>> = number of new messages (2 or more) | long, wraps | inbox summary
+ZO_CreateStringId("FURYSCOMMANDCENTER_SINCE_YOU_LAST_LOOKED_N_NEW_MESSAGES_N_URGENT", "Since you last looked (<<1>>): <<2>> new messages, <<3>> urgent. They are on the Inbox tab.") -- one line at the top of the Bridge tab; <<1>> = time ago, <<2>> = new messages (2 or more), <<3>> = how many of them are urgent | long, wraps | inbox summary
 ZO_CreateStringId("FURYSCOMMANDCENTER_CLICK_TO_OPEN", "\nClick to open.") -- tooltip last line, starts with a line break | wraps | Bridge rows and inbox lines
-ZO_CreateStringId("FURYSCOMMANDCENTER_OPENS", "Opens ") -- fragment: joined as X .. addon or tile name .. . or .. in .. addon | tooltip, wraps | opening an addon
-ZO_CreateStringId("FURYSCOMMANDCENTER_IN_2", " in ") -- fragment: Opens .. tile name .. X .. addon name . (tooltip on a row button) | long, wraps | Bridge rows
+ZO_CreateStringId("FURYSCOMMANDCENTER_OPENS_TILE_IN_ADDON", "Opens <<1>> in <<2>>.") -- tooltip on a Bridge row button, <<1>> = tile name, <<2>> = addon name | long, wraps | Bridge rows
+ZO_CreateStringId("FURYSCOMMANDCENTER_OPENS_NAME", "Opens <<1>>.") -- tooltip on an addon card Open link and a strip tile, <<1>> = addon or tile name | tooltip, wraps | opening an addon
 ZO_CreateStringId("FURYSCOMMANDCENTER_NEEDS_YOU", "Needs you") -- section header in the Bridge tab | ~25 chars, header font | items that need you
 ZO_CreateStringId("FURYSCOMMANDCENTER_ALL_CLEAR_NOTHING_NEEDS_YOU_RIGHT", "All clear. Nothing needs you right now.") -- one line in the Bridge tab when the list is empty | ~50 chars | items that need you
 ZO_CreateStringId("FURYSCOMMANDCENTER_GOOD_TO_KNOW", "Good to know") -- section header in the Bridge tab | ~25 chars, header font | low priority notes
@@ -93,9 +84,9 @@ ZO_CreateStringId("FURYSCOMMANDCENTER_COMING_UP", "Coming up") -- section header
 ZO_CreateStringId("FURYSCOMMANDCENTER_NEXT_7_DAYS", "next 7 days") -- small note beside the Coming up header | ~15 chars, small font | upcoming timers
 ZO_CreateStringId("FURYSCOMMANDCENTER_NOTHING_ON_THE_CLOCK_IN_THE", "Nothing on the clock in the next 7 days.") -- one line in the Bridge tab when the timeline is empty | ~50 chars | upcoming timers
 ZO_CreateStringId("FURYSCOMMANDCENTER_N1_THING", "1 thing") -- count beside the Needs you header | ~30 chars, small font | items that need you
-ZO_CreateStringId("FURYSCOMMANDCENTER_THINGS_MOST_URGENT_FIRST", " things, most urgent first") -- fragment: number .. X, beside the Needs you header | ~30 chars, small font | items that need you
-ZO_CreateStringId("FURYSCOMMANDCENTER_AND", "and ") -- fragment: X .. number .. more on the Addons tab | ~40 chars, small font | overflow line in Bridge lists
-ZO_CreateStringId("FURYSCOMMANDCENTER_MORE_ON_THE_ADDONS_TAB", " more on the Addons tab") -- fragment: and .. number .. X | ~40 chars, small font | overflow line in Bridge lists
+ZO_CreateStringId("FURYSCOMMANDCENTER_N_THINGS_MOST_URGENT_FIRST", "<<1>> things, most urgent first") -- count beside the Needs you header, <<1>> = number (2 or more) | ~30 chars, small font | items that need you
+ZO_CreateStringId("FURYSCOMMANDCENTER_AND_N_MORE_ON_THE_ADDONS_TAB", "and <<1>> more on the Addons tab") -- overflow line under a Bridge list, <<1>> = number | ~40 chars, small font | overflow line in Bridge lists
+ZO_CreateStringId("FURYSCOMMANDCENTER_N_MORE_ON_THE_ADDONS_TAB", "<<1>> more on the Addons tab") -- overflow note beside the Good to know header when no row fits, <<1>> = number | ~40 chars, small font | overflow line in Bridge lists
 ZO_CreateStringId("FURYSCOMMANDCENTER_STRIP_AND_TILE_SETTINGS", "Strip and tile settings") -- right-click menu entry on the strip | ~40 chars, menu widens | strip settings
 ZO_CreateStringId("FURYSCOMMANDCENTER_UNLOCK_THE_STRIP", "Unlock the strip") -- right-click menu entry on the strip | ~40 chars, menu widens | moving the strip
 ZO_CreateStringId("FURYSCOMMANDCENTER_LOCK_THE_STRIP_IN_PLACE", "Lock the strip in place") -- LAM checkbox label, also in the guide | ~45 chars, wraps | strip position
@@ -104,17 +95,16 @@ ZO_CreateStringId("FURYSCOMMANDCENTER_ONE_ICON_PER_ADDON", "One icon per addon")
 ZO_CreateStringId("FURYSCOMMANDCENTER_MAKE_IT_A_COLUMN", "Make it a column") -- right-click menu entry on the strip (toggle, vertical layout) | ~40 chars | strip layout
 ZO_CreateStringId("FURYSCOMMANDCENTER_MAKE_IT_A_ROW", "Make it a row") -- right-click menu entry on the strip (toggle, horizontal layout) | ~40 chars | strip layout
 ZO_CreateStringId("FURYSCOMMANDCENTER_HIDE_THE_STRIP_FURY_STRIP_BRINGS", "Hide the strip (/fury strip brings it back)") -- right-click menu entry on the strip | ~45 chars, menu widens | hiding the strip, slash command
-ZO_CreateStringId("FURYSCOMMANDCENTER_OPEN_2", "Open ") -- fragment: joined as X .. addon name, right-click menu entry | ~40 chars | opening an addon
-ZO_CreateStringId("FURYSCOMMANDCENTER_SETTINGS", " settings") -- fragment: joined as addon name .. X, right-click menu entry | ~40 chars | addon settings
+ZO_CreateStringId("FURYSCOMMANDCENTER_OPEN_ADDON", "Open <<1>>") -- right-click menu entry on the strip, <<1>> = addon name | ~40 chars | opening an addon
+ZO_CreateStringId("FURYSCOMMANDCENTER_ADDON_SETTINGS", "<<1>> settings") -- right-click menu entry on the strip, <<1>> = addon name | ~40 chars | addon settings
 ZO_CreateStringId("FURYSCOMMANDCENTER_TAKE_THIS_BUTTON_OFF_THE_STRIP", "Take this button off the strip") -- right-click menu entry on a strip button | ~40 chars, menu widens | strip buttons
-ZO_CreateStringId("FURYSCOMMANDCENTER_OPEN_3", "Open: ") -- fragment: joined as X .. tile name, right-click menu entry | ~40 chars | opening a tile
+ZO_CreateStringId("FURYSCOMMANDCENTER_OPEN_TILE", "Open: <<1>>") -- right-click menu entry on a strip tile, <<1>> = tile name | ~40 chars | opening a tile
 ZO_CreateStringId("FURYSCOMMANDCENTER_TAKE_THIS_TILE_OFF_THE_STRIP", "Take this tile off the strip") -- right-click menu entry on a strip tile | ~40 chars, menu widens | strip tiles
 ZO_CreateStringId("FURYSCOMMANDCENTER_FURY_S_COMMAND_CENTER", "Fury's Command Center|r") -- tooltip title on the strip icon, ends a color code | one line | addon name, do not translate
 ZO_CreateStringId("FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_IT_RIGHT_CLICK", "Left-click opens it, right-click for the strip's options.") -- tooltip line on the Command Center strip icon | wraps | strip mouse actions
 ZO_CreateStringId("FURYSCOMMANDCENTER_DRAG_THE_VIOLET_LINE_TO_MOVE", "Drag the violet line to move the strip.") -- tooltip line on the Command Center strip icon | wraps | moving the strip
-ZO_CreateStringId("FURYSCOMMANDCENTER_UNREAD_IN_THE_INBOX_CLICK_TO", "%d unread %s in the inbox (click to read):") -- tooltip line, %d count and %s = message or messages | wraps | unread inbox messages
-ZO_CreateStringId("FURYSCOMMANDCENTER_MESSAGE", "message") -- fragment: singular word filled into %d unread %s | short | inbox messages
-ZO_CreateStringId("FURYSCOMMANDCENTER_MESSAGES", "messages") -- fragment: plural word filled into %d unread %s | short | inbox messages
+ZO_CreateStringId("FURYSCOMMANDCENTER_N_UNREAD_MESSAGE_IN_THE_INBOX", "%d unread message in the inbox (click to read):") -- tooltip line on the Command Center strip icon, one message: %d count (1) | wraps | unread inbox messages
+ZO_CreateStringId("FURYSCOMMANDCENTER_N_UNREAD_MESSAGES_IN_THE_INBOX", "%d unread messages in the inbox (click to read):") -- tooltip line on the Command Center strip icon, several messages: %d count | wraps | unread inbox messages
 ZO_CreateStringId("FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_2", "Left-click opens, right-click for more.") -- hint line at the foot of a strip pop-out and tooltip | ~45 chars, wraps | strip mouse actions
 ZO_CreateStringId("FURYSCOMMANDCENTER_LEFT_CLICK_OPENS_RIGHT_CLICK_FOR_3", "Left-click opens, right-click for settings, Shift+click for more.") -- hint line at the foot of a strip pop-out and tooltip | wraps | strip mouse actions
 ZO_CreateStringId("FURYSCOMMANDCENTER_ON", "on") -- value inserted into a status sentence (on/off) | short | settings state
@@ -124,10 +114,9 @@ ZO_CreateStringId("FURYSCOMMANDCENTER_HIDDEN_ACCOUNTS_GOLD_AMOUNTS_AND_YOUR", "H
 ZO_CreateStringId("FURYSCOMMANDCENTER_LEFT_CLICK_TO_HIDE_HIDDEN_ACCOUNTS", "Left-click to hide hidden accounts, gold amounts and your private addons in every Fury addon, for classes and screen sharing.") -- tooltip text on the Stealth button, mode off | wraps | Stealth mode for classes and screen sharing
 ZO_CreateStringId("FURYSCOMMANDCENTER_RIGHT_CLICK_FOR_THE_STRIP_S", "\nRight-click for the strip's options. Its key: Controls > Fury's Addons. /fury stealth does the same.") -- tooltip text on the Stealth button, starts with a line break | wraps | Stealth mode keybind, slash command
 ZO_CreateStringId("FURYSCOMMANDCENTER_N1_NEEDS_YOU", "1 needs you") -- state label top right of addon card and pop-out | ~15 chars | count of things that need attention
-ZO_CreateStringId("FURYSCOMMANDCENTER_NEED_YOU", " need you") -- fragment: joined as number .. X, state label on card | ~15 chars | count of things that need attention
+ZO_CreateStringId("FURYSCOMMANDCENTER_N_NEED_YOU", "<<1>> need you") -- state label top right of addon card and pop-out, <<1>> = number (2 or more) | ~15 chars | count of things that need attention
 ZO_CreateStringId("FURYSCOMMANDCENTER_ALL_CLEAR", "All clear") -- state label top right of addon card and pop-out, nothing needs you | ~15 chars | tile status
-ZO_CreateStringId("FURYSCOMMANDCENTER_AND_2", "And ") -- fragment: X .. number .. more in the Command Center window .. hint | footer, wraps | strip pop-out
-ZO_CreateStringId("FURYSCOMMANDCENTER_MORE_IN_THE_COMMAND_CENTER_WINDOW", " more in the Command Center window. ") -- fragment: And .. number .. X .. click hint | footer, wraps | strip pop-out
+ZO_CreateStringId("FURYSCOMMANDCENTER_AND_N_MORE_IN_THE_COMMAND_CENTER_WINDOW", "And <<1>> more in the Command Center window. <<2>>") -- footer of a strip pop-out, <<1>> = number, <<2>> = the click hint line | footer, wraps | strip pop-out
 ZO_CreateStringId("FURYSCOMMANDCENTER_STRIP_ON_FURY_STRIP_HIDES_IT", "Strip on. /fury strip hides it again.") -- chat line | no limit | showing the strip, slash command
 ZO_CreateStringId("FURYSCOMMANDCENTER_STRIP_OFF_FURY_STRIP_OR_THE", "Strip off. /fury strip, or the Command Center's settings, bring it back.") -- chat line | no limit | hiding the strip, slash command
 ZO_CreateStringId("FURYSCOMMANDCENTER_TEST_TILES", "Test tiles") -- addon name of the demo tiles, card title and tooltip | ~25 chars | demo tiles
@@ -140,11 +129,9 @@ ZO_CreateStringId("FURYSCOMMANDCENTER_GOOD_NEWS", "Good news") -- demo tile name
 ZO_CreateStringId("FURYSCOMMANDCENTER_A_TEST_TILE_LEFT_CLICK_ADDS", "A test tile. Left-click adds 1.") -- tooltip on a demo tile | wraps | demo tiles
 ZO_CreateStringId("FURYSCOMMANDCENTER_FOUR_TEST_TILES_ARE_ON_THE", "Four test tiles are on the strip. They are gone after a reload.") -- chat line | no limit | demo tiles
 ZO_CreateStringId("FURYSCOMMANDCENTER_NOTHING_TO_REPORT_FROM_THIS_ADDON", "Nothing to report from this addon yet: it will show its alerts here once it is updated.") -- text on an addon card | wraps, card width | addon cards
-ZO_CreateStringId("FURYSCOMMANDCENTER_SETTINGS_2", "Settings") -- text link on an addon card (72 px) | tight, ~9 chars | addon settings
-ZO_CreateStringId("FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF", "Opens the settings of ") -- fragment: tooltip joined as X .. addon name .. . | wraps | addon settings
+ZO_CreateStringId("FURYSCOMMANDCENTER_OPENS_THE_SETTINGS_OF_ADDON", "Opens the settings of <<1>>.") -- tooltip on the Settings link of an addon card, <<1>> = addon name | wraps | addon settings
 ZO_CreateStringId("FURYSCOMMANDCENTER_GET_IT", "Get it") -- small button on a card for a Fury addon you do not have | tight, ~8 chars | downloading addons
-ZO_CreateStringId("FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF", "Opens the ESOUI page of ") -- fragment: tooltip joined as X .. addon name .. in your web browser... | wraps | downloading addons
-ZO_CreateStringId("FURYSCOMMANDCENTER_IN_YOUR_WEB_BROWSER_THE_GAME", " in your web browser (the game asks first). In Minion, search for ") -- fragment: tooltip joined as Opens the ESOUI page of .. name .. X .. name | wraps | downloading addons, Minion
+ZO_CreateStringId("FURYSCOMMANDCENTER_OPENS_THE_ESOUI_PAGE_OF_ADDON", "Opens the ESOUI page of <<1>> in your web browser (the game asks first). In Minion, search for <<1>>.") -- tooltip on the Get it button, <<1>> = addon name (twice) | wraps | downloading addons, Minion
 ZO_CreateStringId("FURYSCOMMANDCENTER_NO_FURY_ADDON_HAS_PUT_ITSELF", "No Fury addon has put itself here yet. They will once they are updated.") -- text in the Addons tab when the list is empty | wraps | addon cards
 ZO_CreateStringId("FURYSCOMMANDCENTER_FURY_OPENS_THIS_WINDOW_FURY_STRIP", "/fury opens this window, /fury strip shows or hides the strip, /fury demo puts test tiles on it. Keys for both: Controls > Fury's Addons.") -- help text at the bottom of the Addons tab | wraps | slash commands, keybinds
 ZO_CreateStringId("FURYSCOMMANDCENTER_MARK_ALL_READ", "Mark all read") -- small button in the Inbox tab | tight, ~14 chars (font shrinks) | inbox of addon messages
@@ -157,13 +144,12 @@ ZO_CreateStringId("FURYSCOMMANDCENTER_CLEAR", "Clear") -- confirm dialog button 
 ZO_CreateStringId("FURYSCOMMANDCENTER_ALL_ADDONS", "All addons") -- drop-down choice in the Inbox tab filter | ~20 chars | inbox filter by addon
 ZO_CreateStringId("FURYSCOMMANDCENTER_ADDON", "Addon: ") -- fragment: drop-down label prefix, joined as X .. chosen addon | tight | inbox filter by addon
 ZO_CreateStringId("FURYSCOMMANDCENTER_WHICH_ADDONS_MESSAGES_TO_SHOW", "Which addons' messages to show.") -- drop-down tooltip | wraps | inbox filter by addon
-ZO_CreateStringId("FURYSCOMMANDCENTER_SEARCH", "Search") -- search box placeholder (220 px) | ~20 chars | inbox search
 ZO_CreateStringId("FURYSCOMMANDCENTER_TYPE_PART_OF_A_MESSAGE_OR", "Type part of a message or an addon's name to show only those messages.") -- search box tooltip | wraps | inbox search
 ZO_CreateStringId("FURYSCOMMANDCENTER_THE_INBOX_IS_TURNED_OFF_TURN", "The inbox is turned off. Turn on \"Keep messages from your Fury addons\" in Settings > Addons > Fury's Command Center > Inbox: your Fury addons then leave a line here when something happens, like an automatic demotion, a watched player joining or research done, so you can catch up on what happened while you weren't looking.") -- intro text in the Inbox tab | long, wraps | inbox off, settings path
 ZO_CreateStringId("FURYSCOMMANDCENTER_NO_MESSAGES_YET_YOUR_FURY_ADDONS", "No messages yet. Your Fury addons leave a line here when something happens.") -- intro text in the Inbox tab | wraps | empty inbox
 ZO_CreateStringId("FURYSCOMMANDCENTER_NO_MESSAGE_FITS_THE_ADDON_PICK", "No message fits the Addon pick and the search box.") -- intro text in the Inbox tab | wraps | inbox filter and search
 ZO_CreateStringId("FURYSCOMMANDCENTER_WHAT_HAPPENED_NEWEST_FIRST_CLICK_A", "What happened, newest first. Click a line to open it. Kept for 14 days, at most 100.") -- intro text in the Inbox tab | wraps | inbox of addon messages
-ZO_CreateStringId("FURYSCOMMANDCENTER_ON_2", "\nOn ") -- fragment: tooltip joined as line break On .. @account or character | wraps | which account a message came from
+ZO_CreateStringId("FURYSCOMMANDCENTER_ON_ACCOUNT", "\nOn %s") -- tooltip line of an inbox row, starts with a line break; %s = @account or character the message came from | wraps | which account a message came from
 ZO_CreateStringId("FURYSCOMMANDCENTER_INBOX", "Inbox (%d)") -- window tab label with unread count (110 px) | tight, ~14 chars (font may shrink) | inbox tab
 ZO_CreateStringId("FURYSCOMMANDCENTER_INBOX_2", "Inbox") -- window tab label (110 px), also used elsewhere | tight, ~12 chars | inbox tab
 ZO_CreateStringId("FURYSCOMMANDCENTER_OPENS_SETTINGS_ADDONS_FURY_S_COMMAND", "Opens Settings > Addons > Fury's Command Center: the strip, the inbox, and which buttons and tiles are on the strip.") -- tooltip of the gear button in the window title bar | wraps | Command Center settings
@@ -173,12 +159,10 @@ ZO_CreateStringId("FURYSCOMMANDCENTER_WHAT_NEEDS_YOU_ACROSS_ALL_YOUR", "What nee
 ZO_CreateStringId("FURYSCOMMANDCENTER_ADDONS", "Addons") -- window tab label (110 px) | tight, ~12 chars | addon cards
 ZO_CreateStringId("FURYSCOMMANDCENTER_YOUR_FURY_ADDONS_WHAT_EACH_ONE", "Your Fury addons: what each one has for you, Open and Settings. Then the Fury addons you don't have yet.") -- tooltip of the Addons tab | wraps | addon cards
 ZO_CreateStringId("FURYSCOMMANDCENTER_MESSAGES_FROM_YOUR_FURY_ADDONS_WHAT", "Messages from your Fury addons: what happened while you weren't looking. Turned on in Settings > Addons > Fury's Command Center > Inbox.") -- tooltip of the Inbox tab | wraps | inbox of addon messages, settings path
-ZO_CreateStringId("FURYSCOMMANDCENTER_TILE", "Tile: ") -- fragment: X .. tile name (LAM checkbox label) | ~45 chars total | tiles on the strip
+ZO_CreateStringId("FURYSCOMMANDCENTER_TILE_NAME", "Tile: <<1>>") -- LAM checkbox label, <<1>> = tile name | ~45 chars total | tiles on the strip
 ZO_CreateStringId("FURYSCOMMANDCENTER_ON_FROM_THE_START", "On from the start.") -- last line of a tile checkbox tooltip | long, wraps | default state
 ZO_CreateStringId("FURYSCOMMANDCENTER_STARTS_TURNED_OFF", "Starts turned off.") -- last line of a tile checkbox tooltip | long, wraps | default state
-ZO_CreateStringId("FURYSCOMMANDCENTER_ONE_PLACE_FOR_ALL_OF_FURY", "One place for all of Fury's addons. /fury opens the window. A small strip where each addon's tiles count what needs you, and a window ") -- LAM description, part 1 of 3 joined | long, wraps | addon overview
-ZO_CreateStringId("FURYSCOMMANDCENTER_WITH_A_CARD_PER_ADDON_THE", "with a card per addon. The strip and its most useful tiles are on from the start; every other tile and ") -- LAM description, part 2 of 3 joined | long, wraps | addon overview
-ZO_CreateStringId("FURYSCOMMANDCENTER_THE_INBOX_START_TURNED_OFF_NEW", "the inbox start turned off. New here? Start here walks you through the first setup.") -- LAM description, part 3 of 3 joined | long, wraps | addon overview
+ZO_CreateStringId("FURYSCOMMANDCENTER_ONE_PLACE_FOR_ALL_OF_FURY_S_ADDONS", "One place for all of Fury's addons. /fury opens the window. A small strip where each addon's tiles count what needs you, and a window with a card per addon. The strip and its most useful tiles are on from the start; every other tile and the inbox start turned off. New here? Start here walks you through the first setup.") -- LAM description at the top of the settings | long, wraps | addon overview
 ZO_CreateStringId("FURYSCOMMANDCENTER_START_HERE", "Start here") -- LAM button, half width | ~14 chars, cut off | opens the setup guide
 ZO_CreateStringId("FURYSCOMMANDCENTER_A_SHORT_GUIDE_THROUGH_THE_FIRST", "A short guide through the first setup: the strip, its tiles, Stealth mode and how to use it.\n(also /fury start)") -- LAM button tooltip | long, wraps | setup guide
 ZO_CreateStringId("FURYSCOMMANDCENTER_OPEN_THE_COMMAND_CENTER", "Open the Command Center") -- LAM button, half width (English is already 23 chars) | ~14-23 chars, cut off | opens the window
@@ -217,9 +201,7 @@ ZO_CreateStringId("FURYSCOMMANDCENTER_ONE_SETTING_FOR_ALL_OF_FURY", "One setting
 ZO_CreateStringId("FURYSCOMMANDCENTER_N24_HOUR_CLOCK", "24-hour clock") -- LAM checkbox label | ~45 chars, wraps | clock format
 ZO_CreateStringId("FURYSCOMMANDCENTER_WITH_THIS_ON_EVERY_FURY_ADDON", "With this on, every Fury addon writes times as 15:05. Off: 3:05 PM. Open windows show it the next time they redraw. Exports keep their own form. Starts turned off.") -- LAM checkbox tooltip | long, wraps | clock format
 ZO_CreateStringId("FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_2", "Click to show or hide the settings of the inbox.") -- LAM submenu tooltip | long, wraps | inbox settings
-ZO_CreateStringId("FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_NOW", "Tiles count what needs you now; the inbox keeps what happened while you weren't looking: an automatic demotion, ") -- LAM description, part 1 of 3 joined | long, wraps | inbox (addon message log)
-ZO_CreateStringId("FURYSCOMMANDCENTER_A_WATCHED_PLAYER_JOINING_RESEARCH_DONE", "a watched player joining, research done. The Command Center's icon on the strip shows how many are unread. ") -- LAM description, part 2 of 3 joined | long, wraps | inbox (addon message log)
-ZO_CreateStringId("FURYSCOMMANDCENTER_KEPT_FOR_14_DAYS_AT_MOST", "Kept for 14 days, at most 100.") -- LAM description, part 3 of 3 joined | long, wraps | inbox (addon message log)
+ZO_CreateStringId("FURYSCOMMANDCENTER_TILES_COUNT_WHAT_NEEDS_YOU_NOW_THE_INBOX_KEEPS", "Tiles count what needs you now; the inbox keeps what happened while you weren't looking: an automatic demotion, a watched player joining, research done. The Command Center's icon on the strip shows how many are unread. Kept for 14 days, at most 100.") -- LAM description in the Inbox box | long, wraps | inbox (addon message log)
 ZO_CreateStringId("FURYSCOMMANDCENTER_KEEP_MESSAGES_FROM_YOUR_FURY_ADDONS", "Keep messages from your Fury addons") -- LAM checkbox label, also in the guide | ~45 chars, wraps | inbox
 ZO_CreateStringId("FURYSCOMMANDCENTER_WITH_THIS_ON_YOUR_FURY_ADDONS", "With this on, your Fury addons leave a line in the Inbox tab when something happens. Off: nothing is kept. Starts turned off.") -- LAM checkbox tooltip | long, wraps | inbox
 ZO_CreateStringId("FURYSCOMMANDCENTER_OPEN_THE_INBOX", "Open the inbox") -- LAM button, half width | ~14-20 chars, cut off | opens the inbox
@@ -241,14 +223,12 @@ ZO_CreateStringId("FURYSCOMMANDCENTER_WHAT_IT_CAN_T_HIDE", "What it can't hide")
 ZO_CreateStringId("FURYSCOMMANDCENTER_CHECK_THESE_YOURSELF_BEFORE_YOU_SHARE", "Check these yourself before you share your screen.") -- LAM header tooltip | long, wraps | Stealth mode limits
 ZO_CreateStringId("FURYSCOMMANDCENTER_THE_GAME_S_OWN_SCREENS_GUILD", "The game's own screens (guild roster, friends list, mail, character select, Settings > Addons and the keybindings list), other authors' addons, your chat, and programs outside the game.") -- LAM description | long, wraps | Stealth mode limits, game screens
 ZO_CreateStringId("FURYSCOMMANDCENTER_TILES", "Tiles") -- LAM header | ~40 chars | tiles on the strip
-ZO_CreateStringId("FURYSCOMMANDCENTER_USEFUL_WITH_NO_OTHER_ADDON_EACH", "Useful with no other addon. Each one you turn on shows on the strip and on the Command Center's own card. ") -- LAM description, part 1 of 2 joined | long, wraps | built in tiles
-ZO_CreateStringId("FURYSCOMMANDCENTER_BAG_SPACE_IS_LEFT_OUT_WHILE", "Bag space is left out while Fury's Inventory Ledger is installed, riding and skill points while Fury's Character Tracker is, so nothing shows twice.") -- LAM description, part 2 of 2 joined | long, wraps | built in tiles, other Fury addons
+ZO_CreateStringId("FURYSCOMMANDCENTER_USEFUL_WITH_NO_OTHER_ADDON_BAG_SPACE_IS_LEFT_OUT", "Useful with no other addon. Each one you turn on shows on the strip and on the Command Center's own card. Bag space is left out while Fury's Inventory Ledger is installed, riding and skill points while Fury's Character Tracker is, so nothing shows twice.") -- LAM description in the built-in tiles box | long, wraps | built in tiles, other Fury addons
 ZO_CreateStringId("FURYSCOMMANDCENTER_ITS_BUTTON_WHEN_NO_TILE_SHOWS", "Its button when no tile shows") -- LAM checkbox label inside each addon submenu | ~45 chars, wraps | launcher buttons on the strip
-ZO_CreateStringId("FURYSCOMMANDCENTER_SHOWS_A_PLAIN_BUTTON_FOR", "Shows a plain button for ") -- fragment: X .. addon name .. Y (checkbox tooltip) | long, wraps | launcher buttons
-ZO_CreateStringId("FURYSCOMMANDCENTER_ON_THE_STRIP_WHILE_NONE_OF", " on the strip while none of its tiles is on it (when \"A button for addons with no tile showing\" is on in The strip). Its tiles open it too.") -- fragment: after the addon name (checkbox tooltip) | long, wraps | launcher buttons
+ZO_CreateStringId("FURYSCOMMANDCENTER_SHOWS_A_PLAIN_BUTTON_FOR_ADDON", "Shows a plain button for <<1>> on the strip while none of its tiles is on it (when \"A button for addons with no tile showing\" is on in The strip). Its tiles open it too.") -- LAM checkbox tooltip, <<1>> = addon name; the quoted text is another checkbox label | long, wraps | launcher buttons
 ZO_CreateStringId("FURYSCOMMANDCENTER_BUILT_IN_TILES_NO_OTHER_ADDON", "Built-in tiles (no other addon needed)") -- LAM submenu name | ~40 chars | built in tiles
-ZO_CreateStringId("FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_4", "Click to show or hide the buttons and tiles of ") -- fragment: X .. addon name (or the next text) .. . (submenu tooltip) | long, wraps | tiles per addon
-ZO_CreateStringId("FURYSCOMMANDCENTER_THE_COMMAND_CENTER_ITSELF", "the Command Center itself") -- fragment: follows Click to show or hide the buttons and tiles of | long, wraps | tiles per addon
+ZO_CreateStringId("FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF", "Click to show or hide the buttons and tiles of <<1>>.") -- LAM submenu tooltip, <<1>> = addon name | long, wraps | tiles per addon
+ZO_CreateStringId("FURYSCOMMANDCENTER_CLICK_TO_SHOW_OR_HIDE_THE_BUTTONS_AND_TILES_OF_THE_COMMAND_CENTER", "Click to show or hide the buttons and tiles of the Command Center itself.") -- LAM submenu tooltip of the built-in tiles box | long, wraps | tiles per addon
 ZO_CreateStringId("FURYSCOMMANDCENTER_THIS_GUIDE_TAKES_ABOUT_TWO_MINUTES", "This guide takes about two minutes. You can go Back, Next or Skip at any time. Every switch here is the real one, and every one is also in Command Center settings.") -- note line on the first step of the Start here guide | long, wraps | setup guide
 ZO_CreateStringId("FURYSCOMMANDCENTER_HALFWAY_THERE_THE_STRIP_ALREADY_WORKS", "Halfway there. The strip already works. Everything from here on is extra.") -- note line on the middle step of the Start here guide | long, wraps | setup guide
 ZO_CreateStringId("FURYSCOMMANDCENTER_THAT_S_THE_WHOLE_TOUR_EVERYTHING", "That's the whole tour. Everything you saw is also in Command Center settings, each part in its own box.") -- note line on the last step of the Start here guide | long, wraps | setup guide

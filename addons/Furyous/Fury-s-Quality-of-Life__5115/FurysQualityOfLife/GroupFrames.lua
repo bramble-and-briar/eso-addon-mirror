@@ -197,15 +197,15 @@ function MemberTip(row)
     local display = GetUnitDisplayName(tag)
     local character = zo_strformat("<<1>>", GetUnitName(tag))
     local lines = { "|cFFFFFF" .. ((display and display ~= "") and display or character) .. "|r" }
-    if display and display ~= "" then lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_CHARACTER) .. character end
+    if display and display ~= "" then lines[#lines + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_CHARACTER_NAME_LINE), character) end
     local class = zo_strformat("<<1>>", GetUnitClass(tag))
     local role = GetString("SI_LFGROLE", GetGroupMemberSelectedRole(tag))
-    lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_CLASS) .. class .. GetString(FURYSQUALITYOFLIFE_ROLE_2) .. role .. "."
+    lines[#lines + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_CLASS_ROLE_LINE), class, role)
     local cp = GetUnitChampionPoints(tag)
-    lines[#lines + 1] = (cp and cp > 0) and (GetString(FURYSQUALITYOFLIFE_CHAMPION_POINTS) .. cp) or (GetString(FURYSQUALITYOFLIFE_LEVEL) .. GetUnitLevel(tag))
+    lines[#lines + 1] = (cp and cp > 0) and zo_strformat(GetString(FURYSQUALITYOFLIFE_CHAMPION_POINTS_LINE), tostring(cp)) or zo_strformat(GetString(FURYSQUALITYOFLIFE_LEVEL_LINE), tostring(GetUnitLevel(tag)))
     local current, max = GetUnitPower(tag, COMBAT_MECHANIC_FLAGS_HEALTH)
     if max and max > 0 then
-        lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_HEALTH_2) .. ZO_CommaDelimitNumber(current or 0) .. " / " .. ZO_CommaDelimitNumber(max)
+        lines[#lines + 1] = zo_strformat(GetString(FURYSQUALITYOFLIFE_HEALTH_LINE), ZO_CommaDelimitNumber(current or 0), ZO_CommaDelimitNumber(max))
     end
     local zone = GetUnitZone(tag)
     if zone and zone ~= "" then lines[#lines + 1] = GetString(FURYSQUALITYOFLIFE_ZONE) .. zo_strformat("<<1>>", zone) end
@@ -271,8 +271,8 @@ end
 
 local function LevelText(tag)
     local cp = GetUnitChampionPoints(tag)
-    if cp and cp > 0 then return GetString(FURYSQUALITYOFLIFE_CP) .. cp end
-    return GetString(FURYSQUALITYOFLIFE_LV) .. GetUnitLevel(tag)
+    if cp and cp > 0 then return zo_strformat(GetString(FURYSQUALITYOFLIFE_CP_N), tostring(cp)) end
+    return zo_strformat(GetString(FURYSQUALITYOFLIFE_LV_N), tostring(GetUnitLevel(tag)))
 end
 
 -- 2026.12.12.19 (Albert: "I need to see the members health points"): health points, short:
@@ -344,10 +344,10 @@ local function PaintRow(row)
         row.fill:SetWidth(row.barW)
         row.fill:SetColor(1, 1, 1, 1)
         QOL.Theme.Fade(row.fill, BLACK, BLACK)
-        row.info:SetText(row.isCompanion and (GetString(FURYSQUALITYOFLIFE_DOWN)) or GetString(FURYSQUALITYOFLIFE_DEAD))
+        row.info:SetText(row.isCompanion and (GetString(FURYSQUALITYOFLIFE_DOWN)) or GetString(SI_UNIT_FRAME_STATUS_DEAD))
     elseif row.offline then
         row.fill:SetWidth(0.01)
-        row.info:SetText(GetString(FURYSQUALITYOFLIFE_OFFLINE_2))
+        row.info:SetText(GetString(SI_UNIT_FRAME_STATUS_OFFLINE))
     else
         QOL.Theme.Fade(row.fill, fillColors[1], fillColors[2])
         PaintHealth(row)
@@ -366,7 +366,7 @@ do
         for n = 1, kind[3] do
             local k = #SAMPLE_MEMBERS + 1
             SAMPLE_MEMBERS[k] = { sample = true, role = kind[1], name = "@Sample" .. kind[2] .. n,
-                level = GetString(FURYSQUALITYOFLIFE_CP) .. (2400 - k * 37), pct = health[k], dead = health[k] == 0, leader = k == 1, horn = k == 2 or k == 6,
+                level = zo_strformat(GetString(FURYSQUALITYOFLIFE_CP_N), tostring(2400 - k * 37)), pct = health[k], dead = health[k] == 0, leader = k == 1, horn = k == 2 or k == 6,
                 max = kind[1] == LFG_ROLE_TANK and 46800 or kind[1] == LFG_ROLE_HEAL and 27400 or 23900 }
         end
     end
@@ -400,7 +400,7 @@ local function PaintSample(row, sample)
         row.fill:SetWidth(row.barW)
         row.fill:SetColor(1, 1, 1, 1)
         QOL.Theme.Fade(row.fill, BLACK, BLACK)
-        row.info:SetText(row.isCompanion and (GetString(FURYSQUALITYOFLIFE_DOWN)) or GetString(FURYSQUALITYOFLIFE_DEAD))
+        row.info:SetText(row.isCompanion and (GetString(FURYSQUALITYOFLIFE_DOWN)) or GetString(SI_UNIT_FRAME_STATUS_DEAD))
     else
         QOL.Theme.Fade(row.fill, fillColors[1], fillColors[2])
         row.fill:SetWidth(zo_max(row.barW * sample.pct, 0.01))

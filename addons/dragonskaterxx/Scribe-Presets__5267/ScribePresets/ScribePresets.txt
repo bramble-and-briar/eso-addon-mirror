@@ -1,0 +1,10 @@
+## Title: Scribe Presets
+## Author: local
+## Version: 1.3.0
+## AddOnVersion: 130
+## APIVersion: 101051
+## SavedVariables: ScribePresets_SV
+## Description: Save scribing script combinations and re-scribe one with one click at a Scribing Altar.
+
+ScribePresets.lua
+ScribePresets_UI.lua

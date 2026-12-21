@@ -18,7 +18,7 @@ local TT = FurysTankTools
 
 TT.name    = "FurysTankTools"
 TT.title   = "Fury's Tank Toolset"
-TT.version = "2026.12.19.04"
+TT.version = "2026.12.20.02"
 
 -- Everything a new install starts with. Every feature is off.
 local defaults = {
@@ -193,7 +193,7 @@ function TT.CopyToAllCharacters()
     if not TT.IsPerCharacter() then return end
     TT.Theme.Confirm(GetString(FURYSTANKTOOLS_COPY_TO_ALL_CHARACTERS),
         GetString(FURYSTANKTOOLS_YOUR_CHARACTERS_THAT_USE_THE_SHARED),
-        GetString(FURYSTANKTOOLS_COPY),
+        GetString(SI_UI_ERROR_COPY),
         function()
             for key in pairs(shared) do
                 if not NOT_COPIED[key] and sv[key] == nil then shared[key] = nil end
@@ -418,6 +418,7 @@ local START_SECTIONS = {
       lines = {
           GetString(FURYSTANKTOOLS_A_TANK_TEST_YOU_CAN_SHOW),
           GetString(FURYSTANKTOOLS_PASS_AND_YOU_GET_A_QUALIFICATION),
+          GetString(FURYSTANKTOOLS_SYNERGIES_COUNT_TOO),
           GetString(FURYSTANKTOOLS_KEEP_YOUR_BEST_CARDS_PRESS_KEEP),
           GetString(FURYSTANKTOOLS_TAKE_A_SCREENSHOT_OF_THE_CARD),
       } },
@@ -474,7 +475,7 @@ end
 -- Slash commands
 ------------------------------------------------------------------------------
 local function Help()
-    Say(TT.title .. " v" .. TT.version .. GetString(FURYSTANKTOOLS_COMMANDS))
+    Say(string.format(GetString(FURYSTANKTOOLS_TITLE_VERSION_COMMANDS), TT.title, TT.version))
     Say(GetString(FURYSTANKTOOLS_FTANK_OPEN_OR_CLOSE_THE_TANK))
     Say(GetString(FURYSTANKTOOLS_FTANK_START_THE_START_HERE_GUIDE))
     Say(GetString(FURYSTANKTOOLS_FTANK_GUIDE_OPEN_OR_CLOSE_THE))

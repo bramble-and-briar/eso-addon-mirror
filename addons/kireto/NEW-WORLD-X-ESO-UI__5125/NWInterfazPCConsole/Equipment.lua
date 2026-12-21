@@ -12,6 +12,7 @@ local TITLE_H = 26
 local STATS_X, STATS_Y = 26, -7   -- Estadísticas junto a la armadura; -7: títulos alineados
 local function SIZE() return NWUI.sv.inv.eqSize or 60 end
 local function S(name) return _G[name] end
+local STATS_MIN, STATS_MAX = 12, 24   -- tamaño del texto de las estadísticas
 
 -- { constante, nombre al pasar el ratón, textura vacía de respaldo }
 local ARMOR = {
@@ -298,17 +299,9 @@ function EQ.Refresh()
     -- Estadísticas
     for _, row in ipairs(EQ.statRows) do
         local st = S(row.def[1])
-        local text
-        if st then
-            local v = GetPlayerStat(st, STAT_BONUS_OPTION_APPLY_BONUS)
-            text = ZO_CommaDelimitNumber(v)
-            if row.def[4] == "crit" then
-                text = string.format("%.1f %%", GetCriticalStrikeChance(v))
-            end
-            row.name:SetText(StatName(row.def, st))
-        end
-        row.value:SetText(text or "—")
+        if st then row.name:SetText(StatName(row.def, st)) end
     end
+    EQ.RefreshStatValues()
     EQ.LayoutStats()
 
     -- Mundus (icono junto a la joyería)
@@ -429,6 +422,60 @@ function EQ.RefreshVitals()
 end
 
 -- ---------------------------------------------------------------------
+-- Comparación con el objeto que miras (como el panel del juego): el juego
+-- calcula cuánto cambiaría cada estadística si te lo pusieras
+-- (CompareBagItemToCurrentlyEquipped); sale el valor que tendrías, con la
+-- flecha del juego, en verde si te mejora y en rojo si te empeora.
+-- Solo cambian el texto y el color de los números: el cuadro no cambia de
+-- tamaño ni de sitio (la cuadrícula y la navegación quedan igual).
+-- ---------------------------------------------------------------------
+local ARROW_UP = "EsoUI/Art/Buttons/Gamepad/gp_upArrow.dds"
+local ARROW_DOWN = "EsoUI/Art/Buttons/Gamepad/gp_downArrow.dds"
+
+local function StatText(def, v)
+    if def[4] == "crit" then return string.format("%.1f %%", GetCriticalStrikeChance(v)) end
+    return ZO_CommaDelimitNumber(v)
+end
+
+function EQ.RefreshStatValues()
+    local deltas = EQ.cmpDeltas
+    local size = zo_clamp(NWUI.sv.inv.statsTextSize or 17, STATS_MIN, STATS_MAX)
+    for _, row in ipairs(EQ.statRows or {}) do
+        local st = S(row.def[1])
+        local text, color = "—", C.gold
+        if st then
+            local v = GetPlayerStat(st, STAT_BONUS_OPTION_APPLY_BONUS)
+            text = StatText(row.def, v)
+            row.plain = text
+            local d = deltas and deltas[st]
+            if d and d ~= 0 then
+                local up = d > 0
+                text = zo_iconFormatInheritColor(up and ARROW_UP or ARROW_DOWN, size, size) .. StatText(row.def, v + d)
+                color = { (up and ZO_SUCCEEDED_TEXT or ZO_ERROR_COLOR):UnpackRGBA() }
+            end
+        else
+            row.plain = text
+        end
+        row.value:SetText(text)
+        NWUI.SetColor(row.value, color)
+    end
+    EQ.FitStatRows()
+end
+
+-- Objeto que se mira (ratón o mando): nil = ninguno
+function EQ.CompareItem(bagId, slotIndex)
+    local deltas
+    if bagId and slotIndex and bagId ~= BAG_WORN and EQ.statsBox and not EQ.statsBox:IsControlHidden()
+        and IsEquipable(bagId, slotIndex) then
+        deltas = ZO_GetStatDeltaLookupFromItemComparisonReturns(CompareBagItemToCurrentlyEquipped(bagId, slotIndex))
+        if deltas and next(deltas) == nil then deltas = nil end
+    end
+    if deltas == nil and EQ.cmpDeltas == nil then return end
+    EQ.cmpDeltas = deltas
+    EQ.RefreshStatValues()
+end
+
+-- ---------------------------------------------------------------------
 -- Construcción
 -- ---------------------------------------------------------------------
 -- Columnas de la tabla de estadísticas (horizontal, 2 columnas)
@@ -523,10 +570,25 @@ end
 -- Las filas y el ancho del bloque se calculan con el texto real: cada
 -- estadística cabe en UN renglón, con su número a la derecha.
 -- ---------------------------------------------------------------------
-local STATS_MIN, STATS_MAX = 12, 24
 
 local function WithSize(font, size)
     return (font:gsub("|%d+|", "|" .. size .. "|", 1))
+end
+
+-- Si un nombre en negrita no cabe junto a su número (con flecha), se
+-- achica un poco solo ese nombre: nunca se pisan ni cambia la fila
+function EQ.FitStatRows()
+    if not EQ.statRows then return end
+    local size = zo_clamp(NWUI.sv.inv.statsTextSize or 17, STATS_MIN, STATS_MAX)
+    for _, r in ipairs(EQ.statRows) do
+        local avail = r.row:GetWidth() - 12 - r.value:GetTextWidth() - 6
+        local fs = size
+        r.name:SetFont(WithSize(F.statName, fs))
+        while fs > size - 4 and r.name:GetTextWidth() > avail do
+            fs = fs - 1
+            r.name:SetFont(WithSize(F.statName, fs))
+        end
+    end
 end
 
 -- Medidas del bloque con un tamaño de texto dado
@@ -565,13 +627,27 @@ function EQ.LayoutStats()
     EQ.statsBand:SetAnchor(TOPLEFT, stats, TOPLEFT, 1, 1)
     EQ.statsBand:SetAnchor(BOTTOMRIGHT, stats, TOPRIGHT, -1, HEAD - 3)
 
-    -- ancho: el nombre más largo + su número + separación, sin cortes
+    -- ancho: el nombre más largo + su número + separación, sin cortes.
+    -- Se mide con la letra normal y el número sin comparar, como siempre:
+    -- así el cuadro mide lo mismo (negrita y flechas no lo agrandan)
     local widest = EQ.statsTitle:GetTextWidth() + 8
+    local m = EQ.statsMeasure
+    if not m then
+        m = NWUI.Label(stats, font, C.text, "")
+        m:SetHidden(true)
+        EQ.statsMeasure = m
+    end
+    m:SetFont(font)
     for _, r in ipairs(EQ.statRows) do
-        r.name:SetFont(font)
-        r.value:SetFont(font)
-        local vw = math.max(r.value:GetTextWidth(), size * 4.4)
-        widest = math.max(widest, r.name:GetTextWidth() + vw + 6 + 6 + size)
+        m:SetText(r.name:GetText())
+        local nw = m:GetTextWidth()
+        m:SetText(r.plain or r.value:GetText())
+        local vw = math.max(m:GetTextWidth(), size * 4.4)
+        widest = math.max(widest, nw + vw + 6 + 6 + size)
+        -- lo que se ve: nombres en negrita y números con la letra de las
+        -- estadísticas del juego (negrita estrecha)
+        r.name:SetFont(WithSize(F.statName, size))
+        r.value:SetFont(WithSize(F.statValue, size))
     end
     local W = math.max(276, math.ceil(widest) + (PADX - 4) * 2)
 
@@ -623,6 +699,7 @@ function EQ.LayoutStats()
         end
     end
     stats:SetDimensions(W + barW, H)
+    EQ.FitStatRows()
 
     -- barra lateral (como la del inventario): solo si no cabe todo
     local tr, th = EQ.statsTrack, EQ.statsThumb

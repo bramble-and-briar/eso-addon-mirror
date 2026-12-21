@@ -72,7 +72,7 @@
 <TopLevelControl name="KOTKLiveHud" clampedToScreen="true" mouseEnabled="true" movable="true" hidden="true">
       <Dimensions x="380" y="64" />
       <Anchor point="TOPLEFT" relativeTo="GuiRoot" relativePoint="TOPLEFT" offsetX="40" offsetY="220" />
-      <OnMoveStop>if KOTK_OnHudMoveStop then KOTK_OnHudMoveStop(self) end</OnMoveStop>
+      <OnMoveStop>if KingOfTheKill.OnHudMoveStop then KingOfTheKill.OnHudMoveStop(self) end</OnMoveStop>
       <Controls>
         <Backdrop name="$(parent)Bg" centerColor="DD0D1117" edgeColor="FFCCA43B"><AnchorFill /><Edge edgeSize="1" /></Backdrop>
         <Texture name="$(parent)Crest" textureFile="EsoUI/Art/Campaign/campaign_tabIcon_leaderboard_up.dds">
@@ -117,24 +117,24 @@
         </Button>
         <Button name="$(parent)TabGroup" inherits="ZO_DefaultButton" text="GROUP SESSION">
           <Dimensions x="135" y="30" /><Anchor point="TOPLEFT" offsetX="20" offsetY="52" />
-          <OnClicked>if KOTK_SwitchTab then KOTK_SwitchTab(1) end</OnClicked>
+          <OnClicked>if KingOfTheKill.SwitchTab then KingOfTheKill.SwitchTab(1) end</OnClicked>
         </Button>
         <Button name="$(parent)TabStats" inherits="ZO_DefaultButton" text="STATS (ALL-TIME)">
           <Dimensions x="145" y="30" /><Anchor point="LEFT" relativeTo="$(parent)TabGroup" relativePoint="RIGHT" offsetX="10" />
-          <OnClicked>if KOTK_SwitchTab then KOTK_SwitchTab(2) end</OnClicked>
+          <OnClicked>if KingOfTheKill.SwitchTab then KingOfTheKill.SwitchTab(2) end</OnClicked>
         </Button>
                 <Button name="$(parent)TabMmr" inherits="ZO_DefaultButton" text="MMR &amp; ROLES">
           <Dimensions x="155" y="30" /><Anchor point="LEFT" relativeTo="$(parent)TabStats" relativePoint="RIGHT" offsetX="8" />
-          <OnClicked>if KOTK_SwitchTab then KOTK_SwitchTab(3) end</OnClicked>
+          <OnClicked>if KingOfTheKill.SwitchTab then KingOfTheKill.SwitchTab(3) end</OnClicked>
         </Button>
 <Button name="$(parent)ShareBtn" hidden="true" inherits="ZO_DefaultButton" text="Share Stats"><Dimensions x="185" y="30" /><Anchor point="TOPRIGHT" offsetX="-20" offsetY="52" />
-          <OnClicked>if KOTK_OnShareBtnClick then KOTK_OnShareBtnClick() elseif KOTK_ShareStatsToChat then KOTK_ShareStatsToChat() end</OnClicked>
+          <OnClicked>if KingOfTheKill.OnShareBtnClick then KingOfTheKill.OnShareBtnClick() elseif KingOfTheKill.ShareStatsToChat then KingOfTheKill.ShareStatsToChat() end</OnClicked>
         </Button>
         <Button name="$(parent)ResetBtn" inherits="ZO_DefaultButton" text="Reset"><Dimensions x="125" y="30" /><Anchor point="TOPRIGHT" offsetX="-20" offsetY="52" />
-          <OnClicked>if KOTK_ResetSession then KOTK_ResetSession() end</OnClicked>
+          <OnClicked>if KingOfTheKill.ResetSession then KingOfTheKill.ResetSession() end</OnClicked>
         </Button>
                         <Button name="$(parent)MvpBtn" inherits="ZO_DefaultButton" text="Submit MVP"><Dimensions x="125" y="30" /><Anchor point="RIGHT" relativeTo="$(parent)ResetBtn" relativePoint="LEFT" offsetX="-8" />
-          <OnClicked>if KOTK_StartMvpVote then KOTK_StartMvpVote() end</OnClicked>
+          <OnClicked>if KingOfTheKill.StartMvpVote then KingOfTheKill.StartMvpVote() end</OnClicked>
         </Button>
 <Control name="$(parent)ContentArea">
           <Anchor point="TOPLEFT" offsetX="20" offsetY="94" /><Anchor point="BOTTOMRIGHT" offsetX="-20" offsetY="-18" />

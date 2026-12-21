@@ -17,7 +17,11 @@
 --   buttons none but Back
 --
 --   ItemCard.Show(link, place) -> true or false   the same as the action's run; false where the link is no item
---                                                 the facts hold
+--                                                 the facts hold (no listing or sale of it was ever read): then he
+--                                                 is told so by the item's name (one ui U26 line), since the card
+--                                                 stands in for a press that opened nothing, and a press must never
+--                                                 end with nothing on the screen and no word (console.log
+--                                                 102001-102003, 114305: holds in the bank that showed nothing)
 local GM = GuildMarket
 local Clock = GM.Clock
 local Text = GM.Text
@@ -28,6 +32,8 @@ local Figures = GM.Figures
 local ItemReadings = GM.ItemReadings
 local Actions = GM.Actions
 local Card = GM.Card
+local Alert = GM.Alert
+local ItemInfo = GM.ItemInfo
 local ItemWords = GM.ItemWords
 local Cells = GM.Cells
 local ItemSales = GM.ItemSales
@@ -132,6 +138,9 @@ end
 function ItemCard.Show(link, place)
   local item, kind = Items.Find(link)
   if not item then
+    local name = ItemInfo.Named(link)
+    Alert.Tell("ui U26", "Nothing to show for " .. (name and ItemInfo.Title(name) or "this item")
+      .. ": no listing or sale of it has been seen yet.")
     return false
   end
   asked.link, asked.item, asked.kind, asked.here, asked.now = link, item, kind, Here(place), Clock.Seconds()

@@ -4,6 +4,7 @@ local strings = {
     SI_AIF_PANEL_DESC             = "Herramienta para personalizar los iconos de habilidades y la interfaz de combate.",
     SI_AIF_SETTINGS_HEADER        = "Ajustes",
     SI_AIF_GLOBAL_SETTINGS        = "Usar la misma configuración para todos los personajes",
+    SI_AIF_GLOBAL_SETTINGS_WARN   = "Al cambiar, se copiarán tus ajustes actuales de escribanía, iconos base y resolución al perfil de destino.",
     SI_AIF_SCRIBING_ICONS         = "Usar iconos de escribanía personalizados",
     SI_AIF_BASE_GAME_ICONS        = "Reemplazar iconos del juego base",
     SI_AIF_RESOLUTION             = "Resolución de iconos del juego base",

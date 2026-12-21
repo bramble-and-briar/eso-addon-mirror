@@ -17,17 +17,13 @@ local function SetWornLocked(locked)
     return changed
 end
 
-local function Count(n)
-    if n == 1 then return GetString(FURYSQUALITYOFLIFE_N1_ITEM) end
-    return n .. GetString(FURYSQUALITYOFLIFE_ITEMS)
-end
 
 function QOL.LockWorn()
     local n = SetWornLocked(true)
     if n == 0 then
         QOL.Msg(GetString(FURYSQUALITYOFLIFE_EVERYTHING_YOU_ARE_WEARING_IS_ALREADY))
     else
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_LOCKED) .. Count(n) .. GetString(FURYSQUALITYOFLIFE_YOU_ARE_WEARING))
+        QOL.Msg(n == 1 and GetString(FURYSQUALITYOFLIFE_LOCKED_1_ITEM_YOU_ARE_WEARING) or zo_strformat(GetString(FURYSQUALITYOFLIFE_LOCKED_N_ITEMS_YOU_ARE_WEARING), tostring(n)))
     end
 end
 
@@ -36,7 +32,7 @@ function QOL.UnlockWorn()
     if n == 0 then
         QOL.Msg(GetString(FURYSQUALITYOFLIFE_NOTHING_YOU_ARE_WEARING_IS_LOCKED))
     else
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_UNLOCKED) .. Count(n) .. GetString(FURYSQUALITYOFLIFE_YOU_ARE_WEARING))
+        QOL.Msg(n == 1 and GetString(FURYSQUALITYOFLIFE_UNLOCKED_1_ITEM_YOU_ARE_WEARING) or zo_strformat(GetString(FURYSQUALITYOFLIFE_UNLOCKED_N_ITEMS_YOU_ARE_WEARING), tostring(n)))
     end
 end
 

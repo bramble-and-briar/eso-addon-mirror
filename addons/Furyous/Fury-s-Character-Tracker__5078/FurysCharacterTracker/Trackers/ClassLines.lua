@@ -41,8 +41,9 @@ end
 -- The build that was picked, in words.
 local function BuildText(c)
     local n = Borrowed(c)
-    if n == 0 then return GetString(FURYSCHARACTERTRACKER_PURE) .. (c.class or GetString(FURYSCHARACTERTRACKER_CLASS_2)) .. GetString(FURYSCHARACTERTRACKER_ALL_THREE_LINES_ARE_ITS_OWN) end
-    return string.format(GetString(FURYSCHARACTERTRACKER_SUBCLASSING_FROM_ANOTHER_CLASS_SO_NO), U.Count(n, GetString(FURYSCHARACTERTRACKER_LINE), GetString(FURYSCHARACTERTRACKER_PLURAL_LINES)))
+    if n == 0 then return string.format(GetString(FURYSCHARACTERTRACKER_PURE_CLASS_ALL_THREE_LINES_ARE_ITS_OWN), c.class or GetString(FURYSCHARACTERTRACKER_CLASS_2)) end
+    if n == 1 then return GetString(FURYSCHARACTERTRACKER_SUBCLASSING_1_LINE_FROM_ANOTHER_CLASS) end
+    return string.format(GetString(FURYSCHARACTERTRACKER_SUBCLASSING_N_LINES_FROM_ANOTHER_CLASS), n)
 end
 CT.ClassLines = Lines
 
@@ -57,8 +58,8 @@ end
 local NOT_READ = GetString(FURYSCHARACTERTRACKER_NOT_READ_YET_LOG_IN_ON_3)
 
 local function LineColumn(index)
-    return { key = "classLine" .. index, title = GetString(FURYSCHARACTERTRACKER_CLASS_LINE) .. index, width = 156, max = MAX,
-             head = GetString(FURYSCHARACTERTRACKER_A_CLASS_SKILL_LINE_THIS_CHARACTER) .. MAX .. GetString(FURYSCHARACTERTRACKER_WITH_SUBCLASSING_UP_TO_TWO_OF),
+    return { key = "classLine" .. index, title = string.format(GetString(FURYSCHARACTERTRACKER_CLASS_LINE_N), index), width = 156, max = MAX,
+             head = string.format(GetString(FURYSCHARACTERTRACKER_A_CLASS_SKILL_LINE_THIS_CHARACTER_IS_USING), MAX),
              value = function(e) local line = Lines(e.c)[index]; return line and line.rank or 0 end,
              display = function(v, e)
                  local line = Lines(e.c)[index]
@@ -106,7 +107,7 @@ CT.Track({
               return BuildText(e.c)
           end },
         { key = "classMaxed", title = GetString(FURYSCHARACTERTRACKER_MAXED), width = 62, max = 3,
-          head = GetString(FURYSCHARACTERTRACKER_MAXED_HOW_MANY_OF_THE_THREE) .. MAX .. ".",
+          head = string.format(GetString(FURYSCHARACTERTRACKER_MAXED_HOW_MANY_OF_THE_THREE_AT_RANK), MAX),
           value = function(e)
               local n = 0
               for _, line in ipairs(Lines(e.c)) do if line.rank >= MAX then n = n + 1 end end

@@ -59,6 +59,45 @@ local currentIconsResolution = 256
 ---
 --- Character IDs (numeric strings) are used rather than character names so that
 --- paid name-changes or server transfers never corrupt or orphan player settings.
+local VALID_RESOLUTIONS = {
+    [64]  = true,
+    [128] = true,
+    [256] = true,
+}
+
+--- Sanitizes saved profile fields (resolution, iconPacksData table, numeric loadOrder)
+--- so malformed or older SavedVariables entries cannot break startup sorting or paths.
+local function NormalizeSettingsProfile(settings)
+    if type(settings) ~= "table" then return end
+    if not VALID_RESOLUTIONS[settings.resolution] then
+        settings.resolution = AbilityIconsFramework.DEFAULT_SETTINGS.resolution
+    end
+    if type(settings.iconPacksData) ~= "table" then
+        settings.iconPacksData = {}
+    else
+        for packDir, packData in pairs(settings.iconPacksData) do
+            if type(packData) ~= "table" then
+                settings.iconPacksData[packDir] = nil
+            else
+                if packData.packDisplayName ~= nil and type(packData.packDisplayName) ~= "string" then
+                    packData.packDisplayName = nil
+                end
+                if packData.packExampleTexture ~= nil and type(packData.packExampleTexture) ~= "string" then
+                    packData.packExampleTexture = nil
+                end
+                if packData.loadOrder ~= nil then
+                    local numericOrder = tonumber(packData.loadOrder)
+                    if not numericOrder or numericOrder ~= numericOrder then
+                        packData.loadOrder = nil
+                    else
+                        packData.loadOrder = numericOrder
+                    end
+                end
+            end
+        end
+    end
+end
+
 function AbilityIconsFramework.InitializeSettings()
     -- 1. Base Configuration (Account-Wide)
     AbilityIconsFramework.CONFIG = ZO_SavedVars:NewAccountWide("AbilityIconsFramework_SavedVariables", AbilityIconsFramework.SAVEDVARIABLES_VERSION, "config", AbilityIconsFramework.DEFAULT_ADDON_CONFIG)
@@ -67,23 +106,12 @@ function AbilityIconsFramework.InitializeSettings()
     -- 2. Global Settings (Account-Wide)
     AbilityIconsFramework.GLOBALSETTINGS = ZO_SavedVars:NewAccountWide("AbilityIconsFramework_SavedVariables", AbilityIconsFramework.SAVEDVARIABLES_VERSION, "global_settings", AbilityIconsFramework.DEFAULT_SETTINGS)
     AbilityIconsFramework.CleanupAccountWideSettings(AbilityIconsFramework_SavedVariables, AbilityIconsFramework.DEFAULT_SETTINGS, "global_settings")
+    NormalizeSettingsProfile(AbilityIconsFramework.GLOBALSETTINGS)
 
     -- 3. Character Settings (Per-Character by ID)
     AbilityIconsFramework.CHARACTERSETTINGS = ZO_SavedVars:NewCharacterIdSettings("AbilityIconsFramework_SavedVariables", AbilityIconsFramework.SAVEDVARIABLES_VERSION, "character_settings", AbilityIconsFramework.DEFAULT_SETTINGS)
     AbilityIconsFramework.CleanupCharacterIdSettings(AbilityIconsFramework_SavedVariables, AbilityIconsFramework.DEFAULT_SETTINGS, "character_settings")
-
-    -- Migrate legacy separate SV tables if present from ancient AIF v1.x installs
-    if AbilityIconsFramework_Globals and AbilityIconsFramework_Globals["Default"] and AbilityIconsFramework_Globals["Default"][GetDisplayName()] then
-        local oldGlobals = AbilityIconsFramework_Globals["Default"][GetDisplayName()]["$AccountWide"]
-        if oldGlobals and oldGlobals["global_settings"] and not AbilityIconsFramework.GLOBALSETTINGS._migrated then
-            for k, v in pairs(oldGlobals["global_settings"]) do
-                if AbilityIconsFramework.GLOBALSETTINGS[k] == nil then
-                    AbilityIconsFramework.GLOBALSETTINGS[k] = v
-                end
-            end
-            AbilityIconsFramework.GLOBALSETTINGS._migrated = true
-        end
-    end
+    NormalizeSettingsProfile(AbilityIconsFramework.CHARACTERSETTINGS)
 
     currentIconsResolution = AbilityIconsFramework.GetSettings().resolution
 
@@ -101,7 +129,7 @@ function AbilityIconsFramework.InitializeSettings()
         website = "https://www.esoui.com/downloads/info4061-AbilityIconsFramework.html",
         slashCommand = "/aifgb",
         registerForRefresh = true,
-        registerForDefaults = true
+        registerForDefaults = false
     }
 
     LAM2:RegisterAddonPanel("AbilityIconsFramework_Panel", panelData)
@@ -114,6 +142,7 @@ function AbilityIconsFramework.InitializeSettings()
         {
             type = "checkbox",
             name = GetString(SI_AIF_GLOBAL_SETTINGS),
+            warning = GetString(SI_AIF_GLOBAL_SETTINGS_WARN),
             getFunc = function()
                 return AbilityIconsFramework.CONFIG.saveSettingsGlobally
             end,
@@ -145,7 +174,6 @@ function AbilityIconsFramework.InitializeSettings()
             setFunc = function(selected)
                 AbilityIconsFramework.GetSettings().resolution = selected
             end,
-            default = AbilityIconsFramework.GetSettings().resolution,
             warning = GetString(SI_AIF_RESOLUTION_WARN),
         },
         {
@@ -170,7 +198,17 @@ function AbilityIconsFramework.InitializeSettings()
                     showPosition = true,
                     getFunc = function() return AbilityIconsFramework.packSortOrderEntries end,
                     setFunc = function(sortedSortListEntries)
-                        AbilityIconsFramework.packSortOrderEntries = sortedSortListEntries
+                        local entries = AbilityIconsFramework.packSortOrderEntries
+                        if type(sortedSortListEntries) == "table" and sortedSortListEntries ~= entries then
+                            local newCount = #sortedSortListEntries
+                            local oldCount = #entries
+                            for i = 1, newCount do
+                                entries[i] = sortedSortListEntries[i]
+                            end
+                            for i = newCount + 1, oldCount do
+                                entries[i] = nil
+                            end
+                        end
                         AbilityIconsFramework.UpdatePackLoadOrderFromSortEntries()
                         AbilityIconsFramework.ApplyPackLoadOrderChanges()
                     end,
@@ -272,7 +310,9 @@ end
 --- Toggles custom Focus-Script-based icons for Scribed Grimoires.
 --- @param value boolean True to enable dynamic scribed icons, false for vanilla icons.
 function AbilityIconsFramework.SetOptionCustomIcons(value)
-    AbilityIconsFramework.GetSettings().showCustomScribeIcons = value
+    local settings = AbilityIconsFramework.GetSettings()
+    if not settings then return end
+    settings.showCustomScribeIcons = value
     AbilityIconsFramework.UpdateDefaultScribingIcons()
     AbilityIconsFramework.UpdateAllSlots()
 end
@@ -280,7 +320,12 @@ end
 --- Toggles high-resolution replacements for blurry vanilla base-game icons.
 --- @param value boolean True to enable HD replacements, false for vanilla.
 function AbilityIconsFramework.SetOptionMismatchedIcons(value)
-    AbilityIconsFramework.GetSettings().replaceMismatchedBaseIcons = value
+    local settings = AbilityIconsFramework.GetSettings()
+    if not settings then return end
+    settings.replaceMismatchedBaseIcons = value
     AbilityIconsFramework.ReplaceMismatchedIcons()
+    if AbilityIconsFramework.RefreshInventoryPowerPotions then
+        AbilityIconsFramework.RefreshInventoryPowerPotions()
+    end
     AbilityIconsFramework.UpdateAllSlots()
 end

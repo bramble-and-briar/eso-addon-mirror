@@ -107,7 +107,7 @@ local function WarnOut(lowest)
     if warnedOut or not QOL.SV().chargeWarn then return end
     warnedOut = true
     QOL.OutOfGemsAlert()
-    QOL.Msg(GetString(FURYSQUALITYOFLIFE_A_WEAPON_IS_DOWN_TO) .. lowest .. GetString(FURYSQUALITYOFLIFE_CHARGE_AND_YOU_HAVE_NO_FILLED), "charge", "imp")
+    QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_A_WEAPON_IS_DOWN_TO_NO_FILLED_SOUL_GEMS), tostring(lowest)), "charge", "imp")
 end
 
 local function Run()
@@ -134,9 +134,15 @@ local function Run()
     end
     busyUntil = GetGameTimeMilliseconds() + BUSY_MS
     if charged > 0 then
-        local what = charged == 1 and (GetString(FURYSQUALITYOFLIFE_N1_WEAPON)) or (charged .. GetString(FURYSQUALITYOFLIFE_WEAPONS))
-        local with = usedCrown == charged and (GetString(FURYSQUALITYOFLIFE_CROWN_SOUL_GEMS)) or (usedCrown > 0 and (GetString(FURYSQUALITYOFLIFE_SOUL_GEMS_CROWN_ONES_TOO)) or GetString(FURYSQUALITYOFLIFE_SOUL_GEMS))
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_CHARGED) .. what .. GetString(FURYSQUALITYOFLIFE_WITH) .. with .. " (" .. CountGems(plain) .. GetString(FURYSQUALITYOFLIFE_SOUL_GEMS_AND) .. CountGems(crown) .. GetString(FURYSQUALITYOFLIFE_CROWN_SOUL_GEMS_LEFT), "charge", "minor")
+        local ids = usedCrown == charged and { FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_CROWN_SOUL_GEMS, FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_CROWN_SOUL_GEMS }
+            or usedCrown > 0 and { FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS_CROWN_TOO, FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS_CROWN_TOO }
+            or { FURYSQUALITYOFLIFE_CHARGED_1_WEAPON_WITH_SOUL_GEMS, FURYSQUALITYOFLIFE_CHARGED_N_WEAPONS_WITH_SOUL_GEMS }
+        local plainLeft, crownLeft = tostring(CountGems(plain)), tostring(CountGems(crown))
+        if charged == 1 then
+            QOL.Msg(zo_strformat(GetString(ids[1]), plainLeft, crownLeft), "charge", "minor")
+        else
+            QOL.Msg(zo_strformat(GetString(ids[2]), tostring(charged), plainLeft, crownLeft), "charge", "minor")
+        end
     end
     if charged < #weapons then WarnOut(lowest) end
 end

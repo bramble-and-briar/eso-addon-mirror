@@ -20,7 +20,9 @@ local TIMER_YELLOW, TIMER_RED = 600, 120
 local POPUP_WIDTH, PADDING, ROW_GAP = 330, 14, 8
 local STATUS_SIZE, INFO_SIZE, PERCENT_WIDTH, BAR_PADDING = 22, 24, 70, 7
 -- The frame on the Turn in panel: its inner margin, the gap before the (?) and the timer line's height.
-local FRAME_PADDING, INFO_GAP, TIMER_HEIGHT = 8, 8, 18
+local FRAME_PADDING, INFO_GAP, TIMER_HEIGHT = 8, 8, 24
+-- The experience icon, and under it the scroll's or ambrosia's: the same size, in one column.
+local XP_ICON_SIZE = 22
 local NAME_WIDTH = POPUP_WIDTH - PADDING * 2 - STATUS_SIZE - 8 - PERCENT_WIDTH - 8 - INFO_SIZE - 6
 
 local block, popup, pinned
@@ -303,8 +305,17 @@ function MasterWritsCompanion.XpWindow.Refresh()
   -- The scroll's or ambrosia's time left.
   -- Its own icon, as on the buff bar: which scroll or ambrosia it is, in any language. Its name without one.
   local ending, kind, icon = MasterWritsCompanion.XpBonus.ScrollEnding()
-  local format = icon and icon ~= "" and (zo_iconFormat(icon, 18, 18) .. " %s")
-    or kind == "ambrosia" and L.XP_TIMER_AMBROSIA or L.XP_TIMER_SCROLL
+  local hasIcon = ending ~= nil and icon ~= nil and icon ~= ""
+  block.timerIcon:SetTexture(hasIcon and icon or "")
+  block.timerIcon:SetHidden(not hasIcon)
+  -- Next to its icon as the percent is next to the experience icon; its name in front when there is no icon.
+  block.timer:ClearAnchors()
+  if hasIcon then
+    block.timer:SetAnchor(LEFT, block.timerIcon, RIGHT, 4, 0)
+  else
+    block.timer:SetAnchor(TOPLEFT, block.frame, TOPLEFT, FRAME_PADDING, FRAME_PADDING + INFO_SIZE)
+  end
+  local format = hasIcon and "%s" or kind == "ambrosia" and L.XP_TIMER_AMBROSIA or L.XP_TIMER_SCROLL
   block.timer:SetText(ending and string.format(format, TimeLeft(ending)) or "")
   local left = ending and ending - GetFrameTimeSeconds() or 0
   block.timer:SetColor(unpack(left < TIMER_RED and RED or left < TIMER_YELLOW and YELLOW or WHITE))
@@ -315,9 +326,9 @@ function MasterWritsCompanion.XpWindow.Refresh()
   local line = width + INFO_GAP + INFO_SIZE
   local length = #block.timer:GetText()
   if length ~= block.timerLength then block.timerLength, block.timerWidth = length, 0 end
-  block.timerWidth = ending and math.max(block.timerWidth, block.timer:GetTextWidth()) or 0
+  block.timerWidth = ending and math.max(block.timerWidth, block.timer:GetTextWidth() + (hasIcon and XP_ICON_SIZE + 4 or 0)) or 0
   block.frame:SetDimensions(math.max(line, block.timerWidth) + FRAME_PADDING,
-    INFO_SIZE + FRAME_PADDING * 2 + (ending and TIMER_HEIGHT or 0))
+    INFO_SIZE + FRAME_PADDING * 2 + (ending and (hasIcon and XP_ICON_SIZE + 2 or TIMER_HEIGHT) or 0))
   local listShown = MasterWritsCompanion.XpWindow.IsShown()
   if listShown then RefreshPopup(lines, total) end
   -- Times left tick (the measure's too, so it goes when it ends); with the panel closed the next tick stops here above.
@@ -365,7 +376,7 @@ function MasterWritsCompanion.XpWindow.Init()
   -- What holds the block above the Craft button (no lines drawn).
   block.frame = WINDOW_MANAGER:CreateControl(block:GetName() .. "Frame", section, CT_CONTROL)
   block.frame:SetAnchor(BOTTOMRIGHT, section, BOTTOMRIGHT, -8, 18)
-  block.icon = Texture(block, XP_ICON, 22, block:GetName() .. "Icon")
+  block.icon = Texture(block, XP_ICON, XP_ICON_SIZE, block:GetName() .. "Icon")
   block.icon:SetAnchor(LEFT, block, LEFT, 0, 0)
   block.bonus = Label(block, "ZoFontGameBold", GREY, block:GetName() .. "Bonus")
   block.bonus:SetVerticalAlignment(TEXT_ALIGN_CENTER)
@@ -373,13 +384,17 @@ function MasterWritsCompanion.XpWindow.Init()
   block.measure = Label(block, "ZoFontGameBold", BLUE, block:GetName() .. "Measure")
   block.measure:SetVerticalAlignment(TEXT_ALIGN_CENTER)
   block.measure:SetAnchor(LEFT, block.bonus, RIGHT, 6, 0)
-  -- Small, under the line, at the frame's left edge.
-  block.timer = Label(block, "ZoFontGameSmall", WHITE, block:GetName() .. "Timer")
+  -- Under the line, as big as the percent above it.
+  block.timer = Label(block, "ZoFontGameBold", WHITE, block:GetName() .. "Timer")
   -- The (?) is a button: it alone opens the list (hover) and pins it (click).
   block.info = InfoButton(section, block:GetName() .. "Info")
   block:SetAnchor(TOPLEFT, block.frame, TOPLEFT, FRAME_PADDING, FRAME_PADDING)
   block.info:SetAnchor(TOPRIGHT, block.frame, TOPRIGHT, 0, FRAME_PADDING)
   block.timer:SetAnchor(TOPLEFT, block.frame, TOPLEFT, FRAME_PADDING, FRAME_PADDING + INFO_SIZE)
+  -- The scroll's or ambrosia's icon, right under the experience icon.
+  block.timerIcon = Texture(block, "", XP_ICON_SIZE, block:GetName() .. "TimerIcon")
+  block.timerIcon:SetAnchor(TOPLEFT, block.icon, BOTTOMLEFT, 0, 2)
+  block.timerIcon:SetHidden(true)
   block.info:SetHandler("OnMouseEnter", OnEnter)
   block.info:SetHandler("OnMouseExit", OnExit)
   block.info:SetHandler("OnClicked", TogglePinned)

@@ -36,8 +36,9 @@ function Junk.Key(link)
     return zo_strformat("<<1>>", GetItemLinkName(link))
 end
 
+-- one, many: ids of the whole count phrase ("%d stack", "%d stacks").
 local function Plural(n, one, many)
-    return string.format("%d %s", n, n == 1 and one or many)
+    return string.format(GetString(n == 1 and one or many), n)
 end
 
 
@@ -216,7 +217,7 @@ function Junk:KeyText()
     if run then
         return run.stopping and (GetString(FURYSGUILDTOOLSET_STOPPING)) or string.format(GetString(FURYSGUILDTOOLSET_STOP_CLEARING_JUNK_OF), math.max(run.index, 1), #run.list)
     end
-    return string.format(GetString(FURYSGUILDTOOLSET_CLEAR_GUILD_BANK_JUNK), Plural(self.list and #self.list or 0, GetString(FURYSGUILDTOOLSET_STACK), GetString(FURYSGUILDTOOLSET_STACKS)))
+    return string.format(GetString(FURYSGUILDTOOLSET_CLEAR_GUILD_BANK_JUNK), Plural(self.list and #self.list or 0, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY))
 end
 
 function Junk:UpdateKeys()
@@ -280,11 +281,11 @@ function Junk:Ask()
     end
     if count.destroy > #doomed then doomed[#doomed + 1] = GetString(FURYSGUILDTOOLSET_AND_MORE_3) end
     local lines = {}
-    if count.decon > 0 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_TO_DECONSTRUCT_THEY_WAIT_IN_YOUR), Plural(count.decon, GetString(FURYSGUILDTOOLSET_STACK), GetString(FURYSGUILDTOOLSET_STACKS))) end
-    if count.junk > 0 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_MARKED_AS_JUNK_IN_YOUR_BAG), Plural(count.junk, GetString(FURYSGUILDTOOLSET_STACK), GetString(FURYSGUILDTOOLSET_STACKS))) end
-    if count.destroy > 0 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_DESTROYED_FOR_GOOD), Plural(count.destroy, GetString(FURYSGUILDTOOLSET_STACK), GetString(FURYSGUILDTOOLSET_STACKS)), table.concat(doomed, ", ")) end
+    if count.decon > 0 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_TO_DECONSTRUCT_THEY_WAIT_IN_YOUR), Plural(count.decon, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY)) end
+    if count.junk > 0 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_MARKED_AS_JUNK_IN_YOUR_BAG), Plural(count.junk, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY)) end
+    if count.destroy > 0 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_DESTROYED_FOR_GOOD), Plural(count.destroy, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY), table.concat(doomed, ", ")) end
     local body = string.format(GetString(FURYSGUILDTOOLSET_OF_MARKED_JUNK_COME_OUT_OF),
-        Plural(#list, GetString(FURYSGUILDTOOLSET_STACK), GetString(FURYSGUILDTOOLSET_STACKS)), table.concat(lines, "\n"))
+        Plural(#list, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY), table.concat(lines, "\n"))
     GT.Theme.Confirm(string.format(GetString(FURYSGUILDTOOLSET_CLEAR_JUNK_OUT_OF_THE_GUILD), U.GuildName(guildId)), body, GetString(FURYSGUILDTOOLSET_CLEAR_JUNK), function()
         if IsGuildBankOpen() and not self.run and GetSelectedGuildBankId() == guildId then self:Start(list, guildId) end
     end)
@@ -486,9 +487,9 @@ end
 
 function Junk:Summary(run)
     local parts = {}
-    if run.decon > 0 then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_TO_DECONSTRUCT_AT_YOUR_NEXT_CRAFTING), Plural(run.decon, GetString(FURYSGUILDTOOLSET_STACK), GetString(FURYSGUILDTOOLSET_STACKS))) end
-    if run.junk > 0 then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_MARKED_AS_JUNK_TO_SELL), Plural(run.junk, GetString(FURYSGUILDTOOLSET_STACK), GetString(FURYSGUILDTOOLSET_STACKS))) end
-    if run.destroyed > 0 then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_DESTROYED), Plural(run.destroyed, GetString(FURYSGUILDTOOLSET_STACK), GetString(FURYSGUILDTOOLSET_STACKS))) end
+    if run.decon > 0 then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_TO_DECONSTRUCT_AT_YOUR_NEXT_CRAFTING), Plural(run.decon, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY)) end
+    if run.junk > 0 then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_MARKED_AS_JUNK_TO_SELL), Plural(run.junk, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY)) end
+    if run.destroyed > 0 then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_DESTROYED), Plural(run.destroyed, FURYSGUILDTOOLSET_N_STACK_ONE, FURYSGUILDTOOLSET_N_STACKS_MANY)) end
     if #parts == 0 then return GetString(FURYSGUILDTOOLSET_NOTHING_WAS_TAKEN_OUT) end
     return table.concat(parts, ", ") .. "."
 end
@@ -613,7 +614,7 @@ function Junk.KeyDecon()
     end
     if not self.sv.ask then Go() return end
     GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_DECONSTRUCT_GUILD_BANK_JUNK_2),
-        string.format(GetString(FURYSGUILDTOOLSET_YOU_TOOK_OUT_OF_A_GUILD), Plural(#list, GetString(FURYSGUILDTOOLSET_ITEM), GetString(FURYSGUILDTOOLSET_ITEMS))), GetString(FURYSGUILDTOOLSET_DECONSTRUCT), Go)
+        string.format(GetString(FURYSGUILDTOOLSET_YOU_TOOK_OUT_OF_A_GUILD), Plural(#list, FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY)), GetString(FURYSGUILDTOOLSET_DECONSTRUCT), Go)
 end
 
 ------------------------------------------------------------------------------
@@ -633,9 +634,9 @@ function Junk:BuildSettings(options)
           getFunc = function() return sv.ask end, setFunc = function(v) sv.ask = v end, default = d.ask,
           disabled = function() return not sv.enabled end },
         { type = "button", name = GetString(FURYSGUILDTOOLSET_UNMARK_ALL),
-          tooltip = function() return string.format(GetString(FURYSGUILDTOOLSET_FORGETS_EVERY_ITEM_MARKED_AS_GUILD), Plural(self:NumMarks(), GetString(FURYSGUILDTOOLSET_ITEM), GetString(FURYSGUILDTOOLSET_ITEMS))) end,
+          tooltip = function() return string.format(GetString(FURYSGUILDTOOLSET_FORGETS_EVERY_ITEM_MARKED_AS_GUILD), Plural(self:NumMarks(), FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY)) end,
           func = function()
-              GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_UNMARK_ALL_GUILD_BANK_JUNK), string.format(GetString(FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_WILL), Plural(self:NumMarks(), GetString(FURYSGUILDTOOLSET_ITEM), GetString(FURYSGUILDTOOLSET_ITEMS))), GetString(FURYSGUILDTOOLSET_UNMARK_ALL), function()
+              GT.Theme.Confirm(GetString(FURYSGUILDTOOLSET_UNMARK_ALL_GUILD_BANK_JUNK), string.format(GetString(FURYSGUILDTOOLSET_MARKED_AS_GUILD_BANK_JUNK_WILL), Plural(self:NumMarks(), FURYSGUILDTOOLSET_N_ITEM_ONE, FURYSGUILDTOOLSET_N_ITEMS_MANY)), GetString(FURYSGUILDTOOLSET_UNMARK_ALL), function()
                   ZO_ClearTable(sv.marks)
                   if IsGuildBankOpen() and not self.run then self:Scan(); self:UpdateKeys() end
               end)

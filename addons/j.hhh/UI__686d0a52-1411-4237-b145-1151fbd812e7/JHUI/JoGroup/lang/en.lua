@@ -29,7 +29,8 @@ ZO_CreateStringId("SI_JOGROUP_SHOWHORN", "Show War Horn")
 ZO_CreateStringId("SI_JOGROUP_SHOWCRSHADE", "Warn for Cloudrest Shade from Corpse")
 
 ZO_CreateStringId("SI_JOGROUP_FONTFAM", "Font family")
-ZO_CreateStringId("SI_JOGROUP_FONTSIZE", "Font size / Unit height")
+ZO_CreateStringId("SI_JOGROUP_FONTSIZE", "Font size")
+ZO_CreateStringId("SI_JOGROUP_UNITHEIGHT", "Unit frame height (health bar)")
 ZO_CreateStringId("SI_JOGROUP_UNITWIDTH", "Unit width")
 
 ZO_CreateStringId("SI_JOGROUP_TANKCOLOUR", "Tank healthbar colour")

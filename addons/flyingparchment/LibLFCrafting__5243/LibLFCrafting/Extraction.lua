@@ -108,7 +108,7 @@ local function SingleGroupLimit(glyph)
 end
 
 -- Take complete groups in display order, stopping at the first that won't fit.
--- Without a selection this gives the batch for the Select visible button.
+-- Without a selection this gives the first batch of visible glyphs.
 local function ExtractionBatch(visibleEntries, selection)
     local batch, total, slots = {}, 0, 0
 
@@ -215,6 +215,7 @@ end
 -- eligible(bag, slot) as for Scan. bank() reads the saved bank preference.
 -- Mark the request pending in host.begin() before ESO can report a result.
 -- Handle submission errors in host.failed(message).
+-- Pass UI.GlyphTypeSelector as host.typeSelector for the segmented filter.
 --
 -- The shared ui factories take (parent, x, y, width, height) followed by
 -- fill for Panel, text/font/colour for Label or text/onClick/texture for
@@ -492,7 +493,7 @@ function extraction.Create(host)
         local first = ExtractionBatch(visible)
 
         view.select.limited = #first < #visible
-        view.select.label:SetText(view.select.limited and ("Select first " .. #first .. " of " .. #visible) or "Select visible")
+        view.select.label:SetText(ui.SelectVisibleLabel(#first, #visible))
         view.select.available = #first ~= #batch
 
         for _, glyph in ipairs(first) do
@@ -623,13 +624,22 @@ function extraction.Create(host)
     end)
 
     local types = Place(wm:CreateControl(nil, root, CT_CONTROL), root, 24, 173, 442, 31)
-    view.types = {}
 
-    for index, glyph in ipairs(GlyphTypes()) do
-        view.types[glyph.id] = Button(types, (index - 1) * 112, 0, 106, 31, glyph.label, function()
-            glyphType = glyph.id
-            ChangeFilter()
-        end, glyph.icon)
+    local function SelectType(id)
+        glyphType = id
+        ChangeFilter()
+    end
+
+    if host.typeSelector then
+        view.types = host.typeSelector(types, SelectType)
+    else
+        view.types = {}
+
+        for index, glyph in ipairs(GlyphTypes()) do
+            view.types[glyph.id] = Button(types, (index - 1) * 112, 0, 106, 31, glyph.label, function()
+                SelectType(glyph.id)
+            end, glyph.icon)
+        end
     end
 
     local filters = Place(wm:CreateControl(nil, root, CT_CONTROL), root, 24, 214, 442, 66)
@@ -669,7 +679,7 @@ function extraction.Create(host)
         checked = {}
         ClearReview()
         Refresh(false, true)
-    end, 442, "Select visible")
+    end, 442, ui.SelectVisibleLabel(0, 0))
 
     Label(root, 26, 285, 300, 18, "Glyph", "ZoFontGameSmall", muted)
     Label(root, 366, 285, 100, 18, "Available", "ZoFontGameSmall", muted):SetHorizontalAlignment(TEXT_ALIGN_RIGHT)

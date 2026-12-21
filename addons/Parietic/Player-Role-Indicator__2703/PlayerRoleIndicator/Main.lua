@@ -17,8 +17,8 @@ PRI.EVENT = {
 	CUSTOM_ROLE_CHANGED = "PRI_CustomRoleChanged",
 }
 
-local noteId = PRI.noteNum
 local LCM = LibCustomMenu
+local NOTE_FADE_DURATION_MS = 1000
 
 local SHADOW_OF_THE_FALLEN_ABILITY_ID = 102271
 local CLOUDREST_ZONE_ID = 1051
@@ -418,38 +418,60 @@ function PRI.UpdateAllIconVisuals()
 	end
 end
 
--- Lazily creates note label i (and its icon) on first access to speed up load times
+-- Places the note at display slot i (1 = top) and sizes it for the current scale
+local function LayoutNote(entry, i)
+	local noteSize = PRI.savedVariables.noteSize
+	local label, labelIcon = entry.label, entry.icon
+
+	label:SetScale(noteSize)
+	local textHeight = label:GetTextHeight()
+	label:ClearAnchors()
+	label:SetAnchor(TOPLEFT, PRI.notePanel, TOPLEFT, textHeight * noteSize, textHeight * (i - 1) * 1.25 * noteSize)
+
+	labelIcon:SetDimensions(textHeight, textHeight)
+	labelIcon:ClearAnchors()
+	labelIcon:SetAnchor(TOPRIGHT, label, TOPLEFT, textHeight * -0.25, 0)
+end
+
+local function CreateNote()
+	local label = PRI.notePanel:CreateControl(string.format("$(parent)Note%u", #PRI.noteLabels + 1), CT_LABEL)
+	label:SetFont("ZoFontWinH1")
+	label:SetText("Unit has died")
+	label:SetWidth(label:GetStringWidth("Unit has died"))
+	label:SetMouseEnabled(false)
+	label:SetHidden(true)
+
+	-- Child of the label, so it inherits the label's alpha and hidden state
+	local labelIcon = label:CreateControl("$(parent)Icon", CT_TEXTURE)
+	labelIcon:SetTexture("/esoui/art/tutorial/gamepad/gp_lfg_dps.dds")
+	labelIcon:SetMouseEnabled(false)
+	labelIcon:SetHidden(true)
+
+	return { label = label, icon = labelIcon, fade = ZO_AlphaAnimation:New(label) }
+end
+
+-- PRI.noteLabels is kept in display order (1 = top). Notes are created lazily to speed up load times.
 function PRI.GetNoteLabel(i)
 	if i > PRI.noteNum then -- we never do this
 		return nil
 	end
 
-	local entry = PRI.noteLabels[i]
-	if entry then
-		return entry.label, entry.icon
+	for j = #PRI.noteLabels + 1, i, 1 do
+		PRI.noteLabels[j] = CreateNote()
+		LayoutNote(PRI.noteLabels[j], j)
 	end
 
-	local noteSize = PRI.savedVariables.noteSize
-	local label = PRI.notePanel:CreateControl(string.format("$(parent)Note%u", i), CT_LABEL)
-	label:SetId(i)
-	label:SetFont("ZoFontWinH1")
-	label:SetText("Unit has died")
-	label:SetWidth(label:GetStringWidth("Unit has died"))
-	label:SetScale(noteSize)
-	local textHeight = label:GetTextHeight()
-	label:SetAnchor(TOPLEFT, PRI.notePanel, TOPLEFT, textHeight * noteSize, textHeight * (i - 1) * 1.25 * noteSize)
-	label:SetMouseEnabled(false)
-	label:SetHidden(true)
+	local entry = PRI.noteLabels[i]
+	return entry.label, entry.icon
+end
 
-	local labelIcon = label:CreateControl("$(parent)Icon", CT_TEXTURE)
-	labelIcon:SetDimensions(textHeight, textHeight)
-	labelIcon:SetTexture("/esoui/art/tutorial/gamepad/gp_lfg_dps.dds")
-	labelIcon:SetAnchor(TOPRIGHT, label, TOPLEFT, textHeight * -0.25, 0)
-	labelIcon:SetMouseEnabled(false)
-	labelIcon:SetHidden(true)
-
-	PRI.noteLabels[i] = { label = label, icon = labelIcon }
-	return label, labelIcon
+-- Cancels a note's pending fade and makes it fully opaque again
+function PRI.StopNoteFade(i)
+	local entry = PRI.noteLabels[i]
+	if entry then
+		entry.fade:Stop()
+		entry.label:SetAlpha(1)
+	end
 end
 
 function PRI.UpdateAllNoteSize()
@@ -459,17 +481,13 @@ function PRI.UpdateAllNoteSize()
 
 	local notePos = PRI.savedVariables.notePos
 	PRI.notePanel:SetAnchor(TOPLEFT, PlayerRoleIndicatorWindow, TOPLEFT, notePos.x, notePos.y)
-	local noteSize = PRI.savedVariables.noteSize
-	for i = 1, #PRI.noteLabels, 1 do
-		local label, labelIcon = PRI.GetNoteLabel(i)
-
-		label:SetScale(noteSize)
-		local textHeight = label:GetTextHeight()
-		label:SetAnchor(TOPLEFT, PRI.notePanel, TOPLEFT, textHeight * noteSize, textHeight * (i - 1) * 1.25 * noteSize)
-
-		labelIcon:SetDimensions(textHeight, textHeight)
-		labelIcon:SetAnchor(TOPRIGHT, label, TOPLEFT, textHeight * -0.25, 0)
+	for i, entry in ipairs(PRI.noteLabels) do
+		LayoutNote(entry, i)
 	end
+end
+
+local function HideNote(label)
+	label:SetHidden(true)
 end
 
 function PRI.ShowNote(event, unitTag, isDead)
@@ -492,39 +510,28 @@ function PRI.ShowNote(event, unitTag, isDead)
 		return
 	end
 
-	-- Shift existing notes down one slot, working from the bottom up
-	for i = zo_min(#PRI.noteLabels + 1, PRI.noteNum), 2, -1 do
-		local destLabel, destIcon = PRI.GetNoteLabel(i)
-		local srcLabel, srcIcon = PRI.GetNoteLabel(i - 1)
-
-		destLabel:SetColor(srcLabel:GetColor())
-		destLabel:SetText(srcLabel:GetText())
-		destLabel:SetWidth(srcLabel:GetTextWidth())
-		destLabel:SetId(srcLabel:GetId())
-		destLabel:SetHidden(srcLabel:IsHidden())
-		local srcTexturePath = srcIcon:GetTextureFileName()
-		destIcon:SetTexture(srcTexturePath)
-		if srcTexturePath == "" then
-			destIcon:SetHidden(true)
-		else
-			destIcon:SetColor(srcIcon:GetColor())
-			destIcon:SetHidden(srcIcon:IsHidden())
-		end
+	-- Move the bottom note (or a new one) to the top and push the others down.
+	-- Each note keeps its own control, so its fade animation moves with it.
+	local entry
+	if #PRI.noteLabels < PRI.noteNum then
+		entry = CreateNote()
+	else
+		entry = table.remove(PRI.noteLabels)
 	end
-
-	local label, labelIcon = PRI.GetNoteLabel(1)
-	noteId = noteId + 1
+	table.insert(PRI.noteLabels, 1, entry)
+	for i, e in ipairs(PRI.noteLabels) do
+		LayoutNote(e, i)
+	end
+	local label, labelIcon = entry.label, entry.icon
 
 	local name = PRI.savedVariables.noteUseAccountName and displayName or GetUnitName(unitTag)
 	local colour = isDead and role.sv.colourDead or role.sv.colourAlive
 	local text = string.format(isDead and "%s has died" or "%s has been resurrected", name)
 	local texturePath = PRI.savedVariables.noteUseIcon and role.sv.texturePath or ""
 
-	label:SetId(noteId)
 	label:SetColor(unpackColour(colour))
 	label:SetText(text)
 	label:SetWidth(label:GetStringWidth(text))
-	label:SetHidden(false)
 	labelIcon:SetTexture(texturePath)
 	if texturePath == "" then
 		labelIcon:SetHidden(true)
@@ -533,27 +540,13 @@ function PRI.ShowNote(event, unitTag, isDead)
 		labelIcon:SetHidden(false)
 	end
 
-	local id = noteId
-	zo_callLater(function() PRI.FadeNote(id) end, PRI.savedVariables.noteDuration * 1000)
-end
-
-function PRI.FadeNote(id)
-	if PRI.noteUnlocked then
-		return
-	end
-	for i = 1, #PRI.noteLabels, 1 do
-		local label = PRI.GetNoteLabel(i)
-		if label:GetId() == id then
-			local alpha = label:GetAlpha()
-			if alpha > 0.1 then
-				label:SetAlpha(alpha - 0.1)
-				zo_callLater(function() PRI.FadeNote(id) end, 100)
-			else
-				label:SetHidden(true)
-			end
-			break
-		end
-	end
+	-- Shows the label at full alpha, waits noteDuration, then fades out over 1 s and hides it
+	entry.fade:FadeOut(
+		PRI.savedVariables.noteDuration * 1000,
+		NOTE_FADE_DURATION_MS,
+		ZO_ALPHA_ANIMATION_OPTION_FORCE_ALPHA,
+		HideNote
+	)
 end
 
 function PRI.PlayerLeftGroup()
@@ -680,6 +673,11 @@ function PRI.intialize(eventCode, name)
 	PRI.UpdateAllIconVisuals()
 
 	EVENT_MANAGER:RegisterForEvent("PlayerRoleIndicatorActivated", EVENT_PLAYER_ACTIVATED, function()
+		if not GROUP_LIST or not LCM then
+			EVENT_MANAGER:UnregisterForEvent("PlayerRoleIndicatorActivated", EVENT_PLAYER_ACTIVATED)
+			return
+		end
+
 		local function AddItem(data)
 			PRI.AddCustomRoleMenuItems(data.displayName, AddCustomMenuItem, function()
 				GROUP_LIST:RefreshData()
@@ -688,11 +686,7 @@ function PRI.intialize(eventCode, name)
 
 		LCM:RegisterGroupListContextMenu(AddItem, LCM.CATEGORY_LATE)
 
-		local setupEntry = GROUP_LIST.SetupGroupEntry
-		function GROUP_LIST:SetupGroupEntry(control, data)
-			setupEntry(self, control, data)
-
-			local name = data.displayName
+		SecurePostHook(GROUP_LIST, "SetupGroupEntry", function(_, control, data)
 			local icon = control.leaderIcon
 
 			if data.leader then
@@ -724,7 +718,7 @@ function PRI.intialize(eventCode, name)
 					icon:SetHidden(true)
 				end
 			end
-		end
+		end)
 
 		EVENT_MANAGER:UnregisterForEvent("PlayerRoleIndicatorActivated", EVENT_PLAYER_ACTIVATED)
 	end)

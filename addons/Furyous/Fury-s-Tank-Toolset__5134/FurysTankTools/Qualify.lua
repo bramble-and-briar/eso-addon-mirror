@@ -35,6 +35,8 @@ local DROP_MAX   = 500           -- a taunt gap longer than this fails the test
 local TICK       = 100           -- ms between checks while the test runs
 local SAMPLE_EVERY = 5           -- effects are read every 5th check (half a second)
 local OUT_MAX    = 2000          -- out of combat this long ends the fight
+local SYNERGY_MS = 20000         -- 2026.12.20.02 (Albert, H2): a synergy you cast counts as up this long
+                                 -- (each player can take a synergy once every 20 seconds)
 local ADV_N, ADV_PCT = 3, 0.5
 local EXP_N, EXP_PCT = 5, 0.8
 local TAUNT = { [38254] = true, [38541] = true }
@@ -330,6 +332,30 @@ local function ReadMine(tag, sets, setsOnly, into)
     end
 end
 
+-- 2026.12.20.02 (Albert): synergies you give count like buffs and debuffs. A slotted skill whose
+-- text offers a synergy is up for SYNERGY_MS after each cast of it (from your own casts: who
+-- takes it is not reported). 100% = a fresh one every 20 seconds. English text only, as above.
+local synergyGiver = {}          -- ability id -> true/false, worked out once per id
+local function GivesSynergy(id)
+    local known = synergyGiver[id]
+    if known == nil then
+        known = string.find(string.lower(PlainText(GetAbilityDescription(id, nil, "player"))), "synergy", 1, true) ~= nil
+        synergyGiver[id] = known
+    end
+    return known
+end
+
+local function OnSlotUsed(_, slot)
+    if not run or not run.startMs or slot < 3 or slot > 8 then return end
+    local bar = GetActiveHotbarCategory()
+    local kind, id = GetSlotType(slot, bar), GetSlotBoundId(slot, bar)
+    if kind == ACTION_TYPE_CRAFTED_ABILITY then id = GetAbilityIdForCraftedAbilityId(id)
+    elseif kind ~= ACTION_TYPE_ABILITY then return end
+    if not id or id == 0 or not GivesSynergy(id) then return end
+    local name = Plain(GetAbilityName(id))
+    run.synergies[name] = { icon = GetAbilityIcon(id), last = GetFrameTimeMilliseconds() }
+end
+
 -- Every half second: which of your effects are up. Kept per sample, so the judging at the end
 -- can use what the whole fight showed (1.0.47).
 local function Sample(tag, now)
@@ -337,6 +363,9 @@ local function Sample(tag, now)
     local seen = {}
     ReadMine(tag, run.sets, false, seen)
     ReadMine("player", run.group, true, seen)
+    for name, s in pairs(run.synergies) do
+        if now - s.last <= SYNERGY_MS then seen[name] = { icon = s.icon } end
+    end
     for name, info in pairs(seen) do
         local e = run.effects[name]
         if not e then
@@ -374,13 +403,13 @@ local function Tick()
         run.sets, run.limits, run.group = WornSets()
         Q.StatsBegin(now)   -- 2026.12.10.01: page 2 of the card
         T.Alert(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST_THE_CLOCK_IS_RUNNING), "info", 3000, run.boss, true)
-        Say(GetString(FURYSTANKTOOLS_THE_CLOCK_STARTED_ON) .. run.boss .. GetString(FURYSTANKTOOLS_HOLD_IT_FOR_10_00_WITH))
+        Say(string.format(GetString(FURYSTANKTOOLS_THE_CLOCK_STARTED_ON_HOLD_IT_FOR_10_00), run.boss))
         return
     end
 
     local at = now - run.startMs
     local tag = BossTag(run.boss)
-    if not tag or IsUnitDead(tag) then return Fail(run.boss .. GetString(FURYSTANKTOOLS_LEFT_THE_FIGHT_AT) .. Clock(at) .. ".") end
+    if not tag or IsUnitDead(tag) then return Fail(string.format(GetString(FURYSTANKTOOLS_BOSS_LEFT_THE_FIGHT_AT), run.boss, Clock(at))) end
     if HasMyTaunt(tag) then
         if run.downAt then
             local gap = now - run.downAt
@@ -400,7 +429,7 @@ local function Tick()
         run.outAt = nil
     else
         run.outAt = run.outAt or now
-        if now - run.outAt > OUT_MAX then return Fail(GetString(FURYSTANKTOOLS_THE_FIGHT_ENDED_AT) .. Clock(run.outAt - run.startMs) .. ".") end
+        if now - run.outAt > OUT_MAX then return Fail(string.format(GetString(FURYSTANKTOOLS_THE_FIGHT_ENDED_AT_TIME), Clock(run.outAt - run.startMs))) end
     end
     Q.StatsTick(now, tag, TAUNT)
     run.ticks = run.ticks + 1
@@ -415,7 +444,7 @@ end
 local function OnDeath(_, unitTag, isDead)
     if not run or unitTag ~= "player" or not isDead then return end
     if run.startMs then
-        Fail(GetString(FURYSTANKTOOLS_YOU_DIED_AT) .. Clock(GetFrameTimeMilliseconds() - run.startMs) .. ".")
+        Fail(string.format(GetString(FURYSTANKTOOLS_YOU_DIED_AT_TIME), Clock(GetFrameTimeMilliseconds() - run.startMs)))
     else
         Fail(GetString(FURYSTANKTOOLS_YOU_DIED_BEFORE_THE_CLOCK_STARTED))
     end
@@ -436,8 +465,9 @@ function Q.Start()
         RefreshTest()
         return
     end
-    run = { ticks = 0, samples = 0, effects = {}, sets = {}, limits = {}, group = {}, downMs = 0, longest = 0 }
+    run = { ticks = 0, samples = 0, effects = {}, sets = {}, limits = {}, group = {}, synergies = {}, downMs = 0, longest = 0 }
     EVENT_MANAGER:RegisterForUpdate(NAME, TICK, Tick)
+    EVENT_MANAGER:RegisterForEvent(NAME, EVENT_ACTION_SLOT_ABILITY_USED, OnSlotUsed)
     EVENT_MANAGER:RegisterForEvent(NAME, EVENT_UNIT_DEATH_STATE_CHANGED, OnDeath)
     EVENT_MANAGER:AddFilterForEvent(NAME, EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
     Q.StatsArm()
@@ -452,6 +482,7 @@ Stop = function()
     run = nil
     EVENT_MANAGER:UnregisterForUpdate(NAME)
     EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_UNIT_DEATH_STATE_CHANGED)
+    EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_ACTION_SLOT_ABILITY_USED)
     Q.StatsStop()
     HideHud()
 end
@@ -466,9 +497,9 @@ end
 
 Fail = function(why)
     Stop()
-    Say(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED) .. why)
+    Say(string.format(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_WHY), why))
     T.Alert(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST_FAILED_2), "bad", 5000, why, true)
-    RefreshTest(GetString(FURYSTANKTOOLS_FAILED) .. why)
+    RefreshTest(string.format(GetString(FURYSTANKTOOLS_FAILED_WHY), why))
     if test then Show(test.win) end
 end
 
@@ -505,14 +536,15 @@ Pass = function(now)
         account = GetDisplayName(), character = Plain(GetUnitName("player")), world = GetWorldName(),
         boss = r.boss, lengthMs = span, longestMs = r.longest, effects = list,
         version = TT.version, stats = stats,
+        synergies = true,   -- 2026.12.20.02: synergies you gave were counted (older cards keep their note)
     }
     card.code = MakeCode(card)
     sv.qualifyCards = sv.qualifyCards or {}
     table.insert(sv.qualifyCards, 1, card)
     Q.TrimCards(sv.qualifyCards)
     Say(string.format(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_THE_TEST_IS), TIERS[tier]))
-    T.Alert(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED) .. TIERS[tier], "good", 6000, GetString(FURYSTANKTOOLS_THE_TEST_IS_DONE_YOU_CAN), true)
-    RefreshTest(GetString(FURYSTANKTOOLS_PASSED) .. TIERS[tier] .. GetString(FURYSTANKTOOLS_YOUR_CARD_IS_SAVED_FTANK_CARD))
+    T.Alert(string.format(GetString(FURYSTANKTOOLS_QUALIFICATION_TEST_PASSED_TIER), TIERS[tier]), "good", 6000, GetString(FURYSTANKTOOLS_THE_TEST_IS_DONE_YOU_CAN), true)
+    RefreshTest(string.format(GetString(FURYSTANKTOOLS_PASSED_TIER_YOUR_CARD_IS_SAVED), TIERS[tier]))
     -- 2026.12.10.06 (Albert): the card opens at the pass itself, not when combat ends, so you
     -- know the test is done and you can quit.
     ShowCard(card)
@@ -648,13 +680,10 @@ local CHECKS = {
 }
 
 local FOR_TEXT = GetString(FURYSTANKTOOLS_FOR_VETERAN_TRIALS_ONLY_HARD_MODES)
-    .. GetString(FURYSTANKTOOLS_BASIC_YOU_CAN_HOLD_A_HARD)
-    .. GetString(FURYSTANKTOOLS_ADVANCED_YOU_HOLD_THE_BOSS_AND)
-    .. GetString(FURYSTANKTOOLS_EXPERT_YOU_HOLD_THE_BOSS_AND)
 
 local function BuildTest()
     if test then return end
-    local W, H = 580, 800
+    local W, H = 580, 860   -- 2026.12.20.02: 800 -> 860 for the synergies line
     local win = NewWindow(NAME .. "Test", W, H)
     local bg = WINDOW_MANAGER:CreateControl(NAME .. "TestBg", win, CT_BACKDROP)
     bg:SetAnchorFill(win)
@@ -679,7 +708,7 @@ local function BuildTest()
     local forText = Label(NAME .. "TestFor", win, T.FONT_SMALL, T.SUB)
     forText:SetDimensions(W - 48, 0)
     forText:SetAnchor(TOPLEFT, forHead, BOTTOMLEFT, 0, 6)
-    forText:SetText(FOR_TEXT)
+    forText:SetText(FOR_TEXT .. "\n\n" .. GetString(FURYSTANKTOOLS_SYNERGIES_COUNT_TOO))
     local head = Label(NAME .. "TestHead", win, T.FONT_HEADER, T.BLUE)
     head:SetAnchor(TOPLEFT, forText, BOTTOMLEFT, 0, 14)
     head:SetText(GetString(FURYSTANKTOOLS_BEFORE_YOU_START))
@@ -743,8 +772,8 @@ RefreshTest = function(status)
         local ready = AllPass(c)
         test.start:SetEnabled(ready)
         if not ready and not text then
-            text = GetString(FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE)
-            if not c.zone then text = text .. string.format(GetString(FURYSTANKTOOLS_YOU_ARE_IN_ZONE), ZoneId()) end
+            text = c.zone and GetString(FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE)
+                or string.format(GetString(FURYSTANKTOOLS_START_IS_OFF_UNTIL_EVERY_LINE_ZONE), ZoneId())
         end
     end
     test.status:SetText(text or GetString(FURYSTANKTOOLS_READY))
@@ -967,7 +996,7 @@ local function BuildCard()
         GetString(FURYSTANKTOOLS_OPENS_ONE_DISCORD_POST_THAT_SUMS), "main")
     c.copy:SetDimensions(170, 30)
     c.copy:SetAnchor(TOPRIGHT, win, TOPRIGHT, -60, footY)
-    c.done = T.Button(NAME .. "CardDone", win, GetString(FURYSTANKTOOLS_CLOSE_BUTTON), function() Hide(win) end, GetString(FURYSTANKTOOLS_CLOSES_THE_CARD_FTANK_CARD_OPENS))
+    c.done = T.Button(NAME .. "CardDone", win, GetString(SI_DIALOG_CLOSE), function() Hide(win) end, GetString(FURYSTANKTOOLS_CLOSES_THE_CARD_FTANK_CARD_OPENS))
     c.done:SetDimensions(130, 30)
     c.done:SetAnchor(TOP, c.copy, BOTTOM, 0, 6)
 end
@@ -1008,10 +1037,12 @@ function Q.WhyNot(card)
             close[#close + 1] = string.format("%s %s", e.name, Pct(e.pct))
         end
     end
-    local text = string.format(GetString(FURYSTANKTOOLS_NOT_IT_NEEDS_BUFFS_AND_DEBUFFS),
+    if #close > 0 then
+        return string.format(GetString(FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS_CLOSEST),
+            TIERS[nextTier], need, Pct(pct), have, table.concat(close, ", "))
+    end
+    return string.format(GetString(FURYSTANKTOOLS_NOT_IT_NEEDS_EFFECTS),
         TIERS[nextTier], need, Pct(pct), have)
-    if #close > 0 then text = text .. GetString(FURYSTANKTOOLS_CLOSEST) .. table.concat(close, ", ") .. "." end
-    return text
 end
 
 ShowCard = function(card)
@@ -1070,8 +1101,19 @@ ShowCard = function(card)
         end
     end
     local note = GetString(FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT)
-    if anySet then note = note .. GetString(FURYSTANKTOOLS_A_WORN_SET_LETS_IT_BE) end
-    if #shown == 0 then note = GetString(FURYSTANKTOOLS_NO_BUFFS_OR_DEBUFFS_OF_YOURS) .. note end
+    if #shown == 0 then
+        note = GetString(FURYSTANKTOOLS_NO_BUFFS_OR_DEBUFFS_ONLY_EFFECTS)   -- no effects shown, so no set either
+    elseif anySet then
+        note = GetString(FURYSTANKTOOLS_ONLY_EFFECTS_YOU_PUT_UP_COUNT_A_WORN_SET)
+    end
+    if card.synergies then   -- 2026.12.20.02: cards that counted the synergies you gave say so
+        note = GetString(FURYSTANKTOOLS_ONLY_EFFECTS_SYN)
+        if #shown == 0 then
+            note = GetString(FURYSTANKTOOLS_NO_EFFECTS_SYN)
+        elseif anySet then
+            note = GetString(FURYSTANKTOOLS_ONLY_EFFECTS_SYN_WORN_SET)
+        end
+    end
     c.effNote:SetText(note)
     for i = 1, 3 do
         local l = c.ladder[i]
@@ -1080,7 +1122,7 @@ ShowCard = function(card)
         ShowLines(l.gold, this)
         ShowLines(l.faint, not this)
         l.bg:SetAlpha(this and 0.10 or 0.03)
-        l.text:SetText(TIERS[i] .. (this and (GetString(FURYSTANKTOOLS_THIS_CARD)) or (earned and (GetString(FURYSTANKTOOLS_EARNED)) or GetString(FURYSTANKTOOLS_NOT_EARNED))))
+        l.text:SetText(string.format(GetString(this and FURYSTANKTOOLS_TIER_THIS_CARD or (earned and FURYSTANKTOOLS_TIER_EARNED or FURYSTANKTOOLS_TIER_NOT_EARNED)), TIERS[i]))
         l.text:SetColor((this and c.G or (earned and T.SUB or T.MUTED)):UnpackRGBA())
         for _, pip in ipairs(l.pips) do pip:SetAlpha(earned and 1 or 0.3) end
     end
@@ -1358,18 +1400,18 @@ function Q.Verify(args)
     local card, why = ReadCode(code, account)
     if not card then
         local text = why == "mismatch"
-            and (GetString(FURYSTANKTOOLS_THIS_CODE_DOES_NOT_MATCH) .. account .. GetString(FURYSTANKTOOLS_THE_CARD_WAS_CHANGED_OR_THE))
+            and string.format(GetString(FURYSTANKTOOLS_THIS_CODE_DOES_NOT_MATCH_THE_CARD_WAS_CHANGED), account)
             or why
         ShowText(GetString(FURYSTANKTOOLS_VERIFY_A_CARD), GetString(FURYSTANKTOOLS_WHAT_THE_CODE_SAYS), text, false)
         return
     end
     local text = table.concat({
-        GetString(FURYSTANKTOOLS_THIS_CODE_MATCHES) .. account .. GetString(FURYSTANKTOOLS_IT_SAYS),
+        string.format(GetString(FURYSTANKTOOLS_THIS_CODE_MATCHES_IT_SAYS), account),
         "",
         string.format(GetString(FURYSTANKTOOLS_CARD_NO), TIERS[card.tier], card.number),
-        GetString(FURYSTANKTOOLS_PASSED_2) .. T.DateTime(card.time) .. GetString(FURYSTANKTOOLS_YOUR_CLOCK),
-        GetString(FURYSTANKTOOLS_TAUNT_UP_3) .. TauntText(card.permille) .. GetString(FURYSTANKTOOLS_HELD_10_00_NO_DEATHS),
-        string.format(GetString(FURYSTANKTOOLS_OF_THEIR_BUFFS_AND_DEBUFFS_AT), card.count, card.tier == 3 and "80%" or "50%"),
+        string.format(GetString(FURYSTANKTOOLS_PASSED_TIME_YOUR_CLOCK), T.DateTime(card.time)),
+        string.format(GetString(FURYSTANKTOOLS_TAUNT_UP_HELD_10_00_NO_DEATHS), TauntText(card.permille)),
+        string.format(GetString(FURYSTANKTOOLS_OF_THEIR_EFFECTS_AT), card.count, card.tier == 3 and "80%" or "50%"),
         "",
         GetString(FURYSTANKTOOLS_IF_THE_CARD_YOU_WERE_SHOWN),
         GetString(FURYSTANKTOOLS_A_CODE_CAN_ONLY_CATCH_AN),

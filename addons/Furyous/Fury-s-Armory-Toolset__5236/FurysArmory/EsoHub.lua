@@ -291,8 +291,8 @@ function A.HubResolve(snap)
         end
     end
     local notes = {}
-    if #close > 0 then notes[#notes + 1] = GetString(FURYSARMORY_CLOSE_MATCHES_USED) .. table.concat(close, "; ") .. "." end
-    if #missing > 0 then notes[#notes + 1] = GetString(FURYSARMORY_NO_PIECE_FOUND_FOR) .. table.concat(missing, ", ") .. GetString(FURYSARMORY_LEFT_AS_IT_IS) end
+    if #close > 0 then notes[#notes + 1] = zo_strformat(GetString(FURYSARMORY_CLOSE_MATCHES_USED_2), table.concat(close, "; ")) end
+    if #missing > 0 then notes[#notes + 1] = zo_strformat(GetString(FURYSARMORY_NO_PIECE_FOUND_FOR_LEFT_AS_IT), table.concat(missing, ", ")) end
     return #notes > 0 and table.concat(notes, " ") or nil
 end
 
@@ -340,7 +340,7 @@ function A.HubRead(text)
             if LineUsable(n) then
                 s.lines[#s.lines + 1] = n
             else
-                b.skipped[#b.skipped + 1] = Clean(GetSkillLineNameById(n)) .. GetString(FURYSARMORY_SKILL_LINE)
+                b.skipped[#b.skipped + 1] = zo_strformat(GetString(FURYSARMORY_SKILL_LINE_2), tostring(Clean(GetSkillLineNameById(n))))
             end
         end
     end
@@ -464,7 +464,7 @@ function A.HubSave(b, name)
     local id = c.nextId
     c.nextId = id + 1
     c.vars[id] = { name = name, snap = b.snap, at = os.time(), hub = true, keep = "bag" }   -- 2026.12.18.15
-    A.Msg(GetString(FURYSARMORY_SAVED_3) .. name .. GetString(FURYSARMORY_FROM_ESO_HUB_NOTHING_ON_YOUR))
+    A.Msg(zo_strformat(GetString(FURYSARMORY_SAVED_FROM_ESO_HUB_NOTHING_ON_YOUR), tostring(name)))
     A.RefreshWindow()
     return id
 end
@@ -571,7 +571,7 @@ end
 -- 2026.12.16.03 (Albert: "it should only be the code"): the build string alone
 function A.HubCopy(var)
     if not var then return end
-    A.ShowCopyText(var.name .. GetString(FURYSARMORY_FOR_ESO_HUB),
+    A.ShowCopyText(zo_strformat(GetString(FURYSARMORY_FOR_ESO_HUB_2), tostring(var.name)),
         GetString(FURYSARMORY_THE_BUILD_AS_ESO_HUB_S),
         A.HubString(var))
 end
@@ -584,7 +584,7 @@ function A.HubMenu(anchor, var)
     -- else the one you have on; with neither, a short note says what to do
     local name = var and var.name or GetString(FURYSARMORY_A_VARIATION)
     local function Need() A.Msg(GetString(FURYSARMORY_PICK_A_VARIATION_IN_THE_LIST)) end
-    AddMenuItem(GetString(FURYSARMORY_COPY) .. name .. GetString(FURYSARMORY_AS_ESO_HUB_TEXT), function() if var then A.HubCopy(var) else Need() end end)
-    AddMenuItem(GetString(FURYSARMORY_OPEN) .. name .. GetString(FURYSARMORY_ON_ESO_HUB), function() if var then A.HubOpen(var) else Need() end end)
+    AddMenuItem(zo_strformat(GetString(FURYSARMORY_COPY_AS_ESO_HUB_TEXT), tostring(name)), function() if var then A.HubCopy(var) else Need() end end)
+    AddMenuItem(zo_strformat(GetString(FURYSARMORY_OPEN_ON_ESO_HUB), tostring(name)), function() if var then A.HubOpen(var) else Need() end end)
     ShowMenu(anchor)
 end

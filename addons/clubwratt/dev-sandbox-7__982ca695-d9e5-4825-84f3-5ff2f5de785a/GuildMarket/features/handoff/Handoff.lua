@@ -3,17 +3,22 @@
 -- the Buy List's round starts it). Its interface is the steps' names: its module holds nothing.
 --
 -- Its context holds what is sought and where to go on a miss:
---   context.seek = { item, kind, guildId, stack, price, seller, alike }
+--   context.seek = { item, kind, guildId, stack, price, seller, alike, cheaper }
 --                         the item and kind (facts/Items), the trader's guild, the stack, the price of the whole
 --                         stack, and the seller's name where one is to be matched (nil: any seller's); alike true:
 --                         where the page shows all of the item's listings (its verdict would be "gone" or "not
 --                         read") and none of them is that seller's, the first alike to it in the rest will do (the
---                         Buy List's round: the name the page gives a seller is not proven the name a scan kept)
+--                         Buy List's round: the name the page gives a seller is not proven the name a scan kept);
+--                         cheaper true: there, with none alike either, the cheapest of the item's kind and stack
+--                         priced under it will do (the Buy List's round: a seller who took the listing down and put
+--                         it up again for less, export 160: four stations at 93K found gone, their seller's at 90K
+--                         bought by hand right after, console.log 128638-128773)
 --   context.missed        the name of the borrowing flow's step to go to when the trader could not be searched
 --   "handoff: look on the page"    looks for the listing on the page the trader's results hold now. Found:
 --                         context.listing = { id, price, link, stack, secondsLeft, seller, quality, name }, as
 --                         capture's step "purchase: send" takes it, and context.verdict nil; context.by "seller"
---                         (the seller's name sought) or "alike" (no seller sought, or seek.alike's listing). Found
+--                         (the seller's name sought), "alike" (no seller sought, or seek.alike's listing) or
+--                         "cheaper" (seek.cheaper's listing). Found
 --                         or not, but for one found by the seller's name, context.sellers: the sellers' names, as
 --                         the page gives them, of the page's listings alike to it that were not taken, SELLERS_MOST
 --                         at most, ", " between ("" for none). Not found:
@@ -101,7 +106,8 @@ end
 
 Flow.Step("handoff: look on the page", function(flow, context)
   local seek = context.seek
-  local found, alike, others = nil, nil, 0
+  local found, alike, cheaper, others = nil, nil, nil, 0
+  local least = seek.price
   for i = #names, 1, -1 do
     names[i] = nil
   end
@@ -120,16 +126,19 @@ Flow.Step("handoff: look on the page", function(flow, context)
         alike = alike or (same and slot) or nil
         if same then
           Seen(seller)
+        elseif seek.cheaper and kind == seek.kind and stack == seek.stack and price < least then
+          cheaper, least = slot, price
         end
       end
     end
   end
   context.listing, context.others = nil, others
   context.by = found and (seek.seller and "seller" or "alike") or nil
-  if not found and seek.alike and alike then
+  local instead = (seek.alike and alike) or cheaper
+  if not found and instead then
     local verdict = PageVerdict(context)
     if verdict == "gone" or verdict == "not read" then
-      found, context.by = alike, "alike"
+      found, context.by = instead, instead == cheaper and "cheaper" or "alike"
     end
   end
   context.sellers = context.by ~= "seller" and table.concat(names, ", ") or nil

@@ -1,0 +1,142 @@
+local function AddString(id, text)
+   ZO_CreateStringId(id, text)
+   SafeAddVersion(_G[id], 1)
+end
+
+
+-- General
+AddString("ACCURATEWORLDMAP_DISPLAY_NAME", "Accurate World Map")
+
+-- Body of water names
+AddString("ACCURATEWORLDMAP_BLOB_ABECEAN_SEA", "Abecean Sea")
+AddString("ACCURATEWORLDMAP_BLOB_SEA_OF_GHOSTS", "Sea of Ghosts")
+AddString("ACCURATEWORLDMAP_BLOB_ELTHERIC_OCEAN", "The Eltheric Ocean")
+AddString("ACCURATEWORLDMAP_BLOB_AZURIAN_SEA", "Azurian Sea")
+AddString("ACCURATEWORLDMAP_BLOB_GREAT_BAY", "Great Bay")
+AddString("ACCURATEWORLDMAP_BLOB_ILIAC_BAY", "Iliac Bay")
+AddString("ACCURATEWORLDMAP_BLOB_INNER_SEA", "Inner Sea")
+AddString("ACCURATEWORLDMAP_BLOB_PADOMAIC_OCEAN", "The Padomaic Ocean")
+AddString("ACCURATEWORLDMAP_BLOB_NIBENAY_BAY", "Nibenay Bay")
+AddString("ACCURATEWORLDMAP_BLOB_TOPAL_BAY", "Topal Bay")
+AddString("ACCURATEWORLDMAP_BLOB_GREAT_DIVIDE", "Great Divide")
+AddString("ACCURATEWORLDMAP_BLOB_SEA_OF_PEARLS", "Sea of Pearls")
+AddString("ACCURATEWORLDMAP_BLOB_BLUE_DIVIDE", "Blue Divide")
+AddString("ACCURATEWORLDMAP_BLOB_SOUTHERN_SEA", "The Southern Sea")
+
+
+-- Zone renames
+AddString("ACCURATEWORLDMAP_RENAME_1737", "Icereach")
+AddString("ACCURATEWORLDMAP_RENAME_1349", "Summerset Isles")
+AddString("ACCURATEWORLDMAP_RENAME_1555", "Anequina")
+AddString("ACCURATEWORLDMAP_RENAME_2274", "Central Highlands")
+AddString("ACCURATEWORLDMAP_RENAME_1654", "Pellitine")
+
+-- Wayshrine / POI names
+AddString("ACCURATEWORLDMAP_POI_215", "Eyevea Wayshrine")
+AddString("ACCURATEWORLDMAP_POI_221", "The Earth Forge Wayshrine")
+AddString("ACCURATEWORLDMAP_POI_201", "Western Elsweyr Gate Wayshrine")
+AddString("ACCURATEWORLDMAP_POI_200", "Eastern Elsweyr Gate Wayshrine")
+AddString("ACCURATEWORLDMAP_POI_202", "Northern Morrowind Gate Wayshrine")
+AddString("ACCURATEWORLDMAP_POI_203", "Southern Morrowind Gate Wayshrine")
+AddString("ACCURATEWORLDMAP_POI_170", "Northern Hammerfell Gate Wayshrine")
+AddString("ACCURATEWORLDMAP_POI_199", "Southern Hammerfell Gate Wayshrine")
+
+-- Map descriptions: Daggerfall Covenant
+AddString("ACCURATEWORLDMAP_DESC_201", "The island of Stros M'Kai was one of the first regions settled by the Redguards when they sailed east from their lost homeland of Yokuda.")
+AddString("ACCURATEWORLDMAP_DESC_227", "Originally called Betony, this isle was conquered by the Seamount Orcs, who then renamed it to Betnikh.")
+AddString("ACCURATEWORLDMAP_DESC_1", "Glenumbra is the westernmost peninsula of High Rock and contains the city-states of Daggerfall and Camlorn.")
+AddString("ACCURATEWORLDMAP_DESC_12", "Stormhaven is the geographic center of High Rock, and also the home of the great trading city of Wayrest, capital of the Daggerfall Covenant.")
+AddString("ACCURATEWORLDMAP_DESC_10", "This northwestern region of High Rock contains some of the province's most dramatic terrain, including towering, flinty crags, windswept moors, and narrow canyons.")
+AddString("ACCURATEWORLDMAP_DESC_30", "The Alik'r may be rich in mineral resources, but its fierce creatures and harsh terrain are too daunting for most.")
+AddString("ACCURATEWORLDMAP_DESC_20", "This region takes its name from its most famous feature, the Bangkorai Pass, which has served as High Rock's defense against the wild raiders of Hammerfell for generations.")
+
+-- Map descriptions: Ebonheart Pact
+AddString("ACCURATEWORLDMAP_DESC_74", "Bleakrock Isle may seem like a quaint fishing island but its strategic importance cannot be understated - sitting in the mouth of the Yorgrim River, \nit acts as a chokepoint for all vessels entering or leaving the port of Windhelm, and is a gateway east to Morrowind.")
+AddString("ACCURATEWORLDMAP_DESC_75", "This region is known as Bal Foyen, a wild expanse of marshland and volcanic landscapes, now being used to farm saltrice by the Dark Elves' former Argonian slaves.")
+AddString("ACCURATEWORLDMAP_DESC_7", "This ashy region of Morrowind known as Stonefalls was where the recent invading army from Akavir met its bloody end.")
+AddString("ACCURATEWORLDMAP_DESC_13", "The fertile valleys of Deshaan are home to lush fungal forests, deep kwama mines, and broad pastures where netches and guar graze.")
+AddString("ACCURATEWORLDMAP_DESC_26", "Shadowfen has had more contact with Tamrielic civilisation than most of Black Marsh, primarily due to the activities of the Dunmeri slavers who once operated here.")
+AddString("ACCURATEWORLDMAP_DESC_61", "Eastmarch is the first of Old Holds - the earliest regions of Skyrim settled by the Nords when they arrived from Atmora.")
+AddString("ACCURATEWORLDMAP_DESC_125", "The southeastern hold of Skyrim, The Rift is a temperate region northwest of the intersection between the Jerall Mountains and the Velothi Mountains - which house the gateway to Morrowind.")
+
+-- Map descriptions: Aldmeri Dominion
+AddString("ACCURATEWORLDMAP_DESC_258", "This island off the southern coast of Elsweyr is named after the Khajiiti goddess of weather and the sky, who is usually represented as a great hawk.")
+AddString("ACCURATEWORLDMAP_DESC_143", "The second largest island of the Summerset Isles, Auridon has always served the High Elves as a buffer between their serene archipelago and the turmoil of Tamriel.")
+AddString("ACCURATEWORLDMAP_DESC_9", "This region is the southern heart of the Wood Elves' great forest, and home to more of the gigantic graht-oaks than any other part of Valenwood.")
+AddString("ACCURATEWORLDMAP_DESC_300", "Home to many tribal Bosmer, flowing rivers and fertile plains occupy this portion of Valenwood.")
+AddString("ACCURATEWORLDMAP_DESC_22", "This region is dotted with numerous smaller Bosmeri settlements, and bounded on the north by the the mouth of the Strid River, which empties into the Abecean Sea.")
+AddString("ACCURATEWORLDMAP_DESC_256", "Once known simply as Northern Valenwood, this region that borders Cyrodiil and Anequina has seen much bloody warfare.")
+
+-- Map descriptions: Islands
+AddString("ACCURATEWORLDMAP_DESC_2143", "This island, also known as Emeric's Retreat, is used as a getaway by High King Emeric for when he wants to escape the pressures of running the Daggerfall Covenant.")
+AddString("ACCURATEWORLDMAP_DESC_1864", "The frozen island of Grayhome is home to an ornate castle, formerly occupied by the Gray Host.")
+AddString("ACCURATEWORLDMAP_DESC_415", "In the past, the lonesome island of Stirk has been claimed by Valenwood, the Gold Coast, Hammerfell, and even the Ayleids.")
+AddString("ACCURATEWORLDMAP_DESC_108", "Originally an island belonging to the Summerset Isles, Eyevea now serves as the home of the Mages Guild.")
+
+-- Map descriptions: Misc
+AddString("ACCURATEWORLDMAP_DESC_439", "The Aurbis is all the cosmos as created by Anu and Padomay. It is known as the Wheel, with Mundus as the hub and the Eight Divines as the spokes.")
+AddString("ACCURATEWORLDMAP_DESC_27", "In the ancient tongues, the land called 'Tamriel' means 'Dawn's Beauty'.")
+AddString("ACCURATEWORLDMAP_DESC_255", "The dreadful Oblivion plane of Coldharbour is Molag Bal's realm of death, despair, and infinite cruelty.")
+AddString("ACCURATEWORLDMAP_DESC_16", "With the Empire's collapse, armies of the Dominion, Covenant, and Pact have all invaded the Heartlands of Cyrodiil, vying for the Imperial throne.")
+AddString("ACCURATEWORLDMAP_DESC_2847", "The war for the Ruby Throne has spilled out into this secluded vale separating Cyrodiil and Skyrim.")
+AddString("ACCURATEWORLDMAP_DESC_103", "Situated in the Druadach Mountains between The Reach and Bangkorai, the Earth Forge is home to a secret Dwemer ruin. Now though, it is maintained by the Fighters Guild.")
+AddString("ACCURATEWORLDMAP_DESC_1552", "Norg-Tzel, which means 'forbidden place' in the Argonian tongue, has much the same climate and terrain as the region of Black Marsh known as Murkmire.")
+AddString("ACCURATEWORLDMAP_DESC_1997", "This island is most renowned as the site of the Direnni Tower, formerly the Adamantine Tower, the oldest known structure in Tamriel.")
+AddString("ACCURATEWORLDMAP_DESC_1737", "These frigid isles serves as the seat of power for the cruel Icereach Coven.")
+AddString("ACCURATEWORLDMAP_DESC_1325", "The home of a powerful scrying device which also causes inclement weather.")
+AddString("ACCURATEWORLDMAP_DESC_2164", "An untouched islet on the far fringes of the Systres Archipelago inhabited by birds and beasts.")
+
+-- Map descriptions: Chapters
+AddString("ACCURATEWORLDMAP_DESC_1060", "This sprawling volcanic island dominates northern Morrowind, with the ever-smoldering peak of Red Mountain at its centre.")
+AddString("ACCURATEWORLDMAP_DESC_1349", "The land called Summerset is the birthplace of civilisation and magic as we know it in Tamriel.")
+AddString("ACCURATEWORLDMAP_DESC_1429", "Home to the Psijic Order, this island was formerly part of the Summerset Isles, but disappeared from Nirn several centuries ago under mysterious circumstances.")
+AddString("ACCURATEWORLDMAP_DESC_1555", "The region of Anequina derives its name from the dusty Ne-Quin-Al desert, which lies in its heart.")
+AddString("ACCURATEWORLDMAP_DESC_1684", "This unassuming island off the southern coast of Elsweyr is known to house the ancient ruins of Fort Vashr - a former Dragonguard stronghold.")
+AddString("ACCURATEWORLDMAP_DESC_1719", "This cold and unforgiving land consists of the holds of Haafingar, Karthald, and Hjaalmarch.")
+AddString("ACCURATEWORLDMAP_DESC_1782", "A legendary and long-forgotten realm that extends beneath Skyrim - and perhaps beyond.")
+AddString("ACCURATEWORLDMAP_DESC_1887", "Straddling the great Niben River and extending east into the bogs of the Argonian homeland, the region serves as the maritime gate to Cyrodiil.")
+AddString("ACCURATEWORLDMAP_DESC_2114", "High Isle is the largest island in the Systres Archipelago, and serves as the center of politics and commerce for the region.")
+AddString("ACCURATEWORLDMAP_DESC_2274", "This region is the traditional homeland of Morrowind's Great House Indoril. Many Dunmer pilgrims travel this land, to pay respect at the City of the Dead, Necrom.")
+AddString("ACCURATEWORLDMAP_DESC_2275", "Hermaeus Mora's infinite realm is haunted by the ghosts of mortals forever searching for knowledge.")
+AddString("ACCURATEWORLDMAP_DESC_2427", "West Weald encompasses three sub-regions: the Gold Road, the Colovian Highlands, and the emergent jungle Dawnwood.")
+AddString("ACCURATEWORLDMAP_DESC_2603", "This isolated island was mostly unknown by mainlanders prior to the recent trouble with the revived Worm Cult. Now the Stirk Fellowship has opened the island to trade, diplomacy, and use as a staging ground.")
+
+-- Map descriptions: DLC
+AddString("ACCURATEWORLDMAP_DESC_1126", "Though occasionally crossed by caravans and Covenant troops going to and from Cyrodiil, this wild region of eastern Hammerfell is otherwise a no-man's-land.")
+AddString("ACCURATEWORLDMAP_DESC_667", "The Wrothgar Mountains have been home to northern Tamriel's Orcs since the beginning of recorded history.")
+AddString("ACCURATEWORLDMAP_DESC_994", "Prince Hew claimed this Hammerfell peninsula for his own, but when all of his ambitious endeavors ended in failure, the region acquired the nickname Hew's Bane.")
+AddString("ACCURATEWORLDMAP_DESC_1006", "The Gold Coast has always served as Cyrodiil's gateway to the Abecean Sea, but with the Alliance War, the region has gone its own way.")
+AddString("ACCURATEWORLDMAP_DESC_1313", "Clockwork City is the mysterious mechanical realm of Sotha Sil, one of the living gods of the Tribunal - its purpose is unknown.")
+AddString("ACCURATEWORLDMAP_DESC_1484", "Legend holds that the region informally known as Murkmire once extended much further south before it sank beneath the waves.")
+AddString("ACCURATEWORLDMAP_DESC_1654", "The Quin'rawl peninsula, the southern-most tip of Elsweyr, has a complex history that stretches back into antiquity.")
+AddString("ACCURATEWORLDMAP_DESC_1814", "The rocky highlands of the Reach contains savage predators, perilous Dwarven ruins, and hostile Reachmen clans.")
+AddString("ACCURATEWORLDMAP_DESC_2021", "The princeless realm of Fargrave is known as 'The Celestial Palanquin' - a place where mortal and Daedra alike are free to do whatever they please.")
+AddString("ACCURATEWORLDMAP_DESC_2119", "The Deadlands is Mehrunes Dagon's realm of unending destruction, fire and storm and disaster personified.")
+AddString("ACCURATEWORLDMAP_DESC_2212", "Galen, currently controlled by House Monard, has been the home of the druids for thousands of years after their voluntary exile from High Rock.")
+
+-- Settings menu
+AddString("ACCURATEWORLDMAP_SETTINGS_HEADER_OPTIONS", "Options")
+AddString("ACCURATEWORLDMAP_SETTINGS_BLOB_FADE_START", "Name Fade Start (%)")
+AddString("ACCURATEWORLDMAP_SETTINGS_BLOB_FADE_START_TOOLTIP", "How far you zoom in on Tamriel before handwritten names appear")
+AddString("ACCURATEWORLDMAP_SETTINGS_BLOB_FADE_END", "Name Fade End (%)")
+AddString("ACCURATEWORLDMAP_SETTINGS_BLOB_FADE_END_TOOLTIP", "How far you zoom in on Tamriel before handwritten names are fully visible")
+AddString("ACCURATEWORLDMAP_SETTINGS_OCEAN_BLOB_NAMES", "Show Handwritten Ocean Names")
+AddString("ACCURATEWORLDMAP_SETTINGS_OCEAN_BLOB_NAMES_TOOLTIP", "Show the handwritten names of oceans and seas on the Tamriel map")
+AddString("ACCURATEWORLDMAP_SETTINGS_ZONE_BLOB_NAMES", "Show Handwritten Zone Names")
+AddString("ACCURATEWORLDMAP_SETTINGS_ZONE_BLOB_NAMES_TOOLTIP", "Show the handwritten zone and region names on the Tamriel map")
+AddString("ACCURATEWORLDMAP_SETTINGS_STORY_INDEXES", "Show Story Indexes")
+AddString("ACCURATEWORLDMAP_SETTINGS_STORY_INDEXES_TOOLTIP", "Show optional story index tag")
+AddString("ACCURATEWORLDMAP_SETTINGS_RENAMES", "Show Renames")
+AddString("ACCURATEWORLDMAP_SETTINGS_RENAMES_TOOLTIP", "Shows custom names for some zones")
+AddString("ACCURATEWORLDMAP_SETTINGS_DESCRIPTIONS", "Show Descriptions")
+AddString("ACCURATEWORLDMAP_SETTINGS_DESCRIPTIONS_TOOLTIP", "Show descriptions of zones below their name")
+AddString("ACCURATEWORLDMAP_SETTINGS_POI_GLOW", "Disable POI Glow")
+AddString("ACCURATEWORLDMAP_SETTINGS_POI_GLOW_TOOLTIP", "Disables glow around points of interest")
+AddString("ACCURATEWORLDMAP_SETTINGS_EXTENSIONS", "Show Eltheric Ocean")
+AddString("ACCURATEWORLDMAP_SETTINGS_EXTENSIONS_TOOLTIP", "Extends the Tamriel map to the west")
+AddString("ACCURATEWORLDMAP_SETTINGS_COMPATIBILITY_WARNING_TOOLTIP", "May cause issues with other addons")
+AddString("ACCURATEWORLDMAP_SETTINGS_HEADER_POI_VISIBILITY", "Poi Visibility Settings")
+AddString("ACCURATEWORLDMAP_SETTINGS_MAJOR_SETTLEMENTS", "Show Major Settlements")
+AddString("ACCURATEWORLDMAP_SETTINGS_MAJOR_SETTLEMENTS_TOOLTIP", "Shows all major settlements on the map")
+AddString("ACCURATEWORLDMAP_SETTINGS_GUILD_SHRINES", "Show Guildtrader Shrines")
+AddString("ACCURATEWORLDMAP_SETTINGS_GUILD_SHRINES_TOOLTIP", "Shows wayshrines next to guild traders on the map")

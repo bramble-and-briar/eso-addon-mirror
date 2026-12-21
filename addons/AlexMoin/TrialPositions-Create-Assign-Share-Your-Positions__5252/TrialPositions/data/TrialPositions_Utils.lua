@@ -281,29 +281,20 @@ end
 -- consistently; deprecated role functions are not called directly.
 local function readGroupMemberRole(unitTag)
     if type(unitTag) ~= "string" or unitTag == "" then return nil end
-    if type(GetGroupMemberSelectedRole) ~= "function" then return nil end
 
     -- GetGroupUnitTagByIndex supplies roster-backed unit tags. Query the
     -- selected role even when DoesUnitExist temporarily reports false; dead
     -- or transitioning group members must remain manually assignable.
-    local ok, roleId = pcall(GetGroupMemberSelectedRole, unitTag)
-    if not ok then return nil end
+    local roleId = GetGroupMemberSelectedRole(unitTag)
     if roleId == LFG_ROLE_TANK or roleId == LFG_ROLE_HEAL or roleId == LFG_ROLE_DPS then
         return roleId
     end
     return nil
 end
 
-local function readGroupMemberBoolean(apiFunction, unitTag)
-    if type(apiFunction) ~= "function" or type(unitTag) ~= "string" or unitTag == "" then
-        return false
-    end
-    local ok, value = pcall(apiFunction, unitTag)
-    return ok and value == true or false
-end
-
 function TP.IsGroupMemberDead(unitTag)
-    return readGroupMemberBoolean(IsUnitDead, unitTag)
+    if type(unitTag) ~= "string" or unitTag == "" then return false end
+    return IsUnitDead(unitTag) == true
 end
 
 -- Keep transient status text and its semantic colors identical for built-in
@@ -326,6 +317,10 @@ function TP.GetAssignmentLabelColor(palette, playerName, isOffline)
 end
 
 local groupSnapshot
+local preferredPlayerRole
+local preferredPlayerRoleKnown = false
+local groupRoleOverrides = {}
+local groupRoleOverridesByUnitTag = {}
 local ROLE_KEY_BY_ID = {
     [LFG_ROLE_TANK] = "tank",
     [LFG_ROLE_HEAL] = "healer",
@@ -337,6 +332,178 @@ local ROLE_KEY_BY_ID = {
 -- every group-state event before the next refresh.
 function TP.InvalidateGroupSnapshot()
     groupSnapshot = nil
+end
+
+-- Keep the local selected role authoritative, including an explicit invalid
+-- role. The known flag distinguishes "not initialized yet" from "no role".
+function TP.SetPreferredPlayerRole(roleId)
+    local normalizedRole = (roleId == LFG_ROLE_TANK or roleId == LFG_ROLE_HEAL
+        or roleId == LFG_ROLE_DPS) and roleId or nil
+    local changed = not preferredPlayerRoleKnown or preferredPlayerRole ~= normalizedRole
+    preferredPlayerRole = normalizedRole
+    preferredPlayerRoleKnown = true
+
+    -- A direct local-role update is newer and more authoritative than a
+    -- temporary group-unit fallback for this same character. Retire only local
+    -- fallbacks; pending role events for other group members remain intact.
+    local localCharacterName = TP.NormalizeName(GetUnitName("player"))
+    for unitTag, fallback in pairs(groupRoleOverridesByUnitTag) do
+        if unitTag == "player"
+            or (localCharacterName and type(fallback) == "table"
+                and fallback.characterName == localCharacterName) then
+            groupRoleOverridesByUnitTag[unitTag] = nil
+            changed = true
+        end
+    end
+
+    if changed then TP.InvalidateGroupSnapshot() end
+    return changed
+end
+
+-- EVENT_GROUP_MEMBER_ROLE_CHANGED already includes the new role. Cache that
+-- authoritative value by account display name so a temporarily stale
+-- GetGroupMemberSelectedRole result cannot undo the just-received change.
+function TP.SetGroupMemberRoleOverride(unitTag, roleId)
+    if type(unitTag) ~= "string" or unitTag == "" then return nil end
+
+    local normalizedRole = (roleId == LFG_ROLE_TANK or roleId == LFG_ROLE_HEAL
+        or roleId == LFG_ROLE_DPS) and roleId or false
+    local displayName = GetUnitDisplayName(unitTag)
+
+    -- Some roster transitions briefly expose the unit tag before its account
+    -- display name is readable. Retain the event's role by unit tag as a
+    -- short-lived fallback instead of discarding ESO's authoritative payload.
+    if type(displayName) ~= "string" or displayName == "" then
+        local characterName = TP.NormalizeName(GetUnitName(unitTag))
+        local localCharacterName = TP.NormalizeName(GetUnitName("player"))
+        if unitTag == "player"
+            or (characterName and localCharacterName and characterName == localCharacterName) then
+            return TP.SetPreferredPlayerRole(roleId)
+        end
+        local existing = groupRoleOverridesByUnitTag[unitTag]
+        if existing and existing.role == normalizedRole
+            and existing.characterName == characterName then
+            return false
+        end
+        groupRoleOverridesByUnitTag[unitTag] = {
+            role = normalizedRole,
+            characterName = characterName,
+        }
+        TP.InvalidateGroupSnapshot()
+        return true
+    end
+
+    local name = TP.NormalizeName(displayName)
+    if type(name) ~= "string" or name == "" then return nil end
+
+    -- This name-resolvable role event is newer than any pending event stored
+    -- against the same unit tag. Clear that older fallback before saving the
+    -- stable account-name value, otherwise GetGroupSnapshot could apply the
+    -- stale unit-tag value first and overwrite the newer role.
+    local clearedPendingFallback = groupRoleOverridesByUnitTag[unitTag] ~= nil
+    groupRoleOverridesByUnitTag[unitTag] = nil
+
+    local playerDisplayName = TP.NormalizeName(GetDisplayName())
+    if unitTag == "player" or name == playerDisplayName then
+        -- The local preferred-role callback is a second authoritative source.
+        -- The group event can update immediately; the callback then confirms it.
+        return TP.SetPreferredPlayerRole(roleId)
+    end
+
+    if groupRoleOverrides[name] == normalizedRole then
+        if clearedPendingFallback then TP.InvalidateGroupSnapshot() end
+        return clearedPendingFallback
+    end
+    groupRoleOverrides[name] = normalizedRole
+    TP.InvalidateGroupSnapshot()
+    return true
+end
+
+-- A unit-tag-only override is valid only for the current roster identity. A
+-- join/leave event can reuse group unit tags, so discard unresolved fallbacks
+-- while retaining already-resolved account-name overrides for other members.
+function TP.ClearUnresolvedGroupRoleOverrides()
+    local changed = false
+    for unitTag, override in pairs(groupRoleOverridesByUnitTag) do
+        -- Keep a fallback when its character identity is known; the snapshot
+        -- verifies that identity before using it. Discard only anonymous tags
+        -- because those cannot be proven safe after roster slots are reused.
+        if type(override) ~= "table" or not override.characterName then
+            groupRoleOverridesByUnitTag[unitTag] = nil
+            changed = true
+        end
+    end
+    if changed then TP.InvalidateGroupSnapshot() end
+end
+
+function TP.ResolveGroupMemberRoleOverride(unitTag, accountName)
+    if type(unitTag) ~= "string" or unitTag == ""
+        or type(accountName) ~= "string" or accountName == "" then
+        return false
+    end
+
+    local fallback = groupRoleOverridesByUnitTag[unitTag]
+    if type(fallback) ~= "table" then return false end
+
+    local currentCharacterName = TP.NormalizeName(GetUnitName(unitTag))
+    if fallback.characterName then
+        -- Account-name availability can precede character-name availability.
+        -- Keep the role pending until the unit tag can be verified against the
+        -- character identity captured with the original event.
+        if not currentCharacterName then return false end
+        if fallback.characterName ~= currentCharacterName then
+            groupRoleOverridesByUnitTag[unitTag] = nil
+            TP.InvalidateGroupSnapshot()
+            return false
+        end
+    end
+
+    local eventRole = fallback.role
+    local normalizedName = TP.NormalizeName(accountName)
+    if type(normalizedName) ~= "string" or normalizedName == "" then return false end
+
+    local playerDisplayName = TP.NormalizeName(GetDisplayName())
+    if unitTag == "player" or normalizedName == playerDisplayName then
+        groupRoleOverridesByUnitTag[unitTag] = nil
+        TP.SetPreferredPlayerRole(eventRole or nil)
+    else
+        groupRoleOverrides[normalizedName] = eventRole
+        groupRoleOverridesByUnitTag[unitTag] = nil
+        TP.InvalidateGroupSnapshot()
+    end
+    return true
+end
+
+function TP.ClearGroupMemberRoleOverride(displayName, characterName)
+    local changed = false
+    if type(displayName) == "string" and displayName ~= "" then
+        local name = TP.NormalizeName(displayName)
+        if groupRoleOverrides[name] ~= nil then
+            groupRoleOverrides[name] = nil
+            changed = true
+        end
+    end
+    if type(characterName) == "string" and characterName ~= "" then
+        local name = TP.NormalizeName(characterName)
+        if groupRoleOverrides[name] ~= nil then
+            groupRoleOverrides[name] = nil
+            changed = true
+        end
+        for unitTag, fallback in pairs(groupRoleOverridesByUnitTag) do
+            if type(fallback) == "table" and fallback.characterName == name then
+                groupRoleOverridesByUnitTag[unitTag] = nil
+                changed = true
+            end
+        end
+    end
+    if changed then TP.InvalidateGroupSnapshot() end
+    return changed
+end
+
+function TP.ClearGroupRoleOverrides()
+    groupRoleOverrides = {}
+    groupRoleOverridesByUnitTag = {}
+    TP.InvalidateGroupSnapshot()
 end
 
 function TP.GetGroupSnapshot()
@@ -353,6 +520,7 @@ function TP.GetGroupSnapshot()
         },
     }
 
+    local playerDisplayName = TP.NormalizeName(GetDisplayName())
     local groupSize = GetGroupSize()
     for groupIndex = 1, groupSize do
         local unitTag = GetGroupUnitTagByIndex(groupIndex)
@@ -361,13 +529,60 @@ function TP.GetGroupSnapshot()
         -- during death/rez or unit refresh transitions). Guard the name read
         -- because group indices may contain gaps or transient unit tags.
         if type(unitTag) == "string" and unitTag ~= "" then
-            local nameOk, displayName = false, nil
-            if type(GetUnitDisplayName) == "function" then
-                nameOk, displayName = pcall(GetUnitDisplayName, unitTag)
-            end
-            local name = nameOk and displayName and TP.NormalizeName(displayName) or nil
+            local displayName = GetUnitDisplayName(unitTag)
+            local name = displayName and TP.NormalizeName(displayName) or nil
             if name and name ~= "" then
                 local roleId = readGroupMemberRole(unitTag)
+                -- A newer unit-tag event takes precedence over an older
+                -- account-name override when the display name was temporarily
+                -- unavailable at event time.
+                local unitTagFallback = groupRoleOverridesByUnitTag[unitTag]
+                if type(unitTagFallback) == "table" and unitTagFallback.characterName then
+                    local currentCharacterName = TP.NormalizeName(GetUnitName(unitTag))
+                    if not currentCharacterName then
+                        -- Do not apply a unit-tag fallback until ESO exposes the
+                        -- character identity that was recorded with the event.
+                        -- Reused unit tags must never transfer a role to another player.
+                        unitTagFallback = nil
+                    elseif currentCharacterName ~= unitTagFallback.characterName then
+                        groupRoleOverridesByUnitTag[unitTag] = nil
+                        unitTagFallback = nil
+                    end
+                end
+                local eventRole
+                if unitTagFallback ~= nil then
+                    eventRole = unitTagFallback.role
+                end
+                local usedUnitTagFallback = unitTagFallback ~= nil
+                if not usedUnitTagFallback then
+                    eventRole = groupRoleOverrides[name]
+                end
+                if eventRole ~= nil then
+                    local eventRoleId = eventRole or nil
+                    if roleId == eventRoleId then
+                        -- The ESO role query has caught up. Retire the event
+                        -- override and let the live API remain authoritative.
+                        groupRoleOverrides[name] = nil
+                        groupRoleOverridesByUnitTag[unitTag] = nil
+                    else
+                        roleId = eventRoleId
+                        if usedUnitTagFallback then
+                            -- Promote to the stable account identity once the
+                            -- roster exposes it, then retire the unit tag.
+                            groupRoleOverrides[name] = eventRole
+                            groupRoleOverridesByUnitTag[unitTag] = nil
+                        end
+                    end
+                end
+                if preferredPlayerRoleKnown and name == playerDisplayName then
+                    if usedUnitTagFallback and eventRole ~= nil then
+                        -- If the local player's group unit tag became
+                        -- name-resolvable only after the event, let that
+                        -- authoritative event initialize the local cache too.
+                        preferredPlayerRole = eventRole or nil
+                    end
+                    roleId = preferredPlayerRole
+                end
                 local player = {
                     name = name,
                     role = roleId and ROLE_KEY_BY_ID[roleId] or nil,
@@ -389,8 +604,11 @@ function TP.GetGroupSnapshot()
 end
 
 function TP.GetGroupMemberRole(unitTag)
-    local player = groupSnapshot and groupSnapshot.byUnitTag[unitTag]
-    if player and player.roleId then return player.roleId end
+    -- Always resolve through the shared snapshot first so event-supplied roles
+    -- and explicit unknown-role values are respected by every caller, even
+    -- when this helper is the first role lookup after an ESO role event.
+    local player = TP.GetGroupSnapshot().byUnitTag[unitTag]
+    if player then return player.roleId end
     return readGroupMemberRole(unitTag)
 end
 
@@ -511,20 +729,21 @@ function TP.ConfigureAssignmentRowLabel(label, text, width, height)
 end
 
 -- Keep assignment rows consistent across built-in and custom mechanics.
--- The player's actual group role is shown beside their name, while the
--- required role of the destination slot is always shown after the position.
--- Built-in mechanics display their required role from Core.lua (unconfigured
--- built-in slots are DD). Custom assignments may explicitly require Any; keep
--- that distinct from DD when formatting the destination slot label.
+-- Show the player's name first and the actual role immediately after it;
+-- the required role of the destination slot remains after the position.
+-- Built-in mechanics default unconfigured slots to DD. Custom assignments may
+-- explicitly require Any, which remains distinct from DD in the slot label.
 function TP.FormatPositionAssignmentLabel(playerName, positionName, actualRoleLabel, requiredRoleLabel)
     playerName = tostring(playerName or "@Missing")
     positionName = tostring(positionName or "?")
     requiredRoleLabel = tostring(requiredRoleLabel or "DD")
     if requiredRoleLabel == "" then requiredRoleLabel = "DD" end
 
-    if actualRoleLabel and actualRoleLabel ~= "" then
-        return string.format("%s [%s] -> %s [%s slot]", playerName,
-            tostring(actualRoleLabel), positionName, requiredRoleLabel)
+    if playerName ~= "@Missing" then
+        local roleLabel = actualRoleLabel and tostring(actualRoleLabel) ~= ""
+            and tostring(actualRoleLabel) or "Role unknown"
+        return string.format("%s [%s] -> %s [%s slot]",
+            playerName, roleLabel, positionName, requiredRoleLabel)
     end
     return string.format("%s -> %s [%s slot]", playerName, positionName, requiredRoleLabel)
 end

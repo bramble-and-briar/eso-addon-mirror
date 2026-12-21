@@ -1,0 +1,21 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="KoS Support Console">
+            <Action name="KOS_SUPPORT_TRACKER_TOGGLE_CONSOLE">
+                <Down>KoS_SupportTracker.ToggleDetailWindow()</Down>
+            </Action>
+            <Action name="KOS_SUPPORT_TRACKER_TOGGLE_ROLE">
+                <Down>KoS_SupportTracker.ToggleRole(true)</Down>
+            </Action>
+            <Action name="KOS_SUPPORT_TRACKER_BOSS_FILTER">
+                <Down>if KoS_SupportTracker.CycleBossDebuffFilter then KoS_SupportTracker.CycleBossDebuffFilter() end</Down>
+            </Action>
+            <Action name="KOS_SUPPORT_TRACKER_BOSS_ONLY">
+                <Down>if KoS_SupportTracker.ToggleBossOnlyMode then KoS_SupportTracker.ToggleBossOnlyMode(true) end</Down>
+            </Action>
+            <Action name="KOS_SUPPORT_TRACKER_DISCORD">
+                <Down>KoS_SupportTracker.ShowDiscordModal()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

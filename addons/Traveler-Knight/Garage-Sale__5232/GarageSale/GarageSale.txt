@@ -1,7 +1,7 @@
 ## Title: Garage Sale
-## Description: Mark items, then post them all to the open guild store at prices that follow TTC / Master Merchant averages with some extra math on top, including a configurable % modification.
+## Description: Mark items, then post them all to the open guild store at prices that undercut TTC / Master Merchant averages. Includes a marked-items window. Prototype.
 ## Author: Traveler Knight
-## Version: 0.6.2
+## Version: 0.6.3
 ## SavedVariables: GarageSale_SavedVars
 ## APIVersion: 101051
 ## DependsOn: LibCustomMenu>=730

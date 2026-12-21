@@ -347,7 +347,7 @@ FillTypes = function()
     local sv = S()
     local choices, value = { { id = "", label = GetString(FURYSQUALITYOFLIFE_ALL_TYPES) } }, {}
     for _, g in ipairs(GROUPS) do
-        choices[#choices + 1] = { id = "g:" .. g.key, label = g.name, text = g.name .. GetString(FURYSQUALITYOFLIFE_GROUP) }
+        choices[#choices + 1] = { id = "g:" .. g.key, label = g.name, text = zo_strformat(GetString(FURYSQUALITYOFLIFE_GROUP_NAME_GROUP), g.name) }
         if (sv.leadsShowGroups or {})[g.key] then value["g:" .. g.key] = true end
     end
     for _, t in ipairs(typeNames) do
@@ -381,7 +381,7 @@ local function MakeHeads()
         b:SetAnchor(LEFT, parent, LEFT, col.x, 0)
         b:SetHorizontalAlignment(col.right and TEXT_ALIGN_RIGHT or TEXT_ALIGN_LEFT)
         b:SetHandler("OnClicked", function() QOL.SortLeads(col.key) end)
-        b:SetHandler("OnMouseEnter", function(self) T.ShowTip(self, col.tip .. GetString(FURYSQUALITYOFLIFE_CLICK_TO_SORT_CLICK_AGAIN_TO)) end)
+        b:SetHandler("OnMouseEnter", function(self) T.ShowTip(self, zo_strformat(GetString(FURYSQUALITYOFLIFE_COLUMN_TIP_CLICK_TO_SORT), col.tip)) end)
         heads[col.key] = b
     end
 end
@@ -409,7 +409,8 @@ local function LeadTip(lead)
         lead.where ~= "" and (GetString(FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_2) .. lead.where) or GetString(FURYSQUALITYOFLIFE_WHERE_TO_FIND_THE_LEAD_NOT),
         lead.type,
         lead.loreTotal > 0 and zo_strformat(GetString(FURYSQUALITYOFLIFE_CODEX_OF_FOUND), lead.loreTotal - lead.lore, lead.loreTotal) or GetString(FURYSQUALITYOFLIFE_NO_CODEX_ENTRIES),
-        zo_strformat(GetString(FURYSQUALITYOFLIFE_DUG_UP), lead.dug, lead.dug == 1 and (GetString(FURYSQUALITYOFLIFE_TIME)) or GetString(FURYSQUALITYOFLIFE_TIMES)) .. (lead.repeatable and "" or GetString(FURYSQUALITYOFLIFE_ONE_TIME_ONLY)),
+        zo_strformat(GetString(lead.dug == 1 and (lead.repeatable and FURYSQUALITYOFLIFE_DUG_UP_1_TIME or FURYSQUALITYOFLIFE_DUG_UP_1_TIME_ONE_TIME_ONLY)
+            or (lead.repeatable and FURYSQUALITYOFLIFE_DUG_UP_N_TIMES or FURYSQUALITYOFLIFE_DUG_UP_N_TIMES_ONE_TIME_ONLY)), tostring(lead.dug)),
     }
     if lead.have then
         lines[#lines + 1] = (lead.left or 0) > 0 and (GetString(FURYSQUALITYOFLIFE_LEAD_RUNS_OUT_IN) .. ZO_FormatTimeLargestTwo(lead.left, TIME_FORMAT_STYLE_DESCRIPTIVE))

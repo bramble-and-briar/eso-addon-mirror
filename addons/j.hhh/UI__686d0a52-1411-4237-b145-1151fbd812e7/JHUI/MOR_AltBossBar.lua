@@ -7,6 +7,8 @@ local SETTINGS
 local BOSS_SLOT_COUNT = math.max(1, math.floor(tonumber(MAX_BOSSES) or tonumber(MAX_BOSS_UNITS) or 6))
 
 local ICONSIZE = math.max(8,(tonumber(ZO_COMPASS_FRAME_HEIGHT_KEYBOARD) or 30)-8)
+local bossTags = {}
+for i=1,BOSS_SLOT_COUNT do bossTags[i]="boss"..i end
 local BOSS_HEIGHT = 30
 local BOSS_GAP = 3
 local HEALTH_TYPES = {}
@@ -339,6 +341,7 @@ function ABB_BossBar:CreateLine(percent)
 end
 
 function ABB_BossBar:Refresh(force)
+    self.lastTextHealth,self.lastTextMax=nil,nil
     if force then
         self:ApplyStyle()
     end
@@ -457,14 +460,23 @@ function ABB_BossBar:SetHealthFill(health,maxHealth,force)
     return true
 end
 function ABB_BossBar:ClearHealth()
+    self.lastTextHealth,self.lastTextMax=nil,nil
     self.lastHealth,self.lastMax=0,0
     ZO_StatusBar_SmoothTransition(self.healthBar, 0, 1, true)
     self.healthText:SetText("–")
     self.mechText:SetText("")
 end
+-- Percent/mechanic labels are only recomputed when their input changes or
+-- Refresh invalidates them (boss/name/style/settings changes).
+function ABB_BossBar:UpdateHealthText(health,maxHealth,force)
+    if not force and self.lastTextHealth==health and self.lastTextMax==maxHealth then return end
+    self.healthText:SetText(self:FormatPercent(health,maxHealth))
+    self.lastTextHealth,self.lastTextMax=health,maxHealth
+end
+
 function ABB_BossBar:OnPowerUpdate(health,maxHealth,force)
     if not self:SetHealthFill(health,maxHealth,force) then return end
-    self.healthText:SetText(self:FormatPercent(health,maxHealth))
+    self:UpdateHealthText(health,maxHealth,force)
     self.oldMax=maxHealth
 end
 
@@ -594,7 +606,7 @@ function combinedBossBar:Initialize()
     end
 
     for i = 1, BOSS_SLOT_COUNT do
-        local bossTag = "boss"..i
+        local bossTag = bossTags[i]
         self.unitTags[#self.unitTags+1] = bossTag
 
 
@@ -606,13 +618,14 @@ function combinedBossBar:OnPowerUpdate(unitTag,powerPool,powerPoolMax)
     self.bossHealthsCurrent[unitTag]=powerPool
     self.bossHealthsMax[unitTag]=powerPoolMax
     local health,maxHealth=0,0
-    for tag,h in pairs(self.bossHealthsCurrent) do
-        health=health+h; maxHealth=maxHealth+(self.bossHealthsMax[tag] or 0)
+    for tag in pairs(combinedVisibleTags) do
+        health=health+(self.bossHealthsCurrent[tag] or 0); maxHealth=maxHealth+(self.bossHealthsMax[tag] or 0)
     end
-    if self:SetHealthFill(health,maxHealth) then self.healthText:SetText(self:FormatPercent(health,maxHealth)) end
+    if self:SetHealthFill(health,maxHealth) then self:UpdateHealthText(health,maxHealth) end
 end
 
 function combinedBossBar:Refresh(force)
+    self.lastTextHealth,self.lastTextMax=nil,nil
     if force then
         self:ApplyStyle()
     end
@@ -731,7 +744,7 @@ local function ApplyBossStackLayout()
         anchorOnce(bar.control, last or anchor, last and BOTTOM or TOP, last and BOSS_GAP or 0)
         last=bar.control
     end
-    for i=1,BOSS_SLOT_COUNT do append(bossBars["boss"..i]) end
+    for i=1,BOSS_SLOT_COUNT do append(bossBars[bossTags[i]]) end
     append(totalBossBar)
     local active=last~=nil
     if COMPASS_FRAME_FRAGMENT and compassHidden~=active then
@@ -752,7 +765,7 @@ MyUIMover.ApplyBossStackLayout=ApplyBossStackLayout
 local function InitBars(topLevelCtrl)
     local prevBossBar
     for i = 1, BOSS_SLOT_COUNT do
-        local bossTag = "boss"..i
+        local bossTag = bossTags[i]
         bossBars[bossTag] = ABB_BossBar:New(bossTag, topLevelCtrl, prevBossBar)
         prevBossBar = bossBars[bossTag]
     end
@@ -770,7 +783,7 @@ local function RefreshAllBosses(forceReset)
     refreshing = true
     local ok,err=pcall(function()
     for i = 1, BOSS_SLOT_COUNT do
-        local bossTag = "boss"..i
+        local bossTag = bossTags[i]
 
         if DoesUnitExist(bossTag) and not IsUnitDead(bossTag) then
             local combined = bossBars[bossTag]:Refresh(forceReset)
@@ -833,24 +846,28 @@ end
 AlternativeBossBars.setCombinedBarVisible = setCombinedBarVisible
 
 
-local lastSignature
+-- Compare the fixed slot-name snapshot directly instead of building a table
+-- and concatenating strings ten times a second, even outside combat.
+local lastBossNames={}
+local haveSignature=false
 local function PollBossHealth()
     if not barsReady or refreshing then return end
-    local signature={}
+    local changed=not haveSignature
     for i=1,BOSS_SLOT_COUNT do
-        local tag="boss"..i
-        if DoesUnitExist(tag) and not IsUnitDead(tag) then
-            signature[#signature+1]=tag..":"..tostring(GetUnitName(tag))
+        local tag=bossTags[i]
+        local name=DoesUnitExist(tag) and not IsUnitDead(tag) and (GetUnitName(tag) or "") or false
+        if lastBossNames[i]~=name then
+            lastBossNames[i]=name
+            changed=true
         end
     end
-    local key=table.concat(signature,"|")
-    if key~=lastSignature then
+    if changed then
+        haveSignature=true
         for tag,e in pairs(healthEvents) do if not DoesUnitExist(tag) or e.name~=GetUnitName(tag) then healthEvents[tag]=nil end end
         RefreshAllBosses()
-        lastSignature=key
     end
     for i=1,BOSS_SLOT_COUNT do
-        local tag="boss"..i
+        local tag=bossTags[i]
         local bar=bossBars[tag]
         if bar and not bar.control:IsHidden() then
             local hp,maxhp=ReadBossHealth(tag)
@@ -865,14 +882,19 @@ local function PollBossHealth()
             if DoesUnitExist(tag) then
                 local h,m=ReadBossHealth(tag)
                 if type(h)=="number" and type(m)=="number" and m>0 then
+                    totalBossBar.bossHealthsCurrent[tag]=h
+                    totalBossBar.bossHealthsMax[tag]=m
                     hp=hp+h
                     maxhp=maxhp+m
+                else
+                    totalBossBar.bossHealthsCurrent[tag]=nil
+                    totalBossBar.bossHealthsMax[tag]=nil
                 end
             end
         end
         if maxhp>0 then
             totalBossBar:SetHealthFill(hp,maxhp)
-            totalBossBar.healthText:SetText(totalBossBar:FormatPercent(hp,maxhp))
+            totalBossBar:UpdateHealthText(hp,maxhp)
         end
     end
 end
@@ -978,7 +1000,9 @@ function ABB_Initialize(topLevelCtrl)
                     if not healthType then return end
                     h,m,eff=tonumber(h),tonumber(m),tonumber(eff)
                     if not h or not m or m<=0 then return end
-                    healthEvents[tag]={hp=h,max=m,name=GetUnitName(tag),at=GetGameTimeMilliseconds()}
+                    local entry=healthEvents[tag]
+                    if not entry then entry={};healthEvents[tag]=entry end
+                    entry.hp,entry.max,entry.name,entry.at=h,m,GetUnitName(tag),GetGameTimeMilliseconds()
                     local bar=bossBars[tag]
                     if bar and not bar.control:IsHidden() then bar:OnPowerUpdate(h,m,false) end
                     if combinedVisibleTags[tag] and totalBossBar and not totalBossBar.control:IsHidden() then totalBossBar:OnPowerUpdate(tag,h,m) end

@@ -47,8 +47,8 @@ function CT.WalletSummary(data)
     if not a.bankGold then return GetString(FURYSCHARACTERTRACKER_BANK_NOT_READ_YET_LOG_IN), nil end
     local short = string.format(GetString(FURYSCHARACTERTRACKER_BANK_GOLD_TEL_VAR_AP_VOUCHERS),
         CT.Theme.Secret(U.Comma(a.bankGold)), U.Comma(a.bankTelvar), U.Comma(a.bankAP), U.Comma(a.bankVouchers), a.bankUsed or 0, a.bankSize or 0)
-    local long = { GetString(FURYSCHARACTERTRACKER_IN_THE_BANK), GetString(FURYSCHARACTERTRACKER_GOLD_2) .. CT.Theme.Secret(U.Comma(a.bankGold)), GetString(FURYSCHARACTERTRACKER_TEL_VAR) .. U.Comma(a.bankTelvar), GetString(FURYSCHARACTERTRACKER_ALLIANCE_POINTS) .. U.Comma(a.bankAP),
-                   GetString(FURYSCHARACTERTRACKER_WRIT_VOUCHERS) .. U.Comma(a.bankVouchers), string.format(GetString(FURYSCHARACTERTRACKER_BANK_SPACE), a.bankUsed or 0, a.bankSize or 0) }
+    local long = { GetString(FURYSCHARACTERTRACKER_IN_THE_BANK), string.format(GetString(FURYSCHARACTERTRACKER_BANK_GOLD_N), CT.Theme.Secret(U.Comma(a.bankGold))), string.format(GetString(FURYSCHARACTERTRACKER_BANK_TEL_VAR_N), U.Comma(a.bankTelvar)), string.format(GetString(FURYSCHARACTERTRACKER_BANK_ALLIANCE_POINTS_N), U.Comma(a.bankAP)),
+                   string.format(GetString(FURYSCHARACTERTRACKER_BANK_WRIT_VOUCHERS_N), U.Comma(a.bankVouchers)), string.format(GetString(FURYSCHARACTERTRACKER_BANK_SPACE), a.bankUsed or 0, a.bankSize or 0) }
     local shared = {}
     for _, text in ipairs(a.wallet or {}) do
         local p = U.Split(text, "|")
@@ -62,13 +62,13 @@ function CT.WalletSummary(data)
             long[#long + 1] = string.format("  %s  %s", item.name, U.Comma(item.amount))
             parts[#parts + 1] = string.format("%s %s", U.Comma(item.amount), item.name)
         end
-        short = short .. GetString(FURYSCHARACTERTRACKER_ACCOUNT) .. table.concat(parts, "  ·  ")
+        short = short .. string.format(GetString(FURYSCHARACTERTRACKER_ACCOUNT_CURRENCIES), table.concat(parts, "  ·  "))
     end
     return short, table.concat(long, "\n")
 end
 
 local function Money(key, title, width, field, what)
-    return { key = key, title = title, width = width, sum = true, head = what .. GetString(FURYSCHARACTERTRACKER_BY_THIS_CHARACTER_THE_BOTTOM_ROW),
+    return { key = key, title = title, width = width, sum = true, head = string.format(GetString(FURYSCHARACTERTRACKER_VALUE_BY_THIS_CHARACTER_THE_BOTTOM_ROW), what),
              value = function(e) return e.c[field] or 0 end,
              -- 1.9.24: gold reads ••• in Stealth mode (LibFury)
              display = function(v)
@@ -94,7 +94,7 @@ local function ChampionTree(index)
                      local tree = c and c.cp and c.cp[index]
                      if tree then return tree.name end
                  end
-                 return GetString(FURYSCHARACTERTRACKER_CP) .. index
+                 return string.format(GetString(FURYSCHARACTERTRACKER_CP_TREE_N), index)
              end,
              head = GetString(FURYSCHARACTERTRACKER_CHAMPION_POINTS_SPENT_IN_THIS_TREE),
              -- Champion Points are shared by the account, so there is nothing to add up on the Total row.

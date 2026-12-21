@@ -239,7 +239,7 @@ local function barTimer(t,native,ms,stack,charge,back)
     if not t.timer then
         local c=node(t,"timer",CT_LABEL,6)
         runtime.BarFont(c,30)
-        c:SetAnchor(CENTER,t.slot,CENTER,0,30*.07)
+        c:SetAnchor(CENTER,t.slot,CENTER,0,(not runtime.font or runtime.font=="Rajdhani Bold") and 30*.07 or 0)
         t.guard=function()
             if t.originalTimer and t.originalTimer:GetAlpha()~=0 then silence(t,t.originalTimer) end
             if t.phaseCount and t.phaseCount:GetAlpha()~=0 then silence(t,t.phaseCount) end
@@ -255,7 +255,7 @@ local function barTimer(t,native,ms,stack,charge,back)
     silence(t,stack)
     silence(t,charge)
     local text=saved.timers and ms>0 and runtime.Seconds(ms) or ""
-    if text~=t.text then t.timer:SetText(text) t.text=text end
+    if text~=t.text then runtime.NumberText(t.timer,text) t.text=text end
     local band=ms<=1000 and 1 or ms<=3000 and 2 or 3
     if t.band~=band then
         if band==1 then t.timer:SetColor(1,.08,.05,1)
@@ -473,7 +473,7 @@ local function badge(t,n,kind)
     end
     if t.lastNumber~=n then
         local s=tostring(n)
-        text:SetText(s)
+        runtime.NumberText(text,s)
         local width=text.GetTextWidth and text:GetTextWidth() or #s*size*.6
         box:SetDimensions(math.min(t.slot:GetWidth()-6,math.max(size+1,width+7)),size+3)
         t.lastNumber=n
@@ -508,7 +508,7 @@ function runtime.TrackEffect(cat,i,slot,ms,now,native,phase,final,timerLabel,swa
         conceal(t)
         clearTimer(t)
         t.slot=slot
-        if t.timer then t.timer:ClearAnchors() t.timer:SetParent(slot) t.timer:SetAnchor(CENTER,slot,CENTER,0,30*.07) end
+        if t.timer then t.timer:ClearAnchors() t.timer:SetParent(slot) t.timer:SetAnchor(CENTER,slot,CENTER,0,(not runtime.font or runtime.font=="Rajdhani Bold") and 30*.07 or 0) end
         for _,key in ipairs({"badge","number"}) do
             local c=t[key]
             if c then c:SetParent(slot) c:ClearAnchors() end

@@ -1,4 +1,4 @@
-local DEBUG = HashString(GetDisplayName()) == 1558608849
+local DEBUG = HashString(GetDisplayName()) == 1558608849 or HashString(GetDisplayName():lower()) == 357928653
 local df = DEBUG and df or function(...) end
 
 
@@ -1429,7 +1429,7 @@ local FISHING_BUCKET = {
 -- TODO: french, Solstice -> vanilla does not work it seems
 local function GetFishingNodeTypesLeftForAchievement(achievementId)
 	-- df('Fishing achievementId: %d', achievementId)
-
+	local FishingBugFix = MP.FishingBugFix[achievementId]
 	local buckets = {false, false, false, false}
 	-- local total = {Lake = 0, Foul = 0, River = 0, Salt = 0, Oily = 0, Mystic = 0, Running = 0}
 	for criterionIndex = 1, GetAchievementNumCriteria(achievementId) do
@@ -1450,7 +1450,7 @@ local function GetFishingNodeTypesLeftForAchievement(achievementId)
 		if waterType == 7 then df(description) end -- TODO: remove after testing
 		-- df('Criterion index: %d, description: %s, type: %s', criterionIndex, description, tostring(waterType))
 
-		local bucket = FISHING_BUCKET[waterType]
+		local bucket = FishingBugFix and FishingBugFix[criterionIndex] or FISHING_BUCKET[waterType]
 		if bucket then
 			if numCompleted < numRequired then
 				buckets[bucket] = true
@@ -1460,12 +1460,6 @@ local function GetFishingNodeTypesLeftForAchievement(achievementId)
 			df('Failed to extract water type from %s', description)  -- TODO:: warn
 		end
 
-		-- TODO: is FishingBugFix needed? #zos_spelling_recheck
-		-- if MP.FishingBugFix[achievementId] and MP.FishingBugFix[achievementId][criterionIndex] then
-		-- 	total[ MP.FishingBugFix[achievementId][criterionIndex] ] = total[ MP.FishingBugFix[achievementId][criterionIndex] ] + numRequired - numCompleted
-		-- else
-		-- 	local waterType = string.match(description, '%(([^%(%)]+)%)$')
-		-- end
 	end
 	return buckets
 end
@@ -2930,6 +2924,7 @@ local THIEVES_TROVE_STRING = GetString(MAP_PINS_SI_IS_THIEVES_TROVE)
 local CHEST_STRING = GetString(MAP_PINS_SI_IS_CHEST)
 local TIME_BREACH_STRING = GetString(MAP_PINS_SI_IS_TIME_BREACH)
 function addon:OnInteract(result, interactTargetName)
+	StartChatInput(interactTargetName)
 	if result ~= CLIENT_INTERACT_RESULT_SUCCESS then return end
 	if THIEVES_TROVE_STRING == interactTargetName then  -- TODO: if SavedVars[7]
 		local zone = _getFileName()
@@ -3184,7 +3179,7 @@ function addon:GetPins(customType)
 	local map = _getFileName()
 
 	if self.mapCache[customType] == map then
-		df('Cache hit for %s', GetString(PinTypes[customType].name))
+		--df('Cache hit for %s', GetString(PinTypes[customType].name))
 		return self.pinCache[customType]
 	end
 
@@ -3260,7 +3255,7 @@ function addon:AddPins(type_)
 		end
 		GLOBAL_MP_Perf.Finish('AddPinsBatch')
 
-		task:Delay(THROTTLE_DELAY, dummyFn)  -- TODO: remove after testing
+		--task:Delay(THROTTLE_DELAY, dummyFn)  -- TODO: remove after testing
 	end
 
 	local function _addCompassPins()

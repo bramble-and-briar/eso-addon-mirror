@@ -1,8 +1,8 @@
-## Title: MasterWrits Companion |c999999v0.5.4b|r
+## Title: MasterWrits Companion |c999999v0.5.5b|r
 ## Description: Plans, crafts, banks and turns in master writs of all seven crafts, plus holiday writs.
 ## Author: |cFF77CC@KanashiReinkyatto|r & |cFFD700@KuraidamaSetsuro|r
-## Version: 0.5.4b
-## AddOnVersion: 24
+## Version: 0.5.5b
+## AddOnVersion: 25
 ## APIVersion: 101051 101052
 ## SavedVariables: MasterWritsCompanionSV
 ## OptionalDependsOn: TamrielTradeCentre LibEsoHubPrices MasterMerchant ArkadiusTradeToolsSales LibCharacterKnowledge LibSets

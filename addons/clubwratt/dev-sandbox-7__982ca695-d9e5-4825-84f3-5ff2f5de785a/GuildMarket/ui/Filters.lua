@@ -51,8 +51,8 @@
 -- dropdown is, its label and words(values) after it, and a press on it runs its open(): it holds no value.
 -- A tick is drawn by its short words where it declares them (the Market's "Fast" for Fast Sellers), so the row has
 -- room; the log (Said) and every sentence name it by its label. While a tick declared alone is on, every other
--- filter but the search is drawn at ASIDE's alpha, its value as it was (Views: alone); turning one alone tick on
--- turns another off.
+-- filter, the search included, is drawn at ASIDE's alpha, its value as it was (Views: alone); turning one alone tick
+-- on turns another off, and words typed turn it off.
 -- A choice declared with no label is drawn as its option alone ("All Categories"); with one, as "Seen: 1d". The
 -- filter the cursor is on is boxed (ui/FocusBox.lua: the row's Box round its label; round the box typed in and
 -- its mark, for the search). The search is the game's own shape: no label, its word as the box's grey hint, the
@@ -168,7 +168,7 @@ local function OptionLabel(filter, id)
   return ""
 end
 
--- Whether a tick alone is on: every other filter but the search is set aside.
+-- Whether a tick alone is on: every other filter, the search included, is set aside.
 local function Alone(self)
   for i = 1, self.count do
     local filter = self.list[i]
@@ -182,7 +182,7 @@ end
 local function Draw(self, i)
   local filter, label = self.list[i], self.labels[i]
   local value = self.values[filter.id]
-  local aside = self.alone ~= nil and filter.id ~= self.alone and filter.kind ~= "words"
+  local aside = self.alone ~= nil and filter.id ~= self.alone
   label:SetAlpha(aside and ASIDE or 1)
   self.arrows[i]:SetAlpha(aside and ASIDE or 1)
   local count = self.counts[filter.id]
@@ -203,6 +203,8 @@ local function Draw(self, i)
     Controls.Color(label, "normal")
   else
     label:SetText("")             -- the search's word is the box's grey hint, its mark the icon at its right
+    self.edit:SetAlpha(aside and ASIDE or 1)
+    self.icon:SetAlpha(aside and ASIDE or 1)
   end
 end
 
@@ -341,13 +343,19 @@ local function Toggle(self, i)
   Tell(self, filter.id, value, off)
 end
 
--- The words in the box now, told where they differ from the words last told; a pending wait is over.
+-- The words in the box now, told where they differ from the words last told; a pending wait is over. Words typed
+-- while a tick alone is on turn it off, so the search they ask for is shown (Views: alone).
 function Told(self)
   self.unwait()
   local text, id = self.edit:GetText() or "", self.words.id
   if text ~= self.values[id] then
+    local off = self.alone
     self.values[id] = text
-    Tell(self, id, text)
+    if off then
+      self.values[off] = false
+      Aside(self)
+    end
+    Tell(self, id, text, off)
   end
 end
 

@@ -12,6 +12,7 @@
 --   GroupNames.lua @names in the group window and leaderboards
 --   Callouts.lua   chest and heavy sack callouts in the group chat box (you press Enter)
 --   WhoPulled.lua  who pulled, in your own chat window
+--   RunSummary.lua  score card at the end of a dungeon, trial or other instance
 --   ActionBars.lua our own two-row action bar: both bars, both ultimates, timers
 --   Crux.lua       the crux count on skills that use crux
 --   Stacks.lua     stack tracker: crux, Bound Armaments, Molten Whip, Grim Focus, Flame Skull, Fetcher Infection
@@ -45,7 +46,7 @@ local QOL = FurysQualityOfLife
 
 QOL.name    = "FurysQualityOfLife"
 QOL.title   = "Fury's Quality of Life"
-QOL.version = "2026.12.19.06"
+QOL.version = "2026.12.20.07"
 
 -- 2026.12.19.05: a word put inside a sentence in lower case. German writes nouns with a
 -- capital letter, so it stays as it is there.
@@ -171,6 +172,12 @@ local defaults = {
     pullSkipTank = false,      -- 2026.12.11.09: say nothing when a tank pulled
     pullHideUnknown = false,   -- 2026.12.11.09: say nothing when it couldn't tell
     -- pullGroupMs / pullSelfMs: learned report times, written by WhoPulled.lua
+
+    -- 2026.12.19.11: Run summary (RunSummary.lua). runs (kept score cards, newest first) and
+    -- runNow (the run in progress) are made as they are needed.
+    runSummary = false,
+    runShow = "end",          -- "end": pop up when a run ends, "open": only when opened
+    runKeep = 10,              -- runs kept
 
     -- Both bars (our own two-row action bar)
     barWidget = false,
@@ -344,6 +351,27 @@ local defaults = {
     lootHistTime = true,       -- time on each line
     lootHistAlpha = 70,        -- background, percent
     lootHistLock = false,      -- no moving or resizing
+    -- 2026.12.20.01: Group finder window (GroupFinder.lua). Its place (gfSpot), category (gfCategory),
+    -- and lists (gfSkipCat, gfWatchList, gfHidden, gfBlacklist) are made as they are needed.
+    -- gfWordList / gfWhisperText stay nil until edited (nil = the text in your game's language).
+    gf = false,                -- the main switch
+    gfShown = true,            -- the show/hide key
+    gfVet = true,              -- Veteran (false = Normal) in Dungeons, Trials, Arenas
+    gfAllRoles = true,         -- listings for every role, not only yours
+    gfHideCP = false,          -- hide groups your CP is too low for
+    gfWords = true,            -- word filter
+    gfMarks = true,            -- pledge and Stickerbook marks in Dungeons
+    gfTipName = true,          -- place name in the hover tip
+    gfHideInstance = false,    -- hide inside dungeons and trials
+    gfWatch = true,            -- watch list alerts
+    gfWatchBoss = false,       -- also alert on any last boss group
+    gfGearCheck = false,       -- Gear check after joining a group you applied to
+    gfVetButton = true,        -- the Normal / Veteran icon
+    gfBlink = false,           -- blink last boss groups
+    gfTools = true,            -- Listing tools strip beside the game's Create panel (only while gf is on)
+    gfGrow = true,             -- grow away from the screen edge it sits on
+    gfLock = false,            -- no moving
+    gfRows = 15,               -- most rows shown
 
     -- 2026.12.14.14: ideas from Kyzderp's Derps by Kyzeragon (credited on the ESOUI page only)
     bonusOpen = false,         -- open bonus containers as they land (Containers box)
@@ -527,6 +555,11 @@ local START_SECTIONS = {
           GetString(FURYSQUALITYOFLIFE_IT_GOES_BY_THE_FIRST_DAMAGE),
           GetString(FURYSQUALITYOFLIFE_YOU_CAN_SKIP_IT_WHEN_A),
       } },
+    { box = GetString(FURYSQUALITYOFLIFE_RUN_SUMMARY),
+      lines = {
+          GetString(FURYSQUALITYOFLIFE_RUN_DESC),
+          GetString(FURYSQUALITYOFLIFE_RUN_GUIDE_2),
+      } },
     { box = GetString(FURYSQUALITYOFLIFE_SKILL_BARS),
       lines = {
           GetString(FURYSQUALITYOFLIFE_OUR_OWN_ACTION_BAR_IN_TWO),
@@ -539,6 +572,12 @@ local START_SECTIONS = {
           GetString(FURYSQUALITYOFLIFE_OUR_OWN_GROUP_FRAMES_ONE_ROW),
           GetString(FURYSQUALITYOFLIFE_UP_TO_4_MEMBERS_THEY_STAND),
           GetString(FURYSQUALITYOFLIFE_HIDE_THE_GAME_S_GROUP_FRAMES),
+      } },
+    { box = GetString(FURYSQUALITYOFLIFE_GF_BOX),   -- 2026.12.20.01
+      lines = {
+          GetString(FURYSQUALITYOFLIFE_GF_DESC),
+          GetString(FURYSQUALITYOFLIFE_GF_GUIDE_2),
+          GetString(FURYSQUALITYOFLIFE_GF_GUIDE_3),
       } },
     { box = GetString(FURYSQUALITYOFLIFE_GROUP_COMPANIONS),
       lines = {
@@ -556,6 +595,7 @@ local START_SECTIONS = {
           GetString(FURYSQUALITYOFLIFE_COMPANION_CLICK_IT_FOR_A_MENU),
           GetString(FURYSQUALITYOFLIFE_DIFFICULTY_SHOWS_NORMAL_OR_VETERAN_CLICK),
           GetString(FURYSQUALITYOFLIFE_EMOTES_CLICK_IT_FOR_YOUR_FAVORITE),
+          GetString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_PANEL_GUIDE),
           GetString(FURYSQUALITYOFLIFE_ROLE_SHOWS_YOUR_GROUP_FINDER_ROLE),
           GetString(FURYSQUALITYOFLIFE_TOOLS_CLICK_IT_FOR_A_MENU),
           GetString(FURYSQUALITYOFLIFE_THE_BUTTONS_NEED_THE_MOUSE_CURSOR),
@@ -702,6 +742,12 @@ local START_SECTIONS = {
           GetString(FURYSQUALITYOFLIFE_A_BUTTON_ON_THE_INVENTORY_SCREEN_2),
           GetString(FURYSQUALITYOFLIFE_NO_POP_UP_ASKS_FIRST_AND),
       } },
+    { box = GetString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS),
+      lines = {
+          GetString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_DESC),
+          GetString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_GUIDE_2),
+          GetString(FURYSQUALITYOFLIFE_HOUSE_LIGHTS_PANEL_NOTE),
+      } },
     { box = GetString(FURYSQUALITYOFLIFE_COMPANION_RAPPORT),
       lines = {
           GetString(FURYSQUALITYOFLIFE_ONE_CHAT_LINE_EACH_TIME_YOUR),
@@ -792,7 +838,7 @@ end
 -- Slash commands
 ------------------------------------------------------------------------------
 local function Help()
-    Say(QOL.title .. " v" .. QOL.version .. GetString(FURYSQUALITYOFLIFE_COMMANDS))
+    Say(zo_strformat(GetString(FURYSQUALITYOFLIFE_TITLE_VERSION_COMMANDS), QOL.title, QOL.version))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_OPEN_OR_CLOSE_THE_MAIN))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_START_THE_START_HERE_GUIDE))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_SETTINGS_OPEN_THE_SETTINGS_IN))
@@ -805,6 +851,8 @@ local function Help()
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_OPENALL_OPEN_EVERY_CONTAINER_IN))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_FILLET_FILLET_EVERY_FISH_IN))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_DESTROYWRITS_DESTROY_EVERY_EVENT_WRIT))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_LIGHTS_TURN_ON_EVERY_LIGHT))
+    Say(GetString(FURYSQUALITYOFLIFE_FQOL_LIGHTSDEBUG_EACH_ON_OFF))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_STYLES_THE_LOOK_SAVED_WITH))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_ARMORYCHECK_WHY_EACH_ARMORY_BUILD))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_GEARCHECK_CHECK_YOUR_GEAR_NOW))
@@ -814,6 +862,7 @@ local function Help()
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_SACKDEBUG_SHOW_EACH_STEP_OF))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_SURVEYS_SHOW_OR_HIDE_THE))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_LEADS_OPEN_OR_CLOSE_THE))
+    Say(GetString(FURYSQUALITYOFLIFE_RUN_HELP))
     Say(GetString(FURYSQUALITYOFLIFE_FAUTOINVITE_OPEN_OR_CLOSE_THE_AUTO))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_PLEDGES_TODAY_S_AND_TOMORROW))
     Say(GetString(FURYSQUALITYOFLIFE_FQOL_STICKERDEBUG_WHAT_THE_STICKERBOOK_QUEUE))
@@ -846,13 +895,21 @@ local function Slash(args)
         QOL.FilletAll()
     elseif cmd == "destroywrits" then
         QOL.DestroyEventWrits()
+    elseif cmd == "lights" then
+        QOL.HouseLightsOn()
+    elseif cmd == "lightsoff" then
+        QOL.HouseLightsOff()
+    elseif cmd == "lightsdebug" then
+        QOL.HouseLightsDebug()
+    elseif string.sub(cmd, 1, 12) == "lightsdebug " then
+        QOL.HouseLightsDebug(string.sub(cmd, 13))   -- only furnishings whose name has these words
     elseif cmd == "bind" then
         QOL.BindForCollection()
     elseif cmd == "binddebug" then
         QOL.BindDebug()
     elseif (cmd == "styles" or cmd == "armorycheck") and QOL.ArmoryMoved() then
         -- 2026.12.16.05: Armory style runs in Fury's Armory Toolset while that is on
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_ARMORY_STYLE_HAS_MOVED_TO_FURY) .. cmd .. ".")
+        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_ARMORY_STYLE_HAS_MOVED_TYPE_FARMORY), cmd))
     elseif cmd == "styles" then
         QOL.ShowArmoryLooks()
     elseif cmd == "armorycheck" then
@@ -865,6 +922,10 @@ local function Slash(args)
         QOL.FoodDebug()
     elseif cmd == "sackdebug" then
         QOL.SackDebug()
+    elseif cmd == "lastrun" then
+        QOL.ToggleRunSummary()
+    elseif cmd == "rundebug" then
+        QOL.RunSummaryDebug()
     elseif cmd == "leads" then
         QOL.ToggleLeads()
     elseif cmd == "autoinvite" then
@@ -938,6 +999,7 @@ local function OnAddOnLoaded(_, name)
     QOL.InitGroupNames()
     QOL.InitCallouts()
     QOL.InitWhoPulled()
+    QOL.InitRunSummary()   -- 2026.12.19.11
     QOL.InitActionBars()
     QOL.InitCrux()
     QOL.InitStacks()
@@ -954,6 +1016,7 @@ local function OnAddOnLoaded(_, name)
     QOL.InitSurveys()
     QOL.InitChatWindows()
     QOL.InitLootHistory()   -- 2026.12.17.13
+    QOL.InitGroupFinder()   -- 2026.12.20.01
     QOL.InitGroupFrames()
     QOL.InitResourceBars()
     QOL.InitSidePanel()

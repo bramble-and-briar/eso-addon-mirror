@@ -1,7 +1,7 @@
 ## Title: Fishing Map
 ## Description: Shows fishing holes on the map
 ## Author: Gamer_sa22
-## Version: 52.01
+## Version: 52.03
 ## APIVersion: 101051 101052
 ## SavedVariables: FishingMapSavedVariables
 ## DependsOn: LibMapPins-1.0

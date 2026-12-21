@@ -213,7 +213,7 @@ function Recruit:UpdateBar()
     local rest = {}
     if self.sv.leads then
         local n = U.Count(self.sv.leadList)
-        rest[#rest + 1] = Gray(GetString(FURYSGUILDTOOLSET_WHISPERS)) .. GetString(FURYSGUILDTOOLSET_LISTENING) .. (n > 0 and Gray(string.format(" (%d %s)", n, n == 1 and (GetString(FURYSGUILDTOOLSET_WORD_LEAD)) or (GetString(FURYSGUILDTOOLSET_WORD_LEADS)))) or "")
+        rest[#rest + 1] = Gray(GetString(FURYSGUILDTOOLSET_WHISPERS)) .. GetString(FURYSGUILDTOOLSET_LISTENING) .. (n > 0 and Gray(" (" .. string.format(GetString(n == 1 and FURYSGUILDTOOLSET_N_LEAD_ONE or FURYSGUILDTOOLSET_N_LEADS_MANY), n) .. ")") or "")
     else
         rest[#rest + 1] = Gray(GetString(FURYSGUILDTOOLSET_WHISPERS)) .. GetString(FURYSGUILDTOOLSET_OFF_5)
     end
@@ -798,9 +798,9 @@ function Recruit:StartTrip(trip, zoneId)
                 if left > 0 and (not soonest or left < soonest) then soonest = left end
             end
         end
-        local msg = GetString(FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_WITH)
-        if soonest then msg = msg .. GetString(FURYSGUILDTOOLSET_THE_NEXT_COOLDOWN_ENDS_IN) .. U.FormatDuration(soonest) .. "." end
-        if self.touring then self:StopTour(GetString(FURYSGUILDTOOLSET_ZONE_TOUR_FINISHED) .. msg) else U.Print(msg) end
+        local msg = soonest and string.format(GetString(FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_NEXT_COOLDOWN), U.FormatDuration(soonest))
+            or GetString(FURYSGUILDTOOLSET_NO_OTHER_ZONE_IS_READY_WITH)
+        if self.touring then self:StopTour(string.format(GetString(FURYSGUILDTOOLSET_ZONE_TOUR_FINISHED_TEXT), msg)) else U.Print(msg) end
         return
     end
     trip.zone, trip.ways, trip.index, trip.tries, trip.oneZone = zone, ways, 1, trip.tries or 0, zoneId ~= nil
@@ -918,7 +918,7 @@ function Recruit:JumpFailed(trip, reason)
     if trip.tries >= MAX_TRIP_TRIES then
         self.trip = nil
         local msg = string.format(GetString(FURYSGUILDTOOLSET_TRAVEL_DIDN_T_WORK_AFTER_TRIES), trip.tries)
-        if self.touring then self:StopTour(msg .. GetString(FURYSGUILDTOOLSET_ZONE_TOUR_STOPPED_START_IT_AGAIN)) else U.Print(msg) end
+        if self.touring then self:StopTour(string.format(GetString(FURYSGUILDTOOLSET_TEXT_ZONE_TOUR_STOPPED_START_IT_AGAIN), msg)) else U.Print(msg) end
         return
     end
     zo_callLater(function()
@@ -1031,7 +1031,7 @@ function Recruit:CheckLead(name, text)
         return
     end
     self.sv.leadList[name] = { at = GetTimeStamp(), text = text }
-    U.Tell("recruit", "imp", GetString(FURYSGUILDTOOLSET_LEAD_WHISPERED), name, text, Link(GetString(FURYSGUILDTOOLSET_INVITE_TO) .. U.GuildName(guildId), "invite", guildId, name))
+    U.Tell("recruit", "imp", GetString(FURYSGUILDTOOLSET_LEAD_WHISPERED), name, text, Link(string.format(GetString(FURYSGUILDTOOLSET_INVITE_TO_GUILD), U.GuildName(guildId)), "invite", guildId, name))
     GT.Report:RefreshIfShown()
 end
 
@@ -1044,7 +1044,7 @@ function Recruit:AddPlayerMenu(playerName, rawName)
     for _, guildId in ipairs(U.GetGuildIds()) do
         if U.HasPermission(guildId, GUILD_PERMISSION_INVITE) and not U.IsMember(guildId, name) then
             local gid = guildId
-            AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_INVITE_TO) .. U.GuildName(gid), function() self:Invite(gid, name) end)
+            AddCustomMenuItem(string.format(GetString(FURYSGUILDTOOLSET_INVITE_TO_GUILD), U.GuildName(gid)), function() self:Invite(gid, name) end)
             added = true
         end
     end
@@ -1122,7 +1122,7 @@ end
 -- join in that guild is added to it: "Welcome @A, @B and @C". Too long for chat = a link instead.
 local function NameList(names)
     if #names == 1 then return names[1] end
-    return table.concat(names, ", ", 1, #names - 1) .. GetString(FURYSGUILDTOOLSET_AND) .. names[#names]
+    return table.concat(names, ", ", 1, #names - 1) .. GetString(SI_LIST_AND_SEPARATOR) .. names[#names]
 end
 
 function Recruit:WelcomeInChat(guildId, name, fromLink)
@@ -1181,7 +1181,7 @@ function Recruit:WelcomeMail(guildId, name, online)
         return
     end
     self.sv.mailWaiting[guildId .. ":" .. name] = { guildId = guildId, name = name, at = GetTimeStamp() }
-    U.Tell("recruit", "imp", GetString(FURYSGUILDTOOLSET_JOINED_5), name, U.GuildName(guildId), online and "" or GetString(FURYSGUILDTOOLSET_WHILE_OFFLINE), Link(GetString(FURYSGUILDTOOLSET_WRITE_WELCOME_MAIL), "mail", guildId, name))
+    U.Tell("recruit", "imp", GetString(online and FURYSGUILDTOOLSET_NAME_JOINED_GUILD_LINK or FURYSGUILDTOOLSET_NAME_JOINED_GUILD_WHILE_OFFLINE_LINK), name, U.GuildName(guildId), Link(GetString(FURYSGUILDTOOLSET_WRITE_WELCOME_MAIL), "mail", guildId, name))
     GT.Report:RefreshIfShown()
 end
 
@@ -1405,8 +1405,8 @@ end
 -- 1.34.80: "3 zone match, 1 by time", or "-" with no joins yet.
 local function HowCredited(s)
     local parts = {}
-    if s.zone > 0 then parts[#parts + 1] = s.zone .. GetString(FURYSGUILDTOOLSET_ZONE_MATCH_2) end
-    if s.time > 0 then parts[#parts + 1] = s.time .. GetString(FURYSGUILDTOOLSET_BY_TIME_2) end
+    if s.zone > 0 then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_N_ZONE_MATCH), s.zone) end
+    if s.time > 0 then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_N_BY_TIME), s.time) end
     return #parts > 0 and table.concat(parts, ", ") or "-"
 end
 
@@ -1434,9 +1434,11 @@ end
 
 function Recruit:ScoreSummary()
     local t = self:Score().total
-    return string.format(GetString(FURYSGUILDTOOLSET_SCOREBOARD_LAST_DAYS_AD_FROM_YOUR),
-        self.sv.scoreDays, t.posts, t.posts == 1 and (GetString(FURYSGUILDTOOLSET_WORD_POST)) or (GetString(FURYSGUILDTOOLSET_WORD_POSTS)), t.joins, t.joins == 1 and (GetString(FURYSGUILDTOOLSET_WORD_JOIN)) or (GetString(FURYSGUILDTOOLSET_WORD_JOINS)),
-        t.other, t.other == 1 and (GetString(FURYSGUILDTOOLSET_WORD_JOIN)) or (GetString(FURYSGUILDTOOLSET_WORD_JOINS)))
+    local function Count(n, one, many) return string.format(GetString(n == 1 and one or many), n) end
+    return string.format(GetString(FURYSGUILDTOOLSET_SCOREBOARD_LAST_DAYS), self.sv.scoreDays,
+        Count(t.posts, FURYSGUILDTOOLSET_N_AD_POST_ONE, FURYSGUILDTOOLSET_N_AD_POSTS_MANY),
+        Count(t.joins, FURYSGUILDTOOLSET_N_JOIN_ONE, FURYSGUILDTOOLSET_N_JOINS_MANY),
+        Count(t.other, FURYSGUILDTOOLSET_N_OTHER_JOIN_ONE, FURYSGUILDTOOLSET_N_OTHER_JOINS_MANY))
 end
 
 function Recruit:ScoreRows()
@@ -1546,13 +1548,16 @@ end
 
 function Recruit:TabSummary()
     if self.view == "apps" and self.sv.appLog then return self:AppSummary() end
+    if self.view == "removed" then
+        return string.format(GetString(FURYSGUILDTOOLSET_REMOVED_SUMMARY), GT.Report.GuildsText(0), #GT:GetModule("members"):GetRemovedList("", true))
+    end
     if self.view == "score" and self.sv.score then return self:ScoreSummary() end
     local guildId = self:GuildId()
     if not guildId or guildId == 0 then return GetString(FURYSGUILDTOOLSET_YOU_AREN_T_IN_A_GUILD) end
     local open, numMembers = self:OpenSlots(guildId)
     local parts = { string.format(GetString(FURYSGUILDTOOLSET_RECRUITING_FOR_MEMBERS_OPEN), U.GuildName(guildId), numMembers, GUILD_MAX_MEMBERS, open) }
-    parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_PENDING_2), GetGuildFinderNumGuildApplications(guildId),
-        GetGuildFinderNumGuildApplications(guildId) == 1 and (GetString(FURYSGUILDTOOLSET_WORD_APPLICATION)) or (GetString(FURYSGUILDTOOLSET_WORD_APPLICATIONS)))
+    local pending = GetGuildFinderNumGuildApplications(guildId)
+    parts[#parts + 1] = string.format(GetString(pending == 1 and FURYSGUILDTOOLSET_N_PENDING_APPLICATION or FURYSGUILDTOOLSET_N_PENDING_APPLICATIONS), pending)
     if not self:HasTrader(guildId) then parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_NO_TRADER_THIS_WEEK) end
     local line = table.concat(parts, ", ") .. "."
     if self.sv.enabled then
@@ -1577,6 +1582,7 @@ end
 
 function Recruit:TabColumns()
     if self.view == "apps" and self.sv.appLog then return self:AppColumns() end
+    if self.view == "removed" then return GT:GetModule("members"):RemovedColumns(#U.GetGuildIds() > 1) end
     if self.view == "score" and self.sv.score then
         local columns = {
             { title = GetString(FURYSGUILDTOOLSET_KIND), width = 130, tip = GetString(FURYSGUILDTOOLSET_A_SAVED_AD_AN_OLDER_WORDING) },
@@ -1604,6 +1610,9 @@ end
 
 function Recruit:TabRows()
     if self.view == "apps" and self.sv.appLog then return self:AppRows() end
+    -- 2026.12.20.04 (Albert: the Removed list "needs to be in recruiting too"): same list as the
+    -- Members tab's Show: Removed, for all your guilds (Modules/RemovedMembers.lua).
+    if self.view == "removed" then return GT:GetModule("members"):RemovedRows("", true, #U.GetGuildIds() > 1) end
     if self.view == "score" and self.sv.score then return self:ScoreRows() end
     local rows = {}
     local guildId = self:GuildId()
@@ -1613,18 +1622,18 @@ function Recruit:TabRows()
     for _, entry in ipairs(leads) do
         local name = entry.name
         -- 1.34.61 (Albert: the tabs should feel like Members): one row of columns.
-        local row = { cells = { GetString(FURYSGUILDTOOLSET_LEAD), name, GetString(FURYSGUILDTOOLSET_WAITING), "-", U.FormatAgo(entry.lead.at), "-", GetString(FURYSGUILDTOOLSET_WHISPERED_2) .. Short(entry.lead.text, 80) .. "\"" },
+        local row = { cells = { GetString(FURYSGUILDTOOLSET_LEAD), name, GetString(FURYSGUILDTOOLSET_WAITING), "-", U.FormatAgo(entry.lead.at), "-", string.format(GetString(FURYSGUILDTOOLSET_WHISPERED_TEXT), Short(entry.lead.text, 80)) },
             sortKeys = { [5] = -entry.lead.at },
             tooltip = GetString(FURYSGUILDTOOLSET_SOMEONE_WHISPERED_ONE_OF_YOUR_KEYWORDS) .. entry.lead.text }
         local items = {
-            { label = GetString(FURYSGUILDTOOLSET_INVITE_TO) .. U.GuildName(guildId), fn = function() self:Invite(guildId, name) end },
+            { label = string.format(GetString(FURYSGUILDTOOLSET_INVITE_TO_GUILD), U.GuildName(guildId)), fn = function() self:Invite(guildId, name) end },
         }
         for _, item in ipairs(GT.Report.ContactItems(name)) do items[#items + 1] = item end
         items[#items + 1] = { label = GetString(FURYSGUILDTOOLSET_DISMISS), fn = function() self.sv.leadList[name] = nil; GT.Report:RefreshIfShown() end }
         rows[#rows + 1] = GT.Report.AddMenu(row, items)
     end
     for key, job in pairs(self.sv.mailWaiting) do
-        local row = { cells = { GetString(FURYSGUILDTOOLSET_WELCOME_MAIL), job.name, GetString(FURYSGUILDTOOLSET_TO_WRITE), "-", U.FormatAgo(job.at), "-", GetString(FURYSGUILDTOOLSET_JOINED_2) .. U.GuildName(job.guildId) },
+        local row = { cells = { GetString(FURYSGUILDTOOLSET_WELCOME_MAIL), job.name, GetString(FURYSGUILDTOOLSET_TO_WRITE), "-", U.FormatAgo(job.at), "-", string.format(GetString(FURYSGUILDTOOLSET_JOINED_GUILD), U.GuildName(job.guildId)) },
             sortKeys = { [5] = -job.at },
             tooltip = GetString(FURYSGUILDTOOLSET_THEY_JOINED_WHILE_OFFLINE_WRITE_THEM) }
         rows[#rows + 1] = GT.Report.AddMenu(row, {
@@ -1678,12 +1687,12 @@ function Recruit:TabRows()
 end
 
 -- 2026.12.11.08 (Albert: one View drop-down instead of Applications / Scoreboard / Back to zones
--- buttons). A to Z; only the views that are turned on. Nil when Zones is the only one.
+-- buttons). A to Z; only the views that are turned on (Removed is always there, 2026.12.20.04).
 function Recruit:ViewButton()
     local choices = {}
-    if self.sv.appLog then choices[#choices + 1] = { id = "apps", label = GetString(FURYSGUILDTOOLSET_APPLICATIONS_2) } end
+    if self.sv.appLog then choices[#choices + 1] = { id = "apps", label = GetString(SI_GUILD_RECRUITMENT_CATEGORY_APPLICATIONS) } end
+    choices[#choices + 1] = { id = "removed", label = GetString(FURYSGUILDTOOLSET_REMOVED) }   -- 2026.12.20.04
     if self.sv.score then choices[#choices + 1] = { id = "score", label = GetString(FURYSGUILDTOOLSET_SCOREBOARD) } end
-    if #choices == 0 then return nil end
     choices[#choices + 1] = { id = "zones", label = GetString(FURYSGUILDTOOLSET_ZONES_2) }
     local current = self.view
     if (current == "apps" and not self.sv.appLog) or (current == "score" and not self.sv.score) then current = "zones" end
@@ -1709,6 +1718,7 @@ end
 function Recruit:TabFooter()
     if self.view == "apps" and self.sv.appLog then return self:AppFooter() end
     local viewButton = self:ViewButton()
+    if self.view == "removed" then return { viewButton, self:InviteButton() } end
     if self.view == "score" and self.sv.score then
         return {
             viewButton,
@@ -1768,8 +1778,7 @@ function Recruit:ConfirmResetTimers()
         U.Print(GetString(FURYSGUILDTOOLSET_NO_ZONES_ARE_ON_COOLDOWN))
         return
     end
-    A.Confirm(GetString(FURYSGUILDTOOLSET_RESET_ZONE_TIMERS), string.format(GetString(FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_ZONE_THE),
-        count, count == 1 and "" or (GetString(FURYSGUILDTOOLSET_PLURAL_S))), function() self:ResetTimers() end)
+    A.Confirm(GetString(FURYSGUILDTOOLSET_RESET_ZONE_TIMERS), string.format(GetString(count == 1 and FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_1_ZONE or FURYSGUILDTOOLSET_CLEAR_THE_COOLDOWN_ON_N_ZONES), count), function() self:ResetTimers() end)
 end
 
 function Recruit:ResetTimers()
@@ -1786,6 +1795,7 @@ end
 
 function Recruit:TabExportLines()
     if self.view == "apps" and self.sv.appLog then return self:AppExportLines() end
+    if self.view == "removed" then return GT:GetModule("members"):RemovedExportLines("", true) end
     if self.view == "score" and self.sv.score then return self:ScoreExportLines() end
     local lines = { "Type\tName\tDetail" }
     for name, lead in pairs(self.sv.leadList) do lines[#lines + 1] = table.concat({ "Lead", name, lead.text }, "\t") end

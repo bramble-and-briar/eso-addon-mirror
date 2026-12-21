@@ -76,7 +76,7 @@ end
 function Alerts:Set(on)
     CT.sv.alertResearch, CT.sv.alertRiding = on, on
     self:Restart()
-    U.Print(GetString(FURYSCHARACTERTRACKER_ALERTS_A_CHAT_LINE_WHEN_RESEARCH), on and (GetString(FURYSCHARACTERTRACKER_ON_2)) or GetString(FURYSCHARACTERTRACKER_OFF))
+    U.Print(GetString(on and FURYSCHARACTERTRACKER_ALERTS_ON_A_CHAT_LINE_WHEN_RESEARCH or FURYSCHARACTERTRACKER_ALERTS_OFF_A_CHAT_LINE_WHEN_RESEARCH))
 end
 
 -- At login: name the characters, on every account and megaserver, whose research has finished

@@ -23,7 +23,8 @@ SafeAddString(SI_JOGROUP_SHOWREGEN, "Показывать стрелки рег�
 SafeAddString(SI_JOGROUP_SHOWBOTH, "Всегда показывать индикаторы магии и запаса сил", 1)
 
 SafeAddString(SI_JOGROUP_FONTFAM, "Семейство шрифтов", 1)
-SafeAddString(SI_JOGROUP_FONTSIZE, "Размер шрифта / Высота элемента", 1)
+SafeAddString(SI_JOGROUP_FONTSIZE, "Размер шрифта", 1)
+SafeAddString(SI_JOGROUP_UNITHEIGHT, "Высота полосы здоровья", 1)
 SafeAddString(SI_JOGROUP_UNITWIDTH, "Ширина элемента", 1)
 
 SafeAddString(SI_JOGROUP_TANKCOLOUR, "Цвет индикатора здоровья танка", 1)

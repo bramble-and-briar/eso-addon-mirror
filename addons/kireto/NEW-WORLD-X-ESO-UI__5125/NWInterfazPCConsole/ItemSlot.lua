@@ -474,8 +474,21 @@ function Slot.PadMark(c)
 end
 
 -- nativeTooltip: el juego ya muestra su información emergente (botón seguro)
+-- Objeto mirado: el cuadro de estadísticas lo compara con lo que llevas
+local function Compare(c)
+    if not NWUI.Equipment then return end
+    local d = c and c.data
+    if d and d.hasItem and d.bagId and d.slotIndex then
+        NWUI.Equipment.CompareItem(d.bagId, d.slotIndex)
+    else
+        NWUI.Equipment.CompareItem(nil)
+    end
+end
+Slot.Compare = Compare
+
 function Slot.OnEnter(c, nativeTooltip)
     c.hl:SetHidden(false)
+    Compare(c)
     if not nativeTooltip then Slot.ShowTooltip(c) end
     Slot.ClearNew(c)
     if not (NWUI.Pad and NWUI.Pad.active) then StartHover(c) end
@@ -484,6 +497,7 @@ end
 -- nativeTooltip: la información emergente la quita el propio juego
 function Slot.OnExit(c, nativeTooltip)
     c.hl:SetHidden(true)
+    Compare(nil)
     if hoverSlot == c then StopHover() end
     if not nativeTooltip then Slot.HideTooltip() end
 end

@@ -14,9 +14,15 @@ local SCROLLS = {
   [85501] = "scroll", -- Gold Coast Experience Scroll
   [85502] = "scroll", -- Major Gold Coast Experience Scroll
   [85503] = "scroll", -- Grand Gold Coast Experience Scroll
+  [174237] = "scroll", -- Pre-Purchase Crown Experience Scroll (its buff: "Increased Experience", +100%, seen in game)
   [64210] = "ambrosia", -- Psijic Ambrosia
   [89683] = "ambrosia", -- Aetherial Ambrosia
   [88445] = "ambrosia", -- Mythic Aetherial Ambrosia
+}
+-- The item each buff comes from (its icon is the item's, not the buff's): as WPamA and PersonalAssistant list them.
+local SCROLL_ITEMS = {
+  [66776] = 64537, [85501] = 94439, [85502] = 94440, [85503] = 94441, [174237] = 187936,
+  [64210] = 64221, [89683] = 120076, [88445] = 115027,
 }
 -- Event cakes and other experience buffs not in the list show as "other", by their name and own number.
 -- The Apprentice's experience bonus before Divines, in percent (shown while it isn't taken, and used if its buff
@@ -205,8 +211,8 @@ function MasterWritsCompanion.XpBonus.Lines()
   return lines
 end
 
--- The scroll or ambrosia on now: when it ends (frame time; nil: none), which it is ("scroll", "ambrosia") and its
--- buff's icon. With several on, the strongest one, as the one counted; of equals (or with no percent from the game)
+-- The scroll or ambrosia on now: when it ends (frame time; nil: none), which it is ("scroll", "ambrosia") and the
+-- icon of the item it came from (the buff's own if the item gives none). With several on, the strongest one, as the one counted; of equals (or with no percent from the game)
 -- the longest.
 function MasterWritsCompanion.XpBonus.ScrollEnding()
   local ending, kind, percent, icon
@@ -214,7 +220,10 @@ function MasterWritsCompanion.XpBonus.ScrollEnding()
     if SCROLLS[buff.abilityId] and buff.ending then
       local value = BuffXp(buff.abilityId) or 0
       if not ending or value > percent or (value == percent and buff.ending > ending) then
-        ending, kind, percent, icon = buff.ending, SCROLLS[buff.abilityId], value, buff.icon
+        local item = SCROLL_ITEMS[buff.abilityId]
+        local itemIcon = item and GetItemLinkIcon(MasterWritsCompanion.LinkFromItemId(item))
+        ending, kind, percent = buff.ending, SCROLLS[buff.abilityId], value
+        icon = itemIcon and itemIcon ~= "" and itemIcon or buff.icon
       end
     end
   end

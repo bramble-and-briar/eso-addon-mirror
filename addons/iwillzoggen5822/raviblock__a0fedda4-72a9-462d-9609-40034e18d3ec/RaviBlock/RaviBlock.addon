@@ -1,0 +1,8 @@
+## Title: RaviBlock
+## Author: RaviBlock
+## Description: Read-only hostile target and block status HUD.
+## APIVersion: 101051
+## Version: 1.0.0
+## AddOnVersion: 10000
+## SavedVariables: RaviBlockSaved
+RaviBlock.lua

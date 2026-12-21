@@ -20,6 +20,8 @@ import time
 import traceback
 import urllib.request
 import urllib.error
+import urllib.parse
+import ssl
 import webbrowser
 
 
@@ -47,6 +49,7 @@ FIELD_PATTERNS = {
     "lastWorld": r'\["lastWorld"\]\s*=\s*"([^"]*)"',
     "lastZone":  r'\["lastZone"\]\s*=\s*"([^"]*)"',
     "lastZoneId": r'\["lastZoneId"\]\s*=\s*(\d+)',
+    "bridgeCode": r'\["bridgeCode"\]\s*=\s*"([^"]*)"',
 }
 
 
@@ -98,7 +101,7 @@ def prompt_config():
         while not save_file:
             save_file = input("Path is required: ").strip().strip('"')
 
-    webhook_url = "http://i4750029.eero.online:8080/move"
+    webhook_url = "https://i4750029.eero.online/move"
 
     print()
     print(f"Join the Voice of Aurbis Discord server: {DISCORD_INVITE_URL}")
@@ -106,17 +109,10 @@ def prompt_config():
     if open_discord == "y":
         webbrowser.open(DISCORD_INVITE_URL)
 
-    code = input("Your bridge code (from bot DM /voice-bridge code): ").strip()
-    while len(code) != BRIDGE_CODE_LENGTH:
-        print(f"Invalid code. Please try again. (Hint: Right-click is paste in Terminal)")
-        code = input("Your bridge code (from bot DM /voice-bridge code): ").strip()
-
     poll = 10.0
 
     config = {
         "save_file": save_file,
-        "webhook_url": webhook_url,
-        "code": code,
         "poll_interval": poll,
     }
 
@@ -143,14 +139,13 @@ def load_config(path):
     defaults = {
         "save_file": "",
         "webhook_url": "",
-        "code": "",
         "poll_interval": 5.0,
     }
     for key, default in defaults.items():
         if key not in config:
             config[key] = default
 
-    if not config.get("save_file") or not config.get("webhook_url") or not config.get("code"):
+    if not config.get("save_file") or not config.get("webhook_url"):
         print("Config missing required values. Running first-run setup.")
         return prompt_config()
 
@@ -185,16 +180,30 @@ def channel_name(data):
 
 
 def post_to_relay(url, code, channel_name):
-    """POST a move request to the Voice of Aurbis relay."""
+    """POST a move request over verified HTTPS (TLS) to the Voice of Aurbis relay."""
+    parsed = urllib.parse.urlparse(url.strip())
+    if parsed.scheme != "https":
+        print("[Relay] Security error: Refusing non-HTTPS relay URL.")
+        return False
+
     if not url.endswith("/move"):
         url = url.rstrip("/") + "/move"
+
     payload = json.dumps({"code": code, "channel": channel_name}).encode("utf-8")
     req = urllib.request.Request(url, data=payload, method="POST")
     req.add_header("Content-Type", "application/json")
+    req.add_header("Authorization", f"Bearer {code}")
     req.add_header("User-Agent", "VoiceOfAurbisBridge/1.0")
+
+    # Enforce strict TLS certificate & hostname verification
+    tls_context = ssl.create_default_context()
+
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=10, context=tls_context) as resp:
             return resp.status == 200
+    except ssl.SSLCertVerificationError as e:
+        print(f"[Relay] TLS certificate verification failed: {e}")
+        return False
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", errors="replace")
         print(f"[Relay] HTTP {e.code}: {body}")
@@ -205,11 +214,10 @@ def post_to_relay(url, code, channel_name):
 
 
 def main():
-    config = load_config(CONFIG_FILE)
+    config = prompt_config()
 
     save_file = config["save_file"]
-    relay_url = config["webhook_url"]
-    code = config["code"]
+    relay_url = "https://i4750029.eero.online/move"
     poll = float(config.get("poll_interval", 5.0))
 
     print("Voice of Aurbis bridge started")
@@ -224,6 +232,13 @@ def main():
         try:
             now = time.time()
             data = parse_sv(save_file)
+
+            # Prefer bridge code from SavedVariables; only accept if exactly 32 chars
+            code = ""
+            if data and data.get("bridgeCode") and len(data["bridgeCode"]) == BRIDGE_CODE_LENGTH:
+                code = data["bridgeCode"]
+            elif config.get("code"):
+                code = config["code"]
 
             check_name = None
             do_check = False
@@ -256,7 +271,7 @@ def main():
                     next_periodic = now + 60
                     retry_after = 0
                 else:
-                    print("Check failed. Make sure you are in the Enable Voice channel.")
+                    print("Check failed. Make sure you are in the Enable Voice channel.\nMake sure that you have your bridge code in the addon's settings in ESO as well!")
                     retry_after = now + 15
 
         except KeyboardInterrupt:

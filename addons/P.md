@@ -55,7 +55,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [Perfect Rockgrove](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/buldezir/Perfect-Rockgrove__3238) | buldezir | PC / Mac | 1.0.7 |
 | [Perfect Weave](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/andy.s/Perfect-Weave__2918) | andy.s | PC / Mac | 0.8 |
 | [Perfect Weave (bugfix)](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/code65536/Perfect-Weave-bugfix__4468) | code65536 | PC / Mac | 0.9 |
-| [PerfectPixel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KLISK/PerfectPixel__2103) | KLISK | PC / Mac | 0.13.44 |
+| [PerfectPixel](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/KLISK/PerfectPixel__2103) | KLISK | PC / Mac | 0.13.45 |
 | [PerfectWeavePort](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/mYoda01/PerfectWeavePort__c0bb6f24-c2ad-470f-885d-34928944caba) | mYoda01 | Console | — |
 | [Performance Statz](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Toirealach/Performance-Statz__3458) | Toirealach | PC / Mac | 1.0.13 |
 | [PerfWatch *Discontinued*](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/dragonskaterxx/PerfWatch-Discontinued__5211) | dragonskaterxx | PC / Mac | 1.0 |
@@ -197,7 +197,7 @@ This page is generated from the unified catalog. Add-on source remains in the pu
 | [PL Patch for MiniMap by Fyrakin](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EmiruTegryfon/PL-Patch-for-MiniMap-by-Fyrakin__2264) | EmiruTegryfon | PC / Mac | 3.42 |
 | [PL Patch for Quick Enchanter](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EmiruTegryfon/PL-Patch-for-Quick-Enchanter__1925) | EmiruTegryfon | PC / Mac | 0.44.0 |
 | [PL Patch for Undiscovered](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/EmiruTegryfon/PL-Patch-for-Undiscovered__1870) | EmiruTegryfon | PC / Mac | 0.1.0 |
-| [Player Role Indicator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Parietic/Player-Role-Indicator__2703) | Parietic | PC / Mac | 1.4.1.32 |
+| [Player Role Indicator](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Parietic/Player-Role-Indicator__2703) | Parietic | PC / Mac | 1.4.2.34 |
 | [Player Status](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Jodynn/Player-Status__2152) | Jodynn | PC / Mac | 1.7.1 |
 | [PlayerQueue](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/Coorbin/PlayerQueue__2207) | Coorbin | PC / Mac | 1.1 |
 | [PlayTime](https://github.com/the-jolly-green-bryant/eso-addon-mirror/tree/main/addons/hamgatan/PlayTime__4643) | hamgatan | PC / Mac | 1.0.1 |

@@ -8,6 +8,10 @@
   "category_id": "27",
   "compatibility": [
     {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
       "name": "Season One",
       "version": "12.1.0"
     }
@@ -18,7 +22,7 @@
     "KwibusRandomThings"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4450/",
-  "fingerprint": "961e4e827861b23f5bade1c039438a6bcc31ddfcfc0b1eaed95cefdce24f6e84",
+  "fingerprint": "8a412c31b6101b3d33b00df350d0e1e890e5799a96d15a73d1b211f2546cbe26",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw15486.png",
     "https://cdn-eso.mmoui.com/preview/pvw15487.png",
@@ -35,11 +39,11 @@
   "source_id": "4450",
   "source_url": "https://www.esoui.com/downloads/info4450-KwibusRandomThingsKRT.html",
   "stats": {
-    "downloads": 551,
+    "downloads": 728,
     "favorites": 3,
-    "monthly_downloads": 115
+    "monthly_downloads": 83
   },
   "title": "Kwibus Random Things (KRT)",
-  "updated_at": 1793547928000,
-  "version": "1.5.0"
+  "updated_at": 1797773141000,
+  "version": "1.8.2"
 }

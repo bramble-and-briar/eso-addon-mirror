@@ -84,7 +84,7 @@ function CELLS.name(slot)
   local item, kind = Of(slot, "item"), Of(slot, "kind")
   local name = Colours.Quality(Items.Name(item), Quality(item, kind))
   return Colours.Marked(name, BuyList.Marked(item, kind, held.guild, Of(slot, "stack"), Of(slot, "total"), Of(slot, "ends"),
-    Sellers.Of(held.trader, Of(slot, "seller")), 1), ShoppingList.Holds(item))
+    Sellers.Of(held.trader, Of(slot, "seller")), 1), ShoppingList.Marked(item))
 end
 
 function CELLS.count(slot)
@@ -258,7 +258,7 @@ Views.Declare({
       about = "The item's picture." },
     { id = "name", kind = "name", header = "Item", cell = Cell("name"),
       about = "The item's name, in the colour of its quality; a star before it means this listing is on your Buy List"
-        .. (ShoppingList.Present() and ", a purple asterisk that its item is on your Shopping List" or "") .. "." },
+        .. (ShoppingList.Present() and ", a purple asterisk that its item is on your Shopping List or one of its saved searches finds it" or "") .. "." },
     { id = "count", header = "Listings", sorts = true, first = "down", cell = Cell("count"),
       about = "How many listings of the item this guild's trader holds. The row shows the best of them: the cheapest, or the one that leaves the most profit. View Listings shows each one." },
     { id = "age", header = "Age", sorts = true, first = "down", cell = Cell("age"),

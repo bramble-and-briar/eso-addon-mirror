@@ -8,6 +8,10 @@
   "category_id": "27",
   "compatibility": [
     {
+      "name": "Echoes of Skyrim",
+      "version": "12.2.0"
+    },
+    {
       "name": "Season One",
       "version": "12.1.0"
     },
@@ -34,9 +38,10 @@
     "DungeonOrder"
   ],
   "download_url": "https://www.esoui.com/downloads/dl3701/",
-  "fingerprint": "0e94db4b2f367ef5e957ed65cfe8290e3ab9c67a297c2d1a8cda776d23efee57",
+  "fingerprint": "c9e67d444b084b4d30a055dae82cf93970c8e633d7a338dd35b7c5def7bc1fa7",
   "images": [
-    "https://cdn-eso.mmoui.com/preview/pvw17046.png"
+    "https://cdn-eso.mmoui.com/preview/pvw17046.png",
+    "https://cdn-eso.mmoui.com/preview/pvw19529.png"
   ],
   "platform": "pc",
   "published": true,
@@ -44,11 +49,11 @@
   "source_id": "3701",
   "source_url": "https://www.esoui.com/downloads/info3701-DungeonOrder-AlphabeticalorderforDungeons.html",
   "stats": {
-    "downloads": 2241,
+    "downloads": 2648,
     "favorites": 6,
-    "monthly_downloads": 63
+    "monthly_downloads": 106
   },
   "title": "DungeonOrder - Alphabetical order for Dungeons!",
-  "updated_at": 1787320540000,
-  "version": "1.2.0"
+  "updated_at": 1797822639000,
+  "version": "1.3.4"
 }

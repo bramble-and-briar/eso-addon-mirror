@@ -38,8 +38,8 @@ local STR = {
 
 local AeternalGroupTools = {
     name = ADDON_NAME,
-    version = "2.0.4",
-    mainInterval = 250,         -- Suivi rez / zone : 4 Hz (zone vérifiée à 0.5 Hz)
+    version = "2.0.6",
+    mainInterval = 250,         -- Suivi rez / mort / zone : 4 Hz (zone vérifiée à 0.5 Hz)
     pulseInterval = 50,         -- Pulsation fluide des alertes critiques : 20 Hz (uniquement si active)
     loop3DInterval = 16,        -- Mise à jour fluide des éléments 3D (~60 Hz)
     campInterval = 100,         -- Suivi de la portée des camps sur la carte (10 Hz, uniquement si slotté en Cyro)
@@ -563,9 +563,8 @@ local defaults = {
     },
     localCounters = {
         kb = 0,
-        assists = 0,
-        deaths = 0,
         gems = 0,
+        ballistas = 0,
     },
 }
 
@@ -3130,18 +3129,20 @@ RefreshGroupRoster = function()
                 else
                     d.rezState = 0
                 end
+                d.hp = 0
+                d.hpPct = 0
+                d.shield = 0
+                d.trauma = 0
             else
                 d.rezState = 0
+                local curHp, maxHp, effHp = GetUnitPower(tag, MECHANIC_HEALTH)
+                local realMax = (effHp and effHp > 0) and effHp or ((maxHp and maxHp > 0) and maxHp or 1)
+                d.hp = curHp or 0
+                d.hpMax = realMax
+                d.hpPct = math_floor((d.hp / realMax) * 100)
+                d.shield = QueryShieldForUnit(tag)
+                d.trauma = QueryTraumaForUnit(tag)
             end
-
-            local curHp, maxHp, effHp = GetUnitPower(tag, MECHANIC_HEALTH)
-            local realMax = (effHp and effHp > 0) and effHp or ((maxHp and maxHp > 0) and maxHp or 1)
-            d.hp = curHp or 0
-            d.hpMax = realMax
-            d.hpPct = math_floor((d.hp / realMax) * 100)
-
-            d.shield = QueryShieldForUnit(tag)
-            d.trauma = QueryTraumaForUnit(tag)
 
             if AeternalGroupTools.lgcs then
                 local ultData = AeternalGroupTools.lgcs:GetUnitULT(tag)
@@ -3249,8 +3250,8 @@ function Events.SetupActiveBarProtocol()
 
     handler:SetDisplayName("Aeternal Group Tools")
     handler:SetDescription(T(
-        "Shares active weapon bar state and outing stats (kills, assists, deaths, soul gems).",
-        "Partage la barre d'arme active et les stats de sortie (kills, assists, morts, pierres d'âme)."
+        "Shares active weapon bar state and outing stats (kills, soul gems, ballistas).",
+        "Partage la barre d'arme active et les stats de sortie (kills, pierres d'âme, balistes)."
     ))
 
     local okProto, proto = pcall(function()
@@ -3464,8 +3465,25 @@ local function On3DUpdateTick()
         local b = AeternalGroupTools.beams3D[i]
         local d = AeternalGroupTools.slotData[i]
         if allowGroupBeams and d.active and not d.isPlayer and d.beamColorKey > 0 then
-            UpdateSingleBeamPosition(b, d.unitTag, d.beamColorKey, heading, halfBeamH)
-            anyGroupBeamDrawn = true
+            -- Garde-fou instantané : empêche un rayon de vie basse de rester sur un allié venant de mourir
+            if d.beamColorKey > 1 and IsUnitDead(d.unitTag) then
+                d.isDead = true
+                d.hp = 0
+                d.hpPct = 0
+                d.shield = 0
+                d.trauma = 0
+                RenderSingleSlot(i)
+                if AeternalGroupTools.Session and AeternalGroupTools.Session.OnGroupMemberDied then
+                    AeternalGroupTools.Session.OnGroupMemberDied(d.unitTag)
+                end
+            end
+
+            if d.beamColorKey > 0 then
+                UpdateSingleBeamPosition(b, d.unitTag, d.beamColorKey, heading, halfBeamH)
+                anyGroupBeamDrawn = true
+            else
+                SetHiddenIfChanged(b.tex, true)
+            end
         else
             SetHiddenIfChanged(b.tex, true)
         end
@@ -3625,12 +3643,38 @@ local function OnMainMaintenanceTick()
         AeternalGroupTools.playerZone = pZone
     end
 
+    local anyDeathChange = false
+
     for i = 1, MAX_GROUP_SLOTS do
         local d = AeternalGroupTools.slotData[i]
-        if d.active and (d.isDead or checkZones) then
+        if d.active then
             local tag = d.unitTag
             if DoesUnitExist(tag) then
                 local dirty = false
+
+                -- Resynchro mort/vivant (rattrape tout événement perdu ou hors-ordre en gros lag Cyrodiil)
+                local liveDead = IsUnitDead(tag)
+                if d.isDead ~= liveDead then
+                    d.isDead = liveDead
+                    dirty = true
+                    anyDeathChange = true
+                    if liveDead then
+                        d.hp = 0
+                        d.hpPct = 0
+                        d.shield = 0
+                        d.trauma = 0
+                        if AeternalGroupTools.Session and AeternalGroupTools.Session.OnGroupMemberDied then
+                            AeternalGroupTools.Session.OnGroupMemberDied(tag)
+                        end
+                    else
+                        d.rezState = 0
+                        local curHp, maxHp, effHp = GetUnitPower(tag, MECHANIC_HEALTH)
+                        local realMax = (effHp and effHp > 0) and effHp or ((maxHp and maxHp > 0) and maxHp or 1)
+                        d.hp = curHp or 0
+                        d.hpMax = realMax
+                        d.hpPct = math_floor((d.hp / realMax) * 100)
+                    end
+                end
 
                 if d.isDead then
                     local newRez = 0
@@ -3659,6 +3703,11 @@ local function OnMainMaintenanceTick()
                 end
             end
         end
+    end
+
+    if anyDeathChange then
+        RefreshScreenAlerts()
+        Update3DLoopState()
     end
 end
 
@@ -3707,6 +3756,22 @@ function Events.OnHealthPowerUpdate(_, unitTag, _, powerType, powerValue, powerM
     if not idx then return end
     local d = AeternalGroupTools.slotData[idx]
     if not d or not d.active then return end
+
+    -- Protection anti-désynchro : un EVENT_POWER_UPDATE tardif (ex. HoT) ne doit jamais
+    -- remettre un cadavre à vivant ni figer la barre de vie et le rayon de vie basse
+    if IsUnitDead(unitTag) then
+        local changed = (not d.isDead) or (d.hp ~= 0) or (d.hpPct ~= 0) or (d.shield ~= 0) or (d.trauma ~= 0)
+        d.isDead = true
+        d.hp = 0
+        d.hpPct = 0
+        d.shield = 0
+        d.trauma = 0
+        if changed then
+            RenderSingleSlot(idx)
+            RefreshScreenAlerts()
+        end
+        return
+    end
 
     local realMax = (powerEffectiveMax and powerEffectiveMax > 0) and powerEffectiveMax or ((powerMax and powerMax > 0) and powerMax or 1)
     d.hp = powerValue or 0
@@ -3762,7 +3827,7 @@ function Events.OnAttributeVisualAdded(_, unitTag, unitAttributeVisual, _, attri
     local idx = CACHE.tagToSlotIndex[unitTag]
     if not idx then return end
     local d = AeternalGroupTools.slotData[idx]
-    if not d or not d.active then return end
+    if not d or not d.active or d.isDead then return end
 
     if unitAttributeVisual == ATTRIBUTE_VISUAL_POWER_SHIELDING then
         d.shield = (value and value > 0) and value or 0
@@ -3778,7 +3843,7 @@ function Events.OnAttributeVisualUpdated(_, unitTag, unitAttributeVisual, _, att
     local idx = CACHE.tagToSlotIndex[unitTag]
     if not idx then return end
     local d = AeternalGroupTools.slotData[idx]
-    if not d or not d.active then return end
+    if not d or not d.active or d.isDead then return end
 
     if unitAttributeVisual == ATTRIBUTE_VISUAL_POWER_SHIELDING then
         d.shield = (newValue and newValue > 0) and newValue or 0
@@ -3796,7 +3861,10 @@ function Events.OnAttributeVisualRemoved(_, unitTag, unitAttributeVisual, _, att
     local d = AeternalGroupTools.slotData[idx]
     if not d or not d.active then return end
 
-    if unitAttributeVisual == ATTRIBUTE_VISUAL_POWER_SHIELDING then
+    if d.isDead then
+        d.shield = 0
+        d.trauma = 0
+    elseif unitAttributeVisual == ATTRIBUTE_VISUAL_POWER_SHIELDING then
         d.shield = QueryShieldForUnit(unitTag)
     else
         d.trauma = QueryTraumaForUnit(unitTag)
@@ -3879,6 +3947,7 @@ function Events.OnUnitDeathStateChanged(_, unitTag, isDead)
     local d = AeternalGroupTools.slotData[idx]
     if not d or not d.active then return end
 
+    local wasDead = d.isDead
     d.isDead = isDead
     if not isDead then
         d.rezState = 0
@@ -3892,10 +3961,15 @@ function Events.OnUnitDeathStateChanged(_, unitTag, isDead)
         d.hpPct = 0
         d.shield = 0
         d.trauma = 0
+        -- Comptabilise 100% des morts du groupe (Explosion pestiférée, huile, chute, etc.) sans trafic réseau
+        if not wasDead and AeternalGroupTools.Session and AeternalGroupTools.Session.OnGroupMemberDied then
+            AeternalGroupTools.Session.OnGroupMemberDied(unitTag)
+        end
     end
     RenderSingleSlot(idx)
     RefreshSummaryAndCustomTrackers()
     RefreshScreenAlerts()
+    Update3DLoopState()
 end
 
 function Events.OnGroupConnectedStatus(_, unitTag, isOnline)
@@ -4590,7 +4664,7 @@ function UI.BuildSettingsMenu()
                     disabled = function() return not IsBeamAlertEnabled() end,
                     getFunc = function() return sv.alert.beamOpacity end,
                     setFunc = function(v)
-                        sv.alert.beamOpacity = math_floor(v * 100 + 0.5) / 100
+                        sv.alert.beamOpacity = math_floor(v * 100 + 0.5) / 10
                         UI.ApplyBeams3DVisuals()
                     end,
                 },

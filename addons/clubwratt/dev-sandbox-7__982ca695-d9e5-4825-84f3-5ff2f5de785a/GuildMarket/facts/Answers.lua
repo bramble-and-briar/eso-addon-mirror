@@ -27,6 +27,7 @@
 --   Answers.FilingCode(text) -> code      the code a filing's text is kept by, given the next one where it has none
 --                           yet (so a reading can be asked for a filing no answer holds yet, and one that comes
 --                           later is the same code); nil past the codes a record holds
+--   Answers.Filing(code) -> text          the filing's text a code was given; nil past the last code given
 --   Answers.PutRank(code, rank) -> true or false ; Answers.Rank(code) -> rank or nothing
 --                           the rank of a level code (subtype * 51 + level): the level, or 1,000 + the champion
 --                           points; 0 is no answer. Kept once
@@ -297,6 +298,10 @@ end
 
 function Answers.FilingCode(text)
   return FilingOf(text)
+end
+
+function Answers.Filing(code)
+  return store.files[code]
 end
 
 function Answers.Count()

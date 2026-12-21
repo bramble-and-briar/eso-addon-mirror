@@ -6,9 +6,10 @@
 ## Description: A simple addon that adds role indicators above grouped players and notifies grouped player deaths + resurrections.
 ## Author: Parietic, Glande-Pas
 ## APIVersion: 101051
-## AddOnVersion: 141
-## Version: 1.4.1.32
-## DependsOn: LibAddonMenu-2.0>=43 LibCustomMenu>=730
+## AddOnVersion: 142
+## Version: 1.4.2.34
+## DependsOn: LibAddonMenu-2.0>=43
+## PCDependsOn: LibCustomMenu>=730
 ## SavedVariables: PlayerRoleIndicatorVars
 
 Menu.lua
@@ -16,6 +17,13 @@ Main.lua
 PlayerRoleIndicator.xml
 
 ##Change log:
+##Version 1.4.2:
+##- Group list row icons now use SecurePostHook instead of replacing GROUP_LIST:SetupGroupEntry
+##	- The original row setup runs in its own trusted context, so the hook cannot taint group rows
+##	- Composes with other addons hooking the same rows instead of capturing them mid-chain
+##– Clean up dpeendencies
+##– Refactor notifications mechanism to reduce work done and code duplication
+##
 ##Version 1.4.1:
 ##- Fix isDead typo showing resurrect notification on death, caught by GStheMighty
 ##

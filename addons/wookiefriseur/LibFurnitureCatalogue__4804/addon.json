@@ -78,7 +78,7 @@
     "LibFurnitureCatalogue"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4804/",
-  "fingerprint": "d37d9561dbbc189678f2463199784817e4669520e52a02c9bc52c97acf4ce778",
+  "fingerprint": "4e88992f8d4096bc51e39150d39830a25dffc2f94f636c17de4c5dd19bed947e",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw17296.png",
     "https://cdn-eso.mmoui.com/preview/pvw17298.png",
@@ -95,11 +95,11 @@
   "source_id": "4804",
   "source_url": "https://www.esoui.com/downloads/info4804-LibFurnitureCatalogue.html",
   "stats": {
-    "downloads": 5695,
-    "favorites": 11,
-    "monthly_downloads": 3074
+    "downloads": 8019,
+    "favorites": 13,
+    "monthly_downloads": 2860
   },
   "title": "LibFurnitureCatalogue",
-  "updated_at": 1795454500000,
-  "version": "1.4.0"
+  "updated_at": 1797786054000,
+  "version": "1.5.0"
 }

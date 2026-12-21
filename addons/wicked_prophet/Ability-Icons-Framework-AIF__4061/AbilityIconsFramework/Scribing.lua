@@ -6,8 +6,8 @@
 -- fiery doom, frostbite, shock storms, or healing buffs, vanilla ESO shows the
 -- exact same banner texture.
 --
--- This subsystem inspects the player's slotted Focus Script (Flame, Frost, Shock,
--- Bleed, Taunt, Healing, etc.) across 5 client languages, and dynamically swaps
+-- This subsystem inspects the player's slotted Focus Script ID (language-independent
+-- O(1) lookup across all client languages), and dynamically swaps
 -- the generic grimoire texture for an icon that actually tells you what your spell does.
 -- =============================================================================
 
@@ -15,12 +15,9 @@
 AbilityIconsFramework = AbilityIconsFramework or {}
 local AbilityIconsFramework = AbilityIconsFramework
 
-local pairs                             = pairs
-local string_find                       = string.find
-local zo_strlower                       = zo_strlower
-local IsCraftedAbilityScribed           = IsCraftedAbilityScribed
-local GetCraftedAbilityActiveScriptIds   = GetCraftedAbilityActiveScriptIds
-local GetCraftedAbilityScriptDisplayName = GetCraftedAbilityScriptDisplayName
+local pairs                            = pairs
+local IsCraftedAbilityScribed          = IsCraftedAbilityScribed
+local GetCraftedAbilityActiveScriptIds = GetCraftedAbilityActiveScriptIds
 
 local DEFAULT_ICONS = AbilityIconsFramework.DEFAULT_ICONS
 local EFFECT        = AbilityIconsFramework.EFFECT
@@ -200,153 +197,41 @@ function AbilityIconsFramework.GenerateScribedSkillsIcons()
     }
 end
 
-----------------------------------------
--- Scribing Multi-Language Dictionary --
-----------------------------------------
-
--- Mapping of effect names in different languages
-local effectTranslations = {
-    ["en"] = {
-        ["flame"] = "flame",
-        ["frost"] = "frost",
-        ["shock"] = "shock",
-        ["magic"] = "magic",
-        ["heal"] = "heal",
-        ["resources"] = "resources",
-        ["ultimate"] = "ultimate",
-        ["stun"] = "stun",
-        ["immobilize"] = "immobilize",
-        ["knockback"] = "knockback",
-        ["dispel"] = "dispel",
-        ["shield"] = "shield",
-        ["physical"] = "physical",
-        ["multi-target"] = "multi-target",
-        ["bleed"] = "bleed",
-        ["trauma"] = "trauma",
-        ["poison"] = "poison",
-        ["disease"] = "disease",
-        ["mitigation"] = "mitigation",
-        ["taunt"] = "taunt",
-        ["pull"] = "pull",
-    },
-    ["de"] = {
-        ["flame"] = "flammen",
-        ["frost"] = "frost",
-        ["shock"] = "schock",
-        ["magic"] = "magie",
-        ["heal"] = "heilung",
-        ["resources"] = "ressourcen",
-        ["ultimate"] = "ultimativ",
-        ["stun"] = "betäubung",
-        ["immobilize"] = "festhalten",
-        ["knockback"] = "rückstoß",
-        ["dispel"] = "bannen",
-        ["shield"] = "schild",
-        ["physical"] = "physisch",
-        ["multi-target"] = "mehrere",
-        ["bleed"] = "blutung",
-        ["trauma"] = "trauma",
-        ["poison"] = "gift",
-        ["disease"] = "seuche",
-        ["mitigation"] = "mitigation",
-        ["taunt"] = "verspotten",
-        ["pull"] = "ziehen",
-    },
-    ["fr"] = {
-        ["flame"] = "flamme",
-        ["frost"] = "givre",
-        ["shock"] = "foudre",
-        ["magic"] = "magique",
-        ["heal"] = "soin",
-        ["resources"] = "ressources",
-        ["ultimate"] = "ultime",
-        ["stun"] = "étourdissement",
-        ["immobilize"] = "immobiliser",
-        ["knockback"] = "repousse",
-        ["dispel"] = "dissiper",
-        ["shield"] = "bouclier",
-        ["physical"] = "physique",
-        ["multi-target"] = "cible multiple",
-        ["bleed"] = "saignement",
-        ["trauma"] = "trauma",
-        ["poison"] = "poison",
-        ["disease"] = "maladie",
-        ["mitigation"] = "absorption",
-        ["taunt"] = "provocation",
-        ["pull"] = "attraction",
-    },
-    ["es"] = {
-        ["flame"] = "fuego",
-        ["frost"] = "escarcha",
-        ["shock"] = "descarga",
-        ["magic"] = "mágic",
-        ["heal"] = "cura",
-        ["resources"] = "recursos",
-        ["ultimate"] = "habilidad máxima",
-        ["stun"] = "aturdimiento",
-        ["immobilize"] = "inmovilizar",
-        ["knockback"] = "empuj",
-        ["dispel"] = "disipar",
-        ["shield"] = "escudo",
-        ["physical"] = "físico",
-        ["multi-target"] = "multiobjetivo",
-        ["bleed"] = "sangrado",
-        ["trauma"] = "trauma",
-        ["poison"] = "veneno",
-        ["disease"] = "enfermedad",
-        ["mitigation"] = "mitigación",
-        ["taunt"] = "provocar",
-        ["pull"] = "atracción",
-    },
-    ["ru"] = {
-        ["flame"] = "огненный",
-        ["frost"] = "мороз",
-        ["shock"] = "электричество",
-        ["magic"] = "магический",
-        ["heal"] = "исцеление",
-        ["resources"] = "ресурс",
-        ["ultimate"] = "суперспособности",
-        ["stun"] = "оглушение",
-        ["immobilize"] = "обездвиживание",
-        ["knockback"] = "отбрасывание",
-        ["dispel"] = "рассеивание",
-        ["shield"] = "щит",
-        ["physical"] = "физический",
-        ["multi-target"] = "нескольким целям",
-        ["bleed"] = "кровотечения",
-        ["trauma"] = "рана",
-        ["poison"] = "яд",
-        ["disease"] = "болезнетворный",
-        ["mitigation"] = "увеличение эффективности",
-        ["taunt"] = "провоцирование",
-        ["pull"] = "притяжение",
-    },
-}
-
--- Cache active language translation table once at file load
-local currentLang = zo_strlower(GetCVar("language.2") or "en")
-local activeTranslations = effectTranslations[currentLang] or effectTranslations["en"]
-
 --------------------------------------------------------------------------------
 -- Dynamic Scribing Script-to-Icon Mapping Engine
 --------------------------------------------------------------------------------
 
--- Fast memoization cache: maps numeric primaryScriptId -> canonical effectKey (e.g., 5 -> "flame").
--- Once a player's Focus Script ID is resolved, subsequent checks bypass all string comparisons.
-local scriptIdToEffect = {}
+-- Verified live (101051) primary Focus Script ID -> canonical EFFECT key.
+-- Language-independent O(1) lookup across all client languages.
+local SCRIPT_ID_TO_EFFECT = {
+    [1]  = EFFECT.PHYSICAL,    -- Physical Damage
+    [2]  = EFFECT.POISON,      -- Poison Damage
+    [3]  = EFFECT.DISEASE,     -- Disease Damage
+    [4]  = EFFECT.BLEED,       -- Bleed Damage
+    [5]  = EFFECT.MAGIC,       -- Magic Damage
+    [6]  = EFFECT.SHOCK,       -- Shock Damage
+    [7]  = EFFECT.FROST,       -- Frost Damage
+    [8]  = EFFECT.FLAME,       -- Flame Damage
+    [9]  = EFFECT.TRAUMA,      -- Trauma
+    [10] = EFFECT.MULTITARGET, -- Multi-Target
+    [12] = EFFECT.TAUNT,       -- Taunt
+    [13] = EFFECT.KNOCKBACK,   -- Knockback
+    [14] = EFFECT.PULL,        -- Pull
+    [15] = EFFECT.IMMOBILIZE,  -- Immobilize
+    [16] = EFFECT.STUN,        -- Stun
+    [17] = EFFECT.DISPEL,      -- Dispel
+    [18] = EFFECT.HEAL,        -- Healing
+    [19] = EFFECT.RESOURCES,   -- Restore Resources
+    [20] = EFFECT.SHIELD,      -- Damage Shield
+    [22] = EFFECT.ULTIMATE,    -- Generate Ultimate
+    [23] = EFFECT.MITIGATION,  -- Mitigation
+}
 
---- Maps a Focus Script's display name and Grimoire base icon to its custom elemental icon.
+--- Maps a Grimoire base icon and primary Focus Script ID to its custom icon.
+--- Keeps the leading scriptName parameter for backwards compatibility.
 ---
---- How this works:
----   1. Fast Path: If we have already seen this numeric primaryScriptId, perform an
----      instant O(1) table lookup using our memoized scriptIdToEffect cache.
----   2. Slow Path: If seeing this script for the first time, search the localized script
----      name against the active client language dictionary (English, German, French,
----      Spanish, Russian) to identify the damage type / mechanic.
----   3. Cache the resolved effectKey to primaryScriptId so we never scan strings again.
----
---- @param scriptName string The localized display name of the active Focus Script.
---- @param defaultIcon string The vanilla base icon path of the Grimoire (e.g., "ability_grimoire_support.dds").
+--- @param scriptName string? Unused (kept for caller compatibility).
+--- @param defaultIcon string The vanilla base icon path of the Grimoire.
 --- @param primaryScriptId number? The unique numeric ID of the active Focus Script.
 --- @return string? replacementTexture The redirected texture path, or default icon if unmapped.
 function AbilityIconsFramework.MapScriptToIcon(scriptName, defaultIcon, primaryScriptId)
@@ -355,33 +240,13 @@ function AbilityIconsFramework.MapScriptToIcon(scriptName, defaultIcon, primaryS
         return nil
     end
 
-    -- Fast path: if primaryScriptId was already resolved to an effect, do instant O(1) lookup
-    if primaryScriptId and primaryScriptId > 0 and scriptIdToEffect[primaryScriptId] then
-        local effectKey = scriptIdToEffect[primaryScriptId]
-        if customIcons[effectKey] then
+    if primaryScriptId and primaryScriptId > 0 then
+        local effectKey = SCRIPT_ID_TO_EFFECT[primaryScriptId]
+        if effectKey and customIcons[effectKey] then
             return customIcons[effectKey]
         end
     end
 
-    if not scriptName or scriptName == "" then
-        return customIcons[EFFECT.DEFAULT]
-    end
-
-    scriptName = zo_strlower(scriptName)
-
-    for key, value in pairs(customIcons) do
-        local translatedEffect = activeTranslations[key]
-        if translatedEffect and string_find(scriptName, translatedEffect, 1, true) then
-            if primaryScriptId and primaryScriptId > 0 then
-                scriptIdToEffect[primaryScriptId] = key
-            end
-            return value
-        end
-    end
-
-    if primaryScriptId and primaryScriptId > 0 then
-        scriptIdToEffect[primaryScriptId] = EFFECT.DEFAULT
-    end
     return customIcons[EFFECT.DEFAULT]
 end
 
@@ -405,8 +270,7 @@ function AbilityIconsFramework.UpdateDefaultScribingIcons()
 
             if scribingId and IsCraftedAbilityScribed(scribingId) then
                 local primaryScriptId = GetCraftedAbilityActiveScriptIds(scribingId)
-                local scriptName = GetCraftedAbilityScriptDisplayName(primaryScriptId)
-                CustomScribedIcon = AbilityIconsFramework.MapScriptToIcon(scriptName, BaseIcon, primaryScriptId)
+                CustomScribedIcon = AbilityIconsFramework.MapScriptToIcon(nil, BaseIcon, primaryScriptId)
             end
 
             local CustomDefaultIcon = IconDataList[EFFECT.DEFAULT]
@@ -418,17 +282,25 @@ function AbilityIconsFramework.UpdateDefaultScribingIcons()
                 AbilityIconsFramework.RedirectTexture(BaseIcon, BaseIcon)
             end
         else
-            AbilityIconsFramework.RedirectTexture(BaseIcon, BaseIcon)
+            local fallbackIcon = (settings.replaceMismatchedBaseIcons and IconDataList[EFFECT.DEFAULT]) or BaseIcon
+            AbilityIconsFramework.RedirectTexture(BaseIcon, fallbackIcon)
         end
     end
 end
 
---- Callback triggered whenever the player crafts or modifies a Grimoire at a Scribing Altar.
---- Re-evaluates all scribed abilities and repaints action bar slots immediately.
+--- Callback triggered once crafting animations stop; only refreshes action bars
+--- when a Scribing altar craft actually completed and custom scribing is enabled (A12).
+--- Uses GetLastCraftingResultAbilityId() (already set before CraftingAnimationsStopped fires)
+--- plus SYSTEMS:IsShowing("scribing") so updates happen immediately on the first scribe.
 function AbilityIconsFramework.OnScribingUpdate()
     local settings = AbilityIconsFramework.GetSettings()
-    if settings and settings.showCustomScribeIcons then
-        AbilityIconsFramework.UpdateDefaultScribingIcons()
+    if not (settings and settings.showCustomScribeIcons) then return end
+
+    local craftedAbilityId = GetLastCraftingResultAbilityId()
+    if (not craftedAbilityId or craftedAbilityId <= 0) and not SYSTEMS:IsShowing("scribing") then
+        return
     end
+
+    AbilityIconsFramework.UpdateDefaultScribingIcons()
     AbilityIconsFramework.UpdateAllSlots()
 end

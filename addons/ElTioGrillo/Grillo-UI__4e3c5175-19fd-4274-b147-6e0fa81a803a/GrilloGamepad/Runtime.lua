@@ -1,5 +1,6 @@
 local runtime = {visible=false}
 GrilloGamepadRuntime = runtime
+local function L(text) return runtime.L(text) end
 local manager = EVENT_MANAGER
 local loop = "GrilloGamepadVisuals"
 local probe = "GrilloGamepadPerformance"
@@ -90,8 +91,8 @@ local function finish()
     if not s then return end
     sample=nil
     manager:UnregisterForUpdate(probe)
-    d(string.format("|c99DB72Grillo UI|r  %d cambios de vista. Mayor intervalo entre fotogramas: %d ms. Durante transiciones: %s. Intervalos de 50 ms o más: %d. Actualizaciones del HUD: %d.",
-        s.transitions,s.peak,s.edge>0 and (s.edge.." ms") or "sin datos",s.slow,s.calls))
+    d(string.format(L("|c99DB72Grillo UI|r  %d cambios de vista. Mayor intervalo entre fotogramas: %d ms. Durante transiciones: %s. Intervalos de 50 ms o más: %d. Actualizaciones del HUD: %d."),
+        s.transitions,s.peak,s.edge>0 and (s.edge.." ms") or L("sin datos"),s.slow,s.calls))
 end
 
 function runtime.Measure()
@@ -99,7 +100,7 @@ function runtime.Measure()
     local start=GetFrameTimeMilliseconds()
     local s={last=start,peak=0,edge=0,untilTime=-1,transitions=0,slow=0,calls=0}
     sample=s
-    d("|c99DB72Grillo UI|r  Medición de 30 s. Abre y cierra el mapa, el inventario o un mercader. /ggperf para terminar antes.")
+    d(L("|c99DB72Grillo UI|r  Medición de 30 s. Abre y cierra el mapa, el inventario o un mercader. /ggperf para terminar antes."))
     manager:RegisterForUpdate(probe,0,function()
         local now=GetFrameTimeMilliseconds()
         local delta=now-s.last

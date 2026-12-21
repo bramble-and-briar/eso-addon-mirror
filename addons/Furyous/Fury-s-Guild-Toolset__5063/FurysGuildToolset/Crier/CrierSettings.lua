@@ -127,10 +127,11 @@ local panel
 local addedSinceReload = 0
 local ADD_WARNING = GetString(FURYSGUILDTOOLSET_DOES_NOT_RELOAD_THE_UI_THE)
 
-local function Added(where)
+-- textId (optional): the whole chat line, when it isn't "Added to <where>."
+local function Added(where, textId)
     addedSinceReload = addedSinceReload + 1
     GC.MessagesChanged()
-    GC.Say(string.format(GetString(FURYSGUILDTOOLSET_ADDED_TO_IT_S_IN_THE),
+    GC.Say(string.format(GetString(textId or FURYSGUILDTOOLSET_ADDED_TO_IT_S_IN_THE),
         where, addedSinceReload))
     if panel then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", panel) end
 end
@@ -166,7 +167,7 @@ end
 local function CountLabel(prefix, text)
     local len = #(text or "")
     local s = string.format(GetString(FURYSGUILDTOOLSET_CHARACTERS_2), prefix, len, GC.MAX_CHAT)
-    if len > GC.MAX_CHAT then s = s .. GetString(FURYSGUILDTOOLSET_TOO_LONG) end
+    if len > GC.MAX_CHAT then s = string.format(GetString(FURYSGUILDTOOLSET_COUNT_LABEL_TOO_LONG), s) end
     return s
 end
 
@@ -230,12 +231,12 @@ local function MessageControls(m, controls)
     controls[#controls + 1] = {
         type = "button",
         name = GetString(FURYSGUILDTOOLSET_DELETE_MESSAGE),
-        tooltip = function() return GetString(FURYSGUILDTOOLSET_DELETE) .. Preview(m.text) end,
+        tooltip = function() return string.format(GetString(FURYSGUILDTOOLSET_DELETE_MESSAGE_PREVIEW), Preview(m.text)) end,
         width = "half",
         warning = GetString(FURYSGUILDTOOLSET_ASKS_FIRST_THEN_DELETES_THIS_MESSAGE),
         func = function()
             GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_DELETE_MESSAGE),
-                GetString(FURYSGUILDTOOLSET_DELETE_THIS_MESSAGE_FOR_GOOD) .. Preview(m.text) .. GetString(FURYSGUILDTOOLSET_THIS_RELOADS_THE_UI_A_FEW),
+                string.format(GetString(FURYSGUILDTOOLSET_DELETE_THIS_MESSAGE_FOR_GOOD_RELOADS), Preview(m.text)),
                 function()
                     local i = IndexOf(m)
                     if i then table.remove(GC.Messages(), i) end
@@ -484,7 +485,7 @@ local function AddSubmenu(cats)
                     end
                     table.insert(list, (pos and pos + 1) or (#list + 1), m)
                     addForm.newCat, addForm.text = "", ""
-                    Added(GetString(FURYSGUILDTOOLSET_THE_NEW_SECTION) .. cat)
+                    Added(cat, FURYSGUILDTOOLSET_ADDED_TO_THE_NEW_SECTION)
                 end,
             },
         },
@@ -606,7 +607,7 @@ local function BuildOptions()
                     GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_IMPORT_NEW_MESSAGES),
                         GetString(FURYSGUILDTOOLSET_ADD_EVERY_MESSAGE_FROM_MESSAGES_LUA),
                         function()
-                            GC.Say(ImportDefaults(nil) .. GetString(FURYSGUILDTOOLSET_NEW_MESSAGE_S_IMPORTED))
+                            GC.Say(string.format(GetString(FURYSGUILDTOOLSET_N_NEW_MESSAGE_S_IMPORTED), ImportDefaults(nil)))
                             ReloadUI("ingame")
                         end)
                 end,
@@ -621,7 +622,7 @@ local function BuildOptions()
                     GT.Actions.Confirm(GetString(FURYSGUILDTOOLSET_IMPORT_NEW_TIPS),
                         GetString(FURYSGUILDTOOLSET_ADD_THE_TIPS_FROM_MESSAGES_LUA),
                         function()
-                            GC.Say(ImportDefaults("Tips") .. GetString(FURYSGUILDTOOLSET_NEW_TIP_S_IMPORTED))
+                            GC.Say(string.format(GetString(FURYSGUILDTOOLSET_N_NEW_TIP_S_IMPORTED), ImportDefaults("Tips")))
                             ReloadUI("ingame")
                         end)
                 end,

@@ -4,142 +4,129 @@ local theme = LMT:CreateTheme(_G["AccurateWorldMap"])
 
 local panelName, panelData = theme:GetLAMPanelData()
 
---Indents
 local idnt = "    "
---Options
 local optionsData = {
    {
       type = "header",
-      name = "Options",
+      name = GetString(ACCURATEWORLDMAP_SETTINGS_HEADER_OPTIONS),
       width = "full",
    },
    {
       type = "checkbox",
-      name = "Show Aurbis Names",
-      tooltip = "Show Aurbis zones names on the map",
-      getFunc = function ( ) return theme:GetOptions().aurbisZoneNames end,
-      setFunc = function (value) theme:GetOptions().aurbisZoneNames = value end
-   },   
-   {
-      type = "checkbox",
-      name = "Show Tamriel Names",
-      tooltip = "Show Tamriel zones names on the map",
-      getFunc = function ( ) return theme:GetOptions().tamrielZoneNames end,
-      setFunc = function ( value ) theme:GetOptions().tamrielZoneNames = value end
+      name = GetString(ACCURATEWORLDMAP_SETTINGS_OCEAN_BLOB_NAMES),
+      tooltip = GetString(ACCURATEWORLDMAP_SETTINGS_OCEAN_BLOB_NAMES_TOOLTIP),
+      getFunc = function ( ) return theme:GetOptions().oceanBlobNames end,
+      setFunc = function (value)
+         theme:GetOptions().oceanBlobNames = value
+         theme:RefreshBlobNames()
+      end
    },
    {
       type = "checkbox",
-      name = "Show Story Indexes",
-      tooltip = "Show optional story index tag",
-      disabled = function ( ) return not theme:GetOptions().tamrielZoneNames end,
+      name = GetString(ACCURATEWORLDMAP_SETTINGS_ZONE_BLOB_NAMES),
+      tooltip = GetString(ACCURATEWORLDMAP_SETTINGS_ZONE_BLOB_NAMES_TOOLTIP),
+      getFunc = function ( ) return theme:GetOptions().zoneBlobNames end,
+      setFunc = function (value)
+         theme:GetOptions().zoneBlobNames = value
+         theme:RefreshBlobNames()
+      end
+   },
+   {
+      type = "slider",
+      name = GetString(ACCURATEWORLDMAP_SETTINGS_BLOB_FADE_START),
+      tooltip = GetString(ACCURATEWORLDMAP_SETTINGS_BLOB_FADE_START_TOOLTIP),
+      disabled = function ( ) return not ( theme:GetOptions().oceanBlobNames or theme:GetOptions().zoneBlobNames ) end,
+      min = 0,
+      max = 95,
+      step = 5,
+      default = 50,
+      getFunc = function ( ) return zo_round( theme:GetOptions().blobFadeStart * 100 ) end,
+      setFunc = function ( value )
+         local options = theme:GetOptions()
+         options.blobFadeStart = value / 100
+         options.blobFadeEnd = zo_max( options.blobFadeEnd, ( value + 5 ) / 100 )
+         theme:RefreshBlobNames()
+      end
+   },
+   {
+      type = "slider",
+      name = GetString(ACCURATEWORLDMAP_SETTINGS_BLOB_FADE_END),
+      tooltip = GetString(ACCURATEWORLDMAP_SETTINGS_BLOB_FADE_END_TOOLTIP),
+      disabled = function ( ) return not ( theme:GetOptions().oceanBlobNames or theme:GetOptions().zoneBlobNames ) end,
+      min = 5,
+      max = 100,
+      step = 5,
+      default = 60,
+      getFunc = function ( ) return zo_round( theme:GetOptions().blobFadeEnd * 100 ) end,
+      setFunc = function ( value )
+         local options = theme:GetOptions()
+         options.blobFadeEnd = value / 100
+         options.blobFadeStart = zo_min( options.blobFadeStart, ( value - 5 ) / 100 )
+         theme:RefreshBlobNames()
+      end
+   },
+   {
+      type = "checkbox",
+      name = GetString(ACCURATEWORLDMAP_SETTINGS_STORY_INDEXES),
+      tooltip = GetString(ACCURATEWORLDMAP_SETTINGS_STORY_INDEXES_TOOLTIP),
+      disabled = function ( ) return not theme:GetOptions().zoneBlobNames end,
       getFunc = function ( ) return theme:GetOptions().storyIndexes end,
-      setFunc = function (value) theme:GetOptions().storyIndexes = value end
+      setFunc = function (value)
+         theme:GetOptions().storyIndexes = value
+         theme:RefreshBlobNames()
+      end
    },
    {
       type = "checkbox",
-      name = "Show Renames",
-      tooltip = "Shows renaming of zone",
+      name = GetString(ACCURATEWORLDMAP_SETTINGS_RENAMES),
+      tooltip = GetString(ACCURATEWORLDMAP_SETTINGS_RENAMES_TOOLTIP),
       getFunc = function ( ) return theme:GetOptions().renames end,
       setFunc = function (value) theme:GetOptions().renames = value end
    },
    {
       type = "checkbox",
-      name = "Show Descriptions",
-      tooltip = "Show descriptions of zones",
+      name = GetString(ACCURATEWORLDMAP_SETTINGS_DESCRIPTIONS),
+      tooltip = GetString(ACCURATEWORLDMAP_SETTINGS_DESCRIPTIONS_TOOLTIP),
       getFunc = function ( ) return theme:GetOptions().mapDescriptions end,
       setFunc = function (value) theme:GetOptions().mapDescriptions = value end
    },
    {
       type = "checkbox",
-      name = "Show Zone Hover Fades",
-      tooltip = "Show a fade when hovering over the map",
-      getFunc = function ( ) return theme:GetOptions().hoverFadeEffect end,
-      setFunc = function (value) theme:GetOptions().hoverFadeEffect = value end
-   },
-   {
-      type = "checkbox",
-      name = "Disable POI Glow",
-      tooltip = "Disables glow around POI",
+      name = GetString(ACCURATEWORLDMAP_SETTINGS_POI_GLOW),
+      tooltip = GetString(ACCURATEWORLDMAP_SETTINGS_POI_GLOW_TOOLTIP),
       getFunc = function ( ) return theme:GetOptions().disablePoiGlow end,
       setFunc = function (value) theme:GetOptions().disablePoiGlow = value end
    },
-
    {
       type = "checkbox",
-      name = "Show All Pois",
-      warning = "Disable to use below options",
-      tooltip = "Shows all pins that are on the Tamriel map (default settings)",
-      getFunc = function ( ) return theme:GetOptions().showAllPois end,
-      setFunc = function (value) theme:GetOptions().showAllPois = value end
+      name = GetString(ACCURATEWORLDMAP_SETTINGS_EXTENSIONS),
+      tooltip = GetString(ACCURATEWORLDMAP_SETTINGS_EXTENSIONS_TOOLTIP),
+      getFunc = function ( ) return theme:GetOptions().extensionsEnabled end,
+      setFunc = function (value)
+         theme:GetOptions().extensionsEnabled = value
+         LMT.RefreshExtension()
+         theme:RefreshBlobNames()
+      end,
+      warning = GetString(ACCURATEWORLDMAP_SETTINGS_COMPATIBILITY_WARNING_TOOLTIP),
    },
    {
       type = "header",
-      name = "Poi Visibility Settings",
+      name = GetString(ACCURATEWORLDMAP_SETTINGS_HEADER_POI_VISIBILITY),
       width = "full",
    },
    {
       type = "checkbox",
-      name = idnt.."Show Major Settlements",
-      tooltip = "Shows all major settlements on the map",
-      disabled = function ( ) return theme:GetOptions().showAllPois end,
+      name = idnt..GetString(ACCURATEWORLDMAP_SETTINGS_MAJOR_SETTLEMENTS),
+      tooltip = GetString(ACCURATEWORLDMAP_SETTINGS_MAJOR_SETTLEMENTS_TOOLTIP),
       getFunc = function ( ) return theme:GetOptions().pois.majorSettlements end,
       setFunc = function (value) theme:GetOptions().pois.majorSettlements = value end,
    },
    {
       type = "checkbox",
-      name = idnt.."Show Guildtrader Shrines",
-      tooltip = "Shows wayshrines next to guild traders on the map",
-      disabled = function ( ) return theme:GetOptions().showAllPois end,
+      name = idnt..GetString(ACCURATEWORLDMAP_SETTINGS_GUILD_SHRINES),
+      tooltip = GetString(ACCURATEWORLDMAP_SETTINGS_GUILD_SHRINES_TOOLTIP),
       getFunc = function ( ) return theme:GetOptions().pois.guildShrines end,
       setFunc = function (value) theme:GetOptions().pois.guildShrines = value end,
-   },
-   {
-      type = "checkbox",
-      name = idnt.."Show Owned Houses",
-      tooltip = "Shows any house you own on the Tamriel map",
-      disabled = function ( ) return theme:GetOptions().showAllPois end,
-      getFunc = function ( ) return theme:GetOptions().pois.ownedHouses end,
-      setFunc = function (value) theme:GetOptions().pois.ownedHouses = value end
-   },
-   {
-      type = "checkbox",
-      name = idnt.."Show Unowned Houses",
-      tooltip = "Shows any house you don't own on the Tamriel map",
-      disabled = function ( ) return theme:GetOptions().showAllPois end,
-      getFunc = function ( ) return theme:GetOptions().pois.unownedHouses end,
-      setFunc = function (value) theme:GetOptions().pois.unownedHouses = value end
-   },
-   {
-      type = "checkbox",
-      name = idnt.."Show Solo Arenas",
-      tooltip = "Shows solo arenas",
-      disabled = function ( ) return theme:GetOptions().showAllPois end,
-      getFunc = function ( ) return theme:GetOptions().pois.soloArenas end,
-      setFunc = function (value) theme:GetOptions().pois.soloArenas = value end,
-   },
-   {
-      type = "checkbox",
-      name = idnt.."Show Group Arenas",
-      tooltip = "Shows 4 man arenas",
-      disabled = function ( ) return theme:GetOptions().showAllPois end,
-      getFunc = function ( ) return theme:GetOptions().pois.groupArenas end,
-      setFunc = function (value) theme:GetOptions().pois.groupArenas = value end,
-   },
-   {
-      type = "checkbox",
-      name = idnt.."Show Dungeons",
-      tooltip = "Shows found dungeons on the Tamriel map",
-      disabled = function ( ) return theme:GetOptions().showAllPois end,
-      getFunc = function ( ) return theme:GetOptions().pois.dungeons end,
-      setFunc = function (value) theme:GetOptions().pois.dungeons = value end
-   },
-   {
-      type = "checkbox",
-      name = idnt.."Show Trials",
-      tooltip = "Shows found trials on the Tamriel map",
-      disabled = function ( ) return theme:GetOptions().showAllPois end,
-      getFunc = function ( ) return theme:GetOptions().pois.trials end,
-      setFunc = function (value) theme:GetOptions().pois.trials = value end
    },
 }
 

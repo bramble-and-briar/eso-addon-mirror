@@ -34,8 +34,29 @@
             <Action name="FURYSQUALITYOFLIFE_AUTO_INVITE">
                 <Down>FurysQualityOfLife.ToggleAutoInvite()</Down>
             </Action>
+            <Action name="FURYSQUALITYOFLIFE_HOUSE_LIGHTS_ON">
+                <Down>FurysQualityOfLife.HouseLightsOn()</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_HOUSE_LIGHTS_OFF">
+                <Down>FurysQualityOfLife.HouseLightsOff()</Down>
+            </Action>
             <Action name="FURYSQUALITYOFLIFE_GUIDE">
                 <Down>FurysQualityOfLife.ToggleStart()</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_RUN_SUMMARY">
+                <Down>FurysQualityOfLife.ToggleRunSummary()</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_GF_TOGGLE">
+                <Down>FurysQualityOfLife.ToggleGroupFinder()</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_GF_NEXT">
+                <Down>FurysQualityOfLife.GroupFinderNextCategory()</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_GF_DIFFICULTY">
+                <Down>FurysQualityOfLife.GroupFinderDifficulty()</Down>
+            </Action>
+            <Action name="FURYSQUALITYOFLIFE_GF_REPOST">
+                <Down>FurysQualityOfLife.GroupFinderRepost()</Down>
             </Action>
         </Category>
     </Layer>

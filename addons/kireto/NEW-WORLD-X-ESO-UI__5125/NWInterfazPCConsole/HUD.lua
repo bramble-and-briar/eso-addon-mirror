@@ -1088,6 +1088,26 @@ end
 
 -- Red de seguridad (cada segundo): un número de tiempo que ya terminó no se
 -- queda a la vista, y las acumulaciones se vuelven a leer
+-- Habilidades que cambian de icono con sus acumulaciones (Latigazo de
+-- poder, etc.): a veces el botón del juego se quedaba con el icono de antes
+-- al acabarse. Si el icono del botón no es el que da el juego para esa
+-- casilla (GetSlotTexture, el mismo que pone el juego), se pone el bueno.
+-- Una comparación de texto por casilla; no se hace durante el cambio de barra.
+function HUD.FixSlotIcons()
+    if HUD.swap and HUD.swap.t0 then return end
+    local cat = GetActiveHotbarCategory()
+    for b, n in pairs(timerButtons) do
+        if b.icon and GetSlotType(n, cat) == ACTION_TYPE_ABILITY then
+            local tex = GetSlotTexture(n, cat)
+            if type(tex) == "string" and tex ~= "" and string.lower(b.icon:GetTextureFileName() or "") ~= string.lower(tex) then
+                HUD.iconFixes = (HUD.iconFixes or 0) + 1
+                b.icon:SetTexture(tex)
+                if b.cooldownIcon then b.cooldownIcon:SetTexture(tex) end
+            end
+        end
+    end
+end
+
 function HUD.TimerWatchdog()
     local now = GetFrameTimeMilliseconds()
     for b in pairs(timerButtons) do
@@ -1235,6 +1255,8 @@ function HUD.StackState(b, count, fromBuffs)
     else
         f.stack:SetHidden(true)
     end
+    -- con acumulaciones nuevas (o sin ellas) el brillo se revisa al momento
+    if not fromBuffs then HUD.ProcState(b) end
 end
 
 -- Habilidades que cambian al llegar a sus acumulaciones o al activarse
@@ -1254,19 +1276,64 @@ end
 local STACK_READY = { [61902] = 5, [61927] = 5, [61919] = 4 }
 HUD.STACK_READY = STACK_READY
 
-local function NotReadyYet(n)
-    local need = STACK_READY[GetSlotBoundId(n, GetActiveHotbarCategory())]
-    return need ~= nil and HUD.BuffStacks(n) < need
+-- Habilidades que se cargan con acumulaciones (las de todas las clases:
+-- Latigazo de poder / volcánico del caballero dragón con sus 5, Armamento
+-- ligado, Crux del Arcanista, Furia hirviente...): brillan mientras tienen
+-- acumulaciones para usar, aunque el juego no encienda su brillo en la
+-- casilla. El brillo es el de la propia habilidad (el que da el juego con
+-- GetSlotTexture: el de fuego en las del caballero dragón, etc.). Las de la
+-- lista de arriba, solo con las acumulaciones que necesitan.
+local DEFAULT_PROC_TEX = "EsoUI/Art/ActionBar/abilityHighlightAnimation.dds"
+
+local function SlotStacks(b, n)
+    local g = b.nwGameStack or 0
+    if g > 0 and b.showTimer then return g end
+    return BuffStacks(n)
+end
+
+-- Lo mismo que decide el juego (ActionButton:UpdateActivationHighlight) más
+-- las acumulaciones: true = brilla, y la textura del brillo
+local function ProcWanted(b, n, src)
+    local cat = GetActiveHotbarCategory()
+    if GetSlotType(n, cat) ~= ACTION_TYPE_ABILITY then return false end
+    if b.useFailure or b.showingCooldown then return false end
+    local id = GetSlotBoundId(n, cat)
+    local need = STACK_READY[id]
+    local stacks = SlotStacks(b, n)
+    local game = not src:IsHidden() or ActionSlotHasActivationHighlight(n, cat)
+    local want
+    if need then
+        want = stacks >= need
+    else
+        want = game or stacks > 0
+    end
+    if not want then return false end
+    local tex = not src:IsHidden() and src:GetTextureFileName() or nil
+    if type(tex) ~= "string" or tex == "" then
+        local _, _, anim = GetSlotTexture(n, cat)
+        tex = anim
+    end
+    if type(tex) ~= "string" or tex == "" then tex = DEFAULT_PROC_TEX end
+    return true, tex
 end
 
 function HUD.ProcState(b)
-    if not timerButtons[b] then return end
+    local n = timerButtons[b]
+    if not n then return end
     local src = b.activationHighlight
     local f = b.slot and frames[b.slot]
     if not (src and f) then return end
     if not f.proc then
-        f.proc = NWUI.Tex(f, nil, 7)
+        -- dentro del propio botón del juego y por encima de su icono (como el
+        -- número de acumulaciones): colgado del marco del addon quedaba
+        -- debajo del icono y no se veía
+        f.proc = NWUI.Tex(b.slot, nil, 40)
+        f.proc:SetDrawTier(DT_HIGH)
+        f.proc:SetDrawLayer(DL_OVERLAY)
+        f.proc:SetDrawLevel(40)
         f.proc:SetHidden(true)
+        -- como en el juego: suma luz (el negro del dibujo no tapa el icono)
+        f.proc:SetBlendMode(TEX_BLEND_MODE_ADD)
         f.proc.tl = ANIMATION_MANAGER:CreateTimeline()
         local a = f.proc.tl:InsertAnimation(ANIMATION_TEXTURE, f.proc)
         a:SetImageData(64, 1)
@@ -1279,13 +1346,14 @@ function HUD.ProcState(b)
     p:SetAnchor(TOPLEFT, f, TOPLEFT, t, t)
     p:SetAnchor(BOTTOMRIGHT, f, BOTTOMRIGHT, -t, -t)
     src:SetAlpha(0)
-    local show = not src:IsHidden() and not NotReadyYet(timerButtons[b])
-    local tex = show and src:GetTextureFileName()
-    if show and type(tex) == "string" and tex ~= "" then
+    local show, tex = ProcWanted(b, n, src)
+    if show then
         if p.cTex ~= tex then p.cTex = tex; p:SetTexture(tex) end
-        p:SetBlendMode(src:GetBlendMode())
         if p:IsHidden() then
             p:SetHidden(false)
+            p.tl:PlayFromStart()
+        elseif not p.tl:IsPlaying() then
+            -- visible pero sin moverse: se veía la tira entera, oscura
             p.tl:PlayFromStart()
         end
     elseif not p:IsHidden() then
@@ -1382,10 +1450,14 @@ function HUD.DiagStacks()
             local b = btnOf[n]
             local f = b and b.slot and frames[b.slot]
             local game = b and b.stackCountText
-            out[#out + 1] = string.format("casilla %d: %s (id %d) juego=%s%s addon=%s", n,
+            local _, _, procTex = GetSlotTexture(n, hotbar)
+            out[#out + 1] = string.format("casilla %d: %s (id %d) juego=%s%s addon=%s brillo=%s (juego=%s, %s)", n,
                 zo_strformat(SI_ABILITY_NAME, GetAbilityName(id)), id, tostring(b and b.nwGameStack or "-"),
                 (game and not game:IsHidden()) and "" or " (oculto)",
-                (f and f.stack and not f.stack:IsHidden()) and f.stack:GetText() or "-")
+                (f and f.stack and not f.stack:IsHidden()) and f.stack:GetText() or "-",
+                (f and f.proc and not f.proc:IsHidden()) and "sí" or "no",
+                tostring(ActionSlotHasActivationHighlight(n, hotbar)),
+                tostring(procTex):match("([^/]+)%.dds$") or "-")
         end
     end
     local found = 0
@@ -2416,6 +2488,7 @@ function HUD.Init()
     EVENT_MANAGER:RegisterForUpdate("NWUIC_HUD_SyncPowers", 1000, function()
         HUD.SyncPowers(false)
         HUD.TimerWatchdog()
+        HUD.FixSlotIcons()
     end)
     NWUI.On("NWUIC_HUD_Alive", "EVENT_PLAYER_ALIVE", HUD.UpdateDeadIcons)
     NWUI.On("NWUIC_HUD_AllBars", "EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED", function()
@@ -2495,6 +2568,7 @@ function HUD.Init()
         zo_callLater(function()
             stacksPending = false
             HUD.RefreshBuffStacks()
+            HUD.FixSlotIcons()
         end, 100)
     end
     NWUI.On("NWUIC_HUD_BuffStacks", "EVENT_EFFECT_CHANGED", QueueStacks, REGISTER_FILTER_UNIT_TAG, "player")

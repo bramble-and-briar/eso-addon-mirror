@@ -148,7 +148,7 @@ end
 
 local function BuildName(buildIndex)
     local name = GetArmoryBuildName(buildIndex)
-    if name == nil or name == "" then return GetString(FURYSQUALITYOFLIFE_BUILD) .. buildIndex end
+    if name == nil or name == "" then return zo_strformat(GetString(FURYSQUALITYOFLIFE_BUILD_N), tostring(buildIndex)) end
     return name
 end
 
@@ -270,7 +270,7 @@ local function RefreshLoaded()
     local text
     if buildIndex then
         local icon = ZO_ARMORY_MANAGER:GetBuildIcon(GetArmoryBuildIconIndex(buildIndex))
-        text = GetString(FURYSQUALITYOFLIFE_CURRENT_BUILD) .. zo_iconFormat(icon, 24, 24) .. " " .. BuildName(buildIndex)
+        text = string.format(GetString(FURYSQUALITYOFLIFE_CURRENT_BUILD_ICON_NAME), zo_iconFormat(icon, 24, 24), BuildName(buildIndex))
     else
         text = GetString(FURYSQUALITYOFLIFE_CURRENT_BUILD_UNK)
     end
@@ -342,14 +342,14 @@ local function OnSaved(_, result, buildIndex)
         for _, id in pairs(look.styles) do
             if id ~= 0 then k = k + 1 end
         end
-        styles = string.format(GetString(FURYSQUALITYOFLIFE_SKILL_STYLE), k, k == 1 and "" or GetString(FURYSQUALITYOFLIFE_S))
+        styles = k == 1 and GetString(FURYSQUALITYOFLIFE_SAVED_1_SKILL_STYLE) or string.format(GetString(FURYSQUALITYOFLIFE_SAVED_N_SKILL_STYLES), k)
     end
     QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_SAVED_YOUR_LOOK_WITH_COLLECTIBLES), BuildName(buildIndex), n,
-        look.title and (look.title ~= "" and (GetString(FURYSQUALITYOFLIFE_TITLE) .. look.title) or GetString(FURYSQUALITYOFLIFE_NO_TITLE)) or "",
+        look.title and (look.title ~= "" and (string.format(GetString(FURYSQUALITYOFLIFE_SAVED_TITLE_NAME), look.title)) or GetString(FURYSQUALITYOFLIFE_NO_TITLE)) or "",
         look.role and (GetString(FURYSQUALITYOFLIFE_GROUP_ROLE)) or "", styles), "armory", "minor")
     if kept then
         QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_THE_GAME_HIDES_HERE_BUT_IT),
-            table.concat(kept, GetString(FURYSQUALITYOFLIFE_AND))), "armory", "minor")
+            table.concat(kept, GetString(SI_LIST_AND_SEPARATOR))), "armory", "minor")
     end
 end
 
@@ -388,7 +388,7 @@ local function IsLocked(buildIndex)
 end
 
 local function LockedText(buildIndex)
-    return BuildName(buildIndex) .. GetString(FURYSQUALITYOFLIFE_IS_LOCKED_SO_IT_CAN_T)
+    return string.format(GetString(FURYSQUALITYOFLIFE_BUILD_IS_LOCKED_SO_IT_CAN_T), BuildName(buildIndex))
 end
 
 -- What one build keeps, as { icon, tip } in the order of KINDS, plus the title text.
@@ -404,11 +404,11 @@ local function LookIcons(look)
             icons[#icons + 1] = { icon = GetCollectibleIcon(id), tip = zo_strformat("<<C:1>>: <<2>>", kind.words, name) }
         elseif random then
             icons[#icons + 1] = { icon = RANDOM_MOUNT_ICONS[look.randomMount],
-                tip = GetString(FURYSQUALITYOFLIFE_MOUNT_2) .. GetString("SI_RANDOMMOUNTTYPE", look.randomMount) }
+                tip = string.format(GetString(FURYSQUALITYOFLIFE_MOUNT_RANDOM_TYPE), GetString("SI_RANDOMMOUNTTYPE", look.randomMount)) }
         end
     end
     if look.role and ZO_GetKeyboardRoleIcon(look.role) then
-        icons[#icons + 1] = { icon = ZO_GetKeyboardRoleIcon(look.role), tip = GetString(FURYSQUALITYOFLIFE_GROUP_FINDER_ROLE) .. GetString("SI_LFGROLE", look.role) }
+        icons[#icons + 1] = { icon = ZO_GetKeyboardRoleIcon(look.role), tip = string.format(GetString(FURYSQUALITYOFLIFE_GROUP_FINDER_ROLE_NAME), GetString("SI_LFGROLE", look.role)) }
     end
     -- skill styles: one icon (the first style's own icon), its tip lists them all
     if look.styles then
@@ -425,8 +425,12 @@ local function LookIcons(look)
         table.sort(names)
         local tip
         if #names > 0 then
-            tip = GetString(FURYSQUALITYOFLIFE_SKILL_STYLES) .. table.concat(names, ", ")
-            if none > 0 then tip = tip .. string.format(GetString(FURYSQUALITYOFLIFE_OTHER_SKILL_WITHOUT_A_STYLE), none, none == 1 and "" or GetString(FURYSQUALITYOFLIFE_S)) end
+            tip = string.format(GetString(FURYSQUALITYOFLIFE_SKILL_STYLES_LIST), table.concat(names, ", "))
+            if none == 1 then
+                tip = tip .. GetString(FURYSQUALITYOFLIFE_OTHER_1_SKILL_WITHOUT_A_STYLE)
+            elseif none > 1 then
+                tip = tip .. string.format(GetString(FURYSQUALITYOFLIFE_OTHER_N_SKILLS_WITHOUT_A_STYLE), none)
+            end
         else
             tip = GetString(FURYSQUALITYOFLIFE_SKILL_STYLES_SAVED_NONE_OF_THE)
         end
@@ -543,7 +547,7 @@ RefreshEntry = function(control)
     end
     -- the title isn't drawn (it would crowd the header); it is named in every icon's tip
     local head = GetString(FURYSQUALITYOFLIFE_SAVED_WITH_THIS_BUILD)
-    if look.title and look.title ~= "" then head = GetString(FURYSQUALITYOFLIFE_SAVED_WITH_THIS_BUILD_TITLE) .. look.title .. "):" end
+    if look.title and look.title ~= "" then head = string.format(GetString(FURYSQUALITYOFLIFE_SAVED_WITH_THIS_BUILD_TITLE_NAME), look.title) end
     local list = LookIcons(look)
     if #list == 0 then
         p.none:SetText(GetString(FURYSQUALITYOFLIFE_LOOK_SAVED_NOTHING_OUT))
@@ -688,7 +692,7 @@ end
 local function RefreshSortLabel()
     if not sortLabel then return end
     sortLabel:SetHidden(not S().armorySort)
-    sortLabel:SetText(GetString(FURYSQUALITYOFLIFE_SORT) .. SortInfo().words .. "  " .. zo_iconFormat("EsoUI/Art/Buttons/scrollbox_downArrow_up.dds", 16, 16))
+    sortLabel:SetText(string.format(GetString(FURYSQUALITYOFLIFE_SORT_ORDER), SortInfo().words) .. "  " .. zo_iconFormat("EsoUI/Art/Buttons/scrollbox_downArrow_up.dds", 16, 16))
 end
 
 local function MakeSortLabel()
@@ -718,8 +722,7 @@ local function MakeSortLabel()
         ShowMenu(self)
     end)
     QOL.Theme.Tip(sortLabel, function()
-        return GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_CLICK) .. SortInfo().words .. ". " .. SortInfo().tip ..
-            GetString(FURYSQUALITYOFLIFE_ONLY_THE_LIST_ORDER_CHANGES_BUILD)
+        return string.format(GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_CLICK_ORDER), SortInfo().words, SortInfo().tip)
     end)
 end
 
@@ -914,10 +917,7 @@ local function MakeNameLink()
         box:SetText(text)
         box:TakeFocus()
     end)
-    QOL.Theme.Tip(nameLink, GetString(FURYSQUALITYOFLIFE_FURY_S_QUALITY_OF_LIFE_FILLS) ..
-        GetString(FURYSQUALITYOFLIFE_ROLE_TANK_HEAL_OR_DPS_THE) ..
-        GetString(FURYSQUALITYOFLIFE_THEN_UP_TO_THREE_GEAR_SETS) ..
-        GetString(FURYSQUALITYOFLIFE_EXAMPLE_TANK_ARC_DK_NB_NULL))
+    QOL.Theme.Tip(nameLink, GetString(FURYSQUALITYOFLIFE_FURYS_QUALITY_OF_LIFE_FILLS_IN_A))
 end
 
 local screenHooked = false
@@ -996,7 +996,7 @@ local WATCH = QOL.name .. "ArmoryWatch"
 local function OnUseResult(_, result)
     if result == COLLECTIBLE_USAGE_BLOCK_REASON_NOT_BLOCKED then return end
     if lastDid then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_ARMORY_STYLE_THE_GAME_REFUSED) .. lastDid .. ".", "armory", "imp")
+        QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_ARMORY_STYLE_THE_GAME_REFUSED_WHAT), lastDid), "armory", "imp")
     else
         QOL.Msg(GetString(FURYSQUALITYOFLIFE_ARMORY_STYLE_THE_GAME_REFUSED_A), "armory", "imp")
     end
@@ -1036,7 +1036,7 @@ local function Finish()
     if wantRandom ~= nil then SetRandom(wantRandom) end
     wantRandom = nil
     if putBack > 0 then
-        QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_PUT_BACK_COLLECTIBLE_FOR_THIS_BUILD), putBack, putBack == 1 and "" or GetString(FURYSQUALITYOFLIFE_S)), "armory", "minor")
+        QOL.Msg(putBack == 1 and GetString(FURYSQUALITYOFLIFE_PUT_BACK_1_COLLECTIBLE_FOR_THIS_BUILD) or string.format(GetString(FURYSQUALITYOFLIFE_PUT_BACK_N_COLLECTIBLES_FOR_THIS_BUILD), putBack), "armory", "minor")
     end
     putBack = 0
     -- keep listening a few seconds for a late refusal, then stop
@@ -1079,7 +1079,7 @@ NextStep = function()
             Later(GAP_MS)
             return
         end
-        lastDid = GetString(FURYSQUALITYOFLIFE_TAKING_OFF_THE_SKILL_STYLE) .. data:GetFormattedName()
+        lastDid = string.format(GetString(FURYSQUALITYOFLIFE_TAKING_OFF_THE_SKILL_STYLE_NAME), data:GetFormattedName())
         data:Use(PLAYER)
     elseif step.id == 0 and (step.type == COLLECTIBLE_CATEGORY_TYPE_VANITY_PET or step.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT) then
         -- pets and mounts have no "default" to go back to: the game refuses that. A pet is put
@@ -1089,10 +1089,10 @@ NextStep = function()
             Later(GAP_MS)
             return
         end
-        lastDid = GetString(FURYSQUALITYOFLIFE_PUTTING_AWAY_YOUR_PET) .. data:GetFormattedName()
+        lastDid = string.format(GetString(FURYSQUALITYOFLIFE_PUTTING_AWAY_YOUR_PET_NAME), data:GetFormattedName())
         data:Use(PLAYER)
     elseif step.id == 0 then
-        lastDid = GetString(FURYSQUALITYOFLIFE_TAKING_OFF_YOUR) .. KindWords(step.type)
+        lastDid = string.format(GetString(FURYSQUALITYOFLIFE_TAKING_OFF_YOUR_KIND), KindWords(step.type))
         SetCollectibleCategoryTypeToDefault(step.type, PLAYER)
     else
         local data = Data(step.id)
@@ -1116,7 +1116,7 @@ NextStep = function()
             Later(GAP_MS)
             return
         end
-        lastDid = CollectibleWords(step.id) .. (step.style and (GetString(FURYSQUALITYOFLIFE_SKILL_STYLE_2)) or "")
+        lastDid = step.style and string.format(GetString(FURYSQUALITYOFLIFE_NAME_SKILL_STYLE), CollectibleWords(step.id)) or CollectibleWords(step.id)
         data:Use(PLAYER)
     end
     current = step
@@ -1142,7 +1142,7 @@ local function OnRestored(_, result, buildIndex)
     if not sv.armoryStyle then return end
     local look = Store()[buildIndex]
     if not look then
-        QOL.Msg(BuildName(buildIndex) .. GetString(FURYSQUALITYOFLIFE_HAS_NO_SAVED_LOOK_YET_SAVE), "armory", "minor")
+        QOL.Msg(string.format(GetString(FURYSQUALITYOFLIFE_BUILD_HAS_NO_SAVED_LOOK_YET_SAVE), BuildName(buildIndex)), "armory", "minor")
         return
     end
     queue, pending = {}, {}
@@ -1198,14 +1198,14 @@ function QOL.ShowArmoryLooks()
                     parts[#parts + 1] = KindWords(kind.type) .. " " .. ZO_CachedStrFormat(SI_COLLECTIBLE_NAME_FORMATTER, GetCollectibleName(id))
                 end
             end
-            if look.title and look.title ~= "" then parts[#parts + 1] = GetString(FURYSQUALITYOFLIFE_TITLE_2) .. look.title end
-            if look.role then parts[#parts + 1] = GetString(FURYSQUALITYOFLIFE_ROLE) .. GetString("SI_LFGROLE", look.role) end
+            if look.title and look.title ~= "" then parts[#parts + 1] = string.format(GetString(FURYSQUALITYOFLIFE_TITLE_NAME), look.title) end
+            if look.role then parts[#parts + 1] = string.format(GetString(FURYSQUALITYOFLIFE_ROLE_NAME), GetString("SI_LFGROLE", look.role)) end
             if look.styles then
                 local k = 0
                 for _, id in pairs(look.styles) do
                     if id ~= 0 then k = k + 1 end
                 end
-                parts[#parts + 1] = string.format(GetString(FURYSQUALITYOFLIFE_SKILL_STYLE_3), k, k == 1 and "" or GetString(FURYSQUALITYOFLIFE_S))
+                parts[#parts + 1] = k == 1 and GetString(FURYSQUALITYOFLIFE_N1_SKILL_STYLE) or string.format(GetString(FURYSQUALITYOFLIFE_N_SKILL_STYLES), k)
             end
             QOL.Msg(BuildName(buildIndex) .. ": " .. (#parts > 0 and table.concat(parts, ", ") or GetString(FURYSQUALITYOFLIFE_NOTHING_OUT)))
         end

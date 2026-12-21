@@ -22,9 +22,17 @@
 --
 -- The numbers are made in a UI load and held in memory; engine/IndexKept keeps a copy of them in the saved tree so
 -- that the Market is in order at once after the next UI load. What is kept of an item's numbers (Index.Kept) is
--- all but what only the UI load that made them can read: the queues' flags, the hour made and the versions. Numbers
--- taken back (Index.Take) carry the versions of no UI load, 0, so they are stale from the start: hints to order by
--- until the sweep has made the item anew, which it does for every item kept.
+-- all but what only the UI load that made them can read: the queues' flags and the versions; the mark STALE is
+-- kept where the item was stale as the copy was written. Numbers taken back (Index.Take) are of one of two kinds:
+--   trusted   where engine/IndexKept found the copy written settled under the same version and
+--             outside table, under SWEEP_H hours ago, and nothing named the item since: they carry TRUSTED in
+--             place of the versions while Index.Trust's versions stand, and the sweep makes them anew only where it
+--             would have made them had the UI not loaded (made SWEEP_H hours ago, a listing run out, a mark, moved
+--             versions). The same facts, settings, outside table and clock give the same numbers, so these equal a
+--             making from nothing; what the clock alone moves while the game is closed reaches them within a day,
+--             as it reaches every item within a UI load
+--   hints     any other: they carry the versions of no UI load, 0, and are made anew by the sweep
+-- Either kind stays stale to Index.Stale until it is made in this UI load: what Index.Stale says is unchanged.
 --
 --   Write(item, F), local        sets the item's codes from the record Figures.Of made (Figures calls it after
 --                                every making, so codes are as young as the last ask of the item)
@@ -40,12 +48,30 @@
 --   Index.Bit(n1, flag)          true where the flag is set;  Index.Category(n1): the category's slot
 --   Index.Pages() -> P1, P2, P3, P4   the `Pages` arrays by item number, for a reading's pass: the three numbers,
 --                                and the filing (P4: Figures' filed + 1, 0 where not made in this UI load)
---   Index.Epoch()                the number the versions standing have in n2: 1 to 127, never 0
+--   Index.Epoch() -> epoch, trusted   the number the versions standing have in n2: 1 to 126, never 0 (numbers
+--                                kept as hints) nor TRUSTED (127); and the number trusted numbers carry while they
+--                                stand as made under them (TRUSTED), else -1
 --   Index.Kept(item) -> k1, k2, k3   what is kept of the item's numbers across a UI load; 0, 0, 0 never made
---   Index.Take(item, k1, k2, k3) gives an item not made in this UI load the numbers kept of it before; one made
---                                already keeps its own
---   Index.Hear(fn)               fn(item) is called whenever a making changed what is kept of an item's numbers;
---                                nothing: no one hears, and a making compares nothing
+--   Index.Take(item, k1, k2, k3, trusted) -> true, false or nothing   gives an item not made in this UI load the
+--                                numbers kept of it before: as trusted where `trusted`, they were not kept STALE
+--                                and the item has no going at a trader it is not listed at (the traders' lists
+--                                of those are made by its making), true; else as a hint, marked where it was kept
+--                                so, false; one made already keeps its own (nothing)
+--   Index.Trust()                numbers taken from now on as trusted stand under the versions standing
+--   Index.FigureSettings() -> n  a number that moves with every change of a setting the figures read (Figures.SETTINGS;
+--                                every setting where Figures names none) and as a saved tree opens: the versions'
+--                                settings part. A setting no figure reads (a scan's, the work switch) makes nothing stale
+--   Index.Mark(trader)           marks every item the trader lists stale and queues it, as a move of its own
+--                                figures does (the BACKGROUND job begins at the next need, as after such a move)
+--   Index.Settled()              true where no item is stale by its versions: a round of the sweep that began
+--                                under the versions standing has ended (whether the job that ran it was added for
+--                                it or was under way already, a trader's marks before it)
+--   Index.Hear(fn)               fn(item) is called whenever a making or a mark changed what is kept of an
+--                                item's numbers; fn(item, true) where the item's facts moved (a touch, a fold);
+--                                fn(nil, trader) where a read of the trader ended or its own figures moved after
+--                                the table's first look in the UI load; fn() where a version moved (a setting the
+--                                figures read, the outside table after the first look): every item at once.
+--                                Nothing: no one hears, and a making compares nothing
 --   Index.KEPT                   the number of the form Index.Kept gives: raised whenever a field of the three
 --                                numbers moves or changes its scale, so numbers kept by another form are let go
 --   Index.Stale(item)            true where the item was never made, an event marked it, or its codes were made
@@ -113,6 +139,7 @@ local Listings = GM.Listings
 local Sales = GM.Sales
 local Goings = GM.Goings
 local ReadWalk = GM.ReadWalk
+local IndexRate = GM.IndexRate
 
 local Index = {}
 
@@ -120,6 +147,7 @@ Index.MADE, Index.STALE, Index.FRESH, Index.BACK = 1, 2, 4, 8
 Index.DEAL, Index.FAST, Index.SCALP, Index.HAS = 16, 32, 64, 128
 Index.BARE_AT = 2 ^ 52
 Index.KEPT = 2
+Index.SWEEP_H = 24              -- the sweep makes anew what was made this many hours ago or more
 
 local MADE, STALE, FRESH, BACK = 1, 2, 4, 8
 local CATEGORY_AT, MADE_AT, COUNT_AT, SALES_AT, GONE_AT, COST_AT, BARE_AT = 2 ^ 8, 2 ^ 12, 2 ^ 22, 2 ^ 34, 2 ^ 47, 2 ^ 48,
@@ -127,7 +155,7 @@ local CATEGORY_AT, MADE_AT, COUNT_AT, SALES_AT, GONE_AT, COST_AT, BARE_AT = 2 ^ 
 local SOONEST_AT, LO_AT, EPOCH_AT = 2 ^ 17, 2 ^ 34, 2 ^ 46
 local MARGIN_AT, RETURN_AT, CONF_AT = 2 ^ 22, 2 ^ 35, 2 ^ 46
 local HOURS, MINUTES, MADE_HOURS, EPOCHS = 2 ^ 17, 2 ^ 22, 1024, 128
-local SWEEP_H = 24            -- the sweep makes anew what was made this many hours ago or more
+local TRUSTED = EPOCHS - 1     -- the versions' number of numbers taken back as trusted (Index.Take)
 local BASE = 8                -- the units of what any making costs, beside its facts (Units)
 local SAY_FROM = 100          -- the BACKGROUND job writes its line where it made this many items anew
 
@@ -154,16 +182,18 @@ Signal.Declare("index settled")
 Signal.Declare("index begun")   -- (sweep): the BACKGROUND job added; sweep true where a round of the sweep is asked
 
 local P1, P2, P3, P4 = Pages.New(), Pages.New(), Pages.New(), Pages.New()
-local epoch = 0
-local seenSettings, seenOutside, seenTable = -1, -1, 0
+local ignored = 0            -- changes of a setting no figure reads (Figures.SETTINGS), left out of the versions
+-- The versions standing, those trusted numbers stand under (Index.Trust), those the round under way began under and
+-- those of the last round to end (Index.Settled).
+local epoch, trustEpoch, roundEpoch, settledEpoch = 0, -1, -1, -1
+local seenSettings, seenOutside, seenTable, tableMade = -1, -1, 0, false   -- (tableMade: a trader moved once)
 local derived = 0
 local heard = nil          -- Index.Hear's function
 -- The two queues: items in the order they were marked, read from `head`.
 local fresh, back = { head = 1, tail = 0 }, { head = 1, tail = 0 }
 -- The sweep: the next item to look at, how many are left of the round, whether a round is asked for (begins now),
 -- whether one is due (begins at the next need), and whether a need came this session.
-local sweepAt, sweepLeft, sweepAsked, sweepHour = 1, 0, false, -1
-local sweepDue, needed = false, false
+local sweepAt, sweepLeft, sweepAsked, sweepHour, sweepDue, needed = 1, 0, false, -1, false, false
 -- By trader: the items with a going at it and no standing listing there, in rising order.
 local goneAt = {}
 local listedRun, run = {}, 0
@@ -171,15 +201,6 @@ local scratch = {}
 local freshJob, backJob
 -- The items set aside in a light place, each once, in the order they were met.
 local aside, isAside, asideCount, asideSaid = {}, {}, 0, 0
--- What a making costs a unit, in ms: learned from the makings alone, in samples of SAMPLE_MS or more (the console's
--- clock counts whole milliseconds), upward by RATE_UP times at the most a sample and by RATE_DOWN downward; nil
--- until the first sample, and then every making fits. The scheduler's own rate of a job is of all its pieces, and a
--- look of the sweep costs next to nothing: by that rate an hourly round's looks made the longest item seem to fit
--- a light frame. One sample may hold a stall that is no making's (the collector, another add-on's work in the
--- frame): taken whole it taught a rate at which nothing fit, and in a light place only what fits is made, so no
--- later sample brought it down. So a sample raises the rate by so much and no more.
-local SAMPLE_MS, RATE_DOWN, RATE_UP = 4, 0.25, 2
-local makeRate, tookMs, tookUnits = nil, 0, 0
 local backMade = 0
 local backMost = 0          -- the most the BACKGROUND job had left to look at since it was added
 -- Why the sweep made items anew since the BACKGROUND job was added, counted by reason, for its line.
@@ -196,7 +217,7 @@ function Index.Pages()
 end
 
 function Index.Epoch()
-  return epoch
+  return epoch, trustEpoch == epoch and TRUSTED or -1
 end
 
 function Index.Derived()
@@ -249,15 +270,6 @@ local function Signed(x, exact, steps, half)
   return half - 1 - Scale(-x, exact, steps, half - 1)
 end
 
--- The whole number of bits that holds n, up to 15.
-local function Class(n)
-  local class = 0
-  while n >= 1 and class < 15 do
-    n, class = n / 2, class + 1
-  end
-  return class
-end
-
 local function Clamp(x, most)
   x = floor(x)
   return x < 0 and 0 or x > most and most or x
@@ -286,7 +298,7 @@ function Index.Codes(F)
   local percent = (F.deal == 1 and F.percent > 0) and F.percent or 0
   local n1 = flags + (SLOT[F.category] or 0) * CATEGORY_AT + floor((F.now - EPOCH) / 3600) % MADE_HOURS * MADE_AT
     + Clamp(F.count, 4095) * COUNT_AT + (F.tier * 1024 + Scale(percent, 512, 64, 1023)) * SALES_AT
-    + (F.goings > 0 and GoneElsewhere() or 0) * GONE_AT + Class(F.count + F.known + F.goings + (Chance.Measured(In) and Chance.Visits() or 0)) * COST_AT
+    + (F.goings > 0 and GoneElsewhere() or 0) * GONE_AT + IndexRate.Class(F.count + F.known + F.goings + (Chance.Measured(In) and Chance.Visits() or 0)) * COST_AT
     + (F.bare == 1 and BARE_AT or 0)
   if not has then
     return n1, epoch * EPOCH_AT, Clamp(F.conf, 127) * CONF_AT + Signed(0, 1024, 190, 4096) * MARGIN_AT
@@ -305,22 +317,48 @@ local function Set(item, n1, n2, n3)
   Pages.Set(P3, item, n3)
 end
 
--- What is kept of three numbers across a UI load: the flags of what the item is, the codes and the times.
+-- Whether numbers carrying the versions' number `e` were made under the versions standing.
+local function Current(e)
+  return e == epoch or (e == TRUSTED and trustEpoch == epoch)
+end
+
+-- What is kept of three numbers across a UI load: the flags of what the item is, STALE where it is marked or holds
+-- a hint, the hour made, the codes and the times. (Stale by versions that moved is the whole copy's: Index.Settled.)
 local function Kept(n1, n2, n3)
   if n1 % 2 == 0 then
     return 0, 0, 0
   end
-  return n1 - n1 % 16 + MADE - floor(n1 / MADE_AT) % MADE_HOURS * MADE_AT, n2 % EPOCH_AT, n3
+  local stale = n1 % 4 >= STALE or n2 < EPOCH_AT
+  return n1 - n1 % 16 + MADE + (stale and STALE or 0), n2 % EPOCH_AT, n3
 end
 
 function Index.Kept(item)
   return Kept(Pages.Get(P1, item) or 0, Pages.Get(P2, item) or 0, Pages.Get(P3, item) or 0)
 end
 
-function Index.Take(item, k1, k2, k3)
+function Index.Take(item, k1, k2, k3, trusted)
   local was = Pages.Get(P1, item) or 0
   if was % 2 == 0 and k1 % 2 == 1 then
-    Set(item, k1 - k1 % 16 + MADE + was % 16, k2 % EPOCH_AT, k3)
+    trusted = trusted == true and k1 % 4 < STALE and floor(k1 / GONE_AT) % 2 == 0    -- (gone elsewhere: Register)
+    local marked = k1 % 4 >= STALE and was % 4 < STALE and STALE or 0
+    Set(item, k1 - k1 % 16 + MADE + was % 16 + marked, k2 % EPOCH_AT + (trusted and TRUSTED * EPOCH_AT or 0), k3)
+    return trusted
+  end
+end
+
+function Index.Trust()
+  Index.Check()
+  trustEpoch = epoch
+end
+
+function Index.Settled()                 -- (as of the last Index.Check: IndexKept.Write calls it first)
+  return settledEpoch == epoch
+end
+
+-- What is kept of the item's numbers changed, or a fact or a version moved (Index.Hear): whoever keeps them hears it.
+local function Heard(item, also)
+  if heard then
+    heard(item, also)
   end
 end
 
@@ -348,10 +386,12 @@ local function AddJobs()
 end
 
 function Index.Touch(item)
+  Heard(item, true)
   local n1 = Pages.Get(P1, item) or 0
   if n1 % 2 == 1 and n1 % 4 < STALE then
     n1 = n1 + STALE
     Pages.Set(P1, item, n1)
+    Heard(item)
   end
   if needed and n1 % 8 < FRESH then
     Flag(item, n1, FRESH)
@@ -366,7 +406,8 @@ function Index.Touch(item)
 end
 
 -- Marks a made item stale and queues it for the BACKGROUND job. One never made in this UI load (it has no numbers,
--- or those kept from before it) is found by the sweep.
+-- or those kept from before it as hints) is found by the sweep. (What moved is heard of the trader: its read's end
+-- or its move.)
 local function Behind(item)
   local n1 = Pages.Get(P1, item) or 0
   if n1 % 2 == 0 or (Pages.Get(P2, item) or 0) < EPOCH_AT then
@@ -374,6 +415,7 @@ local function Behind(item)
   end
   if n1 % 4 < STALE then
     n1 = n1 + STALE
+    Heard(item)
   end
   if n1 % 16 < BACK then
     n1 = n1 + BACK
@@ -383,13 +425,22 @@ local function Behind(item)
   Pages.Set(P1, item, n1)
 end
 
+function Index.Mark(trader)
+  for i = 1, Traders.Items(trader, scratch) do
+    Behind(scratch[i])
+  end
+end
+
 -- The items of each trader whose own figures moved since the table was last looked at.
 local function Moved()
-  for trader = 1, Traders.Count() do
+  local tell = tableMade                   -- (the table's first making in a UI load moves nothing: digests tell)
+  for trader = 1, Pages.Count(P1) > 0 and Traders.Count() or 0 do    -- (no item holds numbers yet: none to mark)
     if TraderTable.Moved(trader) > seenTable then
-      for i = 1, Traders.Items(trader, scratch) do
-        Behind(scratch[i])
+      if tell then
+        Heard(nil, trader)
       end
+      tableMade = true
+      Index.Mark(trader)
       local gone = goneAt[trader]
       for i = 1, gone and #gone or 0 do
         Behind(gone[i])
@@ -403,11 +454,18 @@ function Index.Check()
   if TraderTable.Version() ~= seenTable then
     Moved()
   end
-  if Settings.Version() ~= seenSettings or Outside.Version() ~= seenOutside then
-    seenSettings, seenOutside = Settings.Version(), Outside.Version()
-    epoch = epoch % (EPOCHS - 1) + 1        -- (never 0: the versions of numbers kept from before the UI load)
+  if Index.FigureSettings() ~= seenSettings or Outside.Version() ~= seenOutside then
+    if seenSettings ~= -1 then
+      Heard()
+    end
+    seenSettings, seenOutside = Index.FigureSettings(), Outside.Version()
+    epoch = epoch % (EPOCHS - 2) + 1        -- (never 0 nor TRUSTED: the versions of numbers kept from before)
     sweepDue = true
   end
+end
+
+function Index.FigureSettings()
+  return Settings.Version() - ignored
 end
 
 function Index.Sweeping()
@@ -424,12 +482,15 @@ function Index.Sweep()
 end
 
 local function IsStale(n1, n2)
-  return n1 % 2 == 0 or n1 % 4 >= STALE or floor(n2 / EPOCH_AT) ~= epoch
+  return n1 % 2 == 0 or n1 % 4 >= STALE or not Current(floor(n2 / EPOCH_AT))
 end
 
+-- (Numbers taken back stay stale here, trusted or not: the meaning other layers read is that of a making in this
+-- UI load.)
 function Index.Stale(item)
   Index.Check()
-  return IsStale(Pages.Get(P1, item) or 0, Pages.Get(P2, item) or 0)
+  local n1, n2 = Pages.Get(P1, item) or 0, Pages.Get(P2, item) or 0
+  return IsStale(n1, n2) or floor(n2 / EPOCH_AT) == TRUSTED
 end
 
 -- Notes the item under each trader it has a going at and no standing listing at.
@@ -534,9 +595,9 @@ local function Due(n1, n2, now)
     return DUE_KEPT
   elseif n1 % 4 >= STALE then
     return DUE_MARKED
-  elseif floor(n2 / EPOCH_AT) ~= epoch then
+  elseif not Current(floor(n2 / EPOCH_AT)) then
     return DUE_VERSIONS
-  elseif (hour - floor(n1 / MADE_AT)) % MADE_HOURS >= SWEEP_H then
+  elseif (hour - floor(n1 / MADE_AT)) % MADE_HOURS >= Index.SWEEP_H then
     return DUE_OLD
   elseif n1 % 256 >= Index.HAS and not Listings.Stands(EPOCH + floor(n2 / SOONEST_AT) % HOURS * 3600, now) then
     return DUE_ENDED
@@ -571,32 +632,17 @@ local function Weight(job, item)
   return job.units
 end
 
--- A making of `units` took `ms`: the rate moves once a sample is whole.
-local function Took(units, ms)
-  tookMs, tookUnits = tookMs + ms, tookUnits + units
-  if tookMs >= SAMPLE_MS then
-    local saw = tookMs / tookUnits
-    if not makeRate then
-      makeRate = saw
-    elseif saw > makeRate then
-      makeRate = saw < makeRate * RATE_UP and saw or makeRate * RATE_UP
-    else
-      makeRate = makeRate + (saw - makeRate) * RATE_DOWN
-    end
-    tookMs, tookUnits = 0, 0
-  end
-end
-
 -- Whether the item's making fits where he is; one that does not is set aside, marked stale.
 local function Fits(job, item)
   local units = Weight(job, item)
-  if Work.Fits(makeRate and units * makeRate or 0) then
+  if Work.Fits(IndexRate.Ms(units)) then
     return true
   end
   job.weighed = nil
   local n1 = Pages.Get(P1, item) or 0
   if n1 % 2 == 1 and n1 % 4 < STALE then
     Pages.Set(P1, item, n1 + STALE)
+    Heard(item)
   end
   if not isAside[item] then
     asideCount, asideSaid = asideCount + 1, asideSaid + 1
@@ -628,7 +674,7 @@ function freshJob.each(job)
   if item then
     local made, dealt, began = derived, deals, Clock.Ms()
     Make(item, Clock.Seconds())
-    Took(job.units, Clock.Ms() - began)
+    IndexRate.Took(job.units, Clock.Ms() - began)
     if Reads.Open() then
       readPriced, readDeals = readPriced + derived - made, readDeals + deals - dealt
     end
@@ -653,8 +699,8 @@ local function Next(job)
     return job.pending
   end
   if sweepAsked then
-    job.swept = true
-    sweepAsked, sweepLeft = false, Items.Count()
+    job.swept = true                         -- (the round's versions: Index.Settled once it ends)
+    sweepAsked, sweepLeft, roundEpoch = false, Items.Count(), epoch
     sweepAt = sweepAt <= sweepLeft and sweepAt or 1
     sweepHour = floor(Clock.Seconds() / 3600)
   end
@@ -679,7 +725,7 @@ function backJob.each(job)
     end
     local began = Clock.Ms()
     Make(item, Clock.Seconds())
-    Took(job.units, Clock.Ms() - began)
+    IndexRate.Took(job.units, Clock.Ms() - began)
     backMade = backMade + 1
   end
   -- How far it is: what is left to look at, of the most there was to look at since the job began.
@@ -705,6 +751,7 @@ function backJob.each(job)
       lastDeals, lastWaiting) or "")
     lastQueued, asideSaid = nil, 0
   end
+  settledEpoch = job.swept and roundEpoch or settledEpoch
   Signal.Emit("index settled", job.swept)
   return true
 end
@@ -717,7 +764,8 @@ function Index.Reset(now)
   sweepAsked, sweepDue, needed, sweepHour = false, false, false, -1
   readQueued, readPriced, readDeals, readWaiting, burst, lastQueued = 0, 0, 0, 0, false, nil
   aside, isAside, asideCount, asideSaid = {}, {}, 0, 0
-  makeRate, tookMs, tookUnits = nil, 0, 0
+  IndexRate.Reset()
+  trustEpoch, roundEpoch, settledEpoch, tableMade = -1, -1, -1, false
   for trader in pairs(goneAt) do
     goneAt[trader] = nil
   end
@@ -728,6 +776,19 @@ function Index.Reset(now)
 end
 
 Signal.On("item touched", Index.Touch)
+
+-- (Every setting moves the versions where Figures names none it reads.)
+Signal.On(Settings.CHANGED, function(name)
+  local read = Figures.SETTINGS
+  local figure = not read
+  for i = 1, read and #read or 0 do
+    figure = figure or read[i] == name
+  end
+  ignored = ignored + (figure and 0 or 1)
+  if figure then
+    Heard()                          -- (the copy kept is no longer of these settings)
+  end
+end)
 
 -- At a trader's screen or a screen of the add-on's the items set aside are queued for the BACKGROUND job.
 Signal.On(Work.DOING, function(what)
@@ -757,6 +818,7 @@ Signal.On("read ended", function(guildId, whole, _, _, _, stayed, covered)
   lastQueued, lastPriced, lastDeals, lastWaiting = readQueued, readPriced, readDeals, readWaiting
   lastTrader = Traders.Number(guildId) or 0
   if lastTrader > 0 then
+    Heard(nil, lastTrader)
     ReadWalk.Ended(lastTrader, whole, stayed, covered)
   end
   readQueued, readPriced, readDeals, readWaiting = 0, 0, 0, 0

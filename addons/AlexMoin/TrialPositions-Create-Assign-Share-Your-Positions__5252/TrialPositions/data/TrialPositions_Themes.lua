@@ -31,6 +31,24 @@ local function luminance(color)
     return (color[1] or 0) * 0.2126 + (color[2] or 0) * 0.7152 + (color[3] or 0) * 0.0722
 end
 
+-- Text selection in EditControls needs a distinct surface in every theme.
+-- Derive it from the active background and accent so light and dark palettes
+-- get a visible, matching highlight instead of ESO's default selection color.
+local function buildEditSelectionColor(background, accent, text)
+    local selection = mixColor(background, accent, 0.38, 1)
+    local difference = math.max(
+        math.abs(selection[1] - background[1]),
+        math.abs(selection[2] - background[2]),
+        math.abs(selection[3] - background[3]))
+    if difference < 0.16 then
+        -- Subtle custom accents can sit too close to their background.
+        -- Bring in a small amount of the theme's text tone to keep the
+        -- highlight readable while preserving the same color family.
+        selection = mixColor(selection, text, 0.24, 1)
+    end
+    return selection
+end
+
 local THEME_SEEDS = {
     -- Midnight Slate: balanced charcoal-slate with a subtle cool cast.
     -- Softer and less blue than the previous pass; no teal, green or brown states.
@@ -147,6 +165,88 @@ local THEME_SEEDS = {
     },
 }
 
+-- Contrast calculations use the WCAG sRGB relative-luminance formula.
+-- Status labels can appear over the normal, selected and hovered row surfaces,
+-- so validate the complete set rather than checking only the panel backdrop.
+local function linearizeSrgbChannel(channel)
+    channel = clamp(channel)
+    if channel <= 0.04045 then return channel / 12.92 end
+    return ((channel + 0.055) / 1.055) ^ 2.4
+end
+
+local function relativeLuminance(color)
+    return linearizeSrgbChannel(color[1] or 0) * 0.2126
+        + linearizeSrgbChannel(color[2] or 0) * 0.7152
+        + linearizeSrgbChannel(color[3] or 0) * 0.0722
+end
+
+local function contrastRatio(first, second)
+    local firstLuminance = relativeLuminance(first)
+    local secondLuminance = relativeLuminance(second)
+    local lighter = math.max(firstLuminance, secondLuminance)
+    local darker = math.min(firstLuminance, secondLuminance)
+    return (lighter + 0.05) / (darker + 0.05)
+end
+
+local function compositeSurface(surface, background)
+    local alpha = clamp(alphaOf(surface, 1))
+    return {
+        (surface[1] or 0) * alpha + (background[1] or 0) * (1 - alpha),
+        (surface[2] or 0) * alpha + (background[2] or 0) * (1 - alpha),
+        (surface[3] or 0) * alpha + (background[3] or 0) * (1 - alpha),
+        1,
+    }
+end
+
+local function getPaletteTextSurfaces(palette)
+    local background = palette.background
+    return {
+        background,
+        compositeSurface(palette.header, background),
+        compositeSurface(palette.row, background),
+        compositeSurface(palette.activeRow, background),
+        compositeSurface(palette.hoverRow, background),
+    }
+end
+
+local function ensureTextContrast(color, surfaces, isLight)
+    if type(color) ~= "table" then return color end
+    local opaqueColor = {clamp(color[1]), clamp(color[2]), clamp(color[3]), 1}
+    local function passes(candidate)
+        for _, surface in ipairs(surfaces) do
+            if contrastRatio(candidate, surface) < 4.5 then return false end
+        end
+        return true
+    end
+
+    if passes(opaqueColor) then return opaqueColor end
+
+    -- Move only as far as necessary toward the theme-appropriate neutral.
+    -- Light themes darken their status text; dark themes lighten it.
+    local target = isLight and {0, 0, 0, 1} or {1, 1, 1, 1}
+    for step = 1, 100 do
+        local candidate = mixColor(opaqueColor, target, step / 100, 1)
+        if passes(candidate) then return candidate end
+    end
+    return target
+end
+
+local function applyStatusTextContrast(palette)
+    local surfaces = getPaletteTextSurfaces(palette)
+    -- Use the same light/dark classification as buildPalette and the custom
+    -- palette resolver. The typography resolver works in authored sRGB space;
+    -- comparing its 0.52 threshold to linearized WCAG luminance misclassified
+    -- medium-light custom backgrounds and forced their status text to white.
+    local isLight = palette.typography == "light"
+    for _, key in ipairs({
+        "clearText", "clearHoverText", "clearPressedText",
+        "missingText", "offlineText",
+    }) do
+        palette[key] = ensureTextContrast(palette[key], surfaces, isLight)
+    end
+    return palette
+end
+
 local function buildPalette(seed)
     local background = seed.background
     local accent = seed.accent
@@ -196,8 +296,10 @@ local function buildPalette(seed)
     local activeText = seed.activeTextMix and mixColor(text, accent, seed.activeTextMix, 1) or text
     local hoverText = seed.hoverTextMix and mixColor(text, accent, seed.hoverTextMix, 1) or text
 
-    local alertLuminance = luminance(alert)
-    local alertTarget = alertLuminance >= 0.52 and {0.08, 0.08, 0.09, 1} or white
+    -- Status text must move toward the opposite neutral of the surface.
+    -- Choosing the neutral from alert brightness made light-theme warnings
+    -- lighter and therefore less readable on pale rows.
+    local alertTarget = isLight and {0.08, 0.08, 0.09, 1} or white
 
     local palette = {
         typography = isLight and "light" or "dark",
@@ -235,7 +337,8 @@ local function buildPalette(seed)
     for key, color in pairs(seed.paletteOverrides or {}) do
         palette[key] = color
     end
-    return palette
+    palette.editSelection = buildEditSelectionColor(background, accent, text)
+    return applyStatusTextContrast(palette)
 end
 
 local THEME_PALETTES = {}
@@ -269,6 +372,11 @@ function Themes:GetBuiltInPalette(theme)
     return THEME_PALETTES[theme] or THEME_PALETTES.dark
 end
 
+local function copyColor(color)
+    if type(color) ~= "table" then return color end
+    return {color[1], color[2], color[3], color[4]}
+end
+
 local function getPaletteFromColors(colors)
     local palette = {}
     for key, fallback in pairs(THEME_PALETTES.dark) do
@@ -288,7 +396,11 @@ local function getPaletteFromColors(colors)
                     }
                 end
             end
-            palette[key] = type(customColor) == "table" and customColor or fallback
+            -- Never expose built-in palette arrays through a custom palette.
+            -- The custom palette cache is refreshed in-place so controls can
+            -- retain stable references; sharing a fallback array here would let
+            -- a custom-theme edit mutate the built-in theme itself.
+            palette[key] = copyColor(type(customColor) == "table" and customColor or fallback)
         end
     end
 
@@ -297,7 +409,37 @@ local function getPaletteFromColors(colors)
         + (background[2] or 0) * 0.7152
         + (background[3] or 0) * 0.0722
     palette.typography = luminance >= 0.52 and "light" or "dark"
-    return palette
+    -- Recompute from the saved colors for every custom theme, regardless of
+    -- whether its background calls for light or dark typography.
+    palette.editSelection = buildEditSelectionColor(
+        palette.background, palette.accent, palette.text)
+    return applyStatusTextContrast(palette)
+end
+
+local cachedCustomPaletteColors
+local cachedCustomPalette
+local customPaletteCacheDirty = true
+
+function Themes:InvalidateCustomPaletteCache()
+    customPaletteCacheDirty = true
+end
+
+local function refreshCachedPalette(target, source)
+    -- Keep the palette and its color arrays stable because menu/row controls
+    -- may retain references to either one for later hover handlers.
+    for key in pairs(target) do
+        if source[key] == nil then target[key] = nil end
+    end
+    for key, value in pairs(source) do
+        local current = target[key]
+        if type(value) == "table" and type(current) == "table" then
+            for component = 1, 4 do
+                current[component] = value[component]
+            end
+        else
+            target[key] = value
+        end
+    end
 end
 
 function Themes:GetPalette()
@@ -305,8 +447,22 @@ function Themes:GetPalette()
     local theme = sv and sv.theme or "dark"
     if theme == "custom" then
         local preset = findSelectedCustomTheme()
-        if preset and type(preset.colors) == "table" then
-            return getPaletteFromColors(preset.colors)
+        local colors = preset and preset.colors
+        if type(colors) == "table" then
+            if cachedCustomPaletteColors ~= colors then
+                cachedCustomPaletteColors = colors
+                customPaletteCacheDirty = true
+            end
+            if customPaletteCacheDirty or not cachedCustomPalette then
+                local resolved = getPaletteFromColors(colors)
+                if cachedCustomPalette then
+                    refreshCachedPalette(cachedCustomPalette, resolved)
+                else
+                    cachedCustomPalette = resolved
+                end
+                customPaletteCacheDirty = false
+            end
+            return cachedCustomPalette
         end
     end
     return self:GetBuiltInPalette(theme)

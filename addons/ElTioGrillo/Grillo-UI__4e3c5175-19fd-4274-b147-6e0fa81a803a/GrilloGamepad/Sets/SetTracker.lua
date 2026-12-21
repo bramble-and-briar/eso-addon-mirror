@@ -116,7 +116,7 @@ function S.Scan(now)
                 local base=GetItemSetUnperfectedSetId and GetItemSetUnperfectedSetId(id)
                 if base and base>0 then id=base end
                 local rule=S.active[id]
-                if id==346 or (rule and not S.cfg.hiddenSets[tostring(id)]) then
+                if id==346 or rule then
                     local t=found[id]
                     if not t then
                         t={id=id,rule=rule,front=0,back=0,need=need}

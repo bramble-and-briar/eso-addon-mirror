@@ -170,15 +170,9 @@ local function ClearTargetEffects()
 end
 
 local function ClearDebuffsIfNotOnTarget()
-    local t = time()
     for _, effect in pairs(FancyActionBar.effects) do
-        local trackedByWidget = effect and FancyActionBar.IsEffectWidgetTracked(effect.id)
+
         if effect and effect.isDebuff and not effect.keepOnTargetChange then
-            if trackedByWidget and effect.endTime and effect.endTime > t then
-                local we = FancyActionBar.widgetEffects[effect.id] or {}
-                we.persistEndTime = zo_max(we.persistEndTime or 0, effect.endTime)
-                FancyActionBar.widgetEffects[effect.id] = we
-            end
             effect.activeOnTarget = false
             effect.endTime = 0
             FancyActionBar.UpdateDebuff(effect, ShouldClearStacksOnTargetChange(effect.id) and 0 or nil)
@@ -272,13 +266,8 @@ local function OnReticleTargetChanged()
 
         -- Clear any previously-known debuffs that are no longer on the reticle
         for id, effect in pairs(FancyActionBar.effects) do
-            local trackedByWidget = effect and FancyActionBar.IsEffectWidgetTracked(effect.id)
+
             if effect and effect.isDebuff and not effect.keepOnTargetChange and not keep[id] then
-                if trackedByWidget and effect.endTime and effect.endTime > t then
-                    local we = FancyActionBar.widgetEffects[effect.id] or {}
-                    we.persistEndTime = zo_max(we.persistEndTime or 0, effect.endTime)
-                    FancyActionBar.widgetEffects[effect.id] = we
-                end
                 effect.activeOnTarget = false
                 effect.endTime = 0
                 FancyActionBar.UpdateDebuff(effect, ShouldClearStacksOnTargetChange(effect.id) and 0 or nil)

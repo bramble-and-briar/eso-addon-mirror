@@ -2,7 +2,7 @@
 При разработке Ramaladni частично применялся ИИ: отдельные части Lua-кода, исследование API, рефакторинг и автоматизированные тесты. Автор также самостоятельно вносил изменения в код и тестировал аддон в игре. Автономные тесты с эмуляцией API не заменяют полную проверку в ESO.
 
 RAMALADNI — CLASS MASTERY & BUFF/DEBUFF TRACKER
-Версия: 1.0.4-Stable
+Версия: 1.0.5-Stable
 Автор: Northknightwest (Ramaladni)
 Внешние библиотеки не требуются. Платформа: ESO (ПК).
 
@@ -15,16 +15,12 @@ RAMALADNI — CLASS MASTERY & BUFF/DEBUFF TRACKER
 - Индикаторы скрываются в основных игровых меню и возвращаются в игровом интерфейсе.
 - Раздельные настройки EU, NA и PTS. Существующие серверные профили имеют приоритет, старые общие настройки импортируются один раз только при отсутствии настроек отдельного сервера.
 
-АВТОМАТИЧЕСКОЕ ОТСЛЕЖИВАНИЕ ОБОРОТНЯ
-Четыре перемещаемых индикатора в форме оборотня: Кровавый голод (267744, реальные заряды), Безумный пир (131353), Ярость Хирсина (137206), Вспышка ярости / Enduring Rampage (267416 / 267425, общий индикатор). Безумный пир также отображается вне формы, пока действует на игроке. Таймеры берутся из ESO; позиции сохраняются для персонажа и мира, обычные слоты не расходуются. Нативные фильтры ID и цели player. Удалён нефильтрованный диагностический SphereProbe; игровая механика чародея и остальные диагностические команды сохранены. Автор подтвердил работу отслеживания оборотня в игре. Отдельная проверка обоих вариантов Вспышки ярости, полный регресс и повторная проверка ESOUI пока не подтверждены.
+ОБОРОТЕНЬ, ЕДА И ПИТЬЁ
+- В форме оборотня видны индикаторы Кровавого голода, Безумного пира, Ярости Хирсина и Вспышки ярости. В группе также видна панель Безумного пира.
+- Включите «Еда и питьё» в /ramaladni и употребите еду или напиток. Аддон запомнит распознанный эффект. Иконку еды и групповую панель можно перемещать ЛКМ.
 
-НОВОЕ В 1.0.4
-- В /ramaladni включите галочку «Еда и питьё / Food & Drink». Употребите еду, подождите 2 секунды, затем смените её на напиток. /ramaladni food выводит кеш. Без распознанной активной еды HUD скрыт (включая первый запуск).
-- Проверьте /reloadui, перемещение и отключение галочки. При неоднозначном совпадении новый ID не сохраняется. Фильтр длительности, ручного снятия и модификаторов может пропустить некоторые пищевые эффекты.
-- В группе превратитесь в оборотня: появится панель Feeding Frenzy; ? означает недоступные данные.
-- В форме оборотня /ramaladni fury показывает сырые значения API. Индикатор Rampage проверяет максимум и effectiveMax, затем альтернативные нативные источники; без подтверждённого значения показывает --.
-- Иконка еды и групповая панель перемещаются ЛКМ в режиме курсора; позиции сохраняются отдельно для персонажа и мира.
-- Автор подтвердил работу еды, Fury, группы из трёх игроков и условий видимости группового HUD. Новое перемещение и полная группа из 12 игроков ещё требуют проверки в клиенте.
+ПОКАЗАНИЯ ИНДИКАТОРОВ
+Знак ~ обозначает оценку. Бонусы к урону и защите рассчитываются по доступным событиям. Если игра не передаёт все состояния или несколько противников трудно различить, счётчик Хранителя может быть занижен. «Приспособляемость леса» учитывает выбранную цель, «Покров хранителя лесов» — последнего определённого нападавшего.
 
 УСТАНОВКА
 1. Закройте ESO. Сделайте резервную копию старой папки аддона и Documents/Elder Scrolls Online/live/SavedVariables/RamaladniTrackerSaved.lua.
@@ -39,23 +35,25 @@ RAMALADNI — CLASS MASTERY & BUFF/DEBUFF TRACKER
 /ramaladni inspect self — эффекты персонажа
 /ramaladni offbalance — диагностика Off Balance
 /ramaladni test — демонстрация таймера
-
-СОВМЕСТИМОСТЬ И ПРОВЕРКИ
-В манифесте указаны API 101051 и 101052. Используются нативные EventFilters и режим совместимости для сопоставления по имени. Интервал обновления HUD — 200 мс. Финальные изменения g4 проверены автономно; полноценная игровая регрессия, проверка PTS и измерение CPU/памяти в клиенте ещё не завершены. Не каждый игровой эффект доступен через ESO API.
+/ramaladni food — распознанные эффекты еды и питья
+/ramaladni fury — ресурс оборотня
+/ramaladni embers — Угли пожара
+/rmwarden — расчёты Хранителя для цели и нападавшего
+/rmsorc sphere — Сфера влияния
+/rmsorc defense — Расчётливая оборона
 
 ИСТОЧНИКИ И БЛАГОДАРНОСТИ
 Developed by Northknightwest (Ramaladni).
-- ESO ID Dictionary (Update 52): effect-ID reference data, organized into Ramaladni effect groups from the project’s supplied dataset.
-- ESO Logs (https://www.esologs.com/): ability catalogs and combat-event reference data used for Class Mastery research.
-- ESO-Hub (https://eso-hub.com/): named-effect and Class Mastery mechanics references.
-- MD Community (https://md-eso.ru/): buff/debuff classification reference and community logo. Effect reference: https://md-eso.ru/topic/8229-active-buffs-and-debuffs/
+- ESO ID Dictionary (Update 52) for effect IDs.
+- ESO Logs (https://www.esologs.com/) and ESO-Hub (https://eso-hub.com/) for ability and Class Mastery references.
+- MD Community (https://md-eso.ru/) for the community logo and effect classifications (https://md-eso.ru/topic/8229-active-buffs-and-debuffs/).
 - Untaunted by Solinur (https://www.esoui.com/downloads/info1475-Untaunted.html).
-- ZeniMax Online Studios and the ESOUI community: ESO UI/API documentation and reference implementation (https://github.com/esoui/esoui).
-- Special thanks to Baertram for technical review and guidance on addon development best practices.
-The referenced addons are not runtime dependencies. The Elder Scrolls Online, game icons and associated marks belong to their respective owners. Ramaladni is not affiliated with or endorsed by ZeniMax Online Studios.
+- ZeniMax Online Studios and the ESOUI community for API documentation and UI source (https://github.com/esoui/esoui).
+- Thanks to Baertram for technical review and to Marquis Shax von Der Gauss for suggesting Touch of Z'en and Alkosh.
+The Elder Scrolls Online, its icons and associated marks belong to their respective owners. Ramaladni is independent of ZeniMax Online Studios.
 
-САЙТЫ
-Buff/Debuff Base: https://md-eso.ru/topic/8229-active-buffs-and-debuffs/
-MD: https://md-eso.ru/
-Discord: https://discord.gg/azr8QDYhyJ
+СООБЩЕСТВО
+https://md-eso.ru/
+https://discord.gg/azr8QDYhyJ
+
 Copyright (c) 2026 Northknightwest (Ramaladni).

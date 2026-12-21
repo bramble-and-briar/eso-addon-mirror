@@ -38,7 +38,7 @@ M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e
 end
 do
-local e={key="Dragonknight:Wildfire Embers",class="Dragonknight",en="Wildfire Embers",title="Дикие угли / Wildfire Embers",passiveId=259224,candidateIDs={263208,263309},model="stacks_percent",value=25,cap=12,target=true,kind="target_stacks+timer",mechanic="Up to 12 stacks, each further stack increases this effect's damage 25%",durationRule="12 sec DoT; read actual expiration per enemy"}
+local e={key="Dragonknight:Wildfire Embers",class="Dragonknight",en="Wildfire Embers",title="Угли пожара / Wildfire Embers",passiveId=259224,reticleOnly=true,candidateIDs={263208,263309},model="stacks_percent",value=25,cap=12,target=true,kind="target_stacks+timer",mechanic="Up to 12 stacks, each stack increases this effect's damage 25%",durationRule="12 sec DoT; read actual expiration per enemy"}
 M.byKey[e.key]=e
 M.all[#M.all+1]=e
 M.byClass[e.class][#M.byClass[e.class]+1]=e

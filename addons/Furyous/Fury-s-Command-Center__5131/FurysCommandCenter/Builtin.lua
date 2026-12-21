@@ -145,7 +145,7 @@ local function Tiles()
         line = function()
             local n = RepairCount()
             if n == 0 then return GetString(FURYSCOMMANDCENTER_GEAR_IN_GOOD_REPAIR) end
-            return string.format(GetString(FURYSCOMMANDCENTER_AT_OR_LESS), n, Plural(n, GetString(FURYSCOMMANDCENTER_PIECE), GetString(FURYSCOMMANDCENTER_PIECES)), LOW_REPAIR)
+            return string.format(Plural(n, GetString(FURYSCOMMANDCENTER_N_PIECE_AT_OR_LESS), GetString(FURYSCOMMANDCENTER_N_PIECES_AT_OR_LESS)), n, LOW_REPAIR)
         end,
         tip = function()
             local worn = NeedRepair()
@@ -168,7 +168,7 @@ local function Tiles()
         line = function()
             local n = ChargeCount()
             if n == 0 then return GetString(FURYSCOMMANDCENTER_WEAPONS_CHARGED) end
-            return string.format(GetString(FURYSCOMMANDCENTER_AT_CHARGE_OR_LESS), n, Plural(n, GetString(FURYSCOMMANDCENTER_WEAPON), GetString(FURYSCOMMANDCENTER_WEAPONS)), LOW_CHARGE)
+            return string.format(Plural(n, GetString(FURYSCOMMANDCENTER_N_WEAPON_AT_CHARGE_OR_LESS), GetString(FURYSCOMMANDCENTER_N_WEAPONS_AT_CHARGE_OR_LESS)), n, LOW_CHARGE)
         end,
         tip = function()
             local low = LowCharge()
@@ -188,7 +188,7 @@ local function Tiles()
         line = function()
             local n = GetNumUnreadMail()
             if n == 0 then return GetString(FURYSCOMMANDCENTER_NO_UNREAD_MAIL) end
-            return string.format(GetString(FURYSCOMMANDCENTER_UNREAD), n, Plural(n, GetString(FURYSCOMMANDCENTER_MAIL), GetString(FURYSCOMMANDCENTER_MAILS)))
+            return string.format(Plural(n, GetString(FURYSCOMMANDCENTER_N_UNREAD_MAIL), GetString(FURYSCOMMANDCENTER_N_UNREAD_MAILS)), n)
         end,
         tip = GetString(FURYSCOMMANDCENTER_MAIL_YOU_HAVEN_T_OPENED_YET),
         open = OpenScene("mailInbox"),
@@ -209,7 +209,7 @@ local function Tiles()
             line = function()
                 local n = GetAvailableSkillPoints()
                 if n == 0 then return GetString(FURYSCOMMANDCENTER_EVERY_SKILL_POINT_SPENT) end
-                return string.format(GetString(FURYSCOMMANDCENTER_SKILL_TO_SPEND), n, Plural(n, GetString(FURYSCOMMANDCENTER_POINT), GetString(FURYSCOMMANDCENTER_POINTS)))
+                return string.format(Plural(n, GetString(FURYSCOMMANDCENTER_N_SKILL_POINT_TO_SPEND), GetString(FURYSCOMMANDCENTER_N_SKILL_POINTS_TO_SPEND)), n)
             end,
             tip = GetString(FURYSCOMMANDCENTER_SKILL_POINTS_THIS_CHARACTER_HASN_T),
             open = OpenScene("skills"),

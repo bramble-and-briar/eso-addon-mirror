@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026.12.20.02
+- Summary page: the Characters heading and the Refresh button had no words. The game strings they used exist only on the login screens, not in the game.
+
+## 2026.12.20.01
+- **Smoother translations.** Sentences in German, French, Spanish, Russian, Japanese and Chinese that were joined from older pieces were reread and reworded so they read as one natural sentence (word order, agreement, counts, punctuation). English is unchanged.
+
+## 2026.12.19.06
+- **Texts cleaned up for translators.** Sentences that were built from several pieces are now one whole text each (with whole singular and plural versions), and names the game already has (gear slots, settings pages, qualities, weekdays and more) now come from the game itself, so every language shows the game's own word. Fewer texts to load. English reads exactly as before.
+
+## 2026.12.19.05
+- **Translations use the game's own words.** German, French, Spanish, Russian, Japanese and Chinese texts now use the exact terms the game's client shows for its menus, windows, items, stats and qualities (for example German "Fundbericht", Spanish "gremio"). English is unchanged.
+
 ## 2026.12.19.04
 - ESO theme: the Gold over time bars are the game's grey-tan instead of solid white (today stays gold).
 

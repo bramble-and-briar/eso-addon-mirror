@@ -57,6 +57,8 @@ end
 local reportedMarkerError = false
 
 local function UpdateRowMarker(row, slot)
+    -- pcall: this runs inside the vanilla inventory's row setup, so a bug here
+    -- must not break the inventory list itself. The error is reported once.
     local ok, err = pcall(function()
         local marker = row.garageSaleMarker
         if not marker then
@@ -73,7 +75,7 @@ local function UpdateRowMarker(row, slot)
         if type(slot) == "table" then
             bag, index = slot.bagId, slot.slotIndex
         end
-        if bag == nil and ZO_Inventory_GetBagAndIndex then
+        if bag == nil then
             bag, index = ZO_Inventory_GetBagAndIndex(row)
         end
 
@@ -119,18 +121,14 @@ local function HookBackpack()
     if hooked == 0 then error("no backpack row types to hook") end
 
     -- Redraw the rows that are already on screen.
-    if ZO_ScrollList_RefreshVisible then
-        pcall(ZO_ScrollList_RefreshVisible, listView)
-    end
+    Inv.listView = listView
+    ZO_ScrollList_RefreshVisible(listView)
 end
 
 -- Redraw markers (call after marks change).
 function GS.RefreshInventoryMarkers()
-    local ok, inventory = pcall(function()
-        return PLAYER_INVENTORY.inventories[INVENTORY_BACKPACK]
-    end)
-    if ok and inventory and inventory.listView and ZO_ScrollList_RefreshVisible then
-        pcall(ZO_ScrollList_RefreshVisible, inventory.listView)
+    if Inv.listView then
+        ZO_ScrollList_RefreshVisible(Inv.listView)
     end
 end
 
@@ -154,6 +152,7 @@ end
 function Inv.Init()
     local problems = {}
     local function try(label, fn)
+        -- pcall: one failing hook shouldn't stop the rest of the addon from loading.
         local ok, err = pcall(fn)
         if not ok then
             table.insert(problems, label .. " failed: " .. tostring(err))

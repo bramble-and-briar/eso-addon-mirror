@@ -498,14 +498,14 @@ function master.Shortage(name, need, have, protected)
     return string.format("%s · %d missing (need %d, have %d)", name, need - have, need, have)
 end
 
--- After setting ItemTooltip's link, append the supplied lines in color.
-function master.AddDetails(lines, color)
+-- After setting ItemTooltip's link, append the supplied lines in colour.
+function master.AddDetails(lines, colour)
     if not lines or #lines == 0 then return end
 
     ZO_Tooltip_AddDivider(ItemTooltip)
 
     for _, line in ipairs(lines) do
-        ItemTooltip:AddLine(line, "ZoFontGameMedium", color:UnpackRGB())
+        ItemTooltip:AddLine(line, "ZoFontGameMedium", colour:UnpackRGB())
     end
 end
 
@@ -519,8 +519,12 @@ local resultFilters = {}
 -- station and pending product each time, including during verification.
 function master.RegisterResultFilter(name, matches)
     if not next(resultFilters) then
-        ZO_PreHook(CRAFTING_RESULTS, "DisplayCraftingResult", function(_, result)
-            if result.resultType ~= ZO_CRAFTING_RESULT_TYPE.ITEM then return end
+        -- Hook the class so later class hooks still reach the keyboard
+        -- instance. Older consumer mocks define the method directly.
+        local keyboard = ZO_CraftingResults_Keyboard or CRAFTING_RESULTS
+
+        ZO_PreHook(keyboard, "DisplayCraftingResult", function(self, result)
+            if self ~= CRAFTING_RESULTS or result.resultType ~= ZO_CRAFTING_RESULT_TYPE.ITEM then return end
 
             local link = result.itemLink
             if not link or link == "" then return end

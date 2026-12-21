@@ -40,8 +40,11 @@
 -- On the trader's page it is sought by the seller's name it keeps; where the page shows all of the item and none of
 -- it is that seller's, by the five values (item, kind, guild, stack, price) as 1.0.15 sought it, since the name the
 -- page gives a seller is not proven the name a scan kept: so an entry is found gone only where nothing alike in the
--- five values stands (the hand-off's seek.alike). One line an entry says how it was found: by its seller's name, by
--- the five values with the name kept and the names the page gives, or not (B04). One
+-- five values (the hand-off's seek.alike). Where nothing alike stands either, the cheapest listing of its item, kind
+-- and stack priced under it is asked about instead (seek.cheaper: a seller who took it down and put it up again for
+-- less, export 160, console.log 128638-128773), and its purchase takes the entry off as its own would. One line an
+-- entry says how it was found: by its seller's name, by the five values with the name kept and the names the page
+-- gives, or not (B04). One
 -- priced above the gold carried is passed over and
 -- stays; else, with the add-on's screen up, the flow "buy" is started for it by name (byItself: its question
 -- takes Buy only after the hold; its Back ends the round; the listing is looked for on the trader's own pages
@@ -358,7 +361,7 @@ Flow.Step(BuyRound.STEPS[2], function(flow, context)
   round.key, round.seller = BuyList.Key(place), BuyList.Seller(place)
   round.offered = round.offered + 1
   round.buying = { seek = { item = item, kind = kind, guildId = round.guildId, stack = stack, price = price,
-    seller = round.seller, ends = BuyList.Ends(place), alike = true }, byItself = true, quietMiss = true }
+    seller = round.seller, ends = BuyList.Ends(place), alike = true, cheaper = true }, byItself = true, quietMiss = true }
   BuyList.Hand(round.key)
   local started = Flow.Start(BUY, round.buying)
   if not started then

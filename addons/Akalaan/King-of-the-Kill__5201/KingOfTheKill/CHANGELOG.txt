@@ -1,3 +1,66 @@
+King of the Kill - Version 19.10
+Created by @Akalaan (PC EU)
+
+[CYRODIIL & IMPERIAL CITY TRANSITION GUARD - v19.10]
+- Extended the same-map session fallback during transient zone reactivations to Cyrodiil and Imperial City (matching Battlegrounds) so temporary empty zone states on internal transitions never reset live session stats or streaks.
+King of the Kill - Version 19.9
+Created by @Akalaan (PC EU)
+
+[RELOADUI SESSION RESTORE FIX - v19.9]
+- Preserved saved session counters (live kills, deaths, assists, damage, healing, tanked, AP, Tel Var, and impact points) during early ADD_ON_LOADED before zone IDs finish resolving on /reloadui.
+King of the Kill - Version 19.8
+Created by @Akalaan (PC EU)
+
+[BATTLEGROUND MID-MATCH RESET FIX - v19.8]
+- Stopped group roster updates (GROUP_MEMBER_JOINED / GROUP_UPDATE) and transient metric toggles from calling ResetSession() during active Battleground matches.
+- Scoped Battleground sessions to the active Battleground map ID so mid-match reloads preserve kills, deaths, assists, damage, healing, and tanked stats while automatically starting fresh on a new Battleground map.
+King of the Kill - Version 19.7
+Created by @Akalaan (PC EU)
+
+[BATTLEGROUND SESSION PERSISTENCE FIX - v19.7]
+- Treated active Battlegrounds as a dedicated PvP zone so internal reloads/reactivations after dying no longer reset live kills, deaths, damage, healing, or tanked stats (leaving only Battleground scoreboard assists).
+- Dying in Battlegrounds still resets only the active killstreak to 0 while keeping match session stats intact; leaving the Battleground or clicking Reset clears the session as expected.
+King of the Kill - Version 19.6
+Created by @Akalaan (PC EU)
+
+[KILL BORDER VISUAL POLISH - v19.6]
+- Doubled the organic edge overlay layer so kill border flashes read clearly while keeping the original blurred shape.
+- Warmer, more visible red on single kills, progressive opacity and duration scaling per tier, softer multi-color loop, and smooth dual-pulse transitions on higher tiers.
+- Prevented rapid follow-up kills from re-triggering border flashes while a special announcement sequence is active.
+King of the Kill - Version 19.5
+Created by @Akalaan (PC EU)
+
+[SESSION PERSISTENCE & CURRENCY FIX - v19.5]
+- Active session counters (kills, deaths, assists, damage, healing, tanked, AP, Tel Var, and impact points) now persist across UI reloads while staying in the same PvP theater (Cyrodiil or Imperial City).
+- Fixed Tel Var stone delta calculation in Imperial City and aligned daily stat keys for AP and Tel Var gains.
+King of the Kill - Version 19.4
+Created by @Akalaan (PC EU)
+
+[THEATER-SCOPED STREAK PERSISTENCE - v19.4]
+- Active killstreaks now persist across internal loading screens (delves, zone streaming, transitus, ladders, district doors, alliance bases) and UI reloads while staying inside the same PvP theater.
+- Cyrodiil and Imperial City are tracked as separate theaters; switching between them, entering or leaving Battlegrounds, returning to PvE zones, dying, or clicking Reset still resets the active streak to 0.
+King of the Kill - Version 19.3
+Created by @Akalaan (PC EU)
+
+[PERFORMANCE & SYNC POLISH - v19.3]
+- Engine-level combat event filtering (separate outgoing and incoming filters) and cached daily stats lookup to eliminate micro-stutters in large Cyrodiil and Battleground fights.
+- Reticle target capture throttled to 60s per unit with automatic cache cleanup (reticleThrottle and seenOppMeta) on session reset.
+- Restricted SetMapToPlayerLocation() calls to non-zone map views, coalesced group UI refreshes (200ms), alternated Cycle A/B group sync pings during rapid streaks, and persisted UI volume recovery across reloads.
+King of the Kill - Version 19.2
+Created by @Akalaan (PC EU)
+
+[NEW FEATURES & FIXES - v19.2]
+- New DUELS Sub-Tab (under STATS, per character): Tracks Top 30 1v1 Duels (wins, losses, streak, winrate) and Top 30 PvP Nemesis encounters (Cyrodiil, Imperial City & Battlegrounds) in a 2-column layout with @Account | Character [Class Icon] labels and CP/Level hover tooltips.
+- Dynamic 5-Tier Kill Border Flash: Preserves the original Tel Var overlay shape, 1500ms timing, and clean settings menu while cycling colors automatically by tier (Red, Emerald Green, Cyan, Imperial Violet, and smooth prism cycle on 30K+, 50K+, 70K+ and Session MVP reveals).
+- Banner Priority & 70th Kill Ceremony Fix: Protected the 70th kill multi-phase sequence against rapid 71+ kills and zone transitions, prioritized Multi-Kills over First Blood (same batch) and mid-tier streaks (5-14), and fixed newline formatting and English medal descriptions on French clients.
+- UI & Cleanup Polish: Aligned teammate MVP icons with GetClassIcon() (Necromancer support), cleaned up French squad punctuation, cleared _farmLog on session reset, filtered non-player sources from Nemesis deaths, and fixed Reset button visibility and stats sub-tab reset.
+King of the Kill - Version 19.1
+Created by @Akalaan (PC EU)
+
+[CODE QUALITY & ESOUI COMPLIANCE - v19.1]
+- Consolidated all addon functions, tables, and shared state under the single global table KingOfTheKill (accessed locally via local KOTK = KingOfTheKill in each Lua file) to keep _G clean.
+- Removed duplicate global alias KOTK_GroupStats and fixed pre-local initialization order of SharedView / SharedDaily.
+- Preserved all SavedVariables (KingOfTheKillPublicSV v80 and KingOfTheKillVars v80) and cross-version group sync compatibility.
 King of the Kill - Version 19.0
 Created by @Akalaan (PC EU)
 

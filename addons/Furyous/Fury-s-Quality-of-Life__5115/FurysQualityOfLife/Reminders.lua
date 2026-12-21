@@ -64,7 +64,8 @@ end
 local function ResearchText(prefix)
     local total, list = EmptySlots()
     if total == 0 then return nil end
-    return string.format(GetString(FURYSQUALITYOFLIFE_RESEARCH_EMPTY), prefix or "", total, total == 1 and (GetString(FURYSQUALITYOFLIFE_SLOT)) or GetString(FURYSQUALITYOFLIFE_SLOTS), list)
+    if total == 1 then return string.format(GetString(FURYSQUALITYOFLIFE_RESEARCH_1_EMPTY_SLOT), prefix or "", list) end
+    return string.format(GetString(FURYSQUALITYOFLIFE_RESEARCH_N_EMPTY_SLOTS), prefix or "", total, list)
 end
 
 ------------------------------------------------------------------------------
@@ -189,7 +190,7 @@ function QOL.TryRidingReminder()
     elseif GetTimeUntilCanBeTrained() <= 0 then
         text = GetString(FURYSQUALITYOFLIFE_RIDING_LESSON_READY)
     else
-        text = GetString(FURYSQUALITYOFLIFE_RIDING_NEXT_LESSON_IN) .. ZO_FormatTimeMilliseconds(GetTimeUntilCanBeTrained(), TIME_FORMAT_STYLE_DESCRIPTIVE_SHORT, TIME_FORMAT_PRECISION_SECONDS) .. "."
+        text = zo_strformat(GetString(FURYSQUALITYOFLIFE_RIDING_NEXT_LESSON_IN_TIME), ZO_FormatTimeMilliseconds(GetTimeUntilCanBeTrained(), TIME_FORMAT_STYLE_DESCRIPTIVE_SHORT, TIME_FORMAT_PRECISION_SECONDS))
     end
     Tell(text, "ridingPopup")
     Show()

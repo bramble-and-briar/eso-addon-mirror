@@ -267,15 +267,15 @@ function TraderWeek:CurrentWeekStart()
 end
 
 local function ShortDate(ts)
-    return os.date("%b %d", ts)
+    return GT.Theme.OsDate("%b %d", ts)
 end
 
 function TraderWeek:WeekLabel(start)
     local current = self:CurrentWeekStart()
     local range = ShortDate(start) .. " - " .. ShortDate(start + WEEK)
-    if start == current then return GetString(FURYSGUILDTOOLSET_THIS_WEEK) .. range .. ")" end
-    if start == current - WEEK then return GetString(FURYSGUILDTOOLSET_LAST_WEEK) .. range .. ")" end
-    if start == current + WEEK then return GetString(FURYSGUILDTOOLSET_NEXT_WEEK) .. range .. ")" end
+    if start == current then return string.format(GetString(FURYSGUILDTOOLSET_THIS_WEEK_RANGE), range) end
+    if start == current - WEEK then return string.format(GetString(FURYSGUILDTOOLSET_LAST_WEEK_RANGE), range) end
+    if start == current + WEEK then return string.format(GetString(FURYSGUILDTOOLSET_NEXT_WEEK_RANGE), range) end
     return range
 end
 
@@ -554,14 +554,14 @@ function TraderWeek:SelectedWeekLabel()
     local start = self:SelectedWeekStart()
     if start then return self:WeekLabel(start) end
     local oldest = self:OldestWeekStart()
-    return oldest and (GetString(FURYSGUILDTOOLSET_ALL_WEEKS_SINCE) .. ShortDate(oldest) .. ")") or GetString(FURYSGUILDTOOLSET_ALL_WEEKS)
+    return oldest and string.format(GetString(FURYSGUILDTOOLSET_ALL_WEEKS_SINCE_DATE), ShortDate(oldest)) or GetString(FURYSGUILDTOOLSET_ALL_WEEKS)
 end
 
 -- Rows: weeks view -------------------------------------------------------------------
 
 local WEEK_COLUMNS = {
     { title = GetString(FURYSGUILDTOOLSET_WEEK), width = 215, tip = GetString(FURYSGUILDTOOLSET_TRADER_WEEKS_START_WHEN_TRADERS_CHANGE) },
-    { title = GetString(FURYSGUILDTOOLSET_TRADER_3), width = 150, tip = GetString(FURYSGUILDTOOLSET_THE_TRADER_YOU_WON_OR_HIRED) },
+    { title = GetString(SI_GUILDHISTORYEVENTCATEGORY3), width = 150, tip = GetString(FURYSGUILDTOOLSET_THE_TRADER_YOU_WON_OR_HIRED) },
     { title = GetString(FURYSGUILDTOOLSET_SALES), width = 70, tip = GetString(FURYSGUILDTOOLSET_ITEMS_SOLD_IN_THE_GUILD_STORE) },
     { title = GetString(FURYSGUILDTOOLSET_TAX_EARNED), width = 120, tip = GetString(FURYSGUILDTOOLSET_THE_GUILD_S_SHARE_OF_EACH) },
     { title = GetString(FURYSGUILDTOOLSET_GOLD_IN), width = 115, tip = GetString(FURYSGUILDTOOLSET_GOLD_MEMBERS_DEPOSITED_COUNTS_AS_GUILD) },
@@ -606,14 +606,14 @@ end
 
 function TraderWeek:WeekTooltip(guildId, start, w, o, prev)
     local lines = { U.GuildName(guildId) .. ", " .. self:WeekLabel(start) }
-    lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_TRADER_4) .. (o.won or GetString(FURYSGUILDTOOLSET_UNKNOWN)) .. (o.pending and (GetString(FURYSGUILDTOOLSET_BIDDING_STILL_OPEN)) or "")
+    lines[#lines + 1] = string.format(GetString(o.pending and FURYSGUILDTOOLSET_TRADER_NAME_BIDDING_STILL_OPEN or FURYSGUILDTOOLSET_TRADER_NAME), o.won or GetString(FURYSGUILDTOOLSET_UNKNOWN))
     lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_SALES_ITEMS_BY_SELLERS_SOLD_FOR), w.sales, w.qty, Sellers(w),
         U.FormatGold(w.value), U.FormatGold(w.tax))
     if #o.bids > 0 then
         lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_BIDS_FOR_THIS_WEEK_S_TRADER), U.FormatGold(o.all))
         for _, line in ipairs(BidLines(o)) do lines[#lines + 1] = line end
     end
-    if #w.hireList > 0 then lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_HIRED_OUTRIGHT) .. KioskList(w.hireList) end
+    if #w.hireList > 0 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_HIRED_OUTRIGHT_LIST), KioskList(w.hireList)) end
     if o.pending then
         lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_TRADER_COST_KNOWN_AFTER_THE_TRADER)
     elseif o.costKnown then
@@ -630,7 +630,7 @@ function TraderWeek:WeekTooltip(guildId, start, w, o, prev)
         lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_REVENUE_VS_THE_WEEK_BEFORE), (now >= before) and "+" or "-",
             U.FormatGold(math.abs(now - before))) .. (change and string.format(" (%+d%%)", change) or "")
     end
-    if w.heraldry > 0 then lines[#lines + 1] = GetString(FURYSGUILDTOOLSET_HERALDRY_2) .. U.FormatGold(w.heraldry) end
+    if w.heraldry > 0 then lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_HERALDRY_GOLD), U.FormatGold(w.heraldry)) end
     lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_GOLD_IN_DEPOSITS_WITHDRAWN_BY_MEMBERS), U.FormatGold(w.goldIn), w.goldInN,
         U.FormatGold(w.goldOut), w.goldOutN)
     lines[#lines + 1] = string.format(GetString(FURYSGUILDTOOLSET_GOLD_OUT_IN_ALL_TRADER_HERALDRY), U.FormatGold(GoldOut(w, o)))
@@ -781,7 +781,7 @@ function TraderWeek:SelectedPeriodText()
     if offset < 0 then return "of all time" end
     if offset == 0 then return "this week" end
     if offset == 1 then return "last week" end
-    return "the week of " .. ShortDate(self:SelectedWeekStart())
+    return "the week of " .. os.date("%b %d", self:SelectedWeekStart())  -- English post text
 end
 
 -- e: a Member sales entry with rank (by Sold for, within its guild) and sellers (how many sold).
@@ -917,8 +917,8 @@ end
 -- a congratulations mail filled in. Nothing is sent until you press Enter or Send.
 function TraderWeek:ContactMenu(control, e)
     ClearMenu()
-    AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_WHISPER_2) .. e.name, function() GT.Actions.Warn(e.name, "", "", "whisper") end)
-    AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_MAIL_2) .. e.name, function()
+    AddCustomMenuItem(string.format(GetString(FURYSGUILDTOOLSET_WHISPER_NAME), e.name), function() GT.Actions.Warn(e.name, "", "", "whisper") end)
+    AddCustomMenuItem(string.format(GetString(FURYSGUILDTOOLSET_MAIL_NAME), e.name), function()
         if e.rank then
             local subject, body = self:CongratsMail(e)
             GT.Actions.Warn(e.name, subject, body, "mail")
@@ -926,13 +926,13 @@ function TraderWeek:ContactMenu(control, e)
             GT.Actions.Warn(e.name, "", "", "mail")
         end
     end)
-    AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_COPY) .. e.name, function() GT.Report:ShowCopy(e.name) end)
+    AddCustomMenuItem(string.format(GetString(FURYSGUILDTOOLSET_COPY_TEXT), e.name), function() GT.Report:ShowCopy(e.name) end)
     for _, item in ipairs({ GT.Report.TravelItem(e.name), GT.Report.HouseItem(e.name) }) do
         AddCustomMenuItem(item.label, function() GT.Report.HideTip(); item.fn() end, nil, nil, nil, nil, nil, nil, nil,
             function(itemControl) GT.Report.ShowMenuTip(itemControl, item.tip) end, GT.Report.HideTip)
     end
     if e.rank then
-        AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_SHOUT_OUT) .. e.name .. GetString(FURYSGUILDTOOLSET_IN_GUILD_CHAT), function()
+        AddCustomMenuItem(string.format(GetString(FURYSGUILDTOOLSET_SHOUT_OUT_NAME_IN_GUILD_CHAT), e.name), function()
             self:PostToGuild(e.g, { self:ShoutOutText(e) })
         end)
     end
@@ -959,8 +959,8 @@ function TraderWeek:GetMemberRows()
             tooltip = string.format(GetString(FURYSGUILDTOOLSET_SOLD_LISTINGS_FOR_TAX_GAVE_AND),
                 e.name, U.GuildName(e.g), m.s, U.FormatGold(m.v), U.FormatGold(m.x), U.FormatGold(m.gi), m.si, m.qi,
                 U.FormatGold(m.go), m.so, m.qo,
-                e.rank and (GetString(FURYSGUILDTOOLSET_SELLER_2) .. e.rank .. GetString(FURYSGUILDTOOLSET_RIGHT_CLICK_TO_WHISPER_MAIL) .. e.name .. GetString(FURYSGUILDTOOLSET_A_CONGRATULATIONS_NOTE_OR_SHOUT_THEM))
-                    or (GetString(FURYSGUILDTOOLSET_RIGHT_CLICK_TO_WHISPER_OR_MAIL) .. e.name .. ".")),
+                e.rank and string.format(GetString(FURYSGUILDTOOLSET_SELLER_N_RIGHT_CLICK_TO_WHISPER_MAIL), e.rank, e.name)
+                    or string.format(GetString(FURYSGUILDTOOLSET_RIGHT_CLICK_TO_WHISPER_OR_MAIL_NAME), e.name)),
             OnRightClick = function(control) self:ContactMenu(control, e) end,
         }
     end
@@ -973,7 +973,7 @@ end
 -- trader with the next.
 
 local TRADER_COLUMNS = {
-    { title = GetString(FURYSGUILDTOOLSET_TRADER_3), width = 200, tip = GetString(FURYSGUILDTOOLSET_THE_TRADER_YOU_WON_OR_HIRED_2) },
+    { title = GetString(SI_GUILDHISTORYEVENTCATEGORY3), width = 200, tip = GetString(FURYSGUILDTOOLSET_THE_TRADER_YOU_WON_OR_HIRED_2) },
     { title = GetString(FURYSGUILDTOOLSET_WEEKS), width = 175, tip = GetString(FURYSGUILDTOOLSET_THE_TRADER_WEEKS_YOU_HELD_IT) },
     { title = GetString(FURYSGUILDTOOLSET_COST), width = 120, tip = GetString(FURYSGUILDTOOLSET_WHAT_THOSE_WEEKS_COST_THE_WINNING) },
     { title = GetString(FURYSGUILDTOOLSET_REVENUE), width = 120, tip = GetString(FURYSGUILDTOOLSET_SALES_TAX_PLUS_GOLD_MEMBERS_DEPOSITED) },
@@ -1028,13 +1028,13 @@ function TraderWeek:GetTraderRows()
                 vs = pct and string.format("%s%+d%%|r", pct >= 0 and "|c" .. GT.Theme.HEX.GOOD or "|c" .. GT.Theme.HEX.BAD, pct) or ""
             end
             local range = ShortDate(st.first) .. " - " .. ShortDate(st.last + WEEK)
-            local tip = { string.format("%s, %s: %d %s", U.GuildName(guildId), st.name, st.weeks, st.weeks == 1 and (GetString(FURYSGUILDTOOLSET_WEEK_2)) or GetString(FURYSGUILDTOOLSET_WEEKS_2)),
+            local tip = { string.format(GetString(st.weeks == 1 and FURYSGUILDTOOLSET_GUILD_TRADER_1_WEEK or FURYSGUILDTOOLSET_GUILD_TRADER_N_WEEKS), U.GuildName(guildId), st.name, st.weeks),
                 string.format(GetString(FURYSGUILDTOOLSET_SOLD_ITEMS_FOR_TAX), st.sales, U.FormatGold(st.value), U.FormatGold(st.tax)),
                 string.format(GetString(FURYSGUILDTOOLSET_REVENUE_TAX_MEMBER_DEPOSITS_2), U.FormatGold(st.rev), U.FormatGold(st.tax), U.FormatGold(st.goldIn)),
                 st.costKnown and string.format(GetString(FURYSGUILDTOOLSET_COST_2), U.FormatGold(st.cost)) or GetString(FURYSGUILDTOOLSET_COST_SOME_WEEKS_BIDS_WERE_PLACED) }
             if st.prev then
-                tip[#tip + 1] = string.format(GetString(FURYSGUILDTOOLSET_BEFORE_REVENUE_PER_WEEK_OVER), st.prev.name,
-                    U.FormatGold(math.floor(st.prev.rev / st.prev.weeks)), st.prev.weeks, st.prev.weeks == 1 and (GetString(FURYSGUILDTOOLSET_WEEK_2)) or GetString(FURYSGUILDTOOLSET_WEEKS_2))
+                tip[#tip + 1] = string.format(GetString(st.prev.weeks == 1 and FURYSGUILDTOOLSET_BEFORE_REVENUE_PER_WEEK_OVER_1_WEEK or FURYSGUILDTOOLSET_BEFORE_REVENUE_PER_WEEK_OVER_N_WEEKS), st.prev.name,
+                    U.FormatGold(math.floor(st.prev.rev / st.prev.weeks)), st.prev.weeks)
             end
             rows[#rows + 1] = {
                 cells = { showGuild and (st.name .. "  |c" .. GT.Theme.HEX.SUB .. U.GuildName(guildId) .. "|r") or st.name,
@@ -1054,7 +1054,7 @@ function TraderWeek:GetSummary()
     self:NoteTraders()
     local guildId = self:GetGuildFilter()
     local nextFlip = self:CurrentWeekStart() + WEEK
-    local flip = string.format(GetString(FURYSGUILDTOOLSET_NEXT_TRADER_CHANGE_IN), os.date("%a %b %d %H:%M", nextFlip), U.FormatDuration(nextFlip - GetTimeStamp()))
+    local flip = string.format(GetString(FURYSGUILDTOOLSET_NEXT_TRADER_CHANGE_IN), GT.Theme.OsDate("%a %b %d %H:%M", nextFlip), U.FormatDuration(nextFlip - GetTimeStamp()))
     -- 1.34.41: today's trader sales (since midnight on your PC's clock)
     local todaySales, todayTax, reading = 0, 0, false
     for _, id in ipairs(guildId and { guildId } or U.GetGuildIds()) do
@@ -1070,7 +1070,7 @@ function TraderWeek:GetSummary()
         return string.format("%s.%s %s", guildId and U.GuildName(guildId) or GetString(FURYSGUILDTOOLSET_ALL_GUILDS), today, note)
     end
     if not guildId then
-        return GetString(FURYSGUILDTOOLSET_ALL_GUILDS_3) .. today .. " " .. flip .. GetString(FURYSGUILDTOOLSET_PICK_A_GUILD_BELOW_TO_SEE)
+        return string.format(GetString(FURYSGUILDTOOLSET_ALL_GUILDS_TODAY_PICK_A_GUILD), today, flip)
     end
     local trader = GetGuildOwnedKioskInfo(guildId)
     local gold = self.sv.bankGold[guildId]
@@ -1083,8 +1083,8 @@ end
 
 function TraderWeek:GetMemberSummary()
     local list = self:GetMemberList()
-    return string.format(GetString(FURYSGUILDTOOLSET_SOLD_GAVE_OR_TOOK_SOMETHING_CLICK),
-        GT.Report.GuildsText(self.sv.memberFilter.guildId), self:SelectedWeekLabel(), #list, #list == 1 and (GetString(FURYSGUILDTOOLSET_MEMBER_3)) or GetString(FURYSGUILDTOOLSET_MEMBERS))
+    return string.format(GetString(#list == 1 and FURYSGUILDTOOLSET_SOLD_GAVE_OR_TOOK_SOMETHING_1_MEMBER or FURYSGUILDTOOLSET_SOLD_GAVE_OR_TOOK_SOMETHING_N_MEMBERS),
+        GT.Report.GuildsText(self.sv.memberFilter.guildId), self:SelectedWeekLabel(), #list)
 end
 
 -- Export -----------------------------------------------------------------------------
@@ -1299,7 +1299,7 @@ V.days = {
             for day, e in pairs(self.data.days[guildId] or {}) do
                 if day + 86400 > from and day < to then
                     list[#list + 1] = { day = day, g = guildId, n = e.n, q = e.q, v = e.v, x = e.x,
-                        label = WithGuild(os.date("%a %b %d", day), { g = guildId }, showGuild) }
+                        label = WithGuild(GT.Theme.OsDate("%a %b %d", day), { g = guildId }, showGuild) }
                 end
             end
         end
@@ -1309,7 +1309,7 @@ V.days = {
         return list, Total(list, "x")
     end,
     cells = function(e, total)
-        return { e.best and (GOOD .. e.label .. GetString(FURYSGUILDTOOLSET_BEST_DAY)) or e.label, tostring(e.n), tostring(e.q), GoldCell(e.v),
+        return { e.best and (GOOD .. string.format(GetString(FURYSGUILDTOOLSET_DAY_BEST_DAY), e.label)) or e.label, tostring(e.n), tostring(e.q), GoldCell(e.v),
             GoldCell(e.x), GoldCell(Avg(e.v, e.n)), Share(e.x, total) }
     end,
     tip = function(e) return string.format(GetString(FURYSGUILDTOOLSET_SALES_ITEMS_FOR_TAX), Plain(e.label), e.n, e.q, U.FormatGold(e.v), U.FormatGold(e.x)) end,
@@ -1360,7 +1360,7 @@ V.compare = {
         if e.gold and LibFury:HidesGold() then return { e.label, fmt(e.now), fmt(e.before), LibFury.MASK_TEXT, LibFury.MASK_TEXT } end
         return { e.label, fmt(e.now), fmt(e.before), color .. change .. "|r", e.pct and string.format("%s%+d%%|r", color, e.pct) or "-" }
     end,
-    tip = function(e) return Plain(e.label) .. GetString(FURYSGUILDTOOLSET_THIS_TRADER_WEEK_SO_FAR_AGAINST) end,
+    tip = function(e) return string.format(GetString(FURYSGUILDTOOLSET_LABEL_THIS_TRADER_WEEK_SO_FAR), Plain(e.label)) end,
 }
 
 -- 3: projected week ---------------------------------------------------------------------------
@@ -1530,7 +1530,7 @@ V.buyers = {
     detail = true,
     columns = {
         { title = GetString(FURYSGUILDTOOLSET_BUYER), width = 250, sort = "label" },
-        { title = GetString(FURYSGUILDTOOLSET_PURCHASES), width = 100, sort = "n" },
+        { title = GetString(SI_GUILDHISTORYEVENTSUBCATEGORY4), width = 100, sort = "n" },
         { title = GetString(FURYSGUILDTOOLSET_ITEMS_4), width = 80, sort = "q" },
         { title = GetString(FURYSGUILDTOOLSET_SPENT), width = 130, sort = "v" },
         { title = GetString(FURYSGUILDTOOLSET_TAX_IT_MADE), width = 115, sort = "x" },
@@ -1553,9 +1553,9 @@ V.buyers = {
     tip = function(e) return string.format(GetString(FURYSGUILDTOOLSET_BOUGHT_TIMES_AT_S_TRADER_FOR), e.key, e.n, U.GuildName(e.g), U.FormatGold(e.v)) end,
     menu = function(self, control, e)
         ClearMenu()
-        AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_WHISPER_2) .. e.key, function() GT.Actions.Warn(e.key, "", "", "whisper") end)
-        AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_MAIL_2) .. e.key, function() GT.Actions.Warn(e.key, "", "", "mail") end)
-        AddCustomMenuItem(GetString(FURYSGUILDTOOLSET_COPY) .. e.key, function() GT.Report:ShowCopy(e.key) end)
+        AddCustomMenuItem(string.format(GetString(FURYSGUILDTOOLSET_WHISPER_NAME), e.key), function() GT.Actions.Warn(e.key, "", "", "whisper") end)
+        AddCustomMenuItem(string.format(GetString(FURYSGUILDTOOLSET_MAIL_NAME), e.key), function() GT.Actions.Warn(e.key, "", "", "mail") end)
+        AddCustomMenuItem(string.format(GetString(FURYSGUILDTOOLSET_COPY_TEXT), e.key), function() GT.Report:ShowCopy(e.key) end)
         ShowMenu(control)
     end,
 }
@@ -1645,7 +1645,7 @@ local function TraderTip(name, lines)
         head = string.format("%s: %s, %s.", name, info.spot, info.zone)
         if info.meters then head = head .. string.format(GetString(FURYSGUILDTOOLSET_ABOUT_M_FROM_THE_WAYSHRINE_YOU), info.meters) end
     else
-        head = name .. GetString(FURYSGUILDTOOLSET_WHERE_IT_STANDS_ISN_T_KNOWN)
+        head = string.format(GetString(FURYSGUILDTOOLSET_TRADER_WHERE_IT_STANDS_ISN_T_KNOWN), name)
     end
     table.insert(lines, 1, head)
     return table.concat(lines, "\n")
@@ -1655,7 +1655,7 @@ V.bids = {
     sort = "rank",
     columns = {
         { title = "#", width = 40, sort = "rank", tip = GetString(FURYSGUILDTOOLSET_ITS_PLACE_ON_YOUR_LIST_YOUR) },
-        { title = GetString(FURYSGUILDTOOLSET_TRADER_3), width = 210, sort = "label" },
+        { title = GetString(SI_GUILDHISTORYEVENTCATEGORY3), width = 210, sort = "label" },
         { title = GetString(FURYSGUILDTOOLSET_ZONE_2), width = 150, sort = "zone" },
         { title = GetString(FURYSGUILDTOOLSET_PLANNED), width = 120, sort = "planned", tip = GetString(FURYSGUILDTOOLSET_YOUR_OWN_AMOUNT_RIGHT_CLICK_A) },
         { title = GetString(FURYSGUILDTOOLSET_PLACED), width = 120, sort = "placed", tip = GetString(FURYSGUILDTOOLSET_THE_BID_THAT_IS_IN_FROM) },
@@ -1700,7 +1700,7 @@ V.bids = {
     cells = function(e)
         return { e.rank and tostring(e.rank) or "", e.label, e.key ~= "" and e.key or GetString(FURYSGUILDTOOLSET_UNKNOWN_2),
             e.planned > 0 and GoldCell(e.planned) or "|c" .. GT.Theme.HEX.MUTED .. "-|r", e.placed and GoldCell(e.placed) or "|c" .. GT.Theme.HEX.MUTED .. "-|r",
-            e.who or "", e.at and os.date("%a %H:%M", e.at) or "", (NOTE_COLOR[e.state] or "") .. e.note .. "|r" }
+            e.who or "", e.at and GT.Theme.OsDate("%a %H:%M", e.at) or "", (NOTE_COLOR[e.state] or "") .. e.note .. "|r" }
     end,
     tip = function(e)
         local lines = {}
@@ -1779,14 +1779,14 @@ function TraderWeek:TraderHistory(guildId, name)
     local parts = {}
     if h.wonAt then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_WON_HERE_AT), U.FormatGold(h.wonAt), ShortDate(h.wonWhen)) end
     if h.lostAt then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_LOST_HERE_AT), U.FormatGold(h.lostAt), ShortDate(h.lostWhen)) end
-    h.summary = #parts > 0 and (GetString(FURYSGUILDTOOLSET_YOUR_GUILD_S_BIDS) .. table.concat(parts, ", ") .. ".") or GetString(FURYSGUILDTOOLSET_YOUR_GUILD_S_BIDS_HERE_WERE)
+    h.summary = #parts > 0 and string.format(GetString(FURYSGUILDTOOLSET_YOUR_GUILD_S_BIDS_LIST), table.concat(parts, ", ")) or GetString(FURYSGUILDTOOLSET_YOUR_GUILD_S_BIDS_HERE_WERE)
     return h
 end
 
 V.history = {
     sort = "label",
     columns = {
-        { title = GetString(FURYSGUILDTOOLSET_TRADER_3), width = 210, sort = "label" },
+        { title = GetString(SI_GUILDHISTORYEVENTCATEGORY3), width = 210, sort = "label" },
         { title = GetString(FURYSGUILDTOOLSET_ZONE_2), width = 150, sort = "zone" },
         { title = GetString(FURYSGUILDTOOLSET_BIDS_2), width = 60, sort = "bids", tip = GetString(FURYSGUILDTOOLSET_BIDS_YOUR_GUILD_PLACED_THERE_IN) },
         { title = GetString(FURYSGUILDTOOLSET_WON_3), width = 60, sort = "won" },
@@ -1856,7 +1856,7 @@ function TraderWeek:AddTraderMenu(button)
             local name = info.name
             local onList = TB:PlanIndex(guildId, name) ~= nil
             local text = string.format("%s, %s%s", name, info.spot, info.meters and string.format(GetString(FURYSGUILDTOOLSET_M), info.meters) or "")
-            entries[#entries + 1] = { label = onList and (text .. GetString(FURYSGUILDTOOLSET_ON_YOUR_LIST_2)) or text, disabled = onList,
+            entries[#entries + 1] = { label = onList and string.format(GetString(FURYSGUILDTOOLSET_TRADER_ON_YOUR_LIST), text) or text, disabled = onList,
                 callback = function() TB:AddToPlan(guildId, name) end }
         end
         AddCustomSubMenuItem(zone, entries)
@@ -1925,7 +1925,7 @@ function TraderWeek:ViewNote(id)
         return string.format(GetString(FURYSGUILDTOOLSET_ONLY_ROWS_MATCHING_THE_SEARCH_BOX), VIEW_BY_ID[id].tip, search)
     end
     local parts = { VIEW_BY_ID[id].tip }
-    if USES_PERIOD[id] then parts[#parts + 1] = GetString(FURYSGUILDTOOLSET_PERIOD) .. self:PeriodText() .. "." end
+    if USES_PERIOD[id] then parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_PERIOD_TEXT), self:PeriodText()) end
     if view.detail then
         parts[#parts + 1] = string.format(GetString(FURYSGUILDTOOLSET_KEPT_FOR_THE_LAST_TRADER_WEEKS), DETAIL_WEEKS)
     elseif id == "days" or id == "hours" then
@@ -1983,7 +1983,7 @@ function TraderWeek:RegisterTab()
         local list = {
             viewButton,
             GuildButton(self, mf),
-            { label = GetString(FURYSGUILDTOOLSET_WHEN_2) .. (selected and ShortDate(selected) or GetString(FURYSGUILDTOOLSET_ALL_WEEKS)), filter = true,
+            { label = string.format(GetString(FURYSGUILDTOOLSET_WHEN_CHOICE), selected and ShortDate(selected) or GetString(FURYSGUILDTOOLSET_ALL_WEEKS)), filter = true,
               tip = function()
                   return string.format(GetString(FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEK_TO_SHOW), self.sv.keepWeeks)
               end, fn = function(button)
@@ -1991,7 +1991,7 @@ function TraderWeek:RegisterTab()
                 local allLabel = self:SelectedWeekLabel()
                 if selected then
                     local oldest = self:OldestWeekStart()
-                    allLabel = oldest and (GetString(FURYSGUILDTOOLSET_ALL_WEEKS_SINCE) .. ShortDate(oldest) .. ")") or GetString(FURYSGUILDTOOLSET_ALL_WEEKS)
+                    allLabel = oldest and string.format(GetString(FURYSGUILDTOOLSET_ALL_WEEKS_SINCE_DATE), ShortDate(oldest)) or GetString(FURYSGUILDTOOLSET_ALL_WEEKS)
                 end
                 AddCustomMenuItem(GT.Report.Pick(allLabel, not selected), function()
                     mf.weekOffset = -1
@@ -2008,7 +2008,7 @@ function TraderWeek:RegisterTab()
             end },
             { label = GetString(FURYSGUILDTOOLSET_POST_TOP_TEN),
               tip = function()
-                  return GetString(FURYSGUILDTOOLSET_PUT_THE_TOP_TEN_SELLERS) .. self:SelectedPeriodText() .. GetString(FURYSGUILDTOOLSET_BY_SOLD_FOR_IN_THE_GUILD)
+                  return string.format(GetString(FURYSGUILDTOOLSET_PUT_THE_TOP_TEN_SELLERS_IN_CHAT), self:SelectedPeriodText())
               end, fn = function(button)
                 local guilds = self:GetGuildsShown(mf)
                 if #guilds == 1 then
@@ -2050,7 +2050,7 @@ function TraderWeek:RegisterTab()
     GT.Report:RegisterTab({
         id = "trader",
             GetOffText = function() return GT:FeatureOffText(self.sv.enabled, GetString(FURYSGUILDTOOLSET_TRADER_AND_SALES_TRACKING)) end,
-        title = GetString(FURYSGUILDTOOLSET_TRADER_3),
+        title = GetString(SI_GUILDHISTORYEVENTCATEGORY3),
         about = {
             GetString(FURYSGUILDTOOLSET_SHOWS_WHAT_EACH_WEEK_S_GUILD),
             GetString(FURYSGUILDTOOLSET_VIEW_MEMBER_SALES_SHOWS_ONE_TRADER),
@@ -2103,7 +2103,7 @@ function TraderWeek:RegisterTab()
                 local current = f.period
                 local label = GetString(FURYSGUILDTOOLSET_THIS_WEEK_2)
                 for _, p in ipairs(PERIODS) do if p.id == current then label = p.label end end
-                buttons[#buttons + 1] = { label = GetString(FURYSGUILDTOOLSET_WHEN_2) .. label, tip = GetString(FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEKS_TO_COUNT), filter = true, fn = function(button)
+                buttons[#buttons + 1] = { label = string.format(GetString(FURYSGUILDTOOLSET_WHEN_CHOICE), label), tip = GetString(FURYSGUILDTOOLSET_PICK_WHICH_TRADER_WEEKS_TO_COUNT), filter = true, fn = function(button)
                     ClearMenu()
                     for _, p in ipairs(PERIODS) do
                         AddCustomMenuItem(GT.Report.Pick(p.label, p.id == current), function()

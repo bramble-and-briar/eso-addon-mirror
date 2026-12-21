@@ -4,6 +4,7 @@ local strings = {
     SI_AIF_PANEL_DESC             = "用于自定义技能图标与战斗界面的框架。",
     SI_AIF_SETTINGS_HEADER        = "设置",
     SI_AIF_GLOBAL_SETTINGS        = "所有角色使用相同设置",
+    SI_AIF_GLOBAL_SETTINGS_WARN   = "切换会将当前的刻印、基础图标和分辨率设置复制到目标配置。",
     SI_AIF_SCRIBING_ICONS         = "使用自定义刻印技能图标",
     SI_AIF_BASE_GAME_ICONS        = "替换基础游戏图标",
     SI_AIF_RESOLUTION             = "基础游戏图标分辨率",

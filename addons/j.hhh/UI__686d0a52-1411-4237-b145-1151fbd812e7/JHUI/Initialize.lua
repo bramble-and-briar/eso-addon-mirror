@@ -3,32 +3,20 @@ M.DefaultFrames={
 		ZO_PlayerAttributeHealth	="Player Health",
 		ZO_PlayerAttributeSiegeHealth="Siege Health",
 		ZO_PlayerAttributeMagicka	="Player Magicka",
---		"ZO_PlayerAttributeWerewolf",
 		ZO_PlayerAttributeStamina	="Player Stamina",
---		"ZO_PlayerAttributeMountStamina",
 		ZO_PlayerProgress			="Player Progress",
 		ZO_HUDEquipmentStatus		="Equipment Status",
 		ZO_SynergyTopLevelContainer	="Synergy",
 		JHUI_CompassAnchor			="Compass Frame",
 		-- Target follows the compass/boss stack.
 		ZO_ActionBar1			="Action Bar",
---		ZO_SmallGroupAnchorFrame	="Group Frame",	--Disabled at the time of solving the ZO_PlatformStyle update problem
---		"ZO_LargeGroupAnchorFrame1",
---		"ZO_LargeGroupAnchorFrame2",
---		"ZO_LargeGroupAnchorFrame3",
---		"ZO_LargeGroupAnchorFrame4",
---		"ZO_LargeGroupAnchorFrame5",
---		"ZO_LargeGroupAnchorFrame6",
 		ZO_FocusedQuestTrackerPanel	="Quest Tracker",
 		ZO_PlayerToPlayerAreaPromptContainer	="Player to Player prompt",
 		ZO_CenterScreenAnnounce		="Center Screen Announce",
 		ZO_HUDInfamyMeter			="Infamy Meter",
 		ZO_HUDTelvarMeter			="Telvar Meter",
---		ZO_ActiveCombatTips		="Combat tips",
---		"ZO_TutorialHudInfoTipKeyboard",
 		ZO_ObjectiveCaptureMeter	="Objective Capture Meter",
 		ZO_LootHistoryControl_Keyboard="Loot history",
---		ZO_LootHistoryControl_Gamepad	="Loot history",
 		ZO_RamTopLevel			="AvA Ram",
 		ZO_Subtitles			="Subtitles",
 		ZO_BuffDebuffTopLevelSelfContainerContainer1="Buff / Debuff",
@@ -47,25 +35,25 @@ local function applyPosition(c,a)
     c:ClearAnchors(); c:SetAnchor(a[1],GuiRoot,a[2],a[3],a[4])
 end
 local function scale(c,s) if c and c.SetScale and c:GetScale()~=s then c:SetScale(s) end end
-local function safe(fn) if fn then local ok,err=pcall(fn); if not ok and not M.lastError then M.lastError=err; if d then d("JH UI: "..tostring(err)) end end end end
+local function safe(fn,...) if fn then local ok,err=pcall(fn,...); if not ok and not M.lastError then M.lastError=err; if d then d("JH UI: "..tostring(err)) end end end end
 function M.ApplyLayout()
     if not M.Vars or (M.FrameEditor and M.FrameEditor.active) then return end
-    safe(function() M.AttributeWidth.Apply() end)
+    if not M.Vars.MyUI_AlternativeActive then safe(M.AttributeWidth and M.AttributeWidth.Apply) end
     safe(M.HideNativeAttributes)
     if JHUI_JoGroup and JHUI_JoGroup.savedVars then safe(JHUI_JoGroup.ApplyNativeFrames) end
     safe(M.ApplyTargetWidth)
     safe(M.ApplyCompassWidth)
     for _,name in ipairs(trackerNames) do scale(_G[name],0.8) end
     scale(ZO_PlayerToPlayerAreaPromptContainer,0.8)
-    safe(function() M.NPCInteraction.Apply() end)
-    safe(function() M.MyUIChatLayout.Apply() end)
+    safe(M.NPCInteraction and M.NPCInteraction.Apply)
+    safe(M.MyUIChatLayout and M.MyUIChatLayout.Apply)
     for name in pairs(M.DefaultFrames) do
-        if not (M.Vars.MyUI_AlternativeActive and (name=="ZO_PlayerAttributeHealth" or name=="ZO_PlayerAttributeMagicka" or name=="ZO_PlayerAttributeStamina")) and name~="ZO_FocusedQuestTrackerPanel" and name~="ZO_BattlegroundHUDFragmentTopLevelBattlegroundScoreHud" and name~="ZO_EndDunHUDTrackerContainer" then safe(function() applyPosition(_G[name],M.Vars[name]) end) end
+        if not (M.Vars.MyUI_AlternativeActive and (name=="ZO_PlayerAttributeHealth" or name=="ZO_PlayerAttributeMagicka" or name=="ZO_PlayerAttributeStamina")) and name~="ZO_FocusedQuestTrackerPanel" and name~="ZO_BattlegroundHUDFragmentTopLevelBattlegroundScoreHud" and name~="ZO_EndDunHUDTrackerContainer" then safe(applyPosition,_G[name],M.Vars[name]) end
     end
-    for _,name in ipairs({"ZO_ActiveCombatTips","ZO_LootHistoryControl_Gamepad"}) do safe(function() applyPosition(_G[name],M.Vars[name]) end) end
+    safe(applyPosition,ZO_ActiveCombatTips,M.Vars.ZO_ActiveCombatTips)
     local shared=ZO_HUDTrackers
-    if shared then safe(function() applyPosition(shared,M.Vars.MyUI_TrackerCombined) end)
-    else for _,name in ipairs(trackerNames) do safe(function() applyPosition(_G[name],M.Vars.MyUI_TrackerCombined) end) end end
+    if shared then safe(applyPosition,shared,M.Vars.MyUI_TrackerCombined)
+    else for _,name in ipairs(trackerNames) do safe(applyPosition,_G[name],M.Vars.MyUI_TrackerCombined) end end
     safe(M.InstallValues)
     safe(M.ApplyBossStackLayout)
 end
@@ -74,8 +62,10 @@ local function initialize()
     if account~="jh20405270" then return end
     EVENT_MANAGER:UnregisterForEvent("MyUIMoverInit",EVENT_PLAYER_ACTIVATED)
     M.Vars=ZO_SavedVars:NewAccountWide("MyUIMoverVars",1,nil,{})
+    M.Vars.MyUI_AlternativeActive=false -- runtime flag; never trust the previous session
     M.GamepadMode=M.IsGamepad()
     for _,fn in ipairs(M.modules) do safe(fn) end
+    safe(M.AttributeWidth and M.AttributeWidth.StartGuard)
     M.modulesReady=true
     safe(M.OnModulesReady)
     if SLASH_COMMANDS then SLASH_COMMANDS["/myuimover"]=function() M.StartMoveFramesFromChat() end end

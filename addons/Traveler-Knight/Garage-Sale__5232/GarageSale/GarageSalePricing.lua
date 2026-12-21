@@ -83,6 +83,7 @@ local function FromTTC(itemLink)
     if not (TamrielTradeCentrePrice and TamrielTradeCentrePrice.GetPriceInfo) then
         return nil
     end
+    -- pcall: this calls into another addon; a bug there shouldn't stop our posting run.
     local ok, info = pcall(TamrielTradeCentrePrice.GetPriceInfo, TamrielTradeCentrePrice, itemLink)
     if not ok or type(info) ~= "table" then return nil end
 
@@ -112,6 +113,7 @@ local function FromMM(itemLink)
     if not MasterMerchant or not MasterMerchant.isInitialized then return nil end
     if LibGuildStore and not LibGuildStore.guildStoreReady then return nil end
 
+    -- pcall: this calls into another addon; a bug there shouldn't stop our posting run.
     local ok, stats = pcall(MasterMerchant.itemStats, MasterMerchant, itemLink, false)
     if not ok or type(stats) ~= "table" then return nil end
     if not stats.avgPrice or stats.avgPrice <= 0 then return nil end
@@ -150,7 +152,7 @@ function P.Suggest(itemLink, stack, adjustPct)
     local total = math.max(1, math.floor(unit * stack + 0.5))
 
     -- If the market price is no better than vendoring it, don't bother listing.
-    local vendorUnit = GetItemLinkValue(itemLink) or 0
+    local vendorUnit = GetItemLinkValue(itemLink)
     if total <= vendorUnit * stack then
         return nil, string.format(
             "market price (~%dg total) is at or below vendor value (%dg); vendor it instead",

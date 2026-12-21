@@ -47,7 +47,7 @@ local START = {
 -- 1.0.15: this page is now "How it works" (last step of Start here, /fas guide).
 function AS.ShowStart()
     AS.Theme.StartPage(FurysAccountSync_StartHere,
-        AS.title .. " v" .. AS.version .. GetString(FURYSACCOUNTSYNC_SET_UP_ONE_ACCOUNT_AND_EVERY), START)
+        zo_strformat(GetString(FURYSACCOUNTSYNC_TITLE_VERSION_SET_UP_ONE_ACCOUNT), AS.title, AS.version), START)
     FurysAccountSync_StartHereTitle:SetText(GetString(FURYSACCOUNTSYNC_HOW_IT_WORKS))
 end
 
@@ -63,13 +63,13 @@ end
 local function StatusLine()
     local sv = AS.SV()
     local me = GetDisplayName()
-    if not sv.main then return me .. GetString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_3) end
-    if AS.IsMain() then return me .. GetString(FURYSACCOUNTSYNC_MAIN_ACCOUNT) end
+    if not sv.main then return zo_strformat(GetString(FURYSACCOUNTSYNC_ACCOUNT_NO_MAIN_ACCOUNT_CHOSEN_YET), me) end
+    if AS.IsMain() then return zo_strformat(GetString(FURYSACCOUNTSYNC_ACCOUNT_MAIN_ACCOUNT), me) end
     local mode = AS.AccountRecord().mode
-    local modeText = (mode == "auto" and GetString(FURYSACCOUNTSYNC_COPIES_BY_ITSELF_AT_LOGIN))
-                  or (mode == "ask" and GetString(FURYSACCOUNTSYNC_ASKS_AT_LOGIN_BEFORE_COPYING))
-                  or GetString(FURYSACCOUNTSYNC_COPIES_ONLY_WHEN_YOU_PRESS_APPLY)
-    return me .. GetString(FURYSACCOUNTSYNC_COPIES_FROM) .. sv.main .. "  -  " .. modeText
+    local id = (mode == "auto" and FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_BY_ITSELF)
+            or (mode == "ask" and FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ASKS)
+            or FURYSACCOUNTSYNC_ACCOUNT_COPIES_FROM_MAIN_ONLY_APPLY
+    return zo_strformat(GetString(id), me, sv.main)
 end
 
 local function FillCombo()
@@ -183,7 +183,7 @@ function AS.ButtonTip(control, which)
         elseif AS.IsMain() then
             text = GetString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THIS_IS_THE_2)
         elseif not sv.snapshot then
-            text = GetString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THERE_IS_NO) .. sv.main .. GetString(FURYSACCOUNTSYNC_TYPE_FAS_AND_PRESS_TAKE_SNAPSHOT_2)
+            text = zo_strformat(GetString(FURYSACCOUNTSYNC_GREYED_OUT_BECAUSE_THERE_IS_NO_SNAPSHOT), sv.main)
         else
             text = GetString(FURYSACCOUNTSYNC_COPIES_THE_MAIN_ACCOUNT_S_SETUP)
         end
@@ -290,7 +290,7 @@ function AS.SaveBuildFromWindow()
     if AS.SV().builds[name] and replaceArmed ~= name then
         replaceArmed = name
         button:SetText(GetString(FURYSACCOUNTSYNC_REPLACE_CLICK_AGAIN))
-        AS.Msg(GetString(FURYSACCOUNTSYNC_THERE_IS_ALREADY_A_BUILD_CALLED) .. name .. GetString(FURYSACCOUNTSYNC_PRESS_SAVE_BUILD_AGAIN_TO_REPLACE))
+        AS.Msg(string.format(GetString(FURYSACCOUNTSYNC_THERE_IS_ALREADY_A_BUILD_CALLED_NAME), name))
         return
     end
     replaceArmed = nil
@@ -321,7 +321,7 @@ function AS.ShowBuildText()
     edit:SetText(AS.BuildToText(chosenBuild))
     edit:SelectAll()
     edit:TakeFocus()
-    AS.Msg(GetString(FURYSACCOUNTSYNC_THE_TEXT_OF) .. chosenBuild .. GetString(FURYSACCOUNTSYNC_IS_IN_THE_BOX_AND_SELECTED))
+    AS.Msg(string.format(GetString(FURYSACCOUNTSYNC_THE_TEXT_OF_BUILD_IS_IN_THE_BOX), chosenBuild))
 end
 
 -- Adds the build whose text was pasted into the text box. A name that is taken gets a number.
@@ -342,7 +342,7 @@ function AS.AddBuildFromText()
     chosenBuild = final
     edit:SetText("")
     edit:LoseFocus()
-    AS.Msg(GetString(FURYSACCOUNTSYNC_ADDED_BUILD) .. final .. GetString(FURYSACCOUNTSYNC_FROM_TEXT_LOAD_BUILD_PUTS_IT))
+    AS.Msg(string.format(GetString(FURYSACCOUNTSYNC_ADDED_BUILD_FROM_TEXT), final))
     FillCombo()
 end
 

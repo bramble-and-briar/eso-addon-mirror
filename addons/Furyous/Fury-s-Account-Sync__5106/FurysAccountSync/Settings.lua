@@ -33,9 +33,7 @@ function AS.InitSettings()
 
     local controls = {
         { type = "description",
-          text = GetString(FURYSACCOUNTSYNC_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS) ..
-                 GetString(FURYSACCOUNTSYNC_AND_NOTHING_CHANGES_ON_AN_ACCOUNT) ..
-                 GetString(FURYSACCOUNTSYNC_START_HERE_WALKS_YOU_THROUGH_THE) },
+          text = GetString(FURYSACCOUNTSYNC_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS_PC_MATCH) },
         { type = "button", name = GetString(FURYSACCOUNTSYNC_START_HERE), width = "half",
           tooltip = GetString(FURYSACCOUNTSYNC_A_SHORT_GUIDE_THROUGH_THE_FIRST),
           func = function() AS.ShowWalkthrough() end },
@@ -45,8 +43,7 @@ function AS.InitSettings()
         { type = "description",
           text = function()
               if AS.OtherSyncActive() then
-                  return GetString(FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_TURNED_ON_2) ..
-                         GetString(FURYSACCOUNTSYNC_AFTER_EVERY_LOGIN_SO_NOTHING_IS)
+                  return GetString(FURYSACCOUNTSYNC_SYNCED_ACCOUNT_SETTINGS_IS_ON_SO_NOTHING)
               end
               return ""
           end },
@@ -56,9 +53,9 @@ function AS.InitSettings()
         { type = "description",
           text = function()
               if not sv.main then return GetString(FURYSACCOUNTSYNC_NO_MAIN_ACCOUNT_CHOSEN_YET_LOG) end
-              if AS.IsMain() then return GetString(FURYSACCOUNTSYNC_THIS_ACCOUNT) .. AS.Theme.Account(sv.main) .. GetString(FURYSACCOUNTSYNC_IS_THE_MAIN) end
-              return GetString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS) .. AS.Theme.Account(sv.main) .. GetString(FURYSACCOUNTSYNC_SNAPSHOT_2) ..
-                     (sv.snapshot and AS.When(sv.snapshot.time) or GetString(FURYSACCOUNTSYNC_NONE_YET)) .. "."
+              if AS.IsMain() then return zo_strformat(GetString(FURYSACCOUNTSYNC_THIS_ACCOUNT_ACCOUNT_IS_THE_MAIN), AS.Theme.Account(sv.main)) end
+              return zo_strformat(GetString(FURYSACCOUNTSYNC_THE_MAIN_ACCOUNT_IS_ACCOUNT_SNAPSHOT), AS.Theme.Account(sv.main),
+                     sv.snapshot and AS.When(sv.snapshot.time) or GetString(FURYSACCOUNTSYNC_NONE_YET))
           end },
         { type = "button", name = GetString(FURYSACCOUNTSYNC_MAKE_THIS_THE_MAIN),
           tooltip = GetString(FURYSACCOUNTSYNC_THE_ACCOUNT_YOU_RE_ON_BECOMES),
@@ -74,7 +71,7 @@ function AS.InitSettings()
               if not AS.IsMain() then return "" end
               local name = AS.MainCharName()
               if not name then return GetString(FURYSACCOUNTSYNC_MAIN_CHARACTER_NONE_YET_PRESS_TAKE) end
-              return GetString(FURYSACCOUNTSYNC_MAIN_CHARACTER) .. name .. GetString(FURYSACCOUNTSYNC_AUTOMATIC_SNAPSHOTS_ONLY_COME_FROM_THIS)
+              return zo_strformat(GetString(FURYSACCOUNTSYNC_MAIN_CHARACTER_NAME_AUTOMATIC_SNAPSHOTS), name)
           end },
         { type = "checkbox", name = GetString(FURYSACCOUNTSYNC_SAME_GAME_SETTINGS_ON_ALL_THIS),
           tooltip = GetString(FURYSACCOUNTSYNC_THE_GAME_KEEPS_ITS_SETTINGS_PER),
@@ -137,8 +134,8 @@ function AS.InitSettings()
 
     for _, p in ipairs(AS.PANELS) do
         controls[#controls + 1] = {
-            type = "checkbox", name = GetString(FURYSACCOUNTSYNC_SETTINGS_2) .. p.name,
-            tooltip = GetString(FURYSACCOUNTSYNC_EVERYTHING_ON_THE_GAME_S) .. p.name .. GetString(FURYSACCOUNTSYNC_SETTINGS_PAGE),
+            type = "checkbox", name = zo_strformat(GetString(FURYSACCOUNTSYNC_SETTINGS_PAGE_NAME), p.name),
+            tooltip = zo_strformat(GetString(FURYSACCOUNTSYNC_EVERYTHING_ON_THE_GAME_S_PAGE_SETTINGS), p.name),
             getFunc = function() return sv.what.panels[p.key] end,
             setFunc = function(v) sv.what.panels[p.key] = v; AS.RefreshWindow() end,
         }
@@ -204,7 +201,7 @@ function AS.InitSettings()
         text = function()
             local names = AS.UndoNames()
             if #names == 0 then return GetString(FURYSACCOUNTSYNC_UNDO_ONE_ADDON_NOTHING_HAS_BEEN) end
-            return GetString(FURYSACCOUNTSYNC_UNDO_ONE_ADDON_THIS_ACCOUNT_CAN) .. table.concat(names, ", ") .. "."
+            return zo_strformat(GetString(FURYSACCOUNTSYNC_UNDO_ONE_ADDON_THIS_ACCOUNT_CAN_UNDO), table.concat(names, ", "))
         end,
     }
     controls[#controls + 1] = {
@@ -231,9 +228,7 @@ function AS.InitSettings()
             local added = {}
             for name in pairs(sv.extra) do added[#added + 1] = name end
             table.sort(added)
-            local text = GetString(FURYSACCOUNTSYNC_ADDON_SETTINGS_COPIES_THE_ADDONS_THIS) ..
-                GetString(FURYSACCOUNTSYNC_YOU_CAN_ADD_ONE_HERE_BY) ..
-                GetString(FURYSACCOUNTSYNC_SO_ONLY_ADD_ADDONS_THAT_HOLD)
+            local text = GetString(FURYSACCOUNTSYNC_ADDON_SETTINGS_COPIES_THE_ADDONS_THIS_ADDON)
             if not sv.main then
                 text = text .. GetString(FURYSACCOUNTSYNC_CHOOSE_A_MAIN_ACCOUNT_FIRST)
             elseif #found > 0 then
@@ -252,7 +247,7 @@ function AS.InitSettings()
         setFunc = function(text)
             if zo_strtrim(text) == "" then return end
             local ok, why = AS.AddExtra(text)
-            if ok then AS.Msg(zo_strtrim(text) .. GetString(FURYSACCOUNTSYNC_IS_NOW_COPIED_WITH_THE_OTHER)) else AS.Msg(why) end
+            if ok then AS.Msg(string.format(GetString(FURYSACCOUNTSYNC_SV_IS_NOW_COPIED_WITH_THE_OTHER_ADDON), zo_strtrim(text))) else AS.Msg(why) end
             AS.RefreshWindow()
         end,
     }
@@ -318,9 +313,7 @@ function AS.InitSettings()
     controls[#controls + 1] = { type = "header", name = GetString(FURYSACCOUNTSYNC_WINDOWS_TOOLS), tip = GetString(FURYSACCOUNTSYNC_COPY_ADDON_SETTINGS_WITH_THE_GAME) }
     controls[#controls + 1] = {
         type = "description",
-        text = GetString(FURYSACCOUNTSYNC_A_SEPARATE_WINDOWS_TOOL_COPIES_ADDON) ..
-               GetString(FURYSACCOUNTSYNC_FOR_AN_ACCOUNT_OR_AREN_T) ..
-               GetString(FURYSACCOUNTSYNC_CHANGE_NEVER_COPIES_ADDON_DATA_AND),
+        text = GetString(FURYSACCOUNTSYNC_A_SEPARATE_WINDOWS_TOOL_COPIES_ADDON_SETTINGS),
     }
     controls[#controls + 1] = {
         type = "button", name = GetString(FURYSACCOUNTSYNC_GET_THE_WINDOWS_TOOLS),

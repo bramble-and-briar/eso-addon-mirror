@@ -1,7 +1,7 @@
 ## Title: ESO Maxx
-## Description: Experimental quest and waypoint map flares and compass cues.
+## Description: Quest, waypoint and position flare visibility aids.
 ## Author: MaxxData
-## Version: 0.14.0-poc
+## Version: 0.18.0-poc
 ## APIVersion: 101051
 ## DependsOn: LibHarvensAddonSettings
 ## SavedVariables: ESOMaxxSavedVariables

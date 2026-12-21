@@ -17,7 +17,7 @@
 -- Placed at the load where the part is on (game/Parts, Parts.trader); off, the tabs keep the game's own buttons.
 -- Where no screen opens either action shows the item's card: from a results row the place handed over gives
 -- { total, stack } of that listing, which the card words as its "Here:" line. An item the facts hold nothing of has
--- neither: one line says so.
+-- neither: he is told so (the card's refusal, features/item/Card.lua), and one line says so.
 --
 -- On the results both are in sight with a listing under the cursor and no scan and no page turning under way; on a
 -- tab with an item under its cursor.

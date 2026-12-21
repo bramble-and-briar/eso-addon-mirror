@@ -98,14 +98,8 @@ end
 
 -- Item name colored by quality (falls back to plain text).
 local function ColoredName(link)
-    local name = GetItemLinkName(link)
-    if SI_TOOLTIP_ITEM_NAME then
-        name = zo_strformat(SI_TOOLTIP_ITEM_NAME, name)
-    end
-    local ok, colored = pcall(function()
-        return GetItemQualityColor(GS.ItemQuality(link)):Colorize(name)
-    end)
-    return name, (ok and colored) or name
+    local name = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(link))
+    return name, GetItemQualityColor(GS.ItemQuality(link)):Colorize(name)
 end
 
 local function ItemIcon(link)
@@ -226,11 +220,9 @@ local function FillItemRow(row, e)
     local stack = held and held.maxStack or 1
     local splitSize, source = GS.EffectiveSplit(rule)
     local size, count = GS.PlanListing(stack, splitSize)
-    local ok, price, info = pcall(GS.Pricing.Suggest, e.link, size, rule.adjustPct)
+    local price, info = GS.Pricing.Suggest(e.link, size, rule.adjustPct)
     local sub
-    if not ok then
-        sub = "price error: " .. tostring(price)
-    elseif price then
+    if price then
         if count > 1 then
             sub = string.format("%d listings of x%d at %dg each (%.1fg ea) [%s -%d%%]",
                 count, size, price, info.unit, info.source, info.discountPct)
@@ -296,10 +288,8 @@ local function Create()
     if DT_HIGH and win.SetDrawTier then win:SetDrawTier(DT_HIGH) end
     win:SetHidden(true)
 
-    -- Background (best effort; the window still works without it).
-    local okBG, bg = pcall(WINDOW_MANAGER.CreateControlFromVirtual, WINDOW_MANAGER,
-        "GarageSaleWindowBG", win, "ZO_DefaultBackdrop")
-    if okBG and bg then bg:SetAnchorFill(win) end
+    local bg = WINDOW_MANAGER:CreateControlFromVirtual("GarageSaleWindowBG", win, "ZO_DefaultBackdrop")
+    bg:SetAnchorFill(win)
 
     UI.title = NewLabel("GarageSaleWindowTitle", win, "ZoFontWinH2", 500, 30)
     UI.title:SetAnchor(TOPLEFT, win, TOPLEFT, PAD, 10)
@@ -479,33 +469,16 @@ function UI.Refresh()
     if GS.RefreshInventoryMarkers then GS.RefreshInventoryMarkers() end
 end
 
+-- Note: there's no mouse cursor unless a UI screen (inventory, guild store...)
+-- is open, so open the window from one of those.
 function UI.Show()
-    if not UI.window then
-        local ok, err = pcall(Create)
-        if not ok then
-            UI.window = nil
-            GS.Log("error", "couldn't create the marked-items window: %s", tostring(err))
-            return
-        end
-    end
+    if not UI.window then Create() end
     UI.Refresh()
     UI.window:SetHidden(false)
-    -- Outside the guild store / inventory there's no mouse cursor by default;
-    -- ask the scene manager to show the window as a top-level UI so it appears.
-    local inUIMode = SCENE_MANAGER and SCENE_MANAGER.IsInUIMode and SCENE_MANAGER:IsInUIMode()
-    UI.usedTopLevel = false
-    if not GS.tradingHouseOpen and not inUIMode and SCENE_MANAGER and SCENE_MANAGER.ShowTopLevel then
-        UI.usedTopLevel = pcall(SCENE_MANAGER.ShowTopLevel, SCENE_MANAGER, UI.window)
-    end
 end
 
 function UI.Hide()
-    if not UI.window or UI.window:IsHidden() then return end
-    UI.window:SetHidden(true)
-    if UI.usedTopLevel and SCENE_MANAGER and SCENE_MANAGER.HideTopLevel then
-        pcall(SCENE_MANAGER.HideTopLevel, SCENE_MANAGER, UI.window)
-    end
-    UI.usedTopLevel = false
+    if UI.window then UI.window:SetHidden(true) end
 end
 
 function UI.Toggle()

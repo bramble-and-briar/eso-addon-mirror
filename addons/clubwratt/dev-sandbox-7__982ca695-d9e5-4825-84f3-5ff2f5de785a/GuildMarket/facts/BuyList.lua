@@ -40,7 +40,9 @@
 --                        it keeps them); one whose seller is the purchase's and fits; the entry in hand that does not
 --                        fit (the name or end the trader gives is not proven the one kept: the round bought it for
 --                        that entry); one that keeps no seller and fits. One that knows its end before one that
---                        does not
+--                        does not. Where none is of the five values, the entry in hand of its item, kind, guild
+--                        and stack priced above the purchase (the round found its listing gone and bought a cheaper
+--                        one for it: features/handoff's seek.cheaper)
 --   BuyList.Remove(place)
 --   BuyList.Count()
 --   BuyList.Read(place) -> item, kind, guildId, price, stack, each, at       1 is the newest; each = price / stack.
@@ -346,7 +348,7 @@ end
 
 -- The ranks of an entry alike in the five values to a purchase, highest first (0: it is not the one); an entry
 -- that knows its end ranks one above its like that does not.
-local FIT = { hand = 6, seller = 4, handAlike = 3, unnamed = 1 }
+local FIT = { hand = 6, seller = 4, handAlike = 3, unnamed = 1, handDearer = 0.5 }
 
 local function Fit(text, hour, seller)
   local h, s = Hour(text), SellerText(text)
@@ -362,16 +364,25 @@ local function Fit(text, hour, seller)
   return fits and FIT.unnamed + known or 0
 end
 
+-- Whether the text is the entry in hand, of the item, kind, guild and stack, priced above the purchase.
+local function Dearer(text, item, kind, guildId, stack, price)
+  local kept = Get5(text, 11 + Form(text))
+  return text == hand and kept > price and Same(text, item, kind, guildId, stack, kept)
+end
+
 function BuyList.Bought(item, kind, guildId, stack, price, ends, seller)
   local hour = ends and Saved.Hours(ends) or 0
   local best, most = nil, 0
   for place = 1, #list do
     local text = At(place)
+    local rank = 0
     if Same(text, item, kind, guildId, stack, price) then
-      local rank = Fit(text, hour, seller)
-      if rank > most then
-        best, most = place, rank
-      end
+      rank = Fit(text, hour, seller)
+    elseif Dearer(text, item, kind, guildId, stack, price) then
+      rank = FIT.handDearer
+    end
+    if rank > most then
+      best, most = place, rank
     end
   end
   return best

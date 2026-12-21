@@ -8,7 +8,7 @@ local T = addon.engine
 -- an objective, or a line of dialogue depending on where they appear.
 local cache, slots, nextSlot = {}, {}, 1
 local function TranslateLine(line, context)
-	local key = context .. "\n" .. line
+	local key = T.PlayerNames.revision .. context .. "\n" .. line
 	if cache[key] then return cache[key] end
 	local result = addon.TranslateUILine(line, context)
 	if #line <= 512 then
@@ -57,7 +57,7 @@ end
 
 local function Apply(label, source, display, context)
 	if source == display or label:GetText() ~= source or addon.IsSecureUI() then return end
-	applied[label] = { source = source, display = display, context = context }
+	applied[label] = { source = source, display = display, context = context, revision = T.PlayerNames.revision }
 	SetDisplay(label, display, context)
 end
 
@@ -101,12 +101,41 @@ local function TranslatePart(job)
 	end
 end
 
+local function IdentityValue(label, source)
+	-- Unnamed gamepad rows may carry identity data on their parent. Only
+	-- exempt the matching field, not inventory text in the same panel.
+	local control = label
+	for _ = 1, 2 do
+		if not control then break end
+		local data = control.data
+		if type(data)=="table" and (data.displayName==source or data.characterName==source
+			or data.playerName==source or data.onlineId==source or data.onlineID==source
+			or data.accountName==source or data.gamertag==source) then return true end
+		control = control:GetParent()
+	end
+end
+
 local function UpdateLabel(label, context)
 	local source = label:GetText()
 	local previous = applied[label]
-	if previous and previous.display == source then return end
+	if type(source)~="string" then return end
+	if IdentityValue(label, source) then applied[label]=nil; return end
+	if previous and previous.display == source then
+		if IdentityValue(label, previous.source) then
+			applied[label] = nil
+			SetDisplay(label, previous.source, context)
+			return
+		end
+		if previous.revision == T.PlayerNames.revision then return end
+		previous.revision = T.PlayerNames.revision
+		-- The game may identify a player after the tooltip was measured.
+		-- Only revisit affected rows and never overwrite a recycled label.
+		if T.PlayerNames.Mask(previous.source, "ui", function() return "" end) == previous.source then return end
+		source = previous.source
+		SetDisplay(label, source, context)
+	end
 	applied[label] = nil
-	if type(source) ~= "string" or #source > 16384 or not source:find("[A-Za-z]") or not T.IsValidUTF8(source) then return end
+	if #source > 16384 or not source:find("[A-Za-z]") or not T.IsValidUTF8(source) then return end
 	if #source > 512 then
 		for _, job in ipairs(jobs) do
 			if job.label == label and job.source == source then return end
@@ -203,8 +232,7 @@ local function SkipBranch(name, kind)
 	if name:find("PlayerMarker", 1, true) or name:find("PlayerPin", 1, true)
 		or name:find("GroupPin", 1, true) or name:find("GroupMemberPin", 1, true)
 		or name:find("GroupLeaderPin", 1, true) then return true end
-	return kind == CT_EDITBOX or kind == CT_TEXTBUFFER or name:match("DisplayName$")
-		or name:match("CharacterName$") or name:match("PlayerName$") or name:match("AccountName$")
+	return kind == CT_EDITBOX or kind == CT_TEXTBUFFER or T.PlayerNames.IsField(name)
 		or name:match("GuildName$") or name:match("QuestContainerAssisted$")
 end
 

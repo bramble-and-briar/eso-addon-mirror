@@ -1,11 +1,11 @@
 -- ShoppingRows: the Market's rows while its Shopping List tick is on: one row for each item of the active Shopping
 -- List that a scan, a search or a sale has shown (ShoppingList.Items), whether a listing of it stands now or not, in
--- the list's order; with words, only the items whose name holds every word (Names.Match). The other filters are not
--- applied (the tick is alone: ui/Views.lua). A row is the item's number, as a Market row is. Its figures are the
+-- the list's order. No filter is applied, the words neither (the tick is alone: ui/Views.lua). A row is the item's
+-- number, as a Market row is. Its figures are the
 -- item's own (Figures.Of) made as the row is worded, into one record of the reading's columns at slot 1, so the
 -- Market words it with the cells it words a reading's row with; nothing is kept for a row.
 --
---   Rows.Read(rows, words, sort, order) -> n, entries, unknown   hands the table the rows; n of them, of the
+--   Rows.Read(rows, sort, order) -> n, entries, unknown   hands the table the rows; n of them, of the
 --                                 list's entries, of which `unknown` meet no item yet; in the order of the
 --                                 Market's column `sort` ("name": by name, MarketByName; another that has a figure:
 --                                 that figure, as the Market's reading orders by it, MarketByFigure), "up" or
@@ -18,7 +18,6 @@
 --                                 the item's first, to name it by). The same
 --                                 table at every call, filled anew (Figures.Of keeps its own memo of the item)
 local GM = GuildMarket
-local Names = GM.Names
 local Figures = GM.Figures
 local ShoppingList = GM.ShoppingList
 local Items = GM.Items
@@ -35,7 +34,6 @@ local COLUMNS = { kind = "repKind", level = "level", quality = "quality", each =
 
 local listed = {}               -- the items of the list a scan has shown, by place: Read's scratch
 local held = {}                 -- by item: true where a row of the last Read is of it
-local matched, isMatch = {}, {} -- scratch of a Read with words
 local R = {}
 for column in pairs(COLUMNS) do
   R[column] = { 0 }
@@ -58,28 +56,13 @@ local SORTS = { conf = Figure("conf"), count = Figure("count"), sells = Figure("
   age = Figure("put", true, -1), price = Figure("repEach", true), profit = Figure("margin", true),
   percent = Figure("percent", true), seen = Figure("seenAt", true) }
 
-function Rows.Read(rows, words, sort, order)
+function Rows.Read(rows, sort, order)
   for item in pairs(held) do
     held[item] = nil
   end
-  for item in pairs(isMatch) do
-    isMatch[item] = nil
-  end
-  local filtered = words ~= nil and words ~= ""
-  if filtered then
-    for i = 1, Names.Match(words, matched) do
-      isMatch[matched[i]] = true
-    end
-  end
-  local count, entries, unknown = ShoppingList.Items(listed)
-  local n = 0
-  for i = 1, count do
-    local item = listed[i]
-    if not filtered or isMatch[item] then
-      held[item] = true
-      n = n + 1
-      listed[n] = item          -- (n is never past i: the list is narrowed in place)
-    end
+  local n, entries, unknown = ShoppingList.Items(listed)
+  for i = 1, n do
+    held[listed[i]] = true
   end
   for i = #listed, n + 1, -1 do
     listed[i] = nil

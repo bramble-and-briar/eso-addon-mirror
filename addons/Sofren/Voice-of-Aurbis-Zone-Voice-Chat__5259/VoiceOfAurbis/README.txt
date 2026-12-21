@@ -30,9 +30,6 @@ Installation Instructions
 
     Once downloaded, place the VoiceOfAurbis folder into "Documents\Elder Scrolls Online\live\AddOns\"
     Make sure LibAddonMenu-2.0 is also installed in your AddOns folder (required dependency).
-    Run aurbis_bridge.py from the AddOns folder. (This requires having Python installed on your machine. See requirements above.)
-    First run will prompt you for your SavedVariables file path and bridge code (a bot will DM you this bridge code on the Discord server). These are saved to config.json next to the bridge, which is created in the same folder once everything is filled out.
-    You will also be given a Discord invite link and asked if you'd like to open it in your browser. If you feel uncomfortable about a script opening a browser link, the invite is also displayed in plain text to copy and paste (highlight and right-click in Windows to copy).
 
 
 In-game
@@ -40,6 +37,11 @@ In-game
     Log into ESO and enable "Voice of Aurbis".
     Open the addon settings.
     Toggle Enable Automatic ReloadUI if you want the UI to reload immediately on zone changes, flushing SavedVariables to disk right away. This is on by default. If disabled, the bridge (aurbis_bridge.py) relies on ESO’s background autosave (which may take several minutes). You can still use /reloadui any time to force the bridge to update properly.
+    Expand the Bridge Code submenu, follow the instructions there to receive the code, and input it into the text input box within the menu. Afterward, click the Reload UI button to save changes.
+    If you don't want to manually type in the Discord invite link, you can also open the link any time from the aurbis_bridge.py script. You will see errors due to not yet having a bridge code, but it shouldn't affect anything.
+    Check the addon settings and Bridge Code submenu one more time. If your bridge status now says "configured," you may proceed to the next step.
+    Ensure you're in the "Enable Voice" voice channel on the Discord server, then run aurbis_bridge.py from the AddOns folder. (This requires having Python installed on your machine. See requirements above.)
+    Enjoy voice chat!
 
 
 Review of Main Features

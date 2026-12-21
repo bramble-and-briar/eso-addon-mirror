@@ -63,7 +63,7 @@ local function registerMenu()
     if lam and lam.RegisterAddonPanel and lam.RegisterOptionControls then
         lam:RegisterAddonPanel(NAME.."Options", {
             type="panel", name="JH UI", displayName="JH UI",
-            author="Satuve, j.hhh", version="1.0.57", registerForRefresh=true,
+            author="Satuve, j.hhh", version="1.0.68", registerForRefresh=true,
             registerForDefaults=true,
         })
         local options = {{

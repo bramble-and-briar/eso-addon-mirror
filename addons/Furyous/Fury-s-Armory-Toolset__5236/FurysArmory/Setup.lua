@@ -264,7 +264,7 @@ local function BaseLines(base, early)
     local both = not early and BothSource(base)
     local mundusOk = early or #(base.mundus or {}) == 0 or MundusKey(A.LiveMundus()) == MundusKey(base.mundus)
     if live == base.curse then
-        out[#out + 1] = { key = "curse", done = true, text = zo_strformat(GetString(FURYSARMORY_SETUP_L_CURSE_OK), curseName) }
+        out[#out + 1] = { key = "curse", done = true, text = zo_strformat(GetString(SI_ARMORY_CURSE_TYPE_LABEL), curseName) }
     else
         local src = both or CurseSource(base.curse)
         if src then
@@ -288,7 +288,7 @@ local function BaseLines(base, early)
     if not early then
         local want = A.MundusText(base.mundus)
         if mundusOk then
-            out[#out + 1] = { key = "mundus", done = true, text = zo_strformat(GetString(FURYSARMORY_SETUP_L_MUNDUS_OK), want) }
+            out[#out + 1] = { key = "mundus", done = true, text = zo_strformat(GetString(SI_ARMORY_MUNDUS_STONE_LABEL), want) }
         elseif both then
             out[#out + 1] = { key = "mundus", src = both, text = zo_strformat(GetString(FURYSARMORY_SETUP_L_MUNDUS_LOAD), want, both) }
         else

@@ -15,10 +15,12 @@
 --                 seenWithin  seconds: only what was last seen standing that lately
 --                 fresh       true: only an item whose listing that stands for it is likely still there at the
 --                             reading's clock (engine/Relevance's Relevant: Still.There)
---                 categories  a list of names of Figures.CATEGORIES: only those
+--                 categories  a list of names of Figures.CATEGORIES: only those (an empty list: none)
 --                 filed       a table by facts/Answers' filing code, true for each taken: only items a trader's
---                             Browse tab files so (Figures' `filed`); an item whose filing was never asked is held
---                             to `categories` instead, as the nearest the facts can say
+--                             Browse tab files so (Figures' `filed`); an item whose filing was never asked, or that
+--                             the game's own test files nowhere (Answers.NOWHERE: every consumable, whose test
+--                             takes nothing, tradinghousecategories_shared.lua:677-688; a tabard, which has none),
+--                             is held to `categories` instead, as the nearest the facts can say
 --                 takes       takes(item, F): false leaves out an item whose figures the rest passed (a trader's
 --                             search's quality, level and price, features/market): asked of a candidate's record
 --                             alone, never in the pass
@@ -37,9 +39,12 @@
 --     wait, fast, scalp, count, units, traders, lowEach, lowTrader, put, seenAt, soonest, seen, known, outside,
 --     outsideFits: each the field of that name of Figures' record, copied as the row was made.
 --     R.now       the clock of the ask: what the cells' ages and colours, and the filters by time, read
---     R.unmade    how many items the pass met that were never made or stale and that this reading did not take:
---                 above 0 the rows are true and the order may be short of items; the index is asked to make
---                 them and says "index settled" when it has
+--     R.unmade    how many items the pass met that were never made or marked by an event and that this reading
+--                 did not take: above 0 the rows are true and the order may be short of items; the index is
+--                 asked to make them and says "index settled" when it has
+--     R.hinted    how many items the pass met whose numbers are hints (kept from before the UI load and not
+--                 trusted, or made under versions that moved since): ordered by those numbers like any, and
+--                 made anew by the index, which says "index settled" when it has
 --     R.matched   how many items passed the filters by their codes
 --     R.passes    how many times the index was passed
 --     R.failed    true where a step of the reading threw: the taker is told once more, R.pending false, and the
@@ -54,6 +59,16 @@
 --                                 that changed. Returns the item's position; nothing where it has no row. A
 --                                 reading still under way makes no second row of it. No garbage once warm
 --   Readings.Begin(caller, job)   for the other readings of the engine: cancels the caller's reading and adds `job`
+--   Readings.Matcher(spec [, M]) -> M   one item at a time held to a Market spec's filters and words (its sort,
+--                                 limit, first and bare aside): a mark a page draws (features/market's saved
+--                                 searches). M is filled again where it is handed back; the words' items are not
+--                                 walked, so an item met after it was made is held to them all the same
+--   Readings.Matches(M, item, now) -> taken, unfiled   whether a reading of that spec would take the item, by its
+--                                 figures made now (Figures.Of). Its name and its category are held first, from the
+--                                 name and the kept answers alone, so an item they leave out is never made.
+--                                 unfiled: true where its name passed, the spec files by a trader's Browse tab
+--                                 (`filed`) and the item's filing was never asked: held to `categories` meanwhile, as
+--                                 a reading holds it, and worth asking about (the reading's `bare`)
 --
 -- The three steps (docs/ARCHITECTURE.md, section 5), after the numbers kept from before the UI load are read back
 -- (IndexKept.Read: the first reading of a UI load, a few steps) and, for a reading by name, the names ranked
@@ -61,7 +76,8 @@
 -- By name the code is the item's rank, which is the figure itself: a row is ordered by it, and an item named since
 -- the ranks were made takes its rank as its row is made (NameOrder.Place; Readings.Replace too):
 --   1. One pass of the index: numbers only. The limit + SLACK best by the sort's code are kept (a heap, the
---      lesser item number first among equal codes), and up to STALE_MOST items never made or stale beside them.
+--      lesser item number first among equal codes), and up to STALE_MOST items never made or marked beside them
+--      (an item whose numbers are hints competes by them, and is counted in R.hinted).
 --   2. The candidates are made with Figures.Of in the order of their codes; one that no longer passes is dropped;
 --      each row is put at the place its true figure gives it (so a row whose figure moved it is re-placed), and
 --      the first screen is told as soon as it stands, while R.pending says the order is not final.
@@ -106,6 +122,7 @@ local floor = math.floor
 local jobOf = {}          -- caller -> the job of its reading
 local held = {}           -- caller -> its Market reading's state
 local CODE, SLOT = GM.Categories.CODE, GM.Categories.SLOT
+local NOWHERE = GM.Answers.NOWHERE
 
 function Readings.Cancel(caller)
   local job = jobOf[caller]
@@ -177,7 +194,7 @@ end
 -- first + i where no list is given. From M.passI on, looking at the clock after each item: true once the stretch is
 -- passed, false where the deadline came first (M.passI is then the next item's place).
 local function PassOver(M, page1, page2, page3, n, first, items, deadline, page4, filing)
-  local ok, catOk, seenFrom, epoch, fileOk = M.ok, M.slotOk, M.seenFrom, M.epoch, M.fileOk
+  local ok, catOk, seenFrom, epoch, trusted, fileOk = M.ok, M.slotOk, M.seenFrom, M.epoch, M.trusted, M.fileOk
   local codes = M.page == 1 and page1 or M.page == 2 and page2 or M.page == 3 and page3 or page4
   local div, mod, turned = M.div, M.mod, M.turned
   local boundKey, boundItem, hKey, hItem = M.boundKey, M.boundItem, M.hKey, M.hItem
@@ -193,12 +210,16 @@ local function PassOver(M, page1, page2, page3, n, first, items, deadline, page4
       bareLeft, R.bareCount = bareLeft - 1, R.bareCount + 1
       R.bare[R.bareCount] = item
     end
-    local stale = flags % 4 >= 2 or flags % 2 == 0 or floor(page2[i] / EPOCH_AT) ~= epoch
-    if stale and firstPass then
-      Stale(M, item)
+    if firstPass then
+      local e = floor(page2[i] / EPOCH_AT)
+      if flags % 4 >= 2 or flags % 2 == 0 then
+        Stale(M, item)
+      elseif e ~= epoch and e ~= trusted then
+        R.hinted = R.hinted + 1
+      end
     end
     local placed
-    if filed > 1 then
+    if filed > 1 and filed <= NOWHERE then         -- (NOWHERE + 1, filed nowhere: by its category)
       placed = fileOk[filed - 1] == true
     else
       placed = not catOk or catOk[floor(n1 / 256) % 16]
@@ -233,7 +254,7 @@ end
 local function Pass(M, deadline)
   if not M.passP then
     M.passP, M.passI, M.size, M.matched = 1, 1, 0, 0
-    M.epoch = Index.Epoch()
+    M.epoch, M.trusted = Index.Epoch()
     if M.words then
       local w1, w2, w3, w4, w5 = M.w1, M.w2, M.w3, M.w4, M.w5
       local _, _, _, P4 = Index.Pages()
@@ -288,9 +309,10 @@ local function Pass(M, deadline)
   return true
 end
 
--- Whether the item's category passes: its filing where it was asked and a filing is asked for, else its category.
+-- Whether the item's category passes: its filing where it was asked, a filing is asked for and the game files it
+-- somewhere, else its category.
 local function Placed(M, F)
-  if M.fileOk and F.filed > 0 then
+  if M.fileOk and F.filed > 0 and F.filed ~= NOWHERE then
     return M.fileOk[F.filed] == true
   end
   return not M.catOk or M.catOk[F.category] == true
@@ -425,7 +447,7 @@ local function Step(job, deadline)
       return false
     end
   end
-  if R.unmade > 0 then
+  if R.unmade > 0 or R.hinted > 0 then
     Index.Sweep()
   end
   Rows.Done(R)
@@ -465,7 +487,7 @@ local function Filters(M, spec, now)
       and (not M.fast or flags % 64 >= Index.FAST) and (not M.scalp or flags % 128 >= Index.SCALP)
   end
   M.catOk, M.slotOk = nil, nil
-  if spec.categories and #spec.categories > 0 then
+  if spec.categories then
     for code in pairs(M.cats) do
       M.cats[code] = false
     end
@@ -506,7 +528,7 @@ function Readings.Market(caller, spec, changed, quiet)
   M.staleCount, M.staleAt, M.boundKey, M.boundItem, M.toldFirst, M.passP = 0, 1, nil, nil, false, nil
   local R = M.R
   Rows.Clear(R, down, changed)
-  R.unmade, R.matched, R.passes, R.failed, R.now = 0, 0, 0, false, now
+  R.unmade, R.hinted, R.matched, R.passes, R.failed, R.now = 0, 0, 0, 0, false, now
   M.bareMost, R.bareCount, R.bare = spec.bare or 0, 0, R.bare or {}
   Readings.Begin(caller, M.job)
   return R
@@ -553,6 +575,28 @@ function Readings.Replace(caller, item)
   end
   Rows.Tell(R)
   return placed
+end
+
+local place = { filed = 0, category = 0 }   -- Matches' scratch: an item's place, as Placed reads it off F
+
+function Readings.Matcher(spec, M)
+  M = M or { ok = {}, cats = {}, slots = {}, patterns = {}, R = { now = 0 } }
+  Filters(M, spec, Clock.Seconds())
+  M.patternCount = Names.Patterns(spec.words or "", M.patterns)
+  return M
+end
+
+function Readings.Matches(M, item, now)
+  if M.patternCount > 0 and not Names.Holds(M.patterns, M.patternCount, item) then
+    return false
+  end
+  place.category, place.filed = Figures.Place(item)
+  local unfiled = M.fileOk ~= nil and place.filed == 0
+  if not Placed(M, place) then
+    return false, unfiled
+  end
+  M.R.now = now
+  return Passes(M, Figures.Of(item, now), item), unfiled
 end
 
 GM.Readings = Readings

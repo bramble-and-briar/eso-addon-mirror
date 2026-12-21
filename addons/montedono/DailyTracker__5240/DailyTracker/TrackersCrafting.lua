@@ -121,7 +121,7 @@ local function SnapshotSkillLinesAndPassives(charRec)
     skills.lines = skills.lines or {}
 
     local playerClassId = GetUnitClassId("player")
-    local numClassLines = GetNumSkillLines(SKILL_TYPE_CLASS) or 0
+    local numClassLines = GetNumSkillLines(SKILL_TYPE_CLASS)
     local allNativeMaxed = true
     local nativeCount = 0
 
@@ -175,7 +175,7 @@ local function SnapshotSkillLinesAndPassives(charRec)
     -- cannot match the name fallback and overwrite the real skill lines).
     local matchedById = {}
     for skillType, targets in pairs(SKILL_TARGETS_BY_TYPE) do
-        local count = GetNumSkillLines(skillType) or 0
+        local count = GetNumSkillLines(skillType)
         for idx = 1, count do
             local id, rawName, rank, discovered, _, _, lastXP, nextXP = SafeReadSkillLine(skillType, idx)
             local lower = nil
@@ -208,7 +208,7 @@ local function SnapshotSkillLinesAndPassives(charRec)
 
                     -- Fallback Shadowy Supplier check via Dark Brotherhood passive list if ID lookup returned nil
                     if target.key == "dark_brotherhood" and discovered and shadowyById == nil then
-                        local numAbilities = GetNumSkillAbilities(skillType, idx) or 0
+                        local numAbilities = GetNumSkillAbilities(skillType, idx)
                         for aIdx = 1, numAbilities do
                             local aName, _, _, passive, _, purchased = GetSkillAbilityInfo(skillType, idx, aIdx)
                             if passive and purchased then
@@ -243,7 +243,7 @@ local function SnapshotSkillLinesAndPassives(charRec)
 
     -- Fallback by skillLineId / name match only if abilityId lookup returned nil
     if #unresolvedTrades > 0 then
-        local numTrade = GetNumSkillLines(SKILL_TYPE_TRADESKILL) or 0
+        local numTrade = GetNumSkillLines(SKILL_TYPE_TRADESKILL)
         for idx = 1, numTrade do
             local id, rawName = SafeReadSkillLine(SKILL_TYPE_TRADESKILL, idx)
             local lower = nil
@@ -259,7 +259,7 @@ local function SnapshotSkillLinesAndPassives(charRec)
                 end
                 if matched then
                     local hireRank = 0
-                    local numAbilities = GetNumSkillAbilities(SKILL_TYPE_TRADESKILL, idx) or 0
+                    local numAbilities = GetNumSkillAbilities(SKILL_TYPE_TRADESKILL, idx)
                     for aIdx = 1, numAbilities do
                         local aName, _, _, passive, _, purchased, _, aRank = GetSkillAbilityInfo(SKILL_TYPE_TRADESKILL, idx, aIdx)
                         if passive and purchased then
@@ -379,9 +379,18 @@ local function SnapshotCraftingLeveled(charRec)
 end
 I.SnapshotCraftingLeveled = SnapshotCraftingLeveled
 
-local function IsNirnhonedTrait(traitType)
-    return (ITEM_TRAIT_TYPE_ARMOR_NIRNHONED ~= nil and traitType == ITEM_TRAIT_TYPE_ARMOR_NIRNHONED)
-        or (ITEM_TRAIT_TYPE_WEAPON_NIRNHONED ~= nil and traitType == ITEM_TRAIT_TYPE_WEAPON_NIRNHONED)
+local OPTIONAL_TRAIT_TYPE_TO_KEY = {}
+if ITEM_TRAIT_TYPE_ARMOR_NIRNHONED ~= nil then OPTIONAL_TRAIT_TYPE_TO_KEY[ITEM_TRAIT_TYPE_ARMOR_NIRNHONED] = "nirnhoned" end
+if ITEM_TRAIT_TYPE_WEAPON_NIRNHONED ~= nil then OPTIONAL_TRAIT_TYPE_TO_KEY[ITEM_TRAIT_TYPE_WEAPON_NIRNHONED] = "nirnhoned" end
+if ITEM_TRAIT_TYPE_JEWELRY_TRIUNE ~= nil then OPTIONAL_TRAIT_TYPE_TO_KEY[ITEM_TRAIT_TYPE_JEWELRY_TRIUNE] = "triune" end
+if ITEM_TRAIT_TYPE_JEWELRY_SWIFT ~= nil then OPTIONAL_TRAIT_TYPE_TO_KEY[ITEM_TRAIT_TYPE_JEWELRY_SWIFT] = "swift" end
+if ITEM_TRAIT_TYPE_JEWELRY_PROTECTIVE ~= nil then OPTIONAL_TRAIT_TYPE_TO_KEY[ITEM_TRAIT_TYPE_JEWELRY_PROTECTIVE] = "protective" end
+if ITEM_TRAIT_TYPE_JEWELRY_BLOODTHIRSTY ~= nil then OPTIONAL_TRAIT_TYPE_TO_KEY[ITEM_TRAIT_TYPE_JEWELRY_BLOODTHIRSTY] = "bloodthirsty" end
+if ITEM_TRAIT_TYPE_JEWELRY_HARMONY ~= nil then OPTIONAL_TRAIT_TYPE_TO_KEY[ITEM_TRAIT_TYPE_JEWELRY_HARMONY] = "harmony" end
+if ITEM_TRAIT_TYPE_JEWELRY_INFUSED ~= nil then OPTIONAL_TRAIT_TYPE_TO_KEY[ITEM_TRAIT_TYPE_JEWELRY_INFUSED] = "infused" end
+
+local function GetOptionalTraitKey(traitType)
+    return traitType and OPTIONAL_TRAIT_TYPE_TO_KEY[traitType] or nil
 end
 
 local function RecomputeResearchScrollReadyAt(rs, now)
@@ -415,45 +424,63 @@ local function SnapshotTraitResearch(charRec, now)
         local maxSlots = (GetMaxSimultaneousSmithingResearch and GetMaxSimultaneousSmithingResearch(cType)) or 1
         if maxSlots < 1 then maxSlots = 1 end
 
-        local activeFinishes = {}
+        local activeEntries = {}
+        local missingByTrait = {}
+        local unstartedByTrait = {}
         local craftMissing = 0
         local craftNonNirnMissing = 0
         local craftUnstarted = 0
         local craftUnstartedNonNirn = 0
 
-        local numLines = GetNumSmithingResearchLines(cType) or 0
+        local numLines = GetNumSmithingResearchLines(cType)
         for lineIdx = 1, numLines do
             local _, _, numTraits = GetSmithingResearchLineInfo(cType, lineIdx)
             for traitIdx = 1, (numTraits or 0) do
                 local traitType, _, known = GetSmithingResearchLineTraitInfo(cType, lineIdx, traitIdx)
                 if not known then
-                    local isNirn = IsNirnhonedTrait(traitType)
+                    local optKey = GetOptionalTraitKey(traitType)
+                    local isNirn = (optKey == "nirnhoned")
                     craftMissing = craftMissing + 1
                     if not isNirn then
                         craftNonNirnMissing = craftNonNirnMissing + 1
                     end
+                    if optKey then
+                        missingByTrait[optKey] = (missingByTrait[optKey] or 0) + 1
+                    end
                     local _, remainingSecs = GetSmithingResearchLineTraitTimes(cType, lineIdx, traitIdx)
                     if remainingSecs and remainingSecs > 0 then
-                        table.insert(activeFinishes, now + remainingSecs)
+                        table.insert(activeEntries, { finTs = now + remainingSecs, traitKey = optKey or "" })
                     else
                         craftUnstarted = craftUnstarted + 1
                         if not isNirn then
                             craftUnstartedNonNirn = craftUnstartedNonNirn + 1
+                        end
+                        if optKey then
+                            unstartedByTrait[optKey] = (unstartedByTrait[optKey] or 0) + 1
                         end
                     end
                 end
             end
         end
 
-        table.sort(activeFinishes)
+        table.sort(activeEntries, function(a, b) return a.finTs < b.finTs end)
+        local activeFinishes = {}
+        local activeFinishTraits = {}
+        for idx = 1, #activeEntries do
+            activeFinishes[idx] = activeEntries[idx].finTs
+            activeFinishTraits[idx] = activeEntries[idx].traitKey
+        end
 
         crafts[spec.key] = {
             maxSlots = maxSlots,
             activeFinishes = activeFinishes,
+            activeFinishTraits = activeFinishTraits,
             totalMissing = craftMissing,
             nonNirnhonedMissing = craftNonNirnMissing,
             unstarted = craftUnstarted,
             unstartedNonNirnhoned = craftUnstartedNonNirn,
+            missingByTrait = missingByTrait,
+            unstartedByTrait = unstartedByTrait,
         }
 
         totalMissing = totalMissing + craftMissing
@@ -583,10 +610,6 @@ local function ClassifyResearchScrollSlot(bagId, slot)
         if ITEMTYPE_CROWN_ITEM and itemType == ITEMTYPE_CROWN_ITEM then
             return nil
         end
-        if SPECIALIZED_ITEMTYPE_TROPHY_RESEARCH_SCROLL and specType == SPECIALIZED_ITEMTYPE_TROPHY_RESEARCH_SCROLL then
-            local rawName = GetItemName(bagId, slot)
-            return MatchResearchCraftFromName(SafeLower(rawName or "")) or "all"
-        end
         if SPECIALIZED_ITEMTYPE_TROPHY_SCROLL and specType == SPECIALIZED_ITEMTYPE_TROPHY_SCROLL then
             local rawName = GetItemName(bagId, slot)
             if rawName and rawName ~= "" then
@@ -643,11 +666,11 @@ local function SnapshotResearchScroll(charRec, now)
         local observedCooldownByCraft = {}
 
         for _, bagId in ipairs(RESEARCH_SCROLL_BAGS) do
-            local size = GetBagSize(bagId) or 0
+            local size = GetBagSize(bagId)
             for slot = 0, size - 1 do
                 local cKey = ClassifyResearchScrollSlot(bagId, slot)
                 if cKey then
-                    local remainMs = GetItemCooldownInfo(bagId, slot) or 0
+                    local remainMs = GetItemCooldownInfo(bagId, slot)
                     if remainMs > 1000 then
                         local readyAt = now + (remainMs / 1000)
                         if not observedCooldownByCraft[cKey] or readyAt > observedCooldownByCraft[cKey] then
@@ -689,14 +712,14 @@ I.SnapshotResearchScroll = SnapshotResearchScroll
 
 local function SnapshotPrimaryHomeInfo(acctRec)
     if not acctRec or not GetHousingPrimaryHouse then return end
-    local primaryId = GetHousingPrimaryHouse() or 0
+    local primaryId = GetHousingPrimaryHouse()
     acctRec.setStations = acctRec.setStations or { primaryHouseId = 0, primaryHouseName = "", stations = {} }
     if primaryId > 0 then
         acctRec.setStations.primaryHouseId = primaryId
         if GetCollectibleIdForHouse and GetCollectibleName then
             local cid = GetCollectibleIdForHouse(primaryId)
             if cid and cid > 0 then
-                local hName = zo_strformat("<<1>>", GetCollectibleName(cid) or "")
+                local hName = zo_strformat("<<1>>", GetCollectibleName(cid))
                 if hName ~= "" then
                     acctRec.setStations.primaryHouseName = hName
                 end
@@ -712,8 +735,8 @@ local function ScanActiveConsolidatedStation()
     if not IsOwnerOfCurrentHouse or not IsOwnerOfCurrentHouse() then return end
     if not GetCurrentZoneHouseId or not GetHousingPrimaryHouse then return end
 
-    local houseId = GetCurrentZoneHouseId() or 0
-    local primaryId = GetHousingPrimaryHouse() or 0
+    local houseId = GetCurrentZoneHouseId()
+    local primaryId = GetHousingPrimaryHouse()
     if houseId <= 0 or houseId ~= primaryId then return end
 
     if not GetCraftingInteractionMode or GetCraftingInteractionMode() ~= CRAFTING_INTERACTION_MODE_CONSOLIDATED_STATION then
@@ -734,7 +757,7 @@ local function ScanActiveConsolidatedStation()
     SnapshotPrimaryHomeInfo(acctRec)
 
     local catalog = DT.DataStore.root.craftableSets
-    local total = GetNumConsolidatedSmithingSets() or 0
+    local total = GetNumConsolidatedSmithingSets()
     local unlockedCount = 0
     local setsMap = {}
 
@@ -768,8 +791,8 @@ local function ScanActiveConsolidatedStation()
 end
 
 function Trackers.UpdatePrimaryHomeStationListener()
-    local houseId = (GetCurrentZoneHouseId and GetCurrentZoneHouseId()) or 0
-    local primaryId = (GetHousingPrimaryHouse and GetHousingPrimaryHouse()) or 0
+    local houseId = GetCurrentZoneHouseId()
+    local primaryId = GetHousingPrimaryHouse()
     local isOwner = (IsOwnerOfCurrentHouse and IsOwnerOfCurrentHouse()) == true
     local inPrimaryHome = isOwner and (houseId > 0) and (houseId == primaryId)
 

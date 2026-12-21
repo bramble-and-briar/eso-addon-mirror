@@ -98,8 +98,8 @@ end
 function A.LookText(look)
     if not look then return GetString(FURYSARMORY_LOOK_NOT_SAVED_FURY_S_ARMORY) end
     local parts = {}
-    if (look.outfit or 0) > 0 then parts[#parts + 1] = GetString(FURYSARMORY_OUTFIT_3) .. look.outfit end
-    if look.title and look.title ~= "" then parts[#parts + 1] = GetString(FURYSARMORY_TITLE) .. look.title end
+    if (look.outfit or 0) > 0 then parts[#parts + 1] = zo_strformat(GetString(FURYSARMORY_OUTFIT_4), tostring(look.outfit)) end
+    if look.title and look.title ~= "" then parts[#parts + 1] = zo_strformat(GetString(FURYSARMORY_TITLE_3), tostring(look.title)) end
     for _, kind in ipairs(KINDS) do
         local id = (look.c or {})[kind.type]
         if id and id ~= 0 then parts[#parts + 1] = kind.words .. " " .. Name(id) end
@@ -108,8 +108,8 @@ function A.LookText(look)
     for _, id in pairs(look.styles or {}) do
         if id ~= 0 then k = k + 1 end
     end
-    if k > 0 then parts[#parts + 1] = k .. (k == 1 and (GetString(FURYSARMORY_SKILL_STYLE)) or GetString(FURYSARMORY_SKILL_STYLES)) end
-    return GetString(FURYSARMORY_LOOK) .. (#parts > 0 and table.concat(parts, ", ") or GetString(FURYSARMORY_NOTHING_OUT))
+    if k > 0 then parts[#parts + 1] = ((k == 1) and zo_strformat(GetString(FURYSARMORY_SKILL_STYLE_6), tostring(k)) or zo_strformat(GetString(FURYSARMORY_SKILL_STYLES_3), tostring(k))) end
+    return zo_strformat(GetString(FURYSARMORY_LOOK_3), tostring((#parts > 0 and table.concat(parts, ", ") or GetString(FURYSARMORY_NOTHING_OUT))))
 end
 
 ------------------------------------------------------------------------------
@@ -117,6 +117,10 @@ end
 ------------------------------------------------------------------------------
 local queue, current, putBack, wantRandom, lastDid, forName = {}, nil, 0, nil, nil, nil
 local NextStep
+
+-- 2026.12.20.05 (Albert: the banker call failed every first try): true while the look is still
+-- going back on, so the banker call waits its turn (the game refuses a second collectible then)
+function A.LookBusy() return current ~= nil or #queue > 0 end
 
 local function IsDone(step)
     if step.style then return (GetActiveProgressionSkillAbilityFxOverrideCollectibleId(step.style)) == step.id end
@@ -139,7 +143,7 @@ end
 
 local function OnUseResult(_, result)
     if result == COLLECTIBLE_USAGE_BLOCK_REASON_NOT_BLOCKED or not lastDid then return end
-    A.Msg(GetString(FURYSARMORY_LOOK_THE_GAME_REFUSED) .. lastDid .. ".")
+    A.Msg(zo_strformat(GetString(FURYSARMORY_LOOK_THE_GAME_REFUSED_2), tostring(lastDid)))
 end
 
 local function SetRandom(randomType)
@@ -158,7 +162,7 @@ local function Finish()
     if wantRandom ~= nil then SetRandom(wantRandom) end
     wantRandom = nil
     if putBack > 0 then
-        A.Msg(zo_strformat(GetString(FURYSARMORY_LOOK_FOR_PUT_BACK), forName or GetString(FURYSARMORY_THIS_VARIATION), putBack == 1 and (GetString(FURYSARMORY_N1_THING)) or (putBack .. GetString(FURYSARMORY_THINGS))))
+        A.Msg(zo_strformat(GetString(FURYSARMORY_LOOK_FOR_PUT_BACK), forName or GetString(FURYSARMORY_THIS_VARIATION), putBack == 1 and (GetString(FURYSARMORY_N1_THING)) or (zo_strformat(GetString(FURYSARMORY_THINGS_2), tostring(putBack)))))
     end
     putBack = 0
     EVENT_MANAGER:UnregisterForUpdate(WATCH)
@@ -192,7 +196,7 @@ NextStep = function()
         -- no style on this skill: using the one that is on takes it off, as the game's window does
         local data = Data(GetActiveProgressionSkillAbilityFxOverrideCollectibleId(step.style))
         if not data or data:IsBlocked(PLAYER) or not data:IsUsable(PLAYER) then Later(GAP_MS) return end
-        lastDid = GetString(FURYSARMORY_TAKING_OFF_THE_SKILL_STYLE) .. data:GetFormattedName()
+        lastDid = zo_strformat(GetString(FURYSARMORY_TAKING_OFF_THE_SKILL_STYLE_2), tostring(data:GetFormattedName()))
         data:Use(PLAYER)
     elseif step.id == 0 and (step.type == COLLECTIBLE_CATEGORY_TYPE_VANITY_PET or step.type == COLLECTIBLE_CATEGORY_TYPE_MOUNT) then
         -- a pet is put away by using the one that is out; a mount stays
@@ -201,10 +205,10 @@ NextStep = function()
             Later(GAP_MS)
             return
         end
-        lastDid = GetString(FURYSARMORY_PUTTING_AWAY_YOUR_PET) .. data:GetFormattedName()
+        lastDid = zo_strformat(GetString(FURYSARMORY_PUTTING_AWAY_YOUR_PET_2), tostring(data:GetFormattedName()))
         data:Use(PLAYER)
     elseif step.id == 0 then
-        lastDid = GetString(FURYSARMORY_TAKING_OFF_YOUR) .. KindWords(step.type)
+        lastDid = zo_strformat(GetString(FURYSARMORY_TAKING_OFF_YOUR_2), tostring(KindWords(step.type)))
         SetCollectibleCategoryTypeToDefault(step.type, PLAYER)
     else
         local data = Data(step.id)
@@ -215,11 +219,11 @@ NextStep = function()
             return
         end
         if not data:IsUsable(PLAYER) then
-            A.Msg(GetString(FURYSARMORY_LOOK_SKIPPED) .. Name(step.id) .. GetString(FURYSARMORY_THE_GAME_WON_T_LET_YOU))
+            A.Msg(zo_strformat(GetString(FURYSARMORY_LOOK_SKIPPED_THE_GAME_WONT_LET_YOU), tostring(Name(step.id))))
             Later(GAP_MS)
             return
         end
-        lastDid = Name(step.id) .. (step.style and (GetString(FURYSARMORY_SKILL_STYLE_2)) or "")
+        lastDid = ((step.style) and zo_strformat(GetString(FURYSARMORY_SKILL_STYLE_5), tostring(Name(step.id))) or zo_strformat(GetString(FURYSARMORY_TEXT), tostring(Name(step.id))))
         data:Use(PLAYER)
     end
     current = step

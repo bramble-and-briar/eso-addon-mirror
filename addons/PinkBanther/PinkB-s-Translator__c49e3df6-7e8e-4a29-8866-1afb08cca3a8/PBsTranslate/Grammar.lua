@@ -2988,7 +2988,7 @@ local function ResolveUITerms(items, readTerm)
 end
 
 -- Translate a whole chat line. Returns the Japanese text and { known, unknown }.
-function T.Translate(text, domain, unknownReading)
+local function TranslateText(text, domain, unknownReading)
 	-- UI labels use the grammar without interpreting short replies against recent chat.
 	local readSegment = domain == "ui" and TranslateSegmentCore or TranslateSegment
 	T.ReclaimTemporaryMemory()
@@ -3129,4 +3129,18 @@ function T.Translate(text, domain, unknownReading)
 	end
 	T.ReclaimTemporaryMemory()
 	return out, stats
+end
+
+function T.Translate(text, domain, unknownReading)
+	-- Nested calls already carry opaque names. UI has its own span allocator.
+	if domain and domain ~= "linked" or type(text) ~= "string" or #text > 4096 or not T.PlayerNames then
+		return TranslateText(text, domain, unknownReading)
+	end
+	local masked, restore = T.PlayerNames.Chat(text)
+	local ja, stats = TranslateText(masked, domain, unknownReading)
+	if restore then
+		ja = restore(ja)
+		if not ja then return "", {known=0, unknown=0} end
+	end
+	return ja, stats
 end

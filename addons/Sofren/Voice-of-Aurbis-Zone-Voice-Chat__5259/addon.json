@@ -18,7 +18,7 @@
     "VoiceOfAurbis"
   ],
   "download_url": "https://www.esoui.com/downloads/dl5259/",
-  "fingerprint": "f7247d97479130ed592892d88794a515e77d1590ac43ae4aaf32ec6c8ddb5c6d",
+  "fingerprint": "dc77366a881eb947e133aea4b1b2abc4b973aab454f79acbb5db7e1e7333a149",
   "images": [
     "https://cdn-eso.mmoui.com/preview/pvw19514.png",
     "https://cdn-eso.mmoui.com/preview/pvw19515.png"
@@ -29,11 +29,11 @@
   "source_id": "5259",
   "source_url": "https://www.esoui.com/downloads/info5259-VoiceofAurbisZoneVoiceChat.html",
   "stats": {
-    "downloads": 4,
+    "downloads": 18,
     "favorites": 0,
-    "monthly_downloads": 0
+    "monthly_downloads": 12
   },
   "title": "Voice of Aurbis (Zone Voice Chat)",
-  "updated_at": 1797729026000,
-  "version": "0.6"
+  "updated_at": 1797814146000,
+  "version": "0.6.2.1"
 }

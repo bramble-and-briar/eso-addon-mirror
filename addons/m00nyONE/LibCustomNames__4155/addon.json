@@ -22,7 +22,7 @@
     "LibCustomNames"
   ],
   "download_url": "https://www.esoui.com/downloads/dl4155/",
-  "fingerprint": "e22862bc920c8df8991476af81ed176d45636a1a36431bc71de45a47fd52b700",
+  "fingerprint": "c82f7a4aa222e4043581d8de311f24f99553f91e968464066f158dba43c73809",
   "images": [],
   "platform": "pc",
   "published": true,
@@ -30,11 +30,11 @@
   "source_id": "4155",
   "source_url": "https://www.esoui.com/downloads/info4155-LibCustomNames.html",
   "stats": {
-    "downloads": 519680,
+    "downloads": 522601,
     "favorites": 45,
-    "monthly_downloads": 24697
+    "monthly_downloads": 21859
   },
   "title": "LibCustomNames",
-  "updated_at": 1797242343000,
-  "version": "2026-12-14"
+  "updated_at": 1797815717000,
+  "version": "2026-12-21"
 }

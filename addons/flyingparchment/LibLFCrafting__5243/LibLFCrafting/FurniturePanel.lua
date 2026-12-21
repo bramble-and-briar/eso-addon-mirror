@@ -96,6 +96,7 @@ end
 -- table, active() and pending(). Mark the request pending in begin(entry).
 -- Optional keyPrefix namespaces favourite keys and locked(bag, slot)
 -- limits usable stock as in Furniture.Build.
+-- Set fitButtonCaptions to fit the preview label at the normal font size.
 function furniture.Create(host)
     local window, name = host.parent, host.name
     local ui = LibLFCrafting.UI.PanelStyle(host.ui)
@@ -111,8 +112,8 @@ function furniture.Create(host)
     local skill, entries, selected, filter, review, resetting, editing
     local Draw
 
-    local function Line(parent, x, y, width, height, text, font, color)
-        local label = Label(parent, x, y, width, height, text, font, color)
+    local function Line(parent, x, y, width, height, text, font, colour)
+        local label = Label(parent, x, y, width, height, text, font, colour)
         label:SetMaxLineCount(1)
         label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
 
@@ -339,7 +340,7 @@ function furniture.Create(host)
         view.owned:SetText(string.format("Owned     %d in backpack     %d in bank", backpack, bank))
         view.star.icon:SetDesaturation(selected.favourite and 0 or 1)
         view.star.icon:SetAlpha(selected.favourite and 1 or 0.55)
-        view.star.tooltipText = selected.favourite and "Remove from favourites" or "Add to favourites"
+        view.star.tooltipText = selected.favourite and "Remove from favorites" or "Add to favorites"
         SetButton(view.star, selected.favourite)
 
         if InformationTooltip:GetOwner() == view.star then
@@ -523,7 +524,7 @@ function furniture.Create(host)
     view.category = Dropdown("Category", 24, 294)
     view.quality = Dropdown("Quality", 326, 156)
 
-    view.favourites = Button(root, 24, 227, 104, 26, "Favourites", function()
+    view.favourites = Button(root, 24, 227, 104, 26, "Favorites", function()
         filter.favourites = not filter.favourites
         Change(true)
     end)
@@ -554,7 +555,7 @@ function furniture.Create(host)
 
         host.favourites[selected.key] = not selected.favourite or nil
         Change(false)
-    end, nil, "Add to favourites")
+    end, nil, "Add to favorites")
 
     view.star.icon = Icon(view.star, 10, 3, 24, star)
     view.subtitle = Line(root, 526, 169, 296, 28, "", nil, gold)
@@ -570,7 +571,8 @@ function furniture.Create(host)
     end)
 
     view.preview:SetHidden(true)
-    view.preview.label:SetFont("ZoFontGameSmall")
+    if host.fitButtonCaptions then ui.FitButtonCaption(view.preview)
+    else view.preview.label:SetFont("ZoFontGameSmall") end
     view.requirements = Label(root, 526, 201, 450, 44, "", "ZoFontGameSmall", muted)
     view.requirements:SetMaxLineCount(2)
     view.owned = Line(root, 526, 246, 450, 22, "", "ZoFontGameSmall", muted)

@@ -1,5 +1,103 @@
 # Changelog
 
+## v1.2.0
+- **Closed-by-Default Compact Map Bar (`KoSGamingHubMapBar`)**:
+  - Opening the World Map (`M`) now shows a slim matte-charcoal bar (`38px` tall) with a crisp `2px` antique-gold border and `2px` crimson top accent line (matching **KoS Support Console**), cleanly spaced `24px` below BeamMeUp so it clears BeamMeUp's dark background: crimson shield icon + bold warm-white **KoS**, evenly spaced **Halls · Ports · Vendors · Group · Pledges** tabs, and a right-side expand/collapse chevron arrow.
+  - The bar is also draggable directly on screen (saves its own position; `/kosresetpos` resets both the bar and main hub window to defaults).
+  - Clicking any tab expands the full hub; re-clicking the active tab, clicking the chevron/`X`, or pressing `Esc` collapses it cleanly back to the slim bar (clearing any active highlight and flipping the chevron down) without closing the map.
+  - Automatically falls back beside the left edge of `ZO_WorldMap` when BeamMeUp is hidden or not installed, with `pcall`-guarded checks against BeamMeUp's runtime window (`BMU.win.Main_Control`).
+- **4-Mode `/kosmap` Setting**:
+  - `/kosmap` now cycles through **Compact Bar** (default), **Right Sidebar**, **Auto-Open Full**, and **Off**.
+  - Direct shortcuts supported: `/kosmap bar`, `/kosmap right`, `/kosmap full`, and `/kosmap off`.
+- **Refined ESO Color Palette & Flattened Tabs**:
+  - Replaced clashing bright neon accents with deep charcoal `#111113`, muted bronze borders `#6F6347`, antique gold `#D8BC73`, warm parchment `#EAE4D8`, muted sage `#5BB988` strictly for semantic status labels (`Unclaimed` / `[Turn In Ready]`), and warm bronze `#3B3221` dropdown selection.
+  - Removed raised box borders from inactive tabs so only the active tab carries the antique-gold underline and subtle warm wash.
+- **Battlegrounds Dropdown Fixes**:
+  - Matched the dropdown directly to ESO's live Battlegrounds tab by filtering out inactive locked `PVP Spotlight` rotating queues, sorting into ESO's exact order (`4 vs 4 Competitive - Solo`, `4 vs 4 Competitive - Group`, `Big Team Battles - Solo`, `Big Team Battles - Group`), using ESO's exact full queue names, and raising the option pool to 10 so live events never hide standard queues.
+  - Widened the floating dropdown menu to match the full `343px` selector button width with a solid 100% opaque backdrop so text never bleeds through.
+  - Genuinely disabled any remaining `(Locked)` entries so they cannot be hovered or clicked, and ensured the menu auto-closes on tab switch, panel hide, or map hide.
+- **Active Pledge Quests Text Wrapping Fix**:
+  - Active pledge descriptions now adaptively wrap across 2 clean lines (`48px` rows when showing up to 3 pledges; compact `25px` rows when showing more) with ellipsis clipping and full hover tooltips.
+- **Window Position & Drag Fix (Standalone + Map Mode)**:
+  - The hub window now always anchors directly to `GuiRoot` instead of `ZO_WorldMap` or `ZO_WorldMapInfo`, fixing the snap-to-another-spot bug when dragging on the World Map or after closing it.
+  - Standalone mode (opening from the **KoS** chat button, `/kos`, or keybind) and map mode (pressing `M` or clicking the compact bar) now save their own separate dragged positions reliably.
+- **One-Time v1.2.0 Upgrade Migration (`migratedV120`)**:
+  - Switches existing players smoothly to `compact_bar` (preserving `off` if `autoOpenWithMap` was disabled) and resets default hub scale to `100%` once while preserving all pins, favorites, public dungeon progress, button offsets, and selected BG mode.
+
+## v1.1.9
+- **Restored Missing Header Logo (`Textures/kos_logo.dds`)**: Packaged our verified `256×256` **DXT5** `KoSGamingHub/Textures/kos_logo.dds` back into the release ZIP (7 files total) so fresh Minion installs render the KoS header logo cleanly.
+- **Pledges Tab Visual & Alignment Polish** (zero behavioral changes):
+  - **Enclave Bottom Box Cleanup**: Removed the repeated location line from each of the 3 quest givers and placed `Mournhold / Wayrest / Elden Root` once cleanly in the section subtitle so each giver is a crisp single line at `100%`, `115%`, and `130%` scale.
+  - **Evened-Out 3-Row Control Block**: Aligned all 3 button rows (`Open Activity Finder | Refresh | Port to Enclave`, `Normal | Queue Pledges | Random | Quests / SP`, and `PvP: <dropdown> | Queue BG`) to exact `540px` left/right edges.
+  - **Clean Dropdown Arrow & Daily Bonus Styling**: Replaced plain ASCII `[v]`/`[^]` text with built-in ESO texture arrows (`scrollbox_downarrow_up.dds` / `scrollbox_uparrow_up.dds`) and replaced raw `*` prefixes on `Random` and `Queue BG` with clean emerald-green (unclaimed) vs. muted (claimed) text styling.
+  - **Centered Empty Pledges State**: Centered the 0-active-pledges message vertically with a concise tip pointing players to the **Public SP** tracker above.
+
+## v1.1.8
+- **Fixed Battlegrounds Dropdown Not Opening / Rendering Behind Window**:
+  - Replaced ESO's `ZO_ComboBox` popup (which can render beneath `DL_OVERLAY` / `DT_HIGH` windows or break with Update 40+ scrollable combo box changes) with a dedicated KoS crimson/gold dropdown menu parented directly to the hub window.
+  - Draws cleanly on top of every card and button at any hub scale (`100%`, `115%`, `130%`), shows all 4 live Battleground queues with active `>` and `(Locked)` tags, and auto-closes when picking a mode, clicking outside, queuing, switching tabs, or hiding the window.
+
+## v1.1.7
+- **Upgraded Battlegrounds Selector to Native ESO Dropdown (`ZO_ComboBox`)**:
+  - Replaced the `PvP:` cycle button with a native `ZO_ComboBox` dropdown so all 4 live Battleground queues (**4v4 Comp - Solo**, **4v4 Comp - Group**, **Big Team - Solo**, **Big Team - Group**) are visible and selectable in one click.
+  - Clearly tags any locked mode as `(Locked)`, remembers your chosen mode in SavedVariables, and immediately updates the **Queue BG** daily bonus `*` marker.
+
+## v1.1.6
+- **Fixed `Queue BG` Selecting Internal Battleground Maps (e.g., `DM Istirus 50`)**:
+  - `GetBattlegroundLocations()` now filters strictly to `ZO_ACTIVITY_FINDER_LOCATION_ENTRY_TYPE.SET` (matching ESO's Battleground Finder `SetVisibleEntryTypes`), so only the 4 real queue sets appear (`4 vs 4 Competitive - Solo`, `4 vs 4 Competitive - Group`, `Big Team Battles - Solo`, `Big Team Battles - Group`).
+  - Individual non-queueable map entries (`SPECIFIC`) can no longer appear or cause *"You must select at least one activity to queue for."*
+- **Fixed Enclave Quest Giver Line Overlap at `Size: 130%`**:
+  - Split each Undaunted Enclave quest giver row into two separate single-line labels (name/focus + location) so lines never collapse or clip at larger hub scales.
+
+## v1.1.5
+- **Fixed `Queue BG` ("You must select at least one activity to queue for.")**:
+  - Updated `QueueSelectedBattleground()` to submit Battleground entries explicitly via `AddActivityFinderSetSearchEntry(id)` (for `SET` entries) or `AddActivityFinderSpecificSearchEntry(id)` (for `SPECIFIC` entries) instead of relying on `bgLoc:AddActivitySearchEntry()`.
+  - Scoped `GetBattlegroundLocations()` deduplication by `entryType:id` so set and specific entries can never collide.
+  - Added `bg=[...]` details to `/kos debug` and included `id`, `type`, `act`, and `sel` in Battleground failure chat output.
+
+## v1.1.4
+- **Added Compact Battlegrounds PvP Queue Row** (same clean 5-tab window):
+  - Pulls all live Battleground queues dynamically from ESO's Activity Finder (`4 vs 4 Competitive - Solo`, `4 vs 4 Competitive - Group`, `Big Team Battles - Solo`, `Big Team Battles - Group`) based on your level bracket.
+  - Cycle button remembers your chosen mode in SavedVariables; **Queue BG** shows `*` when the daily bonus is unclaimed and reports exact lock reasons if solo/group or level doesn't match.
+- **Smarter `Queue Status` & `Open Activity Finder`**:
+  - `Queue Status` now shows *what* you're queued for (e.g., `Queue: Searching... — Quests / SP (18 Normal)`, `Random Normal`, or `4v4 Comp - Group`), including fallback detection if you reload while queued.
+  - `Open Activity Finder` now opens **Battlegrounds Finder** when queued for Battlegrounds, or **Dungeon Finder** (selecting **Specific** via `filterComboBox:SetSelectedItemByEval`) when queued for specific dungeons.
+- **Added Clean `Public SP` Tracker (Inside the Pledges Tab — Zero Extra Tabs)**:
+  - Compact `Pledges | Public SP` toggle switches cleanly between Active Pledges and all **36 verified Public Dungeons** (16 Base Game + 20 Chapter/DLC), expanding smoothly inside the same `564×505` window with `Show: All / Undone` filter and 9-row pagination.
+  - Tracks Group Event Skill Points **per character** (`GetCurrentCharacterId()`): click `[ ]` / `[x]` to check off previously finished dungeons, and automatically marks future ones done on `EVENT_SKILL_POINTS_CHANGED` (ignoring skyshard wraps).
+  - One-click **Port** button on every row recalls to the closest unlocked wayshrine in that dungeon's zone or falls back to an online guildmate/friend in that zone.
+
+## v1.1.3
+- **Upgraded `Quests / SP` to Queue All Undone Dungeon Skill Point Quests**:
+  - Scans **all unlocked `SPECIFIC` dungeons** in ESO's Dungeon Finder instead of only quests already in your journal.
+  - Uses per-character completed quest APIs (`GetNextCompletedQuestId`, `GetCompletedQuestInfo`, `GetCompletedQuestLocationInfo`, `GetZoneId` / `GetActivityZoneId`) so account-wide achievements (Update 33+) never falsely hide an unfinished character's Skill Point quest.
+  - Matches strictly by dungeon `zoneId`, exact normalized `zoneName`, and exact normalized `objectiveName` (so overland quests and Undaunted pledges never mark a dungeon's Skill Point quest done).
+  - Automatically skips dungeons whose quest is already completed on this character or sitting at a `"Return to..."` turn-in step in the journal, clears any stale Random Daily selection, checks every remaining unlocked dungeon, and queues them automatically.
+  - Compacts chat output when more than 6 dungeons are queued (`"%d dungeon(s): ... (+%d more)"`) and reports locked undone dungeons clearly if none are unlocked.
+  - Expanded `/kos debug` with `selected` entry count and `sp=` scan summary (`scanned`, `done`, `turnIn`, `todo`, `lockedTodo`, `sample`).
+
+## v1.1.2
+- **Fixed `Quests / SP` & `Queue Pledges` Selecting/Queuing Random Daily**:
+  - `QueueSpecificLocations` now calls `ZO_ACTIVITY_FINDER_ROOT_MANAGER:ClearSelections()`, marks each matched unlocked `SPECIFIC` dungeon via `SetLocationSelected(location, true)`, clears the search buffer (`ClearActivityFinderSearch()`), and submits only specific dungeon IDs directly via `AddActivityFinderSpecificSearchEntry(location:GetId())`. This clears any stale Random Normal/Veteran selection in ESO's Dungeon Finder UI and prevents a `SET` / Random entry from ever being queued.
+  - `QueueRandomDailyDungeon` now syncs `ClearSelections()` + `SetLocationSelected(randomLoc, true)` before queuing so switching between Random Daily and Specific queues stays consistent.
+  - Rewrote dungeon matching to check exact `GetZoneNameById(GetActivityZoneId(id))` and `location:GetRawName()` first, anchored Roman numeral suffix matching (`%s+i$` / `%s+ii$`) so words like `"Imperial"` or `"Icereach"` never trigger false suffix mismatches, stopped overland zone names like `"Imperial City"` from matching `"Imperial City Prison"`, and deduplicated `Quests / SP` matches in a single pass.
+  - Hardened hitboxes/draw order (`DL_CONTROLS`, draw level `5`, zero hit insets) on all four queue bar buttons (`Normal/Vet`, `Queue Pledges`, `Random`, `Quests / SP`).
+  - Expanded `/kos debug` to also show currently `selected` Dungeon Finder entries and matched journal quests (`zone -> dungeon`, turn-in, and lock status).
+
+## v1.1.1
+- **Fixed `Random Daily` & `Quests / SP` Queueing**:
+  - Replaced deprecated compatibility alias `AddActivityFinderRandomSearchEntry(activityType)` with ZOS's live `ZO_ACTIVITY_FINDER_ROOT_MANAGER` `SET` location lookup + `location:AddActivitySearchEntry()` (same path ESO's built-in Dungeon Finder uses).
+  - Updated `QueueSpecificLocations` (`Queue Pledges` and `Quests / SP`) to call `location:AddActivitySearchEntry()` directly, matching both `questZone` and `questName` across all non-pledge journal quests (no longer filtering out dungeon quests with alternate `instanceType`/`questType` flags).
+  - Added clear plain-English lock/error reasons (`location:GetLockReasonText()` and `SI_ACTIVITYQUEUERESULT`) so none of the three queue buttons can ever fail silently, plus `/kos debug` for quick live queue diagnostics.
+
+## v1.1.0
+- **Auto-Close on Successful Teleport**: Hub now closes silently once a player, friend, guild, house, vendor, wayshrine, or group teleport actually initiates; stays open on failed lookups, locked shrines with no fallback, or Cyrodiil/Imperial City campaign queues.
+- **Zero-Bloat Pledges Tab Queue Bar** (no new tabs, same window dimensions):
+  - **Normal / Vet Toggle + 1-Click `Queue Pledges`**: Matches active Undaunted pledges to unlocked specific dungeon LFG activity IDs (`ClearActivityFinderSearch`, `AddActivityFinderSpecificSearchEntry`, `StartActivityFinderSearch`), automatically skipping completed / `"Return to..."` turn-in pledges.
+  - **1-Click `Random Daily`**: Queues Random Normal or Veteran dungeon and displays whether today's bonus XP / Transmute reward is still unclaimed (`IsActivityEligibleForDailyReward`).
+  - **1-Click `Quests / SP` (Manual Only)**: Scans active incomplete dungeon quests (skipping turn-in steps) and queues matching dungeons for the selected difficulty.
+  - **Conditional Live Queue Status + `Cancel`**: Hidden when idle; appears instantly via `EVENT_ACTIVITY_FINDER_STATUS_UPDATE` while queued with live status text and a 1-click `CancelGroupSearches()` button.
+
 ## v1.0.11
 - **Clean `Esc`-to-Close Support**:
   - Added a `ZO_PreHook` on `ZO_SceneManager_ToggleGameMenuBinding` so pressing `Esc` closes KoS Gaming Hub cleanly when opened standalone (keybind or slash command) without opening ESO's main menu behind it.

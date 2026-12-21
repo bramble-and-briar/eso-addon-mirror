@@ -351,9 +351,9 @@ end
 local function Detail(e)
     if ITEM_TYPES[e.t] then return ItemName(e.link) end
     if e.t == "gold_out" or e.t == "gold_in" then return GetString(FURYSGUILDTOOLSET_GOLD) end
-    if e.t == "invite" then return GetString(FURYSGUILDTOOLSET_BY_3) .. (e.who ~= "" and e.who or "?") end
+    if e.t == "invite" then return string.format(GetString(FURYSGUILDTOOLSET_BY_WHO), e.who ~= "" and e.who or "?") end
     if e.t == "app_ok" or e.t == "kick" or e.t == "bl_add" or e.t == "bl_remove" then
-        return GetString(FURYSGUILDTOOLSET_BY_3) .. ((e.who and e.who ~= "") and e.who or "?")
+        return string.format(GetString(FURYSGUILDTOOLSET_BY_WHO), (e.who and e.who ~= "") and e.who or "?")
     end
     if e.t == "promote" or e.t == "demote" then
         return string.format(GetString(FURYSGUILDTOOLSET_TO_BY), e.rank or "?", (e.who and e.who ~= "") and e.who or "?")
@@ -373,18 +373,18 @@ end
 
 local function JoinText(r, stamp)
     if not r.join then
-        return r.oldest and (GetString(FURYSGUILDTOOLSET_NOT_IN_THE_HISTORY_THERE_IS) .. stamp(r.oldest) .. ")") or GetString(FURYSGUILDTOOLSET_NOT_IN_THE_HISTORY_THERE_IS_2)
+        return r.oldest and string.format(GetString(FURYSGUILDTOOLSET_NOT_IN_THE_HISTORY_GOES_BACK_TO), stamp(r.oldest)) or GetString(FURYSGUILDTOOLSET_NOT_IN_THE_HISTORY_THERE_IS_2)
     end
-    local how = ""
-    if r.join.t == "app_ok" and r.join.who ~= "" then how = GetString(FURYSGUILDTOOLSET_APPLICATION_ACCEPTED_BY) .. r.join.who
-    elseif r.invite and r.invite.who ~= "" then how = GetString(FURYSGUILDTOOLSET_INVITED_BY) .. r.invite.who end
-    return stamp(r.join.ts) .. how
+    local when = stamp(r.join.ts)
+    if r.join.t == "app_ok" and r.join.who ~= "" then return string.format(GetString(FURYSGUILDTOOLSET_WHEN_APPLICATION_ACCEPTED_BY), when, r.join.who)
+    elseif r.invite and r.invite.who ~= "" then return string.format(GetString(FURYSGUILDTOOLSET_WHEN_INVITED_BY), when, r.invite.who) end
+    return when
 end
 
 local function LeftText(r, stamp)
     if not r.left then return r.member and (GetString(FURYSGUILDTOOLSET_STILL_A_MEMBER)) or GetString(FURYSGUILDTOOLSET_NOT_IN_THE_HISTORY_THERE_IS_2) end
-    if r.left.t == "kick" then return stamp(r.left.ts) .. GetString(FURYSGUILDTOOLSET_KICKED_BY) .. ((r.left.who ~= "") and r.left.who or "?") end
-    return stamp(r.left.ts) .. GetString(FURYSGUILDTOOLSET_LEFT_ON_THEIR_OWN)
+    if r.left.t == "kick" then return string.format(GetString(FURYSGUILDTOOLSET_WHEN_KICKED_BY), stamp(r.left.ts), (r.left.who ~= "") and r.left.who or "?") end
+    return string.format(GetString(FURYSGUILDTOOLSET_WHEN_LEFT_ON_THEIR_OWN), stamp(r.left.ts))
 end
 
 -- Copy report: tab-separated lines (the export window shows " | " between the columns).
@@ -422,23 +422,20 @@ function BR:DiscordParts(r)
     local s = r.sums
     local function Code(ts, style) return string.format("<t:%d:%s>", ts, style) end
     local head = { string.format(GetString(FURYSGUILDTOOLSET_GUILD_BANK_REPORT), r.guild) }
-    local who = GetString(FURYSGUILDTOOLSET_MEMBER_2) .. r.name
+    local who = string.format(GetString(FURYSGUILDTOOLSET_MEMBER_NAME), r.name)
     local bits = {}
     if r.join then
-        local by = ""
-        if r.join.t == "app_ok" and r.join.who ~= "" then by = GetString(FURYSGUILDTOOLSET_APPLICATION_ACCEPTED_BY) .. r.join.who
-        elseif r.invite and r.invite.who ~= "" then by = GetString(FURYSGUILDTOOLSET_INVITED_BY) .. r.invite.who end
-        bits[#bits + 1] = GetString(FURYSGUILDTOOLSET_JOINED_2) .. Code(r.join.ts, "D") .. by
+        bits[#bits + 1] = string.format(GetString(FURYSGUILDTOOLSET_JOINED_WHEN), JoinText(r, function(ts) return Code(ts, "D") end))
     end
     if r.left then
-        bits[#bits + 1] = (r.left.t == "kick" and (GetString(FURYSGUILDTOOLSET_KICKED_2)) or GetString(FURYSGUILDTOOLSET_LEFT_3)) .. Code(r.left.ts, "f")
+        bits[#bits + 1] = string.format(GetString(r.left.t == "kick" and FURYSGUILDTOOLSET_KICKED_WHEN or FURYSGUILDTOOLSET_LEFT_WHEN), Code(r.left.ts, "f"))
     end
     if #bits > 0 then who = who .. " (" .. table.concat(bits, "; ") .. ")" end
     head[#head + 1] = who
     if s.stacks > 0 or s.goldOut > 0 then
         local took = {}
         if s.stacks > 0 then took[#took + 1] = string.format(GetString(FURYSGUILDTOOLSET_STACKS_ITEMS), s.stacks, Num(s.items)) end
-        if s.goldOut > 0 then took[#took + 1] = Num(s.goldOut) .. GetString(FURYSGUILDTOOLSET_GOLD_2) end
+        if s.goldOut > 0 then took[#took + 1] = string.format(GetString(FURYSGUILDTOOLSET_AMOUNT_GOLD), Num(s.goldOut)) end
         local when = ""
         if s.first and s.last then
             if s.last - s.first < 86400 then
@@ -449,7 +446,7 @@ function BR:DiscordParts(r)
         end
         local putBack = (s.wholeBack + s.partBack == 0) and (GetString(FURYSGUILDTOOLSET_NOTHING))
             or string.format(GetString(FURYSGUILDTOOLSET_OF_ITEMS), Num(s.itemsBack), Num(s.items))
-        head[#head + 1] = GetString(FURYSGUILDTOOLSET_TOOK) .. table.concat(took, GetString(FURYSGUILDTOOLSET_AND)) .. when .. GetString(FURYSGUILDTOOLSET_PUT_BACK) .. putBack .. "."
+        head[#head + 1] = string.format(GetString(FURYSGUILDTOOLSET_TOOK_PUT_BACK), table.concat(took, GetString(SI_LIST_AND_SEPARATOR)), when, putBack)
     else
         head[#head + 1] = GetString(FURYSGUILDTOOLSET_TOOK_NOTHING_FROM_THE_BANK_IN)
     end
@@ -458,9 +455,9 @@ function BR:DiscordParts(r)
     end
 
     local rows = {}
-    if s.goldOut > 0 then rows[#rows + 1] = GetString(FURYSGUILDTOOLSET_GOLD_3) .. Num(s.goldOut) end
+    if s.goldOut > 0 then rows[#rows + 1] = string.format(GetString(FURYSGUILDTOOLSET_GOLD_TAB_AMOUNT), Num(s.goldOut)) end
     for _, it in ipairs(r.items) do
-        rows[#rows + 1] = Clean(it.name) .. "\t" .. Num(it.taken) .. (it.back > 0 and ("\t(" .. Num(it.back) .. GetString(FURYSGUILDTOOLSET_PUT_BACK_2)) or "")
+        rows[#rows + 1] = Clean(it.name) .. "\t" .. Num(it.taken) .. (it.back > 0 and ("\t" .. string.format(GetString(FURYSGUILDTOOLSET_N_PUT_BACK_PAREN), Num(it.back))) or "")
     end
 
     local parts = {}
@@ -623,7 +620,7 @@ function BR:BuildWindow()
     view:SetAnchor(LEFT, covers, RIGHT, 10, 0)
     local guild = Btn("GuildBtn", GetString(FURYSGUILDTOOLSET_GUILD_2), function(c) self:GuildMenu(c) end, GetString(FURYSGUILDTOOLSET_THEY_HAVE_HISTORY_IN_MORE_THAN), 170)
     guild:SetAnchor(LEFT, view, RIGHT, 10, 0)
-    local close = Btn("CloseBtn", GetString(FURYSGUILDTOOLSET_CLOSE), function() self:Close() end, GetString(FURYSGUILDTOOLSET_CLOSES_THE_REPORT), 100)
+    local close = Btn("CloseBtn", GetString(SI_DIALOG_CLOSE), function() self:Close() end, GetString(FURYSGUILDTOOLSET_CLOSES_THE_REPORT), 100)
     close:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -PAD, -16)
     local remove = Btn("RemoveBtn", GetString(FURYSGUILDTOOLSET_KICK_OR_BLACKLIST), function(c) self:RemoveMenu(c) end,
         GetString(FURYSGUILDTOOLSET_KICK_THEM_OR_ADD_THEM_TO), 190)
@@ -670,7 +667,7 @@ function BR:DrawHeads()
         h:SetDimensions(width - 12, 24)
         h:SetHorizontalAlignment(c[3] and TEXT_ALIGN_RIGHT or TEXT_ALIGN_LEFT)
         local text = c[1]
-        if i == 1 and self.view ~= "items" then text = GetString(FURYSGUILDTOOLSET_TIME_2) .. ZoneText(GetTimeStamp()) .. ")" end
+        if i == 1 and self.view ~= "items" then text = string.format(GetString(FURYSGUILDTOOLSET_TIME_ZONE_HEAD), ZoneText(GetTimeStamp())) end
         h:SetText(text)
         h:SetHidden(false)
         x = x + width
@@ -732,7 +729,7 @@ function BR:DrawRows()
                 c[4]:SetColor(Th.TEXT:UnpackRGBA())
                 c[5]:SetColor(Th.SUB:UnpackRGBA())
                 row.tip = string.format(GetString(FURYSGUILDTOOLSET_YOUR_TIME_UTC), what, Detail(e),
-                    count and (GetString(FURYSGUILDTOOLSET_COUNT_2) .. Num(count)) or "", LocalStamp(e.ts), UtcStamp(e.ts))
+                    count and string.format(GetString(FURYSGUILDTOOLSET_COUNT_N), Num(count)) or "", LocalStamp(e.ts), UtcStamp(e.ts))
             end
         end
     end
@@ -764,7 +761,7 @@ function BR:Draw()
     local Th = T()
     local r = self:Build()
     self.data = r
-    Th.SetTitle(self.win, GetString(FURYSGUILDTOOLSET_BANK_REPORT) .. r.name .. GetString(FURYSGUILDTOOLSET_IN_2) .. r.guild, GT.version)
+    Th.SetTitle(self.win, string.format(GetString(FURYSGUILDTOOLSET_BANK_REPORT_NAME_IN_GUILD), r.name, r.guild), GT.version)
 
     local label = function(text) return Colored(Th.BLUE, text .. ":") .. " " end
     local zone = ZoneText(GetTimeStamp())
@@ -775,23 +772,23 @@ function BR:Draw()
         inGuild = string.format(GetString(FURYSGUILDTOOLSET_IN_THE_GUILD), Span(til - r.join.ts))
     end
     self.factsL:SetText(table.concat({
-        label(GetString(FURYSGUILDTOOLSET_MEMBER)) .. r.name .. (r.rank and (GetString(FURYSGUILDTOOLSET_RANK_2) .. r.rank .. ")") or ""),
+        label(GetString(FURYSGUILDTOOLSET_MEMBER)) .. r.name .. (r.rank and string.format(GetString(FURYSGUILDTOOLSET_RANK_PAREN), r.rank) or ""),
         label(GetString(FURYSGUILDTOOLSET_JOINED)) .. JoinText(r, Stamp),
         label(GetString(FURYSGUILDTOOLSET_COVERS)) .. (r.coversText or ""),
     }, "\n"))
     self.factsR:SetText(table.concat({
         label(GetString(FURYSGUILDTOOLSET_GUILD_2)) .. r.guild,
         label(GetString(FURYSGUILDTOOLSET_LEFT_2)) .. LeftText(r, Stamp) .. inGuild,
-        label(GetString(FURYSGUILDTOOLSET_TIMES)) .. GetString(FURYSGUILDTOOLSET_YOUR_TIME) .. zone .. GetString(FURYSGUILDTOOLSET_COPY_REPORT_ADDS_UTC),
+        label(GetString(FURYSGUILDTOOLSET_TIMES)) .. string.format(GetString(FURYSGUILDTOOLSET_YOUR_TIME_ZONE_COPY_REPORT_ADDS_UTC), zone),
     }, "\n"))
 
     local s = r.sums
     local boxes = {
-        { GetString(FURYSGUILDTOOLSET_ITEMS_TAKEN), s.stacks .. (s.stacks == 1 and (GetString(FURYSGUILDTOOLSET_STACK_2)) or GetString(FURYSGUILDTOOLSET_STACKS_3)), Num(s.items) .. GetString(FURYSGUILDTOOLSET_ITEMS_2) },
-        { GetString(FURYSGUILDTOOLSET_PUT_BACK_3), (s.wholeBack + s.partBack == 0) and (GetString(FURYSGUILDTOOLSET_NOTHING_2)) or (Num(s.itemsBack) .. GetString(FURYSGUILDTOOLSET_ITEMS_2)),
-            string.format(GetString(FURYSGUILDTOOLSET_WHOLE_PARTLY), s.wholeBack + s.partBack, (s.wholeBack + s.partBack == 1) and (GetString(FURYSGUILDTOOLSET_STACK)) or GetString(FURYSGUILDTOOLSET_STACKS), s.wholeBack, s.partBack) },
-        { GetString(FURYSGUILDTOOLSET_GOLD_TAKEN), U.FormatGold(s.goldOut), s.goldOutCount .. (s.goldOutCount == 1 and (GetString(FURYSGUILDTOOLSET_WITHDRAWAL)) or GetString(FURYSGUILDTOOLSET_WITHDRAWALS)) },
-        { GetString(FURYSGUILDTOOLSET_DEPOSITED), s.inStacks .. (s.inStacks == 1 and (GetString(FURYSGUILDTOOLSET_STACK_2)) or GetString(FURYSGUILDTOOLSET_STACKS_3)), Num(s.inItems) .. GetString(FURYSGUILDTOOLSET_ITEMS_3) .. U.FormatGold(s.goldIn) },
+        { GetString(FURYSGUILDTOOLSET_ITEMS_TAKEN), string.format(GetString(s.stacks == 1 and FURYSGUILDTOOLSET_N_STACK_ONE or FURYSGUILDTOOLSET_N_STACKS_MANY), s.stacks), string.format(GetString(FURYSGUILDTOOLSET_N_ITEMS_NUM), Num(s.items)) },
+        { GetString(FURYSGUILDTOOLSET_PUT_BACK_3), (s.wholeBack + s.partBack == 0) and (GetString(FURYSGUILDTOOLSET_NOTHING_2)) or string.format(GetString(FURYSGUILDTOOLSET_N_ITEMS_NUM), Num(s.itemsBack)),
+            string.format(GetString((s.wholeBack + s.partBack == 1) and FURYSGUILDTOOLSET_N_STACK_ONE_WHOLE_PARTLY or FURYSGUILDTOOLSET_N_STACKS_WHOLE_PARTLY), s.wholeBack + s.partBack, s.wholeBack, s.partBack) },
+        { GetString(FURYSGUILDTOOLSET_GOLD_TAKEN), U.FormatGold(s.goldOut), string.format(GetString(s.goldOutCount == 1 and FURYSGUILDTOOLSET_N_WITHDRAWAL_ONE or FURYSGUILDTOOLSET_N_WITHDRAWALS_MANY), s.goldOutCount) },
+        { GetString(FURYSGUILDTOOLSET_DEPOSITED), string.format(GetString(s.inStacks == 1 and FURYSGUILDTOOLSET_N_STACK_ONE or FURYSGUILDTOOLSET_N_STACKS_MANY), s.inStacks), string.format(GetString(FURYSGUILDTOOLSET_N_ITEMS_NUM_GOLD), Num(s.inItems), U.FormatGold(s.goldIn)) },
     }
     for i, box in ipairs(boxes) do
         self.stats[i].a:SetText(box[1])
@@ -802,7 +799,7 @@ function BR:Draw()
     if s.first then
         local text = string.format(GetString(FURYSGUILDTOOLSET_ALL_TAKEN_BETWEEN_AND), Th.DateTime(s.first), Th.DateTime(s.last), Span(s.last - s.first))
         if r.left and r.left.ts >= s.last then
-            text = text .. string.format(GetString(FURYSGUILDTOOLSET_LATER), r.left.t == "kick" and (GetString(FURYSGUILDTOOLSET_KICKED)) or GetString(FURYSGUILDTOOLSET_LEFT_THE_GUILD), Span(r.left.ts - s.last))
+            text = text .. string.format(GetString(r.left.t == "kick" and FURYSGUILDTOOLSET_KICKED_LATER or FURYSGUILDTOOLSET_LEFT_THE_GUILD_LATER), Span(r.left.ts - s.last))
         end
         self.span:SetText(text)
     else
@@ -811,7 +808,7 @@ function BR:Draw()
 
     local coversLabel = GetString(FURYSGUILDTOOLSET_COVERS_SINCE_THEY_JOINED)
     for _, c in ipairs(COVERS) do
-        if c.id == r.covers then coversLabel = GetString(FURYSGUILDTOOLSET_COVERS_2) .. zo_strlower(c.label):gsub("%.%.%.$", "") end
+        if c.id == r.covers then coversLabel = string.format(GetString(FURYSGUILDTOOLSET_COVERS_WHAT), (zo_strlower(c.label):gsub("%.%.%.$", ""))) end
     end
     if r.covers == "custom" then coversLabel = GetString(FURYSGUILDTOOLSET_COVERS_YOUR_DATES) end
     self.CoversBtn:SetText(coversLabel .. "")
@@ -918,13 +915,13 @@ end
 
 function BR:CopyReport()
     if not self.data or StealthStop() then return end
-    GT.Report:ShowTextParts({ table.concat(self:ReportLines(self.data), "\n") }, GetString(FURYSGUILDTOOLSET_COPY_REPORT_2) .. self.data.name,
+    GT.Report:ShowTextParts({ table.concat(self:ReportLines(self.data), "\n") }, string.format(GetString(FURYSGUILDTOOLSET_COPY_REPORT_NAME), self.data.name),
         GetString(FURYSGUILDTOOLSET_FOR_A_ZOS_TICKET_ANOTHER_GUILD))
 end
 
 function BR:CopyDiscord()
     if not self.data or StealthStop() then return end
-    GT.Report:ShowTextParts(self:DiscordParts(self.data), GetString(FURYSGUILDTOOLSET_COPY_FOR_DISCORD_2) .. self.data.name,
+    GT.Report:ShowTextParts(self:DiscordParts(self.data), string.format(GetString(FURYSGUILDTOOLSET_COPY_FOR_DISCORD_NAME), self.data.name),
         GetString(FURYSGUILDTOOLSET_ONE_PART_IS_ONE_DISCORD_MESSAGE))
 end
 
@@ -993,7 +990,7 @@ end
 
 -- The "Bank report" line for a right-click menu.
 function BR.MenuItem(displayName, guildId)
-    return { label = GetString(FURYSGUILDTOOLSET_BANK_REPORT_FOR) .. displayName,
+    return { label = string.format(GetString(FURYSGUILDTOOLSET_BANK_REPORT_FOR_NAME), displayName),
         tip = GetString(FURYSGUILDTOOLSET_EVERYTHING_THEY_TOOK_FROM_AND_PUT),
         fn = function() BR:Open(displayName, guildId) end }
 end

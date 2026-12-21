@@ -123,7 +123,7 @@ local function Match()
     sv.foodLearned[gained.abilityId] = eaten.id
     sv.foodLinks[eaten.id] = eaten.link
     if triedAt > 0 and GetGameTimeMilliseconds() - triedAt < MATCH_MS + 2000 then
-        QOL.Msg(GetString(FURYSQUALITYOFLIFE_ATE) .. eaten.link .. ".", "food", "minor")
+        QOL.Msg(zo_strformat(GetString(FURYSQUALITYOFLIFE_ATE_FOOD), eaten.link), "food", "minor")
         triedAt = 0
     end
     eaten, gained = nil, nil
@@ -208,13 +208,13 @@ end
 
 -- 1.0.16: an ability name fit for chat. Crown foods carry the game's internal names, such as
 -- "_CRWN Food: HSM, Meal": drop the underscore, spell out CRWN and the H/S/M letters.
-local STAT_WORDS = { H = GetString(FURYSQUALITYOFLIFE_HEALTH), S = GetString(FURYSQUALITYOFLIFE_STAMINA), M = GetString(FURYSQUALITYOFLIFE_MAGICKA) }
+local STAT_WORDS = { H = GetString(SI_ATTRIBUTES1), S = GetString(SI_ATTRIBUTES3), M = GetString(SI_ATTRIBUTES2) }
 
 local function StatList(letters)
     local words = {}
     for letter in string.gmatch(letters, ".") do words[#words + 1] = STAT_WORDS[letter] end
     if #words == 1 then return words[1] end
-    return table.concat(words, ", ", 1, #words - 1) .. GetString(FURYSQUALITYOFLIFE_AND) .. words[#words]
+    return table.concat(words, ", ", 1, #words - 1) .. GetString(SI_LIST_AND_SEPARATOR) .. words[#words]
 end
 
 local function NiceName(abilityId)
@@ -246,13 +246,12 @@ local function Tick()
     if triedAt > 0 and now - triedAt < TRY_EVERY_MS then return end
     local itemId = sv.foodLearned[abilityId]
     if not itemId then
-        SayOnce("unknown" .. abilityId, GetString(FURYSQUALITYOFLIFE_AUTO_EAT_IT_HASN_T_SEEN) .. NiceName(abilityId) ..
-            GetString(FURYSQUALITYOFLIFE_SO_IT_WON_T_GUESS_EAT))
+        SayOnce("unknown" .. abilityId, zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_EAT_IT_HASN_T_SEEN_YOU_EAT), NiceName(abilityId)))
         return
     end
     local slot = FindInBag(itemId)
     if not slot then
-        SayOnce("out" .. itemId, GetString(FURYSQUALITYOFLIFE_AUTO_EAT_NO) .. (sv.foodLinks[itemId] or NiceName(abilityId)) .. GetString(FURYSQUALITYOFLIFE_LEFT_IN_YOUR_BAG))
+        SayOnce("out" .. itemId, zo_strformat(GetString(FURYSQUALITYOFLIFE_AUTO_EAT_NO_FOOD_LEFT_IN_YOUR_BAG), sv.foodLinks[itemId] or NiceName(abilityId)))
         return
     end
     triedAt = now
@@ -346,7 +345,7 @@ local function Remind()
     remindLeft = remindLeft - 1
     warnedAt = GetGameTimeMilliseconds()
     if warn then QOL.NoFoodAlert() end
-    QOL.Msg(GetString(FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK) .. (eat and (GetString(FURYSQUALITYOFLIFE_EAT_ONE_AND_AUTO_EAT_KEEPS)) or ""), "food", "imp")
+    QOL.Msg(GetString(eat and FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK_EAT_ONE or FURYSQUALITYOFLIFE_YOU_HAVE_NO_FOOD_OR_DRINK), "food", "imp")
     return true
 end
 

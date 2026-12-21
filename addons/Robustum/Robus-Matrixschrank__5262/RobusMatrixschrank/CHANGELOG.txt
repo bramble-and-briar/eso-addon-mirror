@@ -1,0 +1,19 @@
+Robus´Matrixschrank – Changelog
+Robustum
+
+0.0.5 – Release-Kandidat / release candidate
+DE: Mindestversion LibFoodDrinkBuff 19; globale Funktion und Champion-API korrigiert; DDS-Texturen komprimiert und Außenrahmen aller sieben Themen vereinheitlicht; Event-Registrierungen und API-Fallbacks überarbeitet; Setup-Laden beschleunigt. Speicherstruktur unverändert. KI-Offenlegung und Credits ergänzt.
+EN: Minimum LibFoodDrinkBuff version 19; corrected global function and Champion API; compressed DDS textures and unified outer borders across seven themes; revised event registrations and API fallbacks; faster setup loading. Storage structure unchanged. Added AI disclosure and credits.
+
+0.0.4
+DE: Versions- und API-Anzeige in den Einstellungen; Hinweis auf ungeprüfte API-Versionen. Lizenz und Dokumentation ergänzt.
+EN: Version and API display in settings; notice for unverified API versions. License and documentation added.
+
+DE: Fertigkeiten-Tooltips korrigiert; Warnfenster und Ton getrennt; Symbolreihenfolge und CP-Bezeichnungen korrigiert; Fenstergriffe; Seitennamen; Robo-Inventarkennzeichnung; Bufffood-Erinnerung alle fünf Minuten.
+EN: Skill tooltip fixes; independent warning and sound; corrected icon order and CP labels; window handles; page names; Robo inventory markers; five-minute food reminder.
+
+0.0.3 – Entwicklungsstand / development build
+DE: Charakterbezogene Setups und Raidseiten; sieben HD-Farbthemen; Deutsch und Englisch; Kategorie- und Fertigkeiten-Tooltips; Umbenennen und Zurücksetzen; automatische Raid-Erkennung und Setup-Anwendung; HD-Fehlerwarnung und fünf auswählbare Spielsounds mit Vorschau; optimierte Ladeabläufe; Wolkenruh ohne standardmäßigen Trash-Slot.
+EN: Character-specific setups and trial pages; seven HD themes; German and English; category and skill tooltips; rename and reset; automatic trial detection and setup application; HD failure warning and five selectable game sounds with preview; optimized loading; Cloudrest without a default trash slot.
+
+Hinweis / Note: 0.0.3 war ein interner Entwicklungsstand. / 0.0.3 was an internal development build.
